@@ -1,0 +1,52 @@
+import axios from 'react-native-axios';
+
+// 将此处修改为真正的API服务器地址
+export const BASE_URL = 'http://10.65.92.122:8089'
+ 
+// 设置公共的请求头信息
+const headersConfig = {
+  'Content-Type': 'application/json;charset=UTF-8',
+};
+ 
+// 添加Token到请求头(动态设置请求头中的Token)
+function setAuthHeader(token) {
+  if (token) {
+    headersConfig['Authorization'] = `Bearer ${token}`;
+  } else {
+    delete headersConfig['Authorization'];
+  }
+}
+ 
+export const apiGet = async function(url, params) {
+  try {
+    return await axios({
+      method: 'get',
+      url: `${BASE_URL}/${url}`,
+      params,
+      headers: headersConfig,
+    });
+  } catch (error) {
+    console.log('Error in GET request: ', error);
+    throw new Error(error);
+  }
+};
+ 
+export const apiPost = async function(url, data) {
+  try {
+    return await axios({
+      method: 'post',
+      url: `${BASE_URL}/${url}`,
+      data,
+      headers: headersConfig,
+    });
+  } catch (error) {
+    console.log('Error in POST request: ', error);
+    throw new Error(error);
+  }
+};
+ 
+// ... 这里还可以根据需要添加更多类型的HTTP请求方法，比如PUT、DELETE等
+ 
+export default {
+  setAuthHeader,
+};
