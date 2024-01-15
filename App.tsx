@@ -13,6 +13,11 @@ import My from './src/view/RoutingLevelOne/tabViews/My';
 import ToDoList from './src/view/RoutingLevelOne/stackViews/ToDoList';
 import ToDoDetail from './src/view/RoutingLevelOne/stackViews/ToDoDetail';
 import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail';
+// 考勤打卡
+import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn';//打卡
+import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor';//申请
+import Statistics from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/Statistics';//统计
+import LeaveApplication from './src/view/RoutingLevelOne/stackViews/LeaveApplication';//请假申请
 // 组织生活
 import MyInitiatedOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyInitiated';
 import InviteMeOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/InviteMe';
@@ -22,7 +27,7 @@ import SelectPersonnel from './src/view/RoutingLevelOne/stackViews/SelectPersonn
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 import OrganizationalActivityDetail from './src/view/RoutingLevelOne/stackViews/OrganizationalActivityDetail';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
+// import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
 import { Text } from 'react-native-animatable';
 // 路由引入end
 
@@ -60,6 +65,16 @@ function OrganizationalLifeTabs() {
   );
 }
 
+// 考勤打卡tabs页面
+function AattendanceClockInTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="ClockIn" component={ClockIn} options={{ title: '打卡', headerShown: false }} />
+      <Tab.Screen name="ApplyFor" component={ApplyFor} options={{ title: '申请', headerShown: false }} />
+      <Tab.Screen name="Statistics" component={Statistics} options={{ title: '统计', headerShown: false }} />
+    </Tab.Navigator>
+  );
+}
 
 
 // 第一层级路由
@@ -81,6 +96,10 @@ function App() {
         <Stack.Screen name="ToDoList" component={ToDoList} options={{ title: '代办事项' }}/>
         <Stack.Screen name="ToDoDetail" component={ToDoDetail} options={{ title: '代办事项详情' }}/>
         <Stack.Screen name="ApprovalDetail" component={ApprovalDetail} options={{ title: '审批事项详情' }}/>
+        {/* 考勤打卡相关 */}
+        <Stack.Screen name="AattendanceClockInTabs" component={AattendanceClockInTabs} options={{ title: '考勤打卡' }} />
+        <Stack.Screen name="LeaveApplication" component={LeaveApplication} options={{ title: '请假申请' }} />
+
         {/* 党委相关 */}
         <Stack.Screen name="ReleaseActivity" component={ReleaseActivity} options={{ title: '发布活动' }}/>
         <Stack.Screen name="SelectPersonnel" component={SelectPersonnel} options={{ title: '选择人员' }}/>
@@ -88,7 +107,7 @@ function App() {
         <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }}/>
 
           {/* 德育 */}
-          <Stack.Screen name='ClassWorkClass' component={ClassWorkClass} options={({ navigation }) => ({
+          {/* <Stack.Screen name='ClassWorkClass' component={ClassWorkClass} options={({ navigation }) => ({
              title:"班主任工作-班级",
              headerRight: () => (
               <TouchableOpacity
@@ -96,7 +115,7 @@ function App() {
                 style={{ marginRight: 15, }}
               ><Text style={{color:'#007EFF'}}>发布</Text></TouchableOpacity>
             ),
-          })}></Stack.Screen>
+          })}></Stack.Screen> */}
 
 
       </Stack.Navigator>
