@@ -13,7 +13,7 @@ import ToDoList from './src/view/RoutingLevelOne/stackViews/ToDoList';
 import ToDoDetail from './src/view/RoutingLevelOne/stackViews/ToDoDetail';
 import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail';
 // 组织生活
-import MyInitiatedOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyInitiated ';
+import MyInitiatedOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyInitiated';
 import InviteMeOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/InviteMe';
 import MyParticipatedInOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyParticipatedIn';
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
