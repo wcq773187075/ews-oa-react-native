@@ -9,7 +9,7 @@ const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 function FillAdd() {
-  return <View ><Text>填写工时</Text></View>;
+  return <View ><Text>填写工时5</Text></View>;
 }
 function Fill({ navigation }) {
   return <View ><Text>填写列表</Text>
