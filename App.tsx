@@ -3,22 +3,22 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 // 路由引入start
-import Home from './src/view/RoutingLevelOne/tabViews/home';
-import Login from './src/view/RoutingLevelOne/stackViews/login';
-import Staging from './src/view/RoutingLevelOne/tabViews/staging';
-import Document from './src/view/RoutingLevelOne/tabViews/document';
-import AddressBook from './src/view/RoutingLevelOne/tabViews/addressBook';
-import My from './src/view/RoutingLevelOne/tabViews/my';
-import ToDoList from './src/view/RoutingLevelOne/stackViews/toDoList';
-import ToDoDetail from './src/view/RoutingLevelOne/stackViews/toDoDetail';
-import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/approvalDetail';
+import Home from './src/view/RoutingLevelOne/tabViews/Home';
+import Login from './src/view/RoutingLevelOne/stackViews/Login';
+import Staging from './src/view/RoutingLevelOne/tabViews/Staging';
+import Document from './src/view/RoutingLevelOne/tabViews/Document';
+import AddressBook from './src/view/RoutingLevelOne/tabViews/AddressBook';
+import My from './src/view/RoutingLevelOne/tabViews/My';
+import ToDoList from './src/view/RoutingLevelOne/stackViews/ToDoList';
+import ToDoDetail from './src/view/RoutingLevelOne/stackViews/ToDoDetail';
+import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail';
 // 组织生活
-import MyInitiatedOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/myInitiated ';
-import InviteMeOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/inviteMe';
+import MyInitiatedOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyInitiated ';
+import InviteMeOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/InviteMe';
 import MyParticipatedInOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyParticipatedIn';
-import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/releaseActivity';
-import SelectPersonnel from './src/view/RoutingLevelOne/stackViews/selectPersonnel';
-import SelectLocation from './src/view/RoutingLevelOne/stackViews/selectLocation';
+import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
+import SelectPersonnel from './src/view/RoutingLevelOne/stackViews/SelectPersonnel';
+import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 import OrganizationalActivityDetail from './src/view/RoutingLevelOne/stackViews/OrganizationalActivityDetail';
 // 路由引入end
 
