@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
 import { SafeAreaView, View, FlatList, StyleSheet, Text, StatusBar, Button,Alert, TextInput, ScrollView, Dimensions } from 'react-native';
 
+
 const DATA = [
   {
     id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
@@ -64,37 +65,38 @@ const Item = ({ title }) => {
   );
 }
 
-export default class Flat extends Component {
-  render() {
-    const renderItem = ({ item }) => (
-      <Item title={item} />
-    );
-    const clickM = () =>{
-      Alert.alert('Simple Button pressed');
-    };
-    const toSearch = (keyword)=>{
-      Alert.alert(keyword);
-    };
-    return (
-      <ScrollView>
-        <TextInput placeholder='搜索'
-        style={styles.input}
-        autoFocus={true}
-        clearButtonMode='while-editing'
-        returnKeyType='search'
-        onSubmitEditing={()=>{
-          toSearch("abcd");
-        }} />
-        <FlatList
-          data={DATA}
-          renderItem={renderItem}
-          keyExtractor={item => item.id}
-        />
-      </ScrollView>
-    )
-  }
+const Orgleftmine =()=>{
+  const renderItem = ({ item }) => (
+    <Item title={item} />
+  );
+  const clickM = () =>{
+    Alert.alert('Simple Button pressed');
+  };
+  const toSearch = (keyword)=>{
+    Alert.alert(keyword);
+  };
+  return (
+    <ScrollView style={flex=1}>
+      <TextInput placeholder='搜索'
+      style={styles.input}
+      autoFocus={true}
+      clearButtonMode='while-editing'
+      returnKeyType='search'
+      onSubmitEditing={()=>{
+        toSearch("abcd");
+      }}
+       />
+      <FlatList
+        data={DATA}
+        renderItem={renderItem}
+        keyExtractor={item => item.id}
+        ItemSeparatorComponent={()=>{
+          return <View style={styles.separator}></View>
+        }}
+      />
+    </ScrollView>
+  )
 }
-
 
 
 
@@ -132,10 +134,16 @@ const styles = StyleSheet.create({
     color: 'red'
   },
   input:{
-    height: 50, 
-    borderColor: '#ddd', 
+    height: 45, 
+    borderColor: '#dddd', 
     borderWidth: 2,
-    padding: 3
+    padding: 2,
+    margin: 16
+  },
+  separator:{
+    borderBottomWidth:1,
+    borderBottomColor:'#ddd'
   }
 });
 
+export default Orgleftmine;
