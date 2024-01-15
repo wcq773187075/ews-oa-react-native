@@ -14,6 +14,10 @@ export default function Home({navigation}) {
                 title="Go to 组织生活"
                 onPress={() => navigation.navigate('OrganizationalLifeTabs')}
               />
+               <Button
+                title="Go to 班主任工作-班级"
+                onPress={() => navigation.navigate('ClassWorkClass')}
+              />
       </Text>
       </View>
     );

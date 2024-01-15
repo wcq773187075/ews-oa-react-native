@@ -1,9 +1,8 @@
 import * as React from 'react';
-import { StyleSheet} from 'react-native'
+import { StyleSheet, TouchableOpacity} from 'react-native'
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-
 // 路由引入start
 import Home from './src/view/RoutingLevelOne/tabViews/Home';
 import Login from './src/view/RoutingLevelOne/stackViews/Login';
@@ -23,6 +22,8 @@ import SelectPersonnel from './src/view/RoutingLevelOne/stackViews/SelectPersonn
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 import OrganizationalActivityDetail from './src/view/RoutingLevelOne/stackViews/OrganizationalActivityDetail';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
+import { Text } from 'react-native-animatable';
 // 路由引入end
 
 
@@ -75,20 +76,31 @@ function App() {
 
 
 
-          {/* 一级路由同级页面 */}
-          <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />
-          <Stack.Screen name="ToDoList" component={ToDoList} options={{ title: '代办事项' }} />
-          <Stack.Screen name="ToDoDetail" component={ToDoDetail} options={{ title: '代办事项详情' }} />
-          <Stack.Screen name="ApprovalDetail" component={ApprovalDetail} options={{ title: '审批事项详情' }} />
-          {/* 党委相关 */}
-          <Stack.Screen name="ReleaseActivity" component={ReleaseActivity} options={{ title: '发布活动' }} />
-          <Stack.Screen name="SelectPersonnel" component={SelectPersonnel} options={{ title: '选择人员' }} />
-          <Stack.Screen name="SelectLocation" component={SelectLocation} options={{ title: '选择地点' }} />
-          <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }} />
+        {/* 一级路由同级页面 */}
+        <Stack.Screen name="Login" component={Login}  options={{ title: '登录',headerShown:false }}/>
+        <Stack.Screen name="ToDoList" component={ToDoList} options={{ title: '代办事项' }}/>
+        <Stack.Screen name="ToDoDetail" component={ToDoDetail} options={{ title: '代办事项详情' }}/>
+        <Stack.Screen name="ApprovalDetail" component={ApprovalDetail} options={{ title: '审批事项详情' }}/>
+        {/* 党委相关 */}
+        <Stack.Screen name="ReleaseActivity" component={ReleaseActivity} options={{ title: '发布活动' }}/>
+        <Stack.Screen name="SelectPersonnel" component={SelectPersonnel} options={{ title: '选择人员' }}/>
+        <Stack.Screen name="SelectLocation" component={SelectLocation} options={{ title: '选择地点' }}/>
+        <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }}/>
+
+          {/* 德育 */}
+          <Stack.Screen name='ClassWorkClass' component={ClassWorkClass} options={({ navigation }) => ({
+             title:"班主任工作-班级",
+             headerRight: () => (
+              <TouchableOpacity
+                onPress={() => navigation.navigate("Home")}
+                style={{ marginRight: 15, }}
+              ><Text style={{color:'#007EFF'}}>发布</Text></TouchableOpacity>
+            ),
+          })}></Stack.Screen>
 
 
-        </Stack.Navigator>
-      </NavigationContainer>
+      </Stack.Navigator>
+    </NavigationContainer>
     </SafeAreaView>
   );
 }
