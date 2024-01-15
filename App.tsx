@@ -2,6 +2,10 @@ import * as React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 // 路由引入start
 import Home from './src/view/RoutingLevelOne/tabViews/Home';
 import Login from './src/view/RoutingLevelOne/stackViews/Login';
@@ -36,8 +40,8 @@ function RoutingLevelOneTabs() {
   return (
     <Tab.Navigator>
       <Tab.Screen name="Home" component={Home} options={{ title: '首页' }} />
-      <Tab.Screen name="Document" component={Document} options={{ title: '文档' }} />
-      <Tab.Screen name="Staging" component={Staging} options={{ title: '工作台' }} />
+      <Tab.Screen name="Document" component={Document} options={{ title: '文档',headerShown:false  }} />
+      <Tab.Screen name="Staging" component={Staging} options={{ title: '工作台',headerShown:false }} />
       <Tab.Screen name="AddressBook" component={AddressBook} options={{ title: '通讯录' }} />
       <Tab.Screen name="My" component={My} options={{ title: '我的' }} />
 
@@ -61,6 +65,7 @@ function OrganizationalLifeTabs() {
 // 第一层级路由
 function App() {
   return (
+    <SafeAreaProvider>
     <NavigationContainer>
       {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
       <Stack.Navigator initialRouteName="Login">
@@ -85,6 +90,7 @@ function App() {
 
       </Stack.Navigator>
     </NavigationContainer>
+    </SafeAreaProvider>
   );
 }
 
