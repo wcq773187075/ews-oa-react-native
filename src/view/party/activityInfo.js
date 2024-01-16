@@ -1,37 +1,48 @@
 import React, { Component } from 'react'
 import { SafeAreaView, View, FlatList, StyleSheet, Text, StatusBar, Button,Alert, TextInput, ScrollView, Dimensions, Pressable } from 'react-native';
 
+const Data = {
+    title:"活动主题",
+    port:"活动地点",
+    type:"活动类型",
+    startTime:"开始时间",
+    endTime:"结束时间",
+    activityInfo:"活动详情活动详情",
+    signPerson:"签到人员",
+}
+
 const ActivityItem = (info)=>{
+    console.log(JSON.stringify(info))
     return (
         <View>
             <View style={styles.container}>
                 <View style={styles.item}>
                     <Text style={styles.texts}>活动主题</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.title</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.title}</Text></View>
                 </View>
                 <View style={styles.itemBottom}>
                     <Text style={styles.texts}>活动地点</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.port</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.port}</Text></View>
                 </View>
             </View>
             <View style={styles.container}>
                 <View style={styles.item}>
                     <Text style={styles.texts}>活动类型</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.type</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.type}</Text></View>
                 </View>
                 <View style={styles.item}>
                     <Text style={styles.texts}>开始时间</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.startTime</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.startTime}</Text></View>
                 </View>
                 <View style={styles.itemBottom}>
                     <Text style={styles.texts}>结束时间</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.endTime</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.endTime}</Text></View>
                 </View>
             </View>
             <View style={styles.container}>
                 <View style={styles.itemBottom}>
                     <Text style={styles.texts}>活动详情</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.activityInfo</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.activityInfo}</Text></View>
                 </View>
             </View>
             
@@ -40,19 +51,19 @@ const ActivityItem = (info)=>{
             <View style={styles.container}>
                 <View style={styles.item}>
                     <Text style={styles.texts}>签到人員</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.signPerson</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.signPerson}</Text></View>
                 </View>
                 <View style={styles.item}>
                     <Text style={styles.texts}>请假人员</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.startTime</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.startTime}</Text></View>
                 </View>
                 <View style={styles.item}>
                     <Text style={styles.texts}>签到时间</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.endTime</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.endTime}</Text></View>
                 </View>
                 <View style={styles.itemBottom}>
                     <Text style={styles.texts}>签到地点</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>info.endTime</Text></View>
+                    <View style={styles.view2}><Text style={styles.texts}>{info.name.endTime}</Text></View>
                 </View>
             </View>
             <View style={styles.buttons}>
@@ -77,7 +88,7 @@ const ActivityInfo =()=>{
     Alert.alert(keyword);
   };
   return(
-    <View><ActivityItem></ActivityItem></View>
+    <View><ActivityItem name={Data}></ActivityItem></View>
   )
     
   

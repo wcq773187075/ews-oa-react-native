@@ -76,29 +76,32 @@ const OrgLifeMine =()=>{
     Alert.alert(keyword);
   };
   return (
-    // <ScrollView style={flex=1}>
-      <FlatList
-        data={DATA}
-        ListHeaderComponent={
-          <TextInput placeholder='搜索'
-            style={styles.input}
-            autoFocus={true}
-            clearButtonMode='while-editing'
-            returnKeyType='search'
-            onSubmitEditing={() => {
-              toSearch("abcd");
-            }}
-          />
-        }
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-        ItemSeparatorComponent={()=>{
-          return <View style={styles.separator}></View>
-        }}
-      />
-    // </ScrollView>
+    <ScrollView>
+      <View style={{backgroundColor:'white', marginBottom:10}}>
+        <TextInput placeholder='搜索'
+          style={styles.input}
+          autoFocus={true}
+          clearButtonMode='while-editing'
+          returnKeyType='search'
+          onSubmitEditing={() => {
+            toSearch("abcd");
+          }}
+        />
+      </View>
+      <View>
+        <FlatList
+          data={DATA}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
+          ItemSeparatorComponent={() => {
+            return <View style={styles.separator}></View>
+          }}
+        />
+      </View>
+    </ScrollView>
   )
 }
+
 
 
 
@@ -112,16 +115,15 @@ const styles = StyleSheet.create({
   item: {
     backgroundColor: 'white',
     padding: 20,
-    marginVertical: 8,
-    marginHorizontal: 16,
-    height: 130
+    height: 120
   },
   title: {
     fontSize: 19,
     fontWeight: 'bold',
+    color:'black'
   },
   view:{
-    marginTop: 12,
+    marginTop: 15,
   },
   content: {
     marginTop: 8,
@@ -139,7 +141,7 @@ const styles = StyleSheet.create({
     height: 45, 
     borderColor: '#dddd', 
     borderWidth: 2,
-    padding: 2,
+    padding: 5,
     margin: 16
   },
   separator:{
@@ -147,5 +149,4 @@ const styles = StyleSheet.create({
     borderBottomColor:'#ddd'
   }
 });
-
 export default OrgLifeMine;

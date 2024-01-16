@@ -61,7 +61,9 @@ const styles = StyleSheet.create({
         margin:13,
         fontSize:19,
         fontFamily:'bold',
-        color:'black'
+        color:'black',
+        letterSpacing:1,
+        
     }
 })
 
