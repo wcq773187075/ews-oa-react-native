@@ -76,25 +76,27 @@ const OrgLifeMine =()=>{
     Alert.alert(keyword);
   };
   return (
-    <ScrollView style={flex=1}>
-      <TextInput placeholder='搜索'
-      style={styles.input}
-      autoFocus={true}
-      clearButtonMode='while-editing'
-      returnKeyType='search'
-      onSubmitEditing={()=>{
-        toSearch("abcd");
-      }}
-       />
+    // <ScrollView style={flex=1}>
       <FlatList
         data={DATA}
+        ListHeaderComponent={
+          <TextInput placeholder='搜索'
+            style={styles.input}
+            autoFocus={true}
+            clearButtonMode='while-editing'
+            returnKeyType='search'
+            onSubmitEditing={() => {
+              toSearch("abcd");
+            }}
+          />
+        }
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ItemSeparatorComponent={()=>{
           return <View style={styles.separator}></View>
         }}
       />
-    </ScrollView>
+    // </ScrollView>
   )
 }
 
