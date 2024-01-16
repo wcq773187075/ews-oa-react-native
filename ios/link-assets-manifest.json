@@ -1,0 +1,37 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/demo.css",
+      "sha1": "65c50db528a5abe06426b1a20735feaf1f2a0d9b"
+    },
+    {
+      "path": "src/assets/fonts/demo_index.html",
+      "sha1": "2386951870017bf68d354014c386f9b70ee22cc1"
+    },
+    {
+      "path": "src/assets/fonts/iconfont.css",
+      "sha1": "4468f22b07b0b5fabf4f6de66c95d368d0b854f5"
+    },
+    {
+      "path": "src/assets/fonts/iconfont.js",
+      "sha1": "db45812b653c7b432ddc11f9f9fbc2597e1bdf53"
+    },
+    {
+      "path": "src/assets/fonts/iconfont.json",
+      "sha1": "6618627c9ddd7cb279c789cc4723f03d71a3bd98"
+    },
+    {
+      "path": "src/assets/fonts/iconfont.ttf",
+      "sha1": "94c1e367dbfdca3500f43944bcdca4eca73d3a29"
+    },
+    {
+      "path": "src/assets/fonts/iconfont.woff",
+      "sha1": "8e418dd46cbf270bb05919ca67b380916b789ad6"
+    },
+    {
+      "path": "src/assets/fonts/iconfont.woff2",
+      "sha1": "4923df706478d586c263a61d7435137be9e64e7a"
+    }
+  ]
+}
