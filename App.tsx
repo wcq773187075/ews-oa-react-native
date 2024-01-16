@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native'
+import React, { useState, useEffect  } from 'react';
+import { StyleSheet, TouchableOpacity, View, } from 'react-native'
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -80,29 +80,37 @@ function AattendanceClockInTabs() {
 
 
 
-const verifyIsLogin = async () => {
-  let tokenValue = await Storage.get('EWS_Token_RN')
-  console.log('tokenValue', tokenValue)
-  return tokenValue
-}
+
 
 
 // 第一层级路由
-function App() {
-  const [loginState, setLoginState] = useState(false);
+ function App() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    Storage.get('EWS_Token_RN').then((tokenValue) => {
+      let isLoggedIn = tokenValue?true:false;
+      // 在异步操作完成后设置相应的状态变量
+      setIsLoggedIn(isLoggedIn);
+      setIsLoading(false);
+    });
+  }, []);
+
+  if (isLoading) {
+    return <View><Text>Loading...</Text></View>;
+  }
+
+
   
-  verifyIsLogin().then(res => {
-    if (res) {
-      setLoginState(true)
-    }
-  })
+
 
   return (
     <SafeAreaView style={[styles.box]}>
       <NavigationContainer>
         {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
         
-        <Stack.Navigator initialRouteName={loginState?'Home':'Login'}>
+        <Stack.Navigator initialRouteName={isLoggedIn ? 'Home' : 'Login'}>
           {/* 一级路由tab页 */}
           <Stack.Screen name="RoutingLevelOneTabs" component={RoutingLevelOneTabs} options={{ title: '一级路由配置', headerShown: false }} />
           {/* 组织生活tab页 */}
