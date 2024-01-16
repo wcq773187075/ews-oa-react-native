@@ -32,6 +32,7 @@ import { Text } from 'react-native-animatable';
 // 路由引入end
 
 import Storage from './src/Storage';
+import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
 
 
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
@@ -114,7 +115,7 @@ function App() {
         <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }}/>
 
           {/* 德育 */}
-          {/* <Stack.Screen name='ClassWorkClass' component={ClassWorkClass} options={({ navigation }) => ({
+          <Stack.Screen name='ClassWorkClass' component={ClassWorkClass} options={({ navigation }) => ({
              title:"班主任工作-班级",
              headerRight: () => (
               <TouchableOpacity
@@ -122,7 +123,7 @@ function App() {
                 style={{ marginRight: 15, }}
               ><Text style={{color:'#007EFF'}}>发布</Text></TouchableOpacity>
             ),
-          })}></Stack.Screen> */}
+          })}></Stack.Screen>
 
 
       </Stack.Navigator>
