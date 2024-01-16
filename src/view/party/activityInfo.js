@@ -119,7 +119,8 @@ const styles = StyleSheet.create({
     },
     but:{
         height:50,
-        color:'blue'
+        color:'blue',
+        fontSize:20
     },
     button: {
         alignItems: 'center',

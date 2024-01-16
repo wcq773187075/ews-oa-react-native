@@ -65,7 +65,7 @@ const Item = ({ title }) => {
   );
 }
 
-const Orgleftmine =()=>{
+const OrgLifeMine =()=>{
   const renderItem = ({ item }) => (
     <Item title={item} />
   );
@@ -146,4 +146,4 @@ const styles = StyleSheet.create({
   }
 });
 
-export default Orgleftmine;
+export default OrgLifeMine;
