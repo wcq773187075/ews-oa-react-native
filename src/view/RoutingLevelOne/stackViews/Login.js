@@ -13,7 +13,7 @@
 // import RoutingLevelOneTabs from
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableWithoutFeedback } from 'react-native';
+import { SafeAreaView,View, Text, TextInput, Button, Alert, StyleSheet, TouchableWithoutFeedback } from 'react-native';
 import axios from 'react-native-axios';
 import { BASE_URL } from '../../../request/http'
 import CryptoJS from "crypto-js"
@@ -110,7 +110,7 @@ export default function Login({navigation}){
         }
     }
     return (
-        <View style={styles.bodyBox} >
+        <SafeAreaView style={styles.bodyBox} >
             <Text style={styles.tipTitle}>用户名</Text>
             <View style={[styles.cellItem]}>
                 <Text style={styles.iconfontImg} >{'\ue70b'}</Text>
@@ -144,7 +144,7 @@ export default function Login({navigation}){
                 />
             </View>
 
-        </View>
+        </SafeAreaView>
     );
 };
 

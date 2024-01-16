@@ -1,5 +1,5 @@
-import React,{ useState } from 'react';
-import { StyleSheet, TouchableOpacity} from 'react-native'
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, TouchableOpacity } from 'react-native'
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -44,12 +44,6 @@ const Stack = createNativeStackNavigator();
 
 // 一级路由配置tabs页面
 function RoutingLevelOneTabs() {
-  const [loginState, setLoginState] = useState(false);
-  const verifyIsLogin= async()=>{
-    let tokenValue = await Storage.get('EWS_Token_RN')
-    console.log('tokenValue',tokenValue)
-  }
- 
   return (
     <Tab.Navigator>
       <Tab.Screen name="Home" component={Home} options={{ title: '首页' }} />
@@ -85,13 +79,30 @@ function AattendanceClockInTabs() {
 }
 
 
+
+const verifyIsLogin = async () => {
+  let tokenValue = await Storage.get('EWS_Token_RN')
+  console.log('tokenValue', tokenValue)
+  return tokenValue
+}
+
+
 // 第一层级路由
 function App() {
+  const [loginState, setLoginState] = useState(false);
+  
+  verifyIsLogin().then(res => {
+    if (res) {
+      setLoginState(true)
+    }
+  })
+
   return (
     <SafeAreaView style={[styles.box]}>
       <NavigationContainer>
         {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
-        <Stack.Navigator initialRouteName="Login">
+        
+        <Stack.Navigator initialRouteName={loginState?'Home':'Login'}>
           {/* 一级路由tab页 */}
           <Stack.Screen name="RoutingLevelOneTabs" component={RoutingLevelOneTabs} options={{ title: '一级路由配置', headerShown: false }} />
           {/* 组织生活tab页 */}
@@ -99,35 +110,35 @@ function App() {
 
 
 
-        {/* 一级路由同级页面 */}
-        <Stack.Screen name="Login" component={Login}  options={{ title: '登录',headerShown:false }}/>
-        <Stack.Screen name="ToDoList" component={ToDoList} options={{ title: '代办事项' }}/>
-        <Stack.Screen name="ToDoDetail" component={ToDoDetail} options={{ title: '代办事项详情' }}/>
-        <Stack.Screen name="ApprovalDetail" component={ApprovalDetail} options={{ title: '审批事项详情' }}/>
-        {/* 考勤打卡相关 */}
-        <Stack.Screen name="AattendanceClockInTabs" component={AattendanceClockInTabs} options={{ title: '考勤打卡' }} />
-        <Stack.Screen name="LeaveApplication" component={LeaveApplication} options={{ title: '请假申请' }} />
+          {/* 一级路由同级页面 */}
+          <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />
+          <Stack.Screen name="ToDoList" component={ToDoList} options={{ title: '代办事项' }} />
+          <Stack.Screen name="ToDoDetail" component={ToDoDetail} options={{ title: '代办事项详情' }} />
+          <Stack.Screen name="ApprovalDetail" component={ApprovalDetail} options={{ title: '审批事项详情' }} />
+          {/* 考勤打卡相关 */}
+          <Stack.Screen name="AattendanceClockInTabs" component={AattendanceClockInTabs} options={{ title: '考勤打卡' }} />
+          <Stack.Screen name="LeaveApplication" component={LeaveApplication} options={{ title: '请假申请' }} />
 
-        {/* 党委相关 */}
-        <Stack.Screen name="ReleaseActivity" component={ReleaseActivity} options={{ title: '发布活动' }}/>
-        <Stack.Screen name="SelectPersonnel" component={SelectPersonnel} options={{ title: '选择人员' }}/>
-        <Stack.Screen name="SelectLocation" component={SelectLocation} options={{ title: '选择地点' }}/>
-        <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }}/>
+          {/* 党委相关 */}
+          <Stack.Screen name="ReleaseActivity" component={ReleaseActivity} options={{ title: '发布活动' }} />
+          <Stack.Screen name="SelectPersonnel" component={SelectPersonnel} options={{ title: '选择人员' }} />
+          <Stack.Screen name="SelectLocation" component={SelectLocation} options={{ title: '选择地点' }} />
+          <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }} />
 
           {/* 德育 */}
           <Stack.Screen name='ClassWorkClass' component={ClassWorkClass} options={({ navigation }) => ({
-             title:"班主任工作-班级",
-             headerRight: () => (
+            title: "班主任工作-班级",
+            headerRight: () => (
               <TouchableOpacity
                 onPress={() => navigation.navigate("Home")}
                 style={{ marginRight: 15, }}
-              ><Text style={{color:'#007EFF'}}>发布</Text></TouchableOpacity>
+              ><Text style={{ color: '#007EFF' }}>发布</Text></TouchableOpacity>
             ),
           })}></Stack.Screen>
 
 
-      </Stack.Navigator>
-    </NavigationContainer>
+        </Stack.Navigator>
+      </NavigationContainer>
     </SafeAreaView>
   );
 }
@@ -135,7 +146,7 @@ function App() {
 export default App;
 
 const styles = StyleSheet.create({
-  box:{
-    flex:1
+  box: {
+    flex: 1
   }
 })
