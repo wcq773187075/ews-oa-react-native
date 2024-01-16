@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
+  TextInput,
 } from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import {useState, useRef} from 'react';
@@ -15,6 +16,10 @@ import SpliteLine from '../../component/SpliteLine';
 
 export default function LeaveApplication({navigation}) {
   const [selectedValue, setSelectedValue] = useState('');
+  const [formValue, setFormValue] = useState({
+    day: '',
+    remark: '',
+  });
   const pickerRef = useRef();
 
   const test = () => {
@@ -26,34 +31,75 @@ export default function LeaveApplication({navigation}) {
       <View>
         {/* 请假类型 */}
         <TouchableOpacity style={styles.formItem} onPress={() => test()}>
-          <Text>请假类型</Text>
-          <Text>请选择</Text>
+          <Text style={styles.formItemTitleText}>请假类型</Text>
+          <Text style={styles.formItemValueTextNotHave}>请选择</Text>
         </TouchableOpacity>
         {/* 开始时间 */}
-        <TouchableOpacity style={[styles.formItem,{marginTop:10}]} onPress={() => test()}>
-          <Text>开始时间</Text>
-          <Text>请选择</Text>
+        <TouchableOpacity
+          style={[styles.formItem, {marginTop: 10}]}
+          onPress={() => test()}>
+          <Text style={styles.formItemTitleText}>开始时间</Text>
+          <Text style={styles.formItemValueTextNotHave}>请选择</Text>
         </TouchableOpacity>
-        <SpliteLine lineStyle={{width:'90%'}} contentStyle={{display:'flex',flexDirection:'row',justifyContent:'center'}}></SpliteLine>
+        <SpliteLine
+          lineStyle={{width: '90%'}}
+          contentStyle={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'center',
+          }}></SpliteLine>
 
         {/* 结束时间 */}
         <TouchableOpacity style={styles.formItem} onPress={() => test()}>
-          <Text>结束时间</Text>
-          <Text>请选择</Text>
+          <Text style={styles.formItemTitleText}>结束时间</Text>
+          <Text style={styles.formItemValueTextNotHave}>请选择</Text>
         </TouchableOpacity>
         {/* 请假时长 */}
-        <TouchableOpacity style={styles.formItem} onPress={() => test()}>
-          <Text>请假时长</Text>
-          <Text>天</Text>
+        <View style={styles.formItem}>
+          <Text style={styles.formItemTitleText}>请假时长</Text>
+          <View style={styles.formItemTitleText}>
+            <TextInput
+              style={{
+                height: 40,
+                width: 60,
+                borderColor: '#888888',
+                borderWidth: 1,
+              }}
+              placeholder="请输入"
+              onChangeText={text =>
+                setFormValue({...formValue, day: text.replace(/[^0-9]/g, '')})
+              }
+            />
+            <Text>天</Text>
+          </View>
+        </View>
+        {/* 请假事由 */}
+        <View style={{backgroundColor: 'white', padding: 20, marginTop: 10}}>
+          <Text style={styles.formItemTitleText}>请假事由</Text>
+          <TextInput
+            style={{
+              height: 60,
+              borderColor: '#888888',
+              borderWidth: 1,
+              marginTop: 10,
+            }}
+            placeholder="请输入请假事由"
+            onChangeText={text => setFormValue({...formValue, remark: text})}
+          />
+        </View>
+        {/* 附件说明 */}
+        <TouchableOpacity style={[styles.formItem,{marginTop:10}]} onPress={() => test()}>
+          <Text style={styles.formItemTitleText}>附件说明</Text>
+          <Text style={styles.formItemValueTextNotHave}>请选择</Text>
         </TouchableOpacity>
       </View>
+
       {/* 表单end */}
 
       {/* 选择框，不用管 */}
       <View style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}>
         <Picker
           ref={pickerRef}
-          mode="dropdown"
           selectedValue={selectedValue}
           onValueChange={itemValue => setSelectedValue(itemValue)}>
           <Picker.Item label="Option 1" value="option1" />
@@ -76,7 +122,15 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingRight: 20,
   },
-  formItemTitleText:{
-    color:'#101010',
+  formItemTitleText: {
+    color: '#101010',
+    fontSize: 16,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  formItemValueTextNotHave: {
+    color: '#888888',
+    fontSize: 16,
   },
 });
