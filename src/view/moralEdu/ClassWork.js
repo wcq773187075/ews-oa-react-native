@@ -1,0 +1,22 @@
+import { StyleSheet, Text, View } from 'react-native'
+import React from 'react'
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import MyClass from './MyClass';
+import MyWork from './MyWork';
+import Icon from 'react-native-vector-icons/Ionicons'
+const Tab = createBottomTabNavigator();
+const ClassWork = () => {
+  return (
+    <View style={{flex:1}}>
+      <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#007EFF', tabBarInactiveTintColor: '#999' }}>
+      <Tab.Screen name="MyClass" component={MyClass} options={{ title: '我的班级', headerShown: false,
+      tabBarIcon:({tintColor})=><Text style={[{fontFamily:'iconfont',fontSize:23,color:'#007EFF'}]} >{'\ue6c8'}</Text>}} />
+      <Tab.Screen name="MyWork" component={MyWork} options={{ title: '我的工作', headerShown: false,tabBarIcon: ({ color, size }) => <Icon name="add" size={size} color={color} /> }} />
+    </Tab.Navigator>
+    </View>
+  )
+}
+
+export default ClassWork
+
+const styles = StyleSheet.create({})
