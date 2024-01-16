@@ -13,6 +13,27 @@ import {Picker} from '@react-native-picker/picker';
 import {useState, useRef} from 'react';
 import {Badge} from 'react-native-paper';
 import SpliteLine from '../../component/SpliteLine';
+import DocumentPicker from 'react-native-document-picker';
+
+
+const pickDocument = async () => {
+  try {
+    const res = await DocumentPicker.pick({
+      type: [DocumentPicker.types.allFiles], // 可选择的文件类型
+    });
+    
+    // 在此处处理选定的文件，例如上传至服务器等逻辑
+    console.log(res);
+  } catch (err) {
+    if (DocumentPicker.isCancel(err)) {
+      // 用户取消了选择
+      console.log('用户取消了文件选择');
+    } else {
+      // 其他错误处理
+      console.log('选择文件出错：', err);
+    }
+  }
+};
 
 export default function LeaveApplication({navigation}) {
   const [selectedValue, setSelectedValue] = useState('');
@@ -23,7 +44,8 @@ export default function LeaveApplication({navigation}) {
   const pickerRef = useRef();
 
   const test = () => {
-    pickerRef.current.focus();
+    // pickerRef.current.focus();
+    pickDocument();
   };
   return (
     <ScrollView style={(flex = 1)}>
