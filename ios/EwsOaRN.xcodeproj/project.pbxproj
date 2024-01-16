@@ -8,12 +8,20 @@
 
 /* Begin PBXBuildFile section */
 		00E356F31AD99517003FC87E /* EwsOaRNTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* EwsOaRNTests.m */; };
+		04CAEFA5A4F04E44B84264C3 /* iconfont.woff in Resources */ = {isa = PBXBuildFile; fileRef = F6F562C1131C426CA0191F94 /* iconfont.woff */; };
 		0C80B921A6F3F58F76C31292 /* libPods-EwsOaRN.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-EwsOaRN.a */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		2B60CFB73E5B4A25A4983FEA /* demo.css in Resources */ = {isa = PBXBuildFile; fileRef = 23960A5E7B834C8C9CBFDCED /* demo.css */; };
+		35EEF22D15724EF88198BC32 /* iconfont.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1EB2474273934993A72DCCBF /* iconfont.ttf */; };
+		5C25A3F9F7844885B82A13BE /* iconfont.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 6F3E87299125485A833438E1 /* iconfont.woff2 */; };
 		7699B88040F8A987B510C191 /* libPods-EwsOaRN-EwsOaRNTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 19F6CBCC0A4E27FBF8BF4A61 /* libPods-EwsOaRN-EwsOaRNTests.a */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		A084687CB5F24F2A97E49DC7 /* iconfont.json in Resources */ = {isa = PBXBuildFile; fileRef = FD6E2DCA5F794623A4A439AA /* iconfont.json */; };
+		CBDE1652868741EEA3AEA66E /* demo_index.html in Resources */ = {isa = PBXBuildFile; fileRef = 4E774D4CEE154A45A8F5F49A /* demo_index.html */; };
+		ED1555A8A1EB4402888BD73B /* iconfont.js in Resources */ = {isa = PBXBuildFile; fileRef = F95847FC004946FFA9B3E9AD /* iconfont.js */; };
+		F79BF954D20743E782E43D04 /* iconfont.css in Resources */ = {isa = PBXBuildFile; fileRef = 1F8DAE862CD34D74A25B81CF /* iconfont.css */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,13 +45,21 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = EwsOaRN/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = EwsOaRN/main.m; sourceTree = "<group>"; };
 		19F6CBCC0A4E27FBF8BF4A61 /* libPods-EwsOaRN-EwsOaRNTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-EwsOaRN-EwsOaRNTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1EB2474273934993A72DCCBF /* iconfont.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.ttf; path = ../src/assets/fonts/iconfont.ttf; sourceTree = "<group>"; };
+		1F8DAE862CD34D74A25B81CF /* iconfont.css */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.css; path = ../src/assets/fonts/iconfont.css; sourceTree = "<group>"; };
+		23960A5E7B834C8C9CBFDCED /* demo.css */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = demo.css; path = ../src/assets/fonts/demo.css; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-EwsOaRN.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EwsOaRN.debug.xcconfig"; path = "Target Support Files/Pods-EwsOaRN/Pods-EwsOaRN.debug.xcconfig"; sourceTree = "<group>"; };
+		4E774D4CEE154A45A8F5F49A /* demo_index.html */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = demo_index.html; path = ../src/assets/fonts/demo_index.html; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-EwsOaRN.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EwsOaRN.release.xcconfig"; path = "Target Support Files/Pods-EwsOaRN/Pods-EwsOaRN.release.xcconfig"; sourceTree = "<group>"; };
 		5B7EB9410499542E8C5724F5 /* Pods-EwsOaRN-EwsOaRNTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EwsOaRN-EwsOaRNTests.debug.xcconfig"; path = "Target Support Files/Pods-EwsOaRN-EwsOaRNTests/Pods-EwsOaRN-EwsOaRNTests.debug.xcconfig"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-EwsOaRN.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-EwsOaRN.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6F3E87299125485A833438E1 /* iconfont.woff2 */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.woff2; path = ../src/assets/fonts/iconfont.woff2; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = EwsOaRN/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		89C6BE57DB24E9ADA2F236DE /* Pods-EwsOaRN-EwsOaRNTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EwsOaRN-EwsOaRNTests.release.xcconfig"; path = "Target Support Files/Pods-EwsOaRN-EwsOaRNTests/Pods-EwsOaRN-EwsOaRNTests.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		F6F562C1131C426CA0191F94 /* iconfont.woff */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.woff; path = ../src/assets/fonts/iconfont.woff; sourceTree = "<group>"; };
+		F95847FC004946FFA9B3E9AD /* iconfont.js */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.js; path = ../src/assets/fonts/iconfont.js; sourceTree = "<group>"; };
+		FD6E2DCA5F794623A4A439AA /* iconfont.json */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.json; path = ../src/assets/fonts/iconfont.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -122,6 +138,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				FF8F8EE64D2745ECB591449B /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -146,6 +163,22 @@
 				89C6BE57DB24E9ADA2F236DE /* Pods-EwsOaRN-EwsOaRNTests.release.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		FF8F8EE64D2745ECB591449B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				1EB2474273934993A72DCCBF /* iconfont.ttf */,
+				23960A5E7B834C8C9CBFDCED /* demo.css */,
+				4E774D4CEE154A45A8F5F49A /* demo_index.html */,
+				1F8DAE862CD34D74A25B81CF /* iconfont.css */,
+				F95847FC004946FFA9B3E9AD /* iconfont.js */,
+				FD6E2DCA5F794623A4A439AA /* iconfont.json */,
+				F6F562C1131C426CA0191F94 /* iconfont.woff */,
+				6F3E87299125485A833438E1 /* iconfont.woff2 */,
+			);
+			name = Resources;
+			path = "";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -243,6 +276,14 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				35EEF22D15724EF88198BC32 /* iconfont.ttf in Resources */,
+				2B60CFB73E5B4A25A4983FEA /* demo.css in Resources */,
+				CBDE1652868741EEA3AEA66E /* demo_index.html in Resources */,
+				F79BF954D20743E782E43D04 /* iconfont.css in Resources */,
+				ED1555A8A1EB4402888BD73B /* iconfont.js in Resources */,
+				A084687CB5F24F2A97E49DC7 /* iconfont.json in Resources */,
+				04CAEFA5A4F04E44B84264C3 /* iconfont.woff in Resources */,
+				5C25A3F9F7844885B82A13BE /* iconfont.woff2 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

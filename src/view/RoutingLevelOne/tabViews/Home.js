@@ -16,7 +16,7 @@ export default function Home({navigation}) {
               />
                <Button
                 title="Go to 班主任工作-班级"
-                onPress={() => navigation.navigate('ClassWorkClass')}
+                onPress={() => navigation.navigate('ClassWork')}
               />
       </Text>
       </View>
