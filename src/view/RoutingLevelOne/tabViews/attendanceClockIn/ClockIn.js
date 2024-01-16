@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   // 顶部
   top: {
     height: 60,
-    borderBottomWidth: 2,
+    borderBottomWidth: 1,
     borderBlockColor: '#ECECEC',
     display: 'flex',
     flexDirection: 'row',
