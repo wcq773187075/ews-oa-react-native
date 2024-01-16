@@ -4,26 +4,26 @@ import React from 'react'
 export default function PartyTab() {
     return (
         <View style={styles.content}>
-        <View style={styles.commonUseContent}>
-            <View style={styles.commonUseItem}>
-                <View style={styles.appModuleLogo}>
-                    <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+            <View style={styles.commonUseContent}>
+                <View style={styles.commonUseItem}>
+                    <View style={styles.appModuleLogo}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>党务</Text>
                 </View>
-                <Text style={styles.appModuleTitle}>党务</Text>
             </View>
-        </View>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
-    content:{
+    content: {
         minHeight: 195,
         backgroundColor: '#fff',
         borderRadius: 5,
         marginBottom: 10,
-        paddingTop:10,
-        paddingBottom:10
+        paddingTop: 10,
+        paddingBottom: 10
     },
     commonUseContent: {
         paddingLeft: 10,

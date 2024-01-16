@@ -3,18 +3,28 @@ import React from 'react'
 
 export default function MoralEducationTab() {
     return (
-        <View style={styles.commonUseContent}>
-            <View style={styles.commonUseItem}>
-                <View style={styles.appModuleLogo}>
-                    <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+        <View style={styles.content}>
+            <View style={styles.commonUseContent}>
+                <View style={styles.commonUseItem}>
+                    <View style={styles.appModuleLogo}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>德育</Text>
                 </View>
-                <Text style={styles.appModuleTitle}>德育</Text>
             </View>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
+    content: {
+        minHeight: 195,
+        backgroundColor: '#fff',
+        borderRadius: 5,
+        marginBottom: 10,
+        paddingTop: 10,
+        paddingBottom: 10
+    },
     commonUseContent: {
         paddingLeft: 10,
         paddingRight: 10,
