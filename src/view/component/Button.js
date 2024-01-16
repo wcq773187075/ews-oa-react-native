@@ -2,7 +2,7 @@ import React,{Component} from 'react'
 import {Text,TouchableOpacity} from 'react-native'
 import PropTypes from 'prop-types'
 let goldenRatio = 0.618//黄金比例
-export default class MyButton extends Component {
+export default class Button extends Component {
     static defaultProps = {
         bgColor:'#000',
         fColor:'#fff',
