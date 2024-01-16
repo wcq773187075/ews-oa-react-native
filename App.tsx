@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React,{ useState } from 'react';
 import { StyleSheet, TouchableOpacity} from 'react-native'
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -31,6 +31,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from 'react-native-animatable';
 // 路由引入end
 
+import Storage from './src/Storage';
+
 
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
@@ -39,9 +41,14 @@ const Stack = createNativeStackNavigator();
 
 
 
-
 // 一级路由配置tabs页面
 function RoutingLevelOneTabs() {
+  const [loginState, setLoginState] = useState(false);
+  const verifyIsLogin= async()=>{
+    let tokenValue = await Storage.get('EWS_Token_RN')
+    console.log('tokenValue',tokenValue)
+  }
+ 
   return (
     <Tab.Navigator>
       <Tab.Screen name="Home" component={Home} options={{ title: '首页' }} />
