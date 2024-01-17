@@ -1,6 +1,6 @@
 import { Text, StyleSheet, View } from 'react-native'
 import React, { Component } from 'react'
-import SpliteLine from '../component/SpliteLine'
+import SpliteLine from '../../component/SpliteLine'
 import PropTypes from 'prop-types'
 
 export default class ClassFormItem extends Component {

@@ -1,14 +1,14 @@
-import { Text, StyleSheet, View } from 'react-native'
+import { Text, StyleSheet, View, TouchableOpacity, Alert } from 'react-native'
 import React, { Component } from 'react'
-import SpliteLine from '../component/SpliteLine'
+import SpliteLine from '../../component/SpliteLine'
 import PropTypes from 'prop-types'
-
+import StudentDetail from '../StudentDetail'
 export default class StudentItem extends Component {
   static defaultProps = {
     name: '',
     no: '',
     job: '',
-    id: ''
+    id: '',
   };
   static propTypes = {
     //标题
@@ -16,17 +16,21 @@ export default class StudentItem extends Component {
     //内容
     no: PropTypes.string,
     job: PropTypes.string,
-    id: PropTypes.string
+    id: PropTypes.string,
+    navigation:PropTypes.object
   }
   render() {
     return (
       <View style={{ backgroundColor: 'white' }}>
+
+        <TouchableOpacity onPress={()=>{this.props.navigation.navigate('StudentDetail')}}>
         <View style={{ flexDirection: "row", alignItems: 'center', height: 55 }}>
           <View style={styles.name}><Text style={{ color: 'white' }}>{this.props.name.slice(-1)}</Text></View>
           <Text style={[styles.label]}>{this.props.name}</Text>
           <Text style={[styles.content]}>{this.props.no}</Text>
           <Text style={[styles.content, { paddingLeft: 10 }]}>{this.props.job}</Text>
         </View>
+        </TouchableOpacity>
         <SpliteLine style={[styles.line]} />
       </View>
     )

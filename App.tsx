@@ -33,6 +33,7 @@ import { Text } from 'react-native-animatable';
 
 import Storage from './src/Storage';
 import ClassWork from './src/view/moralEdu/ClassWork';
+import StudentDetail from './src/view/moralEdu/StudentDetail';
 
 
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
@@ -46,7 +47,7 @@ const Stack = createNativeStackNavigator();
 function RoutingLevelOneTabs() {
   return (
     <Tab.Navigator>
-      <Tab.Screen name="Home" component={Home} options={{ title: '首页' }} />
+      <Tab.Screen name="Home" component={Home} options={{ title: '首页' ,headerShown:false}} />
       <Tab.Screen name="Document" component={Document} options={{ title: '文档' }} />
       <Tab.Screen name="Staging" component={Staging} options={{ title: '工作台' }} />
       <Tab.Screen name="AddressBook" component={AddressBook} options={{ title: '通讯录' }} />
@@ -143,6 +144,7 @@ function AattendanceClockInTabs() {
               ><Text style={{color:'#007EFF'}}>发布</Text></TouchableOpacity>
             ),
           })}></Stack.Screen>
+          <Stack.Screen name='StudentDetail' component={StudentDetail} options={{ title: '学生信息' }} />
 
 
         </Stack.Navigator>

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Text, ScrollView, Button, StyleSheet, View, Image } from 'react-native';
+import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 
@@ -34,12 +34,14 @@ export default function Home({ navigation }) {
       <View style={styles.noticeBox}>
         <Text style={styles.noticeTag}>公告</Text>
         <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail">关于2024元旦学校放假通知关于2024元旦学校放假通知</Text>
-        <Text style={styles.noticeMore} onPress={() => { navigation.navigate('') }} >更多</Text>
+        <TouchableOpacity onPress={() => navigation.navigate('')} >
+          <Text style={styles.noticeMore}>更多</Text>
+        </TouchableOpacity>
       </View>
       <View style={styles.topControl}>
         {/* 考勤打卡、发起申请、待办事项、工作汇报 */}
         <View style={styles.tabBox}>
-          <View style={styles.tabItem}>
+          <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.tabItem}>
             <View style={styles.tabImgBox}>
               <Image
                 style={styles.tabImg}
@@ -47,8 +49,8 @@ export default function Home({ navigation }) {
               />
             </View>
             <Text style={styles.tabTiitle}>考勤打卡</Text>
-          </View>
-          <View style={styles.tabItem}>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.tabItem}>
             <View style={styles.tabImgBox}>
               <Image
                 style={styles.tabImg}
@@ -56,8 +58,8 @@ export default function Home({ navigation }) {
               />
             </View>
             <Text style={styles.tabTiitle}>发起申请</Text>
-          </View>
-          <View style={styles.tabItem}>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('ToDoList')} style={styles.tabItem} >
             <View style={styles.tabImgBox}>
               <Image
                 style={styles.tabImg}
@@ -67,8 +69,8 @@ export default function Home({ navigation }) {
             <Text style={styles.tabTiitle}>
               <View style={styles.tipDot}></View> 待办事项
             </Text>
-          </View>
-          <View style={styles.tabItem}>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.tabItem}>
             <View style={styles.tabImgBox}>
               <Image
                 style={styles.tabImg}
@@ -76,12 +78,12 @@ export default function Home({ navigation }) {
               />
             </View>
             <Text style={styles.tabTiitle}>工作汇报</Text>
-          </View>
+          </TouchableOpacity>
         </View>
         <SpliteLine color='#000'></SpliteLine>
         {/* 消息 */}
         <View style={styles.msgBox}>
-          <View style={styles.msgItem}>
+          <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.msgItem}>
             <View style={styles.msgLeft}>
               <View style={styles.msgDot}></View>
               <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
@@ -89,8 +91,8 @@ export default function Home({ navigation }) {
               </Text>
             </View>
             <Text style={styles.msgDate}>01-17 24:00</Text>
-          </View>
-          <View style={styles.msgItem}>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.msgItem}>
             <View style={styles.msgLeft}>
               <View style={styles.msgDot}></View>
               <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
@@ -98,7 +100,7 @@ export default function Home({ navigation }) {
               </Text>
             </View>
             <Text style={styles.msgDate}>01-17 24:00</Text>
-          </View>
+          </TouchableOpacity>
         </View>
       </View>
       {/* 常用 */}
@@ -108,17 +110,17 @@ export default function Home({ navigation }) {
           <Text style={styles.noticeMore} onPress={() => { navigation.navigate('') }} >更多</Text>
         </View>
         <View style={styles.commonUseContent}>
-          <View style={styles.commonUseItem}>
+          <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.commonUseItem}>
             <View style={styles.appModuleLogo}>
               <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
             </View>
             <Text style={styles.appModuleTitle}>考勤打卡</Text>
-          </View>
+          </TouchableOpacity>
         </View>
       </View>
       {/* 党务、德育、教学、教师、安全、总务。。。 */}
-      <View style={[styles.topControl,styles.bottomBox]}>
-      <HomeMaterialTabs></HomeMaterialTabs>
+      <View style={[styles.topControl, styles.bottomBox]}>
+        <HomeMaterialTabs></HomeMaterialTabs>
       </View>
 
       {/* <Text>
@@ -319,8 +321,8 @@ const styles = StyleSheet.create({
     color: '#000000',
     marginTop: 7
   },
-  bottomBox:{
-    marginBottom:30
+  bottomBox: {
+    marginBottom: 30
   }
 
 })

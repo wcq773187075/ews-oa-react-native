@@ -1,6 +1,6 @@
 import { Alert, StyleSheet, Text, View } from 'react-native'
 import React from 'react'
-import ClassFormItem from './ClassFormItem'
+import ClassFormItem from './component/ClassFormItem'
 const dataList=["1","23","3"]
 const TabTimetable = () => {
     return (
