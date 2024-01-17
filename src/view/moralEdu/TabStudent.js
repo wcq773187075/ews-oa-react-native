@@ -23,11 +23,5 @@ const TabStudent = ({}) => {
 export default TabStudent
 
 const styles = StyleSheet.create({
-    title: {
-        paddingLeft: 20,
-        paddingBottom: 5,
-        paddingTop: 5,
-        fontSize: 12,
-        color: '#909091'
-    }
+  
 })

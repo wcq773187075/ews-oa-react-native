@@ -29,10 +29,10 @@ const PartyNavigator=()=> {
   return (
     <NavigationContainer>
       <Tab.Navigator
-        
         screenOptions={{
           tabBarLabelStyle: { fontSize: 13, fontFamily:'bold' },
-          activeTintColor:'#007EFF',inactiveTintColor: '#999'
+          tabBarActiveTintColor:'#007EFF',
+          tabBarInactiveTintColor: '#999'
         }}
       >
         <Tab.Screen name="党员发展" component={PartyPublic1} />
@@ -49,7 +49,7 @@ const PartyNavigator=()=> {
 const styles = StyleSheet.create({
   input:{
     height: 45, 
-    borderColor: '#F0F0F0',
+    borderColor: '#dddd', 
     borderWidth: 1,
     padding: 10,
     margin:20,
