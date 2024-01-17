@@ -38,7 +38,7 @@ export function MoralEducationTab({navigation}) {
 
 export function TeachTab() {
     return (
-        <View style={styles.content}>
+        <View style={styles.content} >
             <View style={styles.commonUseContent}>
                 <View style={styles.commonUseItem}>
                     <View style={styles.appModuleLogo}>
