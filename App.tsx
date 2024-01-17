@@ -48,7 +48,7 @@ const Stack = createNativeStackNavigator();
 function RoutingLevelOneTabs() {
   return (
     <Tab.Navigator initialRouteName="Staging">
-      <Tab.Screen name="Home" component={Home} options={{ title: '首页' ,headerShown:false}} />
+      <Tab.Screen name="Home" component={Home} options={{ title: '消息' ,headerShown:false}} />
       <Tab.Screen name="Document" component={Document} options={{ title: '文档' }} />
       <Tab.Screen name="Staging" component={Staging} options={{ title: '工作' }} />
       <Tab.Screen name="AddressBook" component={AddressBook} options={{ title: '通讯录' }} />
