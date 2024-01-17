@@ -4,7 +4,7 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 
 const Tab = createMaterialTopTabNavigator();
 
-export  function PartyTab() {
+export function PartyTab() {
     return (
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
@@ -19,7 +19,7 @@ export  function PartyTab() {
     )
 }
 
-export  function MoralEducationTab() {
+export function MoralEducationTab() {
     return (
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
@@ -78,7 +78,36 @@ export function SecureTab() {
     )
 }
 
-export  function GeneralAffairsTab() {
+export function GeneralAffairsTab() {
+    return (
+        <View style={styles.content}>
+            <View style={styles.commonUseContent}>
+                <View style={styles.commonUseItem}>
+                    <View style={styles.appModuleLogo}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>总务</Text>
+                </View>
+            </View>
+        </View>
+    )
+}
+
+export function OtherTab1() {
+    return (
+        <View style={styles.content}>
+            <View style={styles.commonUseContent}>
+                <View style={styles.commonUseItem}>
+                    <View style={styles.appModuleLogo}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>总务</Text>
+                </View>
+            </View>
+        </View>
+    )
+}
+export function OtherTab2() {
     return (
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
@@ -95,13 +124,25 @@ export  function GeneralAffairsTab() {
 
 export default function HomeMaterialTabs() {
     return (
-        <Tab.Navigator>
+        <Tab.Navigator
+            screenOptions={{
+                tabBarScrollEnabled: true,
+                tabBarItemStyle: { width: 100 },
+            }}
+            tabBarOptions={{
+                activeTintColor: '#007EFF',
+                inactiveTintColor: '#999',
+                tabStyle: { with: 30 }
+            }}
+        >
             <Tab.Screen name="党务" component={PartyTab} />
             <Tab.Screen name="德育" component={MoralEducationTab} />
             <Tab.Screen name="教学" component={TeachTab} />
             <Tab.Screen name="教师" component={TeacherTab} />
             <Tab.Screen name="安全" component={SecureTab} />
             <Tab.Screen name="总务" component={GeneralAffairsTab} />
+            <Tab.Screen name="其它1" component={OtherTab1} />
+            <Tab.Screen name="其它2" component={OtherTab2} />
         </Tab.Navigator>
     );
 }
