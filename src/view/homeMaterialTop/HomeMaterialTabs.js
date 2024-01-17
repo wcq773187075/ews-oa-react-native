@@ -4,34 +4,34 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 
 const Tab = createMaterialTopTabNavigator();
 
-export function PartyTab({navigation}) {
+export function PartyTab({ navigation }) {
     return (
-        <View style={styles.content} onPress={() => navigation.navigate('OrganizationalLifeTabs')}>
+        <View style={styles.content} >
             <View style={styles.commonUseContent}>
-                <View style={styles.commonUseItem}>
+                <TouchableOpacity onPress={() => navigation.navigate('OrganizationalLifeTabs')} style={styles.commonUseItem}>
                     <View style={styles.appModuleLogo}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>组织生活</Text>
-                </View>
+                </TouchableOpacity>
             </View>
         </View>
     )
 }
 
-export function MoralEducationTab({navigation}) {
+export function MoralEducationTab({ navigation }) {
     return (
         <TouchableOpacity onPress={() => navigation.navigate('ClassWork')}>
-        <View style={styles.content}>
-            <View style={styles.commonUseContent}>
-                <View style={styles.commonUseItem}>
-                    <View style={styles.appModuleLogo}>
-                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-                    </View>
-                    <Text style={styles.appModuleTitle}>德育</Text>
+            <View style={styles.content}>
+                <View style={styles.commonUseContent}>
+                    <TouchableOpacity onPress={() => navigation.navigate('ClassWork')} style={styles.commonUseItem}>
+                        <View style={styles.appModuleLogo}>
+                            <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                        </View>
+                        <Text style={styles.appModuleTitle}>德育</Text>
+                    </TouchableOpacity>
                 </View>
             </View>
-        </View>
         </TouchableOpacity>
     )
 }
@@ -40,12 +40,12 @@ export function TeachTab() {
     return (
         <View style={styles.content} >
             <View style={styles.commonUseContent}>
-                <View style={styles.commonUseItem}>
+                <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.commonUseItem}>
                     <View style={styles.appModuleLogo}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>教学</Text>
-                </View>
+                </TouchableOpacity>
             </View>
         </View>
     )
@@ -55,12 +55,12 @@ export function TeacherTab() {
     return (
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
-                <View style={styles.commonUseItem}>
+                <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.commonUseItem}>
                     <View style={styles.appModuleLogo}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>教师</Text>
-                </View>
+                </TouchableOpacity>
             </View>
         </View>
     )
@@ -69,12 +69,12 @@ export function SecureTab() {
     return (
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
-                <View style={styles.commonUseItem}>
+                <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.commonUseItem}>
                     <View style={styles.appModuleLogo}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>安全</Text>
-                </View>
+                </TouchableOpacity>
             </View>
         </View>
     )
@@ -84,47 +84,19 @@ export function GeneralAffairsTab() {
     return (
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
-                <View style={styles.commonUseItem}>
+                <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.commonUseItem}>
                     <View style={styles.appModuleLogo}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>总务</Text>
-                </View>
+                </TouchableOpacity>
             </View>
         </View>
     )
 }
 
-export function OtherTab1() {
-    return (
-        <View style={styles.content}>
-            <View style={styles.commonUseContent}>
-                <View style={styles.commonUseItem}>
-                    <View style={styles.appModuleLogo}>
-                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-                    </View>
-                    <Text style={styles.appModuleTitle}>总务</Text>
-                </View>
-            </View>
-        </View>
-    )
-}
-export function OtherTab2() {
-    return (
-        <View style={styles.content}>
-            <View style={styles.commonUseContent}>
-                <View style={styles.commonUseItem}>
-                    <View style={styles.appModuleLogo}>
-                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-                    </View>
-                    <Text style={styles.appModuleTitle}>总务</Text>
-                </View>
-            </View>
-        </View>
-    )
-}
 
-export default function HomeMaterialTabs({navigation}) {
+export default function HomeMaterialTabs({ navigation }) {
     return (
         <Tab.Navigator
             screenOptions={{
@@ -141,8 +113,6 @@ export default function HomeMaterialTabs({navigation}) {
             <Tab.Screen name="教师" component={TeacherTab} />
             <Tab.Screen name="安全" component={SecureTab} />
             <Tab.Screen name="总务" component={GeneralAffairsTab} />
-            <Tab.Screen name="其它1" component={OtherTab1} />
-            <Tab.Screen name="其它2" component={OtherTab2} />
         </Tab.Navigator>
     );
 }
