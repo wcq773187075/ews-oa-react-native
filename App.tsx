@@ -7,6 +7,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Home from './src/view/RoutingLevelOne/tabViews/Home';
 import Login from './src/view/RoutingLevelOne/stackViews/Login';
 import Staging from './src/view/RoutingLevelOne/tabViews/Staging';
+import News from './src/view/RoutingLevelOne/tabViews/News';
+import NewsDetail from './src/view/RoutingLevelOne/stackViews/NewsDetail';
+
 import Document from './src/view/RoutingLevelOne/tabViews/Document';
 import AddressBook from './src/view/RoutingLevelOne/tabViews/AddressBook';
 import My from './src/view/RoutingLevelOne/tabViews/My';
@@ -48,7 +51,7 @@ const Stack = createNativeStackNavigator();
 function RoutingLevelOneTabs() {
   return (
     <Tab.Navigator initialRouteName="Home">
-      <Tab.Screen name="Staging" component={Staging} options={{ title: '消息' }} />
+      <Tab.Screen name="News" component={News} options={{ title: '消息' }} />
       <Tab.Screen name="Document" component={Document} options={{ title: '文档' }} />
       <Tab.Screen name="Home" component={Home} options={{ title: '工作' ,headerShown:false}} />
       <Tab.Screen name="AddressBook" component={AddressBook} options={{ title: '通讯录' }} />
@@ -124,6 +127,7 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />
           <Stack.Screen name="ToDoList" component={ToDoList} options={{ title: '代办事项' }} />
           <Stack.Screen name="ToDoDetail" component={ToDoDetail} options={{ title: '代办事项详情' }} />
+          <Stack.Screen name="NewsDetail" component={NewsDetail} options={{ title: '消息详情' }} />
           <Stack.Screen name="ApprovalDetail" component={ApprovalDetail} options={{ title: '审批事项详情' }} />
           {/* 考勤打卡相关 */}
           <Stack.Screen name="AattendanceClockInTabs" component={AattendanceClockInTabs} options={{ title: '考勤打卡' }} />
