@@ -8,6 +8,8 @@ import {
   ScrollView,
   StyleSheet,
   TextInput,
+  Image,
+  Alert,
 } from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import {useState, useRef} from 'react';
@@ -16,6 +18,7 @@ import SpliteLine from '../../component/SpliteLine';
 import DocumentPicker from 'react-native-document-picker';
 import axios from 'react-native-axios';
 import {BASE_URL} from '../../../request/http';
+import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 
 export default function LeaveApplication({navigation}) {
   const [selectedValue, setSelectedValue] = useState('');
@@ -56,41 +59,12 @@ export default function LeaveApplication({navigation}) {
       });
       const formData = new FormData();
       formData.append('file', res[0]);
-
-      const fileRes = await axios({
-        method: 'POST',
-        url: `${BASE_URL}/framework/boot/file/upload`,
-        data: formData,
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-      if (fileRes.data.file) {
-        console.log(formValue.fileList);
-
-        setFormValue({
-          ...formValue,
-          fileList: [
-            ...formValue.fileList,
-            {
-              name: res[0].name,
-              type: res[0].type,
-              size: res[0].size,
-              path: fileRes.data.path,
-              file: fileRes.data.file,
-            },
-          ],
-        });
-        console.log(formValue);
-      } else {
-        Alert.alert('提示', '上传失败', [
-          {
-            text: '确定',
-            onPress: () => {},
-            style: 'default',
-          },
-        ]);
+      let file = {
+        name: res[0].name,
+        type: res[0].type,
+        size: res[0].size,
       }
+      fileUploadHandle(formData,file)
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         // 用户取消了选择
@@ -102,11 +76,82 @@ export default function LeaveApplication({navigation}) {
     }
   };
 
+  // 上传文件
+  const fileUploadHandle = async(formData,file)=>{
+    const fileRes = await axios({
+      method: 'POST',
+      url: `${BASE_URL}/framework/boot/file/upload`,
+      data: formData,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    console.log(fileRes);
+    if (fileRes.data.file) {
+
+      setFormValue({
+        ...formValue,
+        fileList: [
+          ...formValue.fileList,
+          {
+            ...file,
+            path: fileRes.data.path,
+            file: fileRes.data.file,
+          },
+        ],
+      });
+    } else {
+      Alert.alert('提示', '上传失败', [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
+    }
+  }
 
   const test = () => {
     // pickerRef.current.focus();
     pickDocument();
   };
+
+
+
+
+
+  // 使用照相机拍照上传
+  const handleImagePicker = (method) => {
+    const options = {
+      mediaType: 'photo',
+      quality: 1,
+    };
+    // launchImageLibrary 从相册选
+    // launchCamera 拍照
+    method(options, (response) => {
+      console.log('Response:', response);
+      if (response.didCancel) {
+        console.log('User cancelled image picker');
+      } else if (response.error) {
+        console.log('ImagePicker Error:', response.error);
+      } else if (response.assets) {
+        const formData = new FormData();
+        response.assets[0].name = response.assets[0].fileName
+        formData.append('file', response.assets[0]);
+        let file = {
+          name:  response.assets[0].fileName,
+          type:  response.assets[0].type,
+          size:  response.assets[0].fileSize,
+        }
+        fileUploadHandle(formData,file)
+      }
+    });
+  };
+
+
+
+
+
   return (
     <ScrollView style={(flex = 1)}>
       {/* 表单start */}
@@ -216,6 +261,11 @@ export default function LeaveApplication({navigation}) {
       </View>
 
       {/* 表单end */}
+
+      <View>
+      <Button title="拍摄照片" onPress={()=>handleImagePicker(launchCamera)} />
+      <Button title="选择照片" onPress={()=>handleImagePicker(launchImageLibrary)} />
+    </View>
 
       {/* 选择框，不用管 */}
       <View style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}>
