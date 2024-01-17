@@ -57,7 +57,7 @@ export default function Home({ navigation }) {
             </View>
             <Text style={styles.tabTiitle}>发起申请</Text>
           </View>
-          <View style={styles.tabItem}>
+          <View style={styles.tabItem} onPress={()=>{navigation.navigate('ToDoList')}}>
             <View style={styles.tabImgBox}>
               <Image
                 style={styles.tabImg}

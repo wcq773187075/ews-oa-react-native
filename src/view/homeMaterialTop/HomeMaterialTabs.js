@@ -4,15 +4,15 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 
 const Tab = createMaterialTopTabNavigator();
 
-export function PartyTab() {
+export function PartyTab({navigation}) {
     return (
-        <View style={styles.content}>
+        <View style={styles.content} onPress={() => navigation.navigate('OrganizationalLifeTabs')}>
             <View style={styles.commonUseContent}>
                 <View style={styles.commonUseItem}>
                     <View style={styles.appModuleLogo}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
-                    <Text style={styles.appModuleTitle}>党务</Text>
+                    <Text style={styles.appModuleTitle}>组织生活</Text>
                 </View>
             </View>
         </View>
@@ -122,7 +122,7 @@ export function OtherTab2() {
     )
 }
 
-export default function HomeMaterialTabs() {
+export default function HomeMaterialTabs({navigation}) {
     return (
         <Tab.Navigator
             screenOptions={{
