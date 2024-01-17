@@ -1,6 +1,6 @@
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native'
 import React from 'react'
-import ClassFormItem from './ClassFormItem'
+import ClassFormItem from './component/ClassFormItem'
 const dataList=["dd1","2dd3","3dd","dfdfdfd","dfdf"]
 const TabClass = () => {
     return (
@@ -16,7 +16,7 @@ const TabClass = () => {
             <Text style={[styles.title]}>任课教师</Text>
             {
               dataList.map((item,index)=>{
-                    return (<ClassFormItem  label={item} content={index+""} />)
+                    return (<View key={index}><ClassFormItem  label={item} content={index+""} /></View>)
                 })
               
             }
