@@ -51,13 +51,13 @@ const DATA = [
 const Item = ({ title }) => {
   return (
     <View style={styles.item}>
-      <Text style={styles.title}>{title.title}</Text>
+      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
       <View style={styles.view}>
-        <Text >{title.port}</Text>
+        <Text style={styles.word}>{title.port}</Text>
         <View style={styles.content}>
-            <Text>{title.time}</Text>
+            <Text style={styles.word}>{title.time}</Text>
 
-            <Text >{title.state}</Text>
+            <Text style={styles.word}>{title.state}</Text>
         </View>
       </View>
 
@@ -76,25 +76,30 @@ const Volunteer =()=>{
     Alert.alert(keyword);
   };
   return (
-    <ScrollView style={flex=1}>
-      <TextInput placeholder='搜索'
-      style={styles.input}
-      autoFocus={true}
-      clearButtonMode='while-editing'
-      returnKeyType='search'
-      onSubmitEditing={()=>{
-        toSearch("abcd");
-      }}
-       />
-      <FlatList
+    <View>
+      <View style={styles.search}>
+        <TextInput placeholder='搜索'
+          style={styles.input}
+          autoFocus={true}
+          clearButtonMode='while-editing'
+          returnKeyType='search'
+          placeholderTextColor="#6435c9"// = hint color
+          underlineColorAndroid='transparent'// 下划线透明
+          onSubmitEditing={() => {
+            toSearch("abcd");
+          }}
+        ></TextInput>
+      </View>
+      
+      <FlatList style={{marginBottom:100}}
         data={DATA}
         renderItem={renderItem}
         keyExtractor={item => item.id}
-        ItemSeparatorComponent={()=>{
+        ItemSeparatorComponent={() => {
           return <View style={styles.separator}></View>
         }}
       />
-    </ScrollView>
+    </View>
   )
 }
 
@@ -110,16 +115,19 @@ const styles = StyleSheet.create({
   item: {
     backgroundColor: 'white',
     padding: 20,
-    marginVertical: 8,
-    marginHorizontal: 16,
-    height: 130
+    height: 120
   },
   title: {
-    fontSize: 19,
+    fontSize: 16,
     fontWeight: 'bold',
+    color:'#101010'
   },
   view:{
-    marginTop: 12,
+    marginTop: 15,
+  },
+  word:{
+    color:'#7B7B7B',
+    fontSize:14
   },
   content: {
     marginTop: 8,
@@ -133,16 +141,30 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     color: 'red'
   },
+  icon:{
+    padding:10,
+    marginLeft:100
+  },
   input:{
     height: 45, 
-    borderColor: '#dddd', 
+    borderColor: '#F0F0F0', 
     borderWidth: 2,
-    padding: 2,
-    margin: 16
+    padding: 5,
+    margin: 16,
+    fontSize:16,
+    flex:1
   },
   separator:{
     borderBottomWidth:1,
-    borderBottomColor:'#ddd'
+    borderBottomColor:'#EAEAEA'
+  },
+  search:{
+    backgroundColor: 'white',
+    marginBottom: 10,
+    flexDirection:'row',
+    justifyContent:'center',
+    alignItems:'center',
+    
   }
 });
 

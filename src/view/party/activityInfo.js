@@ -1,84 +1,85 @@
 import React, { Component } from 'react'
-import { View, StyleSheet, Text,Alert, TextInput, ScrollView, Dimensions, Pressable } from 'react-native';
+import { View, StyleSheet, Text,Alert, ScrollView, Dimensions, Pressable } from 'react-native';
 
 const Data = {
-    title:"活动主题",
-    port:"活动地点",
-    type:"活动类型",
-    startTime:"开始时间",
-    endTime:"结束时间",
-    activityInfo:"活动详情活动详情",
-    signPerson:"签到人员",
+    title:"2023年第一次党组织生活茶话会",
+    port:"南校区二楼会议室",
+    type:"会议",
+    startTime:"2023-12-20 10:00",
+    endTime:"2023-12-20 10:00",
+    activityInfo:"2023年第一次党组织生活茶话会",
+    signPerson:"30/39人",
+    
 }
 
 const ActivityItem = (info)=>{
-    console.log(JSON.stringify(info))
+    
     return (
-        <View>
-        <ScrollView>
-            <View style={styles.container}>
-                <View style={styles.item}>
-                    <Text style={styles.texts}>活动主题</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.title}</Text></View>
+        <View  >
+            <ScrollView style={{marginBottom:50}}>
+                <View style={styles.container}>
+                    <View style={styles.item}>
+                        <Text style={styles.texts}>活动主题</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.title}</Text></View>
+                    </View>
+                    <View style={styles.itemBottom}>
+                        <Text style={styles.texts}>活动地点</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.port}</Text></View>
+                    </View>
                 </View>
-                <View style={styles.itemBottom}>
-                    <Text style={styles.texts}>活动地点</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.port}</Text></View>
+                <View style={styles.container}>
+                    <View style={styles.item}>
+                        <Text style={styles.texts}>活动类型</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.type}</Text></View>
+                    </View>
+                    <View style={styles.item}>
+                        <Text style={styles.texts}>开始时间</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.startTime}</Text></View>
+                    </View>
+                    <View style={styles.itemBottom}>
+                        <Text style={styles.texts}>结束时间</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.endTime}</Text></View>
+                    </View>
                 </View>
-            </View>
-            <View style={styles.container}>
-                <View style={styles.item}>
-                    <Text style={styles.texts}>活动类型</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.type}</Text></View>
+                <View style={styles.container}>
+                    <View style={styles.itemBottom}>
+                        <Text style={styles.texts}>活动详情</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.activityInfo}</Text></View>
+                    </View>
                 </View>
-                <View style={styles.item}>
-                    <Text style={styles.texts}>开始时间</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.startTime}</Text></View>
-                </View>
-                <View style={styles.itemBottom}>
-                    <Text style={styles.texts}>结束时间</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.endTime}</Text></View>
-                </View>
-            </View>
-            <View style={styles.container}>
-                <View style={styles.itemBottom}>
-                    <Text style={styles.texts}>活动详情</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.activityInfo}</Text></View>
-                </View>
-            </View>
-            
-            <Text style={styles.title}>活动设置</Text>
 
-            <View style={styles.container}>
-                <View style={styles.item}>
-                    <Text style={styles.texts}>签到人員</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.signPerson}</Text></View>
+                <Text style={styles.title}>活动设置</Text>
+
+                <View style={styles.container}>
+                    <View style={styles.item}>
+                        <Text style={styles.texts}>签到人員</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.signPerson}</Text></View>
+                    </View>
+                    <View style={styles.item}>
+                        <Text style={styles.texts}>请假人员</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.startTime}</Text></View>
+                    </View>
+                    <View style={styles.item}>
+                        <Text style={styles.texts}>签到时间</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.endTime}</Text></View>
+                    </View>
+                    <View style={styles.itemBottom}>
+                        <Text style={styles.texts}>签到地点</Text>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.endTime}</Text></View>
+                    </View>
                 </View>
-                <View style={styles.item}>
-                    <Text style={styles.texts}>请假人员</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.startTime}</Text></View>
-                </View>
-                <View style={styles.item}>
-                    <Text style={styles.texts}>签到时间</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.endTime}</Text></View>
-                </View>
-                <View style={styles.itemBottom}>
-                    <Text style={styles.texts}>签到地点</Text>
-                    <View style={styles.view2}><Text style={styles.texts}>{info.name.endTime}</Text></View>
-                </View>
+
+
+            </ScrollView>
+            <View style={styles.buttons}>
+                <Pressable style={styles.button}>
+                    <Text style={styles.but}>请假</Text>
+                </Pressable>
+                <Pressable style={styles.button}>
+                    <Text style={styles.but}>签到</Text>
+                </Pressable>
             </View>
-            
-            
-        </ScrollView>
-        <View style={styles.buttons}>
-        <Pressable style={styles.button}>
-            <Text style={styles.but}>请假</Text>
-        </Pressable>
-        <Pressable style={styles.button}>
-            <Text style={styles.but}>签到</Text>
-        </Pressable>
-    </View>
-    </View>
+        </View>
       )
 }
 
@@ -98,24 +99,27 @@ const ActivityInfo =()=>{
 
 const styles = StyleSheet.create({
     item:{
-        height:75,
+        height:53,
         flexDirection:'row',     
         borderBottomWidth: 1,
-        borderBottomColor: '#ddd',
+        borderBottomColor: '#F0F0F0',
         alignItems:'center',
     },
     itemBottom:{
-        height:45,
+        height:53,
         flexDirection:'row',     
         alignItems:'center',
     },
     texts:{
-        height:22,
-        fontSize:18,
+        fontSize:16,
+        color:'#666666',
+    },
+    textcontent:{
+        fontSize:16,
+        color:'#101010'
     },
     view2:{
         marginLeft:30,
-        fontFamily:'bold'
     },
     container:{
         padding:10,
@@ -123,16 +127,19 @@ const styles = StyleSheet.create({
         margin:7
     },
     title:{
-        fontSize:18,
-        marginLeft:20
+        fontSize:14,
+        marginLeft:20,
+        color:'#7B7B7B'
     },
     buttons:{
-        flexDirection:'row',
-        justifyContent:'center',
-        alignItems:'flex-end'
+        flexDirection: 'row',
+        justifyContent:'flex-end',
+        position:'absolute',
+        bottom:0
+
     },
     but:{
-        height:50,
+        height:30,
         color:'blue',
         fontSize:20
     },
@@ -145,7 +152,6 @@ const styles = StyleSheet.create({
         elevation: 3,
         backgroundColor: 'white',
         width: Dimensions.get('window').width/2,
-        
       }
 })
 

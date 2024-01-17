@@ -69,7 +69,7 @@ const auditStatus = [
 const Item = ({ title }) => {
   return (
     <View style={styles.item}>
-      <Text style={styles.title}>{title.title}</Text>
+      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
       <View style={styles.view}>
         <Text >{title.port}</Text>
         <View style={styles.content}>
@@ -90,7 +90,7 @@ const PickerItem=(list)=>{
   return(
     
     <View style={styles.pick}>
-    <RNPickerSelect placeholder={placeholder} style={{backgroundColor:'red'}}
+    <RNPickerSelect placeholder={placeholder} 
             onValueChange={(value) => console.log(value)}
             items={list.name}
           />
@@ -124,9 +124,8 @@ const PartyStudy =()=>{
           <PickerItem name={eventType} title='事项类型'></PickerItem>
           <PickerItem name={submitTime} title='提交时间'></PickerItem>
         </View>
-        <View>
+        
           <FlatList
-
               data={DATA}
               renderItem={renderItem}
               keyExtractor={item => item.id}
@@ -134,7 +133,7 @@ const PartyStudy =()=>{
                   return <View style={styles.separator}></View>
               }}
           />
-        </View>    
+        
       </View>
   )
 }
@@ -154,9 +153,8 @@ const styles = StyleSheet.create({
     height: 120
   },
   title: {
-    fontSize: 19,
-    fontWeight: 'bold',
-    color:'black'
+    fontSize: 16,
+    color:'#101010'
   },
   view:{
     marginTop: 15,
@@ -175,14 +173,14 @@ const styles = StyleSheet.create({
   },
   input:{
     height: 45, 
-    borderColor: '#dddd', 
+    borderColor: '#F0F0F0', 
     borderWidth: 2,
     padding: 5,
     margin: 16,
   },
   separator:{
     borderBottomWidth:1,
-    borderBottomColor:'#ddd'
+    borderBottomColor:'#EAEAEA'
   },
   pick:{
     width: Dimensions.get('window').width/4,
@@ -194,6 +192,10 @@ const styles = StyleSheet.create({
     alignItems:'center', 
     backgroundColor:'white',
     marginBottom:5
+  },
+  word:{
+    fontSize:14,
+    color:'#7B7B7B'
   }
 });
 

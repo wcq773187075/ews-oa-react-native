@@ -21,7 +21,7 @@ const InfoItem =(info)=>{
                   <Text style={styles.directionfont}>{info.name.name}</Text>
               </View>
           </View>
-          <View>
+          <View style={{backgroundColor:'white'}}>
               <Text style={styles.content}>{info.name.content}</Text>
           </View>
       </View>
@@ -36,32 +36,31 @@ const PartyPublicInfo = ()=>{
 
 const styles = StyleSheet.create({
     title:{
-      fontSize:25,
-      fontFamily: 'bold',
-      color:'black'
-    
+      marginLeft:22,
+      marginTop:20,
+      fontSize:16,
+      color:'#101010'
     },
     container:{
-        margin:15,
         borderBottomWidth:1,
-        borderBottomColor: '#ddd',
-        
+        borderBottomColor: '#F0F0F0',
+        backgroundColor:'white'
     },
     direction:{
+        marginLeft:22,
         marginTop:8,
         marginBottom:10,
         flexDirection:'row',
-        
     },
     directionfont:{
-        fontSize:18,
-        marginRight:5
+        fontSize:12,
+        marginRight:10,
+        color:'#B0B0B0'
     },
     content:{
-        margin:13,
-        fontSize:19,
-        fontFamily:'bold',
-        color:'black',
+        margin:22,
+        fontSize:14,
+        color:'#101010',
         letterSpacing:1,
         
     }

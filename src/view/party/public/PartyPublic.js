@@ -50,11 +50,11 @@ const DATA = [
 const Item = ({ title }) => {
     return (
       <View style={styles.item}>
-        <Text style={styles.title}>{title.title}</Text>
+        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
         <View style={styles.view}>
-          <Text >{title.type}</Text>
+          <Text style={styles.word}>{title.type}</Text>
           <View style={styles.content}>
-              <Text>{title.time}</Text>
+              <Text style={styles.word}>{title.time}</Text>
           </View>
         </View>
   
@@ -99,8 +99,8 @@ const Item = ({ title }) => {
       height: 100
     },
     title: {
-      fontSize: 19,
-      fontWeight: 'bold',
+      fontSize: 16,
+      color:'#101010'
     },
     view:{
       marginTop: 12,
@@ -119,7 +119,11 @@ const Item = ({ title }) => {
     },
     separator:{
       borderBottomWidth:1,
-      borderBottomColor:'#ddd'
+      borderBottomColor:'#EAEAEA'
+    },
+    word:{
+      fontSize:14,
+      color:'#7B7B7B'
     }
   });
   
