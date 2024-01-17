@@ -125,7 +125,7 @@ const PartyStudy =()=>{
           <PickerItem name={submitTime} title='提交时间'></PickerItem>
         </View>
         
-          <FlatList
+          <FlatList style={{marginBottom:150}}
               data={DATA}
               renderItem={renderItem}
               keyExtractor={item => item.id}
