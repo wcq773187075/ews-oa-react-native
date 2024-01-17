@@ -1,5 +1,5 @@
-import React, { Component } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions} from 'react-native';
+import React, { useState } from 'react'
+import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator} from 'react-native';
 import {Badge ,Icon, Searchbar} from 'react-native-paper';
 
 const DATA = [
@@ -47,7 +47,6 @@ const DATA = [
   }
 ];
 
-
 const Item = ({ title }) => {
   return (
     <View style={styles.item}>
@@ -59,21 +58,39 @@ const Item = ({ title }) => {
             <Text style={styles.word}>{title.state}</Text>
         </View>
       </View>
-
     </View>
   );
 }
 
 const OrgLifeMine =()=>{
+  const [loading, setLoading] = useState(false);
   const renderItem = ({ item }) => (
     <Item title={item} />
   );
-  const clickM = () =>{
-    Alert.alert('Simple Button pressed');
-  };
+  loadData=()=> {
+    Alert.alert("aaaaaaaaa")
+    setLoading(true);
+    setLoading(false)
+  }
   const toSearch = (keyword)=>{
     Alert.alert(keyword);
   };
+  renderLoadMoreView=()=> {
+    return <View style={{alignItems:'center'}}>
+      <ActivityIndicator
+        style={styles.indicator}
+        size={"large"}
+        color={"red"}
+        animating={true}
+      />
+      <Text>正在加载更多</Text>
+    </View>
+  }
+
+  loadMoreData=()=> {
+    //模拟网络请求
+    Alert.alert("加载更多");
+  }
   return (
     <View>
       <View style={styles.search}>
@@ -97,6 +114,14 @@ const OrgLifeMine =()=>{
         ItemSeparatorComponent={() => {
           return <View style={styles.separator}></View>
         }}
+        //下拉刷新
+        refreshing={loading}
+        onRefresh={() => {
+            loadData();
+        }}
+        //上拉加载
+        ListFooterComponent={() => renderLoadMoreView()}
+        onEndReached={() => loadMoreData()}
       />
     </View>
   )

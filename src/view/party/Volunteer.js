@@ -56,7 +56,6 @@ const Item = ({ title }) => {
         <Text style={styles.word}>{title.port}</Text>
         <View style={styles.content}>
             <Text style={styles.word}>{title.time}</Text>
-
             <Text style={styles.word}>{title.state}</Text>
         </View>
       </View>
@@ -69,12 +68,30 @@ const Volunteer =()=>{
   const renderItem = ({ item }) => (
     <Item title={item} />
   );
-  const clickM = () =>{
-    Alert.alert('Simple Button pressed');
-  };
   const toSearch = (keyword)=>{
     Alert.alert(keyword);
   };
+  loadData=()=> {
+    Alert.alert("aaaaaaaaa")
+    setLoading(true);
+    setLoading(false)
+  }
+  renderLoadMoreView=()=> {
+    return <View style={{alignItems:'center'}}>
+      <ActivityIndicator
+        style={styles.indicator}
+        size={"large"}
+        color={"red"}
+        animating={true}
+      />
+      <Text>正在加载更多</Text>
+    </View>
+  }
+
+  loadMoreData=()=> {
+    //模拟网络请求
+    Alert.alert("加载更多");
+  }
   return (
     <View>
       <View style={styles.search}>
@@ -98,6 +115,14 @@ const Volunteer =()=>{
         ItemSeparatorComponent={() => {
           return <View style={styles.separator}></View>
         }}
+        //下拉刷新
+        refreshing={loading}
+        onRefresh={() => {
+            loadData();
+        }}
+        //上拉加载
+        ListFooterComponent={() => renderLoadMoreView()}
+        onEndReached={() => loadMoreData()}
       />
     </View>
   )
