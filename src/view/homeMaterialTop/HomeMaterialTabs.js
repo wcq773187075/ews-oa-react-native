@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 
@@ -19,8 +19,9 @@ export function PartyTab({navigation}) {
     )
 }
 
-export function MoralEducationTab() {
+export function MoralEducationTab({navigation}) {
     return (
+        <TouchableOpacity onPress={() => navigation.navigate('ClassWork')}>
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
                 <View style={styles.commonUseItem}>
@@ -31,6 +32,7 @@ export function MoralEducationTab() {
                 </View>
             </View>
         </View>
+        </TouchableOpacity>
     )
 }
 
