@@ -34,6 +34,7 @@ import { Text } from 'react-native-animatable';
 import Storage from './src/Storage';
 import ClassWork from './src/view/moralEdu/ClassWork';
 import StudentDetail from './src/view/moralEdu/StudentDetail';
+import StudentEdit from './src/view/moralEdu/StudentEdit';
 
 
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
@@ -144,7 +145,8 @@ function AattendanceClockInTabs() {
               ><Text style={{color:'#007EFF'}}>发布</Text></TouchableOpacity>
             ),
           })}></Stack.Screen>
-          <Stack.Screen name='StudentDetail' component={StudentDetail} options={{ title: '学生信息' }} />
+          <Stack.Screen name='StudentDetail' component={StudentDetail} options={{ title: '学生详情' }} />
+          <Stack.Screen name='StudentEdit' component={StudentEdit} options={{ title: '学生信息' }} />
 
 
         </Stack.Navigator>

@@ -6,9 +6,9 @@ import {
 
 class SpliteLine extends PureComponent {
   render () {
-    let { lineHeight, color, lineStyle, contentStyle } = this.props
+    let { lineHeight, color, lineStyle, style } = this.props
     return (
-      <View style={{ backgroundColor: 'white', ...contentStyle }}>
+      <View style={{...style }}>
         <View style={[{ height: 0, borderTopWidth: lineHeight, borderColor: color, opacity: 0.7, margin: StyleSheet.hairlineWidth }, lineStyle]} />
       </View>
     )
@@ -18,7 +18,7 @@ class SpliteLine extends PureComponent {
 SpliteLine.defaultProps = {
   lineHeight: StyleSheet.hairlineWidth,
   color: '#bdbdbd',
-  contentStyle: {}
+  style: {},
 }
 
 export default SpliteLine

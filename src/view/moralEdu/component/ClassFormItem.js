@@ -21,7 +21,7 @@ export default class ClassFormItem extends Component {
             <Text style={[styles.label]}>{this.props.label}</Text>
             <Text style={[styles.content]}>{this.props.content}</Text>
         </View>
-        <SpliteLine style={[styles.line]}/>
+        <SpliteLine style={styles.line}/>
       </View>
     )
   }
@@ -29,8 +29,8 @@ export default class ClassFormItem extends Component {
 
 const styles = StyleSheet.create({ 
     line:{
-        paddingLeft:10,
-        paddingRight:10
+        paddingLeft:20,
+        paddingRight:20
     },
     label:{
         paddingLeft:20,

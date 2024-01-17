@@ -130,11 +130,9 @@ export default function HomeMaterialTabs({navigation}) {
             screenOptions={{
                 tabBarScrollEnabled: true,
                 tabBarItemStyle: { width: 100 },
-            }}
-            tabBarOptions={{
-                activeTintColor: '#007EFF',
-                inactiveTintColor: '#999',
-                tabStyle: { with: 30 }
+                tabBarActiveTintColor:'#007EFF',
+                tabBarInactiveTintColor:"#999",
+                tabStyle:{ with: 30 }
             }}
         >
             <Tab.Screen name="党务" component={PartyTab} />
