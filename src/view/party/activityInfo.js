@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { SafeAreaView, View, FlatList, StyleSheet, Text, StatusBar, Button,Alert, TextInput, ScrollView, Dimensions, Pressable } from 'react-native';
+import { View, StyleSheet, Text,Alert, TextInput, ScrollView, Dimensions, Pressable } from 'react-native';
 
 const Data = {
     title:"活动主题",
@@ -15,6 +15,7 @@ const ActivityItem = (info)=>{
     console.log(JSON.stringify(info))
     return (
         <View>
+        <ScrollView>
             <View style={styles.container}>
                 <View style={styles.item}>
                     <Text style={styles.texts}>活动主题</Text>
@@ -66,17 +67,18 @@ const ActivityItem = (info)=>{
                     <View style={styles.view2}><Text style={styles.texts}>{info.name.endTime}</Text></View>
                 </View>
             </View>
-            <View style={styles.buttons}>
-                <Pressable style={styles.button}>
-                    <Text style={styles.but}>请假</Text>
-                </Pressable>
-                <Pressable style={styles.button}>
-                    <Text style={styles.but}>签到</Text>
-                </Pressable>
-            </View>
             
-        </View>
-        
+            
+        </ScrollView>
+        <View style={styles.buttons}>
+        <Pressable style={styles.button}>
+            <Text style={styles.but}>请假</Text>
+        </Pressable>
+        <Pressable style={styles.button}>
+            <Text style={styles.but}>签到</Text>
+        </Pressable>
+    </View>
+    </View>
       )
 }
 
@@ -96,7 +98,7 @@ const ActivityInfo =()=>{
 
 const styles = StyleSheet.create({
     item:{
-        height:45,
+        height:75,
         flexDirection:'row',     
         borderBottomWidth: 1,
         borderBottomColor: '#ddd',
@@ -126,7 +128,8 @@ const styles = StyleSheet.create({
     },
     buttons:{
         flexDirection:'row',
-        justifyContent:'center'
+        justifyContent:'center',
+        alignItems:'flex-end'
     },
     but:{
         height:50,
