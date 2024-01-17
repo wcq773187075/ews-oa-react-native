@@ -11,37 +11,97 @@ import {
 } from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import {useState, useRef} from 'react';
-import {Badge} from 'react-native-paper';
+import {Badge ,Icon} from 'react-native-paper';
 import SpliteLine from '../../component/SpliteLine';
 import DocumentPicker from 'react-native-document-picker';
-
-
-const pickDocument = async () => {
-  try {
-    const res = await DocumentPicker.pick({
-      type: [DocumentPicker.types.allFiles], // 可选择的文件类型
-    });
-    
-    // 在此处处理选定的文件，例如上传至服务器等逻辑
-    console.log(res);
-  } catch (err) {
-    if (DocumentPicker.isCancel(err)) {
-      // 用户取消了选择
-      console.log('用户取消了文件选择');
-    } else {
-      // 其他错误处理
-      console.log('选择文件出错：', err);
-    }
-  }
-};
+import axios from 'react-native-axios';
+import {BASE_URL} from '../../../request/http';
 
 export default function LeaveApplication({navigation}) {
   const [selectedValue, setSelectedValue] = useState('');
   const [formValue, setFormValue] = useState({
     day: '',
     remark: '',
+    fileList: [],
   });
   const pickerRef = useRef();
+
+  // 上传文件
+  const handleSelectFile=(type)=>{
+    if(type == 'file'){
+      pickDocument()
+    }
+  }
+
+  // 移除文件
+  const removeFile = (file)=>{
+
+    let resultFileList = formValue.fileList.filter(item=>{
+      return item.file != file.file
+    })
+    setFormValue({
+      ...formValue,
+      fileList: [
+        ...resultFileList,
+      ],
+    });
+  }
+
+  // 选择文件
+  const pickDocument = async () => {
+    try {
+      const res = await DocumentPicker.pick({
+        type: [DocumentPicker.types.allFiles], // 可以设置文件类型过滤
+        singleSelection: true,
+      });
+      const formData = new FormData();
+      formData.append('file', res[0]);
+
+      const fileRes = await axios({
+        method: 'POST',
+        url: `${BASE_URL}/framework/boot/file/upload`,
+        data: formData,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      if (fileRes.data.file) {
+        console.log(formValue.fileList);
+
+        setFormValue({
+          ...formValue,
+          fileList: [
+            ...formValue.fileList,
+            {
+              name: res[0].name,
+              type: res[0].type,
+              size: res[0].size,
+              path: fileRes.data.path,
+              file: fileRes.data.file,
+            },
+          ],
+        });
+        console.log(formValue);
+      } else {
+        Alert.alert('提示', '上传失败', [
+          {
+            text: '确定',
+            onPress: () => {},
+            style: 'default',
+          },
+        ]);
+      }
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        // 用户取消了选择
+        console.log('用户取消了文件选择');
+      } else {
+        // 其他错误处理
+        console.log('选择文件出错：', err);
+      }
+    }
+  };
+
 
   const test = () => {
     // pickerRef.current.focus();
@@ -110,10 +170,49 @@ export default function LeaveApplication({navigation}) {
           />
         </View>
         {/* 附件说明 */}
-        <TouchableOpacity style={[styles.formItem,{marginTop:10}]} onPress={() => test()}>
+        <TouchableOpacity
+          style={[styles.formItem, {marginTop: 10}]}
+          onPress={() => handleSelectFile('file')}>
           <Text style={styles.formItemTitleText}>附件说明</Text>
           <Text style={styles.formItemValueTextNotHave}>请选择</Text>
         </TouchableOpacity>
+        {/* 附件预览 start*/}
+        <View style={[{backgroundColor: 'white',paddingBottom:10}]}>
+        {formValue.fileList.length
+          ? formValue.fileList.map(item => {
+              return (
+                <View style={stylesFile.fileItem} key={item.path}>
+                  <View style={stylesFile.fileItemLeft}>
+                    <Icon
+                      source="file"
+                      size={60}
+                    />
+                  </View>
+                  <View style={stylesFile.fileItemMiddle}>
+                    <Text
+                      style={stylesFile.fileItemMiddleTop}
+                      numberOfLines={1}
+                      ellipsizeMode="tail">
+                      {item.name}
+                    </Text>
+                    <Text style={stylesFile.fileItemMiddleBottom}>
+                      {item.size}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    style={stylesFile.fileItemRight}
+                    onPress={() => removeFile(item)}>
+                    <Icon
+                      source="close"
+                      size={30}
+                    />
+                  </TouchableOpacity>
+                </View>
+              );
+            })
+          : ''}
+          </View>
+        {/* 附件预览 end*/}
       </View>
 
       {/* 表单end */}
@@ -154,5 +253,45 @@ const styles = StyleSheet.create({
   formItemValueTextNotHave: {
     color: '#888888',
     fontSize: 16,
+  },
+});
+// 文件上传
+const stylesFile = StyleSheet.create({
+  fileItem: {
+    height: 60,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginLeft: 20,
+    marginRight: 20,
+    backgroundColor: 'white',
+    alignItems: 'center',
+    backgroundColor:'#f2f2f2',
+  },
+  fileItemLeft: {
+    width: 60,
+    height: 60,
+  },
+  fileItemMiddle: {
+    height: 60,
+    flex: 1,
+  },
+  fileItemMiddleTop: {
+    height: 30,
+    lineHeight: 30,
+    color: '#282828',
+  },
+  fileItemMiddleBottom: {
+    height: 30,
+    lineHeight: 30,
+    color: '#a5a5a5',
+  },
+  fileItemRight: {
+    width: 40,
+    height: 60,
+    lineHeight:60,
+    display:'flex',
+    alignItems:'center',
+    justifyContent:'center',
   },
 });
