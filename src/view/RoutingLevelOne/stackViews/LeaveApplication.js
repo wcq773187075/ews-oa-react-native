@@ -21,7 +21,10 @@ import {BASE_URL} from '../../../request/http';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 
 export default function LeaveApplication({navigation}) {
-  const [selectedValue, setSelectedValue] = useState('');
+  const [selectedValue, setSelectedValue] = useState(null);
+  const [currentSelectKey, setSurrentSelectKey] = useState('');
+  const [selecteOption, setSelecteOption] = useState([
+  ]);
   const [formValue, setFormValue] = useState({
     day: '',
     remark: '',
@@ -38,7 +41,6 @@ export default function LeaveApplication({navigation}) {
 
   // 移除文件
   const removeFile = (file)=>{
-
     let resultFileList = formValue.fileList.filter(item=>{
       return item.file != file.file
     })
@@ -86,7 +88,6 @@ export default function LeaveApplication({navigation}) {
         'Content-Type': 'multipart/form-data',
       },
     });
-    console.log(fileRes);
     if (fileRes.data.file) {
 
       setFormValue({
@@ -111,12 +112,49 @@ export default function LeaveApplication({navigation}) {
     }
   }
 
-  const test = () => {
+  const test = (value) => {
+    console.log('选择了',value);
     // pickerRef.current.focus();
-    pickDocument();
+    // pickDocument();
   };
 
+  // 点击进行选择时，改变展示的可选数据
+  const onClickSelectButton = (currentSelectKey)=>{
+    console.log('点击了选择按钮');
+    // 设置当先进行选择的字段
+    setSurrentSelectKey(currentSelectKey)
+    // 上传附件
+    if(currentSelectKey == 'upLoad'){
+      setSelecteOption([
+        {label:'选择图库',value:'imageLibrary'},
+        {label:'选择相机',value:'camera'},
+        {label:'选择文件',value:'file'},
+      ])
+    }
+    console.log(selecteOption);
 
+    pickerRef.current.focus();
+  }
+
+  // 完成选择时，根据不同的结果做不同的处理
+  const handleClickSelect = (value)=>{
+    console.log(777,value);
+    setSelectedValue(value)
+    // 上传附件
+    if(currentSelectKey == 'upLoad'){
+      console.log('处理选择后的逻辑');
+      handleSelectUploadFile(value)
+    }
+  }
+
+
+  // 处理选择上传附件后的逻辑
+  const handleSelectUploadFile = (value)=>{
+    console.log(9999);
+    if(value == 'camera'){handleImagePicker(launchCamera)}
+    else if(value == 'imageLibrary'){handleImagePicker(launchImageLibrary)}
+    else if(value == 'file'){pickDocument()}
+  }
 
 
 
@@ -129,7 +167,6 @@ export default function LeaveApplication({navigation}) {
     // launchImageLibrary 从相册选
     // launchCamera 拍照
     method(options, (response) => {
-      console.log('Response:', response);
       if (response.didCancel) {
         console.log('User cancelled image picker');
       } else if (response.error) {
@@ -217,7 +254,7 @@ export default function LeaveApplication({navigation}) {
         {/* 附件说明 */}
         <TouchableOpacity
           style={[styles.formItem, {marginTop: 10}]}
-          onPress={() => handleSelectFile('file')}>
+          onPress={() => onClickSelectButton('upLoad')}>
           <Text style={styles.formItemTitleText}>附件说明</Text>
           <Text style={styles.formItemValueTextNotHave}>请选择</Text>
         </TouchableOpacity>
@@ -262,22 +299,33 @@ export default function LeaveApplication({navigation}) {
 
       {/* 表单end */}
 
-      <View>
-      <Button title="拍摄照片" onPress={()=>handleImagePicker(launchCamera)} />
-      <Button title="选择照片" onPress={()=>handleImagePicker(launchImageLibrary)} />
-    </View>
-
       {/* 选择框，不用管 */}
       <View style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}>
+      
         <Picker
           ref={pickerRef}
-          selectedValue={selectedValue}
-          onValueChange={itemValue => setSelectedValue(itemValue)}>
-          <Picker.Item label="Option 1" value="option1" />
-          <Picker.Item label="Option 2" value="option2" />
-          <Picker.Item label="Option 3" value="option3" />
+          onValueChange={itemValue => handleClickSelect(itemValue)}>
+              <Picker.Item label='' value='' enabled={false} style={{opacity: 0, height: 0, position: 'fixed', bottom: 0,}} />
+
+            {
+              selecteOption.map(item=>{
+                return (
+                  <Picker.Item label={item.label} value={item.value} key={item.value} />
+                )
+              })
+            }
+              <Picker.Item label='' value='' enabled={false} style={{opacity: 0, height: 0, position: 'fixed', bottom: 0,}} />
+
         </Picker>
       </View>
+
+      {/* <Picker
+  onValueChange={(itemValue, itemIndex) =>
+    {test(itemValue)}
+  }>
+  <Picker.Item label="Java" value="java" />
+  <Picker.Item label="JavaScript" value="js" />
+</Picker> */}
     </ScrollView>
   );
 }
