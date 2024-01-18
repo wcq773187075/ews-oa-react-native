@@ -33,7 +33,7 @@ const SdutentEditItem = ({ label, content, onChangeText, list, placeholder }) =>
                 />
               </View>
 
-              <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 26, paddingRight: 10 }} >{'\ue6c8'}</Text>
+              <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
             </View>
         }
       </View>

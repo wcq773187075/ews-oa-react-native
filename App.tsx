@@ -46,6 +46,9 @@ import ClassWork from './src/view/moralEdu/ClassWork';
 import StudentDetail from './src/view/moralEdu/StudentDetail';
 import StudentEdit from './src/view/moralEdu/StudentEdit';
 import Volunteer from './src/view/party/Volunteer';
+import ClassCheckList from './src/view/moralEdu/ClassCheckList';
+import ClassWorkUpload from './src/view/moralEdu/ClassWorkUpload';
+import ClassWorkDetail from './src/view/moralEdu/ClassWorkDetail';
 
 
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
@@ -175,6 +178,14 @@ function AattendanceClockInTabs() {
           })}></Stack.Screen>
           <Stack.Screen name='StudentDetail' component={StudentDetail} options={{ title: '学生详情' }} />
           <Stack.Screen name='StudentEdit' component={StudentEdit} options={{ title: '学生信息' }} />
+          <Stack.Screen name='ClassCheckList' component={ClassCheckList} options={({navigation})=>({title:'班级检查',headerRight: () => (
+              <TouchableOpacity
+                onPress={() => navigation.navigate("ClassWorkUpload")}
+                style={{ marginRight: 15, }}
+              ><Text style={{color:'#007EFF'}}>上传</Text></TouchableOpacity>
+            ),})}/>
+          <Stack.Screen name='ClassWorkUpload' component={ClassWorkUpload} options={{title:'上传班级检查'}}></Stack.Screen>
+          <Stack.Screen name='ClassWorkDetail' component={ClassWorkDetail} options={{title:'班级检查'}}></Stack.Screen>
 
 
         </Stack.Navigator>

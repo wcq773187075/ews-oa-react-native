@@ -46,6 +46,12 @@ export function MoralEducationTab({ navigation }) {
                         </View>
                         <Text style={styles.appModuleTitle}>德育</Text>
                     </TouchableOpacity>
+                    <TouchableOpacity onPress={() => navigation.navigate('ClassCheckList')} style={styles.commonUseItem}>
+                        <View style={styles.appModuleLogo}>
+                            <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                        </View>
+                        <Text style={styles.appModuleTitle}>班级检查</Text>
+                    </TouchableOpacity>
                 </View>
             </View>
         </TouchableOpacity>
