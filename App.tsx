@@ -125,8 +125,8 @@ function AattendanceClockInTabs() {
 
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />
-          <Stack.Screen name="ToDoList" component={ToDoList} options={{ title: '代办事项' }} />
-          <Stack.Screen name="ToDoDetail" component={ToDoDetail} options={{ title: '代办事项详情' }} />
+          <Stack.Screen name="ToDoList" component={ToDoList} options={{ title: '待办事项' }} />
+          <Stack.Screen name="ToDoDetail" component={ToDoDetail} options={{ title: '待办事项详情' }} />
           <Stack.Screen name="NewsDetail" component={NewsDetail} options={{ title: '消息详情' }} />
           <Stack.Screen name="ApprovalDetail" component={ApprovalDetail} options={{ title: '审批事项详情' }} />
           {/* 考勤打卡相关 */}

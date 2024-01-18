@@ -69,7 +69,7 @@ export default function ToDoList({ navigation }) {
   // });
   
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       <View style={styles.searchBox}>
         <TextInput placeholder='搜索'
           style={styles.input}

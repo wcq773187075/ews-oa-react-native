@@ -23,6 +23,7 @@
     "react-native-animatable": "^1.4.0",
     "react-native-asset": "^2.1.1",
     "react-native-axios": "^0.17.1",
+    "react-native-calendar-strip": "^2.2.6",
     "react-native-calendars": "^1.1303.0",
     "react-native-document-picker": "^9.1.0",
     "react-native-image-picker": "^7.1.0",
@@ -33,7 +34,8 @@
     "react-native-screens": "^3.29.0",
     "react-native-tab-view": "^3.5.2",
     "react-native-vector-icons": "^10.0.3",
-    "react-native-vision-camera": "^3.7.1"
+    "react-native-vision-camera": "^3.7.1",
+    "react-native-weekly-calendar": "^0.2.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
