@@ -1,5 +1,5 @@
-import React, { Component } from 'react'
-import { SafeAreaView, View, FlatList, StyleSheet, Text, StatusBar, Button,Alert, TextInput, ScrollView, Dimensions } from 'react-native';
+import React, { useState } from 'react'
+import {  ActivityIndicator,View, FlatList, StyleSheet, Text, StatusBar, Button,Alert, TextInput, Dimensions } from 'react-native';
 
 
 const DATA = [
@@ -65,6 +65,7 @@ const Item = ({ title }) => {
 }
 
 const Volunteer =()=>{
+  const [loading, setLoading] = useState(false);
   const renderItem = ({ item }) => (
     <Item title={item} />
   );
