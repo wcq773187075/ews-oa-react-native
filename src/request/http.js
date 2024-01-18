@@ -46,6 +46,23 @@ export const apiPost = async function(url, data) {
 };
  
 // ... 这里还可以根据需要添加更多类型的HTTP请求方法，比如PUT、DELETE等
+// 系统的上传文件接口
+export const apiUpLoad = async function(formData) {
+  console.log(333,formData);
+  try {
+    return await axios({
+      method: 'post',
+      url: `${BASE_URL}/framework/boot/file/upload`,
+      data:formData,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  } catch (error) {
+    console.log('Error in POST request: ', error);
+    throw new Error(error);
+  }
+};
  
 export default {
   setAuthHeader,

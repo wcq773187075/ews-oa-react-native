@@ -15,10 +15,7 @@ import {Picker} from '@react-native-picker/picker';
 import {useState, useRef} from 'react';
 import {Badge ,Icon} from 'react-native-paper';
 import SpliteLine from '../../component/SpliteLine';
-import DocumentPicker from 'react-native-document-picker';
-import axios from 'react-native-axios';
-import {BASE_URL} from '../../../request/http';
-import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import { upLoadFile , getCameraOrImage , getFile} from "../../component/upLoadFile"
 
 export default function LeaveApplication({navigation}) {
   const [selectedValue, setSelectedValue] = useState(null);
@@ -32,12 +29,6 @@ export default function LeaveApplication({navigation}) {
   });
   const pickerRef = useRef();
 
-  // 上传文件
-  const handleSelectFile=(type)=>{
-    if(type == 'file'){
-      pickDocument()
-    }
-  }
 
   // 移除文件
   const removeFile = (file)=>{
@@ -54,54 +45,31 @@ export default function LeaveApplication({navigation}) {
 
   // 选择文件
   const pickDocument = async () => {
-    try {
-      const res = await DocumentPicker.pick({
-        type: [DocumentPicker.types.allFiles], // 可以设置文件类型过滤
-        singleSelection: true,
-      });
-      const formData = new FormData();
-      formData.append('file', res[0]);
-      let file = {
-        name: res[0].name,
-        type: res[0].type,
-        size: res[0].size,
-      }
-      fileUploadHandle(formData,file)
-    } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
-        // 用户取消了选择
-        console.log('用户取消了文件选择');
-      } else {
-        // 其他错误处理
-        console.log('选择文件出错：', err);
-      }
-    }
+    const fileData =  await getFile()
+   if(fileData.status == 'success'){
+    fileUploadHandle(fileData.result.formData,fileData.result.fileInfo)
+   }
+
+
   };
 
   // 上传文件
   const fileUploadHandle = async(formData,file)=>{
-    const fileRes = await axios({
-      method: 'POST',
-      url: `${BASE_URL}/framework/boot/file/upload`,
-      data: formData,
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-    if (fileRes.data.file) {
-
-      setFormValue({
+    const data =await upLoadFile(formData)
+    if(data.status == 'success'){
+            setFormValue({
         ...formValue,
         fileList: [
           ...formValue.fileList,
           {
             ...file,
-            path: fileRes.data.path,
-            file: fileRes.data.file,
+            path: data.result.path,
+            file: data.result.file,
           },
         ],
       });
-    } else {
+    }
+    else {
       Alert.alert('提示', '上传失败', [
         {
           text: '确定',
@@ -150,39 +118,19 @@ export default function LeaveApplication({navigation}) {
 
   // 处理选择上传附件后的逻辑
   const handleSelectUploadFile = (value)=>{
-    console.log(9999);
-    if(value == 'camera'){handleImagePicker(launchCamera)}
-    else if(value == 'imageLibrary'){handleImagePicker(launchImageLibrary)}
+    if(value == 'camera'){handleImagePicker('camera')}
+    else if(value == 'imageLibrary'){handleImagePicker('imageLibrary')}
     else if(value == 'file'){pickDocument()}
   }
 
 
 
-  // 使用照相机拍照上传
-  const handleImagePicker = (method) => {
-    const options = {
-      mediaType: 'photo',
-      quality: 1,
-    };
-    // launchImageLibrary 从相册选
-    // launchCamera 拍照
-    method(options, (response) => {
-      if (response.didCancel) {
-        console.log('User cancelled image picker');
-      } else if (response.error) {
-        console.log('ImagePicker Error:', response.error);
-      } else if (response.assets) {
-        const formData = new FormData();
-        response.assets[0].name = response.assets[0].fileName
-        formData.append('file', response.assets[0]);
-        let file = {
-          name:  response.assets[0].fileName,
-          type:  response.assets[0].type,
-          size:  response.assets[0].fileSize,
-        }
-        fileUploadHandle(formData,file)
-      }
-    });
+  // 相机\选择照片
+  const handleImagePicker = async(type) => {
+   const fileData =  await getCameraOrImage(type)
+   if(fileData.status == 'success'){
+    fileUploadHandle(fileData.result.formData,fileData.result.fileInfo)
+   }
   };
 
 
