@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import {useState, useEffect} from 'react';
+import {getApplyList} from "../../../../request/api/attendanceClockIn"
 
 export default function ClockIn({navigation}) {
   const [workCard, setWorkCard] = useState([
@@ -50,6 +51,12 @@ export default function ClockIn({navigation}) {
       backgroundColor: '#4c8df3',
     },
   ]);
+  const getList = async()=>{
+    const res =  await getApplyList()
+    console.log('99989',res);
+  }
+
+  getList()
 
   // 传入路由名称，跳转
   const navigationGo = path => () => {
