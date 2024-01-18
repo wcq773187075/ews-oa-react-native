@@ -82,16 +82,16 @@ const white = {key: 'white', color: 'white', selectedDotColor: 'white'};
     <ScrollView style={(flex = 1)}>
 
     <View>
-    <ExpandableCalendar  firstDay={1} markedDates={'2024-01-15'}/>
+    {/* <ExpandableCalendar  firstDay={1} markedDates={'2024-01-15'}/> */}
 
-      {/* <CalendarProvider  date={'2024-01-15'}>
-    <Calendar
+      <CalendarProvider  date={'2024-01-15'}>
+    {/* <Calendar
      markingType={'multi-dot'}
       onDayPress={handleDayPress}
       markedDates={markedDates}
-    />
+    /> */}
     <ExpandableCalendar  firstDay={1} markedDates={'2024-01-15'}/>
-    </CalendarProvider> */}
+    </CalendarProvider>
     </View>
     </ScrollView>
   );
