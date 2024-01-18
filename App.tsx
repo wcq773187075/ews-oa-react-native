@@ -29,6 +29,13 @@ import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivi
 import SelectPersonnel from './src/view/RoutingLevelOne/stackViews/SelectPersonnel';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 import OrganizationalActivityDetail from './src/view/RoutingLevelOne/stackViews/OrganizationalActivityDetail';
+//志愿服务
+import MyInitiatedVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyInitiated';
+import InviteMeVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/InviteMe';
+import MyParticipatedInVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyParticipatedIn';
+//党务公开
+import PartyNavigator from './src/view/party/public/PartyNavigator';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
 import { Text } from 'react-native-animatable';
@@ -38,6 +45,7 @@ import Storage from './src/Storage';
 import ClassWork from './src/view/moralEdu/ClassWork';
 import StudentDetail from './src/view/moralEdu/StudentDetail';
 import StudentEdit from './src/view/moralEdu/StudentEdit';
+import Volunteer from './src/view/party/Volunteer';
 
 
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
@@ -71,6 +79,19 @@ function OrganizationalLifeTabs() {
     </Tab.Navigator>
   );
 }
+
+// 志愿服务tabs页面
+function VolunteerTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="MyInitiatedVolunteerTab" component={MyInitiatedVolunteerTab} options={{ title: '我发起的', headerShown: false }} />
+      <Tab.Screen name="InviteMeVolunteerTab" component={InviteMeVolunteerTab} options={{ title: '邀请我的', headerShown: false }} />
+      <Tab.Screen name="MyParticipatedInVolunteerTab" component={MyParticipatedInVolunteerTab} options={{ title: '我参加的', headerShown: false }} />
+    </Tab.Navigator>
+  );
+}
+
+
 
 // 考勤打卡tabs页面
 function AattendanceClockInTabs() {
@@ -121,8 +142,9 @@ function AattendanceClockInTabs() {
           {/* 组织生活tab页 */}
           <Stack.Screen name="OrganizationalLifeTabs" component={OrganizationalLifeTabs} options={{ title: '组织生活', }} />
           
-
-
+          {/* 志愿服务tab页 */}
+          <Stack.Screen name="VolunteerTabs" component={VolunteerTabs} options={{ title: '志愿服务', }} />
+          <Stack.Screen name="PartyNavigator" component={PartyNavigator} options={{ title: '党务公开' }} />
 
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />

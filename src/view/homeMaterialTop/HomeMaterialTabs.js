@@ -1,6 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import PartyNavigator from '../party/public/PartyNavigator';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -13,6 +14,21 @@ export function PartyTab({ navigation }) {
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>组织生活</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity onPress={() => navigation.navigate('VolunteerTabs')} style={styles.commonUseItem}>
+                    <View style={styles.appModuleLogo}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>志愿服务</Text>
+                </TouchableOpacity>
+            
+
+                <TouchableOpacity onPress={() => navigation.navigate('PartyNavigator')} style={styles.commonUseItem}>
+                    <View style={styles.appModuleLogo}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>党务公开</Text>
                 </TouchableOpacity>
             </View>
         </View>
@@ -124,7 +140,7 @@ const styles = StyleSheet.create({
         borderRadius: 5,
         marginBottom: 10,
         paddingTop: 10,
-        paddingBottom: 10
+        paddingBottom: 10,
     },
     commonUseContent: {
         paddingLeft: 10,

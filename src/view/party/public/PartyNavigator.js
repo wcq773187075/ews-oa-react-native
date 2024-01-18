@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { Alert, TextInput, View,StyleSheet } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';  
 import PartyPublic from './PartyPublic';
 
@@ -27,7 +26,7 @@ const Tab = createMaterialTopTabNavigator();
 
 const PartyNavigator=()=> {
   return (
-    <NavigationContainer>
+    // <NavigationContainer>
       <Tab.Navigator
         screenOptions={{
           tabBarLabelStyle: { fontSize: 13, fontFamily:'bold' },
@@ -42,7 +41,7 @@ const PartyNavigator=()=> {
         <Tab.Screen name="民主评议" component={PartyPublic1} />
         
       </Tab.Navigator>
-    </NavigationContainer>
+    // </NavigationContainer>
   );
 }
 

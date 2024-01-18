@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator} from 'react-native';
-import {Badge ,Icon, Searchbar} from 'react-native-paper';
+import {apiPost} from '../../request/http';
+import {apiGet} from '../../request/http';
 
 const DATA = [
   {
@@ -63,12 +64,24 @@ const Item = ({ title }) => {
 }
 
 const OrgLifeMine =()=>{
+  
+  const RequestData={
+    'page':1,
+    'size':10
+  }
+  apiGet("oa/news/dict").then((res)=>{
+    console.log(res);
+  })
+
+  useEffect(()=>{
+
+  })
   const [loading, setLoading] = useState(false);
   const renderItem = ({ item }) => (
     <Item title={item} />
   );
   loadData=()=> {
-    Alert.alert("aaaaaaaaa")
+    
     setLoading(true);
     setLoading(false)
   }

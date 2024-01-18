@@ -1,40 +1,67 @@
 import { Text, StyleSheet, View, TextInput } from 'react-native'
 import React from 'react'
 import SpliteLine from '../../component/SpliteLine'
+import RNPickerSelect from 'react-native-picker-select';
 
-const  SdutentEditItem =({label,content,onChangeText})=>{
-      return (
-      <View style={{backgroundColor:'white'}}>
-        <View style={{ flexDirection: "row",alignItems: 'center',height:55}}>
-            <Text style={[styles.label]}>{label}</Text>
-            {/* <Text style={[styles.content]}>{this.props.content}</Text> */}
+const SdutentEditItem = ({ label, content, onChangeText, list, placeholder }) => {
+  return (
+    <View style={{ backgroundColor: 'white' }}>
+      <View style={{ flexDirection: "row", alignItems: 'center', height: 55 }}>
+        <Text style={[styles.label]}>{label}</Text>
 
+        {/* <Text style={[styles.content]}>{this.props.content}</Text> */}
+
+        {
+
+          list == null ?
             <TextInput
-                    placeholder="请输入用户名"
-                    style={[styles.content]}
-                    onChangeText={onChangeText}
-                    value={content}
+              placeholder={placeholder}
+              style={[styles.content]}
+              onChangeText={onChangeText}
+              value={content}
+            /> : <View style={styles.picker}>
+              <View style={styles.select}>
+                <RNPickerSelect placeholder={{
+                  label: placeholder,
+                  value: null,
+                  color: '#9EA0A4',
+                }}
+                  value={content}
+                  onValueChange={onChangeText}
+                  items={list}
+                  textInputProps={{fontSize:16}}
                 />
-        </View>
-        <SpliteLine style={styles.line}/>
+              </View>
+
+              <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 26, paddingRight: 10 }} >{'\ue6c8'}</Text>
+            </View>
+        }
       </View>
-    )
-  
+      <SpliteLine style={styles.line} />
+    </View>
+  )
+
 }
 export default SdutentEditItem
 
-const styles = StyleSheet.create({ 
-    line:{
-        paddingLeft:20,
-        paddingRight:20
-    },
-    label:{
-        paddingLeft:20,
-        color:'#666666',
-        fontSize:16,
-        width:'35%'
-    },
-    content:{
-        fontSize:16
-    }
+const styles = StyleSheet.create({
+  line: {
+    paddingLeft: 20,
+    paddingRight: 20
+  },
+  label: {
+    paddingLeft: 20,
+    color: '#666666',
+    fontSize: 16,
+    width: '35%'
+  },
+  content: {
+    fontSize: 16
+  },
+  picker: {
+    flexDirection: "row", alignItems: 'center', flex: 1
+  },
+  select: {
+    flex: 1
+  }
 })
