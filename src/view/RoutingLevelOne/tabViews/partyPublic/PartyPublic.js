@@ -119,7 +119,9 @@ const Item = ({ title }) => {
     },
     separator:{
       borderBottomWidth:1,
-      borderBottomColor:'#EAEAEA'
+      borderBottomColor:'#EAEAEA',
+      marginLeft:20,
+      marginRight:20
     },
     word:{
       fontSize:14,

@@ -64,8 +64,10 @@ const Item = ({ title }) => {
   );
 }
 
-const Volunteer =()=>{
+const InviteMe =()=>{
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMoreData,setHasMoreData] = useState(true)
   const renderItem = ({ item }) => (
     <Item title={item} />
   );
@@ -77,22 +79,44 @@ const Volunteer =()=>{
     setLoading(true);
     setLoading(false)
   }
-  renderLoadMoreView=()=> {
-    return <View style={{alignItems:'center'}}>
-      <ActivityIndicator
-        style={styles.indicator}
-        size={"large"}
-        color={"red"}
-        animating={true}
-      />
-      <Text>正在加载更多</Text>
-    </View>
+  const renderLoadMoreView = () => {
+    return (
+      <View>
+        {/* 加载更多 */}
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
+          <ActivityIndicator
+            style={styles.indicator}
+            size={"small"}
+            color={"#999"}
+            animating={true}
+          />
+          <Text>加载更多...</Text>
+        </View>
+        {/* 没有更多了 */}
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData ? 'none' : 'flex' }]} >
+          <Text>————  我是有底线的  ————</Text>
+        </View>
+
+      </View>
+    )
+
+  };
+
+  loadMoreData = () => {
+    if (hasMoreData) {
+      setLoadingMore(true)
+      //模拟网络请求
+      // Alert.alert("加载更多");
+      setTimeout(() => {
+        setLoadingMore(false)
+        setHasMoreData(false)
+      }, 5000)
+    }
+  }
+  onProcessItem = () => {
+
   }
 
-  loadMoreData=()=> {
-    //模拟网络请求
-    Alert.alert("加载更多");
-  }
   return (
     <View>
       <View style={styles.search}>
@@ -114,7 +138,7 @@ const Volunteer =()=>{
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
+          return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
         }}
         //下拉刷新
         refreshing={loading}
@@ -182,7 +206,9 @@ const styles = StyleSheet.create({
   },
   separator:{
     borderBottomWidth:1,
-    borderBottomColor:'#EAEAEA'
+    borderBottomColor:'#EAEAEA',
+    marginLeft:20,
+    marginRight:20
   },
   search:{
     backgroundColor: 'white',
@@ -194,4 +220,4 @@ const styles = StyleSheet.create({
   }
 });
 
-export default Volunteer;
+export default InviteMe;

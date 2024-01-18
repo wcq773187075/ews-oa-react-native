@@ -144,6 +144,7 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="RoutingLevelOneTabs" component={RoutingLevelOneTabs} options={{ title: '一级路由配置', headerShown: false }} />
           {/* 组织生活tab页 */}
           <Stack.Screen name="OrganizationalLifeTabs" component={OrganizationalLifeTabs} options={{ title: '组织生活', }} />
+          <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }} />
           
           {/* 志愿服务tab页 */}
           <Stack.Screen name="VolunteerTabs" component={VolunteerTabs} options={{ title: '志愿服务', }} />
@@ -164,7 +165,6 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="ReleaseActivity" component={ReleaseActivity} options={{ title: '发布活动' }} />
           <Stack.Screen name="SelectPersonnel" component={SelectPersonnel} options={{ title: '选择人员' }} />
           <Stack.Screen name="SelectLocation" component={SelectLocation} options={{ title: '选择地点' }} />
-          <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }} />
 
           {/* 德育 */}
           <Stack.Screen name='ClassWork' component={ClassWork} options={({ navigation }) => ({

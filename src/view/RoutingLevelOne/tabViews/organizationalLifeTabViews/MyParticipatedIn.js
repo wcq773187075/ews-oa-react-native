@@ -1,16 +1,191 @@
-// 我参加的
-import { Text, View, Button } from 'react-native';
-export default function MyParticipatedIn ({navigation}) {
+import React, { useState, useEffect } from 'react'
+import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity} from 'react-native';
+
+import { apiGet, apiPost } from '../../../../request/http';
+
+const Item = ({ title }) => {
+  return (
+    <View style={styles.item}>
+      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
+      <View style={styles.view}>
+        <Text style={styles.word}>{title.address}</Text>
+        <View style={styles.content}>
+            <Text style={styles.word}>{title.activeDate}</Text>
+            <Text style={styles.word}>{title.state}</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const MyParticipatedIn =(navigation)=>{
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMoreData,setHasMoreData] = useState(true)
+  const [resultData, setResultData] = useState([])
+  const RequestData={
+    'page':1,
+    'size':10,
+    
+  }
+  const DATA = [];
+  useEffect(()=>{
+    apiPost("oa/party/life/list", RequestData).then((res)=>{
+      setResultData(res.data.data.result);
+    })
+  })
+  // 传入路由名称，跳转
+  const navigationGo = path => () => {
+    if (path) {
+      navigation.navigate(path);
+    }
+  };
+  const renderItem = ({ item }) => (
+    <TouchableOpacity onPress={()=>{navigationGo(item.path)}}><Item title={item} /></TouchableOpacity>
+  );
+  loadData=()=> {
+    setLoading(true);
+    setLoading(false)
+  }
+  const toSearch = (keyword)=>{
+    Alert.alert(keyword);
+  };
+const renderLoadMoreView = () => {
     return (
       <View>
-      <Text>
+        {/* 加载更多 */}
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
+          <ActivityIndicator
+            style={styles.indicator}
+            size={"small"}
+            color={"#999"}
+            animating={true}
+          />
+          <Text>加载更多...</Text>
+        </View>
+        {/* 没有更多了 */}
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData ? 'none' : 'flex' }]} >
+          <Text>————  我是有底线的  ————</Text>
+        </View>
 
-      我参加的
-        <Button
-                title="Go to 登录页"
-                onPress={() => navigation.navigate('Login')}
-              />
-      </Text>
       </View>
-    );
+    )
+
+  };
+
+  loadMoreData = () => {
+    if(hasMoreData){
+      setLoadingMore(true)
+      //模拟网络请求
+      setTimeout(() => {
+        setLoadingMore(false)
+        setHasMoreData(false)
+      }, 5000)
+    }
   }
+
+  return (
+    <View>
+      <View style={styles.search}>
+        <TextInput placeholder='搜索'
+          style={styles.input}
+          autoFocus={true}
+          clearButtonMode='while-editing'
+          returnKeyType='search'
+          placeholderTextColor="#6435c9"// = hint color
+          underlineColorAndroid='transparent'// 下划线透明
+          onSubmitEditing={() => {
+            toSearch("abcd");
+          }}
+        ></TextInput>
+      </View>
+      
+      <FlatList style={{marginBottom:100}}
+        data={resultData}
+        renderItem={renderItem}
+        onProcessItem
+        keyExtractor={item => item.id}
+        ItemSeparatorComponent={() => {
+          return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
+        }}
+        //下拉刷新
+        refreshing={loading}
+        onRefresh={() => {
+            loadData();
+        }}
+        //上拉加载
+        ListFooterComponent={() => renderLoadMoreView()}
+        onEndReached={() => loadMoreData()}
+      />
+    </View>
+  )
+}
+
+
+
+
+
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    marginTop: StatusBar.currentHeight || 0,
+  },
+  item: {
+    backgroundColor: 'white',
+    padding: 20,
+    height: 120
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color:'#101010'
+  },
+  view:{
+    marginTop: 15,
+  },
+  word:{
+    color:'#7B7B7B',
+    fontSize:14
+  },
+  content: {
+    marginTop: 8,
+    fontSize: 15,
+    width: '100%',
+    display: 'flex',
+    flexDirection:'row',
+    justifyContent:'space-between'
+  },
+  state:{
+    textAlign: 'right',
+    color: 'red'
+  },
+  icon:{
+    padding:10,
+    marginLeft:100
+  },
+  input:{
+    height: 45, 
+    borderColor: '#F0F0F0', 
+    borderWidth: 2,
+    padding: 5,
+    margin: 16,
+    fontSize:16,
+    flex:1
+  },
+  separator:{
+    borderBottomWidth:1,
+    borderBottomColor:'#EAEAEA',
+    marginLeft:20,
+    marginRight:20
+  },
+  search:{
+    backgroundColor: 'white',
+    marginBottom: 10,
+    flexDirection:'row',
+    justifyContent:'center',
+    alignItems:'center',
+    
+  }
+});
+export default MyParticipatedIn;

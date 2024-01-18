@@ -1,95 +1,16 @@
-// 我发起的
-// import { Text, View, Button } from 'react-native';
-// export default function MyInitiated({ navigation }) {
-//   return (
-//     <View>
-//       <Text>
-
-//         我发起的
-//         <Button
-//           title="Go to 发布活动"
-//           onPress={() => navigation.navigate('ReleaseActivity')}
-//         />
-//         <Button
-//           title="Go to 选择人员"
-//           onPress={() => navigation.navigate('SelectPersonnel')}
-//         />
-//         <Button
-//           title="Go to 选择地点"
-//           onPress={() => navigation.navigate('SelectLocation')}
-//         />
-//       </Text>
-//       <Text>
-
-
-//         <Button
-//           title="Go to 组织活动详情"
-//           onPress={() => navigation.navigate('OrganizationalActivityDetail')}
-//         />
-//       </Text>
-//     </View>
-//   );
-// }
-
-
 import React, { useState, useEffect } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator} from 'react-native';
+import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity} from 'react-native';
 
-import { apiGet } from '../../../../request/http';
-
-const DATA = [
-  {
-    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '进行中'
-  },
-  {
-    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '进行中'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d72',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d73',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d74',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d75',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '进行中'
-  }
-];
+import { apiGet, apiPost } from '../../../../request/http';
 
 const Item = ({ title }) => {
   return (
     <View style={styles.item}>
-      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
       <View style={styles.view}>
-        <Text style={styles.word}>{title.port}</Text>
+        <Text style={styles.word}>{title.address}</Text>
         <View style={styles.content}>
-            <Text style={styles.word}>{title.time}</Text>
+            <Text style={styles.word}>{title.activeDate}</Text>
             <Text style={styles.word}>{title.state}</Text>
         </View>
       </View>
@@ -97,47 +18,73 @@ const Item = ({ title }) => {
   );
 }
 
-const MyInitiated =()=>{
-  
+const MyInitiated =({navigation})=>{
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMoreData,setHasMoreData] = useState(true)
+  const [resultData, setResultData] = useState([])
   const RequestData={
     'page':1,
-    'size':10
+    'size':10,
   }
-  apiGet("oa/news/dict").then((res)=>{
-    console.log(res);
-  })
-
   useEffect(()=>{
-
-  })
-  const [loading, setLoading] = useState(false);
+    apiPost("oa/party/life/list", RequestData).then((res)=>{
+      setResultData(res.data.data.result);
+      console.log("22222")
+    })  
+  }, [])
+  // 传入路由名称，跳转
+  const navigationGo = (path, id) => {
+    console.log(id)
+    if (path) {
+      navigation.navigate(path, {id:id});
+    }
+  };
   const renderItem = ({ item }) => (
-    <Item title={item} />
+    
+    <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
   loadData=()=> {
-    
     setLoading(true);
     setLoading(false)
   }
   const toSearch = (keyword)=>{
     Alert.alert(keyword);
   };
-  renderLoadMoreView=()=> {
-    return <View style={{alignItems:'center'}}>
-      <ActivityIndicator
-        style={styles.indicator}
-        size={"large"}
-        color={"red"}
-        animating={true}
-      />
-      <Text>正在加载更多</Text>
-    </View>
+const renderLoadMoreView = () => {
+    return (
+      <View>
+        {/* 加载更多 */}
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
+          <ActivityIndicator
+            style={styles.indicator}
+            size={"small"}
+            color={"#999"}
+            animating={true}
+          />
+          <Text>加载更多...</Text>
+        </View>
+        {/* 没有更多了 */}
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData ? 'none' : 'flex' }]} >
+          <Text>————  我是有底线的  ————</Text>
+        </View>
+
+      </View>
+    )
+
+  };
+
+  loadMoreData = () => {
+    if(hasMoreData){
+      setLoadingMore(true)
+      //模拟网络请求
+      setTimeout(() => {
+        setLoadingMore(false)
+        setHasMoreData(false)
+      }, 5000)
+    }
   }
 
-  loadMoreData=()=> {
-    //模拟网络请求
-    Alert.alert("加载更多");
-  }
   return (
     <View>
       <View style={styles.search}>
@@ -155,11 +102,11 @@ const MyInitiated =()=>{
       </View>
       
       <FlatList style={{marginBottom:100}}
-        data={DATA}
+        data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
+          return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
         }}
         //下拉刷新
         refreshing={loading}
@@ -228,7 +175,9 @@ const styles = StyleSheet.create({
   },
   separator:{
     borderBottomWidth:1,
-    borderBottomColor:'#EAEAEA'
+    borderBottomColor:'#EAEAEA',
+    marginLeft:20,
+    marginRight:20
   },
   search:{
     backgroundColor: 'white',
