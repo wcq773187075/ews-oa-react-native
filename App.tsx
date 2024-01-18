@@ -120,11 +120,13 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="RoutingLevelOneTabs" component={RoutingLevelOneTabs} options={{ title: '一级路由配置', headerShown: false }} />
           {/* 组织生活tab页 */}
           <Stack.Screen name="OrganizationalLifeTabs" component={OrganizationalLifeTabs} options={{ title: '组织生活', }} />
+          
 
 
 
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />
+          <Stack.Screen name="Staging" component={Staging} options={{ title: '工作台', }} />
           <Stack.Screen name="ToDoList" component={ToDoList} options={{ title: '待办事项' }} />
           <Stack.Screen name="ToDoDetail" component={ToDoDetail} options={{ title: '待办事项详情' }} />
           <Stack.Screen name="NewsDetail" component={NewsDetail} options={{ title: '消息详情' }} />
