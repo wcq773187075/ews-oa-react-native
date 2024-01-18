@@ -1,13 +1,14 @@
 import axios from 'react-native-axios';
+import Storage from '../Storage';
 
 // 将此处修改为真正的API服务器地址
 export const BASE_URL = 'http://10.65.92.122:8089'
- 
+
 // 设置公共的请求头信息
 const headersConfig = {
   'Content-Type': 'application/json;charset=UTF-8',
 };
- 
+
 // 添加Token到请求头(动态设置请求头中的Token)
 function setAuthHeader(token) {
   if (token) {
@@ -16,9 +17,11 @@ function setAuthHeader(token) {
     delete headersConfig['Authorization'];
   }
 }
- 
-export const apiGet = async function(url, params) {
+
+
+export const apiGet = async function (url, params) {
   try {
+    setAuthHeader[Storage.get('EWS_Token_RN')]
     return await axios({
       method: 'get',
       url: `${BASE_URL}/${url}`,
@@ -30,13 +33,14 @@ export const apiGet = async function(url, params) {
     throw new Error(error);
   }
 };
- 
-export const apiPost = async function(url, data) {
+
+export const apiPost = async function (url, data) {
   try {
+    setAuthHeader[Storage.get('EWS_Token_RN')]
     return await axios({
       method: 'post',
       url: `${BASE_URL}/${url}`,
-      data,
+      data:data,
       headers: headersConfig,
     });
   } catch (error) {
@@ -44,11 +48,12 @@ export const apiPost = async function(url, data) {
     throw new Error(error);
   }
 };
- 
+
 // ... 这里还可以根据需要添加更多类型的HTTP请求方法，比如PUT、DELETE等
 // 系统的上传文件接口
 export const apiUpLoad = async function(formData) {
   console.log(333,formData);
+  setAuthHeader[Storage.get('EWS_Token_RN')]
   try {
     return await axios({
       method: 'post',
@@ -63,7 +68,7 @@ export const apiUpLoad = async function(formData) {
     throw new Error(error);
   }
 };
- 
+
 export default {
   setAuthHeader,
 };
