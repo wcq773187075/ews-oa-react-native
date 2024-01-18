@@ -1,8 +1,9 @@
 // 代办事项-列表
-import React, { useEffect,useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import RNPickerSelect from 'react-native-picker-select';
+
 
 
 const DATA = [
@@ -93,7 +94,7 @@ const Item = ({ title }) => {
   }
 
   return (
-    <TouchableOpacity style={styles.item}>
+    <View style={styles.item} >
       <View style={styles.titleBox}>
         <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
         <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
@@ -106,7 +107,7 @@ const Item = ({ title }) => {
         </View>
       </View>
 
-    </TouchableOpacity>
+    </View>
   );
 }
 const PickerItem = (list) => {
@@ -133,7 +134,7 @@ const MyToDoList = ({ route, navigation }) => {
   }
   // useEffect(() => {
   //   navigation.addListener('tabPress', (e) => {
-  
+
   //     console.log('监听tabs:',e);
   //     // 禁止默认行为
   //     // e.preventDefault();
@@ -143,20 +144,22 @@ const MyToDoList = ({ route, navigation }) => {
 
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData,setHasMoreData] = useState(true)
+  const [hasMoreData, setHasMoreData] = useState(true)
 
-  const [pagenation,setPagenation] = useState({  
-    current:1,
-    pageSize:5,
-    total:100,
+  const [pagenation, setPagenation] = useState({
+    current: 1,
+    pageSize: 5,
+    total: 100,
   });
 
-  const getData=()=>{
-    
+  const getData = () => {
+
   };
 
   const renderItem = ({ item }) => (
-    <Item title={item} />
+    <TouchableOpacity onPress={() => { navigation.navigate('ToDoDetail',{id:item.id}) }} >
+      <Item title={item} />
+    </TouchableOpacity>
   );
   const loadData = () => {
     Alert.alert("aaaaaaaaa")
@@ -170,7 +173,7 @@ const MyToDoList = ({ route, navigation }) => {
     return (
       <View>
         {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
           <ActivityIndicator
             style={styles.indicator}
             size={"small"}
@@ -191,7 +194,7 @@ const MyToDoList = ({ route, navigation }) => {
 
   loadMoreData = () => {
 
-    if(hasMoreData){
+    if (hasMoreData) {
       setLoadingMore(true)
       //模拟网络请求
       // Alert.alert("加载更多");
@@ -202,7 +205,7 @@ const MyToDoList = ({ route, navigation }) => {
       }, 5000)
     }
 
-    
+
   }
   const [selectedLanguage, setSelectedLanguage] = useState();
   return (
