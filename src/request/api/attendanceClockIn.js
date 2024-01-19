@@ -3,6 +3,9 @@ const Api =  {
     ApplyList :'flow/process/applyList',
 }
 
+// 获取应用列表
 export function getApplyList() {
     return apiPost(Api.ApplyList)
 }
+
+

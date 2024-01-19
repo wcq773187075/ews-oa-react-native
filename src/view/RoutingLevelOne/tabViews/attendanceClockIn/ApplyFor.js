@@ -21,13 +21,13 @@ import {getApplyList} from '../../../../request/api/attendanceClockIn';
 export default function ClockIn({navigation}) {
   const [workCard, setWorkCard] = useState([
     {
-      title:'德育管理',
-      process:[
+      title: '德育管理',
+      process: [
         {
-          icon:'oaicon-a-5zizhushenqing',
-          name:'学生资助申请',
-           path:'10',
-        }
+          icon: 'oaicon-a-5zizhushenqing',
+          name: '学生资助申请',
+          path: '10',
+        },
       ],
     },
     // {
@@ -66,17 +66,40 @@ export default function ClockIn({navigation}) {
     if (res.data.success) {
       setWorkCard(res.data.data)
     } else {
+      Alert.alert('提示', res.data.msg, [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
     }
   };
-
-  getList();
 
   // 传入路由名称，跳转
-  const navigationGo = path => () => {
+  const navigationGo = (path,appInfo) => () => {
+    console.log('appINfo',appInfo);
     if (path) {
-      navigation.navigate(path);
+      navigation.navigate(path,{
+        category: appInfo.category,
+        title:appInfo.name,
+        draftVisible:'true',
+        itemTitleVisible:'false',
+        backPath:'/officemodule/handlingapply/applyhistorylist'
+      });
     }
   };
+
+
+
+  // 初始化
+  const init = () => {
+    getList();
+  };
+
+  useEffect(() => {
+    init();
+  }, []);
 
   return (
     <ScrollView style={(flex = 1)}>
@@ -89,24 +112,32 @@ export default function ClockIn({navigation}) {
               <Text style={styles.groupTitle}>{item.title}</Text>
               <View style={styles.workCard}>
                 {/* 每一项 */}
-                {item.process.length?item.process.map(apply => {
-                  return (
-                    <TouchableOpacity
-                      onPress={navigationGo('LeaveApplication')}
-                      style={[styles.workCardItem]}
-                      key={apply.name}>
-                      <View
-                        style={[
-                          styles.workCardIcon,
-                          {backgroundColor: '#4c8df3'},
-                        ]}>
-                        <Text style={styles.workCardIconText}>{'\ue70b'}</Text>
-                      </View>
-                      <Text style={styles.workCardTitleText} numberOfLines={1} ellipsizeMode='tail'>{apply.name}</Text>
-                    </TouchableOpacity>
-                  );
-                }):''
-              }
+                {item.process.length
+                  ? item.process.map(apply => {
+                      return (
+                        <TouchableOpacity
+                          onPress={navigationGo('LeaveApplication',apply)}
+                          style={[styles.workCardItem]}
+                          key={apply.name}>
+                          <View
+                            style={[
+                              styles.workCardIcon,
+                              {backgroundColor: '#4c8df3'},
+                            ]}>
+                            <Text style={styles.workCardIconText}>
+                              {'\ue70b'}
+                            </Text>
+                          </View>
+                          <Text
+                            style={styles.workCardTitleText}
+                            numberOfLines={1}
+                            ellipsizeMode="tail">
+                            {apply.name}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })
+                  : ''}
               </View>
             </View>
           );
@@ -156,7 +187,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'space-between',
   },
   workCardIcon: {
     display: 'flex',
@@ -168,7 +198,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#4c8df3',
   },
   workCardIconText: {
-    fontFamily: "iconfont",
+    fontFamily: 'iconfont',
     color: 'white',
   },
   workCardTitleText: {

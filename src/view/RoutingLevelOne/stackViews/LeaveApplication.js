@@ -15,16 +15,18 @@ import {Button} from 'react-native-paper';
 import {useState, useRef} from 'react';
 import {Badge, Icon} from 'react-native-paper';
 import SpliteLine from '../../component/SpliteLine';
-import ApprovalProcess from '../../component/ApprovalProcess'
+import ApprovalProcess from '../../component/ApprovalProcess';
 import {
   upLoadFile,
   getCameraOrImage,
   getFile,
 } from '../../component/upLoadFile';
+import {
+  getProcessDefRecord,
+  getProcess,
+} from '../../../request/api/approvalProcess';
 
-
-
-export default function LeaveApplication({navigation}) {
+export default function LeaveApplication({navigation, route}) {
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
@@ -34,6 +36,22 @@ export default function LeaveApplication({navigation}) {
     fileList: [],
   });
   const pickerRef = useRef();
+
+  // 请求审批流程
+  const fetchProcessDefRecord = async () => {
+    const res = await getProcessDefRecord();
+    if (res.data.success) {
+      console.log(res.data);
+    } else {
+      Alert.alert('提示', res.data.msg, [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
+    }
+  };
 
   // 移除文件
   const removeFile = file => {
@@ -133,6 +151,73 @@ export default function LeaveApplication({navigation}) {
       fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
     }
   };
+
+  const [processDetail, setSrocessDetail] = useState('');
+
+  const [pageState, setPageState] = useState({
+    title: '申请新增',
+    backPath: '-1',
+    draftVisible: false,
+    draftId: '',
+    loading: false,
+    spinning: false,
+    itemTitleVisible: true,
+  });
+
+  const [formState, setFormState] = useState({
+    form: {
+      processId: '',
+      processDefKey: '',
+      deployId: '',
+      itemTitle: '',
+      category: '',
+      urgencyDegree: undefined,
+      processDefId: '',
+      processVars: {},
+    },
+    defRecord: [],
+  });
+
+  // 请求流程数据
+  const fetchProcess = async category => {
+    const process = await getProcess(category);
+    if (process.success) {
+      setSrocessDetail(process.data);
+      const {id, processDefKey, deployId, category, processDefId} =
+        process.data;
+      let formStateForm = {
+        ...formState.form,
+        processId: id,
+        processDefKey,
+        deployId,
+        category,
+        processDefId,
+      };
+      setFormState({
+        ...formState,
+        form: {...formStateForm},
+      });
+    } else {
+      Alert.alert('提示', process.data.msg, [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
+    }
+  };
+
+  // 初始化页面
+  const init = () => {
+    console.log(route.params);
+    // fetchProcessDefRecord()
+    // fetchProcess(route.params)
+
+
+  };
+
+  init();
 
   return (
     <ScrollView style={(flex = 1)}>
@@ -281,7 +366,6 @@ export default function LeaveApplication({navigation}) {
     </ScrollView>
   );
 }
-
 
 const styles = StyleSheet.create({
   formItem: {
