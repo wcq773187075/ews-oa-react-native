@@ -1,7 +1,7 @@
 import {apiUpLoad,apiGet,apiPost} from '../../request/http';
 const Api =  {
-    ProcessDefRecord :'/flow/process/getProcessDefRecord',
-    GetProcess :'/flow/process/getProcess',
+    ProcessDefRecord :'flow/process/getProcessDefRecord',
+    GetProcess :'flow/process/getProcess',
 
 }
 

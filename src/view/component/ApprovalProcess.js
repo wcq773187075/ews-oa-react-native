@@ -19,7 +19,21 @@ function AddButton() {
   );
 }
 
-function PeopleItem() {
+function PeopleItem(props) {
+
+
+  const {processDefRecord} = props
+
+  /**
+ * 判断是否展示删除
+ */
+const deleteUserVisible = (nodeKey) => {
+  const defRecord = processDefRecord.find(item => item.nodeKey === nodeKey);
+  if (!defRecord) {
+      return false; // 如果未找到对应的defRecord，直接返回false
+  }
+  return defRecord.needChange;
+}
   return (
     <View style={stylesPeopleItem.container}>
       <View style={stylesPeopleItem.icon}>
@@ -29,17 +43,30 @@ function PeopleItem() {
         style={stylesPeopleItem.name}
         numberOfLines={1}
         ellipsizeMode="tail">
-        李向阳
+        {props.name}
       </Text>
-      <TouchableOpacity style={stylesPeopleItem.close}>
+      {/* 关闭按钮 */}
+      {deleteUserVisible(props.nodeKey)?(<TouchableOpacity style={stylesPeopleItem.close}>
         <Icon source="close" color="#666666" size={16} />
-      </TouchableOpacity>
+      </TouchableOpacity>):''}
+      
     </View>
   );
 }
 
-export default function ApprovalProcess() {
+export default function ApprovalProcess(props) {
+  const {processDefRecord} = props
+  console.log('传过来的数据',processDefRecord);
   const [processData, setProcessData] = useState([{}, {}, {}]);
+
+  const getselectUsers = (nodeKey) => {
+    console.log('nodeKey',nodeKey);
+    const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey)
+    console.log('defRecord',defRecord);
+    return defRecord.selectUsers
+}
+
+
 
   return (
     <View style={stylesApprovalProcess.container}>
@@ -48,19 +75,26 @@ export default function ApprovalProcess() {
         已由管理员预设的不可更改删除
       </Text>
       <View style={stylesApprovalProcess.processContain}>
-        {processData.map(item => {
+        {processDefRecord.map(item => {
           return (
-            <View style={stylesApprovalProcess.processItem}>
+            <View style={stylesApprovalProcess.processItem} key={item.level}>
               {/* 顶部 */}
               <View style={stylesApprovalProcess.itemTop}>
                 <Text style={stylesApprovalProcess.itemTopIcon}>
                   {'\ue70b'}
                 </Text>
-                <Text style={stylesApprovalProcess.itemTopName}>直接上级</Text>
-                <Text style={stylesApprovalProcess.itemTopApprove}>会签</Text>
+                <Text style={stylesApprovalProcess.itemTopName}>{item.name}</Text>
+                {item.multiType?(<Text style={stylesApprovalProcess.itemTopApprove}>{item.multiType}</Text>):''}
+                
               </View>
               {/* 底部 */}
               <View style={stylesApprovalProcess.itemButtom}>
+                {getselectUsers(item.nodeKey)? getselectUsers(item.nodeKey).map(element=>{
+                  return (
+                    <PeopleItem processDefRecord={processDefRecord} name={element.user.name}  nodeKey={item.nodeKey} id={element.id}/>
+                  )
+                }):''}
+                {/* <PeopleItem />
                 <PeopleItem />
                 <PeopleItem />
                 <PeopleItem />
@@ -68,10 +102,8 @@ export default function ApprovalProcess() {
                 <PeopleItem />
                 <PeopleItem />
                 <PeopleItem />
-                <PeopleItem />
-                <PeopleItem />
-                <PeopleItem />
-                <AddButton />
+                <PeopleItem /> */}
+                {/* <AddButton /> */}
               </View>
             </View>
           );

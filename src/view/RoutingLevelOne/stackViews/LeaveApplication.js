@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import {Button} from 'react-native-paper';
-import {useState, useRef} from 'react';
+import {useState, useRef, useEffect} from 'react';
 import {Badge, Icon} from 'react-native-paper';
 import SpliteLine from '../../component/SpliteLine';
 import ApprovalProcess from '../../component/ApprovalProcess';
@@ -36,22 +36,6 @@ export default function LeaveApplication({navigation, route}) {
     fileList: [],
   });
   const pickerRef = useRef();
-
-  // 请求审批流程
-  const fetchProcessDefRecord = async () => {
-    const res = await getProcessDefRecord();
-    if (res.data.success) {
-      console.log(res.data);
-    } else {
-      Alert.alert('提示', res.data.msg, [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
-    }
-  };
 
   // 移除文件
   const removeFile = file => {
@@ -117,18 +101,15 @@ export default function LeaveApplication({navigation, route}) {
         {label: '选择文件', value: 'file'},
       ]);
     }
-    console.log(selecteOption);
 
     pickerRef.current.focus();
   };
 
   // 完成选择时，根据不同的结果做不同的处理
   const handleClickSelect = value => {
-    console.log(777, value);
     setSelectedValue(value);
     // 上传附件
     if (currentSelectKey == 'upLoad') {
-      console.log('处理选择后的逻辑');
       handleSelectUploadFile(value);
     }
   };
@@ -152,10 +133,11 @@ export default function LeaveApplication({navigation, route}) {
     }
   };
 
-  const [processDetail, setSrocessDetail] = useState('');
+  const [processDetail, setProcessDetail] = useState({});
+  const [processDefRecord, setProcessDefRecord] = useState([]);
 
   const [pageState, setPageState] = useState({
-    title: '申请新增',
+    title: '新增申请',
     backPath: '-1',
     draftVisible: false,
     draftId: '',
@@ -181,10 +163,10 @@ export default function LeaveApplication({navigation, route}) {
   // 请求流程数据
   const fetchProcess = async category => {
     const process = await getProcess(category);
-    if (process.success) {
-      setSrocessDetail(process.data);
+    if (process.data.success) {
+      setProcessDetail(process.data.data);
       const {id, processDefKey, deployId, category, processDefId} =
-        process.data;
+        process.data.data;
       let formStateForm = {
         ...formState.form,
         processId: id,
@@ -197,6 +179,12 @@ export default function LeaveApplication({navigation, route}) {
         ...formState,
         form: {...formStateForm},
       });
+
+
+      // 获取审批流
+      if (process.data.data.id) {
+        fetchProcessDefRecord(process.data.data.id);
+      }
     } else {
       Alert.alert('提示', process.data.msg, [
         {
@@ -208,16 +196,63 @@ export default function LeaveApplication({navigation, route}) {
     }
   };
 
-  // 初始化页面
-  const init = () => {
-    console.log(route.params);
-    // fetchProcessDefRecord()
-    // fetchProcess(route.params)
-
-
+  /**
+   * 拿到流程时处理数据
+   */
+  const handleProcess = () => {
+    processDefRecord.forEach(item => {
+      if (item.assigneeKey && item.selectUsers && item.selectUsers.length > 0) {
+        // 如果有assigneeKey，则需要放到流程变量里（不需要动态渲染，所以不用setFormState）
+        if (item.multiApprovals) {
+          formState.form.processVars[item.assigneeKey] = item.selectUsers.map(
+            user => user.id,
+          );
+        } else {
+          formState.form.processVars[item.assigneeKey] =
+            item.selectUsers.map(user => user.id)[0] || '';
+        }
+      }
+    });
   };
 
-  init();
+
+  // 请求审批流程
+  const fetchProcessDefRecord = async (id) => {
+    const processDefRecordRes = await getProcessDefRecord(id);
+    if (processDefRecordRes.data.success) {
+      setProcessDefRecord([...processDefRecordRes.data.data]);
+      // 处理审批流程初始化数据
+      handleProcess();
+    } else {
+      Alert.alert('提示', res.data.msg, [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
+    }
+  };
+
+  // 初始化页面
+  const init = async () => {
+    let title = route.params.title || '新增申请';
+    let backPath = route.params.backPath || '-1';
+    setPageState({
+      ...pageState,
+      title,
+      backPath,
+    });
+    if (route.params.category) {
+      // 获取详情
+      await fetchProcess(route.params.category);
+      
+    }
+  };
+
+  useEffect(() => {
+    init();
+  }, []);
 
   return (
     <ScrollView style={(flex = 1)}>
@@ -321,7 +356,7 @@ export default function LeaveApplication({navigation, route}) {
         {/* 附件预览 end*/}
 
         {/* 审批流 */}
-        <ApprovalProcess></ApprovalProcess>
+        <ApprovalProcess processDefRecord={processDefRecord}></ApprovalProcess>
       </View>
 
       {/* 表单end */}
