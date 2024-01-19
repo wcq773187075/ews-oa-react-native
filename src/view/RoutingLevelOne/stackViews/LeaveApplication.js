@@ -257,7 +257,7 @@ export default function LeaveApplication({navigation, route}) {
   return (
     <ScrollView style={(flex = 1)}>
       {/* 表单start */}
-      <View>
+      <View style={{paddingBottom:100}}>
         {/* 请假类型 */}
         <TouchableOpacity style={styles.formItem} onPress={() => test()}>
           <Text style={styles.formItemTitleText}>请假类型</Text>
@@ -356,7 +356,8 @@ export default function LeaveApplication({navigation, route}) {
         {/* 附件预览 end*/}
 
         {/* 审批流 */}
-        <ApprovalProcess processDefRecord={processDefRecord}></ApprovalProcess>
+        <ApprovalProcess processDefRecord={processDefRecord} ></ApprovalProcess>
+        
       </View>
 
       {/* 表单end */}
