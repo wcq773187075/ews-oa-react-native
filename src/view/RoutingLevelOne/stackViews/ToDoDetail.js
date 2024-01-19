@@ -33,20 +33,86 @@ export default function ToDoDetail({ navigation }) {
     { title: '请假事由', detail: '' }
   ])
 
-  const [modalOkVisible, setModalOkVisible] = useState(false);
+  const [modalPassVisible, setModalPassVisible] = useState(false);
   const [modalCancelVisible, setModalCancelVisible] = useState(false);
   const MaskBox = () => {
     return (
-      modalOkVisible || modalCancelVisible ? <View style={styles.mask}></View> : ''
+      modalPassVisible || modalCancelVisible ? <View style={styles.mask}></View> : ''
     )
   }
+  // 拒绝意见
   const [cancelOpinion, setCancelOpinion] = useState('');
-
-
+  const [cancelOpinionTip, setCancelOpinionTip] = useState(false)
+  // 同意意见
+  const [passOpinion, setPassOpinion] = useState('');
+  // 关闭弹窗
   const closeModal = () => {
-    setModalOkVisible(false)
+    setModalPassVisible(false)
     setModalCancelVisible(false)
+    setCancelOpinion('')
   }
+  //拒绝----------------
+  // 拒绝推荐词
+  const [cancelTextArr, setCancelTextArr] = useState([
+    '拒绝', '不同意', '取消', '作废', '重复提交', '未解决', '请核实', '请补充材料', '时间不对'
+  ])
+  const CancelTextView = () => {
+    let optionListViews = cancelTextArr ? cancelTextArr.map((item, index) => {
+      let str = JSON.stringify(item).split('"').join("");
+      return <TouchableOpacity onPress={(item) => { addCancelOption(str) }}>
+        <Text style={styles.opinionItem} key={index}>{item}</Text>
+      </TouchableOpacity>
+    }) : ''
+    return optionListViews
+  }
+  // 添加拒绝词汇
+  const addCancelOption = (item) => {
+    let str = cancelOpinion + item
+    setCancelOpinion(str)
+    if(cancelOpinion){
+      setCancelOpinionTip(false)
+    }
+  }
+  //确认拒绝 
+  const cancelApply = () => {
+    if (cancelOpinion) {
+      setCancelOpinionTip(false)
+      setModalCancelVisible(false)
+    } else {
+      setCancelOpinionTip(true)
+    }
+  }
+  const CancelTipView = () => {
+    console.log('cancelOpinionTip',cancelOpinionTip);
+    return cancelOpinionTip ?  <Text style={{ color: 'red' }}>请输入拒绝意见！</Text>:'' 
+
+  }
+
+  // 同意--------------------------
+  // 同意推荐词
+  const [passTextArr, setPassTextArr] = useState([
+    '拒绝', '不同意', '取消', '作废', '重复提交', '未解决', '请核实', '请补充材料', '时间不对'
+  ])
+  const PassTextView = () => {
+    let optionListViews = passTextArr ? passTextArr.map((item, index) => {
+      let str = JSON.stringify(item).split('"').join("");
+      return <TouchableOpacity onPress={(item) => { addPassOption(str) }}>
+        <Text style={styles.opinionItem} key={index}>{item}</Text>
+      </TouchableOpacity>
+    }) : ''
+    return optionListViews
+  }
+  // 添加同意词汇
+  const addPassOption = (item) => {
+    let str = passOpinion + item
+    setPassOpinion(str)
+  }
+  //确认同意
+  const passApply = () => {
+    setModalPassVisible(false)
+  }
+
+
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <ScrollView style={[styles.contentBox]}>
@@ -80,10 +146,10 @@ export default function ToDoDetail({ navigation }) {
         </View>
       </ScrollView>
       <View style={styles.editBtnTouch}>
-        <TouchableOpacity onPress={() => { setModalOkVisible(false); setModalCancelVisible(true) }}>
+        <TouchableOpacity onPress={() => { setModalPassVisible(false); setModalCancelVisible(true) }}>
           <Text style={styles.editBtnFontNo}>拒绝</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => { setModalOkVisible(true); setModalCancelVisible(false) }}>
+        <TouchableOpacity onPress={() => { setModalPassVisible(true); setModalCancelVisible(false) }}>
           <Text style={styles.editBtnFont}>同意</Text>
         </TouchableOpacity>
       </View>
@@ -95,7 +161,7 @@ export default function ToDoDetail({ navigation }) {
         visible={modalCancelVisible}
         onRequestClose={() => {
           Alert.alert("Modal has been closed.");
-          setModalOkVisible(!modalCancelVisible);
+          setModalPassVisible(!modalCancelVisible);
         }}
       >
         <View style={styles.centeredView}>
@@ -106,17 +172,28 @@ export default function ToDoDetail({ navigation }) {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认拒绝</Text>
             </View>
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'yellow' }}>
+            <View style={{ width: '100%', padding: 5 }}>
               <TextInput
                 multiline={true}
-                onChangeText={text => setCancelOpinion(text)}
+                onChangeText={text => {
+                  setCancelOpinion(text); if (text) { setCancelOpinionTip(false) } else {
+                    setCancelOpinionTip(true)
+                  }
+                }}
                 value={cancelOpinion}
-                // style={{ minHeight: 200 }}
                 placeholder="请输入意见"
-              />
-            </View>
+                style={{ flex: 1, minHeight: 150, borderBottomWidth: 1, borderBottomColor: '#eeeeee' }}
 
-            {/* <Text style={styles.modalText}>Cancel!</Text> */}
+              />
+              <CancelTipView></CancelTipView>
+              <View style={styles.opinionTextBox}>
+                <CancelTextView></CancelTextView>
+              </View>
+
+              <View style={styles.controlBox}>
+                <Button title='确认拒绝' onPress={() => { cancelApply() }}></Button>
+              </View>
+            </View>
           </View>
         </View>
       </Modal>
@@ -124,26 +201,47 @@ export default function ToDoDetail({ navigation }) {
       <Modal
         animationType="slide"
         transparent={true}
-        visible={modalOkVisible}
+        visible={modalPassVisible}
         onRequestClose={() => {
           Alert.alert("Modal has been closed.");
-          setModalOkVisible(!modalOkVisible);
+          setModalPassVisible(!modalPassVisible);
         }}
       >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
-            <Text style={styles.modalText}>Hello World!</Text>
+            <View style={styles.modalTitleBox}>
+              <TouchableOpacity onPress={() => closeModal()} style={styles.modalCloseBox}>
+                <Text style={styles.modalClose} >{'\ue70b'}</Text>
+              </TouchableOpacity>
+              <Text style={styles.modalTitle}>确认同意</Text>
+            </View>
+            <View style={{ width: '100%', padding:5 }}>
+            <TextInput
+              multiline={true}
+              onChangeText={text => setPassOpinion(text)}
+              value={passOpinion}
+              placeholder="请输入意见"
+              style={{ flex: 1, minHeight: 150, borderBottomWidth: 1, borderBottomColor: '#eeeeee' }}
+
+            />
+            <View style={styles.opinionTextBox}>
+              <PassTextView></PassTextView>
+            </View>
+            <View style={styles.controlBox}>
+              <Button title='确认同意' onPress={() => { passApply() }}></Button>
+            </View>
           </View>
         </View>
-      </Modal>
+      </View>
+    </Modal>
 
-      {/* 遮罩 */}
-      <MaskBox></MaskBox>
+      {/* 遮罩 */ }
+  <MaskBox></MaskBox>
 
 
 
 
-    </SafeAreaView>
+    </SafeAreaView >
   );
 }
 
@@ -277,7 +375,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     borderWidth: 1,
     borderColor: '#eeeeee',
-    borderRadius: 20,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     // padding: 35,
     alignItems: "center",
     shadowColor: "#000",
@@ -304,9 +403,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 20,
     top: 15,
-   
+
   },
-  modalClose:{
+  modalClose: {
     fontFamily: "iconfont",
     color: "#000",
     fontSize: 20
@@ -314,6 +413,32 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 16,
     color: '#000'
+  },
+  // 推荐回复
+  opinionTextBox: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingVertical: 15,
+    paddingHorizontal: 23,
+  },
+  opinionItem: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    backgroundColor: '#E6F3FF',
+    fontSize: 14,
+    color: '#1E79D5',
+    marginRight: 10,
+    marginBottom: 15,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: '#AED5FD'
+  },
+  controlBox: {
+    flex: 1,
+    padding: 10
   },
 
 
