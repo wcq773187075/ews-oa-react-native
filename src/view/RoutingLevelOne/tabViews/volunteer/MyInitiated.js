@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity} from 'react-native';
+import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity,Dimensions} from 'react-native';
 
 import { apiGet, apiPost } from '../../../../request/http';
 
@@ -8,6 +8,7 @@ const Item = ({ title }) => {
   if(title.volunteerStatus=='已结束') {
       stateColor = '#7B7B7B'
   }
+
   return (
     <View style={styles.item}>
       <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
@@ -111,7 +112,7 @@ const renderLoadMoreView = () => {
         ></TextInput>
       </View>
       
-      <FlatList style={{marginBottom:100}}
+      <FlatList style={{marginBottom:100,height: Dimensions.get('window').height*0.7}}
         data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}

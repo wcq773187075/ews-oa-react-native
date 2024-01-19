@@ -16,7 +16,7 @@ export function PartyTab({ navigation }) {
                 </TouchableOpacity>
                 
                 <TouchableOpacity onPress={() => navigation.navigate('VolunteerTabs')} style={styles.commonUseItem}>
-                    <View style={styles.appModuleLogo}>
+                    <View style={[styles.appModuleLogo,{backgroundColor:'#F3B852'}]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>志愿服务</Text>
@@ -24,10 +24,17 @@ export function PartyTab({ navigation }) {
             
 
                 <TouchableOpacity onPress={() => navigation.navigate('PartyPublicTabs')} style={styles.commonUseItem}>
-                    <View style={styles.appModuleLogo}>
+                <View style={[styles.appModuleLogo,{backgroundColor:'#E85752'}]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>党务公开</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity onPress={() => navigation.navigate('PartyStudyTabs')} style={styles.commonUseItem}>
+                <View style={[styles.appModuleLogo,{backgroundColor:'#68CB61'}]}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>党务学习</Text>
                 </TouchableOpacity>
             </View>
         </View>

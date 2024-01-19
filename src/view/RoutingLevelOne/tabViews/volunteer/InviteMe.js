@@ -3,6 +3,7 @@ import {  ActivityIndicator,View, FlatList, StyleSheet, Text, StatusBar, Button,
 
 
 const DATA = [
+  
   {
     id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
     title: '关于参加学校党支部“爱读书读好书”活动',
@@ -133,7 +134,7 @@ const InviteMe =()=>{
         ></TextInput>
       </View>
       
-      <FlatList style={{marginBottom:100}}
+      <FlatList style={{marginBottom:100,height:Dimensions.get('window').height*0.7}}
         data={DATA}
         renderItem={renderItem}
         keyExtractor={item => item.id}
