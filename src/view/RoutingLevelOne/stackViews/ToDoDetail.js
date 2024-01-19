@@ -59,8 +59,8 @@ export default function ToDoDetail({ navigation }) {
   const CancelTextView = () => {
     let optionListViews = cancelTextArr ? cancelTextArr.map((item, index) => {
       let str = JSON.stringify(item).split('"').join("");
-      return <TouchableOpacity onPress={(item) => { addCancelOption(str) }}>
-        <Text style={styles.opinionItem} key={index}>{item}</Text>
+      return <TouchableOpacity key={index} onPress={(item) => { addCancelOption(str) }}>
+        <Text style={styles.opinionItem} >{item}</Text>
       </TouchableOpacity>
     }) : ''
     return optionListViews
@@ -69,7 +69,7 @@ export default function ToDoDetail({ navigation }) {
   const addCancelOption = (item) => {
     let str = cancelOpinion + item
     setCancelOpinion(str)
-    if(cancelOpinion){
+    if (cancelOpinion) {
       setCancelOpinionTip(false)
     }
   }
@@ -83,8 +83,8 @@ export default function ToDoDetail({ navigation }) {
     }
   }
   const CancelTipView = () => {
-    console.log('cancelOpinionTip',cancelOpinionTip);
-    return cancelOpinionTip ?  <Text style={{ color: 'red' }}>请输入拒绝意见！</Text>:'' 
+    console.log('cancelOpinionTip', cancelOpinionTip);
+    return cancelOpinionTip ? <Text style={{ color: 'red' }}>请输入拒绝意见！</Text> : ''
 
   }
 
@@ -96,8 +96,8 @@ export default function ToDoDetail({ navigation }) {
   const PassTextView = () => {
     let optionListViews = passTextArr ? passTextArr.map((item, index) => {
       let str = JSON.stringify(item).split('"').join("");
-      return <TouchableOpacity onPress={(item) => { addPassOption(str) }}>
-        <Text style={styles.opinionItem} key={index}>{item}</Text>
+      return <TouchableOpacity key={index} onPress={(item) => { addPassOption(str) }}>
+        <Text style={styles.opinionItem}>{item}</Text>
       </TouchableOpacity>
     }) : ''
     return optionListViews
@@ -215,28 +215,28 @@ export default function ToDoDetail({ navigation }) {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认同意</Text>
             </View>
-            <View style={{ width: '100%', padding:5 }}>
-            <TextInput
-              multiline={true}
-              onChangeText={text => setPassOpinion(text)}
-              value={passOpinion}
-              placeholder="请输入意见"
-              style={{ flex: 1, minHeight: 150, borderBottomWidth: 1, borderBottomColor: '#eeeeee' }}
+            <View style={{ width: '100%', padding: 5 }}>
+              <TextInput
+                multiline={true}
+                onChangeText={text => setPassOpinion(text)}
+                value={passOpinion}
+                placeholder="请输入意见"
+                style={{ flex: 1, minHeight: 150, borderBottomWidth: 1, borderBottomColor: '#eeeeee' }}
 
-            />
-            <View style={styles.opinionTextBox}>
-              <PassTextView></PassTextView>
-            </View>
-            <View style={styles.controlBox}>
-              <Button title='确认同意' onPress={() => { passApply() }}></Button>
+              />
+              <View style={styles.opinionTextBox}>
+                <PassTextView></PassTextView>
+              </View>
+              <View style={styles.controlBox}>
+                <Button title='确认同意' onPress={() => { passApply() }}></Button>
+              </View>
             </View>
           </View>
         </View>
-      </View>
-    </Modal>
+      </Modal>
 
-      {/* 遮罩 */ }
-  <MaskBox></MaskBox>
+      {/* 遮罩 */}
+      <MaskBox></MaskBox>
 
 
 
