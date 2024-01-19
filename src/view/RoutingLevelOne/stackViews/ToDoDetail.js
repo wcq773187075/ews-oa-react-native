@@ -91,7 +91,7 @@ export default function ToDoDetail({ navigation }) {
   // 同意--------------------------
   // 同意推荐词
   const [passTextArr, setPassTextArr] = useState([
-    '拒绝', '不同意', '取消', '作废', '重复提交', '未解决', '请核实', '请补充材料', '时间不对'
+    '已阅', '已核对', '同意', '收到', '情况属实', '知道了', '辛苦了'
   ])
   const PassTextView = () => {
     let optionListViews = passTextArr ? passTextArr.map((item, index) => {
