@@ -21,8 +21,6 @@ function AddButton() {
 }
 
 function PeopleItem(props) {
-
-
   const {processDefRecord} = props
 
   /**
@@ -47,7 +45,7 @@ const deleteUserVisible = (nodeKey) => {
         {props.name}
       </Text>
       {/* 关闭按钮 */}
-      {deleteUserVisible(props.nodeKey)?(<TouchableOpacity style={stylesPeopleItem.close}>
+      {deleteUserVisible(props.nodeKey)?(<TouchableOpacity style={stylesPeopleItem.close} onPress={()=>props.handleDeleteUser(props.nodeKey, props.id)}> 
         <Icon source="close" color="#666666" size={16} />
       </TouchableOpacity>):''}
       
@@ -57,8 +55,10 @@ const deleteUserVisible = (nodeKey) => {
 
 export default function ApprovalProcess(props) {
   const {processDefRecord} = props
+  // 审批流程的数据
+  // const [processDefRecord, setProcessDefRecord] = useState();
+
   console.log('传过来的数据',processDefRecord);
-  const [processData, setProcessData] = useState([{}, {}, {}]);
   const [dictData, setDictData] = useState(
     {
       flowMultiTypeDict:[],
@@ -101,12 +101,16 @@ const addUserVisible = (nodeKey) => {
   }
   }
 
+
+
   const init = async()=>{
     const dictValueList = await getDictValueList([ 'flowMultiType'])
     setDictData({
       ...dictData,
       flowMultiTypeDict:dictValueList['flowMultiType']
     })
+
+  
   }
 
   
@@ -122,7 +126,7 @@ const addUserVisible = (nodeKey) => {
         已由管理员预设的不可更改删除
       </Text>
       <View style={stylesApprovalProcess.processContain}>
-        {processDefRecord.map((item,index) => {
+        {processDefRecord?processDefRecord.map((item,index) => {
           return (
             <View style={stylesApprovalProcess.processItem} key={item.level}>
               {/* 顶部 */}
@@ -142,24 +146,15 @@ const addUserVisible = (nodeKey) => {
               <View style={[stylesApprovalProcess.itemButtom,{borderLeftWidth:(index==processDefRecord.length-1?0:1)}]}>
                 {getselectUsers(item.nodeKey)? getselectUsers(item.nodeKey).map(element=>{
                   return (
-                    <PeopleItem processDefRecord={processDefRecord} name={element.user.name}  nodeKey={item.nodeKey} id={element.id}/>
+                    <PeopleItem handleDeleteUser={props.handleDeleteUser} processDefRecord={processDefRecord} name={element.user.name}  nodeKey={item.nodeKey} id={element.id}/>
                   )
                 }):''}
-                {/* <PeopleItem />
-                <PeopleItem />
-                <PeopleItem />
-                <PeopleItem />
-                <PeopleItem />
-                <PeopleItem />
-                <PeopleItem />
-                <PeopleItem />
-                <PeopleItem /> */}
                 {addUserVisible(item.nodeKey)?(<AddButton  />):''}
                 
               </View>
             </View>
           );
-        })}
+        }):''}
       </View>
     </View>
   );
@@ -236,6 +231,8 @@ const stylesApprovalProcess = StyleSheet.create({
     backgroundColor: 'white',
     paddingLeft: 20,
     paddingRight: 20,
+    paddingTop:20,
+    paddingBottom:20,
   },
   processTitle: {
     color: '#101010',
