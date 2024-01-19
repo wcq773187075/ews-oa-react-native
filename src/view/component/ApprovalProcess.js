@@ -9,7 +9,8 @@ import {
   Alert,
 } from 'react-native';
 import {Badge, Icon} from 'react-native-paper';
-import {useState, useRef} from 'react';
+import {useState, useRef,useEffect} from 'react';
+import {getDictValueList ,getDictLabel} from "../../request/api/dict"
 
 function AddButton() {
   return (
@@ -58,6 +59,11 @@ export default function ApprovalProcess(props) {
   const {processDefRecord} = props
   console.log('传过来的数据',processDefRecord);
   const [processData, setProcessData] = useState([{}, {}, {}]);
+  const [dictData, setDictData] = useState(
+    {
+      flowMultiTypeDict:[],
+    }
+  );
 
   const getselectUsers = (nodeKey) => {
     console.log('nodeKey',nodeKey);
@@ -66,6 +72,47 @@ export default function ApprovalProcess(props) {
     return defRecord.selectUsers
 }
 
+/**
+ * 判断是否可以添加用户（是否展示加号）
+ * @param nodeKey 流程节点的唯一标识
+ */
+const addUserVisible = (nodeKey) => {
+  const defRecord = processDefRecord.find(item => item.nodeKey === nodeKey);
+  if (!defRecord) {
+      return false; // 如果未找到对应的defRecord，直接返回false
+  }
+
+  if (defRecord.needChange) {
+      // 可以自定义
+      if (defRecord.multiApprovals) {
+          // 需要多个审批用户
+          return true;
+      } else {
+          // 不需要多个审批用户
+          if (defRecord.selectUsers && defRecord.selectUsers.length === 0) {
+              return true;
+          } else {
+              return false;
+          }
+      }
+  } else {
+      // 不可以自定义，返回的assigneeList则全部选择
+      return false;
+  }
+  }
+
+  const init = async()=>{
+    const dictValueList = await getDictValueList([ 'flowMultiType'])
+    setDictData({
+      ...dictData,
+      flowMultiTypeDict:dictValueList['flowMultiType']
+    })
+  }
+
+  
+  useEffect(() => {
+    init();
+  }, []);
 
 
   return (
@@ -75,7 +122,7 @@ export default function ApprovalProcess(props) {
         已由管理员预设的不可更改删除
       </Text>
       <View style={stylesApprovalProcess.processContain}>
-        {processDefRecord.map(item => {
+        {processDefRecord.map((item,index) => {
           return (
             <View style={stylesApprovalProcess.processItem} key={item.level}>
               {/* 顶部 */}
@@ -84,11 +131,15 @@ export default function ApprovalProcess(props) {
                   {'\ue70b'}
                 </Text>
                 <Text style={stylesApprovalProcess.itemTopName}>{item.name}</Text>
-                {item.multiType?(<Text style={stylesApprovalProcess.itemTopApprove}>{item.multiType}</Text>):''}
+                {item.multiType?(<Text style={stylesApprovalProcess.itemTopApprove}>{getDictLabel(
+                                            item.multiType,
+                                            dictData.flowMultiTypeDict,
+                                            "name"
+                                        )}</Text>):''}
                 
               </View>
               {/* 底部 */}
-              <View style={stylesApprovalProcess.itemButtom}>
+              <View style={[stylesApprovalProcess.itemButtom,{borderLeftWidth:(index==processDefRecord.length-1?0:1)}]}>
                 {getselectUsers(item.nodeKey)? getselectUsers(item.nodeKey).map(element=>{
                   return (
                     <PeopleItem processDefRecord={processDefRecord} name={element.user.name}  nodeKey={item.nodeKey} id={element.id}/>
@@ -103,7 +154,8 @@ export default function ApprovalProcess(props) {
                 <PeopleItem />
                 <PeopleItem />
                 <PeopleItem /> */}
-                {/* <AddButton /> */}
+                {addUserVisible(item.nodeKey)?(<AddButton  />):''}
+                
               </View>
             </View>
           );
