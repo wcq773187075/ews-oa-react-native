@@ -33,6 +33,7 @@ import OrganizationalActivityDetail from './src/view/RoutingLevelOne/stackViews/
 import MyInitiatedVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyInitiated';
 import InviteMeVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/InviteMe';
 import MyParticipatedInVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyParticipatedIn';
+import VolunteerDetail from './src/view/RoutingLevelOne/stackViews/VolunteerDetail';
 //党务公开
 import PartyNavigator from './src/view/party/public/PartyNavigator';
 
@@ -148,8 +149,11 @@ function AattendanceClockInTabs() {
           
           {/* 志愿服务tab页 */}
           <Stack.Screen name="VolunteerTabs" component={VolunteerTabs} options={{ title: '志愿服务', }} />
-          <Stack.Screen name="PartyNavigator" component={PartyNavigator} options={{ title: '党务公开' }} />
+          <Stack.Screen name="VolunteerDetail" component={VolunteerDetail} options={{ title: '组织活动详情' }} />
 
+          {/* 党务公开tab页 */}
+          <Stack.Screen name="PartyNavigator" component={PartyNavigator} options={{ title: '党务公开' }} />
+          
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />
           <Stack.Screen name="Staging" component={Staging} options={{ title: '工作台', }} />

@@ -1,51 +1,6 @@
-import React, { Component } from 'react'
-import { SafeAreaView, View, FlatList, StyleSheet, Text, StatusBar, Button,Alert, TextInput, ScrollView, Dimensions, Pressable } from 'react-native';
-
-const DATA = [
-    {
-      id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-      title: '2023年第一批党员信息公示',
-      type: '党员发展',
-      time: '2023-12-0110:00',
-      
-    },
-    {
-      id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-      title: '2023年第一批党员信息公示',
-      type: '党员发展',
-      time: '2023-12-0110:00',
-      
-    },
-    {
-      id: '58694a0f-3da1-471f-bd96-145571e29d72',
-      title: '2023年第一批党员信息公示',
-      type: '党员发展',
-      time: '2023-12-0110:00',
-      
-    },
-    {
-      id: '58694a0f-3da1-471f-bd96-145571e29d73',
-      title: '2023年第一批党员信息公示',
-      type: '党员发展',
-      time: '2023-12-0110:00',
-      
-    },
-    {
-      id: '58694a0f-3da1-471f-bd96-145571e29d74',
-      title: '2023年第一批党员信息公示',
-      type: '党员发展',
-      time: '2023-12-0110:00',
-      
-    },
-    {
-      id: '58694a0f-3da1-471f-bd96-145571e29d75',
-      title: '2023年第一批党员信息公示',
-      type: '党员发展',
-      time: '2023-12-0110:00',
-      
-    }
-  ];
-  
+import React, { useState, useEffect, useCallback } from 'react'
+import { View, FlatList, StyleSheet, Text, StatusBar, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import {apiPost, apiGet} from '../../../request/http';
 
 const Item = ({ title }) => {
     return (
@@ -61,23 +16,96 @@ const Item = ({ title }) => {
       </View>
     );
   }
-  
-  const PartyPublic =()=>{
+  export default function PartyPublic(props){
+    console.log(props.route)
+    const [loading, setLoading] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false)
+    const [hasMoreData, setHasMoreData] = useState(true)
+    const [resultData, setResultData] = useState([])
+
+    const RequestData = {
+      'page': 1,
+      'size': 10,
+      'sorters': [{
+        'property': 'created',
+        'direction': 'DESC'
+      }]
+    }
+    const listRequest = () => {
+      apiPost("oa/party/public/list", RequestData).then((res) => {
+        setResultData(res.data.data.result);
+      })
+    }
+    useEffect(() => {
+      listRequest();
+    }, [])
+    // 传入路由名称，跳转
+    const navigationGo = (path, id) => {
+      if (path) {
+        props.navigation.navigate(path, { id: id });
+      }
+    };
     const renderItem = ({ item }) => (
-      <Item title={item} />
+      <TouchableOpacity onPress={()=>{navigationGo('VolunteerDetail', item.id)}}><Item title={item} /></TouchableOpacity>
     );
     const toSearch = (keyword)=>{
       Alert.alert(keyword);
     };
+    loadData=()=> {
+      setLoading(true);
+      listRequest()
+      setLoading(false)
+    }
+    const renderLoadMoreView = () => {
+      return (
+        <View>
+          {/* 加载更多 */}
+          <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
+            <ActivityIndicator
+              style={styles.indicator}
+              size={"small"}
+              color={"#999"}
+              animating={true}
+            />
+            <Text>加载更多...</Text>
+          </View>
+          {/* 没有更多了 */}
+          <View style={[{ alignItems: 'center' }, { display: hasMoreData ? 'none' : 'flex' }]} >
+            <Text>————  我是有底线的  ————</Text>
+          </View>
+  
+        </View>
+      )
+  
+    };
+  
+    loadMoreData = () => {
+      if(hasMoreData){
+        setLoadingMore(true)
+        //模拟网络请求
+        setTimeout(() => {
+          setLoadingMore(false)
+          setHasMoreData(false)
+        }, 5000)
+      }
+    }
     return (
-        <FlatList style={{backgroundColor:'white'}}
-          data={DATA}
-          renderItem={renderItem}
-          keyExtractor={item => item.id}
-          ItemSeparatorComponent={()=>{
-            return <View style={styles.separator}></View>
-          }}
-        />
+      <FlatList style={{marginBottom:100}}
+      data={resultData}
+      renderItem={renderItem}
+      keyExtractor={item => item.id}
+      ItemSeparatorComponent={() => {
+        return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
+      }}
+      //下拉刷新
+      refreshing={loading}
+      onRefresh={() => {
+          loadData();
+      }}
+      //上拉加载
+      ListFooterComponent={() => renderLoadMoreView()}
+      onEndReached={() => loadMoreData()}
+    />
     
     )
   }
@@ -119,7 +147,9 @@ const Item = ({ title }) => {
     },
     separator:{
       borderBottomWidth:1,
-      borderBottomColor:'#EAEAEA'
+      borderBottomColor:'#EAEAEA',
+      marginLeft: 20,
+      marginRight: 20
     },
     word:{
       fontSize:14,
@@ -127,4 +157,4 @@ const Item = ({ title }) => {
     }
   });
   
-  export default PartyPublic;
+  // export default PartyPublic;

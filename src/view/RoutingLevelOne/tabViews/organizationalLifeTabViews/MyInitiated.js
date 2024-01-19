@@ -4,6 +4,10 @@ import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Activity
 import { apiGet, apiPost } from '../../../../request/http';
 
 const Item = ({ title }) => {
+  let stateColor = '#FF7E00'
+  if(title.organizeStatus=='已结束') {
+      stateColor = '#7B7B7B'
+  }
   return (
     <View style={styles.item}>
       <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
@@ -11,7 +15,7 @@ const Item = ({ title }) => {
         <Text style={styles.word}>{title.address}</Text>
         <View style={styles.content}>
             <Text style={styles.word}>{title.activeDate}</Text>
-            <Text style={styles.word}>{title.state}</Text>
+            <Text style={{fontSize:14, color:stateColor}}>{title.organizeStatus}</Text>
         </View>
       </View>
     </View>
@@ -23,29 +27,35 @@ const MyInitiated =({navigation})=>{
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData,setHasMoreData] = useState(true)
   const [resultData, setResultData] = useState([])
+  
   const RequestData={
     'page':1,
     'size':10,
+    'sorters':[{
+      'property':'endDate',
+      'direction': 'DESC'
+    }]
   }
-  useEffect(()=>{
+  const listRequest=()=>{
     apiPost("oa/party/life/list", RequestData).then((res)=>{
       setResultData(res.data.data.result);
-      console.log("22222")
     })  
+  }
+  useEffect(()=>{
+    listRequest();
   }, [])
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
-    console.log(id)
     if (path) {
       navigation.navigate(path, {id:id});
     }
   };
   const renderItem = ({ item }) => (
-    
     <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
   loadData=()=> {
     setLoading(true);
+    listRequest()
     setLoading(false)
   }
   const toSearch = (keyword)=>{
@@ -121,11 +131,6 @@ const renderLoadMoreView = () => {
   )
 }
 
-
-
-
-
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -185,7 +190,6 @@ const styles = StyleSheet.create({
     flexDirection:'row',
     justifyContent:'center',
     alignItems:'center',
-    
   }
 });
 export default MyInitiated;

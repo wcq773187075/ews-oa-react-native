@@ -86,14 +86,13 @@ const ActivityItem = (info)=>{
 const ActivityInfo =(param)=>{
   const [resultData, setResultData] = useState({})
   const activityId = param.route.params.id
-  apiGet('oa/party/life/detail/' + activityId).then((res)=>{
-    console.log(JSON.stringify(res))
-    setResultData(res.data.data);
-    
-  })
   useEffect(()=>{
-    
-  })
+    apiGet('oa/party/life/detail/' + activityId).then((res)=>{
+        console.log(JSON.stringify(res))
+        setResultData(res.data.data);
+        
+      })  
+  }, [])
   return(
     <View><ActivityItem name={resultData}></ActivityItem></View>
   )
@@ -124,9 +123,10 @@ const styles = StyleSheet.create({
         marginLeft:30,
     },
     container:{
-        padding:20,
+        paddingLeft:20,
         backgroundColor: 'white',
-        
+        // marginTop:3,
+        marginBottom:8
     },
     title:{
         fontSize:14,
@@ -138,7 +138,6 @@ const styles = StyleSheet.create({
         justifyContent:'flex-end',
         position:'absolute',
         bottom:0
-
     },
     but:{
         height:30,

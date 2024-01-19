@@ -4,6 +4,10 @@ import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Activity
 import { apiGet, apiPost } from '../../../../request/http';
 
 const Item = ({ title }) => {
+  let stateColor = '#FF7E00'
+  if(title.organizeStatus=='已结束') {
+      stateColor = '#7B7B7B'
+  }
   return (
     <View style={styles.item}>
       <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
@@ -11,37 +15,40 @@ const Item = ({ title }) => {
         <Text style={styles.word}>{title.address}</Text>
         <View style={styles.content}>
             <Text style={styles.word}>{title.activeDate}</Text>
-            <Text style={styles.word}>{title.state}</Text>
+            <Text style={{fontSize:14, color:stateColor}}>{title.organizeStatus}</Text>
         </View>
       </View>
     </View>
   );
 }
 
-const InviteMe =(navigation)=>{
+const InviteMe =({navigation})=>{
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData,setHasMoreData] = useState(true)
   const [resultData, setResultData] = useState([])
+  
   const RequestData={
     'page':1,
     'size':10,
-    
+    'sorters':[{
+      'property':'endDate',
+      'direction': 'DESC'
+    }]
   }
-  const DATA = [];
   useEffect(()=>{
     apiPost("oa/party/life/list", RequestData).then((res)=>{
       setResultData(res.data.data.result);
-    })
-  })
+    })  
+  }, [])
   // 传入路由名称，跳转
-  const navigationGo = path => () => {
+  const navigationGo = (path, id) => {
     if (path) {
-      navigation.navigation(path);
+      navigation.navigate(path, {id:id});
     }
   };
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={()=>{navigationGo(item)}}><Item title={item} /></TouchableOpacity>
+    <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
   loadData=()=> {
     setLoading(true);
@@ -103,7 +110,6 @@ const renderLoadMoreView = () => {
       <FlatList style={{marginBottom:100}}
         data={resultData}
         renderItem={renderItem}
-        onProcessItem
         keyExtractor={item => item.id}
         ItemSeparatorComponent={() => {
           return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
@@ -120,11 +126,6 @@ const renderLoadMoreView = () => {
     </View>
   )
 }
-
-
-
-
-
 
 const styles = StyleSheet.create({
   container: {
@@ -185,7 +186,6 @@ const styles = StyleSheet.create({
     flexDirection:'row',
     justifyContent:'center',
     alignItems:'center',
-    
   }
 });
 export default InviteMe;
