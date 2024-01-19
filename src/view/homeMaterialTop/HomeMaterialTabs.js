@@ -1,7 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
-import PartyNavigator from '../party/public/PartyNavigator';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -24,7 +23,7 @@ export function PartyTab({ navigation }) {
                 </TouchableOpacity>
             
 
-                <TouchableOpacity onPress={() => navigation.navigate('PartyNavigator')} style={styles.commonUseItem}>
+                <TouchableOpacity onPress={() => navigation.navigate('PartyPublicTabs')} style={styles.commonUseItem}>
                     <View style={styles.appModuleLogo}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>

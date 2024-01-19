@@ -33,12 +33,11 @@ const PartyNavigator=()=> {
           tabBarInactiveTintColor: '#999'
         }}
       >
-        <Tab.Screen name="党员发展" component={PartyPublic1} initialParams={{type:'develop'}}/>
-        <Tab.Screen name="党费收缴" component={PartyPublic1} initialParams={{type:'collection'}}/>
-        <Tab.Screen name="党费使用" component={PartyPublic1} initialParams={{type:'use'}}/>
-        <Tab.Screen name="十佳党员" component={PartyPublic1} initialParams={{type:'top'}}/>
-        <Tab.Screen name="民主评议" component={PartyPublic1} initialParams={{type:'democratic'}}/>
-        
+        <Tab.Screen name="党员发展" component={PartyPublic1} />
+        <Tab.Screen name="党费收缴" component={PartyPublic1} />
+        <Tab.Screen name="党费使用" component={PartyPublic1} />
+        <Tab.Screen name="十佳党员" component={PartyPublic1} />
+        <Tab.Screen name="民主评议" component={PartyPublic1} />
       </Tab.Navigator>
   );
 }

@@ -35,7 +35,8 @@ import InviteMeVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/
 import MyParticipatedInVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyParticipatedIn';
 import VolunteerDetail from './src/view/RoutingLevelOne/stackViews/VolunteerDetail';
 //党务公开
-import PartyNavigator from './src/view/party/public/PartyNavigator';
+import PartyPublicTab from './src/view/RoutingLevelOne/stackViews/PartyPublic';
+import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/PartyPublicDetail';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
@@ -46,17 +47,16 @@ import Storage from './src/Storage';
 import ClassWork from './src/view/moralEdu/ClassWork';
 import StudentDetail from './src/view/moralEdu/StudentDetail';
 import StudentEdit from './src/view/moralEdu/StudentEdit';
-import Volunteer from './src/view/party/Volunteer';
 import ClassCheckList from './src/view/moralEdu/ClassCheckList';
 import ClassWorkUpload from './src/view/moralEdu/ClassWorkUpload';
 import ClassWorkDetail from './src/view/moralEdu/ClassWorkDetail';
-
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-
+const TopTab = createMaterialTopTabNavigator();
 
 
 // 一级路由配置tabs页面
@@ -95,7 +95,23 @@ function VolunteerTabs() {
   );
 }
 
-
+function PartyPublicTabs() {
+  return(
+    <TopTab.Navigator
+        screenOptions={{
+          tabBarLabelStyle: { fontSize: 13, fontFamily:'bold' },
+          tabBarActiveTintColor:'#007EFF',
+          tabBarInactiveTintColor: '#999'
+        }}
+      >
+        <TopTab.Screen name="党员发展" component={PartyPublicTab} initialParams={{type:'develop'}} options={{ title: '党员发展' }} />
+        <TopTab.Screen name="党费收缴" component={PartyPublicTab} initialParams={{type:'collection'}} options={{ title: '党费收缴' }} />
+        <TopTab.Screen name="党费使用" component={PartyPublicTab} initialParams={{type:'use'}} options={{ title: '党费使用' }} />
+        <TopTab.Screen name="十佳党员" component={PartyPublicTab} initialParams={{type:'top'}} options={{ title: '十佳党员' }} />
+        <TopTab.Screen name="民主评议" component={PartyPublicTab} initialParams={{type:'democratic'}} options={{ title: '民主评议' }} />
+      </TopTab.Navigator>
+  )
+}
 
 // 考勤打卡tabs页面
 function AattendanceClockInTabs() {
@@ -149,10 +165,11 @@ function AattendanceClockInTabs() {
           
           {/* 志愿服务tab页 */}
           <Stack.Screen name="VolunteerTabs" component={VolunteerTabs} options={{ title: '志愿服务', }} />
-          <Stack.Screen name="VolunteerDetail" component={VolunteerDetail} options={{ title: '组织活动详情' }} />
+          <Stack.Screen name="VolunteerDetail" component={VolunteerDetail} options={{ title: '志愿服务详情' }} />
 
           {/* 党务公开tab页 */}
-          <Stack.Screen name="PartyNavigator" component={PartyNavigator} options={{ title: '党务公开' }} />
+          <Stack.Screen name="PartyPublicTabs" component={PartyPublicTabs} options={{ title: '党务公开' }} />
+          <Stack.Screen name="PartyPublicDetail" component={PartyPublicDetail} options={{ title: '党务公开详情' }} />
           
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />

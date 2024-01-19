@@ -1,23 +1,23 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, FlatList, StyleSheet, Text, StatusBar, TouchableOpacity, Alert, ActivityIndicator,TextInput } from 'react-native';
 import {apiPost, apiGet} from '../../../request/http';
+
 
 const Item = ({ title }) => {
     return (
       <View style={styles.item}>
         <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
         <View style={styles.view}>
-          <Text style={styles.word}>{title.type}</Text>
+          <Text style={styles.word}>{title.typeName}</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>{title.time}</Text>
+              <Text style={styles.word}>{title.created}</Text>
           </View>
         </View>
-  
       </View>
     );
   }
-  export default function PartyPublic(props){
-    console.log(props.route)
+  const PartyPublic =(props)=>{
+    const type = props.route.params.type;
     const [loading, setLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false)
     const [hasMoreData, setHasMoreData] = useState(true)
@@ -26,6 +26,13 @@ const Item = ({ title }) => {
     const RequestData = {
       'page': 1,
       'size': 10,
+      'query':[
+        {
+          'fieldName':'type',
+          'operator':'EQ',
+          'value': type
+        }
+      ],
       'sorters': [{
         'property': 'created',
         'direction': 'DESC'
@@ -37,8 +44,11 @@ const Item = ({ title }) => {
       })
     }
     useEffect(() => {
-      listRequest();
-    }, [])
+      // props.navigation.addListener('tabPress', (e) => {
+        
+        listRequest();
+      // });
+    }, []);
     // 传入路由名称，跳转
     const navigationGo = (path, id) => {
       if (path) {
@@ -46,7 +56,7 @@ const Item = ({ title }) => {
       }
     };
     const renderItem = ({ item }) => (
-      <TouchableOpacity onPress={()=>{navigationGo('VolunteerDetail', item.id)}}><Item title={item} /></TouchableOpacity>
+      <TouchableOpacity onPress={()=>{navigationGo('PartyPublicDetail', item.id)}}><Item title={item} /></TouchableOpacity>
     );
     const toSearch = (keyword)=>{
       Alert.alert(keyword);
@@ -90,23 +100,35 @@ const Item = ({ title }) => {
       }
     }
     return (
-      <FlatList style={{marginBottom:100}}
-      data={resultData}
-      renderItem={renderItem}
-      keyExtractor={item => item.id}
-      ItemSeparatorComponent={() => {
-        return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
-      }}
-      //下拉刷新
-      refreshing={loading}
-      onRefresh={() => {
-          loadData();
-      }}
-      //上拉加载
-      ListFooterComponent={() => renderLoadMoreView()}
-      onEndReached={() => loadMoreData()}
-    />
-    
+      <View>
+        <View style={{ backgroundColor: 'white', marginBottom: 10 }}>
+          <TextInput placeholder='搜索'
+            style={styles.input}
+            autoFocus={true}
+            clearButtonMode='while-editing'
+            returnKeyType='search'
+            onSubmitEditing={() => {
+              toSearch("abcd");
+            }}
+          />
+        </View>
+        <FlatList style={{ marginBottom: 100 }}
+          data={resultData}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
+          ItemSeparatorComponent={() => {
+            return <View style={{ backgroundColor: 'white' }}><View style={styles.separator}></View></View>
+          }}
+          //下拉刷新
+          refreshing={loading}
+          onRefresh={() => {
+            loadData();
+          }}
+          //上拉加载
+          ListFooterComponent={() => renderLoadMoreView()}
+          onEndReached={() => loadMoreData()}
+        />
+      </View>
     )
   }
   
@@ -120,18 +142,21 @@ const Item = ({ title }) => {
       marginTop: StatusBar.currentHeight || 0,
     },
     item: {
+      // backgroundColor: 'white',
+      // padding: 10,
+      // marginVertical: 8,
+      // marginHorizontal: 16,
+      // height: 100
       backgroundColor: 'white',
-      padding: 10,
-      marginVertical: 8,
-      marginHorizontal: 16,
-      height: 100
+      padding: 20,
+      height: 120
     },
     title: {
       fontSize: 16,
       color:'#101010'
     },
     view:{
-      marginTop: 12,
+      marginTop: 15,
     },
     content: {
       marginTop: 8,
@@ -154,7 +179,15 @@ const Item = ({ title }) => {
     word:{
       fontSize:14,
       color:'#7B7B7B'
-    }
+    },
+    input:{
+      height: 45, 
+      borderColor: '#dddd', 
+      borderWidth: 1,
+      padding: 10,
+      margin:20,
+      backgroundColor:'white'
+    },
   });
   
-  // export default PartyPublic;
+  export default PartyPublic;
