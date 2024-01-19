@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { View, Text, StyleSheet} from 'react-native';
+import { View, Text, StyleSheet, Dimensions} from 'react-native';
 
 const DATA = {
     title:"2023年第一批党员信息公示",
@@ -21,7 +21,7 @@ const InfoItem =(info)=>{
                   <Text style={styles.directionfont}>{info.name.name}</Text>
               </View>
           </View>
-          <View style={{backgroundColor:'white'}}>
+          <View style={{backgroundColor:'white', height:Dimensions.get('window').height*0.7}}>
               <Text style={styles.content}>{info.name.content}</Text>
           </View>
       </View>

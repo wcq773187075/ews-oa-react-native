@@ -24,6 +24,7 @@ import {
 import {
   getProcessDefRecord,
   getProcess,
+  initiateProcess,
 } from '../../../request/api/approvalProcess';
 
 export default function LeaveApplication({navigation, route}) {
@@ -160,6 +161,18 @@ export default function LeaveApplication({navigation, route}) {
     defRecord: [],
   });
 
+    /**
+ * 删除审批用户
+ */
+const handleDeleteUser = (nodeKey, id) => {
+  let processData = JSON.parse(JSON.stringify(processDefRecord))
+
+  const defRecord = processData.find((item) => item.nodeKey == nodeKey)
+  defRecord.selectUsers = defRecord.selectUsers.filter((item) => item.id !== id)
+
+  setProcessDefRecord([...processData])
+}
+
   // 请求流程数据
   const fetchProcess = async category => {
     const process = await getProcess(category);
@@ -179,7 +192,6 @@ export default function LeaveApplication({navigation, route}) {
         ...formState,
         form: {...formStateForm},
       });
-
 
       // 获取审批流
       if (process.data.data.id) {
@@ -215,14 +227,85 @@ export default function LeaveApplication({navigation, route}) {
     });
   };
 
-
   // 请求审批流程
-  const fetchProcessDefRecord = async (id) => {
+  const fetchProcessDefRecord = async id => {
     const processDefRecordRes = await getProcessDefRecord(id);
     if (processDefRecordRes.data.success) {
       setProcessDefRecord([...processDefRecordRes.data.data]);
       // 处理审批流程初始化数据
       handleProcess();
+    } else {
+      Alert.alert('提示', res.data.msg, [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
+    }
+  };
+
+  /**
+   * 校验流程审批
+   */
+  const validateProcess = () => {
+    processDefRecord.forEach(item => {
+      if (!item.selectUsers || item.selectUsers.length === 0) {
+        throw new Error(`请选择${item.name}的审批用户`);
+      }
+    });
+  };
+
+  // 提交整个表单
+  const handleSubmit = async () => {
+    console.log(8484848484);
+    // 如果不需要填写itemTitle且有returnTitle方法
+    handleProcess();
+
+    // 校验审批流程
+    let dynamicComponentForm = true;
+    try {
+      validateProcess();
+    } catch (e) {
+      Alert.alert('提示', e.message || '请检查数据！', [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
+      dynamicComponentForm = false;
+    }
+    // 校验审批流程
+    //校验动态表单的数据
+    if (!dynamicComponentForm) {
+      pageState.loading = false;
+      return;
+    }
+
+    const {category, urgencyDegree} = formState.form;
+    const req = {
+      ...formState.form,
+      processVars: {
+        ...formState.form.processVars,
+        category,
+        urgencyDegree:'2',
+      },
+      defRecord: processDefRecord,
+      urgencyDegree:'2',
+    };
+
+    console.log('请求数据', JSON.stringify(req));
+    let res = await initiateProcess(req);
+
+    if (res.data.success) {
+      Alert.alert('提示', '操作成功！', [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
     } else {
       Alert.alert('提示', res.data.msg, [
         {
@@ -246,7 +329,6 @@ export default function LeaveApplication({navigation, route}) {
     if (route.params.category) {
       // 获取详情
       await fetchProcess(route.params.category);
-      
     }
   };
 
@@ -257,7 +339,7 @@ export default function LeaveApplication({navigation, route}) {
   return (
     <ScrollView style={(flex = 1)}>
       {/* 表单start */}
-      <View style={{paddingBottom:100}}>
+      <View style={{paddingBottom: 100}}>
         {/* 请假类型 */}
         <TouchableOpacity style={styles.formItem} onPress={() => test()}>
           <Text style={styles.formItemTitleText}>请假类型</Text>
@@ -324,7 +406,7 @@ export default function LeaveApplication({navigation, route}) {
           <Text style={styles.formItemValueTextNotHave}>请选择</Text>
         </TouchableOpacity>
         {/* 附件预览 start*/}
-        <View style={[{backgroundColor: 'white', paddingBottom: 10}]}>
+        <View style={[{backgroundColor: 'white', paddingBottom: 10,marginBottom:10}]}>
           {formValue.fileList.length
             ? formValue.fileList.map(item => {
                 return (
@@ -356,8 +438,9 @@ export default function LeaveApplication({navigation, route}) {
         {/* 附件预览 end*/}
 
         {/* 审批流 */}
-        <ApprovalProcess processDefRecord={processDefRecord} ></ApprovalProcess>
-        
+        <ApprovalProcess  handleDeleteUser={handleDeleteUser} processDefRecord={processDefRecord}></ApprovalProcess>
+
+        <Button onPress={() => handleSubmit()}>发送</Button>
       </View>
 
       {/* 表单end */}

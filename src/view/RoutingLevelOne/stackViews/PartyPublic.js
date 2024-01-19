@@ -44,9 +44,10 @@ const Item = ({ title }) => {
       })
     }
     useEffect(() => {
+      listRequest()
       // props.navigation.addListener('tabPress', (e) => {
-        
-        listRequest();
+      //   e.preventDefault();
+      //   listRequest();
       // });
     }, []);
     // 传入路由名称，跳转

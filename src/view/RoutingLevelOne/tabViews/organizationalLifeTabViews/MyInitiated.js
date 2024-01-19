@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity} from 'react-native';
+import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity, Dimensions} from 'react-native';
 
 import { apiGet, apiPost } from '../../../../request/http';
 
 const Item = ({ title }) => {
   let stateColor = '#FF7E00'
-  if(title.organizeStatus=='已结束') {
+  if(title.organizeStatus=='已通过'||title.organizeStatus=='已拒绝') {
       stateColor = '#7B7B7B'
   }
   return (
     <View style={styles.item}>
       <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
+      
       <View style={styles.view}>
         <Text style={styles.word}>{title.address}</Text>
         <View style={styles.content}>
@@ -111,7 +112,7 @@ const renderLoadMoreView = () => {
         ></TextInput>
       </View>
       
-      <FlatList style={{marginBottom:100}}
+      <FlatList style={{marginBottom:100, height:Dimensions.get('window').height*0.7}}
         data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}

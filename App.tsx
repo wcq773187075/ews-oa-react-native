@@ -37,6 +37,10 @@ import VolunteerDetail from './src/view/RoutingLevelOne/stackViews/VolunteerDeta
 //党务公开
 import PartyPublicTab from './src/view/RoutingLevelOne/stackViews/PartyPublic';
 import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/PartyPublicDetail';
+//党务学习
+import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
+import InviteMePartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/InviteMe';
+import MyParticipatedInPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyParticipatedIn';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
@@ -95,6 +99,18 @@ function VolunteerTabs() {
   );
 }
 
+// 党务学习tabs页面
+function PartyStudyTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="MyInitiatedPartyStudyTab" component={MyInitiatedPartyStudyTab} options={{ title: '我发起的', headerShown: false }} />
+      <Tab.Screen name="InviteMePartyStudyTab" component={InviteMePartyStudyTab} options={{ title: '我的审批', headerShown: false }} />
+      <Tab.Screen name="MyParticipatedInPartyStudyTab" component={MyParticipatedInPartyStudyTab} options={{ title: '我参加的', headerShown: false }} />
+    </Tab.Navigator>
+  );
+}
+
+//党务公开
 function PartyPublicTabs() {
   return(
     <TopTab.Navigator
@@ -170,6 +186,8 @@ function AattendanceClockInTabs() {
           {/* 党务公开tab页 */}
           <Stack.Screen name="PartyPublicTabs" component={PartyPublicTabs} options={{ title: '党务公开' }} />
           <Stack.Screen name="PartyPublicDetail" component={PartyPublicDetail} options={{ title: '党务公开详情' }} />
+          {/* 党务学习tab页 */}
+          <Stack.Screen name="PartyStudyTabs" component={PartyStudyTabs} options={{ title: '党务学习', }} />
           
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />

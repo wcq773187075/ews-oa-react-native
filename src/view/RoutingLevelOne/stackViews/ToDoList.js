@@ -33,17 +33,17 @@ export function MyTabs() {
 
 export default function ToDoList({ navigation }) {
 
-  // useEffect(() => {
-  //   navigation.addListener('tabPress', (e) => {
+  useEffect(() => {
+    navigation.addListener('tabPress', (e) => {
   
-  //     console.log('监听tabs:',e);
-  //     // Prevent default behavior
-  //     // e.preventDefault();
+      console.log('监听tabs:',e);
+      // Prevent default behavior
+      // e.preventDefault();
   
-  //     // Do something manually
-  //     // ...
-  //   });
-  // });
+      // Do something manually
+      // ...
+    });
+  });
 
   // navigation.addListener('tabPress', (e) => {
   

@@ -133,7 +133,7 @@ const MyParticipatedIn =()=>{
         ></TextInput>
       </View>
       
-      <FlatList style={{marginBottom:100}}
+      <FlatList style={{marginBottom:100,height:Dimensions.get('window').height*0.7}}
         data={DATA}
         renderItem={renderItem}
         keyExtractor={item => item.id}
