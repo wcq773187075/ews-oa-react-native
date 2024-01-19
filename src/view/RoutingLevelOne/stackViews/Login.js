@@ -13,15 +13,14 @@
 // import RoutingLevelOneTabs from
 
 import React, { useState } from 'react';
-import { SafeAreaView,View, Text, TextInput, Button, Alert, StyleSheet, TouchableWithoutFeedback } from 'react-native';
+import { SafeAreaView, View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground,Image } from 'react-native';
 import axios from 'react-native-axios';
 import { BASE_URL } from '../../../request/http'
 import CryptoJS from "crypto-js"
 import Storage from '../../../Storage';
-import { Image } from 'react-native-animatable';
 // import Ionicons from 'react-native-vector-icons/Ionicons'
 
-export default function Login({navigation}){
+export default function Login({ navigation }) {
     const encryptPassword = (password) => {
         const str = CryptoJS.enc.Utf8.parse(password)
         const encryptedData = CryptoJS.AES.encrypt(str, CryptoJS.enc.Utf8.parse('abcdefgabcdeqwer'), {
@@ -44,7 +43,7 @@ export default function Login({navigation}){
         setSecureTextEntry(!_secureTextEntry)
     }
 
-    
+
 
     const handleLogin = async () => {
         console.log(_username.trim())
@@ -56,7 +55,7 @@ export default function Login({navigation}){
                 [
                     {
                         text: "确定",
-                        onPress: () => {},
+                        onPress: () => { },
                         style: 'default'
                     }
                 ]
@@ -111,39 +110,45 @@ export default function Login({navigation}){
     }
     return (
         <SafeAreaView style={styles.bodyBox} >
-            <Text style={styles.tipTitle}>用户名</Text>
-            <View style={[styles.cellItem]}>
-                <Text style={styles.iconfontImg} >{'\ue70b'}</Text>
-                <TextInput style={[styles.inputBox]}
-                    placeholder="请输入用户名"
-                    onChangeText={_username => setUsername(_username)}
-                    value={_username}
-                />
-            </View>
-            <Text style={styles.tipTitle}>密码</Text>
-            <View style={[styles.cellItem]}>
-                <Text style={styles.iconfontImg} >{'\ue70b'}</Text>
+            <ImageBackground source={require('../../../assets/img/loginBg.png')} style={{flex:1, padding: 20,justifyContent: "center"}}>
 
-                <TextInput style={[styles.inputBox]}
-                    secureTextEntry={_secureTextEntry}
-                    placeholder="请输入密码"
-                    onChangeText={_password => setPassword(_password)}
-                    value={_password}
-                />
-                <TouchableWithoutFeedback style={{ marginRight: 10 }} onPress={onSecureTextEntryChang}>
-                    {_secureTextEntry ? (
-                        <Text style={styles.iconfontImg} >{'\ue70b'}</Text>) : (<Text style={styles.iconfontImg} >{'\ue70b'}</Text>)
-                    }
-                </TouchableWithoutFeedback>
-            </View>
-            <View style={styles.loginButton}>
-                <Button
-                    onPress={handleLogin}
-                    title="登录"
-                    color="#2B579A"
-                />
-            </View>
+                <View style={styles.titleBox}>
+                    <Text  style={styles.title}>你好，</Text>
+                    <Text  style={styles.title}>欢迎使用智慧校园综合服务平台！</Text>
+                </View>
 
+                <View style={[styles.cellItem]}>
+                    <TextInput style={[styles.inputBox]}
+                        placeholder="请输入用户名"
+                        onChangeText={_username => setUsername(_username)}
+                        value={_username}
+                    />
+                </View>
+                {/* <Text style={styles.tipTitle}>密码</Text> */}
+                <View style={[styles.cellItem]}>
+                    <TextInput style={[styles.inputBox]}
+                        secureTextEntry={_secureTextEntry}
+                        placeholder="请输入密码"
+                        onChangeText={_password => setPassword(_password)}
+                        value={_password}
+                    />
+                    <TouchableOpacity style={styles.passwordEyes} onPress={onSecureTextEntryChang}>
+                        {_secureTextEntry ? (
+                            <Text style={styles.iconfontImg} >{'\ue70b'}</Text>) : (<Text style={styles.iconfontImgShow} >{'\ue70b'}</Text>)
+                        }
+                    </TouchableOpacity>
+                </View>
+                <TouchableOpacity style={styles.loginButtonBox} onPress={handleLogin}       >
+                    <Text style={styles.loginButton}>
+                        登录
+                    </Text>
+                </TouchableOpacity>
+
+                <View style={styles.copyRight}>
+                    <Image source={require('../../../assets/img/logo.png')} style={styles.copyRightLogo}></Image>
+                    <Text style={styles.copyRightName}>东营市胜利第一初级中学</Text>
+                    </View>
+            </ImageBackground>
         </SafeAreaView>
     );
 };
@@ -151,15 +156,26 @@ export default function Login({navigation}){
 const styles = StyleSheet.create({
     bodyBox: {
         flex: 1,
-        padding: 20,
-        justifyContent: "center"
+    },
+    titleBox:{
+        marginBottom:50
+    },
+    title:{
+        fontSize:18,
+        color:'#000',
+        fontWeight:'bold',
+        marginBottom:10
     },
     cellItem: {
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 20
+        // display: 'flex',
+        // flexDirection: 'row',
+        // justifyContent: 'space-between',
+        // alignItems: 'center',
+        // marginBottom: 20,
+        height: 50,
+        position: 'relative',
+        marginBottom: 20,
+        zIndex:2
     },
     tipTitle: {
         fontSize: 18,
@@ -171,15 +187,59 @@ const styles = StyleSheet.create({
         fontSize: 28,
         padding: 10
     },
+    iconfontImgShow: {
+        fontFamily: "iconfont",
+        color: "#007EFF",
+        fontSize: 28,
+        padding: 10
+    },
     inputBox: {
         flex: 1,
         borderWidth: 1,
         borderColor: '#aaaaaa',
         borderRadius: 10,
-        paddingLeft: 10,
-        paddingRight: 10
+        paddingLeft: 28,
+        paddingRight: 50,
+        borderRadius: 40,
+        fontSize: 16,
+    },
+    loginButtonBox: {
+        marginTop: 40,
+        zIndex:2
     },
     loginButton: {
-        marginTop: 40,
+        fontSize: 16,
+        borderRadius: 30,
+        height: 44,
+        lineHeight: 44,
+        backgroundColor: '#007EFF',
+        color: "#ffffff",
+        textAlign: 'center',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+
+    },
+    passwordEyes: {
+        position: 'absolute',
+        right: 5
+    },
+    copyRight:{
+        display:'flex',
+        flexDirection:'row',
+        justifyContent:'center',
+        alignItems:'center',
+        width:'100%',
+        position:'absolute',
+        bottom:30,
+        zIndex:1
+    },
+    copyRightLogo:{
+
+    },
+    copyRightName:{
+        marginLeft:5,
+        fontSize:12
     }
+
 })

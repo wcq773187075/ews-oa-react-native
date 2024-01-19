@@ -3,6 +3,7 @@ import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity } f
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Storage from '../../../Storage';
 
 export default function Home({ navigation }) {
 
@@ -27,7 +28,9 @@ export default function Home({ navigation }) {
   return (
     <SafeAreaView>
       <ScrollView style={[styles.bodyBox]}>
+        <TouchableOpacity onPress={()=>{Storage.delete('EWS_Token_RN'),navigation.navigate('Login')}}>
         <Text style={[styles.hello]}>您好，张可欣</Text>
+        </TouchableOpacity>
         <Image
           style={styles.bannerImg}
           source={ImageData[0].url}
