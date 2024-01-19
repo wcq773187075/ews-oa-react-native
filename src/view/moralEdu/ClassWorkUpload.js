@@ -21,7 +21,7 @@ const ClassWorkUpload = () => {
                
                <ClassWorkUploadSelectItem data={data} items={sex} label='检查类型' type='select' require={true} />
                <View style={styles.empty} />
-               <ClassWorkUploadSelectItem data={data} items={sex} label='检查时间' type='select' require={true} />
+               <ClassWorkUploadSelectItem data={data} items={sex} label='检查时间' type='date' require={true} />
                <View style={styles.empty} />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text>检查内容</Text><Text style={{ color: "red" }}>*</Text></View>
