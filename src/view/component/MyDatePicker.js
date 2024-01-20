@@ -1,0 +1,58 @@
+import React, { useRef, useState } from 'react';
+import { View, TouchableOpacity, Text } from 'react-native';
+import DatePicker from 'react-native-date-picker';
+import Modal from 'react-native-modal';
+import { format } from 'date-fns';
+
+const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle}) => {
+    const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
+    const [selectedDate, setSelectedDate] = useState(value?new Date(value):new Date());
+    const [showDate, setShowDate] = useState(value);
+
+    const showDatePicker = () => {
+        setIsDatePickerVisible(true);
+    };
+
+    const hideDatePicker = () => {
+        setIsDatePickerVisible(false);
+    };
+
+    const onDateChange = (newDate) => {
+        console.log(newDate)
+        setSelectedDate(newDate);
+       // hideDatePicker();
+    };
+    const confirm = () => {
+        onConfirm(selectedDate);
+        const formattedDate = format(selectedDate, 'yyyy-MM-dd HH:mm');  
+        setShowDate(formattedDate)
+        hideDatePicker();
+     }; 
+    return (
+        <View style={{...style}}>
+            {/* 显示触发日期选择器的按钮 */}
+            <TouchableOpacity onPress={showDatePicker}>
+               {!showDate&& <Text style={{...style,color:'#ccc'}}>{placeholder}</Text>}
+               {showDate&& <Text style={{...fontStyle}}>{showDate}</Text>}
+            </TouchableOpacity>
+
+            {/* 使用Modal包裹日期选择器 */}
+            <Modal isVisible={isDatePickerVisible} onBackdropPress={hideDatePicker} style={{ margin: 0 }}>
+                <View style={{ backgroundColor: '#fff', padding: 0, position: 'absolute', bottom: 0, right: 0, left: 0 }}>
+                    <View style={{ flexDirection: "row", justifyContent: 'space-between' }}>
+                        <TouchableOpacity onPress={hideDatePicker} style={{ padding: 15 }}><Text style={{ color: "#999", fontSize: 15 }}>取消</Text></TouchableOpacity>
+                        <TouchableOpacity onPress={confirm} style={{ padding: 15 }}><Text style={{ color: '#007EFF', fontSize: 15 }}>确定</Text></TouchableOpacity>
+                    </View>
+                    <DatePicker
+                        style={{ height: 200 }}
+                        mode="datetime"
+                        date={selectedDate}
+                       onDateChange={onDateChange}
+                    />
+                </View>
+            </Modal>
+        </View>
+    );
+}
+
+export default MyDatePicker

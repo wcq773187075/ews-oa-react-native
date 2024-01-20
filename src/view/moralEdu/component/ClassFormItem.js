@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
         width:'35%'
     },
     content:{
+        color:"#101010",
         fontSize:16
     }
 })

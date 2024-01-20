@@ -21,14 +21,17 @@ const SdutentEditItem = ({ label, content, onChangeText, list, placeholder }) =>
               value={content}
             /> : <View style={styles.picker}>
               <View style={styles.select}>
-                <RNPickerSelect placeholder={{
+                <RNPickerSelect
+                 placeholder={{
                   label: placeholder,
                   value: null,
                   color: '#9EA0A4',
                 }}
+                useNativeAndroidPickerStyle={false}
                   value={content}
                   onValueChange={onChangeText}
                   items={list}
+                  // pickerProps={{mode:'dropdown'}}
                   textInputProps={{fontSize:16}}
                 />
               </View>

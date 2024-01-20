@@ -41,15 +41,16 @@ const styles = StyleSheet.create({
   line: {
     paddingLeft: 10,
     paddingRight: 10
+    ,color:'#101010'
   },
   label: {
     paddingLeft: 20,
-
-    fontSize: 16,
+    fontSize: 15,
+    color:'#101010',
     paddingRight: 10
   },
   content: {
-    fontSize: 16,
+    fontSize: 15,
     color: '#666666',
   },
   name: {

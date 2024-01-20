@@ -36,10 +36,12 @@ const styles = StyleSheet.create({
     label: {
         paddingLeft: 20,
         fontSize: 16,
-        width: '25%'
+        width: '25%',
+        color:'#101010'
     },
     content: {
-        fontSize: 16
+        fontSize: 16,
+        color:'#101010'
     },
     icon: { 
         fontFamily: "iconfont",

@@ -97,7 +97,8 @@ const styles = StyleSheet.create({
     xueqi: {
         fontSize: 18,
         paddingLeft: 20,
-        flex: 1
+        flex: 1,
+        color:'#101010'
     },
     right: {
 

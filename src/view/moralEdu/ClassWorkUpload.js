@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,24 +8,24 @@ const ClassWorkUpload = () => {
     const sex = [
         { label: '男', value: '男' },
         { label: '女', value: '女' },]
-    const [data, setData] = useState({ type: '' });
+    const [data, setData] = useState({ type: '' ,date:'2024-01-01 11:11'});
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             <ScrollView style={styles.container}>
-                <View style={styles.empty} />
+                <View style={styles.empty} /> 
                 <View style={[styles.background]}>
-                    <View style={[styles.label]}><Text>检查标题</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={styles.input} placeholder='请填写'></TextInput>
+                    <View style={[styles.label]}><Text style={styles.lableFont}>检查标题</Text><Text style={{ color: "red" }}>*</Text></View>
+                    <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"}></TextInput>
                 </View>
                 <View style={styles.empty} />
                
                <ClassWorkUploadSelectItem data={data} items={sex} label='检查类型' type='select' require={true} />
                <View style={styles.empty} />
-               <ClassWorkUploadSelectItem data={data} items={sex} label='检查时间' type='date' require={true} />
+               <ClassWorkUploadSelectItem data={data.date} items={sex} label='检查时间' type='date' require={true} />
                <View style={styles.empty} />
                 <View style={[styles.background]}>
-                    <View style={[styles.label]}><Text>检查内容</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={[styles.inputArea]} placeholder='请填写'  multiline={true}  ></TextInput>
+                    <View style={[styles.label]}><Text style={styles.lableFont}>检查内容</Text><Text style={{ color: "red" }}>*</Text></View>
+                    <TextInput style={styles.inputArea}  placeholderTextColor={"#9EA0A4"} placeholder='请填写'  multiline={true}  ></TextInput>
                 </View>
                 <View style={styles.empty} />
                <ClassWorkUploadSelectItem data={data} items={sex} label='获取积分' type='num' require={true} />
@@ -66,13 +66,16 @@ const styles = StyleSheet.create({
         marginLeft: 15,
         marginBottom: 15,
         marginRight: 15,
+        padding:0
 
     },
     inputArea: {
         marginLeft: 15,
         marginBottom: 15,
         marginRight: 15,
-        minHeight:100
+        minHeight:100,
+        padding:0,
+        textAlignVertical: 'top',
 
     },
     label: {
@@ -98,6 +101,10 @@ const styles = StyleSheet.create({
     },
     editBtnFont: {
         color: '#007EFF',
-        fontSize: 16
+        fontSize: 15
+    },
+    lableFont:{
+        color:'#000000',
+        fontSize:15
     }
 })
