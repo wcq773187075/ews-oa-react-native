@@ -1,5 +1,5 @@
 import React, { Component, useState, useEffect } from 'react'
-import { View, StyleSheet, Text,Alert, ScrollView, Dimensions, Pressable } from 'react-native';
+import { View, StyleSheet, Text,Alert, ScrollView, Dimensions, Pressable, TouchableOpacity } from 'react-native';
 import {apiGet, apiPost} from '../../../request/http';
 
 const Data = {
@@ -13,38 +13,52 @@ const Data = {
     
 }
 
-const ActivityItem = (info)=>{
-    return (
-        <View  >
+
+const ActivityInfo =(props)=>{
+  const [resultData, setResultData] = useState({})
+  const activityId = props.route.params.id
+  useEffect(()=>{
+    apiGet('oa/party/life/detail/' + activityId).then((res)=>{
+        setResultData(res.data.data);
+      })  
+  }, [])
+  // 传入路由名称，跳转
+  const navigationGo = (path, id) => {
+    if (path) {
+      props.navigation.navigate(path, {id:id});
+    }
+  };
+  return(
+    <View  >
             <ScrollView style={{marginBottom:50}}>
                 <View style={styles.container}>
                     <View style={styles.item}>
                         <Text style={styles.texts}>活动主题</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.topic}</Text></View>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.topic}</Text></View>
                     </View>
                     <View style={styles.itemBottom}>
                         <Text style={styles.texts}>活动地点</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.address}</Text></View>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.address}</Text></View>
                     </View>
                 </View>
                 <View style={styles.container}>
                     <View style={styles.item}>
                         <Text style={styles.texts}>活动类型</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.type}</Text></View>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.type}</Text></View>
                     </View>
                     <View style={styles.item}>
                         <Text style={styles.texts}>开始时间</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.activeDate}</Text></View>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.activeDate}</Text></View>
                     </View>
                     <View style={styles.itemBottom}>
                         <Text style={styles.texts}>结束时间</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.endDate}</Text></View>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.endDate}</Text></View>
                     </View>
                 </View>
                 <View style={styles.container}>
                     <View style={styles.itemBottom}>
                         <Text style={styles.texts}>活动详情</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.detail}</Text></View>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.detail}</Text></View>
                     </View>
                 </View>
 
@@ -52,20 +66,27 @@ const ActivityItem = (info)=>{
 
                 <View style={styles.container}>
                     <View style={styles.item}>
-                        <Text style={styles.texts}>签到人員</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.signPerson}</Text></View>
+                        <Text style={styles.texts}>签到人员</Text>
+                        <View style={styles.view2}>
+                            <TouchableOpacity onPress={()=>{navigationGo('PartyStudySignIn', resultData.id)}}>
+                                <View style={{flexDirection:'row',alignItems:'center'}}>
+                                    <Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text>
+                                    <View style={{paddingRight:20}}><Text style={{fontSize:20}}>{'>'}</Text></View>
+                                </View>
+                            </TouchableOpacity>
+                        </View>
                     </View>
                     <View style={styles.item}>
                         <Text style={styles.texts}>请假人员</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.startTime}</Text></View>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.startTime}</Text></View>
                     </View>
                     <View style={styles.item}>
                         <Text style={styles.texts}>签到时间</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.endTime}</Text></View>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.endTime}</Text></View>
                     </View>
                     <View style={styles.itemBottom}>
                         <Text style={styles.texts}>签到地点</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{info.name.endTime}</Text></View>
+                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.endTime}</Text></View>
                     </View>
                 </View>
 
@@ -80,21 +101,6 @@ const ActivityItem = (info)=>{
                 </Pressable>
             </View>
         </View>
-      )
-}
-
-const ActivityInfo =(param)=>{
-  const [resultData, setResultData] = useState({})
-  const activityId = param.route.params.id
-  useEffect(()=>{
-    apiGet('oa/party/life/detail/' + activityId).then((res)=>{
-        console.log(JSON.stringify(res))
-        setResultData(res.data.data);
-        
-      })  
-  }, [])
-  return(
-    <View><ActivityItem name={resultData}></ActivityItem></View>
   )
 }
 

@@ -41,6 +41,7 @@ import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/PartyPublic
 import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
 import InviteMePartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/InviteMe';
 import MyParticipatedInPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyParticipatedIn';
+import PartyStudySignIn from './src/view/RoutingLevelOne/stackViews/SignInPeople';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
@@ -190,6 +191,7 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="PartyPublicDetail" component={PartyPublicDetail} options={{ title: '党务公开详情' }} />
           {/* 党务学习tab页 */}
           <Stack.Screen name="PartyStudyTabs" component={PartyStudyTabs} options={{ title: '党务学习', }} />
+          <Stack.Screen name="PartyStudySignIn" component={PartyStudySignIn} options={{ title: '签到人员', }} />
           
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />
