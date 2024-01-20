@@ -3,6 +3,7 @@ import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Activity
 
 import { apiGet } from '../../request/http';
 import SpliteLine from '../component/SpliteLine';
+import BottomLine from '../component/BottomLine';
 
 const DATA = [
   {
@@ -105,9 +106,7 @@ const ClassCheckList = ({navigation}) => {
       <Text>加载更多...</Text>
     </View>
     {/* 没有更多了 */}
-    <View style={[{ alignItems: 'center' }, { display: hasMoreData ? 'none' : 'flex' }]} >
-      <Text>————  我是有底线的  ————</Text>
-    </View>
+   <BottomLine hasMoreData={hasMoreData} />
 
   </View>
   }
@@ -138,7 +137,7 @@ const ClassCheckList = ({navigation}) => {
       <View style={styles.search}>
         <TextInput placeholder='搜索'
           style={styles.input}
-          autoFocus={true}
+          // autoFocus={true}
           clearButtonMode='while-editing'
           returnKeyType='search'
           // placeholderTextColor="#6435c9"// = hint color

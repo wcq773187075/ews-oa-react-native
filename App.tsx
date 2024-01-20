@@ -45,6 +45,7 @@ import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/PartyPublic
 import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
 import InviteMePartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/InviteMe';
 import MyParticipatedInPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyParticipatedIn';
+// import PartyStudySignIn from './src/view/RoutingLevelOne/stackViews/SignInPeople';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
@@ -59,6 +60,8 @@ import ClassCheckList from './src/view/moralEdu/ClassCheckList';
 import ClassWorkUpload from './src/view/moralEdu/ClassWorkUpload';
 import ClassWorkDetail from './src/view/moralEdu/ClassWorkDetail';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import MEActiveList from './src/view/moralEdu/MEActiveList';
+import MEActiveDetail from './src/view/moralEdu/MEActiveDetail';
 
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
@@ -195,6 +198,7 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="PartyPublicDetail" component={PartyPublicDetail} options={{ title: '党务公开详情' }} />
           {/* 党务学习tab页 */}
           <Stack.Screen name="PartyStudyTabs" component={PartyStudyTabs} options={{ title: '党务学习', }} />
+          {/* <Stack.Screen name="PartyStudySignIn" component={PartyStudySignIn} options={{ title: '签到人员', }} /> */}
           
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />
@@ -232,6 +236,8 @@ function AattendanceClockInTabs() {
             ),})}/>
           <Stack.Screen name='ClassWorkUpload' component={ClassWorkUpload} options={{title:'上传班级检查'}}></Stack.Screen>
           <Stack.Screen name='ClassWorkDetail' component={ClassWorkDetail} options={{title:'班级检查'}}></Stack.Screen>
+          <Stack.Screen name='MEActiveList' component={MEActiveList} options={{title:'德育活动'}}></Stack.Screen>
+          <Stack.Screen name='MEActiveDetail' component={MEActiveDetail} options={{title:'德育活动详情'}}></Stack.Screen>
 
 
         </Stack.Navigator>

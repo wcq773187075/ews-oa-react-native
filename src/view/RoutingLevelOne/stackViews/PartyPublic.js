@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, TouchableOpacity, Alert, ActivityIndicator,TextInput } from 'react-native';
 import {apiPost, apiGet} from '../../../request/http';
-
+import BottomLine from '../../component/BottomLine';
 
 const Item = ({ title }) => {
     return (
@@ -81,9 +81,7 @@ const Item = ({ title }) => {
             <Text>加载更多...</Text>
           </View>
           {/* 没有更多了 */}
-          <View style={[{ alignItems: 'center' }, { display: hasMoreData ? 'none' : 'flex' }]} >
-            <Text>————  我是有底线的  ————</Text>
-          </View>
+          <BottomLine hasMoreData={hasMoreData} />
   
         </View>
       )
