@@ -1,11 +1,8 @@
 import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useRef, useState } from 'react'
-import RNPickerSelect, { defaultStyles } from 'react-native-picker-select';
+import React from 'react'
+import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
-import DateTimePicker from '@react-native-community/datetimepicker';
-import MyPicker from '../../component/MyPicker';
 import MyDatePicker from '../../component/MyDatePicker';
-import DatePickerModal from '../../component/DatePickerModal';
 const ClassWorkUploadSelectItem = ({ data, items, label, require, type }) => {
     return (
         <View>
