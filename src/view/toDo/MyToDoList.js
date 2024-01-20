@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import RNPickerSelect from 'react-native-picker-select';
+import BottomLine from '../component/BottomLine';
 
 
 
@@ -184,7 +185,7 @@ const MyToDoList = ({ route, navigation }) => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} />
+          <BottomLine hasMoreData={hasMoreData} />
 
       </View>
     )

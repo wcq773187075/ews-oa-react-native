@@ -11,42 +11,42 @@ const DATA = [
     id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
     title: '关于参加学校党支部“爱读书读好书”活动',
     port: '党建办公室二楼',
-    time: '2023-12-0110:00',
+    time: '2023-12-01 10:00',
     state: '进行中'
   },
   {
     id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
     title: '关于参加学校党支部“爱读书读好书”活动',
     port: '党建办公室二楼',
-    time: '2023-12-0110:00',
+    time: '2023-12-01 10:00',
     state: '进行中'
   },
   {
     id: '58694a0f-3da1-471f-bd96-145571e29d72',
     title: '关于参加学校党支部“爱读书读好书”活动',
     port: '党建办公室二楼',
-    time: '2023-12-0110:00',
+    time: '2023-12-01 10:00',
     state: '已完成'
   },
   {
     id: '58694a0f-3da1-471f-bd96-145571e29d73',
     title: '关于参加学校党支部“爱读书读好书”活动',
     port: '党建办公室二楼',
-    time: '2023-12-0110:00',
+    time: '2023-12-01 10:00',
     state: '已完成'
   },
   {
     id: '58694a0f-3da1-471f-bd96-145571e29d74',
     title: '关于参加学校党支部“爱读书读好书”活动',
     port: '党建办公室二楼',
-    time: '2023-12-0110:00',
+    time: '2023-12-01 10:00',
     state: '已完成'
   },
   {
     id: '58694a0f-3da1-471f-bd96-145571e29d75',
     title: '关于参加学校党支部“爱读书读好书”活动',
     port: '党建办公室二楼',
-    time: '2023-12-0110:00',
+    time: '2023-12-01 10:00',
     state: '进行中'
   }
 ];
@@ -125,7 +125,7 @@ const MEActiveList = ({navigation}) => {
   const onItemPress = (item) => {
 
     // console.log('You clicked:', item);
-   navigation.navigate('ClassWorkDetail')
+   navigation.navigate('MEActiveDetail')
     
     // 在这里处理点击事件  
 
