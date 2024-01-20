@@ -11,11 +11,15 @@ import News from './src/view/RoutingLevelOne/tabViews/News';
 import NewsDetail from './src/view/RoutingLevelOne/stackViews/NewsDetail';
 
 import Document from './src/view/RoutingLevelOne/tabViews/Document';
-import AddressBook from './src/view/RoutingLevelOne/tabViews/AddressBook';
 import My from './src/view/RoutingLevelOne/tabViews/My';
 import ToDoList from './src/view/RoutingLevelOne/stackViews/ToDoList';
 import ToDoDetail from './src/view/RoutingLevelOne/stackViews/ToDoDetail';
 import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail';
+// 通讯录
+import AddressBook from './src/view/RoutingLevelOne/tabViews/AddressBook';
+import ContactInfo from './src/view/RoutingLevelOne/stackViews/address/ContactInfo';
+import ContactEdit from './src/view/RoutingLevelOne/stackViews/address/ContactEdit';
+
 // 考勤打卡
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn';//打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor';//申请
@@ -179,6 +183,9 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="OrganizationalLifeTabs" component={OrganizationalLifeTabs} options={{ title: '组织生活', }} />
           <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }} />
           
+          {/* 通讯录 */}
+          <Stack.Screen name="ContactInfo" component={ContactInfo} options={{ title: '通讯录', }} />
+          <Stack.Screen name="ContactEdit" component={ContactEdit} options={{ title: '编辑资料', }} />
           {/* 志愿服务tab页 */}
           <Stack.Screen name="VolunteerTabs" component={VolunteerTabs} options={{ title: '志愿服务', }} />
           <Stack.Screen name="VolunteerDetail" component={VolunteerDetail} options={{ title: '志愿服务详情' }} />

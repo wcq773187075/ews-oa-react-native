@@ -106,7 +106,6 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 36,
-    lineHeight: 36,
     borderColor: '#F0F0F0',
     borderWidth: 1,
     borderRadius: 4,
