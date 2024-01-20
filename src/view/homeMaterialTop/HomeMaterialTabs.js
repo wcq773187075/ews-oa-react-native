@@ -43,14 +43,14 @@ export function PartyTab({ navigation }) {
 
 export function MoralEducationTab({ navigation }) {
     return (
-        <TouchableOpacity onPress={() => navigation.navigate('ClassWork')}>
+    
             <View style={styles.content}>
                 <View style={styles.commonUseContent}>
                     <TouchableOpacity onPress={() => navigation.navigate('ClassWork')} style={styles.commonUseItem}>
                         <View style={styles.appModuleLogo}>
                             <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                         </View>
-                        <Text style={styles.appModuleTitle}>德育</Text>
+                        <Text style={styles.appModuleTitle}>班级工作</Text>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => navigation.navigate('ClassCheckList')} style={styles.commonUseItem}>
                         <View style={styles.appModuleLogo}>
@@ -58,9 +58,14 @@ export function MoralEducationTab({ navigation }) {
                         </View>
                         <Text style={styles.appModuleTitle}>班级检查</Text>
                     </TouchableOpacity>
+                    <TouchableOpacity onPress={() => navigation.navigate('MEActiveList')} style={styles.commonUseItem}>
+                        <View style={styles.appModuleLogo}>
+                            <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                        </View>
+                        <Text style={styles.appModuleTitle}>德育活动</Text>
+                    </TouchableOpacity>
                 </View>
             </View>
-        </TouchableOpacity>
     )
 }
 

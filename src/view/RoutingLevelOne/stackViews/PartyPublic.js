@@ -81,9 +81,7 @@ const Item = ({ title }) => {
             <Text>加载更多...</Text>
           </View>
           {/* 没有更多了 */}
-          <View style={[{ alignItems: 'center' }, { display: hasMoreData ? 'none' : 'flex' }]} >
-            <Text>————  我是有底线的  ————</Text>
-          </View>
+          <BottomLine hasMoreData={hasMoreData} />
   
         </View>
       )

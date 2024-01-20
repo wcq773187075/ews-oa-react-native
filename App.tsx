@@ -55,6 +55,8 @@ import ClassCheckList from './src/view/moralEdu/ClassCheckList';
 import ClassWorkUpload from './src/view/moralEdu/ClassWorkUpload';
 import ClassWorkDetail from './src/view/moralEdu/ClassWorkDetail';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import MEActiveList from './src/view/moralEdu/MEActiveList';
+import MEActiveDetail from './src/view/moralEdu/MEActiveDetail';
 
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
@@ -225,6 +227,8 @@ function AattendanceClockInTabs() {
             ),})}/>
           <Stack.Screen name='ClassWorkUpload' component={ClassWorkUpload} options={{title:'上传班级检查'}}></Stack.Screen>
           <Stack.Screen name='ClassWorkDetail' component={ClassWorkDetail} options={{title:'班级检查'}}></Stack.Screen>
+          <Stack.Screen name='MEActiveList' component={MEActiveList} options={{title:'德育活动'}}></Stack.Screen>
+          <Stack.Screen name='MEActiveDetail' component={MEActiveDetail} options={{title:'德育活动详情'}}></Stack.Screen>
 
 
         </Stack.Navigator>

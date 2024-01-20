@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
       },
       detailTitle:{
         fontSize:14,
-        color:'#333333',
+        color:'#666',
         marginRight:24
       },
       detailContent:{
