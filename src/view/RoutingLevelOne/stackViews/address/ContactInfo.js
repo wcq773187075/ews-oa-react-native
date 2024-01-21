@@ -8,7 +8,8 @@ export const getSurname = (str) => {
     return surname
 }
 
-export default function ContactInfo() {
+
+export default function ContactInfo({navigation}) {
     const [detailListData, setDetailListData] = useState([
         { title: '手机号', detail: '15066037939' },
         { title: '角色', detail: '15066037939' },
@@ -26,6 +27,10 @@ export default function ContactInfo() {
         { title: '学历', detail: '15066037939' },
         { title: '学位', detail: '15066037939' },
     ])
+    // 跳转编辑页面
+    const toEditContact=()=>{
+        navigation.navigate('ContactEdit',{id:'123456'})
+    }
 
     return (
         <ScrollView style={styles.contentBody}>
@@ -35,7 +40,7 @@ export default function ContactInfo() {
                         <Text style={styles.surname}>{getSurname('张可欣')}</Text>
                         <Text style={styles.name}>张可欣</Text>
                     </View>
-                    <TouchableOpacity>
+                    <TouchableOpacity onPress={()=>{toEditContact()}}>
                         <Text style={styles.editButton}>编辑资料</Text>
                     </TouchableOpacity>
                 </View>
@@ -50,8 +55,8 @@ export default function ContactInfo() {
             <View  style={styles.detailBox}>
             {
                 detailListData ? detailListData.map((item, index) => {
-                    return <View style={styles.detailItemBox}>
-                        <DetailItem title={item.title} detail={item.detail}></DetailItem>
+                    return <View style={styles.detailItemBox} key={index}>
+                        <DetailItem title={item.title} detail={item.detail} style={{fontSize:16}}></DetailItem>
                         {/* <SpliteLine color='#eee'></SpliteLine> */}
                     </View>
                 }) : ''

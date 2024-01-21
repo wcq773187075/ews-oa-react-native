@@ -2,38 +2,46 @@ import { Text, StyleSheet, View } from 'react-native'
 import React, { Component } from 'react'
 import PropTypes from 'prop-types'
 export default class DetailItem extends Component {
-    static propTypes = {
-        //标题
-        title:PropTypes.string,
-        //内容
-        detail:PropTypes.string,
-    }
+  static defaultProps = {
+    titleSize: 14,
+    detailSize:14
+  };
+  static propTypes = {
+    //标题
+    title: PropTypes.string,
+    // 标题字体大小
+    titleSize:PropTypes.number,
+    //内容
+    detail: PropTypes.string,
+    // 内容字体大小
+    detailSize:PropTypes.number,
+  }
   render() {
     return (
-        <View style={styles.detailItem}>
-        <Text style={styles.detailTitle}>{this.props.title}</Text>
-        <Text style={styles.detailContent}>{this.props.detail}</Text>
+      <View style={styles.detailItem}>
+        <Text style={[styles.detailTitle,{fontSize:this.props.titleSize}]}>{this.props.title}</Text>
+        <Text style={[styles.detailContent,{fontSize:this.props.detailSize}]}>{this.props.detail}</Text>
       </View>
     )
   }
 }
 
 const styles = StyleSheet.create({
-    detailItem:{
-        flex:1,
-        flexDirection:'row',
-        justifyContent:'flex-start',
-        alignItems:'flex-start',
-        marginVertical:10,
-      },
-      detailTitle:{
-        fontSize:14,
-        color:'#666',
-        marginRight:24
-      },
-      detailContent:{
-        flex:1,
-        fontSize:14,
-        color:'#000'
-      }
+  detailItem: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+    marginVertical: 10,
+  },
+  detailTitle: {
+    fontSize: 14,
+    color: '#666',
+    marginRight: 24
+  },
+  detailContent: {
+    flex: 1,
+    fontSize: 14,
+    color: '#000'
+  }
 })
