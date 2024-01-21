@@ -53,16 +53,23 @@ export function MoralEducationTab({ navigation }) {
                         <Text style={styles.appModuleTitle}>班级工作</Text>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => navigation.navigate('ClassCheckList')} style={styles.commonUseItem}>
-                        <View style={styles.appModuleLogo}>
+                        <View style={[styles.appModuleLogo,{backgroundColor:'#68CB61'}]}>
                             <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                         </View>
                         <Text style={styles.appModuleTitle}>班级检查</Text>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => navigation.navigate('MEActiveList')} style={styles.commonUseItem}>
-                        <View style={styles.appModuleLogo}>
+                    <View style={[styles.appModuleLogo,{backgroundColor:'#444332'}]}>
                             <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                         </View>
                         <Text style={styles.appModuleTitle}>德育活动</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => navigation.navigate('StudentOrgList')} style={styles.commonUseItem}>
+                       
+                        <View style={[styles.appModuleLogo,{backgroundColor:'#ee4455'}]}>
+                            <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                        </View>
+                        <Text style={styles.appModuleTitle}>学生社团</Text>
                     </TouchableOpacity>
                 </View>
             </View>
