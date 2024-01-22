@@ -46,7 +46,7 @@ export default function Home({ navigation }) {
         <View style={styles.topControl}>
           {/* 考勤打卡、发起申请、待办事项、工作汇报 */}
           <View style={styles.tabBox}>
-            <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.tabItem}>
+            <TouchableOpacity onPress={() => navigation.navigate('AattendanceClockInTabs')} style={styles.tabItem}>
               <View style={styles.tabImgBox}>
                 <Image
                   style={styles.tabImg}
@@ -117,7 +117,7 @@ export default function Home({ navigation }) {
             </TouchableOpacity>
           </View>
           <View style={styles.commonUseContent}>
-            <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.commonUseItem}>
+            <TouchableOpacity onPress={() => navigation.navigate('AattendanceClockInTabs')} style={styles.commonUseItem}>
               <View style={styles.appModuleLogo}>
                 <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
               </View>

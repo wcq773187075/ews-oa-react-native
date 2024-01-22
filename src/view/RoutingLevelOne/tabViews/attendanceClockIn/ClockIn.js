@@ -13,6 +13,7 @@ import {
   Dimensions,
   Pressable,
   Platform,
+  TouchableOpacity,
 } from 'react-native';
 
 export default function ClockIn({navigation}) {
@@ -41,10 +42,10 @@ export default function ClockIn({navigation}) {
         <View style={styles.location}>
           <Text style={styles.locationText}>东营市胜利第一中学南校区</Text>
         </View>
-        <View style={styles.clockIn}>
+        <TouchableOpacity activeOpacity={0.7} style={styles.clockIn}>
           <Text style={styles.clockInText}>下班打卡</Text>
           <Text style={styles.clockInText}>16:25:56</Text>
-        </View>
+        </TouchableOpacity>
       </View>
       {/* 底部 */}
       <View style={styles.bottom}>
@@ -52,7 +53,7 @@ export default function ClockIn({navigation}) {
         <View style={styles.bottomStatistics}>
     
         <View  style={styles.statisticsItem}>
-          <Text >icon</Text>
+          <Text style={{fontFamily: 'iconfont',}}>{'\ue70b'}</Text>
           <Text >已打卡：</Text>
           <Text style={styleColors.blackText}>1/4</Text>
         </View>
@@ -72,10 +73,10 @@ export default function ClockIn({navigation}) {
         </View>
         {/* 详情 */}
         <View style={styles.bottomDetails}>
-        <View style={styles.bottomDetailItem}><Text >icon</Text><Text >上班07:45</Text></View>
-        <View style={styles.bottomDetailItem}><Text >icon</Text><Text >上班07:45</Text></View>
-        <View style={styles.bottomDetailItem}><Text >icon</Text><Text >上班07:45</Text></View>
-        <View style={styles.bottomDetailItem}><Text >icon</Text><Text >上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><Text style={styles.bottomDetailItemIcon}>{'\ue70b'}</Text><Text >上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><Text style={styles.bottomDetailItemIcon}>{'\ue70b'}</Text><Text >上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><Text style={styles.bottomDetailItemIcon}>{'\ue70b'}</Text><Text >上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><Text style={styles.bottomDetailItemIcon}>{'\ue70b'}</Text><Text >上班07:45</Text></View>
 
         
         </View>
@@ -196,6 +197,7 @@ const styles = StyleSheet.create({
   statisticsItem:{
     display:'flex',
     flexDirection:'row',
+    alignItems:'center',
   },
   bottomDetails:{
     display:'flex',
@@ -210,6 +212,11 @@ const styles = StyleSheet.create({
     marginTop:4,
     display:'flex',
     flexDirection:'row',
+    alignItems:'center',
 
   },  
+  bottomDetailItemIcon:{
+    fontFamily: 'iconfont',
+
+  },
 });
