@@ -11,7 +11,7 @@ import {
   Alert,
 } from 'react-native';
 import {Button} from 'react-native-paper';
-import {useState, useRef, useEffect} from 'react';
+import {useState, useRef, useEffect,lazy} from 'react';
 import ApprovalProcess from '../../component/ApprovalProcess';
 
 import {
@@ -19,9 +19,49 @@ import {
   getProcess,
   initiateProcess,
 } from '../../../request/api/approvalProcess';
-import LeaveApplicationCompoent from '../../component/flowApplyForm/LeaveApplication';
+// import LeaveApplicationCompoent from '../../component/flowApplyForm/LeaveApplication';
+// 引入动态表单start
+const LeaveApplicationCompoent = lazy(() => import('../../component/flowApplyForm/LeaveApplication'));
+// 引入动态表单end
 
-export default function LeaveApplication({navigation, route}) {
+// 动态组件
+function DynamicComponentLoader({ address }) {
+  console.log('地址',address);
+  switch (address) {
+    case 'LeaveApplication':
+      return <LeaveApplicationCompoent/>;
+    default:
+      return null;
+  }
+
+  return 
+}
+
+// 页面主体
+export default function ApplyAdd({navigation, route}) {
+
+
+/**
+   * 动态表单start
+   */
+const [componentUrl, setComponentUrl] = useState(null); //动态表单名称
+const test = ()=>{
+  if(componentUrl){
+    setComponentUrl(null)
+  }else{
+    setComponentUrl('LeaveApplication')
+  }
+
+  console.log(componentUrl);
+}
+
+
+
+
+
+
+
+
   const [processDetail, setProcessDetail] = useState({}); //表单详情
   const [processDefRecord, setProcessDefRecord] = useState([]); //审批流
   const [pageState, setPageState] = useState({
@@ -298,16 +338,22 @@ export default function LeaveApplication({navigation, route}) {
     }
   }, [route.params]);
 
+
+
+  
+
+
   return (
     <View>
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
         <View style={{paddingBottom: 100}}>
           {/* 动态组件 */}
-          <LeaveApplicationCompoent />
+          {/* <LeaveApplicationCompoent /> */}
+          <DynamicComponentLoader address={componentUrl} />
           {/* 审批流 */}
           <ApprovalProcess
-            from={'LeaveApplication'}
+            from={'ApplyAdd'}
             handleAddUser={handleAddUser}
             handleDeleteUser={handleDeleteUser}
             processDefRecord={processDefRecord}></ApprovalProcess>
@@ -317,7 +363,8 @@ export default function LeaveApplication({navigation, route}) {
       </ScrollView>
       {/* 提交按钮 */}
       <View style={styleSubmitButton.container} >
-        <TouchableOpacity style={styleSubmitButton.button} onPress={() => handleSubmit()}>
+        {/* <TouchableOpacity style={styleSubmitButton.button} onPress={() => handleSubmit()}> */}
+        <TouchableOpacity style={styleSubmitButton.button} onPress={() => test()}>
           <Text style={styleSubmitButton.buttonText}>提交</Text>
         </TouchableOpacity>
       </View>
