@@ -27,7 +27,7 @@ import CourseServiceStudent from './src/view/RoutingLevelOne/stackViews/teach/Co
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn';//打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor';//申请
 import Statistics from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/Statistics';//统计
-import LeaveApplication from './src/view/RoutingLevelOne/stackViews/LeaveApplication';//请假申请
+import ApplyAdd from './src/view/RoutingLevelOne/stackViews/ApplyAdd';//请假申请
 // 组织生活
 import MyInitiatedOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyInitiated';
 import InviteMeOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/InviteMe';
@@ -234,7 +234,7 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="ApprovalDetail" component={ApprovalDetail} options={{ title: '审批事项详情' }} />
           {/* 考勤打卡相关 */}
           <Stack.Screen name="AattendanceClockInTabs" component={AattendanceClockInTabs} options={{ title: '考勤打卡' }} />
-          <Stack.Screen name="LeaveApplication" component={LeaveApplication} options={{ title: '请假申请' }} />
+          <Stack.Screen name="ApplyAdd" component={ApplyAdd} options={{ title: '请假申请' }} />
 
           {/* 党委相关 */}
           <Stack.Screen name="ReleaseActivity" component={ReleaseActivity} options={{ title: '发布活动' }} />

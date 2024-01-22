@@ -115,7 +115,7 @@ export default function ClockIn({navigation}) {
                   ? item.process.map(apply => {
                       return (
                         <TouchableOpacity
-                          onPress={navigationGo('LeaveApplication',apply)}
+                          onPress={navigationGo('ApplyAdd',apply)}
                           style={[styles.workCardItem]}
                           key={apply.name}>
                           <View
