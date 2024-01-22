@@ -92,6 +92,7 @@ const PickerItem=(list)=>{
     <View style={styles.pick}>
     <RNPickerSelect placeholder={placeholder} 
             onValueChange={(value) => console.log(value)}
+            useNativeAndroidPickerStyle={false}
             items={list.name}
           />
           </View> 

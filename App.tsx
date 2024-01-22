@@ -56,7 +56,7 @@ import StudyReport from './src/view/RoutingLevelOne/stackViews/party/StudyReport
 //党务活动请假申请
 import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
 import InviteMePartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyApproval';
-
+import PartyOrgApply from './src/view/RoutingLevelOne/stackViews/party/PartyOrgApply';
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -261,13 +261,13 @@ function AattendanceClockInTabs() {
               ),
             })}
           />
-          {/* 党务学习tab页 */}
+          {/* 党务活动申请tab页 */}
           <Stack.Screen name="PartyOrgApplyTabs" component={PartyOrgApplyTabs} 
            options={({ navigation }) => ({
             title:"党务活动请假",
             headerRight: () => (
              <TouchableOpacity
-                onPress={() => navigation.navigate("StudyReport")}
+                onPress={() => navigation.navigate("PartyOrgApply")}
                 style={{ marginRight: 15, }}
                 ><Text style={{color:'#007EFF'}}>申请</Text>
               </TouchableOpacity>
@@ -275,6 +275,7 @@ function AattendanceClockInTabs() {
             })}
           />
           <Stack.Screen name="StudyReport" component={StudyReport} options={{ title: '学习上报' }} />
+          <Stack.Screen name="PartyOrgApply" component={PartyOrgApply} options={{ title: '党务活动请假申请' }} />
           
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />

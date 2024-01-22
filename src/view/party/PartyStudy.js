@@ -88,10 +88,10 @@ const PickerItem=(list)=>{
     color: '#9EA0A4',
   };
   return(
-    
     <View style={styles.pick}>
     <RNPickerSelect placeholder={placeholder} 
             onValueChange={(value) => console.log(value)}
+            useNativeAndroidPickerStyle={false}
             items={list.name}
           />
           </View> 
