@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import {Text,View,StyleSheet,FlatList,Dimensions,ActivityIndicator} from 'react-native';
-import {apiGet,apiPost} from '../../../request/http';
+import {apiGet,apiPost} from '../../../../request/http';
 const DATA=['李鹏辉','马冬冬','秦玉龙','任祥虎','李秀芬']
 
 const Item = ({ title }) => {
@@ -12,14 +12,14 @@ const Item = ({ title }) => {
               <Text style={[styles.label]}>{title}</Text>
             </View>
             <View style={{paddingRight:10}}>
-              <Text style={{ marginRight: 10, fontSize: 16, color: '#20B805' }}>已签到</Text>
+              <Text style={{ marginRight: 10, fontSize: 16, color: '#DE7171' }}>已请假</Text>
             </View>
           </View>
         </View>
       )
   }
 
-const SignInPeople=()=>{
+const LeavePeople=()=>{
     const [loading, setLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false)
     const [hasMoreData,setHasMoreData] = useState(true)
@@ -135,9 +135,9 @@ const styles = StyleSheet.create({
       item:{
         flexDirection: "row", 
         alignItems: 'center',
-        height: 50,
+        minHeight: 50,
         marginTop:15,
         marginBottom:15
       }
 })
-export default SignInPeople;
+export default LeavePeople;

@@ -36,6 +36,12 @@ export function PartyTab({ navigation }) {
                     </View>
                     <Text style={styles.appModuleTitle}>党务学习</Text>
                 </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate('PartyOrgApplyTabs')} style={styles.commonUseItem}>
+                    <View style={[styles.appModuleLogo, { backgroundColor: '#68CB61' }]}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>活动申请</Text>
+                </TouchableOpacity>
             </View>
         </View>
     )
@@ -70,20 +76,6 @@ export function MoralEducationTab({ navigation }) {
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>学生社团</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate('NoonBreakTabs')} style={styles.commonUseItem}>
-
-                    <View style={[styles.appModuleLogo,{backgroundColor:'#664ee5'}]}>
-                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-                    </View>
-                    <Text style={styles.appModuleTitle}>午餐午休</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate('GraduateList')} style={styles.commonUseItem}>
-
-                    <View style={[styles.appModuleLogo,{backgroundColor:'#664ee5'}]}>
-                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-                    </View>
-                    <Text style={styles.appModuleTitle}>毕业生风采</Text>
                 </TouchableOpacity>
             </View>
         </View>

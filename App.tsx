@@ -35,22 +35,26 @@ import MyParticipatedInOrganizationalLifeTab from './src/view/RoutingLevelOne/ta
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
 import SelectPersonnel from './src/view/RoutingLevelOne/stackViews/SelectPersonnel';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
-import OrganizationalActivityDetail from './src/view/RoutingLevelOne/stackViews/OrganizationalActivityDetail';
-import SignInPeople from './src/view/RoutingLevelOne/stackViews/SignInPeople';
-import LeavePeople from './src/view/RoutingLevelOne/stackViews/LeavePeople';
+import OrganizationalActivityDetail from './src/view/RoutingLevelOne/stackViews/party/OrganizationalActivityDetail';
+import SignInPeople from './src/view/RoutingLevelOne/stackViews/party/SignInPeople';
+import LeavePeople from './src/view/RoutingLevelOne/stackViews/party/LeavePeople';
 //志愿服务
 import MyInitiatedVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyInitiated';
 import InviteMeVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/InviteMe';
 import MyParticipatedInVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyParticipatedIn';
-import VolunteerDetail from './src/view/RoutingLevelOne/stackViews/VolunteerDetail';
+import VolunteerDetail from './src/view/RoutingLevelOne/stackViews/party/VolunteerDetail';
 //党务公开
-import PartyPublicTab from './src/view/RoutingLevelOne/stackViews/PartyPublic';
-import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/PartyPublicDetail';
+import PartyPublicTab from './src/view/RoutingLevelOne/stackViews/party/PartyPublic';
+import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/party/PartyPublicDetail';
 //党务学习
 import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
 import InviteMePartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/InviteMe';
 import MyParticipatedInPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyParticipatedIn';
-// import PartyStudySignIn from './src/view/RoutingLevelOne/stackViews/SignInPeople';
+import StudyReport from './src/view/RoutingLevelOne/stackViews/party/StudyReport';
+//党务活动请假申请
+import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
+import InviteMePartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyApproval';
+
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -131,6 +135,15 @@ function PartyStudyTabs() {
       <Tab.Screen name="MyInitiatedPartyStudyTab" component={MyInitiatedPartyStudyTab} options={{ title: '我发起的', headerShown: false }} />
       <Tab.Screen name="InviteMePartyStudyTab" component={InviteMePartyStudyTab} options={{ title: '我的审批', headerShown: false }} />
       <Tab.Screen name="MyParticipatedInPartyStudyTab" component={MyParticipatedInPartyStudyTab} options={{ title: '我参加的', headerShown: false }} />
+    </Tab.Navigator>
+  );
+}
+//党务活动请假申请
+function PartyOrgApplyTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="MyInitiatedPartyOrgApplyTab" component={MyInitiatedPartyOrgApplyTab} options={{ title: '我发起的', headerShown: false }} />
+      <Tab.Screen name="InviteMePartyOrgApplyTab" component={InviteMePartyOrgApplyTab} options={{ title: '我的审批', headerShown: false }} />
     </Tab.Navigator>
   );
 }
@@ -232,8 +245,32 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="PartyPublicTabs" component={PartyPublicTabs} options={{ title: '党务公开' }} />
           <Stack.Screen name="PartyPublicDetail" component={PartyPublicDetail} options={{ title: '党务公开详情' }} />
           {/* 党务学习tab页 */}
-          <Stack.Screen name="PartyStudyTabs" component={PartyStudyTabs} options={{ title: '党务学习', }} />
-          {/* <Stack.Screen name="PartyStudySignIn" component={PartyStudySignIn} options={{ title: '签到人员', }} /> */}
+          <Stack.Screen name="PartyStudyTabs" component={PartyStudyTabs} 
+           options={({ navigation }) => ({
+            title:"党务学习",
+            headerRight: () => (
+             <TouchableOpacity
+                onPress={() => navigation.navigate("StudyReport")}
+                style={{ marginRight: 15, }}
+                ><Text style={{color:'#007EFF'}}>上报</Text>
+              </TouchableOpacity>
+              ),
+            })}
+          />
+          {/* 党务学习tab页 */}
+          <Stack.Screen name="PartyOrgApplyTabs" component={PartyOrgApplyTabs} 
+           options={({ navigation }) => ({
+            title:"党务活动请假",
+            headerRight: () => (
+             <TouchableOpacity
+                onPress={() => navigation.navigate("StudyReport")}
+                style={{ marginRight: 15, }}
+                ><Text style={{color:'#007EFF'}}>申请</Text>
+              </TouchableOpacity>
+              ),
+            })}
+          />
+          <Stack.Screen name="StudyReport" component={StudyReport} options={{ title: '学习上报' }} />
           
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />

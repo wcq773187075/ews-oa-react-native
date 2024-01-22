@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, TouchableOpacity, Alert, ActivityIndicator,TextInput } from 'react-native';
-import {apiPost, apiGet} from '../../../request/http';
-import BottomLine from '../../component/BottomLine';
+import {apiPost, apiGet} from '../../../../request/http';
+import BottomLine from '../../../component/BottomLine';
 
 const Item = ({ title }) => {
     return (

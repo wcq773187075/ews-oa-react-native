@@ -1,6 +1,6 @@
 import React, { Component, useState, useEffect } from 'react'
 import { View, StyleSheet, Text,Alert, ScrollView, Dimensions, Pressable, TouchableOpacity } from 'react-native';
-import {apiGet, apiPost} from '../../../request/http';
+import {apiGet, apiPost} from '../../../../request/http';
 
 
 const ActivityInfo =(props)=>{
@@ -60,7 +60,7 @@ const ActivityInfo =(props)=>{
                             <TouchableOpacity onPress={()=>{navigationGo('SignInPeople', resultData.id)}}>
                                 <View style={{flexDirection:'row',alignItems:'center'}}>
                                     <View style={{width:Dimensions.get('window').width*0.65}}><Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text></View>
-                                    <View style={{paddingRight:20}}><Text style={{fontSize:20}}>{'>'}</Text></View>
+                                    <View style={{paddingRight:20}}><Text style={{fontFamily: "iconfont"}}>{'\ue6ea'}</Text></View>
                                 </View>
                             </TouchableOpacity>
                         </View>
@@ -68,10 +68,10 @@ const ActivityInfo =(props)=>{
                     <View style={styles.item}>
                         <Text style={styles.texts}>请假人员</Text>
                         <View style={styles.view2}>
-                        <TouchableOpacity onPress={()=>{navigationGo('LeavePeople', resultData.id)}}>
+                            <TouchableOpacity onPress={()=>{navigationGo('LeavePeople', resultData.id)}}>
                                 <View style={{flexDirection:'row',alignItems:'center'}}>
                                     <View style={{width:Dimensions.get('window').width*0.65}}><Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text></View>
-                                    <View style={{paddingRight:20}}><Text style={{fontSize:20}}>{'>'}</Text></View>
+                                    <View style={{paddingRight:20}}><Text style={{fontFamily: "iconfont",}}>{'\ue6ea'}</Text></View>
                                 </View>
                             </TouchableOpacity>
                         </View>
@@ -82,7 +82,14 @@ const ActivityInfo =(props)=>{
                     </View>
                     <View style={styles.itemBottom}>
                         <Text style={styles.texts}>签到地点</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.endTime}</Text></View>
+                        <View style={styles.view2}>
+                            <TouchableOpacity onPress={()=>{navigationGo('LeavePeople', resultData.id)}}>
+                                <View style={{flexDirection:'row',alignItems:'center'}}>
+                                    <View style={{width:Dimensions.get('window').width*0.65}}><Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text></View>
+                                    <View style={{paddingRight:20}}><Text style={{fontFamily: "iconfont",}}>{'\ue6ea'}</Text></View>
+                                </View>
+                            </TouchableOpacity>
+                        </View>
                     </View>
                 </View>
 
