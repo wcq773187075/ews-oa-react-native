@@ -70,7 +70,12 @@ import MEActiveList from './src/view/moralEdu/MEActiveList';
 import MEActiveDetail from './src/view/moralEdu/MEActiveDetail';
 import StudentOrgList from './src/view/moralEdu/StudentOrgList';
 import StudentOrgDetail from './src/view/moralEdu/StudentOrgDetail';
-
+import NoonBreak from './src/view/moralEdu/NoonBreak';
+import NoonBreakApply from './src/view/moralEdu/NoonBreakApply';
+import NoonBreakDetail from './src/view/moralEdu/NoonBreakDetail';
+import NoonBreakTabs from './src/view/moralEdu/NoonBreakTabs';
+import GraduateList from './src/view/moralEdu/GraduateList';
+import GraduateDetail from './src/view/moralEdu/GraduateDetail';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -82,11 +87,16 @@ const TopTab = createMaterialTopTabNavigator();
 function RoutingLevelOneTabs() {
   return (
     <Tab.Navigator initialRouteName="Home">
-      <Tab.Screen name="News" component={News} options={{ title: '消息' }} />
-      <Tab.Screen name="Document" component={Document} options={{ title: '文档' }} />
-      <Tab.Screen name="Home" component={Home} options={{ title: '工作' ,headerShown:false}} />
-      <Tab.Screen name="AddressBook" component={AddressBook} options={{ title: '通讯录' }} />
-      <Tab.Screen name="My" component={My} options={{ title: '我的' }} />
+      <Tab.Screen name="News" component={News} options={{ title: '消息',
+      tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6b4'}</Text>}} />
+      <Tab.Screen name="Document" component={Document} options={{ title: '文档',
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue703'}</Text>} } />
+      <Tab.Screen name="Home" component={Home} options={{ title: '工作' ,headerShown:false,
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6b3'}</Text>}} />
+      <Tab.Screen name="AddressBook" component={AddressBook} options={{ title: '通讯录',
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue78c'}</Text> }} />
+      <Tab.Screen name="My" component={My} options={{ title: '我的' ,
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue72d'}</Text>}} />
 
     </Tab.Navigator>
   );
@@ -265,6 +275,16 @@ function AattendanceClockInTabs() {
           <Stack.Screen name='MEActiveDetail' component={MEActiveDetail} options={{title:'德育活动详情'}}></Stack.Screen>
           <Stack.Screen name='StudentOrgList' component={StudentOrgList} options={{title:'学生社团'}}></Stack.Screen>
           <Stack.Screen name='StudentOrgDetail' component={StudentOrgDetail} options={{title:'社团详情'}}></Stack.Screen>
+          <Stack.Screen name='NoonBreakTabs' component={NoonBreakTabs} options={({navigation})=>({title:'午餐午休',headerRight: () => (
+              <TouchableOpacity
+                onPress={() => navigation.navigate("NoonBreakApply")}
+                style={{ marginRight: 15, }}
+              ><Text style={{color:'#007EFF'}}>申请</Text></TouchableOpacity>
+            ),})}/>
+            <Stack.Screen name='NoonBreakApply' component={NoonBreakApply} options={{title:'申请午餐午休'}}></Stack.Screen>
+            <Stack.Screen name='NoonBreakDetail' component={NoonBreakDetail} options={{title:'午餐午休详情'}}></Stack.Screen>
+            <Stack.Screen name='GraduateList' component={GraduateList} options={{title:'毕业生风采'}}></Stack.Screen>
+            <Stack.Screen name='GraduateDetail' component={GraduateDetail} options={{title:'毕业生详情'}}></Stack.Screen>
           
           {/* 选择人员通用 */}
           <Stack.Screen name='SelectPersonnelCommon' component={SelectPersonnelCommon} options={{title:'选择人员'}}></Stack.Screen>
