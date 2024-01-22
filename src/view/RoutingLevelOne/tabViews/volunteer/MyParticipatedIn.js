@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import {  ActivityIndicator,View, FlatList, StyleSheet, Text, StatusBar, Button,Alert, TextInput, Dimensions } from 'react-native';
-
+import BottomLine from '../../../component/BottomLine';
 
 const DATA = [
   {

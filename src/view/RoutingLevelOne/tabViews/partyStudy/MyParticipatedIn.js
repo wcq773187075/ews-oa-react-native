@@ -2,7 +2,7 @@ import React, {useState} from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import RNPickerSelect from 'react-native-picker-select';
-
+import BottomLine from '../../../component/BottomLine';
 
 const DATA = [
   {

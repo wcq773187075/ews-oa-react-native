@@ -33,6 +33,8 @@ import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivi
 import SelectPersonnel from './src/view/RoutingLevelOne/stackViews/SelectPersonnel';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 import OrganizationalActivityDetail from './src/view/RoutingLevelOne/stackViews/OrganizationalActivityDetail';
+import SignInPeople from './src/view/RoutingLevelOne/stackViews/SignInPeople';
+import LeavePeople from './src/view/RoutingLevelOne/stackViews/LeavePeople';
 //志愿服务
 import MyInitiatedVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyInitiated';
 import InviteMeVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/InviteMe';
@@ -45,8 +47,7 @@ import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/PartyPublic
 import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
 import InviteMePartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/InviteMe';
 import MyParticipatedInPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyParticipatedIn';
-// 选择人员通用
-import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
+// import PartyStudySignIn from './src/view/RoutingLevelOne/stackViews/SignInPeople';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
@@ -188,6 +189,8 @@ function AattendanceClockInTabs() {
           {/* 组织生活tab页 */}
           <Stack.Screen name="OrganizationalLifeTabs" component={OrganizationalLifeTabs} options={{ title: '组织生活', }} />
           <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }} />
+          <Stack.Screen name="SignInPeople" component={SignInPeople} options={{ title: '签到人员' }} />
+          <Stack.Screen name="LeavePeople" component={LeavePeople} options={{ title: '请假人员' }} />
           
           {/* 通讯录 */}
           <Stack.Screen name="ContactInfo" component={ContactInfo} options={{ title: '通讯录', }} />
@@ -243,9 +246,6 @@ function AattendanceClockInTabs() {
           <Stack.Screen name='MEActiveDetail' component={MEActiveDetail} options={{title:'德育活动详情'}}></Stack.Screen>
           <Stack.Screen name='StudentOrgList' component={StudentOrgList} options={{title:'学生社团'}}></Stack.Screen>
           <Stack.Screen name='StudentOrgDetail' component={StudentOrgDetail} options={{title:'社团详情'}}></Stack.Screen>
-
-          {/* 选择人员通用SelectPersonnelCommon */}
-          <Stack.Screen name='SelectPersonnelCommon' component={SelectPersonnelCommon} options={{title:'选择人员'}}></Stack.Screen>
           
 
 

@@ -21,7 +21,8 @@ const InfoItem =(info)=>{
                   <Text style={styles.directionfont}>{info.name.name}</Text>
               </View>
           </View>
-          <View style={{backgroundColor:'white', height:Dimensions.get('window').height*0.7}}>
+          
+          <View style={{backgroundColor:'white', minHeight:Dimensions.get('window').height*0.7}}>
               <Text style={styles.content}>{info.name.content}</Text>
           </View>
       </View>

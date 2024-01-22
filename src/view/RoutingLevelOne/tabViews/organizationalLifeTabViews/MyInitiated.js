@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity, Dimensions} from 'react-native';
-
+import BottomLine from '../../../component/BottomLine';
 import { apiGet, apiPost } from '../../../../request/http';
 
 const Item = ({ title }) => {

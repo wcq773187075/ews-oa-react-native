@@ -2,17 +2,6 @@ import React, { Component, useState, useEffect } from 'react'
 import { View, StyleSheet, Text,Alert, ScrollView, Dimensions, Pressable, TouchableOpacity } from 'react-native';
 import {apiGet, apiPost} from '../../../request/http';
 
-const Data = {
-    title:"2023年第一次党组织生活茶话会",
-    port:"南校区二楼会议室",
-    type:"会议",
-    startTime:"2023-12-20 10:00",
-    endTime:"2023-12-20 10:00",
-    activityInfo:"2023年第一次党组织生活茶话会",
-    signPerson:"30/39人",
-    
-}
-
 
 const ActivityInfo =(props)=>{
   const [resultData, setResultData] = useState({})
@@ -68,9 +57,9 @@ const ActivityInfo =(props)=>{
                     <View style={styles.item}>
                         <Text style={styles.texts}>签到人员</Text>
                         <View style={styles.view2}>
-                            <TouchableOpacity onPress={()=>{navigationGo('PartyStudySignIn', resultData.id)}}>
+                            <TouchableOpacity onPress={()=>{navigationGo('SignInPeople', resultData.id)}}>
                                 <View style={{flexDirection:'row',alignItems:'center'}}>
-                                    <Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text>
+                                    <View style={{width:Dimensions.get('window').width*0.65}}><Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text></View>
                                     <View style={{paddingRight:20}}><Text style={{fontSize:20}}>{'>'}</Text></View>
                                 </View>
                             </TouchableOpacity>
@@ -78,7 +67,14 @@ const ActivityInfo =(props)=>{
                     </View>
                     <View style={styles.item}>
                         <Text style={styles.texts}>请假人员</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.startTime}</Text></View>
+                        <View style={styles.view2}>
+                        <TouchableOpacity onPress={()=>{navigationGo('LeavePeople', resultData.id)}}>
+                                <View style={{flexDirection:'row',alignItems:'center'}}>
+                                    <View style={{width:Dimensions.get('window').width*0.65}}><Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text></View>
+                                    <View style={{paddingRight:20}}><Text style={{fontSize:20}}>{'>'}</Text></View>
+                                </View>
+                            </TouchableOpacity>
+                        </View>
                     </View>
                     <View style={styles.item}>
                         <Text style={styles.texts}>签到时间</Text>

@@ -2,7 +2,7 @@ import React, {useState, useEffect} from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 import {apiGet, apiPost} from '../../../../request/http';
-
+import BottomLine from '../../../component/BottomLine';
 
 const auditStatus = [
     { label: '待审批', value: '待审批' },
