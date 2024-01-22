@@ -4,6 +4,7 @@ import SpliteLine from '../../../component/SpliteLine'
 import DetailItem from '../../../component/DetailItem'
 import RNPickerSelect from 'react-native-picker-select';
 import MyDatePicker from '../../../component/MyDatePicker';
+import { SafeAreaView } from 'react-native-safe-area-context';
 const PickerItem = (list) => {
   const placeholder = {
     label: list.title,
@@ -31,22 +32,22 @@ const pickerOptions = [
 export default function ContactEdit({ navigation }) {
   const [detailListData, setDetailListData] = useState([
     { title: '姓名', detail: '张可欣', type: 'normal' },
-    { title: '手机号', detail: '15066037939',type:'normal'},
+    { title: '手机号', detail: '15066037939', type: 'normal' },
 
-    { title: '角色', detail: '15066037939', type: 'picker',type: 'picker' },
-    { title: '部门', detail: '15066037939' ,type: 'picker'},
-    { title: '职位', detail: '2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任' ,type: 'picker'},
-    { title: '人员类型', detail: '15066037939' ,type: 'picker'},
-    { title: '政治面貌', detail: '15066037939',type: 'picker' },
-    { title: '籍贯', detail: '15066037939' ,type: 'picker'},
-    { title: '性别', detail: '15066037939' ,type: 'picker'},
+    { title: '角色', detail: '15066037939', type: 'picker', type: 'picker' },
+    { title: '部门', detail: '15066037939', type: 'picker' },
+    { title: '职位', detail: '2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任', type: 'picker' },
+    { title: '人员类型', detail: '15066037939', type: 'picker' },
+    { title: '政治面貌', detail: '15066037939', type: 'picker' },
+    { title: '籍贯', detail: '15066037939', type: 'picker' },
+    { title: '性别', detail: '15066037939', type: 'picker' },
     { title: '出生日期', detail: '', type: 'datePicker' },
-    { title: '身份证号', detail: '15066037939',type:'normal' },
-    { title: '民族', detail: '15066037939' ,type: 'picker'},
-    { title: '毕业院校', detail: '15066037939' ,type:'normal'},
-    { title: '专业', detail: '15066037939',type:'normal' },
-    { title: '学历', detail: '15066037939',type:'normal' },
-    { title: '学位', detail: '15066037939',type:'normal' },
+    { title: '身份证号', detail: '15066037939', type: 'normal' },
+    { title: '民族', detail: '15066037939', type: 'picker' },
+    { title: '毕业院校', detail: '15066037939', type: 'normal' },
+    { title: '专业', detail: '15066037939', type: 'normal' },
+    { title: '学历', detail: '15066037939', type: 'normal' },
+    { title: '学位', detail: '15066037939', type: 'normal' },
   ])
 
   const [language, setLanguage] = useState('Java');
@@ -56,9 +57,8 @@ export default function ContactEdit({ navigation }) {
   };
 
   return (
+    <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
     <ScrollView style={styles.contentBody}>
-
-
 
       <View style={styles.detailBox}>
         {
@@ -86,13 +86,25 @@ export default function ContactEdit({ navigation }) {
           }) : ''
         }
       </View>
+
     </ScrollView>
+    <View style={styles.controlBox}>
+        <TouchableOpacity  style={styles.control} onPress={()=>{navigation.navigate('ContactInfo',{id:''})}}>
+          <Text style={styles.cancel}>取消</Text>
+        </TouchableOpacity>
+        <TouchableOpacity  style={styles.control} onPress={()=>{alert('保存成功');navigation.navigate('ContactInfo',{id:''})}}>
+        <Text style={styles.save}>保存</Text>
+      </TouchableOpacity>
+      </View>
+    </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
   contentBody: {
-
+    position: 'relative',
+    flex: 1,
+    marginBottom:50
   },
   descTopBox: {
     backgroundColor: '#fff',
@@ -203,4 +215,31 @@ const styles = StyleSheet.create({
     flex: 1,
     with: Dimensions.get('window').width - 80
   },
+  // 操作按钮
+  controlBox: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: '#fff',
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  control: {
+    flex:1,
+    flexDirection:'row',
+    justifyContent:'center',
+    alignItems:'center',
+    height:50
+  },
+  cancel:{
+   color:'#333',
+   fontSize:15
+  },
+  save:{
+    color:'#007BF6',
+    fontSize:15
+  }
 })

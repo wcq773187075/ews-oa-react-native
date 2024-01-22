@@ -73,7 +73,7 @@ export default function ToDoList({ navigation }) {
       <View style={styles.searchBox}>
         <TextInput placeholder='搜索'
           style={styles.input}
-          autoFocus={true}
+          autoFocus={false}
           clearButtonMode='while-editing'
           returnKeyType='search'
           placeholderTextColor="#999999"
