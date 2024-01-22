@@ -1,6 +1,6 @@
 import React, { Component, useState, useEffect } from 'react'
 import { View, StyleSheet, Text,Alert, ScrollView, Dimensions, Pressable } from 'react-native';
-import {apiGet, apiPost} from '../../../request/http';
+import {apiGet, apiPost} from '../../../../request/http';
 
 const VolunteerItem = (info)=>{
     return (
