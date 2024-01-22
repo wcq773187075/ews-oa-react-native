@@ -126,7 +126,7 @@ export default function Home({ navigation }) {
           </View>
         </View>
         {/* 党务、德育、教学、教师、安全、总务。。。 */}
-        <View style={[styles.topControl, styles.bottomBox]}>
+        <View style={[ styles.bottomBox]}>
           <HomeMaterialTabs></HomeMaterialTabs>
         </View>
 
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   },
   topControl: {
     // height: 195,
-    minHeight: 195,
+    // minHeight: 195,
     backgroundColor: '#fff',
     borderRadius: 5,
     marginBottom: 10,
@@ -330,7 +330,10 @@ const styles = StyleSheet.create({
     marginTop: 7
   },
   bottomBox: {
-    marginBottom: 30
+    height:360,
+    marginBottom: 30,
+    backgroundColor: '#fff',
+    borderRadius: 5,
   }
 
 })

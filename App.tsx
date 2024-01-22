@@ -19,7 +19,10 @@ import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail
 import AddressBook from './src/view/RoutingLevelOne/tabViews/AddressBook';
 import ContactInfo from './src/view/RoutingLevelOne/stackViews/address/ContactInfo';
 import ContactEdit from './src/view/RoutingLevelOne/stackViews/address/ContactEdit';
-
+// 教学
+import DelayService from './src/view/RoutingLevelOne/stackViews/teach/DelayService';
+import CourseServiceDetails from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceDetails';
+import CourseServiceStudent from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceStudent';
 // 考勤打卡
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn';//打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor';//申请
@@ -196,6 +199,21 @@ function AattendanceClockInTabs() {
           {/* 通讯录 */}
           <Stack.Screen name="ContactInfo" component={ContactInfo} options={{ title: '通讯录', }} />
           <Stack.Screen name="ContactEdit" component={ContactEdit} options={{ title: '编辑资料', }} />
+          {/* 教学：延时服务 */}
+          <Stack.Screen name="DelayService" component={DelayService} options={({ navigation }) => ({
+             title:"延时服务",
+             headerRight: () => (
+              <TouchableOpacity
+                onPress={() => navigation.navigate("Home")}
+                style={{ marginRight: 15, }}
+              ><Text style={{color:'#007EFF'}}>发布</Text></TouchableOpacity>
+            ),
+          })} />
+          <Stack.Screen name="CourseServiceDetails" component={CourseServiceDetails} options={{ title: '课程服务', }} />
+          <Stack.Screen name="CourseServiceStudent" component={CourseServiceStudent} options={{ title: '上课学生', }} />
+          
+
+
           {/* 志愿服务tab页 */}
           <Stack.Screen name="VolunteerTabs" component={VolunteerTabs} options={{ title: '志愿服务', }} />
           <Stack.Screen name="VolunteerDetail" component={VolunteerDetail} options={{ title: '志愿服务详情' }} />

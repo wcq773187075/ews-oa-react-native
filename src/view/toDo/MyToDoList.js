@@ -192,7 +192,7 @@ const MyToDoList = ({ route, navigation }) => {
 
   };
 
-  loadMoreData = () => {
+  const loadMoreData = () => {
 
     if (hasMoreData) {
       setLoadingMore(true)

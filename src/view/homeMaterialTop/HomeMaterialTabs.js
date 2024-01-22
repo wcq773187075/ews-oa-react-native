@@ -14,24 +14,24 @@ export function PartyTab({ navigation }) {
                     </View>
                     <Text style={styles.appModuleTitle}>组织生活</Text>
                 </TouchableOpacity>
-                
+
                 <TouchableOpacity onPress={() => navigation.navigate('VolunteerTabs')} style={styles.commonUseItem}>
-                    <View style={[styles.appModuleLogo,{backgroundColor:'#F3B852'}]}>
+                    <View style={[styles.appModuleLogo, { backgroundColor: '#F3B852' }]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>志愿服务</Text>
                 </TouchableOpacity>
-            
+
 
                 <TouchableOpacity onPress={() => navigation.navigate('PartyPublicTabs')} style={styles.commonUseItem}>
-                <View style={[styles.appModuleLogo,{backgroundColor:'#E85752'}]}>
+                    <View style={[styles.appModuleLogo, { backgroundColor: '#E85752' }]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>党务公开</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={() => navigation.navigate('PartyStudyTabs')} style={styles.commonUseItem}>
-                <View style={[styles.appModuleLogo,{backgroundColor:'#68CB61'}]}>
+                    <View style={[styles.appModuleLogo, { backgroundColor: '#68CB61' }]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>党务学习</Text>
@@ -43,48 +43,48 @@ export function PartyTab({ navigation }) {
 
 export function MoralEducationTab({ navigation }) {
     return (
-    
-            <View style={styles.content}>
-                <View style={styles.commonUseContent}>
-                    <TouchableOpacity onPress={() => navigation.navigate('ClassWork')} style={styles.commonUseItem}>
-                        <View style={styles.appModuleLogo}>
-                            <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-                        </View>
-                        <Text style={styles.appModuleTitle}>班级工作</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => navigation.navigate('ClassCheckList')} style={styles.commonUseItem}>
-                        <View style={[styles.appModuleLogo,{backgroundColor:'#68CB61'}]}>
-                            <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-                        </View>
-                        <Text style={styles.appModuleTitle}>班级检查</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => navigation.navigate('MEActiveList')} style={styles.commonUseItem}>
-                    <View style={[styles.appModuleLogo,{backgroundColor:'#444332'}]}>
-                            <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-                        </View>
-                        <Text style={styles.appModuleTitle}>德育活动</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => navigation.navigate('StudentOrgList')} style={styles.commonUseItem}>
-                       
-                        <View style={[styles.appModuleLogo,{backgroundColor:'#ee4455'}]}>
-                            <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-                        </View>
-                        <Text style={styles.appModuleTitle}>学生社团</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
-    )
-}
 
-export function TeachTab() {
-    return (
-        <View style={styles.content} >
+        <View style={styles.content}>
             <View style={styles.commonUseContent}>
-                <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.commonUseItem}>
+                <TouchableOpacity onPress={() => navigation.navigate('ClassWork')} style={styles.commonUseItem}>
                     <View style={styles.appModuleLogo}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
-                    <Text style={styles.appModuleTitle}>教学</Text>
+                    <Text style={styles.appModuleTitle}>班级工作</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate('ClassCheckList')} style={styles.commonUseItem}>
+                    <View style={[styles.appModuleLogo, { backgroundColor: '#68CB61' }]}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>班级检查</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate('MEActiveList')} style={styles.commonUseItem}>
+                    <View style={[styles.appModuleLogo, { backgroundColor: '#444332' }]}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>德育活动</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate('StudentOrgList')} style={styles.commonUseItem}>
+
+                    <View style={[styles.appModuleLogo, { backgroundColor: '#ee4455' }]}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>学生社团</Text>
+                </TouchableOpacity>
+            </View>
+        </View>
+    )
+}
+
+export function TeachTab({ navigation }) {
+    return (
+        <View style={styles.content} >
+            <View style={styles.commonUseContent}>
+                <TouchableOpacity onPress={() => navigation.navigate('DelayService')} style={styles.commonUseItem}>
+                    <View style={styles.appModuleLogo}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>延时服务</Text>
                 </TouchableOpacity>
             </View>
         </View>
@@ -142,9 +142,9 @@ export default function HomeMaterialTabs({ navigation }) {
             screenOptions={{
                 tabBarScrollEnabled: true,
                 tabBarItemStyle: { width: 100 },
-                tabBarActiveTintColor:'#007EFF',
-                tabBarInactiveTintColor:"#999",
-                tabStyle:{ with: 30 }
+                tabBarActiveTintColor: '#007EFF',
+                tabBarInactiveTintColor: "#999",
+                tabStyle: { with: 30 }
             }}
         >
             <Tab.Screen name="党务" component={PartyTab} />
@@ -159,7 +159,8 @@ export default function HomeMaterialTabs({ navigation }) {
 
 const styles = StyleSheet.create({
     content: {
-        minHeight: 195,
+        // flex:1,
+        minHeight: 300,
         backgroundColor: '#fff',
         borderRadius: 5,
         marginBottom: 10,
