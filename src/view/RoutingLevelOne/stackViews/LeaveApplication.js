@@ -10,131 +10,20 @@ import {
   Image,
   Alert,
 } from 'react-native';
-import {Picker} from '@react-native-picker/picker';
 import {Button} from 'react-native-paper';
 import {useState, useRef, useEffect} from 'react';
-import {Badge, Icon} from 'react-native-paper';
-import SpliteLine from '../../component/SpliteLine';
 import ApprovalProcess from '../../component/ApprovalProcess';
-import {
-  upLoadFile,
-  getCameraOrImage,
-  getFile,
-} from '../../component/upLoadFile';
+
 import {
   getProcessDefRecord,
   getProcess,
   initiateProcess,
 } from '../../../request/api/approvalProcess';
+import LeaveApplicationCompoent from '../../component/flowApplyForm/LeaveApplication';
 
-export default function LeaveApplication({ route}) {
-  const [selectedValue, setSelectedValue] = useState(null);
-  const [currentSelectKey, setSurrentSelectKey] = useState('');
-  const [selecteOption, setSelecteOption] = useState([]);
-  const [formValue, setFormValue] = useState({
-    day: '',
-    remark: '',
-    fileList: [],
-  });
-  const pickerRef = useRef();
-
-  // 移除文件
-  const removeFile = file => {
-    let resultFileList = formValue.fileList.filter(item => {
-      return item.file != file.file;
-    });
-    setFormValue({
-      ...formValue,
-      fileList: [...resultFileList],
-    });
-  };
-
-  // 选择文件
-  const pickDocument = async () => {
-    const fileData = await getFile();
-    if (fileData.status == 'success') {
-      fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
-    }
-  };
-
-  // 上传文件
-  const fileUploadHandle = async (formData, file) => {
-    const data = await upLoadFile(formData);
-    if (data.status == 'success') {
-      setFormValue({
-        ...formValue,
-        fileList: [
-          ...formValue.fileList,
-          {
-            ...file,
-            path: data.result.path,
-            file: data.result.file,
-          },
-        ],
-      });
-    } else {
-      Alert.alert('提示', '上传失败', [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
-    }
-  };
-
-  const test = value => {
-    // pickerRef.current.focus();
-    // pickDocument();
-  };
-
-  // 点击进行选择时，改变展示的可选数据
-  const onClickSelectButton = currentSelectKey => {
-    // 设置当先进行选择的字段
-    setSurrentSelectKey(currentSelectKey);
-    // 上传附件
-    if (currentSelectKey == 'upLoad') {
-      setSelecteOption([
-        {label: '选择图库', value: 'imageLibrary'},
-        {label: '选择相机', value: 'camera'},
-        {label: '选择文件', value: 'file'},
-      ]);
-    }
-
-    pickerRef.current.focus();
-  };
-
-  // 完成选择时，根据不同的结果做不同的处理
-  const handleClickSelect = value => {
-    setSelectedValue(value);
-    // 上传附件
-    if (currentSelectKey == 'upLoad') {
-      handleSelectUploadFile(value);
-    }
-  };
-
-  // 处理选择上传附件后的逻辑
-  const handleSelectUploadFile = value => {
-    if (value == 'camera') {
-      handleImagePicker('camera');
-    } else if (value == 'imageLibrary') {
-      handleImagePicker('imageLibrary');
-    } else if (value == 'file') {
-      pickDocument();
-    }
-  };
-
-  // 相机\选择照片
-  const handleImagePicker = async type => {
-    const fileData = await getCameraOrImage(type);
-    if (fileData.status == 'success') {
-      fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
-    }
-  };
-
-  const [processDetail, setProcessDetail] = useState({});
-  const [processDefRecord, setProcessDefRecord] = useState([]);
-
+export default function LeaveApplication({navigation, route}) {
+  const [processDetail, setProcessDetail] = useState({}); //表单详情
+  const [processDefRecord, setProcessDefRecord] = useState([]); //审批流
   const [pageState, setPageState] = useState({
     title: '新增申请',
     backPath: '-1',
@@ -143,8 +32,9 @@ export default function LeaveApplication({ route}) {
     loading: false,
     spinning: false,
     itemTitleVisible: true,
-  });
+  }); //进入页面时的数据
 
+  // 提交表单数据
   const [formState, setFormState] = useState({
     form: {
       processId: '',
@@ -159,19 +49,23 @@ export default function LeaveApplication({ route}) {
     defRecord: [],
   });
 
-    /**
- * 删除审批用户
- */
-const handleDeleteUser = (nodeKey, id) => {
-  let processData = JSON.parse(JSON.stringify(processDefRecord))
+  /**
+   * 删除审批用户
+   */
+  const handleDeleteUser = (nodeKey, id) => {
+    let processData = JSON.parse(JSON.stringify(processDefRecord));
 
-  const defRecord = processData.find((item) => item.nodeKey == nodeKey)
-  defRecord.selectUsers = defRecord.selectUsers.filter((item) => item.id !== id)
+    const defRecord = processData.find(item => item.nodeKey == nodeKey);
+    defRecord.selectUsers = defRecord.selectUsers.filter(
+      item => item.id !== id,
+    );
 
-  setProcessDefRecord([...processData])
-}
+    setProcessDefRecord([...processData]);
+  };
 
-  // 请求流程数据
+  /**
+   * 请求流程数据
+   */
   const fetchProcess = async category => {
     const process = await getProcess(category);
     if (process.data.success) {
@@ -225,7 +119,9 @@ const handleDeleteUser = (nodeKey, id) => {
     });
   };
 
-  // 请求审批流程
+  /**
+   * 请求审批流程
+   */
   const fetchProcessDefRecord = async id => {
     const processDefRecordRes = await getProcessDefRecord(id);
     if (processDefRecordRes.data.success) {
@@ -254,7 +150,9 @@ const handleDeleteUser = (nodeKey, id) => {
     });
   };
 
-  // 提交整个表单
+  /**
+   * 提交整个表单
+   */
   const handleSubmit = async () => {
     // 如果不需要填写itemTitle且有returnTitle方法
     handleProcess();
@@ -286,12 +184,12 @@ const handleDeleteUser = (nodeKey, id) => {
       processVars: {
         ...formState.form.processVars,
         category,
-        urgencyDegree:'2',
+        urgencyDegree: '2',
       },
       defRecord: processDefRecord,
-      urgencyDegree:'2',
+      urgencyDegree: '2',
     };
-
+    console.log(req);
     let res = await initiateProcess(req);
 
     if (res.data.success) {
@@ -313,7 +211,9 @@ const handleDeleteUser = (nodeKey, id) => {
     }
   };
 
-  // 初始化页面
+  /**
+   * 初始化页面，根据路由参数请求处理数据
+   */
   const init = async () => {
     let title = route.params.title || '新增申请';
     let backPath = route.params.backPath || '-1';
@@ -322,281 +222,137 @@ const handleDeleteUser = (nodeKey, id) => {
       title,
       backPath,
     });
+    // 动态的设置一下title的展示
+    navigation.setOptions({title});
     if (route.params.category) {
       // 获取详情
       await fetchProcess(route.params.category);
     }
   };
 
-  // useEffect(() => {
-  //   init();
-  // }, []);
+  // 当前点击新增用户时，这一级的nodeKey，用于选择用户回来方便查找
   const [nodeKey, setNodeKey] = useState('');
+  /**
+   * 点击新增用户按钮时，设置当前的nodeKey
+   */
+  const handleAddUser = nodeKey => {
+    setNodeKey(nodeKey);
+  };
 
-  const handleAddUser = (nodeKey)=>{
-    setNodeKey(nodeKey)
-  }
-
-  // 选择回来的人员数据进行处理
-  const handleSelectUser =(userList)=>{
-    const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey)
+  /**
+   * 选择回来的人员数据进行处理
+   */
+  const handleSelectUser = userList => {
+    const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey);
     userList.forEach(user => {
       // 去重
-      if(!defRecord.selectUsers.find(item=>{return item.id == user.id})){
-        defRecord.selectUsers.push({
-            id: user.id,
-            user: {
-                name: user.title,
-                id: user.id
-            }
+      if (
+        !defRecord.selectUsers.find(item => {
+          return item.id == user.id;
         })
+      ) {
+        defRecord.selectUsers.push({
+          id: user.id,
+          user: {
+            name: user.title,
+            id: user.id,
+          },
+        });
       }
-        
-    })
+    });
     // 动态更新上选择的用户
-    setProcessDefRecord([...processDefRecord.map(item=>{
-      if(item.nodeKey == nodeKey){
-        return {
-          ...defRecord
+    setProcessDefRecord([
+      ...processDefRecord.map(item => {
+        if (item.nodeKey == nodeKey) {
+          return {
+            ...defRecord,
+          };
+        } else {
+          return item;
         }
-      }else{
-        return item
-      }
-    })])
+      }),
+    ]);
 
     // 如果有assigneeKey，则需要放到流程变量里
     if (defRecord.assigneeKey) {
-        if (defRecord.multiApprovals) {
-            formState.form.processVars[defRecord.assigneeKey] = defRecord.selectUsers.map((user) => user.id)
-        } else {
-            formState.form.processVars[defRecord.assigneeKey] = defRecord.selectUsers.map((user) => user.id)[0] || ''
-        }
-    }
-  }
-
-    // 选择人员返回页面时，获取人员数据
-    useEffect(() => {
-
-      if(route.params.from =='SelectPersonnelCommon'){
-        console.log('路由参数变化了',route.params);
-        handleSelectUser(route.params.data.userList)
-      }else {
-        // 页面初始化
-        init();
+      if (defRecord.multiApprovals) {
+        formState.form.processVars[defRecord.assigneeKey] =
+          defRecord.selectUsers.map(user => user.id);
+      } else {
+        formState.form.processVars[defRecord.assigneeKey] =
+          defRecord.selectUsers.map(user => user.id)[0] || '';
       }
-   
-    }, [route.params]);
+    }
+  };
+
+  /**
+   * 选择人员返回页面时，获取人员数据
+   */
+  useEffect(() => {
+    if (route.params.from == 'SelectPersonnelCommon') {
+      console.log('路由参数变化了', route.params);
+      handleSelectUser(route.params.data.userList);
+    } else {
+      // 页面初始化
+      init();
+    }
+  }, [route.params]);
 
   return (
-    <ScrollView style={(flex = 1)}>
-      {/* 表单start */}
-      <View style={{paddingBottom: 100}}>
-        {/* 请假类型 */}
-        <TouchableOpacity style={styles.formItem} onPress={() => test()}>
-          <Text style={styles.formItemTitleText}>请假类型</Text>
-          <Text style={styles.formItemValueTextNotHave}>请选择</Text>
-        </TouchableOpacity>
-        {/* 开始时间 */}
-        <TouchableOpacity
-          style={[styles.formItem, {marginTop: 10}]}
-          onPress={() => test()}>
-          <Text style={styles.formItemTitleText}>开始时间</Text>
-          <Text style={styles.formItemValueTextNotHave}>请选择</Text>
-        </TouchableOpacity>
-        <SpliteLine
-          lineStyle={{width: '90%'}}
-          contentStyle={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'center',
-          }}></SpliteLine>
-
-        {/* 结束时间 */}
-        <TouchableOpacity style={styles.formItem} onPress={() => test()}>
-          <Text style={styles.formItemTitleText}>结束时间</Text>
-          <Text style={styles.formItemValueTextNotHave}>请选择</Text>
-        </TouchableOpacity>
-        {/* 请假时长 */}
-        <View style={styles.formItem}>
-          <Text style={styles.formItemTitleText}>请假时长</Text>
-          <View style={styles.formItemTitleText}>
-            <TextInput
-              style={{
-                height: 40,
-                width: 60,
-                borderColor: '#888888',
-                borderWidth: 1,
-              }}
-              placeholder="请输入"
-              onChangeText={text =>
-                setFormValue({...formValue, day: text.replace(/[^0-9]/g, '')})
-              }
-            />
-            <Text>天</Text>
-          </View>
+    <View>
+      <ScrollView style={(flex = 1)}>
+        {/* 表单start */}
+        <View style={{paddingBottom: 100}}>
+          {/* 动态组件 */}
+          <LeaveApplicationCompoent />
+          {/* 审批流 */}
+          <ApprovalProcess
+            from={'LeaveApplication'}
+            handleAddUser={handleAddUser}
+            handleDeleteUser={handleDeleteUser}
+            processDefRecord={processDefRecord}></ApprovalProcess>
         </View>
-        {/* 请假事由 */}
-        <View style={{backgroundColor: 'white', padding: 20, marginTop: 10}}>
-          <Text style={styles.formItemTitleText}>请假事由</Text>
-          <TextInput
-            style={{
-              height: 60,
-              borderColor: '#888888',
-              borderWidth: 1,
-              marginTop: 10,
-            }}
-            placeholder="请输入请假事由"
-            onChangeText={text => setFormValue({...formValue, remark: text})}
-          />
-        </View>
-        {/* 附件说明 */}
-        <TouchableOpacity
-          style={[styles.formItem, {marginTop: 10}]}
-          onPress={() => onClickSelectButton('upLoad')}>
-          <Text style={styles.formItemTitleText}>附件说明</Text>
-          <Text style={styles.formItemValueTextNotHave}>请选择</Text>
+
+        {/* 表单end */}
+      </ScrollView>
+      {/* 提交按钮 */}
+      <View style={styleSubmitButton.container} >
+        <TouchableOpacity style={styleSubmitButton.button} onPress={() => handleSubmit()}>
+          <Text style={styleSubmitButton.buttonText}>提交</Text>
         </TouchableOpacity>
-        {/* 附件预览 start*/}
-        <View style={[{backgroundColor: 'white', paddingBottom: 10,marginBottom:10}]}>
-          {formValue.fileList.length
-            ? formValue.fileList.map(item => {
-                return (
-                  <View style={stylesFile.fileItem} key={item.path}>
-                    <View style={stylesFile.fileItemLeft}>
-                      <Icon source="file" size={60} />
-                    </View>
-                    <View style={stylesFile.fileItemMiddle}>
-                      <Text
-                        style={stylesFile.fileItemMiddleTop}
-                        numberOfLines={1}
-                        ellipsizeMode="tail">
-                        {item.name}
-                      </Text>
-                      <Text style={stylesFile.fileItemMiddleBottom}>
-                        {item.size}
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      style={stylesFile.fileItemRight}
-                      onPress={() => removeFile(item)}>
-                      <Icon source="close" size={30} />
-                    </TouchableOpacity>
-                  </View>
-                );
-              })
-            : ''}
-        </View>
-        {/* 附件预览 end*/}
-
-        {/* 审批流 */}
-        <ApprovalProcess from={'LeaveApplication'} handleAddUser={handleAddUser}  handleDeleteUser={handleDeleteUser} processDefRecord={processDefRecord}></ApprovalProcess>
-
-        <Button onPress={() => handleSubmit()}>发送</Button>
       </View>
-
-      {/* 表单end */}
-
-      {/* 选择框，不用管 */}
-      <View style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}>
-        <Picker
-          ref={pickerRef}
-          onValueChange={itemValue => handleClickSelect(itemValue)}>
-          <Picker.Item
-            label=""
-            value=""
-            enabled={false}
-            style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}
-          />
-
-          {selecteOption.map(item => {
-            return (
-              <Picker.Item
-                label={item.label}
-                value={item.value}
-                key={item.value}
-              />
-            );
-          })}
-          <Picker.Item
-            label=""
-            value=""
-            enabled={false}
-            style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}
-          />
-        </Picker>
-      </View>
-
-      {/* <Picker
-  onValueChange={(itemValue, itemIndex) =>
-    {test(itemValue)}
-  }>
-  <Picker.Item label="Java" value="java" />
-  <Picker.Item label="JavaScript" value="js" />
-</Picker> */}
-    </ScrollView>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  formItem: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    height: 54,
+const styleSubmitButton = StyleSheet.create({
+  container: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: 'pink',
     backgroundColor: 'white',
-    alignItems: 'center',
-    paddingLeft: 20,
-    paddingRight: 20,
+    shadowColor: 'black',
+    shadowOffset: {
+      width: 0,
+      height: 6,
+    },
+    shadowOpacity: 0.7,
+    shadowRadius: 10,
+    elevation: 10,
   },
-  formItemTitleText: {
-    color: '#101010',
-    fontSize: 16,
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
+  button: {
+    backgroundColor: '#007eff',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
   },
-  formItemValueTextNotHave: {
-    color: '#888888',
-    fontSize: 16,
-  },
-});
-// 文件上传
-const stylesFile = StyleSheet.create({
-  fileItem: {
-    height: 60,
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginLeft: 20,
-    marginRight: 20,
-    backgroundColor: 'white',
-    alignItems: 'center',
-    backgroundColor: '#f2f2f2',
-  },
-  fileItemLeft: {
-    width: 60,
-    height: 60,
-  },
-  fileItemMiddle: {
-    height: 60,
-    flex: 1,
-  },
-  fileItemMiddleTop: {
-    height: 30,
-    lineHeight: 30,
-    color: '#282828',
-  },
-  fileItemMiddleBottom: {
-    height: 30,
-    lineHeight: 30,
-    color: '#a5a5a5',
-  },
-  fileItemRight: {
-    width: 40,
-    height: 60,
-    lineHeight: 60,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+  buttonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });

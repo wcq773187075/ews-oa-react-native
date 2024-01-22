@@ -151,7 +151,7 @@ const addUserVisible = (nodeKey) => {
               <View style={[stylesApprovalProcess.itemButtom,{borderLeftWidth:(index==processDefRecord.length-1?0:1)}]}>
                 {getselectUsers(item.nodeKey)? getselectUsers(item.nodeKey).map(element=>{
                   return (
-                    <PeopleItem handleDeleteUser={props.handleDeleteUser} processDefRecord={processDefRecord} name={element.user.name}  nodeKey={item.nodeKey} id={element.id}/>
+                    <PeopleItem key={element.id} handleDeleteUser={props.handleDeleteUser} processDefRecord={processDefRecord} name={element.user.name}  nodeKey={item.nodeKey} id={element.id}/>
                   )
                 }):''}
                 {addUserVisible(item.nodeKey)?(<AddButton from={props.from} nodeKey={item.nodeKey} handleAddUser={()=>{props.handleAddUser(item.nodeKey)}}  />):''}
