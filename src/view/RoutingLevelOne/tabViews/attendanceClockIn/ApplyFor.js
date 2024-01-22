@@ -78,7 +78,6 @@ export default function ClockIn({navigation}) {
 
   // 传入路由名称，跳转
   const navigationGo = (path,appInfo) => () => {
-    console.log('appINfo',appInfo);
     if (path) {
       navigation.navigate(path,{
         category: appInfo.category,

@@ -27,7 +27,7 @@ import {
   initiateProcess,
 } from '../../../request/api/approvalProcess';
 
-export default function LeaveApplication({navigation, route}) {
+export default function LeaveApplication({ route}) {
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
@@ -84,14 +84,12 @@ export default function LeaveApplication({navigation, route}) {
   };
 
   const test = value => {
-    console.log('选择了', value);
     // pickerRef.current.focus();
     // pickDocument();
   };
 
   // 点击进行选择时，改变展示的可选数据
   const onClickSelectButton = currentSelectKey => {
-    console.log('点击了选择按钮');
     // 设置当先进行选择的字段
     setSurrentSelectKey(currentSelectKey);
     // 上传附件
@@ -258,7 +256,6 @@ const handleDeleteUser = (nodeKey, id) => {
 
   // 提交整个表单
   const handleSubmit = async () => {
-    console.log(8484848484);
     // 如果不需要填写itemTitle且有returnTitle方法
     handleProcess();
 
@@ -295,7 +292,6 @@ const handleDeleteUser = (nodeKey, id) => {
       urgencyDegree:'2',
     };
 
-    console.log('请求数据', JSON.stringify(req));
     let res = await initiateProcess(req);
 
     if (res.data.success) {
@@ -332,9 +328,64 @@ const handleDeleteUser = (nodeKey, id) => {
     }
   };
 
-  useEffect(() => {
-    init();
-  }, []);
+  // useEffect(() => {
+  //   init();
+  // }, []);
+  const [nodeKey, setNodeKey] = useState('');
+
+  const handleAddUser = (nodeKey)=>{
+    setNodeKey(nodeKey)
+  }
+
+  // 选择回来的人员数据进行处理
+  const handleSelectUser =(userList)=>{
+    const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey)
+    userList.forEach(user => {
+      // 去重
+      if(!defRecord.selectUsers.find(item=>{return item.id == user.id})){
+        defRecord.selectUsers.push({
+            id: user.id,
+            user: {
+                name: user.title,
+                id: user.id
+            }
+        })
+      }
+        
+    })
+    // 动态更新上选择的用户
+    setProcessDefRecord([...processDefRecord.map(item=>{
+      if(item.nodeKey == nodeKey){
+        return {
+          ...defRecord
+        }
+      }else{
+        return item
+      }
+    })])
+
+    // 如果有assigneeKey，则需要放到流程变量里
+    if (defRecord.assigneeKey) {
+        if (defRecord.multiApprovals) {
+            formState.form.processVars[defRecord.assigneeKey] = defRecord.selectUsers.map((user) => user.id)
+        } else {
+            formState.form.processVars[defRecord.assigneeKey] = defRecord.selectUsers.map((user) => user.id)[0] || ''
+        }
+    }
+  }
+
+    // 选择人员返回页面时，获取人员数据
+    useEffect(() => {
+
+      if(route.params.from =='SelectPersonnelCommon'){
+        console.log('路由参数变化了',route.params);
+        handleSelectUser(route.params.data.userList)
+      }else {
+        // 页面初始化
+        init();
+      }
+   
+    }, [route.params]);
 
   return (
     <ScrollView style={(flex = 1)}>
@@ -438,7 +489,7 @@ const handleDeleteUser = (nodeKey, id) => {
         {/* 附件预览 end*/}
 
         {/* 审批流 */}
-        <ApprovalProcess  handleDeleteUser={handleDeleteUser} processDefRecord={processDefRecord}></ApprovalProcess>
+        <ApprovalProcess from={'LeaveApplication'} handleAddUser={handleAddUser}  handleDeleteUser={handleDeleteUser} processDefRecord={processDefRecord}></ApprovalProcess>
 
         <Button onPress={() => handleSubmit()}>发送</Button>
       </View>

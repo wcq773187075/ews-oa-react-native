@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from 'react-native-paper';
 import {oaUserTreeCombo} from '../../../request/api/selectPersonnelCommon'
-
+import {  CommonActions  } from '@react-navigation/native';
 
 
 function BottomButton(props) {
@@ -22,7 +22,7 @@ export const getSurname = (str) => {
   let surname = str.substring(0, 1)
   return surname
 }
-export default function AddressBook({navigation}) {
+export default function AddressBook({navigation,route}) {
 
   const [inputStr, setInputStr] = useState('')
   const toNavSearch = (inputStr) => {
@@ -94,19 +94,28 @@ export default function AddressBook({navigation}) {
   // 提交
   const toSubmit = ()=>{
     // 校验是否存在选中
-    let checked = false
-    callData.forEach(item=>{
-      if(item.selected == true){
-        checked = true
-      }
+    let selectedUser = callData.find(item=>{
+      return item.selected == true
     })
-    if(!checked){
+    if(!selectedUser){
       Alert.alert('请选择人员');
+      return false
     }
+    
+
+    navigation.navigate(pageFrom, { 
+      to:pageFrom,
+      from:'SelectPersonnelCommon',//从哪里来
+      data:{
+        userList:[
+          selectedUser
+        ]
+      }
+     });
+
   }
   // 处理当前这一级的数据
   const handleCurrentLevelOptions = (data)=>{
-    console.log('获取到的数据',data);
     const options =JSON.parse(JSON.stringify(data))
     // 分为部门和人员，部门需要计算其下一级的人员个数
     options.forEach(item=>{
@@ -127,10 +136,7 @@ export default function AddressBook({navigation}) {
 
     // 最后赋值
     setCallData([...options])
-    console.log(
-      '处理后的数据',
-      callData
-    );
+
   }
 
   // 获取用户树
@@ -138,7 +144,6 @@ export default function AddressBook({navigation}) {
   const getOaUserTreeCombo = async()=>{
     const res = await oaUserTreeCombo();
     if (res.data.success) {
-      console.log('调用结果',res.data);
       // 直接拿跟部门下边的结构展示
       setCrumbs([...res.data.data])
       setUserTreeCombo([...res.data.data[0].children])
@@ -154,16 +159,29 @@ export default function AddressBook({navigation}) {
     }
   }
 
+  // 从哪个页面来的
+  const [pageFrom, setPageFrom] = useState('');
 
   // 初始化页面
   const init = async () => {
-    // 获取用户树
-    getOaUserTreeCombo()
+    // 从哪个页面来的
+    if(route.params.from){
+      setPageFrom(route.params.from)
+      // 获取用户树
+      getOaUserTreeCombo()
+
+    }
+    
   };
 
+  // 进入页面时，初始化页面
   useEffect(() => {
     init();
   }, []);
+
+
+
+
 
 
   return (

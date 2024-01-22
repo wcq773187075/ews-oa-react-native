@@ -13,10 +13,13 @@ import {useState, useRef,useEffect} from 'react';
 import {getDictValueList ,getDictLabel} from "../../request/api/dict"
 import { useNavigation } from '@react-navigation/native';
 
-function AddButton() {
+function AddButton(props) {
   const navigation = useNavigation();
   const toSelectPersonnel = ()=>{
-    navigation.navigate('SelectPersonnelCommon');
+    props.handleAddUser(props.nodeKey)
+    navigation.navigate('SelectPersonnelCommon',{
+      from:props.from,
+    });
   }
   return (
     <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={()=>{toSelectPersonnel()}}>
@@ -63,7 +66,6 @@ export default function ApprovalProcess(props) {
   // 审批流程的数据
   // const [processDefRecord, setProcessDefRecord] = useState();
 
-  console.log('传过来的数据',processDefRecord);
   const [dictData, setDictData] = useState(
     {
       flowMultiTypeDict:[],
@@ -71,9 +73,7 @@ export default function ApprovalProcess(props) {
   );
 
   const getselectUsers = (nodeKey) => {
-    console.log('nodeKey',nodeKey);
     const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey)
-    console.log('defRecord',defRecord);
     return defRecord.selectUsers
 }
 
@@ -154,7 +154,7 @@ const addUserVisible = (nodeKey) => {
                     <PeopleItem handleDeleteUser={props.handleDeleteUser} processDefRecord={processDefRecord} name={element.user.name}  nodeKey={item.nodeKey} id={element.id}/>
                   )
                 }):''}
-                {addUserVisible(item.nodeKey)?(<AddButton  />):''}
+                {addUserVisible(item.nodeKey)?(<AddButton from={props.from} nodeKey={item.nodeKey} handleAddUser={()=>{props.handleAddUser(item.nodeKey)}}  />):''}
                 
               </View>
             </View>
