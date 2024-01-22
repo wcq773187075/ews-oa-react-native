@@ -1,19 +1,24 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import { Text, StyleSheet, View } from 'react-native'
+import React, { Component } from 'react'
 
-export default function Surname(name) {
-    const getSurname = (str) => {
-        let surname = str.substring(0, 1)
-        return surname
+export default class Surname extends Component {
+
+    render() {
+        let { name } = this.props
+        const getSurname = (str) => {
+            console.log(str)
+            let surname = str.substring(0, 1)
+            return surname
+        }
+        return (
+            <Text style={styles.surname}>
+                {getSurname(name)}
+            </Text>
+        )
     }
-    return (
-        <View style={styles.surname}>
-           <Text>{name}</Text>
-           { name ? <Text>{getSurname(name)}</Text> :<Text></Text> }
-
-        </View>
-    )
 }
+
+
 
 const styles = StyleSheet.create({
     surname: {
@@ -27,5 +32,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         textAlign: 'center',
+        fontSize: 16
     },
 })

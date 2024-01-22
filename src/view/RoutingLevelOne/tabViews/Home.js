@@ -332,7 +332,6 @@ const styles = StyleSheet.create({
   bottomBox: {
     height:360,
     marginBottom: 30,
-    backgroundColor: '#fff',
     borderRadius: 5,
   }
 
