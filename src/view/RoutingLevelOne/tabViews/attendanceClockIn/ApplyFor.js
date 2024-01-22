@@ -20,16 +20,16 @@ import {getApplyList} from '../../../../request/api/attendanceClockIn';
 
 export default function ClockIn({navigation}) {
   const [workCard, setWorkCard] = useState([
-    {
-      title: '德育管理',
-      process: [
-        {
-          icon: 'oaicon-a-5zizhushenqing',
-          name: '学生资助申请',
-          path: '10',
-        },
-      ],
-    },
+    // {
+    //   title: '德育管理',
+    //   process: [
+    //     {
+    //       icon: 'oaicon-a-5zizhushenqing',
+    //       name: '学生资助申请',
+    //       path: '10',
+    //     },
+    //   ],
+    // },
     // {
     //   icon: 'icon',
     //   title: '请假',
