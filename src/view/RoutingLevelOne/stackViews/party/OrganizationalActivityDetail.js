@@ -140,6 +140,8 @@ const styles = StyleSheet.create({
     title:{
         fontSize:14,
         marginLeft:20,
+        marginTop: 5,
+        marginBottom: 7,
         color:'#7B7B7B'
     },
     buttons:{
