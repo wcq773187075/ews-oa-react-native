@@ -3,6 +3,7 @@ const Api =  {
     ProcessDefRecord :'flow/process/getProcessDefRecord',
     GetProcess :'flow/process/getProcess',
     InitiateProcess : 'flow/processInstance/initiateProcess',
+    GetStartForm :'flow/process/getStartForm',
 
 }
 
@@ -24,4 +25,8 @@ export function getProcess(category) {
 export function initiateProcess(data) {
     console.log('请求的书数据，',data);
     return apiPost(Api.InitiateProcess,data)
+}
+// 获取异步组件地址
+export function getStartForm(id) {
+    return apiGet(Api.GetStartForm + '/' + id)
 }

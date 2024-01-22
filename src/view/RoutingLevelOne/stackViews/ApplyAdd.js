@@ -6,60 +6,37 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
-  TextInput,
-  Image,
   Alert,
+  Dimensions,
 } from 'react-native';
-import {Button} from 'react-native-paper';
-import {useState, useRef, useEffect,lazy} from 'react';
-import ApprovalProcess from '../../component/ApprovalProcess';
+import {useState, useRef, useEffect} from 'react';
 
 import {
   getProcessDefRecord,
   getProcess,
   initiateProcess,
+  getStartForm,
 } from '../../../request/api/approvalProcess';
-// import LeaveApplicationCompoent from '../../component/flowApplyForm/LeaveApplication';
-// 引入动态表单start
-const LeaveApplicationCompoent = lazy(() => import('../../component/flowApplyForm/LeaveApplication'));
-// 引入动态表单end
+// 动态表单
+import DynamicComponent from '../../component/flowApplyForm/index';
+// 审批流程
+import ApprovalProcess from '../../component/ApprovalProcess';
 
 // 动态组件
-function DynamicComponentLoader({ address }) {
-  console.log('地址',address);
-  switch (address) {
-    case 'LeaveApplication':
-      return <LeaveApplicationCompoent/>;
-    default:
-      return null;
+function DynamicComponentLoader({address}) {
+  const Component = DynamicComponent[address];
+  if (Component) {
+    return <Component />;
   }
-
-  return 
+  return null;
 }
 
 // 页面主体
 export default function ApplyAdd({navigation, route}) {
-
-
-/**
+  /**
    * 动态表单start
    */
-const [componentUrl, setComponentUrl] = useState(null); //动态表单名称
-const test = ()=>{
-  if(componentUrl){
-    setComponentUrl(null)
-  }else{
-    setComponentUrl('LeaveApplication')
-  }
-
-  console.log(componentUrl);
-}
-
-
-
-
-
-
+  const [componentUrl, setComponentUrl] = useState(null); //动态表单名称
 
 
   const [processDetail, setProcessDetail] = useState({}); //表单详情
@@ -124,6 +101,15 @@ const test = ()=>{
         ...formState,
         form: {...formStateForm},
       });
+
+      // 获取异步组件名称
+      getStartForm(process.data.data.id).then(res => {
+        if(res.data.success){
+          setComponentUrl(res.data.data.mobileComponentPath)
+        }else{
+          Alert.alert(res.data.msg)
+        }
+    })
 
       // 获取审批流
       if (process.data.data.id) {
@@ -329,8 +315,8 @@ const test = ()=>{
    * 选择人员返回页面时，获取人员数据
    */
   useEffect(() => {
+    // 如果是从选择人员页面返回
     if (route.params.from == 'SelectPersonnelCommon') {
-      console.log('路由参数变化了', route.params);
       handleSelectUser(route.params.data.userList);
     } else {
       // 页面初始化
@@ -338,18 +324,12 @@ const test = ()=>{
     }
   }, [route.params]);
 
-
-
-  
-
-
   return (
     <View>
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
-        <View style={{paddingBottom: 100}}>
+        <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height}}>
           {/* 动态组件 */}
-          {/* <LeaveApplicationCompoent /> */}
           <DynamicComponentLoader address={componentUrl} />
           {/* 审批流 */}
           <ApprovalProcess
@@ -362,9 +342,10 @@ const test = ()=>{
         {/* 表单end */}
       </ScrollView>
       {/* 提交按钮 */}
-      <View style={styleSubmitButton.container} >
-        {/* <TouchableOpacity style={styleSubmitButton.button} onPress={() => handleSubmit()}> */}
-        <TouchableOpacity style={styleSubmitButton.button} onPress={() => test()}>
+      <View style={styleSubmitButton.container}>
+        <TouchableOpacity
+          style={styleSubmitButton.button}
+          onPress={() => handleSubmit()}>
           <Text style={styleSubmitButton.buttonText}>提交</Text>
         </TouchableOpacity>
       </View>
