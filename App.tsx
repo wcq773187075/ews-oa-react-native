@@ -48,7 +48,8 @@ import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyS
 import InviteMePartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/InviteMe';
 import MyParticipatedInPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyParticipatedIn';
 // import PartyStudySignIn from './src/view/RoutingLevelOne/stackViews/SignInPeople';
-
+// 选择人员通用
+import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
 import { Text } from 'react-native-animatable';
@@ -247,7 +248,8 @@ function AattendanceClockInTabs() {
           <Stack.Screen name='StudentOrgList' component={StudentOrgList} options={{title:'学生社团'}}></Stack.Screen>
           <Stack.Screen name='StudentOrgDetail' component={StudentOrgDetail} options={{title:'社团详情'}}></Stack.Screen>
           
-
+          {/* 选择人员通用 */}
+          <Stack.Screen name='SelectPersonnelCommon' component={SelectPersonnelCommon} options={{title:'选择人员'}}></Stack.Screen>
 
         </Stack.Navigator>
       </NavigationContainer>
