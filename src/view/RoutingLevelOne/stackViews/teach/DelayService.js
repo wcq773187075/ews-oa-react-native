@@ -216,9 +216,8 @@ const styles = StyleSheet.create({
         color: '#101010'
     },
     degree: {
-        width: 38,
         height: 19,
-        fontSize: 12,
+        fontSize: 16,
         borderRadius: 12,
         display: 'flex',
         justifyContent: 'center',
