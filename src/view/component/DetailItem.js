@@ -4,23 +4,29 @@ import PropTypes from 'prop-types'
 export default class DetailItem extends Component {
   static defaultProps = {
     titleSize: 14,
-    detailSize:14
+    detailSize:14,
+    titleColor:'#666',
+    detailColor:'#000',
   };
   static propTypes = {
     //标题
     title: PropTypes.string,
     // 标题字体大小
     titleSize:PropTypes.number,
+    // 标题颜色
+    titleColor:PropTypes.string,
     //内容
     detail: PropTypes.string,
     // 内容字体大小
     detailSize:PropTypes.number,
+    // 内容颜色
+    detailColor:PropTypes.string,
   }
   render() {
     return (
       <View style={styles.detailItem}>
-        <Text style={[styles.detailTitle,{fontSize:this.props.titleSize}]}>{this.props.title}</Text>
-        <Text style={[styles.detailContent,{fontSize:this.props.detailSize}]}>{this.props.detail}</Text>
+        <Text style={[styles.detailTitle,{fontSize:this.props.titleSize,color:this.props.titleColor}]}>{this.props.title}</Text>
+        <Text style={[styles.detailContent,{fontSize:this.props.detailSize,color:this.props.detailColor}]}>{this.props.detail}</Text>
       </View>
     )
   }

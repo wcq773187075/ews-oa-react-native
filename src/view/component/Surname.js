@@ -4,16 +4,17 @@ import React, { Component } from 'react'
 export default class Surname extends Component {
 
     render() {
-        let { name } = this.props
+        let { name, type } = this.props
         const getSurname = (str) => {
-            console.log(str)
             let surname = str.substring(0, 1)
             return surname
         }
+        const getLastWord = (str) => {
+            let surname = str.slice(-1)
+            return surname
+        }
         return (
-            <Text style={styles.surname}>
-                {getSurname(name)}
-            </Text>
+            type === 'first' ? <Text style={styles.surname}>{getSurname(name)}</Text> : <Text style={styles.surname}>{getLastWord(name)}</Text>
         )
     }
 }

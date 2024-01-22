@@ -23,6 +23,8 @@ import ContactEdit from './src/view/RoutingLevelOne/stackViews/address/ContactEd
 import DelayService from './src/view/RoutingLevelOne/stackViews/teach/DelayService';
 import CourseServiceDetails from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceDetails';
 import CourseServiceStudent from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceStudent';
+import CourseServicePublish from './src/view/RoutingLevelOne/stackViews/teach/CourseServicePublish';
+import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectStudents';
 // 考勤打卡
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn';//打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor';//申请
@@ -216,11 +218,13 @@ function AattendanceClockInTabs() {
               <TouchableOpacity
                 onPress={() => navigation.navigate("Home")}
                 style={{ marginRight: 15, }}
-              ><Text style={{color:'#007EFF'}}>发布</Text></TouchableOpacity>
+              ><Text style={{color:'#007EFF'}} onPress={()=>{navigation.navigate('CourseServicePublish')}}>发布</Text></TouchableOpacity>
             ),
           })} />
           <Stack.Screen name="CourseServiceDetails" component={CourseServiceDetails} options={{ title: '课程服务', }} />
           <Stack.Screen name="CourseServiceStudent" component={CourseServiceStudent} options={{ title: '上课学生', }} />
+          <Stack.Screen name="CourseServicePublish" component={CourseServicePublish} options={{ title: '课程发布', }} />
+          <Stack.Screen name="SelectStudents" component={SelectStudents} options={{ title: '选择学生', }} />
           
 
 

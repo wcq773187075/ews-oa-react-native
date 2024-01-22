@@ -17,7 +17,7 @@ export default function CourseServiceStudent() {
                 {
                     data ? data.map((item, index) => {
                         return <View key={index} style={styles.studentItem}>
-                            <Surname name={item.name}></Surname>
+                            <Surname name={item.name} type={'last'}></Surname>
                             <Text style={styles.name}>{item.name}</Text>
                         </View>
                     }) : ''
