@@ -11,10 +11,15 @@ import {
 import {Badge, Icon} from 'react-native-paper';
 import {useState, useRef,useEffect} from 'react';
 import {getDictValueList ,getDictLabel} from "../../request/api/dict"
+import { useNavigation } from '@react-navigation/native';
 
 function AddButton() {
+  const navigation = useNavigation();
+  const toSelectPersonnel = ()=>{
+    navigation.navigate('SelectPersonnelCommon');
+  }
   return (
-    <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container}>
+    <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={()=>{toSelectPersonnel()}}>
       <Icon source="plus" color="#0079F6" size={20} />
     </TouchableOpacity>
   );
