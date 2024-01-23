@@ -11,10 +11,15 @@ import {
   Alert,
 } from 'react-native';
 import {Picker} from '@react-native-picker/picker';
-import {Button} from 'react-native-paper';
-import {useState, useRef, useEffect, forwardRef, useImperativeHandle} from 'react';
-import {Badge, Icon} from 'react-native-paper';
-import SpliteLine from '../../component/SpliteLine';
+import {getDictValueList} from '../../../request/api/dict';
+import {
+  useState,
+  useRef,
+  useEffect,
+  forwardRef,
+  useImperativeHandle,
+} from 'react';
+import {Icon} from 'react-native-paper';
 import {
   upLoadFile,
   getCameraOrImage,
@@ -22,21 +27,17 @@ import {
 } from '../../component/upLoadFile';
 import FormSelectItem from '../../component/FormSelectItem';
 
-export default  LeaveApplication = forwardRef((props,ref)=> {
-
-
+export default LeaveApplication = forwardRef((props, ref) => {
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
   const [formValue, setFormValue] = useState({
-    day: '',
-    remark: '',
     fileList: [],
-    duration:'',//请假时长
-    startTime:undefined,//开始时间
-    endTime:undefined,//结束时间
-    leaveType:undefined,//请假类型
-    reason:'',//请假事由
+    duration: '', //请假时长
+    startTime: undefined, //开始时间
+    endTime: undefined, //结束时间
+    leaveType: undefined, //请假类型
+    reason: '', //请假事由
   });
   const pickerRef = useRef();
 
@@ -83,11 +84,6 @@ export default  LeaveApplication = forwardRef((props,ref)=> {
         },
       ]);
     }
-  };
-
-  const test = value => {
-    // pickerRef.current.focus();
-    // pickDocument();
   };
 
   // 点击进行选择时，改变展示的可选数据
@@ -137,17 +133,62 @@ export default  LeaveApplication = forwardRef((props,ref)=> {
   /**
    * 表单校验
    */
-  const validateForm = () => {
+  const validateForm = async () => {
     let pass = true;
+    // 请假类型
+    if (!formValue.leaveType) {
+      Alert.alert('请选择请假类型');
+
+      return false;
+    }
+    // 开始时间
+    if (!formValue.startTime) {
+      Alert.alert('请选择开始时间');
+
+      return false;
+    }
+    // 结束时间
+    if (!formValue.endTime) {
+      Alert.alert('请选择结束时间');
+
+      return false;
+    }
+    // 请假时长
+    if (!formValue.duration) {
+      Alert.alert('请填写请假时长');
+
+      return false;
+    }
+
     return pass;
   };
   /**
    * 获取表单处理后的数据
    */
   const handleFormData = () => {
-    let params = {name:'张三'};
+    let params = {...formValue};
+    params.startTime = getDate(params.startTime)
+    params.endTime = getDate(params.endTime)
     return params;
   };
+
+/**
+   * 格式化日期
+   */
+  const getDate = (dateString)=>{
+    const date = new Date(dateString);
+
+const year = date.getFullYear();
+const month = ("0" + (date.getMonth() + 1)).slice(-2);
+const day = ("0" + date.getDate()).slice(-2);
+const hours = ("0" + date.getHours()).slice(-2);
+const minutes = ("0" + date.getMinutes()).slice(-2);
+const seconds = ("0" + date.getSeconds()).slice(-2);
+
+const formattedDateString = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+return formattedDateString
+  }
+
   /**
    * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
    * @param validate 是否校验表单，默认是true
@@ -157,7 +198,7 @@ export default  LeaveApplication = forwardRef((props,ref)=> {
     if (!validate) {
       return handleFormData();
     }
-    let pass = validateForm();
+    const pass = await validateForm();
 
     if (!pass) {
       return false;
@@ -166,26 +207,44 @@ export default  LeaveApplication = forwardRef((props,ref)=> {
   };
 
   const [DictOptions, setDictOptions] = useState({
-    leaveTypeOptions: [
-      {label: '事假', value: '1'},
-      {label: '病假', value: '2'},
-      {label: '婚嫁', value: '3'},
-    ],
+    leaveTypeOptions: [],
   });
 
-  const testF = (a,b,c)=>{
-    console.log(a);
-    console.log(b);
-    console.log(c);
-  }
+  /**
+   * 初始化页面，根据路由参数请求处理数据
+   */
+  const initDict = async () => {
+    const dictValueList = await getDictValueList(['leaveType']);
+    dictValueList['leaveType'].forEach(item => {
+      item.label = item.name;
+    });
+    setDictOptions({
+      ...DictOptions,
+      leaveTypeOptions: dictValueList['leaveType'],
+    });
+  };
 
+  /**
+   * 初始化页面，根据路由参数请求处理数据
+   */
+  const init = async () => {
+    initDict();
+  };
 
-    // 暴露的方法
-// 将ref绑定到组件的某个属性上
-useImperativeHandle(ref, () => ({
-  returnData,
-}));
+  /**
+   * 选择人员返回页面时，获取人员数据
+   */
+  useEffect(() => {
+    // 页面初始化
+    console.log('页面初始化');
+    init();
+  }, []);
 
+  // 暴露的方法
+  // 将ref绑定到组件的某个属性上
+  useImperativeHandle(ref, () => ({
+    returnData,
+  }));
 
   return (
     <ScrollView style={(flex = 1)}>
@@ -199,29 +258,35 @@ useImperativeHandle(ref, () => ({
           type="select"
           require={true}
           spliteLine={true}
-          onChangeText={(text) => {setFormValue({...formValue,leaveType:text})}}
+          onChangeText={text => {
+            setFormValue({...formValue, leaveType: text});
+          }}
         />
 
         {/* 开始时间 */}
         <FormSelectItem
-          data={'2024-01-01 11:11'}
+          data={undefined}
           items={{}}
           label="开始时间"
           type="date"
           require={true}
           spliteLine={true}
-          onChangeText={(text) => {setFormValue({...formValue,leaveType:text})}}
+          onChangeText={text => {
+            setFormValue({...formValue, startTime: text});
+          }}
         />
 
         {/* 结束时间 */}
         <FormSelectItem
-          data={'2024-01-01 11:11'}
+          data={undefined}
           items={{}}
           label="结束时间"
           type="date"
           require={true}
           spliteLine={true}
-          onChangeText={(text) => {setFormValue({...formValue,leaveType:text})}}
+          onChangeText={text => {
+            setFormValue({...formValue, endTime: text});
+          }}
         />
 
         {/* 请假时长 */}
@@ -232,8 +297,9 @@ useImperativeHandle(ref, () => ({
           rightLabel="天"
           type="num"
           require={true}
-          onChangeText={(text) => {setFormValue({...formValue,duration:text})}}
-
+          onChangeText={text => {
+            setFormValue({...formValue, duration: text});
+          }}
         />
 
         <View style={formItemStyles.empty} />
@@ -247,23 +313,23 @@ useImperativeHandle(ref, () => ({
             style={formItemStyles.inputArea}
             placeholderTextColor={'#9EA0A4'}
             placeholder="请填写"
-            onChangeText={(text) => {setFormValue({...formValue,reason:text})}}
-
+            onChangeText={text => {
+              setFormValue({...formValue, reason: text});
+            }}
             multiline={true}></TextInput>
         </View>
         <View style={formItemStyles.empty} />
 
         {/* 说明附件 */}
-        <View style={{backgroundColor:'white'}}>
-          <View style={[formItemStyles.label,]}>
+        <View style={{backgroundColor: 'white'}}>
+          <View style={[formItemStyles.label]}>
             <View style={{marginRight: 30, flexDirection: 'row'}}>
               <Text style={formItemStyles.lableFont}>附件说明</Text>
             </View>
             <TouchableOpacity
               style={formItemStyles.picker}
               onPress={() => onClickSelectButton('upLoad')}>
-              <View style={{flex: 1} } >
-              </View>
+              <View style={{flex: 1}}></View>
 
               <Text
                 style={{
@@ -275,7 +341,7 @@ useImperativeHandle(ref, () => ({
               </Text>
             </TouchableOpacity>
           </View>
-          </View>
+        </View>
         {/* 附件预览 start*/}
         <View
           style={[
@@ -345,7 +411,7 @@ useImperativeHandle(ref, () => ({
       </View>
     </ScrollView>
   );
-})
+});
 
 const styles = StyleSheet.create({
   formItem: {

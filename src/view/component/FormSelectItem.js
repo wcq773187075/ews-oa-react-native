@@ -43,7 +43,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     {
                         type == 'date' && <View style={styles.picker}>
                             <MyDatePicker placeholder="请选择" value={data} onConfirm={(date)=>{
-                                    console.log("选中ss："+date)
+                                    onChangeText(date)
                             }} style={{flex:1}} fontStyle={{fontSize:15,padding:15}} />
                     
                             <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>

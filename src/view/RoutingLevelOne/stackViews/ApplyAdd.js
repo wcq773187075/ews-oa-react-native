@@ -23,48 +23,17 @@ import DynamicComponentLoader from '../../component/flowApplyForm/index';
 // 审批流程
 import ApprovalProcess from '../../component/ApprovalProcess';
 
-import LeaveApplication from '../../component/flowApplyForm/LeaveApplication';
 
 import FormSelectItem from '../../component/FormSelectItem';
 
 
-const LeaveApplicationComponent = lazy(() => import('../../component/flowApplyForm/LeaveApplication'));
 
 // 页面主体
 export default function ApplyAdd({navigation, route}) {
-
-  // 动态组件
-// const DynamicComponentLoader =forwardRef( (props,ref)=> {
-//   const ComponentRef = useRef(null);
-//   const getRuturnData = ()=>{
-    
-//     console.log(9999);
-//     console.log(ComponentRef.current);
-//     console.log(ComponentRef.current.returnData());
-//   }
-
-
-
-//   // 将ref绑定到组件的某个属性上
-//   // 这里绑定到childFunction
-//   useImperativeHandle(ref, () => ({
-//     getRuturnData,
-//   }));
-
-//   const Component = DynamicComponent[props.address];
-//   if (Component) {
-//     // return <Component ref={ComponentRef} />;
-//     return <LeaveApplicationComponent ref={ComponentRef} />;
-//   }
-//   return null;
-// })
-
-const DynamicComponentRef = useRef(null);
-
-
   /**
    * 动态表单start
    */
+  const DynamicComponentRef = useRef(null);
   const [componentUrl, setComponentUrl] = useState(null); //动态表单名称
 
 
@@ -212,7 +181,12 @@ const DynamicComponentRef = useRef(null);
     // 如果不需要填写itemTitle且有returnTitle方法
     handleProcess();
     // 处理异步数据
-    let dynamicComponentForm =  DynamicComponentRef.current.getRuturnData()
+    let dynamicComponentForm = await DynamicComponentRef.current.getRuturnData()
+    // 如果返回的是false
+    console.log('拿到的数据',dynamicComponentForm);
+    if(dynamicComponentForm == false){
+      return false
+    }
     
     // 校验审批流程
     let pass = true;
@@ -239,32 +213,33 @@ const DynamicComponentRef = useRef(null);
       ...formState.form,
       processVars: {
         ...formState.form.processVars,
+        ...dynamicComponentForm,//动态组件数据
         category,
-        urgencyDegree: '2',
+        urgencyDegree,
       },
       defRecord: processDefRecord,
-      urgencyDegree: '2',
+      urgencyDegree,
     };
     console.log(req);
-    // let res = await initiateProcess(req);
+    let res = await initiateProcess(req);
 
-    // if (res.data.success) {
-    //   Alert.alert('提示', '操作成功！', [
-    //     {
-    //       text: '确定',
-    //       onPress: () => {},
-    //       style: 'default',
-    //     },
-    //   ]);
-    // } else {
-    //   Alert.alert('提示', res.data.msg, [
-    //     {
-    //       text: '确定',
-    //       onPress: () => {},
-    //       style: 'default',
-    //     },
-    //   ]);
-    // }
+    if (res.data.success) {
+      Alert.alert('提示', '操作成功！', [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
+    } else {
+      Alert.alert('提示', res.data.msg, [
+        {
+          text: '确定',
+          onPress: () => {},
+          style: 'default',
+        },
+      ]);
+    }
   };
 
 
@@ -284,6 +259,10 @@ const DynamicComponentRef = useRef(null);
   const handleSelectUser = userList => {
     const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey);
     userList.forEach(user => {
+      // 可能不是数组
+      if(!defRecord.selectUsers){
+        defRecord.selectUsers = []
+      }
       // 去重
       if (
         !defRecord.selectUsers.find(item => {
@@ -392,7 +371,7 @@ const DynamicComponentRef = useRef(null);
           type="select"
           require={true}
           spliteLine={true}
-          onChangeText={(a,b,c) => {}}
+          onChangeText={(text) => {setFormState({...formState,form:{...formState.form,urgencyDegree:text}})}}
 
         />
           {/* 动态组件 */}
