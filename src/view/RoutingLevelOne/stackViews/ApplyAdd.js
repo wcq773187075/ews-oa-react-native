@@ -17,22 +17,30 @@ import {
   initiateProcess,
   getStartForm,
 } from '../../../request/api/approvalProcess';
+import {getDictValueList} from '../../../request/api/dict'
 // 动态表单
 import DynamicComponent from '../../component/flowApplyForm/index';
 // 审批流程
 import ApprovalProcess from '../../component/ApprovalProcess';
 
-// 动态组件
-function DynamicComponentLoader({address}) {
-  const Component = DynamicComponent[address];
-  if (Component) {
-    return <Component />;
-  }
-  return null;
-}
+import LeaveApplication from '../../component/flowApplyForm/LeaveApplication';
+
+import FormSelectItem from '../../component/FormSelectItem';
+
+
 
 // 页面主体
 export default function ApplyAdd({navigation, route}) {
+  // 动态组件
+function DynamicComponentLoader({address,ref}) {
+  const Component = DynamicComponent[address];
+  if (Component) {
+    return <Component ref={ref} />;
+  }
+  return null;
+}
+const DynamicComponentRef = useRef(null);
+
   /**
    * 动态表单start
    */
@@ -182,9 +190,14 @@ export default function ApplyAdd({navigation, route}) {
   const handleSubmit = async () => {
     // 如果不需要填写itemTitle且有returnTitle方法
     handleProcess();
-
+    // 处理异步数据
+    console.log(DynamicComponentRef.current);
+    console.log(DynamicComponentRef);
+    let dynamicComponentForm =  DynamicComponentRef.current.returnData()
+    console.log('动态表单数据',dynamicComponentForm);
+    
     // 校验审批流程
-    let dynamicComponentForm = true;
+    let pass = true;
     try {
       validateProcess();
     } catch (e) {
@@ -195,11 +208,10 @@ export default function ApplyAdd({navigation, route}) {
           style: 'default',
         },
       ]);
-      dynamicComponentForm = false;
+      pass = false;
     }
     // 校验审批流程
-    //校验动态表单的数据
-    if (!dynamicComponentForm) {
+    if (!pass) {
       pageState.loading = false;
       return;
     }
@@ -237,24 +249,7 @@ export default function ApplyAdd({navigation, route}) {
     }
   };
 
-  /**
-   * 初始化页面，根据路由参数请求处理数据
-   */
-  const init = async () => {
-    let title = route.params.title || '新增申请';
-    let backPath = route.params.backPath || '-1';
-    setPageState({
-      ...pageState,
-      title,
-      backPath,
-    });
-    // 动态的设置一下title的展示
-    navigation.setOptions({title});
-    if (route.params.category) {
-      // 获取详情
-      await fetchProcess(route.params.category);
-    }
-  };
+
 
   // 当前点击新增用户时，这一级的nodeKey，用于选择用户回来方便查找
   const [nodeKey, setNodeKey] = useState('');
@@ -311,6 +306,48 @@ export default function ApplyAdd({navigation, route}) {
     }
   };
 
+  // 字典
+  const [DictOptions, setDictOptions] = useState({
+    urgencyDegreeDict: [
+
+    ],
+  });
+
+   /**
+ * 初始化页面，根据路由参数请求处理数据
+ */
+  const initDict = async()=>{
+    const dictValueList = await getDictValueList([ 'urgencyDegree'])
+    dictValueList['urgencyDegree'].forEach(item=>{
+      item.label = item.name
+    })
+    setDictOptions({
+      ...DictOptions,
+      urgencyDegreeDict:dictValueList['urgencyDegree']
+    })
+  }
+
+  /**
+ * 初始化页面，根据路由参数请求处理数据
+ */
+  const init = async () => {
+    let title = route.params.title || '新增申请';
+    let backPath = route.params.backPath || '-1';
+    setPageState({
+      ...pageState,
+      title,
+      backPath,
+    });
+    // 动态的设置一下title的展示
+    navigation.setOptions({title});
+    if (route.params.category) {
+      // 获取详情
+      await fetchProcess(route.params.category);
+      // 获取字典
+      initDict()
+    }
+  };
+
   /**
    * 选择人员返回页面时，获取人员数据
    */
@@ -329,8 +366,20 @@ export default function ApplyAdd({navigation, route}) {
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
         <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height}}>
+          {/* 紧急程度 */}
+        <FormSelectItem
+          data={{}}
+          items={DictOptions.urgencyDegreeDict}
+          label="紧急程度"
+          type="select"
+          require={true}
+          spliteLine={true}
+          onChangeText={(a,b,c) => {}}
+
+        />
           {/* 动态组件 */}
-          <DynamicComponentLoader address={componentUrl} />
+          {/* <LeaveApplication/> */}
+          <DynamicComponentLoader ref={DynamicComponentRef} address={componentUrl} />
           {/* 审批流 */}
           <ApprovalProcess
             from={'ApplyAdd'}
