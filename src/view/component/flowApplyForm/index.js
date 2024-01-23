@@ -17,9 +17,13 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
   const ComponentRef = useRef(null);
   // 获取动态组件的表单数据
   const getRuturnData = async () => {
-    const data = await ComponentRef.current.returnData();
-    console.log(data);
-    return data
+    if(ComponentRef.current){
+      const data = await ComponentRef.current.returnData();
+      return data
+    }else{
+      return false
+    }
+    
   };
 
   // 将ref绑定到组件的某个属性上
