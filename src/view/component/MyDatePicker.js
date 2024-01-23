@@ -32,7 +32,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle}) => {
         <View style={{...style}}>
             {/* 显示触发日期选择器的按钮 */}
             <TouchableOpacity onPress={showDatePicker}>
-               {!showDate&& <Text style={{...style,color:'#ccc'}}>{placeholder}</Text>}
+               {!showDate&& <Text style={{...fontStyle,...style,color:'#ccc'}}>{placeholder}</Text>}
                {showDate&& <Text style={{...fontStyle}}>{showDate}</Text>}
             </TouchableOpacity>
 
