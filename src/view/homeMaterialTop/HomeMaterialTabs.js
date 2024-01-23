@@ -111,7 +111,7 @@ export function TeachTab({ navigation }) {
     )
 }
 
-export function TeacherTab() {
+export function TeacherTab({navigation}) {
     return (
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
@@ -125,7 +125,7 @@ export function TeacherTab() {
         </View>
     )
 }
-export function SecureTab() {
+export function SecureTab({navigation}) {
     return (
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
@@ -140,7 +140,7 @@ export function SecureTab() {
     )
 }
 
-export function GeneralAffairsTab() {
+export function GeneralAffairsTab({navigation}) {
     return (
         <View style={styles.content}>
             <View style={styles.commonUseContent}>
