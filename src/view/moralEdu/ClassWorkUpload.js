@@ -97,7 +97,8 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.1,
         justifyContent: 'center',
         alignItems: 'center',
-        color: '#007EFF'
+        color: '#007EFF',
+        elevation: 4,
     },
     editBtnFont: {
         color: '#007EFF',

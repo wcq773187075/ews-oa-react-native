@@ -18,7 +18,7 @@ export default class RewardsItem extends Component {
         return (
             <View style={{ backgroundColor: 'white' }}>
                 <View style={{ flexDirection: "row", alignItems: 'center', height: 55 }}>
-                    <Text style={[styles.icon]} >{'\ue690'}</Text>
+                    <Text style={[styles.icon]} >{'\ue873'}</Text>
                     <Text style={[styles.label]}>{this.props.date}</Text>
                     <Text style={[styles.content]}>{this.props.content}</Text>
                 </View>

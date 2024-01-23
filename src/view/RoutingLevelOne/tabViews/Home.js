@@ -26,7 +26,7 @@ export default function Home({ navigation }) {
   ]
 
   return (
-    <SafeAreaView>
+    <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
         <TouchableOpacity onPress={()=>{Storage.delete('EWS_Token_RN'),navigation.navigate('Login')}}>
         <Text style={[styles.hello]}>您好，张可欣</Text>

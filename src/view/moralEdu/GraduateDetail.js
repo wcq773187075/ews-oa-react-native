@@ -15,7 +15,7 @@ const GraduateDetail = () => {
             <View style={styles.title}>
                 <Text style={styles.titleFont}>关于通报2023.12.01教室卫生检查结果公示</Text>
                 <View style={styles.autorInfo}>
-                    <Text style={[styles.titleName,{paddingLeft:15}]}>发布：行政部 2024-01-19 11:22</Text>
+                    <Text style={[styles.titleName,{paddingLeft:15}]}>年级：2021级</Text>
                     <View style={styles.reads}>
                         {/* <Text style={styles.icon} >{'\ue66c'}</Text>
                         <Text style={[styles.titleName,{paddingLeft:5}]}>112</Text> */}

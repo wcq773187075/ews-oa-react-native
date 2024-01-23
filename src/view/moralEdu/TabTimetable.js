@@ -58,7 +58,7 @@ const TabTimetable = () => {
               <View style={{ backgroundColor: 'white' }}>
 
               <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
-              <Text style={styles.icon} >{'\ue6c8'}</Text>
+              <Text style={styles.icon} >{'\ue605'}</Text>
                   <Text style={{color:'#7b7b7b',fontSize:14}}>8:10-08:50</Text>
                 </View>
 

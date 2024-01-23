@@ -13,7 +13,7 @@ const MyClass = () => {
         <View style={{ backgroundColor: 'white', flex: 1, justifyContent: 'flex-start', alignContent: 'flex-start' }}>
             <View style={[styles.contains]}>
                 <View style={{ flexDirection: "row", justifyContent: 'center', alignItems: 'center', padding: 10, flex: 1 }}>
-                    <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 26, paddingRight: 10 }} >{'\ue6c8'}</Text>
+                    <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 26, paddingRight: 10 }} >{'\ue85d'}</Text>
                     <Text style={{ fontSize: 20, color: "#007EFF", fontWeight: 'bold' }}>2021级二班</Text>
                 </View>
                 <SpliteLine></SpliteLine>
