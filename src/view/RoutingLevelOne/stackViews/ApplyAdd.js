@@ -30,6 +30,9 @@ import FormSelectItem from '../../component/FormSelectItem';
 
 // 页面主体
 export default function ApplyAdd({navigation, route}) {
+  // 完成递交后返回的路由名称
+  const [backPath, setBackPath] = useState(''); 
+
   /**
    * 动态表单start
    */
@@ -231,6 +234,8 @@ export default function ApplyAdd({navigation, route}) {
           style: 'default',
         },
       ]);
+      console.log(backPath);
+      navigation.navigate(backPath)
     } else {
       Alert.alert('提示', res.data.msg, [
         {
@@ -328,8 +333,10 @@ export default function ApplyAdd({navigation, route}) {
  * 初始化页面，根据路由参数请求处理数据
  */
   const init = async () => {
+    setBackPath(route.params.backPath)
     let title = route.params.title || '新增申请';
     let backPath = route.params.backPath || '-1';
+
     setPageState({
       ...pageState,
       title,
@@ -360,7 +367,7 @@ export default function ApplyAdd({navigation, route}) {
 
   return (
     <View>
-      <ScrollView style={(flex = 1)}>
+      <ScrollView style={(flex = 1)} edges={['bottom']}>
         {/* 表单start */}
         <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height}}>
           {/* 紧急程度 */}

@@ -173,9 +173,9 @@ function PartyPublicTabs() {
 function AattendanceClockInTabs() {
   return (
     <Tab.Navigator>
-      <Tab.Screen name="ClockIn" component={ClockIn} options={{ title: '打卡', headerShown: false }} />
-      <Tab.Screen name="ApplyFor" component={ApplyFor} options={{ title: '申请', headerShown: false }} />
-      <Tab.Screen name="Statistics" component={Statistics} options={{ title: '统计', headerShown: false }} />
+      <Tab.Screen name="ClockIn" component={ClockIn} options={{ title: '打卡', headerShown: false , tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6ad'}</Text>}} />
+      <Tab.Screen name="ApplyFor" component={ApplyFor} options={{ title: '申请', headerShown: false , tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue73e'}</Text>}} />
+      <Tab.Screen name="Statistics" component={Statistics} options={{ title: '统计', headerShown: false , tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue861'}</Text>}} />
     </Tab.Navigator>
   );
 }

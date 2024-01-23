@@ -18,7 +18,7 @@ import {
 
 export default function ClockIn({navigation}) {
   return (
-    <ScrollView style={flex=1}>
+    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
     <View style={styles.container}>
       {/* 顶部 */}
       <View style={styles.top}>
@@ -53,7 +53,7 @@ export default function ClockIn({navigation}) {
         <View style={styles.bottomStatistics}>
     
         <View  style={styles.statisticsItem}>
-          <Text style={{fontFamily: 'iconfont',}}>{'\ue70b'}</Text>
+          <Text style={{fontFamily: 'iconfont',marginRight:4,textAlign:'center'}}>{'\ue67f'}</Text>
           <Text >已打卡：</Text>
           <Text style={styleColors.blackText}>1/4</Text>
         </View>
@@ -73,10 +73,10 @@ export default function ClockIn({navigation}) {
         </View>
         {/* 详情 */}
         <View style={styles.bottomDetails}>
-        <View style={styles.bottomDetailItem}><Text style={styles.bottomDetailItemIcon}>{'\ue70b'}</Text><Text >上班07:45</Text></View>
-        <View style={styles.bottomDetailItem}><Text style={styles.bottomDetailItemIcon}>{'\ue70b'}</Text><Text >上班07:45</Text></View>
-        <View style={styles.bottomDetailItem}><Text style={styles.bottomDetailItemIcon}>{'\ue70b'}</Text><Text >上班07:45</Text></View>
-        <View style={styles.bottomDetailItem}><Text style={styles.bottomDetailItemIcon}>{'\ue70b'}</Text><Text >上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain]}><Text style={styles.bottomDetailItemIcon}>{'\ue6eb'}</Text></View><Text >上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain,{backgroundColor:'#ff7e00'}]}><Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text></View><Text >上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain,{backgroundColor:'#ff7e00'}]}><Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text></View><Text >上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain,{backgroundColor:'#cbcbcb'}]}><Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text></View><Text >上班07:45</Text></View>
 
         
         </View>
@@ -209,6 +209,7 @@ const styles = StyleSheet.create({
   },
   bottomDetailItem:{
     width:'50%',
+    height:20,
     marginTop:4,
     display:'flex',
     flexDirection:'row',
@@ -217,6 +218,16 @@ const styles = StyleSheet.create({
   },  
   bottomDetailItemIcon:{
     fontFamily: 'iconfont',
-
+    color:'white',
+  },
+  bottomDetailItemIconContain:{
+    backgroundColor:'#20c43c',
+    width:16,
+    height:16,
+    display:'flex',
+    justifyContent:'center',
+    alignItems:'center',
+    borderRadius:8,
+    marginRight:2,
   },
 });

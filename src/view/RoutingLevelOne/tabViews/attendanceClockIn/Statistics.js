@@ -79,7 +79,7 @@ const white = {key: 'white', color: 'white', selectedDotColor: 'white'};
 
 
   return (
-    <ScrollView style={(flex = 1)}>
+    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
 
     <View>
     {/* <ExpandableCalendar  firstDay={1} markedDates={'2024-01-15'}/> */}

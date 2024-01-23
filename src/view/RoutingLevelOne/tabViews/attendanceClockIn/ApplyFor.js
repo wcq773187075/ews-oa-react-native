@@ -82,9 +82,7 @@ export default function ClockIn({navigation}) {
       navigation.navigate(path,{
         category: appInfo.category,
         title:appInfo.name,
-        draftVisible:'true',
-        itemTitleVisible:'false',
-        backPath:'/officemodule/handlingapply/applyhistorylist'
+        backPath:'ApplyFor'
       });
     }
   };
@@ -101,7 +99,7 @@ export default function ClockIn({navigation}) {
   }, []);
 
   return (
-    <ScrollView style={(flex = 1)}>
+    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
       <View style={styles.container}>
         {/* 循环遍历 */}
 
