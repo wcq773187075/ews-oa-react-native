@@ -8,11 +8,9 @@ const Item = ({ title }) => {
         <View style={{ backgroundColor: 'white',flex:1 }}>
           <View style={styles.item}>
             <View style={styles.name}><Text style={{ color: 'white' }}>{title.slice(-1)}</Text></View>
-            <View style={{width:Dimensions.get('window').width*0.7}}>
+            <View style={{flexDirection:'row', justifyContent:'space-between', flex:1}}>
               <Text style={[styles.label]}>{title}</Text>
-            </View>
-            <View style={{paddingRight:10}}>
-              <Text style={{ marginRight: 10, fontSize: 16, color: '#DE7171' }}>已请假</Text>
+              <Text style={{ paddingRight:10, fontSize: 16, color: '#DE7171' }}>已请假</Text>
             </View>
           </View>
         </View>

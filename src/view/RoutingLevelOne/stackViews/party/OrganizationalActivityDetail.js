@@ -1,6 +1,15 @@
 import React, { Component, useState, useEffect } from 'react'
 import { View, StyleSheet, Text,Alert, ScrollView, Dimensions, Pressable, TouchableOpacity } from 'react-native';
 import {apiGet, apiPost} from '../../../../request/http';
+import DetailItem from '../../../component/DetailItem';
+import SpliteLine from '../../../component/SpliteLine';
+import HTML from 'react-native-render-html';
+
+const htmlContent = {
+
+    html: '<h1>Hello, world!</h1>',
+
+};
 
 
 const ActivityInfo =(props)=>{
@@ -18,153 +27,117 @@ const ActivityInfo =(props)=>{
     }
   };
   return(
-    <View  >
-            <ScrollView style={{marginBottom:50}}>
-                <View style={styles.container}>
-                    <View style={styles.item}>
-                        <Text style={styles.texts}>活动主题</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.topic}</Text></View>
-                    </View>
-                    <View style={styles.itemBottom}>
-                        <Text style={styles.texts}>活动地点</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.address}</Text></View>
-                    </View>
+    <View  style={{flex:1}}>
+            <ScrollView style={{marginBottom:50,padding:10}}>
+                <View style={[styles.container, {paddingLeft:10,paddingRight:10}]}>
+                    <DetailItem title='活动主题' detail={resultData.topic}></DetailItem>
+                    <SpliteLine/>
+                    <DetailItem title='活动地点' detail={resultData.address}></DetailItem>
                 </View>
-                <View style={styles.container}>
-                    <View style={styles.item}>
-                        <Text style={styles.texts}>活动类型</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.type}</Text></View>
-                    </View>
-                    <View style={styles.item}>
-                        <Text style={styles.texts}>开始时间</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.activeDate}</Text></View>
-                    </View>
-                    <View style={styles.itemBottom}>
-                        <Text style={styles.texts}>结束时间</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.endDate}</Text></View>
-                    </View>
+                <View style={[styles.container,{paddingLeft:10, paddingRight:10}]}>
+                  <DetailItem title='活动类型' detail={resultData.type}></DetailItem>
+                  <SpliteLine />
+                  <DetailItem title='开始时间' detail={resultData.activeDate}></DetailItem>
+                  <SpliteLine />
+                  <DetailItem title='结束时间' detail={resultData.endDate}></DetailItem>
                 </View>
-                <View style={styles.container}>
-                    <View style={styles.itemBottom}>
-                        <Text style={styles.texts}>活动详情</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.detail}</Text></View>
+                <View style={[styles.container,{paddingRight:10, paddingLeft:10}]}>
+                    <Text style={styles.texts}>活动详情</Text>
+                    <SpliteLine/>
+                    <View style={styles.detail}>
+                        <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} />
                     </View>
                 </View>
 
                 <Text style={styles.title}>活动设置</Text>
 
-                <View style={styles.container}>
-                    <View style={styles.item}>
-                        <Text style={styles.texts}>签到人员</Text>
-                        <View style={styles.view2}>
-                            <TouchableOpacity onPress={()=>{navigationGo('SignInPeople', resultData.id)}}>
-                                <View style={{flexDirection:'row',alignItems:'center'}}>
-                                    <View style={{width:Dimensions.get('window').width*0.65}}><Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text></View>
-                                    <View style={{paddingRight:20}}><Text style={{fontFamily: "iconfont"}}>{'\ue6ea'}</Text></View>
-                                </View>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                    <View style={styles.item}>
-                        <Text style={styles.texts}>请假人员</Text>
-                        <View style={styles.view2}>
-                            <TouchableOpacity onPress={()=>{navigationGo('LeavePeople', resultData.id)}}>
-                                <View style={{flexDirection:'row',alignItems:'center'}}>
-                                    <View style={{width:Dimensions.get('window').width*0.65}}><Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text></View>
-                                    <View style={{paddingRight:20}}><Text style={{fontFamily: "iconfont",}}>{'\ue6ea'}</Text></View>
-                                </View>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                    <View style={styles.item}>
-                        <Text style={styles.texts}>签到时间</Text>
-                        <View style={styles.view2}><Text style={styles.textcontent}>{resultData.endTime}</Text></View>
-                    </View>
-                    <View style={styles.itemBottom}>
-                        <Text style={styles.texts}>签到地点</Text>
-                        <View style={styles.view2}>
-                            <TouchableOpacity onPress={()=>{navigationGo('LeavePeople', resultData.id)}}>
-                                <View style={{flexDirection:'row',alignItems:'center'}}>
-                                    <View style={{width:Dimensions.get('window').width*0.65}}><Text style={[styles.textcontent,{flex:1}]}>{resultData.signPerson}</Text></View>
-                                    <View style={{paddingRight:20}}><Text style={{fontFamily: "iconfont",}}>{'\ue6ea'}</Text></View>
-                                </View>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
+                <View style={[styles.container,{paddingLeft:10,paddingRight:10}]}>
+                      <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
+                          <DetailItem title='签到人员' detail='20/39人' ></DetailItem>
+                          <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
+                      </TouchableOpacity>
+                      <SpliteLine/>
+                      <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('LeavePeople', resultData.id) }}>
+                          <DetailItem title='请假人员' detail='20/39人' ></DetailItem>
+                          <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
+                      </TouchableOpacity>
+                      <SpliteLine/>
+                      <View><DetailItem title='签到时间' detail={resultData.endTime}></DetailItem></View>
+                      <SpliteLine/>
+                      <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
+                          <DetailItem title='签到地点' detail='20/39人' ></DetailItem>
+                          <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
+                      </TouchableOpacity>
                 </View>
 
 
             </ScrollView>
             <View style={styles.buttons}>
-                <Pressable style={styles.button}>
-                    <Text style={styles.but}>请假</Text>
-                </Pressable>
-                <Pressable style={styles.button}>
-                    <Text style={styles.but}>签到</Text>
-                </Pressable>
+                <TouchableOpacity onPress={() => { setModalPassVisible(false); setModalCancelVisible(true) }}>
+                    <Text style={styles.button}>请假</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => { setModalPassVisible(true); setModalCancelVisible(false) }}>
+                    <Text style={styles.button}>签到</Text>
+                </TouchableOpacity>
             </View>
         </View>
   )
 }
 
 const styles = StyleSheet.create({
-    item:{
-        height:53,
-        flexDirection:'row',     
-        borderBottomWidth: 1,
-        borderBottomColor: '#F0F0F0',
-        alignItems:'center',
-    },
-    itemBottom:{
-        height:53,
-        flexDirection:'row',     
-        alignItems:'center',
-    },
     texts:{
-        fontSize:16,
+        fontSize:14,
         color:'#666666',
-    },
-    textcontent:{
-        fontSize:16,
-        color:'#101010'
-    },
-    view2:{
-        marginLeft:30,
+        paddingTop:8,
+        paddingBottom:8
     },
     container:{
-        paddingLeft:20,
         backgroundColor: 'white',
-        // marginTop:3,
         marginBottom:8
     },
     title:{
         fontSize:14,
-        marginLeft:20,
-        marginTop: 5,
-        marginBottom: 7,
+        marginLeft:10,
+        paddingTop: 4,
+        paddingBottom: 7,
         color:'#7B7B7B'
     },
     buttons:{
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        flex: 1,
         flexDirection: 'row',
-        justifyContent:'flex-end',
-        position:'absolute',
-        bottom:0
-    },
-    but:{
-        height:30,
-        color:'blue',
-        fontSize:20
+        justifyContent: 'space-around',
+        alignItems: 'center',
+        height: 49,
+        backgroundColor: '#fff',
+        borderTopWidth: 1,
+        borderTopColor: '#aaaaaa'
     },
     button: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 12,
-        paddingHorizontal: 32,
-        borderRadius: 4,
-        elevation: 3,
+        color: '#007EFF',
+        fontSize: 16
+      },
+      studentBox:{
+        backgroundColor:'#fff',
+        height:50,
+        display:'flex',
+        flexDirection:'row',
+        justifyContent:'flex-start',
+        alignItems:'center',
+        // paddingHorizontal:10,
+      },
+      listBox:{
+        backgroundColor:'#fff',
+        marginVertical:10,
+        paddingHorizontal:20,
+        paddingVertical:10
+      },
+      detail: {
         backgroundColor: 'white',
-        width: Dimensions.get('window').width/2,
-      }
+    },
 })
 
 export default ActivityInfo;
