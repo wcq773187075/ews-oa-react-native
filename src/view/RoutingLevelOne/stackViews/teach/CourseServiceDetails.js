@@ -1,5 +1,5 @@
 // 课程服务详情
-import { StyleSheet, Text, View, ScrollView,TouchableOpacity} from 'react-native'
+import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native'
 import React, { useState } from 'react'
 import DetailItem from '../../../component/DetailItem'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -30,31 +30,51 @@ export default function CourseServiceDetails({ navigation }) {
           }
         </View>
 
-        <TouchableOpacity  style={styles.studentBox} onPress={()=>{
-          navigation.navigate('CourseServiceStudent',{id:''})
+        <TouchableOpacity style={styles.studentBox} onPress={() => {
+          navigation.navigate('CourseServiceStudent', { id: '' })
         }}>
           <DetailItem title={student.title} detail={student.detail} ></DetailItem>
-          <Text style={{ fontFamily: "iconfont"}} >{'\ue6ea'}</Text>
+          <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
         </TouchableOpacity>
       </ScrollView>
+      <TouchableOpacity onPress={() => {navigation.navigate('CourseServicePublish') }} style={styles.controlBox}>
+        <Text style={styles.controlText}>编辑</Text>
+      </TouchableOpacity>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  listBox:{
-    backgroundColor:'#fff',
-    marginVertical:10,
-    paddingHorizontal:20,
-    paddingVertical:10
+  listBox: {
+    backgroundColor: '#fff',
+    marginVertical: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 10
   },
-  studentBox:{
-    backgroundColor:'#fff',
-    height:50,
-    display:'flex',
-    flexDirection:'row',
-    justifyContent:'flex-start',
-    alignItems:'center',
-    paddingHorizontal:20,
+  studentBox: {
+    backgroundColor: '#fff',
+    height: 50,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  controlBox: {
+    height: 49,
+    backgroundColor: '#fff',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 999,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  controlText:{
+    fontSize:16,
+    color:'#007EFF'
   }
 })
