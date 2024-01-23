@@ -73,10 +73,10 @@ const ActivityInfo =(props)=>{
 
             </ScrollView>
             <View style={styles.buttons}>
-                <TouchableOpacity onPress={() => { setModalPassVisible(false); setModalCancelVisible(true) }}>
+                <TouchableOpacity >
                     <Text style={styles.button}>请假</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => { setModalPassVisible(true); setModalCancelVisible(false) }}>
+                <TouchableOpacity >
                     <Text style={styles.button}>签到</Text>
                 </TouchableOpacity>
             </View>

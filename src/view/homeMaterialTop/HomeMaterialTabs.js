@@ -37,7 +37,7 @@ export function PartyTab({ navigation }) {
                     <Text style={styles.appModuleTitle}>党务学习</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => navigation.navigate('PartyOrgApplyTabs')} style={styles.commonUseItem}>
-                    <View style={[styles.appModuleLogo, { backgroundColor: '#68CB61' }]}>
+                    <View style={[styles.appModuleLogo, { backgroundColor: '#6F61F2' }]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>活动申请</Text>
