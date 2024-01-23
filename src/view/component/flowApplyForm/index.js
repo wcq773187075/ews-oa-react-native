@@ -6,6 +6,9 @@ import {lazy, useRef, forwardRef, useImperativeHandle} from 'react';
 const LeaveApplicationComponent = lazy(() =>
   import('../../component/flowApplyForm/LeaveApplication'),
 );
+const StudyReportComponent = lazy(() =>
+  import('../../component/flowApplyForm/StudyReport'),
+);
 
 // 引入动态表单end
 
@@ -27,7 +30,8 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
   switch (props.address) {
     case 'LeaveApplication':
       return <LeaveApplicationComponent ref={ComponentRef} />;
-
+    case 'StudyReport':
+      return <StudyReportComponent ref={ComponentRef}/>
     default:
       return null;
   }

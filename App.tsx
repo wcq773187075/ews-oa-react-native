@@ -52,7 +52,7 @@ import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/party/Party
 import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
 import InviteMePartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/InviteMe';
 import MyParticipatedInPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyParticipatedIn';
-import StudyReport from './src/view/RoutingLevelOne/stackViews/party/StudyReport';
+import StudyReport from './src/view/component/flowApplyForm/StudyReport';
 //党务活动请假申请
 import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
 import InviteMePartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyApproval';
@@ -254,7 +254,13 @@ function AattendanceClockInTabs() {
             title:"党务学习",
             headerRight: () => (
              <TouchableOpacity
-                onPress={() => navigation.navigate("StudyReport")}
+                onPress={() => {
+                  navigation.navigate('ApplyAdd',{
+                    category: 'xxsb',
+                    title:'学习上报',
+                    backPath:'MyInitiatedPartyStudyTab'
+                  });
+                }}
                 style={{ marginRight: 15, }}
                 ><Text style={{color:'#007EFF'}}>上报</Text>
               </TouchableOpacity>

@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
       item:{
         flexDirection: "row", 
         alignItems: 'center',
-        minHeight: 50,
+        height: 40,
         marginTop:15,
         marginBottom:15
       }
