@@ -3,11 +3,7 @@ import React, { useState, useRef } from 'react'
 import SpliteLine from '../../../component/SpliteLine'
 import ClassWorkUploadSelectItem from '../../../moralEdu/component/ClassWorkUploadSelectItem'
 import { Picker } from '@react-native-picker/picker';
-import {
-    upLoadFile,
-    getCameraOrImage,
-    getFile,
-} from '../../../component/upLoadFile';
+
 
 const StudyReport = () => {
     const [formValue, setFormValue] = useState({

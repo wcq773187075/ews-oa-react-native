@@ -3,7 +3,7 @@ import React, { useState, useRef, forwardRef,useImperativeHandle } from 'react'
 import SpliteLine from '../SpliteLine';
 import ClassWorkUploadSelectItem from '../../moralEdu/component/ClassWorkUploadSelectItem';
 import { Picker } from '@react-native-picker/picker';
-import { upLoadFile,getCameraOrImage } from '../upLoadFile';
+import { getFile, getCameraOrImage } from '../upLoadFile';
 
 const StudyReport = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
@@ -105,6 +105,47 @@ const StudyReport = forwardRef((props, ref) => {
     }
     return handleFormData();
   };
+  /**
+   * 表单校验
+   */
+  const validateForm = async () => {
+    let pass = true;
+    // 请假类型
+    if (!formValue.leaveType) {
+      Alert.alert('请选择请假类型');
+
+      return false;
+    }
+    // 开始时间
+    if (!formValue.startTime) {
+      Alert.alert('请选择开始时间');
+
+      return false;
+    }
+    // 结束时间
+    if (!formValue.endTime) {
+      Alert.alert('请选择结束时间');
+
+      return false;
+    }
+    // 请假时长
+    if (!formValue.duration) {
+      Alert.alert('请填写请假时长');
+
+      return false;
+    }
+
+    return pass;
+  };
+  /**
+   * 获取表单处理后的数据
+   */
+  const handleFormData = () => {
+    let params = {...formValue};
+    params.startTime = getDate(params.startTime)
+    params.endTime = getDate(params.endTime)
+    return params;
+  };
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />
@@ -126,7 +167,7 @@ const StudyReport = forwardRef((props, ref) => {
                 <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}  ></TextInput>
             </View>
             <View style={styles.empty} />
-            <ClassWorkUploadSelectItem data={testData} items={sex} label='紧急程度' type='select' require={true} />
+            {/* <ClassWorkUploadSelectItem data={testData} items={sex} label='紧急程度' type='select' require={true} /> */}
 
 
             <TouchableOpacity

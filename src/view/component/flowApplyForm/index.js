@@ -9,6 +9,9 @@ const LeaveApplicationComponent = lazy(() =>
 const StudyReportComponent = lazy(() =>
   import('../../component/flowApplyForm/StudyReport'),
 );
+const OrgApplyComponent = lazy(() =>
+  import('../../component/flowApplyForm/PartyOrgApply'),
+);
 
 // 引入动态表单end
 
@@ -36,6 +39,8 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
       return <LeaveApplicationComponent ref={ComponentRef} />;
     case 'StudyReport':
       return <StudyReportComponent ref={ComponentRef}/>
+    case 'OrgLeave':
+      return <OrgApplyComponent ref={ComponentRef}/>
     default:
       return null;
   }

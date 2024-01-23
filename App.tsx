@@ -273,7 +273,13 @@ function AattendanceClockInTabs() {
             title:"党务活动请假",
             headerRight: () => (
              <TouchableOpacity
-                onPress={() => navigation.navigate("PartyOrgApply")}
+                onPress={() => {
+                  navigation.navigate('ApplyAdd', {
+                    category: 'hdqj',
+                    title: '党务活动请假申请',
+                    backPath: 'MyInitiatedPartyOrgApplyTab'
+                  });
+                }}
                 style={{ marginRight: 15, }}
                 ><Text style={{color:'#007EFF'}}>申请</Text>
               </TouchableOpacity>

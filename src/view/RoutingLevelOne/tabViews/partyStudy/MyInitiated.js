@@ -104,7 +104,7 @@ const MyInitiated =({navigation})=>{
     }
   };
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
+    <TouchableOpacity onPress={()=>{navigationGo('NoonBreakDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
   loadData=()=> {
     setLoading(true);

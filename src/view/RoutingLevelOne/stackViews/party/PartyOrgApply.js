@@ -3,11 +3,6 @@ import React, { useState, useRef } from 'react'
 import {Badge, Icon} from 'react-native-paper';
 import ClassWorkUploadSelectItem from '../../../moralEdu/component/ClassWorkUploadSelectItem'
 import { Picker } from '@react-native-picker/picker';
-import {
-    upLoadFile,
-    getCameraOrImage,
-    getFile,
-} from '../../../component/upLoadFile';
 
 const PartyOrgApply = ({navigation}) => {
     const [formValue, setFormValue] = useState({

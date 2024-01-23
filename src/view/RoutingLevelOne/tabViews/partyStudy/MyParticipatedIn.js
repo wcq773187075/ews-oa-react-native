@@ -1,53 +1,8 @@
-import React, {useState} from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
+import React, {useState, useEffect} from 'react'
+import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
+import {apiGet, apiPost} from '../../../../request/http';
 import BottomLine from '../../../component/BottomLine';
-
-const DATA = [
-  {
-    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批'
-  },
-  {
-    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d72',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已通过'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d73',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已通过'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d74',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已拒绝'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d75',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已拒绝'
-  }
-];
 
 const auditStatus = [
     { label: '待审批', value: '待审批' },
@@ -67,14 +22,37 @@ const auditStatus = [
     { label: '近30天', value: '近30天' },
   ];
 const Item = ({ title }) => {
+  let degreeTip = ''
+  let degreeColor = ''
+  let degreeBgColor = ''
+  let stateColor = '#FF7E00'
+  if (title.degree === '紧急') {
+    degreeTip = '紧急'
+    degreeColor = ' rgba(255,32,32,1)'
+    degreeBgColor = 'rgba(255,234,234,1)'
+  } else if (title.degree === '优先') {
+    degreeTip = '优先'
+    degreeColor = 'rgba(255,126,0,1)'
+    degreeBgColor = 'rgba(255,244,224,1)'
+  } else {
+    degreeTip = '正常'
+    degreeColor = '#48ADFD'
+    degreeBgColor = '#E0E8FC'
+  }
+  if(title.status=='已通过'||title.status=='已拒绝') {
+    stateColor = '#7B7B7B'
+}
   return (
     <View style={styles.item}>
-      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+      <View style={styles.titleBox}>
+        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+        <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
+      </View>
       <View style={styles.view}>
-        <Text >{title.port}</Text>
+        <Text style={styles.word}>{title.type}</Text>
         <View style={styles.content}>
-            <Text>{title.time}</Text>
-            <Text >{title.state}</Text>
+            <Text style={styles.word}>{title.created}</Text>
+            <Text style={{fontSize:14, color:stateColor}}>{title.status}</Text>
         </View>
       </View>
 
@@ -88,7 +66,6 @@ const PickerItem=(list)=>{
     color: '#9EA0A4',
   };
   return(
-    
     <View style={styles.pick}>
     <RNPickerSelect placeholder={placeholder} 
             onValueChange={(value) => console.log(value)}
@@ -98,14 +75,76 @@ const PickerItem=(list)=>{
           </View> 
   )
 }
-const MyParticipatedIn =()=>{
+const MyParticipatedIn =({navigation})=>{
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMoreData,setHasMoreData] = useState(true)
+  const [resultData, setResultData] = useState([])
+  
+  const RequestData={
+    'page':1,
+    'size':10,
+    'sorters':[{
+      'property':'created',
+      'direction': 'DESC'
+    }]
+  }
+  const listRequest=()=>{
+    apiPost("oa/party/study/list", RequestData).then((res)=>{
+      setResultData(res.data.data.result);
+    })  
+  }
+  useEffect(()=>{
+    listRequest();
+  }, [])
+  // 传入路由名称，跳转
+  const navigationGo = (path, id) => {
+    if (path) {
+      navigation.navigate(path, {id:id});
+    }
+  };
   const renderItem = ({ item }) => (
-    <Item title={item} />
+    <TouchableOpacity onPress={()=>{navigationGo('NoonBreakDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
+  loadData=()=> {
+    setLoading(true);
+    listRequest()
+    setLoading(false)
+  }
   const toSearch = (keyword)=>{
     Alert.alert(keyword);
   };
-  const [selectedLanguage, setSelectedLanguage] = useState();
+const renderLoadMoreView = () => {
+    return (
+      <View>
+        {/* 加载更多 */}
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
+          <ActivityIndicator
+            style={styles.indicator}
+            size={"small"}
+            color={"#999"}
+            animating={true}
+          />
+          <Text>加载更多...</Text>
+        </View>
+        {/* 没有更多了 */}
+        <BottomLine hasMoreData={hasMoreData} />
+
+      </View>
+    )
+
+  };
+
+  loadMoreData = () => {
+    if(hasMoreData){
+      setLoadingMore(true)
+      //模拟网络请求
+      setTimeout(() => {
+        setLoadingMore(false)
+        setHasMoreData(false)
+      }, 5000)
+    }
+  }
   return (
       <View>
         <View style={{backgroundColor:'white', marginBottom:10}}>
@@ -127,12 +166,20 @@ const MyParticipatedIn =()=>{
         </View>
         
           <FlatList style={{marginBottom:150}}
-              data={DATA}
+              data={resultData}
               renderItem={renderItem}
               keyExtractor={item => item.id}
               ItemSeparatorComponent={() => {
-                  return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
+                return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
               }}
+              //下拉刷新
+              refreshing={loading}
+              onRefresh={() => {
+                  loadData();
+              }}
+              //上拉加载
+              ListFooterComponent={() => renderLoadMoreView()}
+              onEndReached={() => loadMoreData()}
           />
         
       </View>
@@ -199,7 +246,23 @@ const styles = StyleSheet.create({
   word:{
     fontSize:14,
     color:'#7B7B7B'
-  }
+  },
+  degree: {
+    width: 38,
+    height: 19,
+    fontSize: 12,
+    borderRadius: 12,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    textAlign: 'center'
+  },
+  titleBox: {
+    display: 'flex',
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
 });
 
 export default MyParticipatedIn;
