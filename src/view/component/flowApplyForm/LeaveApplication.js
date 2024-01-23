@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import {Button} from 'react-native-paper';
-import {useState, useRef, useEffect} from 'react';
+import {useState, useRef, useEffect, forwardRef, useImperativeHandle} from 'react';
 import {Badge, Icon} from 'react-native-paper';
 import SpliteLine from '../../component/SpliteLine';
 import {
@@ -22,7 +22,9 @@ import {
 } from '../../component/upLoadFile';
 import FormSelectItem from '../../component/FormSelectItem';
 
-export default function LeaveApplication({route}) {
+export default  LeaveApplication = forwardRef((props,ref)=> {
+
+
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
@@ -143,7 +145,7 @@ export default function LeaveApplication({route}) {
    * 获取表单处理后的数据
    */
   const handleFormData = () => {
-    let params = {};
+    let params = {name:'张三'};
     return params;
   };
   /**
@@ -177,6 +179,12 @@ export default function LeaveApplication({route}) {
     console.log(c);
   }
 
+
+    // 暴露的方法
+// 将ref绑定到组件的某个属性上
+useImperativeHandle(ref, () => ({
+  returnData,
+}));
 
 
   return (
@@ -337,7 +345,7 @@ export default function LeaveApplication({route}) {
       </View>
     </ScrollView>
   );
-}
+})
 
 const styles = StyleSheet.create({
   formItem: {

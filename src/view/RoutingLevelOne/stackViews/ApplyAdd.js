@@ -9,7 +9,7 @@ import {
   Alert,
   Dimensions,
 } from 'react-native';
-import {useState, useRef, useEffect} from 'react';
+import {useState, useRef, useEffect, forwardRef, useImperativeHandle,lazy} from 'react';
 
 import {
   getProcessDefRecord,
@@ -19,7 +19,7 @@ import {
 } from '../../../request/api/approvalProcess';
 import {getDictValueList} from '../../../request/api/dict'
 // 动态表单
-import DynamicComponent from '../../component/flowApplyForm/index';
+import DynamicComponentLoader from '../../component/flowApplyForm/index';
 // 审批流程
 import ApprovalProcess from '../../component/ApprovalProcess';
 
@@ -28,18 +28,39 @@ import LeaveApplication from '../../component/flowApplyForm/LeaveApplication';
 import FormSelectItem from '../../component/FormSelectItem';
 
 
+const LeaveApplicationComponent = lazy(() => import('../../component/flowApplyForm/LeaveApplication'));
 
 // 页面主体
 export default function ApplyAdd({navigation, route}) {
+
   // 动态组件
-function DynamicComponentLoader({address,ref}) {
-  const Component = DynamicComponent[address];
-  if (Component) {
-    return <Component ref={ref} />;
-  }
-  return null;
-}
+// const DynamicComponentLoader =forwardRef( (props,ref)=> {
+//   const ComponentRef = useRef(null);
+//   const getRuturnData = ()=>{
+    
+//     console.log(9999);
+//     console.log(ComponentRef.current);
+//     console.log(ComponentRef.current.returnData());
+//   }
+
+
+
+//   // 将ref绑定到组件的某个属性上
+//   // 这里绑定到childFunction
+//   useImperativeHandle(ref, () => ({
+//     getRuturnData,
+//   }));
+
+//   const Component = DynamicComponent[props.address];
+//   if (Component) {
+//     // return <Component ref={ComponentRef} />;
+//     return <LeaveApplicationComponent ref={ComponentRef} />;
+//   }
+//   return null;
+// })
+
 const DynamicComponentRef = useRef(null);
+
 
   /**
    * 动态表单start
@@ -191,10 +212,7 @@ const DynamicComponentRef = useRef(null);
     // 如果不需要填写itemTitle且有returnTitle方法
     handleProcess();
     // 处理异步数据
-    console.log(DynamicComponentRef.current);
-    console.log(DynamicComponentRef);
-    let dynamicComponentForm =  DynamicComponentRef.current.returnData()
-    console.log('动态表单数据',dynamicComponentForm);
+    let dynamicComponentForm =  DynamicComponentRef.current.getRuturnData()
     
     // 校验审批流程
     let pass = true;
@@ -228,25 +246,25 @@ const DynamicComponentRef = useRef(null);
       urgencyDegree: '2',
     };
     console.log(req);
-    let res = await initiateProcess(req);
+    // let res = await initiateProcess(req);
 
-    if (res.data.success) {
-      Alert.alert('提示', '操作成功！', [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
-    } else {
-      Alert.alert('提示', res.data.msg, [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
-    }
+    // if (res.data.success) {
+    //   Alert.alert('提示', '操作成功！', [
+    //     {
+    //       text: '确定',
+    //       onPress: () => {},
+    //       style: 'default',
+    //     },
+    //   ]);
+    // } else {
+    //   Alert.alert('提示', res.data.msg, [
+    //     {
+    //       text: '确定',
+    //       onPress: () => {},
+    //       style: 'default',
+    //     },
+    //   ]);
+    // }
   };
 
 
