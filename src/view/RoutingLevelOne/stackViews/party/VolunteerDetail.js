@@ -41,7 +41,7 @@ const VolunteerItem = (info)=>{
 
                 <View style={styles.container}>
                     <View style={styles.item}>
-                        <Text style={styles.texts}>签到人員</Text>
+                        <Text style={styles.texts}>签到人员</Text>
                         <View style={styles.view2}><Text style={styles.textcontent}>{info.name.signPerson}</Text></View>
                     </View>
                     <View style={styles.item}>
