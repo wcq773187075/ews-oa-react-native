@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   },
   topControl: {
     // height: 195,
-    minHeight: 195,
+    // minHeight: 195,
     backgroundColor: '#fff',
     borderRadius: 5,
     marginBottom: 10,
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     marginTop: 7
   },
   bottomBox: {
-    height:360,
+    minHeight:360,
     marginBottom: 10,
     borderRadius: 5,
   }
