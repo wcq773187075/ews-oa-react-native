@@ -663,6 +663,7 @@ function AattendanceClockInTabs() {
           ),
         }}
       />
+
       <Tab.Screen
         name="ApplyFor"
         component={ApplyFor}
