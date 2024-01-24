@@ -3,6 +3,50 @@ import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions
 import RNPickerSelect from 'react-native-picker-select';
 import {apiGet, apiPost} from '../../../../request/http';
 import BottomLine from '../../../component/BottomLine';
+const DATA = [
+  {
+    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
+    title: '党支部“爱读书读好书”活动',
+    type: '党建办公室二楼',
+    time: '2023-12-01 10:00',
+    state: '待审批'
+  },
+  {
+    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
+    title: '党支部“爱读书读好书”活动',
+    type: '党建办公室二楼',
+    time: '2023-12-01 10:00',
+    state: '待审批'
+  },
+  {
+    id: '58694a0f-3da1-471f-bd96-145571e29d72',
+    title: '党支部“爱读书读好书”活动',
+    type: '党建办公室二楼',
+    time: '2023-12-01 10:00',
+    state: '已通过'
+  },
+  {
+    id: '58694a0f-3da1-471f-bd96-145571e29d73',
+    title: '党支部“爱读书读好书”活动',
+    type: '党建办公室二楼',
+    time: '2023-12-01 10:00',
+    state: '已通过'
+  },
+  {
+    id: '58694a0f-3da1-471f-bd96-145571e29d74',
+    title: '党支部“爱读书读好书”活动',
+    type: '党建办公室二楼',
+    time: '2023-12-01 10:00',
+    state: '已拒绝'
+  },
+  {
+    id: '58694a0f-3da1-471f-bd96-145571e29d75',
+    title: '党支部“爱读书读好书”活动',
+    type: '党建办公室二楼',
+    time: '2023-12-01 10:00',
+    state: '已拒绝'
+  }
+];
 
 
 const auditStatus = [
@@ -170,7 +214,7 @@ const renderLoadMoreView = () => {
         </View>
         
           <FlatList style={{marginBottom:150}}
-              data={resultData}
+              data={DATA}
               renderItem={renderItem}
               keyExtractor={item => item.id}
               ItemSeparatorComponent={() => {
