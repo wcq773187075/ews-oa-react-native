@@ -13,9 +13,9 @@ const Item = ({ title }) => {
     <View style={styles.item}>
       <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
       <View style={styles.view}>
-        <Text style={styles.word}>{title.address}</Text>
+        <Text style={styles.word}>活动地点：{title.address}</Text>
         <View style={styles.content}>
-            <Text style={styles.word}>{title.activeDate}</Text>
+            <Text style={styles.word}>活动时间：{title.activeDate}</Text>
             <Text style={{fontSize:14, color:stateColor}}>进行中</Text>
         </View>
       </View>

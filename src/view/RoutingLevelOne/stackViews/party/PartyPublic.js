@@ -8,9 +8,9 @@ const Item = ({ title }) => {
       <View style={styles.item}>
         <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
         <View style={styles.view}>
-          <Text style={styles.word}>{title.typeName}</Text>
+          <Text style={styles.word}>公示类型：{title.typeName}</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>{title.created}</Text>
+              <Text style={styles.word}>公示时间：{title.created}</Text>
           </View>
         </View>
       </View>
