@@ -1,5 +1,5 @@
 import React from 'react'
-import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform } from 'react-native';
+import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform,Dimensions } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,6 +35,7 @@ export default function Home({ navigation }) {
           style={styles.bannerImg}
           source={ImageData[0].url}
         />
+
         {/* 公告 */}
         <View style={styles.noticeBox}>
           <Text style={styles.noticeTag}>公告</Text>
@@ -150,6 +151,7 @@ const styles = StyleSheet.create({
   },
   bannerImg: {
     width: '100%',
+    height:146
   },
   noticeBox: {
     flex: 1,
