@@ -40,11 +40,14 @@ export default function ClockIn({navigation}) {
           <Text style={styles.promptText}>你已在打卡范围内</Text>
         </View>
         <View style={styles.location}>
+          <View style={styles.locationIconContain}>
+          <Text style={styles.locationIcon}>{'\ue6eb'}</Text>
+          </View>
           <Text style={styles.locationText}>东营市胜利第一中学南校区</Text>
         </View>
         <TouchableOpacity activeOpacity={0.7} style={styles.clockIn}>
           <Text style={styles.clockInText}>下班打卡</Text>
-          <Text style={styles.clockInText}>16:25:56</Text>
+          <Text style={[styles.clockInText,{fontSize:16}]}>16:25:56</Text>
         </TouchableOpacity>
       </View>
       {/* 底部 */}
@@ -53,30 +56,30 @@ export default function ClockIn({navigation}) {
         <View style={styles.bottomStatistics}>
     
         <View  style={styles.statisticsItem}>
-          <Text style={{fontFamily: 'iconfont',marginRight:4,textAlign:'center'}}>{'\ue67f'}</Text>
-          <Text >已打卡：</Text>
+          <Text style={{fontFamily: 'iconfont',marginRight:4,textAlign:'center',color:'#929292'}}>{'\ue67f'}</Text>
+          <Text style={{color:'#929292'}}>已打卡：</Text>
           <Text style={styleColors.blackText}>1/4</Text>
         </View>
         <View style={styles.statisticsItem}>
-          <Text >迟到：</Text>
+          <Text style={{color:'#929292'}}>迟到：</Text>
           <Text style={styleColors.warnText}>1</Text>
         </View>
         <View style={styles.statisticsItem}>
-          <Text >缺卡：</Text>
+          <Text style={{color:'#929292'}}>缺卡：</Text>
           <Text style={styleColors.warnText}>1</Text>
         </View>
         <View style={styles.statisticsItem}>
-          <Text >早退：</Text>
+          <Text style={{color:'#929292'}}>早退：</Text>
           <Text style={styleColors.warnText}>1</Text>
         </View>
 
         </View>
         {/* 详情 */}
         <View style={styles.bottomDetails}>
-        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain]}><Text style={styles.bottomDetailItemIcon}>{'\ue6eb'}</Text></View><Text >上班07:45</Text></View>
-        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain,{backgroundColor:'#ff7e00'}]}><Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text></View><Text >上班07:45</Text></View>
-        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain,{backgroundColor:'#ff7e00'}]}><Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text></View><Text >上班07:45</Text></View>
-        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain,{backgroundColor:'#cbcbcb'}]}><Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text></View><Text >上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain]}><Text style={styles.bottomDetailItemIcon}>{'\ue6eb'}</Text></View><Text style={[{color:'#929292'}]}>上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain,{backgroundColor:'#ff7e00'}]}><Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text></View><Text style={[{color:'#929292'}]}>上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain,{backgroundColor:'#ff7e00'}]}><Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text></View><Text style={[{color:'#929292'}]}>上班07:45</Text></View>
+        <View style={styles.bottomDetailItem}><View style={[styles.bottomDetailItemIconContain,{backgroundColor:'#cbcbcb'}]}><Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text></View><Text style={[{color:'#929292'}]}>上班07:45</Text></View>
 
         
         </View>
@@ -134,7 +137,7 @@ const styles = StyleSheet.create({
   },
   // 中间
   middle: {
-    height: 348,
+    height: 358,
     display: 'flex',
     alignItems: 'center',
   },
@@ -150,9 +153,30 @@ const styles = StyleSheet.create({
   location: {
     height: 22,
     marginTop: 10,
+    display:'flex',
+    flexDirection:'row',
+    justifyContent:'center',
+    alignItems:'center',
+  },
+  locationIconContain:{
+    backgroundColor:'#20c43c',
+    width:16,
+    height:16,
+    lineHeight:16,
+    display:'flex',
+    justifyContent:'center',
+    alignItems:'center',
+    borderRadius:8,
+    marginRight:2,
+  },
+  locationIcon:{
+    fontFamily: 'iconfont',
+    color:'white',
+    fontSize:10,
   },
   locationText: {
     color: '#60AB47',
+    fontSize:12,
   },
   clockIn: {
     marginTop: 44,
@@ -184,15 +208,16 @@ const styles = StyleSheet.create({
   bottom: {},
   bottomStatistics: {
     height: 36,
-    backgroundColor: '#F2F2F2',
+    backgroundColor: '#FBFBFB',
     borderWidth: 1,
     borderColor: '#F2F2F2',
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingLeft:20,
-    paddingRight:20,
+    paddingLeft:30,
+    paddingRight:30,
     alignItems:'center',
+    borderWidth:1
   },
   statisticsItem:{
     display:'flex',
@@ -210,7 +235,7 @@ const styles = StyleSheet.create({
   bottomDetailItem:{
     width:'50%',
     height:20,
-    marginTop:4,
+    marginTop:8,
     display:'flex',
     flexDirection:'row',
     alignItems:'center',
@@ -219,6 +244,7 @@ const styles = StyleSheet.create({
   bottomDetailItemIcon:{
     fontFamily: 'iconfont',
     color:'white',
+    fontSize:10,
   },
   bottomDetailItemIconContain:{
     backgroundColor:'#20c43c',
