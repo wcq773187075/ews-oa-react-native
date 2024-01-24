@@ -478,8 +478,30 @@ function PartyOrgApplyTabs() {
 function MembersApplyTabs() {
   return (
     <Tab.Navigator>
-      <Tab.Screen name="MyInitiatedMembersApplyTab" component={MyInitiatedMembersApplyTab} options={{ title: '我发起的', headerShown: false }} />
-      <Tab.Screen name="MyApprovalMembersApplyTab" component={MyApprovalMembersApplyTab} options={{ title: '我的审批', headerShown: false }} />
+      <Tab.Screen name="MyInitiatedMembersApplyTab" component={MyInitiatedMembersApplyTab} 
+      options={{ title: '我发起的', headerShown: false, 
+      tabBarIcon: ({focused}) => (
+        <Text
+          style={{
+            fontFamily: 'iconfont',
+            fontSize: 23,
+            color: focused ? '#007EFF' : '#ccc',
+          }}>
+          {'\ue6f5'}
+        </Text>
+      ), }} />
+      <Tab.Screen name="MyApprovalMembersApplyTab" component={MyApprovalMembersApplyTab} 
+      options={{ title: '我的审批', headerShown: false,
+      tabBarIcon: ({focused}) => (
+        <Text
+          style={{
+            fontFamily: 'iconfont',
+            fontSize: 23,
+            color: focused ? '#007EFF' : '#ccc',
+          }}>
+          {'\ue72e'}
+        </Text>
+      ) }} />
     </Tab.Navigator>
   );
 }
