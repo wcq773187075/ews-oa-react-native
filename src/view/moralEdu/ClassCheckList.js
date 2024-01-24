@@ -149,7 +149,7 @@ const ClassCheckList = ({navigation}) => {
       </View>
 
       <FlatList
-        style={{ marginBottom: 100 }}
+        style={{ marginBottom: 100  }}
         data={DATA}
         renderItem={renderItem}
         keyExtractor={item => item.id}

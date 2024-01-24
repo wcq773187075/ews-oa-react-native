@@ -1,5 +1,5 @@
 import React,{Component} from 'react'
-import {Text,TouchableOpacity} from 'react-native'
+import {Text,TouchableOpacity, View} from 'react-native'
 import PropTypes from 'prop-types'
 let goldenRatio = 0.618//黄金比例
 export default class Button extends Component {
@@ -30,20 +30,21 @@ export default class Button extends Component {
         let h = size - w
         return (
             <TouchableOpacity onPress={this.props.onPress}>
+                <View style={{ backgroundColor:bgColor,  borderRadius:5,}}>
                 <Text style={{
                     paddingHorizontal:w,
                     paddingVertical:h,
-                    borderRadius:5,
-                    shadowRadius:10,
-                    shadowOpacity:1,
-                    shadowOffset:{width:-5,height:5},
-                    shadowColor:'#999',
+                  
+                    // shadowRadius:10,
+                    // shadowOpacity:1,
+                    // shadowOffset:{width:-5,height:5},
+                    // shadowColor:'#999',
                     fontWeight:'bold',
-                    backgroundColor:bgColor,
                     color:fColor,
                     ...style}}
                     accessibilityLabel={accessibilityLabel}
                     >{text}</Text>
+                    </View>
             </TouchableOpacity>
         )
     }
