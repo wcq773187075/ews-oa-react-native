@@ -90,7 +90,6 @@ import StudentOrgDetail from './src/view/moralEdu/StudentOrgDetail';
 import NoonBreak from './src/view/moralEdu/NoonBreak';
 import NoonBreakApply from './src/view/moralEdu/NoonBreakApply';
 import NoonBreakDetail from './src/view/moralEdu/NoonBreakDetail';
-import NoonBreakTabs from './src/view/moralEdu/NoonBreakTabs';
 import GraduateList from './src/view/moralEdu/GraduateList';
 import GraduateDetail from './src/view/moralEdu/GraduateDetail';
 import {Badge} from 'react-native-paper';
@@ -99,10 +98,10 @@ import MyWork from './src/view/moralEdu/MyWork';
 //团员申请
 import MyApprovalMembersApplyTab from './src/view/moralEdu/membersApply/MyApproval';
 import MyInitiatedMembersApplyTab from './src/view/moralEdu/membersApply/MyInitiated';
-import MemberApply from './src/view/component/flowApplyForm/MemberApply';
 //资助申请
 import MyApprovalFundApplyTab from './src/view/moralEdu/fundApply/MyApproval';
 import MyInitiatedFundApplyTab from './src/view/moralEdu/fundApply/MyInitiated';
+import NoonBreakAudit from './src/view/moralEdu/NoonBreakAudit';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -538,6 +537,17 @@ function FundApplyTabs() {
       ) }} />
     </Tab.Navigator>
   );
+}
+function NoonBreakTabs() {
+  return (
+<View style={{flex:1}}>
+<Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#007EFF', tabBarInactiveTintColor: '#999'}}>
+<Tab.Screen name="NoonBreak" component={NoonBreak} options={{ title: '我发起的', headerShown: false,
+tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6f5'}</Text>}} />
+<Tab.Screen name="NoonBreakAudit" component={NoonBreakAudit} options={{ title: '我审批的', headerShown: false,
+tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue72e'}</Text> }} />
+</Tab.Navigator>
+</View>)
 }
 //德育 班主任工作
 function ClassWorkTabs() {

@@ -248,7 +248,8 @@ export default function ToDoDetail({ navigation }) {
 const styles = StyleSheet.create({
   contentBox: {
     paddingVertical: 10,
-    marginBottom: 60
+    marginBottom: 10,
+    flex:1
   },
   topBox: {
     minHeight: 80,
@@ -326,18 +327,16 @@ const styles = StyleSheet.create({
   },
   // 底部按钮
   editBtnTouch: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flex: 1,
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
     height: 49,
     backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#aaaaaa'
+       // borderTopWidth: 1,
+    // borderTopColor: '#aaaaaa'
+    elevation:5,
+    shadowOffset:-1,
+    shadowOpacity:0.1
   },
   editBtn: {
 
