@@ -12,7 +12,7 @@ export default function News({ navigation }) {
     { id: '2', title: '这是个标题', read: true, date: "01-19 11:22",autor:'张三丰',dept:'教务处' },
     { id: '3', title: '这是个标题', read: true, date: "01-19 11:22",autor:'张三丰',dept:'教务处' }]
   },
-  {month:"2023-12",read:12,no_read:13,items:[{ id: '1', title: '这是个标题', read: false, date: "01-19 11:22" ,autor:'张三丰',dept:'教务处'},
+  {month:"2023-12",read:12,no_read:13,items:[{ id: '6', title: '这是个标题', read: false, date: "01-19 11:22" ,autor:'张三丰',dept:'教务处'},
     { id: '4', title: '这是个标题', read: true, date: "01-19 11:22",autor:'张三丰',dept:'教务处' }]
   },
     
@@ -75,7 +75,7 @@ export default function News({ navigation }) {
 
         <Text style={{fontSize:16,color:"#000",fontWeight:'bold'}}>{item.month}</Text>
         <View style={{flexDirection:'row',alignItems:'center'}}>
-          <Text style={{color:'red',paddingRight:20,fontSize:13}}>未读：{item.no_read}</Text>
+          <Text style={{color:'#c70909',paddingRight:20,fontSize:13}}>未读：{item.no_read}</Text>
           <Text style={{color:'#929292',fontSize:13}}>已读：{item.read}</Text>
         </View>
         </View>

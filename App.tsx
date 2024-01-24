@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Alert, StyleSheet, TouchableOpacity, View, } from 'react-native'
+import { Alert, Platform, StatusBar, StyleSheet, TouchableOpacity, View, } from 'react-native'
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -95,7 +95,21 @@ const TopTab = createMaterialTopTabNavigator();
 // 一级路由配置tabs页面
 function RoutingLevelOneTabs() {
   return (
-    <Tab.Navigator initialRouteName="Home">
+    <Tab.Navigator initialRouteName="Home"  screenOptions={{
+      headerStyle: { // 设置所有屏幕的头部样式
+        backgroundColor: 'white',
+      },
+      headerTitleAlign: 'center',
+      headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
+      headerTitleStyle: { // 设置所有屏幕的头部标题样式
+        fontSize: 18,
+        color:'#000',
+        fontWeight: 'bold',
+      },
+      tabBarLabelStyle:{
+        fontSize:12
+      }
+      }}>
       <Tab.Screen name="News" component={News} options={({ navigation }) => ({
         title: '消息',
         tabBarIcon: ({ focused }) => <View style={{ flex: 1 }}><View style={{
@@ -103,8 +117,9 @@ function RoutingLevelOneTabs() {
           alignItems: 'center', position: 'absolute'
         }}><Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc", zIndex: 1, right: 4, bottom: -10 }} >{'\ue6b4'}</Text>
         </View>
-          <Badge size={18} style={{ zIndex: 4, top: 1, right: -8 }}>5</Badge>
-        </View>, headerRight: () => (
+          <Badge size={17} style={{ zIndex: 4,backgroundColor:'#c70909', top: 3, right: -8 }}>5</Badge>
+        </View>, 
+        headerRight: () => (
           <TouchableOpacity
             onPress={() => Alert.alert("提示", "全部已读")}
             style={{ marginRight: 15, }}
@@ -234,10 +249,23 @@ function App() {
 
   return (
     <SafeAreaView style={[styles.box]}>
+      { Platform.OS!='ios'&&<StatusBar barStyle='dark-content' translucent backgroundColor={"white"} />}
       <NavigationContainer>
         {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
 
-        <Stack.Navigator initialRouteName={isLoggedIn ? 'Home' : 'Login'}>
+        <Stack.Navigator initialRouteName={isLoggedIn ? 'Home' : 'Login' } screenOptions={{
+        headerStyle: { // 设置所有屏幕的头部样式
+          backgroundColor: 'white',
+        },
+        headerTitleAlign: 'center',
+        headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
+        headerTitleStyle: { // 设置所有屏幕的头部标题样式
+          fontSize: 18,
+          color:'#000',
+          fontWeight: 'bold',
+        },
+        gestureEnabled: true, // 是否启用手势返回
+        }}>
           {/* 一级路由tab页 */}
           <Stack.Screen name="RoutingLevelOneTabs" component={RoutingLevelOneTabs} options={{ title: '', headerShown: false }} />
           {/* 组织生活tab页 */}

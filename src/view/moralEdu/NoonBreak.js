@@ -67,7 +67,7 @@ const emergency = [
   { label: '一般', value: '一般' },
 ];
 const eventType = [
-  { label: '学习强国', value: '学习强国' },
+  { label: '学习强学习强国学习强国学习强国学习强国国', value: '学习强国学习强国学习强国学习强国' },
 ];
 const submitTime = [
   { label: '全部', value: '全部' },

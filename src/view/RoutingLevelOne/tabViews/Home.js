@@ -1,5 +1,5 @@
 import React from 'react'
-import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity } from 'react-native';
+import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
