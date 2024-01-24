@@ -98,6 +98,13 @@ export function MoralEducationTab({ navigation }) {
                     </View>
                     <Text style={styles.appModuleTitle}>团员管理</Text>
                 </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate('FundApplyTabs')} style={styles.commonUseItem}>
+
+                    <View style={[styles.appModuleLogo,{backgroundColor:'#664ee5'}]}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>学生资助</Text>
+                </TouchableOpacity>
             </View>
         </View>
     )

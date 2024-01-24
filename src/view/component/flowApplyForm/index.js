@@ -15,6 +15,9 @@ const OrgApplyComponent = lazy(() =>
 const MemberApplyComponent = lazy(() =>
   import('../../component/flowApplyForm/MemberApply'),
 );
+const FundApplyComponent = lazy(() =>
+  import('../../component/flowApplyForm/FundApply'),
+);
 
 // 引入动态表单end
 
@@ -46,6 +49,8 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
       return <OrgApplyComponent ref={ComponentRef}/>
     case 'MemberApply':
       return <MemberApplyComponent ref={ComponentRef}/>
+    case 'StudentFundingApply':
+      return <FundApplyComponent ref={ComponentRef}/>
     default:
       return null;
   }
