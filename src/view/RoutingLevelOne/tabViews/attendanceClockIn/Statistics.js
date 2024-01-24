@@ -1,10 +1,11 @@
 // 考勤打卡-统计
-import {Text, View, Button,StyleSheet,ScrollView,} from 'react-native';
+import {Text, View, Button,StyleSheet,ScrollView,TouchableOpacity,} from 'react-native';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import { Calendar ,CalendarList, Agenda, DotMarking, WeekCalendar ,ExpandableCalendar,AgendaList,CalendarProvider } from 'react-native-calendars';
 import { Dimensions, StatusBar } from 'react-native';
 import { LocaleConfig } from 'react-native-calendars';
 import React, { useState, useEffect  } from 'react';
+import {useNavigation }from '@react-navigation/native'
 
 
 LocaleConfig.locales['zh'] = {
@@ -97,9 +98,14 @@ const white = {key: 'white', color: 'white', selectedDotColor: 'white'};
   );
 }
 function WeeklyStatistics() {
+const navigation = useNavigation()
+
   return (
     <View>
       <Text>周统计</Text>
+      <TouchableOpacity onPress={() => { navigation.navigate('AttendanceManagementTabs') }} >
+      <Text>考勤管理</Text>
+    </TouchableOpacity>
     </View>
   );
 }
