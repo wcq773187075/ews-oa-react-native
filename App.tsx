@@ -67,7 +67,6 @@ import { Text } from 'react-native-animatable';
 // 路由引入end
 
 import Storage from './src/Storage';
-import ClassWork from './src/view/moralEdu/ClassWork';
 import StudentDetail from './src/view/moralEdu/StudentDetail';
 import StudentEdit from './src/view/moralEdu/StudentEdit';
 import ClassCheckList from './src/view/moralEdu/ClassCheckList';
@@ -85,6 +84,8 @@ import NoonBreakTabs from './src/view/moralEdu/NoonBreakTabs';
 import GraduateList from './src/view/moralEdu/GraduateList';
 import GraduateDetail from './src/view/moralEdu/GraduateDetail';
 import { Badge } from 'react-native-paper';
+import MyClass from './src/view/moralEdu/MyClass';
+import MyWork from './src/view/moralEdu/MyWork';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -106,9 +107,7 @@ function RoutingLevelOneTabs() {
         color:'#000',
         fontWeight: 'bold',
       },
-      tabBarLabelStyle:{
-        fontSize:12
-      }
+      tabBarLabelStyle:styles.tabFont
       }}>
       <Tab.Screen name="News" component={News} options={({ navigation }) => ({
         title: '消息',
@@ -151,10 +150,13 @@ function RoutingLevelOneTabs() {
 // 组织生活tabs页面
 function OrganizationalLifeTabs() {
   return (
-    <Tab.Navigator>
-      <Tab.Screen name="MyInitiatedOrganizationalLifeTab" component={MyInitiatedOrganizationalLifeTab} options={{ title: '我发起的', headerShown: false }} />
-      <Tab.Screen name="InviteMeOrganizationalLifeTab" component={InviteMeOrganizationalLifeTab} options={{ title: '邀请我的', headerShown: false }} />
-      <Tab.Screen name="MyParticipatedInOrganizationalLifeTab" component={MyParticipatedInOrganizationalLifeTab} options={{ title: '我参加的', headerShown: false }} />
+    <Tab.Navigator screenOptions={{tabBarLabelStyle:styles.tabFont}}>
+      <Tab.Screen name="MyInitiatedOrganizationalLifeTab" component={MyInitiatedOrganizationalLifeTab} options={{ title: '我发起的', headerShown: false,
+      tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6f5'}</Text> }} />
+      <Tab.Screen name="InviteMeOrganizationalLifeTab" component={InviteMeOrganizationalLifeTab} options={{ title: '邀请我的', headerShown: false, 
+      tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue72e'}</Text>}} />
+      <Tab.Screen name="MyParticipatedInOrganizationalLifeTab" component={MyParticipatedInOrganizationalLifeTab} options={{ title: '我参加的', headerShown: false ,
+      tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue736'}</Text>}} />
     </Tab.Navigator>
   );
 }
@@ -162,10 +164,13 @@ function OrganizationalLifeTabs() {
 // 志愿服务tabs页面
 function VolunteerTabs() {
   return (
-    <Tab.Navigator>
-      <Tab.Screen name="MyInitiatedVolunteerTab" component={MyInitiatedVolunteerTab} options={{ title: '我发起的', headerShown: false }} />
-      <Tab.Screen name="InviteMeVolunteerTab" component={InviteMeVolunteerTab} options={{ title: '邀请我的', headerShown: false }} />
-      <Tab.Screen name="MyParticipatedInVolunteerTab" component={MyParticipatedInVolunteerTab} options={{ title: '我参加的', headerShown: false }} />
+    <Tab.Navigator screenOptions={{tabBarLabelStyle:styles.tabFont}}>
+      <Tab.Screen name="MyInitiatedVolunteerTab" component={MyInitiatedVolunteerTab} options={{ title: '我发起的', headerShown: false,
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6f5'}</Text> }} />
+      <Tab.Screen name="InviteMeVolunteerTab" component={InviteMeVolunteerTab} options={{ title: '邀请我的', headerShown: false,
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue72e'}</Text> }} />
+      <Tab.Screen name="MyParticipatedInVolunteerTab" component={MyParticipatedInVolunteerTab} options={{ title: '我参加的', headerShown: false,
+     tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue736'}</Text> }} />
     </Tab.Navigator>
   );
 }
@@ -173,21 +178,37 @@ function VolunteerTabs() {
 // 党务学习tabs页面
 function PartyStudyTabs() {
   return (
-    <Tab.Navigator>
-      <Tab.Screen name="MyInitiatedPartyStudyTab" component={MyInitiatedPartyStudyTab} options={{ title: '我发起的', headerShown: false }} />
-      <Tab.Screen name="InviteMePartyStudyTab" component={InviteMePartyStudyTab} options={{ title: '我的审批', headerShown: false }} />
-      <Tab.Screen name="MyParticipatedInPartyStudyTab" component={MyParticipatedInPartyStudyTab} options={{ title: '我参加的', headerShown: false }} />
+    <Tab.Navigator screenOptions={{tabBarLabelStyle:styles.tabFont}}>
+      <Tab.Screen name="MyInitiatedPartyStudyTab" component={MyInitiatedPartyStudyTab} options={{ title: '我发起的', headerShown: false,
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6f5'}</Text> }} />
+      <Tab.Screen name="InviteMePartyStudyTab" component={InviteMePartyStudyTab} options={{ title: '我的审批', headerShown: false ,
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue72e'}</Text>}} />
+      <Tab.Screen name="MyParticipatedInPartyStudyTab" component={MyParticipatedInPartyStudyTab} options={{ title: '我参加的', headerShown: false,
+     tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue736'}</Text> }} />
     </Tab.Navigator>
   );
 }
 //党务活动请假申请
 function PartyOrgApplyTabs() {
   return (
-    <Tab.Navigator>
-      <Tab.Screen name="MyInitiatedPartyOrgApplyTab" component={MyInitiatedPartyOrgApplyTab} options={{ title: '我发起的', headerShown: false }} />
-      <Tab.Screen name="InviteMePartyOrgApplyTab" component={InviteMePartyOrgApplyTab} options={{ title: '我的审批', headerShown: false }} />
+    <Tab.Navigator screenOptions={{tabBarLabelStyle:styles.tabFont}}>
+      <Tab.Screen name="MyInitiatedPartyOrgApplyTab" component={MyInitiatedPartyOrgApplyTab} options={{ title: '我发起的', headerShown: false,
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6f5'}</Text> }} />
+      <Tab.Screen name="InviteMePartyOrgApplyTab" component={InviteMePartyOrgApplyTab} options={{ title: '我的审批', headerShown: false ,
+    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue72e'}</Text>}} />
     </Tab.Navigator>
   );
+}
+//德育 班主任工作
+function ClassWorkTabs() {
+  return (
+<Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#007EFF', tabBarInactiveTintColor: '#999',tabBarLabelStyle:styles.tabFont} }>
+<Tab.Screen name="MyClass" component={MyClass} options={{ title: '我的班级', headerShown: false,
+tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6f5'}</Text>}} />
+<Tab.Screen name="MyWork" component={MyWork} options={{ title: '我的工作', headerShown: false,
+tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue72e'}</Text>}} />
+</Tab.Navigator>
+);
 }
 
 //党务公开
@@ -361,7 +382,7 @@ function App() {
           <Stack.Screen name="SelectLocation" component={SelectLocation} options={{ title: '选择地点' }} />
 
           {/* 德育 */}
-          <Stack.Screen name='ClassWork' component={ClassWork} options={({ navigation }) => ({
+          <Stack.Screen name='ClassWork' component={ClassWorkTabs} options={({ navigation }) => ({
             title: "班主任工作",
             headerRight: () => (
               <TouchableOpacity
@@ -413,5 +434,9 @@ export default App;
 const styles = StyleSheet.create({
   box: {
     flex: 1
+  },
+  tabFont:{
+      fontSize:12,
+      paddingBottom:3
   }
 })

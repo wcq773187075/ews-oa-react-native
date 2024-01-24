@@ -123,7 +123,7 @@ const MyParticipatedIn =()=>{
           autoFocus={true}
           clearButtonMode='while-editing'
           returnKeyType='search'
-          placeholderTextColor="#6435c9"// = hint color
+          // placeholderTextColor="#6435c9"// = hint color
           underlineColorAndroid='transparent'// 下划线透明
           onSubmitEditing={() => {
             toSearch("abcd");

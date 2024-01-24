@@ -30,7 +30,8 @@ const PartyNavigator=()=> {
         screenOptions={{
           tabBarLabelStyle: { fontSize: 13, fontFamily:'bold' },
           tabBarActiveTintColor:'#007EFF',
-          tabBarInactiveTintColor: '#999'
+          tabBarInactiveTintColor: '#999',
+          
         }}
       >
         <Tab.Screen name="党员发展" component={PartyPublic1} />
