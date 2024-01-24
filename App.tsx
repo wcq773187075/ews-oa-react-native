@@ -473,6 +473,7 @@ function PartyOrgApplyTabs() {
     </Tab.Navigator>
   );
 }
+
 //团员申请
 function MembersApplyTabs() {
   return (
