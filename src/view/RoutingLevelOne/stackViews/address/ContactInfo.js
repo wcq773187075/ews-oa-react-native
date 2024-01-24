@@ -9,7 +9,7 @@ export const getSurname = (str) => {
 }
 
 
-export default function ContactInfo({navigation}) {
+export default function ContactInfo({ navigation }) {
     const [detailListData, setDetailListData] = useState([
         { title: '手机号', detail: '15066037939' },
         { title: '角色', detail: '15066037939' },
@@ -27,10 +27,6 @@ export default function ContactInfo({navigation}) {
         { title: '学历', detail: '15066037939' },
         { title: '学位', detail: '15066037939' },
     ])
-    // 跳转编辑页面
-    const toEditContact=()=>{
-        navigation.navigate('ContactEdit',{id:'123456'})
-    }
 
     return (
         <ScrollView style={styles.contentBody}>
@@ -40,9 +36,6 @@ export default function ContactInfo({navigation}) {
                         <Text style={styles.surname}>{getSurname('张可欣')}</Text>
                         <Text style={styles.name}>张可欣</Text>
                     </View>
-                    <TouchableOpacity onPress={()=>{toEditContact()}}>
-                        <Text style={styles.editButton}>编辑资料</Text>
-                    </TouchableOpacity>
                 </View>
                 <SpliteLine color='#eee'></SpliteLine>
                 <View style={styles.flagBox}>
@@ -52,15 +45,15 @@ export default function ContactInfo({navigation}) {
                     </View>
                 </View>
             </View>
-            <View  style={styles.detailBox}>
-            {
-                detailListData ? detailListData.map((item, index) => {
-                    return <View style={styles.detailItemBox} key={index}>
-                        <DetailItem title={item.title} detail={item.detail} style={{fontSize:16}}></DetailItem>
-                        {/* <SpliteLine color='#eee'></SpliteLine> */}
-                    </View>
-                }) : ''
-            }
+            <View style={styles.detailBox}>
+                {
+                    detailListData ? detailListData.map((item, index) => {
+                        return <View style={styles.detailItemBox} key={index}>
+                            <DetailItem title={item.title} detail={item.detail} style={{ fontSize: 16 }}></DetailItem>
+                            {/* <SpliteLine color='#eee'></SpliteLine> */}
+                        </View>
+                    }) : ''
+                }
             </View>
         </ScrollView>
     )
@@ -144,18 +137,18 @@ const styles = StyleSheet.create({
         marginLeft: 5,
         color: '#000'
     },
-    detailBox:{
-       marginVertical:15
+    detailBox: {
+        marginVertical: 15
     },
-    detailItemBox:{
-        backgroundColor:'#fff',
-        minHeight:53,
-        display:'flex',
-        flexDirection:'row',
-        alignItems:'center',
-        paddingHorizontal:15,
-        borderBottomWidth:1,
-        borderBottomColor:'#eee',
+    detailItemBox: {
+        backgroundColor: '#fff',
+        minHeight: 53,
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: '#eee',
     }
 
 

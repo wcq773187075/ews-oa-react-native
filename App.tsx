@@ -19,6 +19,8 @@ import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail
 import AddressBook from './src/view/RoutingLevelOne/tabViews/AddressBook';
 import ContactInfo from './src/view/RoutingLevelOne/stackViews/address/ContactInfo';
 import ContactEdit from './src/view/RoutingLevelOne/stackViews/address/ContactEdit';
+// 我的
+import MyEdit from './src/view/RoutingLevelOne/stackViews/MyEdit';
 // 教学
 import DelayService from './src/view/RoutingLevelOne/stackViews/teach/DelayService';
 import CourseServiceDetails from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceDetails';
@@ -224,6 +226,8 @@ function AattendanceClockInTabs() {
           {/* 通讯录 */}
           <Stack.Screen name="ContactInfo" component={ContactInfo} options={{ title: '通讯录', }} />
           <Stack.Screen name="ContactEdit" component={ContactEdit} options={{ title: '编辑资料', }} />
+          {/* 我的 */}
+          <Stack.Screen name="MyEdit" component={MyEdit} options={{ title: '编辑资料', }} />
           {/* 教学：延时服务 */}
           <Stack.Screen name="DelayService" component={DelayService} options={({ navigation }) => ({
              title:"延时服务",

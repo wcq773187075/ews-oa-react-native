@@ -28,9 +28,9 @@ export default function Home({ navigation }) {
   return (
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
-        <TouchableOpacity onPress={()=>{Storage.delete('EWS_Token_RN'),navigation.navigate('Login')}}>
+
         <Text style={[styles.hello]}>您好，张可欣</Text>
-        </TouchableOpacity>
+
         <Image
           style={styles.bannerImg}
           source={ImageData[0].url}
@@ -126,7 +126,7 @@ export default function Home({ navigation }) {
           </View>
         </View>
         {/* 党务、德育、教学、教师、安全、总务。。。 */}
-        <View style={[ styles.bottomBox]}>
+        <View style={[styles.bottomBox]}>
           <HomeMaterialTabs></HomeMaterialTabs>
         </View>
       </ScrollView>
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     marginTop: 7
   },
   bottomBox: {
-    minHeight:360,
+    minHeight: 360,
     marginBottom: 10,
     borderRadius: 5,
   }
