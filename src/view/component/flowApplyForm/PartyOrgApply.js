@@ -4,8 +4,13 @@ import {Badge, Icon} from 'react-native-paper';
 import ClassWorkUploadSelectItem from '../../moralEdu/component/ClassWorkUploadSelectItem';
 import { Picker } from '@react-native-picker/picker';
 import { getCameraOrImage, getFile, getDate } from '../upLoadFile';
+import { useNavigation } from '@react-navigation/native';
 // const PartyOrgApply = ({navigation}) => {
-    const PartyOrgApply = forwardRef((props, ref,navigation) => {
+  const PartyOrgApply = forwardRef((props, ref) => {
+    const navigation = useNavigation();
+    const navigationGo=()=> {
+      navigation.navigate("Home")
+    }
     const [formValue, setFormValue] = useState({
         day: '',
         remark: '',
@@ -176,8 +181,7 @@ import { getCameraOrImage, getFile, getDate } from '../upLoadFile';
                 <View style={[styles.background,{flexDirection:'row'}]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>关联活动</Text><Text style={{ color: "red" }}>*</Text></View>
                     <View style={{marginTop:8,marginRight:8}}>
-                        <TouchableOpacity
-                            onPress={() => navigation.navigate("Home")}
+                        <TouchableOpacity onPress={() => {navigationGo();}}
                             style={{ marginRight: 6,marginTop:3,borderWidth:1,borderColor:'#007FFF' }}
                         >
                             <Text style={{ color: '#007EFF',padding:5 }}>关联活动</Text>

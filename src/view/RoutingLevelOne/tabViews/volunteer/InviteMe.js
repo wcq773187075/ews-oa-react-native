@@ -73,10 +73,9 @@ const InviteMe =()=>{
     <Item title={item} />
   );
   const toSearch = (keyword)=>{
-    Alert.alert(keyword);
+    
   };
   loadData=()=> {
-    Alert.alert("aaaaaaaaa")
     setLoading(true);
     setLoading(false)
   }
