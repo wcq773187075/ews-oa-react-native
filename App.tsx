@@ -1,5 +1,5 @@
-import React, { useState, useEffect  } from 'react';
-import { StyleSheet, TouchableOpacity, View, } from 'react-native'
+import React, { useState, useEffect } from 'react';
+import { Alert, StyleSheet, TouchableOpacity, View, } from 'react-native'
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -84,6 +84,7 @@ import NoonBreakDetail from './src/view/moralEdu/NoonBreakDetail';
 import NoonBreakTabs from './src/view/moralEdu/NoonBreakTabs';
 import GraduateList from './src/view/moralEdu/GraduateList';
 import GraduateDetail from './src/view/moralEdu/GraduateDetail';
+import { Badge } from 'react-native-paper';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -95,16 +96,38 @@ const TopTab = createMaterialTopTabNavigator();
 function RoutingLevelOneTabs() {
   return (
     <Tab.Navigator initialRouteName="Home">
-      <Tab.Screen name="News" component={News} options={{ title: '消息',
-      tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6b4'}</Text>}} />
-      <Tab.Screen name="Document" component={Document} options={{ title: '文档',
-    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue703'}</Text>} } />
-      <Tab.Screen name="Home" component={Home} options={{ title: '工作' ,headerShown:false,
-    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6b3'}</Text>}} />
-      <Tab.Screen name="AddressBook" component={AddressBook} options={{ title: '通讯录',
-    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue78c'}</Text> }} />
-      <Tab.Screen name="My" component={My} options={{ title: '我的' ,
-    tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue72d'}</Text>}} />
+      <Tab.Screen name="News" component={News} options={({ navigation }) => ({
+        title: '消息',
+        tabBarIcon: ({ focused }) => <View style={{ flex: 1 }}><View style={{
+          justifyContent: 'center',
+          alignItems: 'center', position: 'absolute'
+        }}><Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc", zIndex: 1, right: 4, bottom: -10 }} >{'\ue6b4'}</Text>
+        </View>
+          <Badge size={18} style={{ zIndex: 4, top: 1, right: -8 }}>5</Badge>
+        </View>, headerRight: () => (
+          <TouchableOpacity
+            onPress={() => Alert.alert("提示", "全部已读")}
+            style={{ marginRight: 15, }}
+          ><Text style={{ color: '#007EFF' }}>全部已读</Text>
+          </TouchableOpacity>
+        ),
+      })} />
+      <Tab.Screen name="Document" component={Document} options={{
+        title: '文档',
+        tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue703'}</Text>
+      }} />
+      <Tab.Screen name="Home" component={Home} options={{
+        title: '工作', headerShown: false,
+        tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue6b3'}</Text>
+      }} />
+      <Tab.Screen name="AddressBook" component={AddressBook} options={{
+        title: '通讯录',
+        tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue78c'}</Text>
+      }} />
+      <Tab.Screen name="My" component={My} options={{
+        title: '我的',
+        tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue72d'}</Text>
+      }} />
 
     </Tab.Navigator>
   );
@@ -154,20 +177,20 @@ function PartyOrgApplyTabs() {
 
 //党务公开
 function PartyPublicTabs() {
-  return(
+  return (
     <TopTab.Navigator
-        screenOptions={{
-          tabBarLabelStyle: { fontSize: 10, color:'#7B7B7B' },
-          tabBarActiveTintColor:'#007EFF',
-          tabBarInactiveTintColor: '#999'
-        }}
-      >
-        <TopTab.Screen name="党员发展" component={PartyPublicTab} initialParams={{type:'develop'}} options={{ title: '党员发展' }} />
-        <TopTab.Screen name="党费收缴" component={PartyPublicTab} initialParams={{type:'collection'}} options={{ title: '党费收缴' }} />
-        <TopTab.Screen name="党费使用" component={PartyPublicTab} initialParams={{type:'use'}} options={{ title: '党费使用' }} />
-        <TopTab.Screen name="十佳党员" component={PartyPublicTab} initialParams={{type:'top'}} options={{ title: '十佳党员' }} />
-        <TopTab.Screen name="民主评议" component={PartyPublicTab} initialParams={{type:'democratic'}} options={{ title: '民主评议' }} />
-      </TopTab.Navigator>
+      screenOptions={{
+        tabBarLabelStyle: { fontSize: 10, color: '#7B7B7B' },
+        tabBarActiveTintColor: '#007EFF',
+        tabBarInactiveTintColor: '#999'
+      }}
+    >
+      <TopTab.Screen name="党员发展" component={PartyPublicTab} initialParams={{ type: 'develop' }} options={{ title: '党员发展' }} />
+      <TopTab.Screen name="党费收缴" component={PartyPublicTab} initialParams={{ type: 'collection' }} options={{ title: '党费收缴' }} />
+      <TopTab.Screen name="党费使用" component={PartyPublicTab} initialParams={{ type: 'use' }} options={{ title: '党费使用' }} />
+      <TopTab.Screen name="十佳党员" component={PartyPublicTab} initialParams={{ type: 'top' }} options={{ title: '十佳党员' }} />
+      <TopTab.Screen name="民主评议" component={PartyPublicTab} initialParams={{ type: 'democratic' }} options={{ title: '民主评议' }} />
+    </TopTab.Navigator>
   )
 }
 
@@ -175,9 +198,9 @@ function PartyPublicTabs() {
 function AattendanceClockInTabs() {
   return (
     <Tab.Navigator>
-      <Tab.Screen name="ClockIn" component={ClockIn} options={{ title: '打卡', headerShown: false , tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue6ad'}</Text>}} />
-      <Tab.Screen name="ApplyFor" component={ApplyFor} options={{ title: '申请', headerShown: false , tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue73e'}</Text>}} />
-      <Tab.Screen name="Statistics" component={Statistics} options={{ title: '统计', headerShown: false , tabBarIcon:({focused})=><Text style={{fontFamily:'iconfont',fontSize:23,color:focused?"#007EFF":"#ccc"}} >{'\ue861'}</Text>}} />
+      <Tab.Screen name="ClockIn" component={ClockIn} options={{ title: '打卡', headerShown: false, tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue6ad'}</Text> }} />
+      <Tab.Screen name="ApplyFor" component={ApplyFor} options={{ title: '申请', headerShown: false, tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue73e'}</Text> }} />
+      <Tab.Screen name="Statistics" component={Statistics} options={{ title: '统计', headerShown: false, tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue861'}</Text> }} />
     </Tab.Navigator>
   );
 }
@@ -188,13 +211,13 @@ function AattendanceClockInTabs() {
 
 
 // 第一层级路由
- function App() {
+function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
     Storage.get('EWS_Token_RN').then((tokenValue) => {
-      let isLoggedIn = tokenValue?true:false;
+      let isLoggedIn = tokenValue ? true : false;
       // 在异步操作完成后设置相应的状态变量
       setIsLoggedIn(isLoggedIn);
       setIsLoading(false);
@@ -216,13 +239,13 @@ function AattendanceClockInTabs() {
 
         <Stack.Navigator initialRouteName={isLoggedIn ? 'Home' : 'Login'}>
           {/* 一级路由tab页 */}
-          <Stack.Screen name="RoutingLevelOneTabs" component={RoutingLevelOneTabs} options={{ title: '一级路由配置', headerShown: false }} />
+          <Stack.Screen name="RoutingLevelOneTabs" component={RoutingLevelOneTabs} options={{ title: '', headerShown: false }} />
           {/* 组织生活tab页 */}
           <Stack.Screen name="OrganizationalLifeTabs" component={OrganizationalLifeTabs} options={{ title: '组织生活', }} />
           <Stack.Screen name="OrganizationalActivityDetail" component={OrganizationalActivityDetail} options={{ title: '组织活动详情' }} />
           <Stack.Screen name="SignInPeople" component={SignInPeople} options={{ title: '签到人员' }} />
           <Stack.Screen name="LeavePeople" component={LeavePeople} options={{ title: '请假人员' }} />
-          
+
           {/* 通讯录 */}
           <Stack.Screen name="ContactInfo" component={ContactInfo} options={{ title: '通讯录', }} />
           <Stack.Screen name="ContactEdit" component={ContactEdit} options={{ title: '编辑资料', }} />
@@ -230,19 +253,19 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="MyEdit" component={MyEdit} options={{ title: '编辑资料', }} />
           {/* 教学：延时服务 */}
           <Stack.Screen name="DelayService" component={DelayService} options={({ navigation }) => ({
-             title:"延时服务",
-             headerRight: () => (
+            title: "延时服务",
+            headerRight: () => (
               <TouchableOpacity
                 onPress={() => navigation.navigate("Home")}
                 style={{ marginRight: 15, }}
-              ><Text style={{color:'#007EFF'}} onPress={()=>{navigation.navigate('CourseServicePublish')}}>发布</Text></TouchableOpacity>
+              ><Text style={{ color: '#007EFF' }} onPress={() => { navigation.navigate('CourseServicePublish') }}>发布</Text></TouchableOpacity>
             ),
           })} />
           <Stack.Screen name="CourseServiceDetails" component={CourseServiceDetails} options={{ title: '课程服务', }} />
           <Stack.Screen name="CourseServiceStudent" component={CourseServiceStudent} options={{ title: '上课学生', }} />
           <Stack.Screen name="CourseServicePublish" component={CourseServicePublish} options={{ title: '课程发布', }} />
           <Stack.Screen name="SelectStudents" component={SelectStudents} options={{ title: '选择学生', }} />
-          
+
 
 
           {/* 志愿服务tab页 */}
@@ -253,46 +276,46 @@ function AattendanceClockInTabs() {
           <Stack.Screen name="PartyPublicTabs" component={PartyPublicTabs} options={{ title: '党务公开' }} />
           <Stack.Screen name="PartyPublicDetail" component={PartyPublicDetail} options={{ title: '党务公开详情' }} />
           {/* 党务学习tab页 */}
-          <Stack.Screen name="PartyStudyTabs" component={PartyStudyTabs} 
-           options={({ navigation }) => ({
-            title:"党务学习",
-            headerRight: () => (
-             <TouchableOpacity
-                onPress={() => {
-                  navigation.navigate('ApplyAdd',{
-                    category: 'xxsb',
-                    title:'学习上报',
-                    backPath:'MyInitiatedPartyStudyTab'
-                  });
-                }}
-                style={{ marginRight: 15, }}
-                ><Text style={{color:'#007EFF'}}>上报</Text>
-              </TouchableOpacity>
+          <Stack.Screen name="PartyStudyTabs" component={PartyStudyTabs}
+            options={({ navigation }) => ({
+              title: "党务学习",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'xxsb',
+                      title: '学习上报',
+                      backPath: 'MyInitiatedPartyStudyTab'
+                    });
+                  }}
+                  style={{ marginRight: 15, }}
+                ><Text style={{ color: '#007EFF' }}>上报</Text>
+                </TouchableOpacity>
               ),
             })}
           />
           {/* 党务活动申请tab页 */}
-          <Stack.Screen name="PartyOrgApplyTabs" component={PartyOrgApplyTabs} 
-           options={({ navigation }) => ({
-            title:"党务活动请假",
-            headerRight: () => (
-             <TouchableOpacity
-                onPress={() => {
-                  navigation.navigate('ApplyAdd', {
-                    category: 'hdqj',
-                    title: '党务活动请假申请',
-                    backPath: 'MyInitiatedPartyOrgApplyTab'
-                  });
-                }}
-                style={{ marginRight: 15, }}
-                ><Text style={{color:'#007EFF'}}>申请</Text>
-              </TouchableOpacity>
+          <Stack.Screen name="PartyOrgApplyTabs" component={PartyOrgApplyTabs}
+            options={({ navigation }) => ({
+              title: "党务活动请假",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'hdqj',
+                      title: '党务活动请假申请',
+                      backPath: 'MyInitiatedPartyOrgApplyTab'
+                    });
+                  }}
+                  style={{ marginRight: 15, }}
+                ><Text style={{ color: '#007EFF' }}>申请</Text>
+                </TouchableOpacity>
               ),
             })}
           />
           <Stack.Screen name="StudyReport" component={StudyReport} options={{ title: '学习上报' }} />
           <Stack.Screen name="PartyOrgApply" component={PartyOrgApply} options={{ title: '党务活动请假申请' }} />
-          
+
           {/* 一级路由同级页面 */}
           <Stack.Screen name="Login" component={Login} options={{ title: '登录', headerShown: false }} />
           <Stack.Screen name="Staging" component={Staging} options={{ title: '工作台', }} />
@@ -311,41 +334,45 @@ function AattendanceClockInTabs() {
 
           {/* 德育 */}
           <Stack.Screen name='ClassWork' component={ClassWork} options={({ navigation }) => ({
-             title:"班主任工作",
-             headerRight: () => (
+            title: "班主任工作",
+            headerRight: () => (
               <TouchableOpacity
                 onPress={() => navigation.navigate("Home")}
                 style={{ marginRight: 15, }}
-              ><Text style={{color:'#007EFF'}}>发布</Text></TouchableOpacity>
+              ><Text style={{ color: '#007EFF' }}>发布</Text></TouchableOpacity>
             ),
           })}></Stack.Screen>
           <Stack.Screen name='StudentDetail' component={StudentDetail} options={{ title: '学生详情' }} />
           <Stack.Screen name='StudentEdit' component={StudentEdit} options={{ title: '学生信息' }} />
-          <Stack.Screen name='ClassCheckList' component={ClassCheckList} options={({navigation})=>({title:'班级检查',headerRight: () => (
+          <Stack.Screen name='ClassCheckList' component={ClassCheckList} options={({ navigation }) => ({
+            title: '班级检查', headerRight: () => (
               <TouchableOpacity
                 onPress={() => navigation.navigate("ClassWorkUpload")}
                 style={{ marginRight: 15, }}
-              ><Text style={{color:'#007EFF'}}>上传</Text></TouchableOpacity>
-            ),})}/>
-          <Stack.Screen name='ClassWorkUpload' component={ClassWorkUpload} options={{title:'上传班级检查'}}></Stack.Screen>
-          <Stack.Screen name='ClassWorkDetail' component={ClassWorkDetail} options={{title:'班级检查'}}></Stack.Screen>
-          <Stack.Screen name='MEActiveList' component={MEActiveList} options={{title:'德育活动'}}></Stack.Screen>
-          <Stack.Screen name='MEActiveDetail' component={MEActiveDetail} options={{title:'德育活动详情'}}></Stack.Screen>
-          <Stack.Screen name='StudentOrgList' component={StudentOrgList} options={{title:'学生社团'}}></Stack.Screen>
-          <Stack.Screen name='StudentOrgDetail' component={StudentOrgDetail} options={{title:'社团详情'}}></Stack.Screen>
-          <Stack.Screen name='NoonBreakTabs' component={NoonBreakTabs} options={({navigation})=>({title:'午餐午休',headerRight: () => (
+              ><Text style={{ color: '#007EFF' }}>上传</Text></TouchableOpacity>
+            ),
+          })} />
+          <Stack.Screen name='ClassWorkUpload' component={ClassWorkUpload} options={{ title: '上传班级检查' }}></Stack.Screen>
+          <Stack.Screen name='ClassWorkDetail' component={ClassWorkDetail} options={{ title: '班级检查' }}></Stack.Screen>
+          <Stack.Screen name='MEActiveList' component={MEActiveList} options={{ title: '德育活动' }}></Stack.Screen>
+          <Stack.Screen name='MEActiveDetail' component={MEActiveDetail} options={{ title: '德育活动详情' }}></Stack.Screen>
+          <Stack.Screen name='StudentOrgList' component={StudentOrgList} options={{ title: '学生社团' }}></Stack.Screen>
+          <Stack.Screen name='StudentOrgDetail' component={StudentOrgDetail} options={{ title: '社团详情' }}></Stack.Screen>
+          <Stack.Screen name='NoonBreakTabs' component={NoonBreakTabs} options={({ navigation }) => ({
+            title: '午餐午休', headerRight: () => (
               <TouchableOpacity
                 onPress={() => navigation.navigate("NoonBreakApply")}
                 style={{ marginRight: 15, }}
-              ><Text style={{color:'#007EFF'}}>申请</Text></TouchableOpacity>
-            ),})}/>
-            <Stack.Screen name='NoonBreakApply' component={NoonBreakApply} options={{title:'申请午餐午休'}}></Stack.Screen>
-            <Stack.Screen name='NoonBreakDetail' component={NoonBreakDetail} options={{title:'午餐午休详情'}}></Stack.Screen>
-            <Stack.Screen name='GraduateList' component={GraduateList} options={{title:'毕业生风采'}}></Stack.Screen>
-            <Stack.Screen name='GraduateDetail' component={GraduateDetail} options={{title:'毕业生详情'}}></Stack.Screen>
-          
+              ><Text style={{ color: '#007EFF' }}>申请</Text></TouchableOpacity>
+            ),
+          })} />
+          <Stack.Screen name='NoonBreakApply' component={NoonBreakApply} options={{ title: '申请午餐午休' }}></Stack.Screen>
+          <Stack.Screen name='NoonBreakDetail' component={NoonBreakDetail} options={{ title: '午餐午休详情' }}></Stack.Screen>
+          <Stack.Screen name='GraduateList' component={GraduateList} options={{ title: '毕业生风采' }}></Stack.Screen>
+          <Stack.Screen name='GraduateDetail' component={GraduateDetail} options={{ title: '毕业生详情' }}></Stack.Screen>
+
           {/* 选择人员通用 */}
-          <Stack.Screen name='SelectPersonnelCommon' component={SelectPersonnelCommon} options={{title:'选择人员'}}></Stack.Screen>
+          <Stack.Screen name='SelectPersonnelCommon' component={SelectPersonnelCommon} options={{ title: '选择人员' }}></Stack.Screen>
 
         </Stack.Navigator>
       </NavigationContainer>

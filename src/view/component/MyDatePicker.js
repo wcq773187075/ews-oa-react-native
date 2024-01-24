@@ -4,7 +4,7 @@ import DatePicker from 'react-native-date-picker';
 import Modal from 'react-native-modal';
 import { format } from 'date-fns';
 
-const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle}) => {
+const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode}) => {
     const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
     const [selectedDate, setSelectedDate] = useState(value?new Date(value):new Date());
     const [showDate, setShowDate] = useState(value);
@@ -45,7 +45,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle}) => {
                     </View>
                     <DatePicker
                         style={{ height: 200 }}
-                        mode="datetime"
+                        mode={mode?mode:'datetime'}
                         date={selectedDate}
                        onDateChange={onDateChange}
                     />
