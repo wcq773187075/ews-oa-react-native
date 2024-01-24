@@ -166,8 +166,6 @@ const StudyReport = forwardRef((props, ref) => {
                 <View style={[styles.label]}><Text style={styles.lableFont}>备注说明</Text><Text style={{ color: "red" }}>*</Text></View>
                 <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}  ></TextInput>
             </View>
-            <View style={styles.empty} />
-            {/* <ClassWorkUploadSelectItem data={testData} items={sex} label='紧急程度' type='select' require={true} /> */}
 
 
             <TouchableOpacity
