@@ -96,6 +96,10 @@ import GraduateDetail from './src/view/moralEdu/GraduateDetail';
 import {Badge} from 'react-native-paper';
 import MyClass from './src/view/moralEdu/MyClass';
 import MyWork from './src/view/moralEdu/MyWork';
+//团员申请
+import MyApprovalMembersApplyTab from './src/view/moralEdu/membersApply/MyApproval';
+import MyInitiatedMembersApplyTab from './src/view/moralEdu/membersApply/MyInitiated';
+import MemberApply from './src/view/component/flowApplyForm/MemberApply';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -466,6 +470,15 @@ function PartyOrgApplyTabs() {
           ),
         }}
       />
+    </Tab.Navigator>
+  );
+}
+//团员申请
+function MembersApplyTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="MyInitiatedMembersApplyTab" component={MyInitiatedMembersApplyTab} options={{ title: '我发起的', headerShown: false }} />
+      <Tab.Screen name="MyApprovalMembersApplyTab" component={MyApprovalMembersApplyTab} options={{ title: '我的审批', headerShown: false }} />
     </Tab.Navigator>
   );
 }
@@ -1044,7 +1057,25 @@ function App() {
             name="GraduateDetail"
             component={GraduateDetail}
             options={{title: '毕业生详情'}}></Stack.Screen>
-
+{/* 团员申请tab页 */}
+<Stack.Screen name="MembersApplyTabs" component={MembersApplyTabs}
+            options={({ navigation }) => ({
+              title: "团员申请",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'tysq',
+                      title: '团员申请',
+                      backPath: 'MyInitiatedMembersApplyTab'
+                    });
+                  }}
+                  style={{ marginRight: 15, }}
+                ><Text style={{ color: '#007EFF' }}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
           {/* 选择人员通用 */}
           <Stack.Screen
             name="SelectPersonnelCommon"
