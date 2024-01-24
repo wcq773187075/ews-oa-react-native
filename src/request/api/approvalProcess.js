@@ -1,9 +1,9 @@
 import {apiUpLoad,apiGet,apiPost} from '../../request/http';
 const Api =  {
-    ProcessDefRecord :'flow/process/getProcessDefRecord',
-    GetProcess :'flow/process/getProcess',
-    InitiateProcess : 'flow/processInstance/initiateProcess',
-    GetStartForm :'flow/process/getStartForm',
+    ProcessDefRecord :'oa/mobile/flow/process/getProcessDefRecord',
+    GetProcess :'oa/mobile/flow/process/getProcess',
+    InitiateProcess : 'oa/mobile/processInstance/initiateProcess',
+    GetStartForm :'oa/mobile/flow/process/getStartForm',
 
 }
 

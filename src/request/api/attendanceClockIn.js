@@ -1,6 +1,6 @@
 import {apiUpLoad,apiGet,apiPost} from '../../request/http';
 const Api =  {
-    ApplyList :'flow/process/applyList',
+    ApplyList :'oa/mobile/flow/process/applyList',
 }
 
 // 获取应用列表
