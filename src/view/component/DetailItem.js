@@ -43,7 +43,8 @@ const styles = StyleSheet.create({
   detailTitle: {
     fontSize: 14,
     color: '#666',
-    marginRight: 24
+    marginRight: 24,
+    width:60
   },
   detailContent: {
     flex: 1,
