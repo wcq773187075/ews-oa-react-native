@@ -703,12 +703,14 @@ function AttendanceManagementTabs() {
         options={{
           title: '我发起的',
           headerShown: false,
-          tabBarIcon: () => (
+          tabBarIcon: ({focused}) => (
             <Text
-              style={[
-                {fontFamily: 'iconfont', fontSize: 23, color: '#007EFF'},
-              ]}>
-              {'\ue6c8'}
+              style={{
+                fontFamily: 'iconfont',
+                fontSize: 23,
+                color: focused ? '#007EFF' : '#ccc',
+              }}>
+              {'\ue73e'}
             </Text>
           ),
         }}
@@ -719,12 +721,14 @@ function AttendanceManagementTabs() {
         options={{
           title: '我审批的',
           headerShown: false,
-          tabBarIcon: () => (
+          tabBarIcon: ({focused}) => (
             <Text
-              style={[
-                {fontFamily: 'iconfont', fontSize: 23, color: '#007EFF'},
-              ]}>
-              {'\ue6e4'}
+              style={{
+                fontFamily: 'iconfont',
+                fontSize: 23,
+                color: focused ? '#007EFF' : '#ccc',
+              }}>
+              {'\ue737'}
             </Text>
           ),
         }}
