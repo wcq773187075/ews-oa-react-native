@@ -44,7 +44,7 @@ const deleteUserVisible = (nodeKey) => {
   return (
     <View style={stylesPeopleItem.container}>
       <View style={stylesPeopleItem.icon}>
-        <Text style={stylesPeopleItem.iconContent}>{'\ue70b'}</Text>
+        <Text style={stylesPeopleItem.iconContent}>U</Text>
       </View>
       <Text
         style={stylesPeopleItem.name}
@@ -137,7 +137,7 @@ const addUserVisible = (nodeKey) => {
               {/* 顶部 */}
               <View style={stylesApprovalProcess.itemTop}>
                 <Text style={stylesApprovalProcess.itemTopIcon}>
-                  {'\ue70b'}
+                  {'\ue72d'}
                 </Text>
                 <Text style={stylesApprovalProcess.itemTopName}>{item.name}</Text>
                 {item.multiType?(<Text style={stylesApprovalProcess.itemTopApprove}>{getDictLabel(
