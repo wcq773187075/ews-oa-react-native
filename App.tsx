@@ -180,7 +180,7 @@ function PartyPublicTabs() {
   return (
     <TopTab.Navigator
       screenOptions={{
-        tabBarLabelStyle: { fontSize: 10, color: '#7B7B7B' },
+        tabBarLabelStyle: { fontSize: 10},
         tabBarActiveTintColor: '#007EFF',
         tabBarInactiveTintColor: '#999'
       }}
