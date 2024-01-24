@@ -108,7 +108,7 @@ export default function News({ navigation }) {
         style={{ marginBottom: 10, marginTop: 10, backgroundColor: 'white' }}
         data={data}
         renderItem={renderItem}
-        keyExtractor={item => item.id}
+        keyExtractor={item => item.month}
         ItemSeparatorComponent={() => {
           return <View style={{ height:10,backgroundColor:'#f0f0f0'}}></View>
         }}

@@ -26,8 +26,11 @@ export default function NoonBreakDetail({ navigation }) {
     { title: '事项编号', detail: '测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试' },
     { title: '提交时间', detail: '' },
     { title: '所在部门', detail: '' },
-    { title: '申请班级', detail: '' },
-    { title: '申请学生', detail: '' }
+    { title: '请假类型', detail: '' },
+    { title: '开始时间', detail: '' },
+    { title: '结束时间', detail: '' },
+    { title: '请假时长', detail: '' },
+    { title: '请假事由', detail: '' }
   ])
 
   const [modalPassVisible, setModalPassVisible] = useState(false);
@@ -137,6 +140,7 @@ export default function NoonBreakDetail({ navigation }) {
 
           <ApplyFlowDetail></ApplyFlowDetail>
           <ApplyFlowDetail></ApplyFlowDetail>
+          <ApplyFlowDetail></ApplyFlowDetail>
           <ApplyFlowDetail isLast='false'></ApplyFlowDetail>
 
         </View>
@@ -244,7 +248,8 @@ export default function NoonBreakDetail({ navigation }) {
 const styles = StyleSheet.create({
   contentBox: {
     paddingVertical: 10,
-    marginBottom: 60
+    marginBottom: 10,
+    flex:1
   },
   topBox: {
     minHeight: 80,
@@ -286,7 +291,7 @@ const styles = StyleSheet.create({
   },
   detailBox: {
     backgroundColor: '#fff',
-    minHeight: 315,
+    minHeight: 375,
     marginVertical: 10,
     paddingVertical: 10,
     paddingHorizontal: 15,
@@ -322,18 +327,16 @@ const styles = StyleSheet.create({
   },
   // 底部按钮
   editBtnTouch: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flex: 1,
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
     height: 49,
     backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#aaaaaa'
+    // borderTopWidth: 1,
+    // borderTopColor: '#aaaaaa'
+    elevation:5,
+    shadowOffset:-1,
+    shadowOpacity:0.1
   },
   editBtn: {
 

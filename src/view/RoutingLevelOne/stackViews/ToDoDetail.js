@@ -332,8 +332,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 49,
     backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#aaaaaa'
+       // borderTopWidth: 1,
+    // borderTopColor: '#aaaaaa'
+    elevation:5,
+    shadowOffset:-1,
+    shadowOpacity:0.1
   },
   editBtn: {
 
