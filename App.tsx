@@ -100,6 +100,9 @@ import MyWork from './src/view/moralEdu/MyWork';
 import MyApprovalMembersApplyTab from './src/view/moralEdu/membersApply/MyApproval';
 import MyInitiatedMembersApplyTab from './src/view/moralEdu/membersApply/MyInitiated';
 import MemberApply from './src/view/component/flowApplyForm/MemberApply';
+//资助申请
+import MyApprovalFundApplyTab from './src/view/moralEdu/fundApply/MyApproval';
+import MyInitiatedFundApplyTab from './src/view/moralEdu/fundApply/MyInitiated';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -491,6 +494,37 @@ function MembersApplyTabs() {
         </Text>
       ), }} />
       <Tab.Screen name="MyApprovalMembersApplyTab" component={MyApprovalMembersApplyTab} 
+      options={{ title: '我的审批', headerShown: false,
+      tabBarIcon: ({focused}) => (
+        <Text
+          style={{
+            fontFamily: 'iconfont',
+            fontSize: 23,
+            color: focused ? '#007EFF' : '#ccc',
+          }}>
+          {'\ue72e'}
+        </Text>
+      ) }} />
+    </Tab.Navigator>
+  );
+}
+//团员申请
+function FundApplyTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="MyInitiatedFundApplyTab" component={MyInitiatedFundApplyTab} 
+      options={{ title: '我发起的', headerShown: false, 
+      tabBarIcon: ({focused}) => (
+        <Text
+          style={{
+            fontFamily: 'iconfont',
+            fontSize: 23,
+            color: focused ? '#007EFF' : '#ccc',
+          }}>
+          {'\ue6f5'}
+        </Text>
+      ), }} />
+      <Tab.Screen name="MyApprovalFundApplyTab" component={MyApprovalFundApplyTab} 
       options={{ title: '我的审批', headerShown: false,
       tabBarIcon: ({focused}) => (
         <Text
@@ -1090,6 +1124,24 @@ function App() {
                     navigation.navigate('ApplyAdd', {
                       category: 'tysq',
                       title: '团员申请',
+                      backPath: 'MyInitiatedMembersApplyTab'
+                    });
+                  }}
+                  style={{ marginRight: 15, }}
+                ><Text style={{ color: '#007EFF' }}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
+          <Stack.Screen name="FundApplyTabs" component={FundApplyTabs}
+            options={({ navigation }) => ({
+              title: "资助申请",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'zjzz',
+                      title: '资助申请',
                       backPath: 'MyInitiatedMembersApplyTab'
                     });
                   }}
