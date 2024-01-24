@@ -4,8 +4,8 @@ const Api =  {
 }
 
 // 获取应用列表
-export function getApplyList() {
-    return apiPost(Api.ApplyList)
+export function getApplyList(requestList) {
+    return apiPost(Api.ApplyList,requestList)
 }
 
 

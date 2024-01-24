@@ -17,53 +17,25 @@ import {
 } from 'react-native';
 import {useState, useEffect} from 'react';
 import {getApplyList} from '../../../../request/api/attendanceClockIn';
+import {getDictValueList } from "../../../../request/api/dict"
+
 
 export default function ClockIn({navigation}) {
   const [workCard, setWorkCard] = useState([
-    // {
-    //   title: '德育管理',
-    //   process: [
-    //     {
-    //       icon: 'oaicon-a-5zizhushenqing',
-    //       name: '学生资助申请',
-    //       path: '10',
-    //     },
-    //   ],
-    // },
-    // {
-    //   icon: 'icon',
-    //   title: '请假',
-    //   path: 'LeaveApplication',
-    //   backgroundColor: '#4c8df3',
-    // },
-    // {
-    //   icon: 'icon',
-    //   title: '出差',
-    //   path: 'LeaveApplication',
-    //   backgroundColor: '#f3b852',
-    // },
-    // {
-    //   icon: 'icon',
-    //   title: '外出',
-    //   path: 'LeaveApplication',
-    //   backgroundColor: '#e85752',
-    // },
-    // {
-    //   icon: 'icon',
-    //   title: '补卡',
-    //   path: 'LeaveApplication',
-    //   backgroundColor: '#68cb61',
-    // },
-    // {
-    //   icon: 'icon',
-    //   title: '请假4',
-    //   path: 'LeaveApplication',
-    //   backgroundColor: '#4c8df3',
-    // },
   ]);
   const getList = async () => {
-    const res = await getApplyList();
+    const dictValueList = await getDictValueList([ 'jxglCollection'])
+    let requestList = dictValueList.jxglCollection.map(item=>{
+      return item.value
+    })
+    const res = await getApplyList(requestList);
     if (res.data.success) {
+      const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
+      if(res.data.data &&res.data.data[0]){
+        res.data.data[0].process.forEach((item,index) => {
+          item.backgroundColor = colors[index % colors.length];
+        });
+      }
       setWorkCard(res.data.data)
     } else {
       Alert.alert('提示', res.data.msg, [
@@ -87,8 +59,6 @@ export default function ClockIn({navigation}) {
     }
   };
 
-
-
   // 初始化
   const init = () => {
     getList();
@@ -106,7 +76,7 @@ export default function ClockIn({navigation}) {
         {workCard.map(item => {
           return (
             <View key={item.title}>
-              <Text style={styles.groupTitle}>{item.title}</Text>
+              {/* <Text style={styles.groupTitle}>{item.title}</Text> */}
               <View style={styles.workCard}>
                 {/* 每一项 */}
                 {item.process.length
@@ -119,11 +89,12 @@ export default function ClockIn({navigation}) {
                           <View
                             style={[
                               styles.workCardIcon,
-                              {backgroundColor: '#4c8df3'},
+                              {backgroundColor: apply.backgroundColor},
                             ]}>
                             <Text style={styles.workCardIconText}>
-                              {'\ue70b'}
+                              {String.fromCharCode(parseInt(apply.mobileIcon, 16))}
                             </Text>
+                            {/* {getIcon(apply.mobileIcon)?(<Text style={styles.workCardIconText}>{getIcon(apply.mobileIcon)}</Text>):null} */}
                           </View>
                           <Text
                             style={styles.workCardTitleText}
@@ -169,9 +140,14 @@ export default function ClockIn({navigation}) {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
+    paddingTop: 20,
+    paddingBottom: 30,
+    paddingLeft: 30,
+    paddingRight: 30,
     backgroundColor: 'white',
-    margin: 7,
+    marginTop:15,
+    marginLeft:10,
+    marginRight:10,
   },
   groupTitle: {
     color: '#888888',
@@ -201,11 +177,13 @@ const styles = StyleSheet.create({
   workCardTitleText: {
     color: '#101010',
     marginTop: 4,
+    fontSize:13,
   },
   workCardItem: {
     width: '25%',
     display: 'flex',
     alignItems: 'center',
-    marginTop: 10,
+    marginTop:25,
+
   },
 });
