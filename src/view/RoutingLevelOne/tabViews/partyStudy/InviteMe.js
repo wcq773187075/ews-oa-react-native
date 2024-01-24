@@ -53,7 +53,7 @@ const Item = ({ title }) => {
         <Text style={styles.word}>{title.type}</Text>
         <View style={styles.content}>
             <Text style={styles.word}>{title.created}</Text>
-            <Text style={{fontSize:14, color:stateColor}}>{title.status}</Text>
+            <Text style={{fontSize:14, color:stateColor}}>待审批</Text>
         </View>
       </View>
 
@@ -68,11 +68,14 @@ const PickerItem=(list)=>{
   };
   return(
     <View style={styles.pick}>
-    <RNPickerSelect placeholder={placeholder} 
+      <View style={{marginLeft:12}}>
+      <RNPickerSelect placeholder={placeholder} 
             onValueChange={(value) => console.log(value)}
             useNativeAndroidPickerStyle={false}
             items={list.name}
           />
+      </View>
+    
           </View> 
   )
 }
