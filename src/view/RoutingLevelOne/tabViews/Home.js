@@ -314,8 +314,8 @@ const styles = StyleSheet.create({
     marginTop: 7
   },
   bottomBox: {
-    minHeight: 360,
-    marginBottom: 10,
+    minHeight: 250,
+    marginBottom: 20,
     borderRadius: 5,
   }
 

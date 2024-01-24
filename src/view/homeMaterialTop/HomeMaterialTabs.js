@@ -180,7 +180,7 @@ export default function HomeMaterialTabs({ navigation }) {
 const styles = StyleSheet.create({
     content: {
         // flex:1,
-        minHeight: 300,
+        minHeight: 250,
         backgroundColor: '#fff',
         borderRadius: 5,
         marginBottom: 10,
