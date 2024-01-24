@@ -98,7 +98,7 @@ const Volunteer =()=>{
       <View style={styles.search}>
         <TextInput placeholder='搜索'
           style={styles.input}
-          autoFocus={true}
+          // autoFocus={true}
           clearButtonMode='while-editing'
           returnKeyType='search'
           // placeholderTextColor="#6435c9"// = hint color

@@ -154,7 +154,7 @@ const renderLoadMoreView = () => {
         <View style={{backgroundColor:'white', marginBottom:10}}>
           <TextInput placeholder='搜索'
               style={styles.input}
-              autoFocus={true}
+              // autoFocus={true}
               clearButtonMode='while-editing'
               returnKeyType='search'
               onSubmitEditing={() => {
