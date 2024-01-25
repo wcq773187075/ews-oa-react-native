@@ -383,7 +383,7 @@ export default function ApplyAdd({navigation, route}) {
         />
           {/* 动态组件 */}
           {/* <LeaveApplication/> */}
-          <DynamicComponentLoader ref={DynamicComponentRef} address={componentUrl} />
+          <DynamicComponentLoader ref={DynamicComponentRef} route={route} address={componentUrl} />
           {/* 审批流 */}
           <ApprovalProcess
             from={'ApplyAdd'}
