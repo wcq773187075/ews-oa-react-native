@@ -33,11 +33,14 @@ import {
     const [selecteOption, setSelecteOption] = useState([]);
     const [formValue, setFormValue] = useState({
       fileList: [],
-      duration: '', //请假时长
+      reason: '', //出差事由
+      location: '', //出差地点
       startTime: undefined, //开始时间
       endTime: undefined, //结束时间
-      leaveType: undefined, //请假类型
-      reason: '', //请假事由
+      duration: '', //出差时长
+      hotel: '', //预订酒店
+      transportation: '', //出差交通工具
+
     });
     const pickerRef = useRef();
   
@@ -135,10 +138,14 @@ import {
      */
     const validateForm = async () => {
       let pass = true;
-      // 请假类型
-      if (!formValue.leaveType) {
-        Alert.alert('请选择请假类型');
-  
+      // 出差事由
+      if (!formValue.reason) {
+        Alert.alert('请填写出差事由');
+        return false;
+      }
+      // 出差地点
+      if (!formValue.location) {
+        Alert.alert('请填写出差地点');
         return false;
       }
       // 开始时间
@@ -153,10 +160,9 @@ import {
   
         return false;
       }
-      // 请假时长
+      // 出差时长
       if (!formValue.duration) {
-        Alert.alert('请填写请假时长');
-  
+        Alert.alert('请填写出差时长');
         return false;
       }
   
@@ -203,6 +209,7 @@ import {
       if (!pass) {
         return false;
       }
+      console.log('请求参数',handleFormData());
       return handleFormData();
     };
   
@@ -228,7 +235,7 @@ import {
      * 初始化页面，根据路由参数请求处理数据
      */
     const init = async () => {
-      initDict();
+      // initDict();
     };
   
     /**
@@ -236,7 +243,6 @@ import {
      */
     useEffect(() => {
       // 页面初始化
-      console.log('页面初始化');
       init();
     }, []);
   
@@ -250,16 +256,32 @@ import {
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
         <View>
-          {/* 请假类型 */}
+          {/* 出差事由 */}
+          <View style={[{backgroundColor: 'white'}]}>
+            <View style={[formItemStyles.label]}>
+              <Text style={formItemStyles.lableFont}>出差事由<Text style={{ color: "red" }}>*</Text></Text>
+            </View>
+            <TextInput
+              style={formItemStyles.inputArea}
+              placeholderTextColor={'#9EA0A4'}
+              placeholder="请填写出差事由"
+              onChangeText={text => {
+                setFormValue({...formValue, reason: text});
+              }}
+              multiline={true}></TextInput>
+          </View>
+          <View style={formItemStyles.empty} />
+          {/* 出差地点 */}
           <FormSelectItem
             data={{}}
-            items={DictOptions.leaveTypeOptions}
-            label="请假类型"
-            type="select"
+            items={{}}
+            label="出差地点"
+            rightLabel=" "
+            type="text"
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue({...formValue, leaveType: text});
+              setFormValue({...formValue, location: text});
             }}
           />
   
@@ -289,11 +311,11 @@ import {
             }}
           />
   
-          {/* 请假时长 */}
+          {/* 出差时长 */}
           <FormSelectItem
             data={{}}
             items={{}}
-            label="请假时长"
+            label="出差时长"
             rightLabel="天"
             type="num"
             require={true}
@@ -303,18 +325,32 @@ import {
           />
   
           <View style={formItemStyles.empty} />
+          {/* 预订酒店 */}
+          <FormSelectItem
+            data={{}}
+            items={{}}
+            label="预订酒店"
+            rightLabel=" "
+            type="text"
+            placeholder={'请填写酒店名称、房型'}
+            onChangeText={text => {
+              setFormValue({...formValue, hotel: text});
+            }}
+          />
   
-          {/* 请假事由 */}
+          <View style={formItemStyles.empty} />
+  
+          {/* 出差交通工具 */}
           <View style={[{backgroundColor: 'white'}]}>
             <View style={[formItemStyles.label]}>
-              <Text style={formItemStyles.lableFont}>请假事由</Text>
+              <Text style={formItemStyles.lableFont}>出差交通工具</Text>
             </View>
             <TextInput
               style={formItemStyles.inputArea}
               placeholderTextColor={'#9EA0A4'}
-              placeholder="请填写"
+              placeholder="航班或列车、客车班次、自驾里程等"
               onChangeText={text => {
-                setFormValue({...formValue, reason: text});
+                setFormValue({...formValue, transportation: text});
               }}
               multiline={true}></TextInput>
           </View>

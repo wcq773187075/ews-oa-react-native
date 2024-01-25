@@ -33,11 +33,10 @@ export default OvertimeApplication = forwardRef((props, ref) => {
   const [selecteOption, setSelecteOption] = useState([]);
   const [formValue, setFormValue] = useState({
     fileList: [],
-    duration: '', //请假时长
+    duration: '', //加班时长
     startTime: undefined, //开始时间
     endTime: undefined, //结束时间
-    leaveType: undefined, //请假类型
-    reason: '', //请假事由
+    reason: '', //加班事由
   });
   const pickerRef = useRef();
 
@@ -135,9 +134,9 @@ export default OvertimeApplication = forwardRef((props, ref) => {
    */
   const validateForm = async () => {
     let pass = true;
-    // 请假类型
-    if (!formValue.leaveType) {
-      Alert.alert('请选择请假类型');
+    // 加班事由
+    if (!formValue.reason) {
+      Alert.alert('请填写加班事由');
 
       return false;
     }
@@ -153,9 +152,9 @@ export default OvertimeApplication = forwardRef((props, ref) => {
 
       return false;
     }
-    // 请假时长
+    // 加班时长
     if (!formValue.duration) {
-      Alert.alert('请填写请假时长');
+      Alert.alert('请填写加班时长');
 
       return false;
     }
@@ -203,6 +202,7 @@ return formattedDateString
     if (!pass) {
       return false;
     }
+    console.log('请求参数',handleFormData());
     return handleFormData();
   };
 
@@ -250,18 +250,20 @@ return formattedDateString
     <ScrollView style={(flex = 1)}>
       {/* 表单start */}
       <View>
-        {/* 请假类型 */}
-        <FormSelectItem
-          data={{}}
-          items={DictOptions.leaveTypeOptions}
-          label="请假类型"
-          type="select"
-          require={true}
-          spliteLine={true}
-          onChangeText={text => {
-            setFormValue({...formValue, leaveType: text});
-          }}
-        />
+        {/* 加班事由 */}
+        <View style={[{backgroundColor: 'white'}]}>
+            <View style={[formItemStyles.label]}>
+              <Text style={formItemStyles.lableFont}>加班事由<Text style={{ color: "red" }}>*</Text></Text>
+            </View>
+            <TextInput
+              style={formItemStyles.inputArea}
+              placeholderTextColor={'#9EA0A4'}
+              placeholder="请填写加班事由"
+              onChangeText={text => {
+                setFormValue({...formValue, reason: text});
+              }}
+              multiline={true}></TextInput>
+          </View>
 
         {/* 开始时间 */}
         <FormSelectItem
@@ -289,12 +291,12 @@ return formattedDateString
           }}
         />
 
-        {/* 请假时长 */}
+        {/* 加班时长 */}
         <FormSelectItem
           data={{}}
           items={{}}
           label="请假时长"
-          rightLabel="天"
+          rightLabel="小时"
           type="num"
           require={true}
           onChangeText={text => {
@@ -304,21 +306,7 @@ return formattedDateString
 
         <View style={formItemStyles.empty} />
 
-        {/* 请假事由 */}
-        <View style={[{backgroundColor: 'white'}]}>
-          <View style={[formItemStyles.label]}>
-            <Text style={formItemStyles.lableFont}>请假事由</Text>
-          </View>
-          <TextInput
-            style={formItemStyles.inputArea}
-            placeholderTextColor={'#9EA0A4'}
-            placeholder="请填写"
-            onChangeText={text => {
-              setFormValue({...formValue, reason: text});
-            }}
-            multiline={true}></TextInput>
-        </View>
-        <View style={formItemStyles.empty} />
+
 
         {/* 说明附件 */}
         <View style={{backgroundColor: 'white'}}>
