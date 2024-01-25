@@ -427,6 +427,7 @@ const formItemStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 15,
+    paddingRight: 10,
     flex: 1,
   },
   lableFont: {

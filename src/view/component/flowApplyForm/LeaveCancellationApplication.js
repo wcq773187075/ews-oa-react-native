@@ -426,6 +426,7 @@ import {
     label: {
       flexDirection: 'row',
       alignItems: 'center',
+      paddingRight: 10,
       padding: 15,
       flex: 1,
     },

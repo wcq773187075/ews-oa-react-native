@@ -27,6 +27,7 @@ import {
 } from '../../component/upLoadFile';
 import FormSelectItem from '../../component/FormSelectItem';
 
+
 export default CardReplacementApplication = forwardRef((props, ref) => {
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
@@ -340,8 +341,8 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
             <TouchableOpacity
               style={formItemStyles.picker}
               onPress={() => onClickSelectButton('upLoad')}>
-              <View style={{flex: 1}}></View>
-
+              <View style={{flex: 1}}>
+              </View>
               <Text
                 style={{
                   fontFamily: 'iconfont',
@@ -437,6 +438,7 @@ const formItemStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 15,
+    paddingRight: 10,
     flex: 1,
   },
   lableFont: {
