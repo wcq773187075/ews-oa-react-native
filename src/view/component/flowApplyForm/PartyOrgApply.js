@@ -6,10 +6,12 @@ import { Picker } from '@react-native-picker/picker';
 import { getCameraOrImage, getFile, getDate } from '../upLoadFile';
 import { useNavigation } from '@react-navigation/native';
 // const PartyOrgApply = ({navigation}) => {
-  const PartyOrgApply = forwardRef((props, ref) => {
+  const PartyOrgApply = forwardRef((route, ref) => {
+  
+    
     const navigation = useNavigation();
     const navigationGo=()=> {
-      navigation.navigate("Home")
+      navigation.navigate("RelationOrg")
     }
     const [formValue, setFormValue] = useState({
         day: '',
@@ -178,15 +180,21 @@ import { useNavigation } from '@react-navigation/native';
                     <ClassWorkUploadSelectItem data={testData} items={sex} label='活动类型' type='select' require={true} />
                 </View>
                 <View style={styles.empty} />
-                <View style={[styles.background,{flexDirection:'row'}]}>
+                <View style={[styles.background]}>
+                  <View style={{flexDirection:'row'}}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>关联活动</Text><Text style={{ color: "red" }}>*</Text></View>
                     <View style={{marginTop:8,marginRight:8}}>
                         <TouchableOpacity onPress={() => {navigationGo();}}
-                            style={{ marginRight: 6,marginTop:3,borderWidth:1,borderColor:'#007FFF' }}
+                            style={{ marginRight: 6,marginTop:2,borderWidth:1,borderColor:'#007FFF' }}
                         >
-                            <Text style={{ color: '#007EFF',padding:5 }}>关联活动</Text>
+                            <Text style={{ color: '#007EFF',padding:3 }}>关联活动</Text>
                         </TouchableOpacity>
                     </View>
+                  </View>  
+                  <View style={{backgroundColor:'#FAFAFA',marginLeft:15, marginBottom:15,marginRight:15,minHeight:71}}>
+                    <Text style={{paddingLeft:15,paddingTop:12, fontSize:14, color:'#101010'}}>关于学校各党支部调整结果会议的通知活动</Text>
+                    <Text style={{paddingLeft:15,paddingTop:10, fontSize:14, color:'#777777'}}>活动时间：2023-10-01 09:00:00</Text>
+                  </View>  
                 </View>
                 <View style={styles.empty} />
                 <View style={[styles.background]}>

@@ -6,6 +6,30 @@ import {lazy, useRef, forwardRef, useImperativeHandle} from 'react';
 const LeaveApplicationComponent = lazy(() =>
   import('../../component/flowApplyForm/LeaveApplication'),
 );
+// 销假申请
+const LeaveCancellationApplicationComponent = lazy(() =>
+  import('../../component/flowApplyForm/LeaveCancellationApplication'),
+);
+// 出差申请
+const BusinessTripApplicationComponent = lazy(() =>
+  import('../../component/flowApplyForm/BusinessTripApplication'),
+);
+// 补卡申请
+const CardReplacementApplicationComponent = lazy(() =>
+  import('../../component/flowApplyForm/CardReplacementApplication'),
+);
+// 加班申请
+const OvertimeApplicationComponent = lazy(() =>
+  import('../../component/flowApplyForm/OvertimeApplication'),
+);
+// 外出申请
+const GoingOutApplicationComponent = lazy(() =>
+  import('../../component/flowApplyForm/GoingOutApplication'),
+);
+
+
+
+
 const StudyReportComponent = lazy(() =>
   import('../../component/flowApplyForm/StudyReport'),
 );
@@ -41,8 +65,18 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
   }));
 
   switch (props.address) {
-    case 'LeaveApplication':
+    case 'LeaveApplication'://请假申请
       return <LeaveApplicationComponent ref={ComponentRef} />;
+      case 'LeaveCancellationApplication'://销假申请
+      return <LeaveCancellationApplicationComponent ref={ComponentRef} />;
+      case 'BusinessTripApplication'://出差申请
+      return <BusinessTripApplicationComponent ref={ComponentRef} />;
+      case 'CardReplacementApplication'://补卡申请
+      return <CardReplacementApplicationComponent ref={ComponentRef} />;
+      case 'OvertimeApplication'://加班申请
+      return <OvertimeApplicationComponent ref={ComponentRef} />;
+      case 'GoingOutApplication'://外出申请
+      return <GoingOutApplicationComponent ref={ComponentRef} />;
     case 'StudyReport':
       return <StudyReportComponent ref={ComponentRef}/>
     case 'OrgLeave':

@@ -413,29 +413,7 @@ return formattedDateString
   );
 });
 
-const styles = StyleSheet.create({
-  formItem: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    height: 54,
-    backgroundColor: 'white',
-    alignItems: 'center',
-    paddingLeft: 20,
-    paddingRight: 20,
-  },
-  formItemTitleText: {
-    color: '#101010',
-    fontSize: 16,
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  formItemValueTextNotHave: {
-    color: '#888888',
-    fontSize: 16,
-  },
-});
+
 const formItemStyles = StyleSheet.create({
   picker: {
     flexDirection: 'row',
@@ -449,6 +427,7 @@ const formItemStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 15,
+    paddingRight: 10,
     flex: 1,
   },
   lableFont: {

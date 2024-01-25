@@ -218,23 +218,23 @@ const AttendanceManagementInitiated = ({route, navigation}) => {
       })
     }
     // 事项类型
-    if(searchFilter.urgencyDegree){
+    if(searchFilter.category){
       console.log('有了数值');
       query.push({
         fieldName: 'category',
         operator: 'EQ',
-        value: searchFilter.urgencyDegree,
+        value: searchFilter.category,
       })
     }else{
       console.log('没有数值');
 
-      let urgencyDegreeValue = DictOptions.jxglCollectionDict.map(item=>{
+      let categoryValue = DictOptions.jxglCollectionDict.map(item=>{
         return item.value
       }).join(',')
       query.push({
         fieldName: 'category',
         operator: 'IN',
-        value: urgencyDegreeValue,
+        value: categoryValue,
       })
     }
 
@@ -248,7 +248,6 @@ const AttendanceManagementInitiated = ({route, navigation}) => {
 
     return params;
   };
-
 
   
   /**

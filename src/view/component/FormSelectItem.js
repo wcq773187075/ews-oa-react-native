@@ -4,7 +4,7 @@ import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from './MyDatePicker';
 import SpliteLine from './SpliteLine';
-const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText }) => {
+const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder }) => {
     return (
         <View>
             <View style={[styles.background]}>
@@ -18,7 +18,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                         <View style={styles.picker}>
                             <View style={{ flex: 1 }}>
                                 <RNPickerSelect placeholder={{
-                                    label: '请选择',
+                                    label: placeholder||'请选择',
                                     value: null,
                                      color: '#ccc',
                                 }}
@@ -42,7 +42,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     }
                     {
                         type == 'date' && <View style={styles.picker}>
-                            <MyDatePicker placeholder="请选择" value={data} onConfirm={(date)=>{
+                            <MyDatePicker placeholder={placeholder||'请选择'} value={data} onConfirm={(date)=>{
                                     onChangeText(date)
                             }} style={{flex:1}} fontStyle={{fontSize:15,padding:15,paddingLeft:10}} />
                     
@@ -51,13 +51,13 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     }
                     {
                         type == 'num' && <View style={styles.picker}>
-                            <TextInput onChangeText={onChangeText} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}} placeholder='请填写' placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
+                            <TextInput onChangeText={onChangeText} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}} placeholder={placeholder||'请填写'} placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >{rightLabel || '分'}</Text>
                         </View>
                     }
                     {
                         type == 'text' && <View style={styles.picker}>
-                            <TextInput onChangeText={onChangeText} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}} placeholder='请填写' placeholderTextColor={"#ccc"} ></TextInput>
+                            <TextInput onChangeText={onChangeText} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}} placeholder={placeholder||'请填写'} placeholderTextColor={"#ccc"} ></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >{rightLabel || '分'}</Text>
                         </View>
                     }

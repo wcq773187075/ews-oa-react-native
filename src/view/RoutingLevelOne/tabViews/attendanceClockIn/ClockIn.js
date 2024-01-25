@@ -15,8 +15,65 @@ import {
   Platform,
   TouchableOpacity,
 } from 'react-native';
+import {useState, useEffect} from 'react';
+import {getTodayAttendanceInfo,ToClock} from '../../../../request/api/attendanceClockIn';
+import {getDictValueList } from "../../../../request/api/dict"
 
 export default function ClockIn({navigation}) {
+  const [clockInfo, setClockInfo] = useState({
+    userId:'',
+    username:'',
+    attendanceId:'',
+    attendanceName:'',
+    todayClockInfo:{
+      alreadyClock:'',
+      beLate:'',
+      missing:'',
+      early:'',
+    },
+    currentType:'',
+    currentClockTime:'',
+    attendanceClockInList:[],//打卡地点范围信息
+    clockTimeList:[],//最底部打卡进度信息
+  }); //当前页面展示数据
+
+
+  /**
+   * 获取今日考勤信息
+   */
+  const handleClock = async()=>{
+    let params = {}
+    const res = await ToClock(params)
+    if(res.data.success){
+      console.log('打卡成功',res.data.data);
+      // getAttendanceInfo
+    }else{
+      Alert.alert(res.data.msg)
+    }
+  }
+
+  /**
+   * 获取今日考勤信息
+   */
+  const getAttendanceInfo = async ()=>{
+    const res = await getTodayAttendanceInfo()
+    if(res.data.success){
+      setClockInfo(res.data.data)
+    }else{
+      Alert.alert(res.data.msg)
+    }
+  }
+  
+   /**
+   * 动态表单start
+   */
+   const init = () => {
+    getAttendanceInfo();
+  };
+
+  useEffect(() => {
+    init();
+  }, []);
   return (
     <ScrollView style={{ flex: 1 }} edges={['bottom']}>
     <View style={styles.container}>
@@ -45,7 +102,7 @@ export default function ClockIn({navigation}) {
           </View>
           <Text style={styles.locationText}>东营市胜利第一中学南校区</Text>
         </View>
-        <TouchableOpacity activeOpacity={0.7} style={styles.clockIn}>
+        <TouchableOpacity activeOpacity={0.7} style={styles.clockIn} onPress={()=>{handleClock()}}>
           <Text style={styles.clockInText}>下班打卡</Text>
           <Text style={[styles.clockInText,{fontSize:16}]}>16:25:56</Text>
         </TouchableOpacity>
