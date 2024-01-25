@@ -11,12 +11,26 @@ function BottomButton(props) {
     </View>
   );
 }
-export default function RelationOrg({navigation}) {
+export default function AddressBook({navigation,route}) {
+  const [pageFrom, setPageFrom] = useState('');
   const [dataArray, setDataArray] = useState([{id:'1',title:'关于学校各党支部调整结果会议的通知发布公告活动', time:'2020-10-02'},
   {id:'2',title:'关于学校各党支部调整结果会议的通知发布公告活动的通知消息广而告之所有人参会进行评审呃呃呃呃呃呃呃呃呃呃呃呃呃呃杀杀杀', time:'2020-10-02 09:00:00'},
   {id:'3',title:'关于学校各党支部调整结果会议的通知活动', time:'2020-10-02 09:00:00'},
   {id:'4',title:'关于学校各党支部调整结果会议的通知活动', time:'2020-10-02 09:00:00'},
   {id:'5',title:'关于学校各党支部调整结果会议的通知活动', time:'2020-10-02 09:00:00'}])
+  // 进入页面时，初始化页面
+  useEffect(() => {
+    init();
+  }, []);
+  // 初始化页面
+  const init = async () => {
+    console.log(route.params.from)
+    // 从哪个页面来的
+    if (route.params.from) {
+      setPageFrom(route.params.from)
+    }
+  };
+
 // 跳转联系人详情页面
 const toselect = (user)=>{
   // 改变状态
@@ -37,6 +51,36 @@ const toselect = (user)=>{
       }
     })
   );
+}
+// 提交
+const toSubmit = ()=>{
+  // 校验是否存在选中
+  let selectedOrg = dataArray.find(item=>{
+    return item.selected == true
+  })
+  if(!selectedOrg){
+    Alert.alert('请选择活动');
+    return false
+  }
+  navigation.navigate('ApplyAdd', {
+    category: 'hdqj',
+    title: '党务活动请假申请',
+    backPath: 'MyInitiatedPartyOrgApplyTab',
+    data:{
+      selectedOrg
+    }
+  });
+
+  // navigation.navigate(pageFrom, { 
+  //   to:pageFrom,
+  //   from:'RelationOrg',//从哪里来
+  //   data:{
+  //     orgList:[
+  //       selectedOrg
+  //     ]
+  //   }
+  //  });
+
 }
   return (
     <SafeAreaView edges={['bottom']} style={{flex:1}}>

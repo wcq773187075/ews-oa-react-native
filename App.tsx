@@ -68,7 +68,7 @@ import StudyReport from './src/view/component/flowApplyForm/StudyReport';
 //党务活动请假申请
 import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
 import InviteMePartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyApproval';
-import PartyOrgApply from './src/view/RoutingLevelOne/stackViews/party/PartyOrgApply';
+import PartyOrgApply from './src/view/component/flowApplyForm/PartyOrgApply';
 import RelationOrg from './src/view/RoutingLevelOne/stackViews/party/RelationOrg';
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
