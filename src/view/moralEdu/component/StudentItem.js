@@ -55,8 +55,12 @@ const styles = StyleSheet.create({
   },
   name: {
     backgroundColor: '#007EFF',
-    padding: 10,
+    height:30,
+    width:30,
+    alignItems:'center',
+    justifyContent:'center',
     marginLeft: 20,
+    
     borderRadius: 6
   }
 })

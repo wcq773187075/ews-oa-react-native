@@ -1,6 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import {
   Alert,
+  Button,
   Platform,
   StatusBar,
   StyleSheet,
@@ -102,6 +103,13 @@ import MyInitiatedMembersApplyTab from './src/view/moralEdu/membersApply/MyIniti
 import MyApprovalFundApplyTab from './src/view/moralEdu/fundApply/MyApproval';
 import MyInitiatedFundApplyTab from './src/view/moralEdu/fundApply/MyInitiated';
 import NoonBreakAudit from './src/view/moralEdu/NoonBreakAudit';
+import notifee, {
+  EventType,
+  AuthorizationStatus,
+} from '@notifee/react-native'
+
+
+
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -747,10 +755,101 @@ function AttendanceManagementTabs() {
   );
 }
 
+// 创建一个通知频道（仅Android 8.0+需要）
+async function createNotificationChannel() {
+  if (Platform.OS === 'android') {
+    try {
+      await notifee.createChannel({
+        id: 'default',
+        name: 'Default Channel',
+        // importance: notifee.Importance.HIGH,
+        vibration: true,
+      });
+    } catch (error) {
+      console.error('创建通知频道时出错:', error);
+    }
+  }
+}
+// 定义并显示本地通知
+async function displayLocalNotification() {
+  
+  await createNotificationChannel();
+  console.log("通知")
+  const notification = {
+    title: '本地通知标题',
+    body: '这是本地通知的内容',
+    android: {
+      channelId: 'default',
+    },
+    ios: {
+      sound: 'default',
+    },
+    data:{'id':'323'}
+  };
+   // 立即触发通知
+   await notifee.displayNotification(notification).then((res)=>{
+    console.log(res)
+   });
+
+   notifee.onBackgroundEvent(async ({type, detail}) => {
+    const {notification, pressAction} = detail;
+    console.log(
+      `[onBackgroundEvent] notification id: ${notification?.id},  event type: ${EventType[type]}, press action: ${pressAction?.id}`,
+    );
+    // Check if the user pressed the "Mark as read" action
+    if (
+      type === EventType.ACTION_PRESS &&
+      pressAction?.id === 'first_action_reply'
+    ) {
+      console.log('[onBackgroundEvent] ACTION_PRESS: first_action_reply');
+      // Remove the notification
+      if (notification?.id) {
+        await notifee.cancelNotification(notification?.id);
+      }
+    }
+  });
+   // 或者定时触发
+   // await notifee.scheduleNotification(notification, {
+   //   time: new Date(Date.now() + 5 * 1000), // 5秒后触发
+   // });
+ }
+
 // 第一层级路由
 function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  //判断通知权限
+  const requestUserPermission = async () => {
+    const settings = await notifee.requestPermission();
+
+    if (settings.authorizationStatus >= AuthorizationStatus.AUTHORIZED) {
+      console.log('Permission settings:', settings);
+    } else {
+      console.log('User declined permissions');
+    }
+  };
+
+  useEffect(() => {
+    (async () => {
+      await requestUserPermission();
+    })();
+  }, []);
+
+  useEffect(() => {
+    displayLocalNotification()
+    return notifee.onForegroundEvent(({ type, detail }) => {
+      switch (type) {
+        case EventType.DISMISSED:
+          console.log('User dismissed notification', detail.notification);
+          break;
+        case EventType.PRESS:
+          console.log('User pressed notification', detail.notification);
+          break;
+      }
+    });
+  }, []);
+
 
   useEffect(() => {
     Storage.get('EWS_Token_RN').then(tokenValue => {
@@ -780,7 +879,7 @@ function App() {
       )}
       <NavigationContainer>
         {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
-
+        
         <Stack.Navigator
           initialRouteName={isLoggedIn ? 'Home' : 'Login'}
           screenOptions={{
