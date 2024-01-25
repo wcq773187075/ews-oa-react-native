@@ -69,6 +69,7 @@ import StudyReport from './src/view/component/flowApplyForm/StudyReport';
 import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
 import InviteMePartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyApproval';
 import PartyOrgApply from './src/view/RoutingLevelOne/stackViews/party/PartyOrgApply';
+import RelationOrg from './src/view/RoutingLevelOne/stackViews/party/RelationOrg';
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -925,6 +926,7 @@ function App() {
                     });
                   }}
                   style={{marginRight: 15}}>
+                    
                   <Text style={{color: '#007EFF'}}>上报</Text>
                 </TouchableOpacity>
               ),
@@ -961,7 +963,11 @@ function App() {
             component={PartyOrgApply}
             options={{title: '党务活动请假申请'}}
           />
-
+          <Stack.Screen
+            name="RelationOrg"
+            component={RelationOrg}
+            options={{title: '关联活动'}}
+          />
           {/* 一级路由同级页面 */}
           <Stack.Screen
             name="Login"

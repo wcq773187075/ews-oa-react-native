@@ -38,7 +38,7 @@ const MyInitiated =({navigation})=>{
     }]
   }
   const listRequest=()=>{
-    apiPost("oa/party/life/list", RequestData).then((res)=>{
+    apiPost("oa/mobile/party/life/partylist?status=", RequestData).then((res)=>{
       setResultData(res.data.data.result);
     })  
   }

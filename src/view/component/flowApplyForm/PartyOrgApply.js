@@ -9,7 +9,7 @@ import { useNavigation } from '@react-navigation/native';
   const PartyOrgApply = forwardRef((props, ref) => {
     const navigation = useNavigation();
     const navigationGo=()=> {
-      navigation.navigate("Home")
+      navigation.navigate("RelationOrg")
     }
     const [formValue, setFormValue] = useState({
         day: '',
