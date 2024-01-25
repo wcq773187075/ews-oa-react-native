@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect} from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
 import DatePicker from 'react-native-date-picker';
 import Modal from 'react-native-modal';
@@ -8,6 +8,12 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode}) => {
     const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
     const [selectedDate, setSelectedDate] = useState(value?new Date(value):new Date());
     const [showDate, setShowDate] = useState(value);
+
+    useEffect(() => {
+        if(value){
+            setShowDate(format(value, 'yyyy-MM-dd HH:mm'));
+        }
+      }, [value]);
 
     const showDatePicker = () => {
         setIsDatePickerVisible(true);
