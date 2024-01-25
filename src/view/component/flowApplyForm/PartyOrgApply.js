@@ -1,14 +1,12 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,Button } from 'react-native'
-import React, { useState, useRef,forwardRef,useImperativeHandle } from 'react'
+import React, { useState, useRef,forwardRef,useImperativeHandle,useEffect } from 'react'
 import {Badge, Icon} from 'react-native-paper';
 import ClassWorkUploadSelectItem from '../../moralEdu/component/ClassWorkUploadSelectItem';
 import { Picker } from '@react-native-picker/picker';
 import { getCameraOrImage, getFile, getDate } from '../upLoadFile';
 import { useNavigation } from '@react-navigation/native';
 // const PartyOrgApply = ({navigation}) => {
-  const PartyOrgApply = forwardRef((route, ref) => {
-  
-    
+  const PartyOrgApply = forwardRef((props, ref) => {
     const navigation = useNavigation();
     const navigationGo=()=> {
       navigation.navigate("RelationOrg")
@@ -21,10 +19,17 @@ import { useNavigation } from '@react-navigation/native';
     const sex = [
         { label: '男', value: '男' },
         { label: '女', value: '女' },]
+    const [orgInfo, setOrgInfo] = useState({id:'',title:'',time:''})
     const [testData, setTestData] = useState({ type: '', date: '2024-01-01 11:11' });
     const [selectedValue, setSelectedValue] = useState(null);
     const [selecteOption, setSelecteOption] = useState([]);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
+    useEffect(() => {
+      if(props.route.params.data){
+        setOrgInfo(props.route.params.data.selectedOrg)
+      }
+    }, [props.route]);
+
     const pickerRef = useRef();
     // 点击进行选择时，改变展示的可选数据
     const onClickSelectButton = currentSelectKey => {
@@ -191,10 +196,17 @@ import { useNavigation } from '@react-navigation/native';
                         </TouchableOpacity>
                     </View>
                   </View>  
-                  <View style={{backgroundColor:'#FAFAFA',marginLeft:15, marginBottom:15,marginRight:15,minHeight:71}}>
-                    <Text style={{paddingLeft:15,paddingTop:12, fontSize:14, color:'#101010'}}>关于学校各党支部调整结果会议的通知活动</Text>
-                    <Text style={{paddingLeft:15,paddingTop:10, fontSize:14, color:'#777777'}}>活动时间：2023-10-01 09:00:00</Text>
+                  
+                  {
+                    (orgInfo.title=='')?'':
+                    <View style={{backgroundColor:'#FAFAFA',marginLeft:15, marginBottom:15,marginRight:15,minHeight:71}}>
+                    <Text style={{paddingLeft:15,paddingTop:12, fontSize:14, color:'#101010'}}>{orgInfo.title}</Text>
+                    <Text style={{paddingLeft:15,paddingTop:10, fontSize:14, color:'#777777'}}>活动时间：{orgInfo.time}</Text>
                   </View>  
+                  }
+                  
+
+
                 </View>
                 <View style={styles.empty} />
                 <View style={[styles.background]}>

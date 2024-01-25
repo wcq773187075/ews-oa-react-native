@@ -70,17 +70,6 @@ const toSubmit = ()=>{
       selectedOrg
     }
   });
-
-  // navigation.navigate(pageFrom, { 
-  //   to:pageFrom,
-  //   from:'RelationOrg',//从哪里来
-  //   data:{
-  //     orgList:[
-  //       selectedOrg
-  //     ]
-  //   }
-  //  });
-
 }
   return (
     <SafeAreaView edges={['bottom']} style={{flex:1}}>
