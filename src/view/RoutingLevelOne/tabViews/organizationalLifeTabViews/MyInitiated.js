@@ -109,7 +109,7 @@ const renderLoadMoreView = () => {
         ></TextInput>
       </View>
       
-      <FlatList style={{marginBottom:100}}
+      <FlatList
         data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}

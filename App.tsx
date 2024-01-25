@@ -103,6 +103,9 @@ import MyInitiatedMembersApplyTab from './src/view/moralEdu/membersApply/MyIniti
 //资助申请
 import MyApprovalFundApplyTab from './src/view/moralEdu/fundApply/MyApproval';
 import MyInitiatedFundApplyTab from './src/view/moralEdu/fundApply/MyInitiated';
+//学籍申请
+import MyApprovalSchoolStatusApplyTab from './src/view/moralEdu/schoolStatus/MyApproval';
+import MyInitiatedSchoolStatusApplyTab from './src/view/moralEdu/schoolStatus/MyInitiated';
 import NoonBreakAudit from './src/view/moralEdu/NoonBreakAudit';
 import notifee, {
   EventType,
@@ -406,7 +409,7 @@ function PartyStudyTabs() {
         name="InviteMePartyStudyTab"
         component={InviteMePartyStudyTab}
         options={{
-          title: '我的审批',
+          title: '我审批的',
           headerShown: false,
           tabBarIcon: ({focused}) => (
             <Text
@@ -547,6 +550,38 @@ function FundApplyTabs() {
     </Tab.Navigator>
   );
 }
+//学籍申请
+function SchoolStatusApplyTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="MyInitiatedSchoolStatusApplyTab" component={MyInitiatedSchoolStatusApplyTab} 
+      options={{ title: '我发起的', headerShown: false, 
+      tabBarIcon: ({focused}) => (
+        <Text
+          style={{
+            fontFamily: 'iconfont',
+            fontSize: 23,
+            color: focused ? '#007EFF' : '#ccc',
+          }}>
+          {'\ue6f5'}
+        </Text>
+      ), }} />
+      <Tab.Screen name="MyApprovalSchoolStatusApplyTab" component={MyApprovalSchoolStatusApplyTab} 
+      options={{ title: '我审批的', headerShown: false,
+      tabBarIcon: ({focused}) => (
+        <Text
+          style={{
+            fontFamily: 'iconfont',
+            fontSize: 23,
+            color: focused ? '#007EFF' : '#ccc',
+          }}>
+          {'\ue72e'}
+        </Text>
+      ) }} />
+    </Tab.Navigator>
+  );
+}
+
 function NoonBreakTabs() {
   return (
 <View style={{flex:1}}>
@@ -1253,6 +1288,7 @@ function App() {
               ),
             })}
           />
+          {/* 资金申请 */}
           <Stack.Screen name="FundApplyTabs" component={FundApplyTabs}
             options={({ navigation }) => ({
               title: "资助申请",
@@ -1263,6 +1299,25 @@ function App() {
                       category: 'zjzz',
                       title: '资助申请',
                       backPath: 'MyInitiatedMembersApplyTab'
+                    });
+                  }}
+                  style={{ marginRight: 15, }}
+                ><Text style={{ color: '#007EFF' }}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
+          {/* 学籍申请 */}
+          <Stack.Screen name="SchoolStatusApplyTabs" component={SchoolStatusApplyTabs}
+            options={({ navigation }) => ({
+              title: "学籍申请",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'xjsq',
+                      title: '学籍申请',
+                      backPath: 'MyInitiatedSchoolStatusApplyTab'
                     });
                   }}
                   style={{ marginRight: 15, }}

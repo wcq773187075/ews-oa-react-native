@@ -86,24 +86,31 @@ export function MoralEducationTab({ navigation }) {
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => navigation.navigate('GraduateList')} style={styles.commonUseItem}>
 
-                    <View style={[styles.appModuleLogo,{backgroundColor:'#664ee5'}]}>
+                    <View style={[styles.appModuleLogo,{backgroundColor:'#F3B852'}]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>毕业生风采</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => navigation.navigate('MembersApplyTabs')} style={styles.commonUseItem}>
 
-                    <View style={[styles.appModuleLogo,{backgroundColor:'#664ee5'}]}>
+                    <View style={[styles.appModuleLogo,{backgroundColor:'green'}]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>团员管理</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => navigation.navigate('FundApplyTabs')} style={styles.commonUseItem}>
 
-                    <View style={[styles.appModuleLogo,{backgroundColor:'#664ee5'}]}>
+                    <View style={[styles.appModuleLogo,{backgroundColor:'blue'}]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>学生资助</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate('SchoolStatusApplyTabs')} style={styles.commonUseItem}>
+
+                    <View style={[styles.appModuleLogo,{backgroundColor:'gray'}]}>
+                        <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>学籍管理</Text>
                 </TouchableOpacity>
             </View>
         </View>
