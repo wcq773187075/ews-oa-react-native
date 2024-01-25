@@ -66,25 +66,25 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
 
   switch (props.address) {
     case 'LeaveApplication'://请假申请
-      return <LeaveApplicationComponent ref={ComponentRef} />;
+      return <LeaveApplicationComponent route={props.route} ref={ComponentRef} />;
       case 'LeaveCancellationApplication'://销假申请
-      return <LeaveCancellationApplicationComponent ref={ComponentRef} />;
+      return <LeaveCancellationApplicationComponent route={props.route} ref={ComponentRef} />;
       case 'BusinessTripApplication'://出差申请
-      return <BusinessTripApplicationComponent ref={ComponentRef} />;
+      return <BusinessTripApplicationComponent route={props.route} ref={ComponentRef} />;
       case 'CardReplacementApplication'://补卡申请
-      return <CardReplacementApplicationComponent ref={ComponentRef} />;
+      return <CardReplacementApplicationComponent route={props.route} ref={ComponentRef} />;
       case 'OvertimeApplication'://加班申请
-      return <OvertimeApplicationComponent ref={ComponentRef} />;
+      return <OvertimeApplicationComponent route={props.route} ref={ComponentRef} />;
       case 'GoingOutApplication'://外出申请
-      return <GoingOutApplicationComponent ref={ComponentRef} />;
+      return <GoingOutApplicationComponent route={props.route} ref={ComponentRef} />;
     case 'StudyReport':
-      return <StudyReportComponent ref={ComponentRef}/>
+      return <StudyReportComponent route={props.route} ref={ComponentRef}/>
     case 'OrgLeave':
-      return <OrgApplyComponent ref={ComponentRef}/>
+      return <OrgApplyComponent route={props.route} ref={ComponentRef}/>
     case 'MemberApply':
-      return <MemberApplyComponent ref={ComponentRef}/>
+      return <MemberApplyComponent route={props.route} ref={ComponentRef}/>
     case 'StudentFundingApply':
-      return <FundApplyComponent ref={ComponentRef}/>
+      return <FundApplyComponent route={props.route} ref={ComponentRef}/>
     default:
       return null;
   }

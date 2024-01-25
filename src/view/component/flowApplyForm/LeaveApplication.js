@@ -27,7 +27,7 @@ import {
 } from '../../component/upLoadFile';
 import FormSelectItem from '../../component/FormSelectItem';
 
-export default LeaveApplication = forwardRef((props, ref) => {
+export default LeaveApplication = forwardRef((props, ref ) => {
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
@@ -239,6 +239,15 @@ return formattedDateString
     console.log('页面初始化');
     init();
   }, []);
+
+
+  useEffect(() => {
+    // 如果是从选择人员页面返回
+    // if (route.params.from == 'SelectPersonnelCommon') {
+    //   handleSelectUser(route.params.data.userList);
+    // }
+    console.log('页面路由变化了',props.route);
+  }, [props.route]);
 
   // 暴露的方法
   // 将ref绑定到组件的某个属性上
