@@ -213,7 +213,7 @@ const renderLoadMoreView = () => {
           <PickerItem name={submitTime} title='提交时间'></PickerItem>
         </View>
         
-          <FlatList style={{marginBottom:150}}
+          <FlatList 
               data={DATA}
               renderItem={renderItem}
               keyExtractor={item => item.id}

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity, Dimensions} from 'react-native';
 import BottomLine from '../../../component/BottomLine';
 import { apiGet, apiPost } from '../../../../request/http';
+import { da, tr } from 'date-fns/locale';
+import { List } from 'react-native-paper';
 
 const Item = ({ title }) => {
   let stateColor = '#FF7E00'
@@ -28,22 +30,42 @@ const MyInitiated =({navigation})=>{
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData,setHasMoreData] = useState(true)
   const [resultData, setResultData] = useState([])
-  
-  const RequestData={
-    'page':1,
-    'size':10,
-    'sorters':[{
-      'property':'endDate',
-      'direction': 'DESC'
+  const [inputValue,setInputValue]=useState('')
+  const [page, setPage]=useState(1)
+  const [param,setParam]=useState({
+    page:page,
+    size:5,
+    query:[],
+    sorters:[{
+      property:'endDate',
+      direction: 'DESC'
     }]
-  }
-  const listRequest=()=>{
-    apiPost("oa/mobile/party/life/partylist?status=", RequestData).then((res)=>{
-      setResultData(res.data.data.result);
+  })
+  const listRequest=(type)=>{
+    apiPost("oa/mobile/party/life/partylist?status=", param).then((res)=>{
+      if(res.data.success){
+        if(type) {
+          const finalData = resultData.concat(res.data.data.result)
+          setResultData((old)=>{
+            return finalData;
+          });
+        } else{
+          setResultData((old)=>{
+            return res.data.data.result;
+          });
+        }
+        
+        setParam((old)=>{
+          old.query=[];
+          return old;
+        })
+      } else{
+        Alert.alert("信息获取异常")
+      }
     })  
   }
   useEffect(()=>{
-    listRequest();
+    listRequest(true);
   }, [])
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
@@ -56,11 +78,33 @@ const MyInitiated =({navigation})=>{
   );
   loadData=()=> {
     setLoading(true);
-    listRequest()
+    setPage((old)=>{
+      return 1;
+    });
+    setParam((old)=>{
+      old.page=1;
+      return old;
+    })
+    
+    listRequest(false);
     setLoading(false)
+    setHasMoreData(true)
   }
-  const toSearch = (keyword)=>{
-    Alert.alert(keyword);
+  const toSearch = (title)=>{
+    
+    if(title!=''){
+      setParam((old)=>{
+        old.query = []
+        old.query.push({
+          fieldName:'topic',
+          value:title,
+          operator:'LIKE'
+        })
+        old.page=1;
+        return old;
+      })
+    }
+    listRequest(false);
   };
 const renderLoadMoreView = () => {
     return (
@@ -85,11 +129,10 @@ const renderLoadMoreView = () => {
   loadMoreData = () => {
     if(hasMoreData){
       setLoadingMore(true)
-      //模拟网络请求
-      setTimeout(() => {
-        setLoadingMore(false)
-        setHasMoreData(false)
-      }, 5000)
+      param.page=page+1;
+      listRequest(true);
+      setLoadingMore(false)
+      setHasMoreData(false)
     }
   }
 
@@ -103,13 +146,18 @@ const renderLoadMoreView = () => {
           returnKeyType='search'
           // placeholderTextColor="#6435c9"// = hint color
           underlineColorAndroid='transparent'// 下划线透明
+          onChangeText={(val)=>{
+              setInputValue(val);
+              toSearch(val)
+            }
+          }
           onSubmitEditing={() => {
-            toSearch("abcd");
+            toSearch(inputValue);
           }}
         ></TextInput>
       </View>
       
-      <FlatList
+      <FlatList style={{marginBottom:90}}
         data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
