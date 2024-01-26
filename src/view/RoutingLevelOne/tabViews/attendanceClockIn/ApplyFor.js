@@ -110,29 +110,6 @@ export default function ClockIn({navigation}) {
             </View>
           );
         })}
-
-        {/* <View>
-          <Text style={styles.groupTitle}>考勤打卡</Text>
-          <View style={styles.workCard}>
-            {workCard.map(item => {
-              return (
-                <TouchableOpacity
-                  onPress={navigationGo(item.path)}
-                  style={[styles.workCardItem]}
-                  key={item.title}>
-                  <View
-                    style={[
-                      styles.workCardIcon,
-                      {backgroundColor: item.backgroundColor},
-                    ]}>
-                    <Text style={styles.workCardIconText}>{item.icon}</Text>
-                  </View>
-                  <Text style={styles.workCardTitleText}>{item.title}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View> */}
       </View>
     </ScrollView>
   );
@@ -142,8 +119,8 @@ const styles = StyleSheet.create({
   container: {
     paddingTop: 20,
     paddingBottom: 30,
-    paddingLeft: 30,
-    paddingRight: 30,
+    paddingLeft: 16,
+    paddingRight: 16,
     backgroundColor: 'white',
     marginTop:15,
     marginLeft:10,
