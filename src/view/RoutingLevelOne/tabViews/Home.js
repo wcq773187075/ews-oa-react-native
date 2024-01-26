@@ -76,7 +76,7 @@ export default function Home({ navigation }) {
                 <View style={styles.tipDot}></View> 待办事项
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.tabItem}>
+            <TouchableOpacity onPress={() => navigation.navigate('ReportWorkTabs')} style={styles.tabItem}>
               <View style={styles.tabImgBox}>
                 <Image
                   style={styles.tabImg}

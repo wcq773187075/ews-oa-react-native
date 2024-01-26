@@ -302,7 +302,10 @@ const styles = StyleSheet.create({
   },
   pick: {
     width: Dimensions.get('window').width / 4,
-    fontSize: 1
+    fontSize: 1,
+    display:'flex',
+    justifyContent:'center',
+    alignItems:'center'
   },
   pickers: {
     flexDirection: 'row',

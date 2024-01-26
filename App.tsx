@@ -23,6 +23,11 @@ import My from './src/view/RoutingLevelOne/tabViews/My';
 import ToDoList from './src/view/RoutingLevelOne/stackViews/ToDoList';
 import ToDoDetail from './src/view/RoutingLevelOne/stackViews/ToDoDetail';
 import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail';
+// 工作汇报
+import ReportWrite from './src/view/RoutingLevelOne/stackViews/reportWork/ReportWrite';
+import ReportTag from './src/view/RoutingLevelOne/stackViews/reportWork/ReportTag';
+import ReportList from './src/view/RoutingLevelOne/stackViews/reportWork/ReportList';
+import ReportDetail from './src/view/RoutingLevelOne/stackViews/reportWork/ReportDetail';
 // 通讯录
 import AddressBook from './src/view/RoutingLevelOne/tabViews/AddressBook';
 import ContactInfo from './src/view/RoutingLevelOne/stackViews/address/ContactInfo';
@@ -259,6 +264,50 @@ function RoutingLevelOneTabs() {
   );
 }
 
+// 工作汇报tabs页面
+function ReportWorkTabs(){
+  return (
+    <Tab.Navigator screenOptions={{tabBarLabelStyle: styles.tabFont}}>
+      <Tab.Screen
+        name="ReportTag"
+        component={ReportTag}
+        options={{
+          title: '写汇报',
+          headerShown: false,
+          tabBarIcon: ({focused}) => (
+            <Text
+              style={{
+                fontFamily: 'iconfont',
+                fontSize: 23,
+                color: focused ? '#007EFF' : '#ccc',
+              }}>
+              {'\ue6f5'}
+            </Text>
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="ReportList"
+        component={ReportList}
+        options={{
+          title: '看汇报',
+          headerShown: false,
+          tabBarIcon: ({focused}) => (
+            <Text
+              style={{
+                fontFamily: 'iconfont',
+                fontSize: 23,
+                color: focused ? '#007EFF' : '#ccc',
+              }}>
+              {'\ue72e'}
+            </Text>
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
 // 组织生活tabs页面
 function OrganizationalLifeTabs() {
   return (
@@ -487,6 +536,7 @@ function PartyOrgApplyTabs() {
     </Tab.Navigator>
   );
 }
+
 
 //团员申请
 function MembersApplyTabs() {
@@ -939,6 +989,22 @@ function App() {
             name="RoutingLevelOneTabs"
             component={RoutingLevelOneTabs}
             options={{title: '', headerShown: false}}
+          />
+          {/* 工作汇报tab页 */}
+          <Stack.Screen
+            name="ReportWorkTabs"
+            component={ReportWorkTabs}
+            options={{title: '工作汇报'}}
+          />
+          <Stack.Screen
+            name="ReportDetail"
+            component={ReportDetail}
+            options={{title: '工作汇报'}}
+          />
+          <Stack.Screen
+            name="ReportWrite"
+            component={ReportWrite}
+            options={{title: '工作汇报'}}
           />
           {/* 组织生活tab页 */}
           <Stack.Screen
