@@ -55,10 +55,10 @@ const MyInitiated =({navigation})=>{
           });
         }
         
-        setParam((old)=>{
-          old.query=[];
-          return old;
-        })
+        // setParam((old)=>{
+        //   old.query=[];
+        //   return old;
+        // })
       } else{
         Alert.alert("信息获取异常")
       }
@@ -77,6 +77,7 @@ const MyInitiated =({navigation})=>{
     <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
   loadData=()=> {
+    console.log(")000000000000000000000"+JSON.stringify(param))
     setLoading(true);
     setPage((old)=>{
       return 1;
@@ -86,6 +87,7 @@ const MyInitiated =({navigation})=>{
       return old;
     })
     
+    console.log("======================="+JSON.stringify(param))
     listRequest(false);
     setLoading(false)
     setHasMoreData(true)
@@ -100,6 +102,12 @@ const MyInitiated =({navigation})=>{
           value:title,
           operator:'LIKE'
         })
+        old.page=1;
+        return old;
+      })
+    } else{
+      setParam((old)=>{
+        old.query = []
         old.page=1;
         return old;
       })
