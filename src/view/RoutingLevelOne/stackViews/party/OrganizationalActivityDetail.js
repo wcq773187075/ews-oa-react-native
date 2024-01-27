@@ -6,9 +6,7 @@ import SpliteLine from '../../../component/SpliteLine';
 import HTML from 'react-native-render-html';
 
 const htmlContent = {
-
     html: '<h1>Hello, world!</h1>',
-
 };
 
 

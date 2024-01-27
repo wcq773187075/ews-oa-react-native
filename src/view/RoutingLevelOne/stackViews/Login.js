@@ -35,8 +35,8 @@ export default function Login({ navigation }) {
     const headersConfig = {
         'Content-Type': 'application/json;charset=UTF-8',
     };
-    const [_username, setUsername] = useState('');
-    const [_password, setPassword] = useState('');
+    const [_username, setUsername] = useState('test2');
+    const [_password, setPassword] = useState('Sdews@8309899');
     const [_secureTextEntry, setSecureTextEntry] = useState(true)
 
     const onSecureTextEntryChang = () => {
@@ -46,8 +46,6 @@ export default function Login({ navigation }) {
 
 
     const handleLogin = async () => {
-        console.log(_username.trim())
-
         if (!_username.trim()) {
             Alert.alert(
                 '提示',
@@ -78,6 +76,7 @@ export default function Login({ navigation }) {
         }
 
         let url = 'framework/boot/user/login'
+        let userInfoUrl = 'framework/boot/info'
         const data = {
             _username: _username,
             _password: encryptPassword(_password)
@@ -89,10 +88,21 @@ export default function Login({ navigation }) {
             data,
             headers: headersConfig,
         });
-        console.log(res)
         const resData = res.data
         if (resData.success) {
-            Storage.set('EWS_Token_RN', resData.data)
+            await Storage.set('EWS_Token_RN', resData.data)
+            let token = await Storage.get('EWS_Token_RN');
+            const userRes = await axios({
+                method: 'GET',
+                url: `${BASE_URL}/${userInfoUrl}`,
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                    'Authorization': 'Bearer ' + token
+                },
+            });
+            if(userRes.data.success) {
+                await Storage.set('userInfo', userRes.data.data.userInfo)
+            }
             navigation.navigate('RoutingLevelOneTabs')
         } else {
             Alert.alert(
@@ -118,7 +128,7 @@ export default function Login({ navigation }) {
                 </View>
 
                 <View style={[styles.cellItem]}>
-                    <TextInput style={[styles.inputBox]}
+                    <TextInput style={[styles.inputBox]} placeholderTextColor={'#ccc'}
                         placeholder="请输入用户名"
                         onChangeText={_username => setUsername(_username)}
                         value={_username}
@@ -202,6 +212,7 @@ const styles = StyleSheet.create({
         paddingRight: 50,
         borderRadius: 40,
         fontSize: 16,
+        color:'#000'
     },
     loginButtonBox: {
         marginTop: 40,

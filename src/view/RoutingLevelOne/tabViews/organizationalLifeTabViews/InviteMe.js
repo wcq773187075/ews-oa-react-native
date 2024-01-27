@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity, Dimensions} from 'react-native';
 import BottomLine from '../../../component/BottomLine';
 import { apiGet, apiPost } from '../../../../request/http';
-import { da, tr } from 'date-fns/locale';
-import { List } from 'react-native-paper';
+import Api from '../../../../request/api/Api';
 
 const Item = ({ title }) => {
   let stateColor = '#FF7E00'
@@ -43,7 +42,7 @@ const InviteMe =({navigation})=>{
   })
   
   const listRequest=(type)=>{
-    apiPost("oa/mobile/party/life/partylist?status=", param).then((res)=>{
+    apiPost(Api.party.orglifeList+"?status=", param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
@@ -77,8 +76,7 @@ const InviteMe =({navigation})=>{
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
-  loadData=()=> {
-    console.log('000000000000000000000'+hasMoreData)
+  const loadData=()=> {
     setLoading(true);
     setPage((old)=>{
       return 1;
@@ -134,7 +132,7 @@ const renderLoadMoreView = () => {
 
   };
 
-  loadMoreData = () => {
+  const loadMoreData = () => {
     if(hasMoreData){
       setLoadingMore(true)
       param.page=page+1;

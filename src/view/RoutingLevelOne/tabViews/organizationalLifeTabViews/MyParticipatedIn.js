@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity,Dimensions} from 'react-native';
+import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity, Dimensions} from 'react-native';
 import BottomLine from '../../../component/BottomLine';
 import { apiGet, apiPost } from '../../../../request/http';
-
+import Api from '../../../../request/api/Api';
 
 const Item = ({ title }) => {
   let stateColor = '#FF7E00'
-  if(title.organizeStatus=='已结束') {
+  if(title.organizeStatus=='已通过'||title.organizeStatus=='已拒绝') {
       stateColor = '#7B7B7B'
   }
   return (
     <View style={styles.item}>
       <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
+      
       <View style={styles.view}>
         <Text style={styles.word}>活动地点：{title.address}</Text>
         <View style={styles.content}>
@@ -23,25 +24,48 @@ const Item = ({ title }) => {
   );
 }
 
-
 const MyParticipatedIn =({navigation})=>{
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData,setHasMoreData] = useState(true)
   const [resultData, setResultData] = useState([])
-  
-  const RequestData={
-    'page':1,
-    'size':10,
-    'sorters':[{
-      'property':'endDate',
-      'direction': 'DESC'
+  const [inputValue,setInputValue]=useState('')
+  const [page, setPage]=useState(1)
+  const [param,setParam]=useState({
+    page:page,
+    size:5,
+    query:[],
+    sorters:[{
+      property:'endDate',
+      direction: 'DESC'
     }]
+  })
+  
+  const listRequest=(type)=>{
+    apiPost(Api.party.orglifeList+"?status=", param).then((res)=>{
+      if(res.data.success){
+        if(type) {
+          const finalData = resultData.concat(res.data.data.result)
+          setResultData((old)=>{
+            return finalData;
+          });
+        } else{
+          setResultData((old)=>{
+            return res.data.data.result;
+          });
+        }
+        
+        // setParam((old)=>{
+        //   old.query=[];
+        //   return old;
+        // })
+      } else{
+        Alert.alert("信息获取异常")
+      }
+    })  
   }
   useEffect(()=>{
-    apiPost("oa/party/life/list", RequestData).then((res)=>{
-      setResultData(res.data.data.result);
-    })  
+    listRequest(true);
   }, [])
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
@@ -52,12 +76,41 @@ const MyParticipatedIn =({navigation})=>{
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
-  loadData=()=> {
+  const loadData=()=> {
     setLoading(true);
+    setPage((old)=>{
+      return 1;
+    });
+    setParam((old)=>{
+      old.page=1;
+      return old;
+    })
+    
+    listRequest(false);
     setLoading(false)
+    setHasMoreData(true)
   }
-  const toSearch = (keyword)=>{
-    Alert.alert(keyword);
+  const toSearch = (title)=>{
+    
+    if(title!=''){
+      setParam((old)=>{
+        old.query = []
+        old.query.push({
+          fieldName:'topic',
+          value:title,
+          operator:'LIKE'
+        })
+        old.page=1;
+        return old;
+      })
+    } else{
+      setParam((old)=>{
+        old.query = []
+        old.page=1;
+        return old;
+      })
+    }
+    listRequest(false);
   };
 const renderLoadMoreView = () => {
     return (
@@ -74,20 +127,18 @@ const renderLoadMoreView = () => {
         </View>
         {/* 没有更多了 */}
         <BottomLine hasMoreData={hasMoreData} />
-
       </View>
     )
 
   };
 
-  loadMoreData = () => {
+  const loadMoreData = () => {
     if(hasMoreData){
       setLoadingMore(true)
-      //模拟网络请求
-      setTimeout(() => {
-        setLoadingMore(false)
-        setHasMoreData(false)
-      }, 5000)
+      param.page=page+1;
+      listRequest(true);
+      setLoadingMore(false)
+      setHasMoreData(false)
     }
   }
 
@@ -99,15 +150,20 @@ const renderLoadMoreView = () => {
           // autoFocus={true}
           clearButtonMode='while-editing'
           returnKeyType='search'
-          placeholderTextColor="#6435c9"// = hint color
+          // placeholderTextColor="#6435c9"// = hint color
           underlineColorAndroid='transparent'// 下划线透明
+          onChangeText={(val)=>{
+              setInputValue(val);
+              toSearch(val)
+            }
+          }
           onSubmitEditing={() => {
-            toSearch("abcd");
+            toSearch(inputValue);
           }}
         ></TextInput>
       </View>
       
-      <FlatList style={{marginBottom:50, height:Dimensions.get('window').height*0.7}}
+      <FlatList style={{marginBottom:90}}
         data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
