@@ -5,9 +5,9 @@ import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 
 const Item = ({ title }) => {
-  let stateColor = '#FF7E00'
-  if(title.organizeStatus=='已通过'||title.organizeStatus=='已拒绝') {
-      stateColor = '#7B7B7B'
+  let stateColor = '#7B7B7B'
+  if(title.organizeStatus=='进行中') {
+      stateColor = '#FF7E00'
   }
   return (
     <View style={styles.item}>
@@ -17,7 +17,7 @@ const Item = ({ title }) => {
         <Text style={styles.word}>活动地点：{title.address}</Text>
         <View style={styles.content}>
             <Text style={styles.word}>活动时间：{title.activeDate}</Text>
-            <Text style={{fontSize:14, color:stateColor}}>进行中</Text>
+            <Text style={{fontSize:14, color:stateColor}}>{title.organizeStatus}</Text>
         </View>
       </View>
     </View>
