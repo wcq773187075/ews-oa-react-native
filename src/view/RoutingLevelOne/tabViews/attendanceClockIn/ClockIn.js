@@ -14,6 +14,7 @@ import {
   Pressable,
   Platform,
   TouchableOpacity,
+  PermissionsAndroid,
 } from 'react-native';
 import {useState, useEffect} from 'react';
 import {
@@ -21,7 +22,9 @@ import {
   ToClock,
 } from '../../../../request/api/attendanceClockIn';
 import {getDictValueList} from '../../../../request/api/dict';
-import  Geolocation  from '@react-native-community/geolocation';
+// import  Geolocation  from '@react-native-community/geolocation';
+// import { init, Geolocation,setNeedAddress, setAllowsBackgroundLocationUpdates ,GeoLanguage} from "react-native-amap-geolocation"
+import axios from 'react-native-axios';
 
 
 
@@ -228,7 +231,7 @@ export default function ClockIn({navigation}) {
       clockTime:clockInfo.currentClockTime,
       clockType:clockInfo.currentType,
       // realClockTime:currentTime.substring(0, 5)
-      realClockTime:'10:10'
+      realClockTime:'19:31'
     };
     console.log('打卡请求参数',params);
 
@@ -253,36 +256,80 @@ export default function ClockIn({navigation}) {
       Alert.alert(res.data.msg);
     }
   };
-
+  const getLocationName = async(longitude,latitude)=>{
+    const response = await axios.get(
+      // `https://restapi.amap.com/v3/geocode/regeo?location=${longitude},${latitude}&key=f912bc57337c89306be60f36d1c5cd5a`
+      `https://restapi.amap.com/v3/geocode/regeo?location=${longitude},${latitude}&key=2cfb9a097e52ba614947b6e1aefd5d6a&radius=1000&extensions=all`
+    );
+    console.log('Location Description:', JSON.stringify(response));
+  }
   /**
    * 获取当前位置
    */
   const getPosition = async()=>{
-    const geo_success = (info)=>{
-      const result = info.coords.latitude+","+info.coords.longitude
-      Alert.alert(JSON.stringify(result))
-    }
-    const geo_error = (error)=>{
-      Alert.alert(JSON.stringify(error))
-    }
+    // const geo_success = (info)=>{
+    //   const result = info.coords.latitude+","+info.coords.longitude
+    //   Alert.alert(JSON.stringify(result))
+    // }
+    // const geo_error = (error)=>{
+    //   Alert.alert(JSON.stringify(error))
+    // }
 
-    Geolocation.getCurrentPosition(geo_success,geo_error);
+    // Geolocation.getCurrentPosition(geo_success,geo_error);
 
+    // 获取权限
+    const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,{
+      title:'定位权限',
+      message:'App需要使用您的位置信息以提供相关功能。'
+    })
+    if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+      getLocationName('117.145411','36.660926')
+
+      // init({
+      //   android:'ce3e43cd9c5705e1a60f4420f62e6c0b'
+      // }).then(res=>{
+      //   getLocationName('117.145411','36.660926')
+      //   // 获取经纬度
+      //   //   Geolocation.getCurrentPosition((location)=>{
+      //   //   console.log('位置',location);
+      //   //   Alert.alert(JSON.stringify(location))
+      //   // },err=>{
+      //   //   console.log('位置错误',err);
   
+      //   //   Alert.alert(JSON.stringify(err))
+  
+      //   // },{
+      //   //   enableHeightAccuracy:true,
+      //   // })
+  
+  
+      // })
+    }
     
+
+    
+
+
+  }
+
+  /**
+   * 高德地图根据经纬度获取位置信息
+   */
+  const getLocationGaoDe = async()=>{
+
   }
 
   /**
    * 动态表单start
    */
-  const init = () => {
+  const initPage = () => {
     getAttendanceInfo();
   };
 
   // 初始化
   useEffect(() => {
     getPosition()
-    init();
+    initPage();
   }, []);
   return (
     <ScrollView style={{flex: 1}} edges={['bottom']}>
