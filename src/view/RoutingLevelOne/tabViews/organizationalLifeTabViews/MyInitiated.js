@@ -77,7 +77,7 @@ const MyInitiated =({navigation})=>{
     <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
   loadData=()=> {
-    console.log(")000000000000000000000"+JSON.stringify(param))
+    console.log("------------------------"+hasMoreData)
     setLoading(true);
     setPage((old)=>{
       return 1;
@@ -87,7 +87,6 @@ const MyInitiated =({navigation})=>{
       return old;
     })
     
-    console.log("======================="+JSON.stringify(param))
     listRequest(false);
     setLoading(false)
     setHasMoreData(true)
