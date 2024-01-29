@@ -203,7 +203,6 @@ const ClockButton = ({type, handleClock, isInRange}) => {
   };
 
   let currentStatus = status[currentType];
-  currentStatus = null
   if (currentStatus) {
     return (
       <TouchableOpacity
