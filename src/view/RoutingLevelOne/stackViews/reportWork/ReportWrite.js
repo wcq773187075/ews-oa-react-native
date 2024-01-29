@@ -6,7 +6,7 @@ import { Picker } from '@react-native-picker/picker';
 import { getCameraOrImage, getFile, getDate } from '../../../component/upLoadFile';
 import {Badge, Icon} from 'react-native-paper';
 
-export default function ReportWrite({ route, ref }) {
+export default function ReportWrite({  }) {
     const sex = [
         { label: '男', value: '男' },
         { label: '女', value: '女' },]

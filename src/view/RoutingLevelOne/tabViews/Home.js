@@ -1,11 +1,145 @@
-import React from 'react'
-import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform,Dimensions } from 'react-native';
+import React, { useEffect, useRef } from 'react'
+import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform,Dimension,AppState, BackHandler } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Storage from '../../../Storage';
-
+import notifee, {
+  AndroidImportance,
+  EventType
+} from '@notifee/react-native';
+import { da } from 'date-fns/locale';
 export default function Home({ navigation }) {
+
+  let connection;
+  let connectStatus=false;
+
+  const appState = useRef(AppState.currentState); 
+
+  // 创建一个通知频道（仅Android 8.0+需要）
+async function createNotificationChannel() {
+  if (Platform.OS === 'android') {
+    try {
+      await notifee.createChannel({
+        id: 'default',
+        name: '智慧校园',
+        importance: AndroidImportance.HIGH,
+        vibration: true,
+      });
+    } catch (error) {
+      console.error('创建通知频道时出错:', error);
+    }
+  }
+}
+// 定义并显示本地通知
+async function displayLocalNotification(title,content,data) {
+
+  await createNotificationChannel();
+  const notification = {
+    title: title,
+    body: content,
+    android: {
+      channelId: 'default',
+      pressAction: {
+        id: 'default Press Action',
+        launchActivity: 'default', // 或者指定启动的Activity名称
+        intent: {
+          data: { screen: 'YourTargetScreen' }, // 可以传递需要的数据
+        },
+      },
+    },
+    ios: {
+      sound: 'default',
+    },
+    data: data
+  };
+  // 立即触发通知
+  await notifee.displayNotification(notification).then((res) => {
+    console.log(res)
+  });
+  // 或者定时触发
+  // await notifee.scheduleNotification(notification, {
+  //   time: new Date(Date.now() + 5 * 1000), // 5秒后触发
+  // });
+}
+
+  useEffect(() => {
+    notifee.onBackgroundEvent(async ({ type, detail }) => {
+      const { notification, pressAction } = detail;
+  
+      // console.log(detail)
+      console.log(
+        `[onBackgroundEvent] notification id: ${notification?.id},  event type: ${EventType[type]}, press action: ${pressAction}`,
+      );
+      // Check if the user pressed the "Mark as read" action
+      console.log(type+"="+EventType.PRESS)
+      if (
+        type === EventType.PRESS
+      ) {
+        navigation.navigate('News')
+        // Remove the notification
+        if (notification?.id) {
+          await notifee.cancelNotification(notification?.id);
+        }
+      }
+    });
+    return notifee.onForegroundEvent(({ type, detail }) => {
+      switch (type) {
+        case EventType.DISMISSED:
+          navigation.navigate('Home');
+          console.log('User dismissed notification', detail.notification);
+          break;
+        case EventType.PRESS:
+          navigation.navigate('GraduateList');
+          // Linking.openURL('/MyWork').catch(err => console.error('An error occurred', err));
+          console.log('User pressed notification', detail.notification);
+          break;
+      }
+    });
+    
+  }, []);
+
+  useEffect(()=>{
+    initWebsocket();
+  },[]);
+
+
+  const initWebsocket=()=>{
+    connection = new WebSocket("wss://oadev.ewsoftware.cn/message/dev")
+    connection.onopen = function(event) {
+        console.log(event)
+        connectStatus=true;
+        console.log("服务器已连接");
+
+    }
+    connection.onmessage = function(event) {
+        console.log(event)
+        let data  =JSON.parse(event.data)
+        if(data.type=='Message'){
+          displayLocalNotification(data.title,data.content,data.data);
+        }
+      
+        // that.list.push(JSON.parse(event.data));
+    }
+    //连接断开
+    connection.onclose=(event)=>{
+        console.log(event)
+        connectStatus=false;
+        console.log("连接已断开！")
+        setTimeout(()=>{
+            initWebsocket();
+        },5000);
+    }
+    connection.onerror=(event)=>{
+        console.log(event);
+        connectStatus=false;
+        console.log("服务连接异常")
+        // setTimeout(()=>{
+        //     initWebsocket();
+        // },1000);
+      }
+  }
+
 
   let ImageData = [
     {
