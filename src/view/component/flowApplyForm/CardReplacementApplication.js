@@ -333,7 +333,7 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
         <View style={formItemStyles.empty} />
 
         {/* 说明附件 */}
-        <View style={{backgroundColor: 'white'}}>
+        {/* <View style={{backgroundColor: 'white'}}>
           <View style={[formItemStyles.label]}>
             <View style={{marginRight: 30, flexDirection: 'row'}}>
               <Text style={formItemStyles.lableFont}>附件说明</Text>
@@ -353,9 +353,9 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </View> */}
         {/* 附件预览 start*/}
-        <View
+        {/* <View
           style={[
             {backgroundColor: 'white', paddingBottom: 10, marginBottom: 10},
           ]}>
@@ -386,7 +386,7 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
                 );
               })
             : ''}
-        </View>
+        </View> */}
         {/* 附件预览 end*/}
       </View>
 
