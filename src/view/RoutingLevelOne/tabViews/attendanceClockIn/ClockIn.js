@@ -203,6 +203,7 @@ const ClockButton = ({type, handleClock, isInRange}) => {
   };
 
   let currentStatus = status[currentType];
+  currentStatus = null
   if (currentStatus) {
     return (
       <TouchableOpacity
@@ -221,7 +222,7 @@ const ClockButton = ({type, handleClock, isInRange}) => {
     return (
       <View style={[styles.clockCompleteImg]}>
         <Image
-          style={{width: '100%', height: '100%'}}
+          style={{width: 130, height: 130,resizeMode: 'contain'}}
           source={require('../../../../assets/img/clockComplete.png')}
         />
       </View>
@@ -647,7 +648,7 @@ const styles = StyleSheet.create({
   clockCompleteImg: {
     marginTop: 44,
     height: 130,
-    width: 170,
+    width: 130,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
