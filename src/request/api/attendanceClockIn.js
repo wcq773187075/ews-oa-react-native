@@ -4,7 +4,7 @@ const Api =  {
     ApplyList :'oa/mobile/flow/process/applyList',
     TodayAttendanceInfo :'oa/mobile/clock/todayAttendanceInfo',
     ToClock :'oa/mobile/clock/clock',
-    CheckType :'oa/mobile/clock/check/',
+    ClockCheck :'oa/mobile/clock/check/',
 }
 
 // 获取应用列表
@@ -19,6 +19,12 @@ export function getTodayAttendanceInfo() {
 // 打卡
 export function ToClock(data) {
     return apiPost(Api.ToClock,data)
+}
+
+// 检查是否存在各类申请单(外勤打卡的时候)
+export function ClockCheck(type) {
+    console.log(Api.ClockCheck+type);
+    return apiGet(Api.ClockCheck+type)
 }
 
 
