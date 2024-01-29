@@ -26,6 +26,8 @@ import {
   getFile,
 } from '../../component/upLoadFile';
 import FormSelectItem from '../../component/FormSelectItem';
+import {getReplaceClock} from '../../../request/api/attendanceClockIn'
+import { format } from 'date-fns';
 
 
 export default CardReplacementApplication = forwardRef((props, ref) => {
@@ -36,7 +38,7 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
     fileList: [],
     replaceDate: undefined, //补卡日期
     abnormalTime: undefined, //补卡班次
-    normalTime: '2022-01-24', //补卡时间
+    normalTime: '', //补卡时间
     reason: '', //请假事由
   });
   const pickerRef = useRef();
@@ -129,31 +131,50 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
       fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
     }
   };
+  /**
+   * 当补卡班次改变，赋值补卡时间
+   */
+  const onAbnormalTimeChange = async (item)=>{
+    let data = JSON.parse(item)
+    if(data){
+      setFormValue({...formValue, abnormalTime: data.clockTime,
+        normalTime: data.clockDate.substring(0, 10)+' '+data.clockTime
+      });
+    }
+    
+
+  }
 
   /**
    * 当补卡日期改变，调用接口获取补卡班次列表
    */
   const onReplaceDateChange = async (text)=>{
     setFormValue({...formValue, replaceDate: text});
+    let date = format(text, 'yyyy-MM-dd')
+    const res = await getReplaceClock(date)
+    if(res.data.success){
+      console.log('获取的补卡班次',res.data.data);
+      const clockTypes = {
+        in:'上班',
+        out:'下班',
+        overtime: '加班',
+      }
+      res.data.data.forEach(item=>{
 
-    setDictOptions({
-      ...DictOptions,
-      abnormalTimeOptions:[
-        {
-         label:'1',
-          value:1
-        },
-        {
-          label:'2',
-           value:2
-         },
-      ]
-    })
-    // 测试改变补卡时间
-    setFormValue({
-      ...formValue,
-      normalTime: '2022-01-22'
-    })
+        item.label = item.realClockTime + clockTypes[item.clockType] +'缺卡'
+        item.value = JSON.stringify(item)
+      })
+
+      setDictOptions({
+        ...DictOptions,
+        abnormalTimeOptions:[... res.data.data]
+      })
+    }else{
+      Alert.alert(res.data.msg)
+    }
+
+   
+    
   }
 
   /**
@@ -194,8 +215,9 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
    */
   const handleFormData = () => {
     let params = {...formValue};
-    params.startTime = getDate(params.startTime);
-    params.endTime = getDate(params.endTime);
+    console.log(params);
+    params.replaceDate = getDate(params.replaceDate);
+    params.normalTime = getDate(params.normalTime);
     return params;
   };
 
@@ -220,6 +242,8 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
    * @param validate 是否校验表单，默认是true
    */
   const returnData = async (validate = true) => {
+    console.log( handleFormData());
+    return false
     // 如果不校验，直接返回form数据
     if (!validate) {
       return handleFormData();
@@ -316,7 +340,7 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
           require={true}
           spliteLine={true}
           onChangeText={text => {
-            setFormValue({...formValue, abnormalTime: text});
+            onAbnormalTimeChange(text);
           }}
         />
         {/* 补卡时间 */}

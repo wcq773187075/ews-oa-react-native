@@ -5,6 +5,7 @@ const Api =  {
     TodayAttendanceInfo :'oa/mobile/clock/todayAttendanceInfo',
     ToClock :'oa/mobile/clock/clock',
     ClockCheck :'oa/mobile/clock/check/',
+    ReplaceClock :'oa/mobile/replaceClock/abnormalRecord/',
 }
 
 // 获取应用列表
@@ -25,6 +26,12 @@ export function ToClock(data) {
 export function ClockCheck(type) {
     console.log(Api.ClockCheck+type);
     return apiGet(Api.ClockCheck+type)
+}
+
+// 补卡申请，根据日期获取当前补卡班次
+export function getReplaceClock(date) {
+    console.log('请求路径'+Api.ReplaceClock+date);
+    return apiGet(Api.ReplaceClock+date)
 }
 
 
