@@ -34,8 +34,6 @@ export default function Login({navigation}){
 
 
     const handleLogin = async () => {
-        console.log(_username.trim())
-
         if (!_username.trim()) {
             Alert.alert(
               '提示',
@@ -66,6 +64,7 @@ export default function Login({navigation}){
         }
 
         let url = 'framework/boot/user/login'
+        let userInfoUrl = 'framework/boot/user/info'
         const data = {
             _username: _username,
             _password: encryptPassword(_password)
@@ -77,10 +76,18 @@ export default function Login({navigation}){
             data,
             headers: headersConfig,
         });
-        console.log(res)
         const resData = res.data
         if (resData.success) {
             Storage.set('EWS_Token_RN', resData.data)
+            const userRes = await axios({
+                method: 'GET',
+                url: `${BASE_URL}/${userInfoUrl}`,
+                headers: headersConfig,
+            });
+            if(userRes.data.success) {
+                console.log("----------------------------"+JSON.stringify(userRes.data.data))
+                Storage.set('userInfo', userRes.data.data)
+            }
             navigation.navigate('RoutingLevelOneTabs')
         } else {
             Alert.alert(

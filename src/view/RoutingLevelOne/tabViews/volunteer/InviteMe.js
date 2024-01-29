@@ -1,63 +1,22 @@
-import React, { useState } from 'react'
-import {  ActivityIndicator,View, FlatList, StyleSheet, Text, StatusBar, Button,Alert, TextInput, Dimensions } from 'react-native';
+import React, { useState, useEffect } from 'react'
+import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity, Dimensions} from 'react-native';
 import BottomLine from '../../../component/BottomLine';
-
-const DATA = [
-  
-  {
-    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '进行中'
-  },
-  {
-    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '进行中'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d72',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d73',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d74',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d75',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '进行中'
-  }
-];
-
+import { apiGet, apiPost } from '../../../../request/http';
+import Api from '../../../../request/api/Api';
 
 const Item = ({ title }) => {
+  let stateColor = '#7B7B7B'
+  if(title.organizeStatus=='进行中') {
+      stateColor = '#FF7E00'
+  }
   return (
     <View style={styles.item}>
-      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
       <View style={styles.view}>
-        <Text style={styles.word}>活动地点：{title.port}</Text>
+        <Text style={styles.word}>活动地点：{title.address}</Text>
         <View style={styles.content}>
-            <Text style={styles.word}>活动时间：{title.time}</Text>
-            <Text style={styles.word}>{title.state}</Text>
+            <Text style={styles.word}>活动时间：{title.activeDate}</Text>
+            <Text style={styles.word}>{title.volunteerStatus}</Text>
         </View>
       </View>
 
@@ -65,25 +24,93 @@ const Item = ({ title }) => {
   );
 }
 
-const InviteMe =()=>{
+const InviteMe =({navigation})=>{
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData,setHasMoreData] = useState(true)
-  const renderItem = ({ item }) => (
-    <Item title={item} />
-  );
-  const toSearch = (keyword)=>{
-    
-  };
-  loadData=()=> {
-    setLoading(true);
-    setLoading(false)
+  const [resultData, setResultData] = useState([])
+  const [inputValue,setInputValue]=useState('')
+  const [page, setPage]=useState(1)
+  const [param,setParam]=useState({
+    page:page,
+    size:5,
+    query:[],
+    sorters:[{
+      property:'endDate',
+      direction: 'DESC'
+    }]
+  })
+  const listRequest=(type)=>{
+    apiPost(Api.party.volunteerList+"?status=", param).then((res)=>{
+      if(res.data.success){
+        if(type) {
+          const finalData = resultData.concat(res.data.data.result)
+          setResultData((old)=>{
+            return finalData;
+          });
+        } else{
+          setResultData((old)=>{
+            return res.data.data.result;
+          });
+        }
+      } else{
+        Alert.alert("信息获取异常")
+      }
+    })  
   }
-  const renderLoadMoreView = () => {
+  useEffect(()=>{
+    listRequest(true);
+  }, [])
+  // 传入路由名称，跳转
+  const navigationGo = (path, id) => {
+    if (path) {
+      navigation.navigate(path, {id:id});
+    }
+  };
+  const renderItem = ({ item }) => (
+    <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
+  );
+  const loadData=()=> {
+    setLoading(true);
+    setPage((old)=>{
+      return 1;
+    });
+    setParam((old)=>{
+      old.page=1;
+      return old;
+    })
+    
+    listRequest(false);
+    setLoading(false)
+    setHasMoreData(true)
+  }
+  const toSearch = (title)=>{
+    
+    if(title!=''){
+      setParam((old)=>{
+        old.query = []
+        old.query.push({
+          fieldName:'topic',
+          value:title,
+          operator:'LIKE'
+        })
+        old.page=1;
+        return old;
+      })
+    } else{
+      setParam((old)=>{
+        old.query = []
+        old.page=1;
+        return old;
+      })
+    }
+    listRequest(false);
+  };
+const renderLoadMoreView = () => {
     return (
       <View>
         {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
           <ActivityIndicator
             style={styles.indicator}
             size={"small"}
@@ -94,25 +121,19 @@ const InviteMe =()=>{
         </View>
         {/* 没有更多了 */}
         <BottomLine hasMoreData={hasMoreData} />
-
       </View>
     )
 
   };
 
-  loadMoreData = () => {
-    if (hasMoreData) {
+  const loadMoreData = () => {
+    if(hasMoreData){
       setLoadingMore(true)
-      //模拟网络请求
-      // Alert.alert("加载更多");
-      setTimeout(() => {
-        setLoadingMore(false)
-        setHasMoreData(false)
-      }, 5000)
+      param.page=page+1;
+      listRequest(true);
+      setLoadingMore(false)
+      setHasMoreData(false)
     }
-  }
-  onProcessItem = () => {
-
   }
 
   return (
@@ -125,14 +146,19 @@ const InviteMe =()=>{
           returnKeyType='search'
           // placeholderTextColor="#6435c9"// = hint color
           underlineColorAndroid='transparent'// 下划线透明
+          onChangeText={(val)=>{
+              setInputValue(val);
+              toSearch(val)
+            }
+          }
           onSubmitEditing={() => {
-            toSearch("abcd");
+            toSearch(inputValue);
           }}
         ></TextInput>
       </View>
       
-      <FlatList style={{marginBottom:100,height:Dimensions.get('window').height*0.7}}
-        data={DATA}
+      <FlatList style={{marginBottom:90}}
+        data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ItemSeparatorComponent={() => {
@@ -150,10 +176,6 @@ const InviteMe =()=>{
     </View>
   )
 }
-
-
-
-
 
 const styles = StyleSheet.create({
   container: {
@@ -213,8 +235,6 @@ const styles = StyleSheet.create({
     flexDirection:'row',
     justifyContent:'center',
     alignItems:'center',
-    
   }
 });
-
 export default InviteMe;

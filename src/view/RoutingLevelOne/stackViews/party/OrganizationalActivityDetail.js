@@ -4,24 +4,50 @@ import {apiGet, apiPost} from '../../../../request/http';
 import DetailItem from '../../../component/DetailItem';
 import SpliteLine from '../../../component/SpliteLine';
 import HTML from 'react-native-render-html';
-
-const htmlContent = {
-    html: '<h1>Hello, world!</h1>',
-};
+import Api from '../../../../request/api/Api';
 
 
 const ActivityInfo =(props)=>{
   const [resultData, setResultData] = useState({})
   const activityId = props.route.params.id
   useEffect(()=>{
-    apiGet('oa/party/life/detail/' + activityId).then((res)=>{
-        setResultData(res.data.data);
+    apiGet(Api.party.orglifeDetail + activityId).then((res)=>{
+        const obj = res.data.data;
+        obj.htmlContent = {
+            html:JSON.stringify(obj.detail)
+        }
+        let users = [];
+        users = obj.userIds;
+        let leaves = users.filter(user => 'leave'===user.status)
+        let signs = users.filter(user => 'sign'===user.status)
+        obj.leaves = leaves;
+        obj.signs = signs;
+        obj.signInfo = signs.length+'/'+users.length+'人'
+        obj.leaveInfo = leaves.length+'/'+users.length+'人'
+        if(obj.signRange){
+            obj.positionName = JSON.parse(obj.signRange).positionName
+        }
+        
+        setResultData(obj);
       })  
   }, [])
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {
-      props.navigation.navigate(path, {id:id});
+        if(path==='SignInPeople') {
+            if(resultData.signs.length===0){
+                Alert.alert("暂无签到人员")
+                return
+            }
+            props.navigation.navigate(path, {users:resultData.signs, signInfo:resultData.signInfo});    
+        }
+        if(path==='LeavePeople'&&resultData.leaves.length===0) {
+            if(resultData.leaves.length===0){
+                Alert.alert("暂无请假人员")
+                return
+            }
+            props.navigation.navigate(path, {users:resultData.leaves});    
+        }
     }
   };
   return(
@@ -43,7 +69,8 @@ const ActivityInfo =(props)=>{
                     <Text style={styles.texts}>活动详情</Text>
                     <SpliteLine/>
                     <View style={styles.detail}>
-                        <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} />
+                        <HTML contentWidth={Dimensions.get('window').width} source={{'html':resultData.detail}} />
+                        {/* <HTML contentWidth={Dimensions.get('window').width} source={resultData.htmlContent} /> */}
                     </View>
                 </View>
 
@@ -51,19 +78,19 @@ const ActivityInfo =(props)=>{
 
                 <View style={[styles.container,{paddingLeft:10,paddingRight:10}]}>
                       <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
-                          <DetailItem title='签到人员' detail='20/39人' ></DetailItem>
+                          <DetailItem title='签到人员' detail={resultData.signInfo} ></DetailItem>
                           <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
                       </TouchableOpacity>
                       <SpliteLine/>
                       <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('LeavePeople', resultData.id) }}>
-                          <DetailItem title='请假人员' detail='20/39人' ></DetailItem>
+                          <DetailItem title='请假人员' detail={resultData.leaveInfo} ></DetailItem>
                           <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
                       </TouchableOpacity>
                       <SpliteLine/>
-                      <View><DetailItem title='签到时间' detail={resultData.endTime}></DetailItem></View>
+                      <View><DetailItem title='签到时间' detail={resultData.signEndTime}></DetailItem></View>
                       <SpliteLine/>
                       <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
-                          <DetailItem title='签到地点' detail='20/39人' ></DetailItem>
+                          <DetailItem title='签到地点' detail={resultData.positionName} ></DetailItem>
                           <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
                       </TouchableOpacity>
                 </View>
@@ -120,7 +147,7 @@ const styles = StyleSheet.create({
       },
       studentBox:{
         backgroundColor:'#fff',
-        height:50,
+        minHeight:50,
         display:'flex',
         flexDirection:'row',
         justifyContent:'flex-start',

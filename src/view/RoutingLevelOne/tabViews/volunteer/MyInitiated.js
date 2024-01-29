@@ -11,12 +11,12 @@ const Item = ({ title }) => {
   }
   return (
     <View style={styles.item}>
-      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
       <View style={styles.view}>
-        <Text style={styles.word}>活动地点：{title.port}</Text>
+        <Text style={styles.word}>活动地点：{title.address}</Text>
         <View style={styles.content}>
-            <Text style={styles.word}>活动时间：{title.time}</Text>
-            <Text style={styles.word}>{title.state}</Text>
+            <Text style={styles.word}>活动时间：{title.activeDate}</Text>
+            <Text style={styles.word}>{title.volunteerStatus}</Text>
         </View>
       </View>
 
@@ -41,8 +41,7 @@ const MyInitiated =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
-    console.log(Api.party.orglifeList)
-    apiPost(Api.party.orglifeList+"?status=", param).then((res)=>{
+    apiPost(Api.party.volunteerList+"?status=", param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
@@ -54,11 +53,6 @@ const MyInitiated =({navigation})=>{
             return res.data.data.result;
           });
         }
-        
-        // setParam((old)=>{
-        //   old.query=[];
-        //   return old;
-        // })
       } else{
         Alert.alert("信息获取异常")
       }
