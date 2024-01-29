@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Alert,
   Button,
@@ -7,9 +7,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
-  Linking
 } from 'react-native';
-import { NavigationContainer, useNavigation } from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 // 路由引入start
@@ -24,6 +23,9 @@ import My from './src/view/RoutingLevelOne/tabViews/My';
 import ToDoList from './src/view/RoutingLevelOne/stackViews/ToDoList';
 import ToDoDetail from './src/view/RoutingLevelOne/stackViews/ToDoDetail';
 import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail';
+// 通知公告
+import NoticeList from './src/view/RoutingLevelOne/stackViews/notice/NoticeList';
+import NoticeDetail from './src/view/RoutingLevelOne/stackViews/notice/NoticeDetail';
 // 工作汇报
 import ReportWrite from './src/view/RoutingLevelOne/stackViews/reportWork/ReportWrite';
 import ReportTag from './src/view/RoutingLevelOne/stackViews/reportWork/ReportTag';
@@ -858,6 +860,66 @@ function AttendanceManagementTabs() {
     </Tab.Navigator>
   );
 }
+
+// 创建一个通知频道（仅Android 8.0+需要）
+async function createNotificationChannel() {
+  if (Platform.OS === 'android') {
+    try {
+      await notifee.createChannel({
+        id: 'default',
+        name: 'Default Channel',
+        // importance: notifee.Importance.HIGH,
+        vibration: true,
+      });
+    } catch (error) {
+      console.error('创建通知频道时出错:', error);
+    }
+  }
+}
+// 定义并显示本地通知
+async function displayLocalNotification() {
+
+  await createNotificationChannel();
+  console.log("通知")
+  const notification = {
+    title: '本地通知标题',
+    body: '这是本地通知的内容',
+    android: {
+      channelId: 'default',
+    },
+    ios: {
+      sound: 'default',
+    },
+    data: { 'id': '323' }
+  };
+  // 立即触发通知
+  await notifee.displayNotification(notification).then((res) => {
+    console.log(res)
+  });
+
+  notifee.onBackgroundEvent(async ({ type, detail }) => {
+    const { notification, pressAction } = detail;
+    console.log(
+      `[onBackgroundEvent] notification id: ${notification?.id},  event type: ${EventType[type]}, press action: ${pressAction?.id}`,
+    );
+    // Check if the user pressed the "Mark as read" action
+    if (
+      type === EventType.ACTION_PRESS &&
+      pressAction?.id === 'first_action_reply'
+    ) {
+      console.log('[onBackgroundEvent] ACTION_PRESS: first_action_reply');
+      // Remove the notification
+      if (notification?.id) {
+        await notifee.cancelNotification(notification?.id);
+      }
+    }
+  });
+  // 或者定时触发
+  // await notifee.scheduleNotification(notification, {
+  //   time: new Date(Date.now() + 5 * 1000), // 5秒后触发
+  // });
+}
+
 // 第一层级路由
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -880,7 +942,19 @@ function App() {
     })();
   }, []);
 
-
+  useEffect(() => {
+    displayLocalNotification()
+    return notifee.onForegroundEvent(({ type, detail }) => {
+      switch (type) {
+        case EventType.DISMISSED:
+          console.log('User dismissed notification', detail.notification);
+          break;
+        case EventType.PRESS:
+          console.log('User pressed notification', detail.notification);
+          break;
+      }
+    });
+  }, []);
 
 
   useEffect(() => {
@@ -899,10 +973,7 @@ function App() {
       </View>
     );
   }
-  function useNavigationRef() {  
-    const navigation=useNavigation();
-    return navigation;  
-  }
+
   return (
     <SafeAreaView style={[styles.box]}>
       {Platform.OS != 'ios' && (
@@ -916,7 +987,6 @@ function App() {
         {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
 
         <Stack.Navigator
-
           initialRouteName={isLoggedIn ? 'Home' : 'Login'}
           screenOptions={{
             headerStyle: {
@@ -955,6 +1025,9 @@ function App() {
             component={ReportWrite}
             options={{ title: '工作汇报' }}
           />
+          {/* 通知公告 */}
+          <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
+          <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告' }} />
           {/* 组织生活tab页 */}
           <Stack.Screen
             name="OrganizationalLifeTabs"
@@ -1197,7 +1270,14 @@ function App() {
             name="ClassWork"
             component={ClassWorkTabs}
             options={({ navigation }) => ({
-              title: '班主任工作'
+              title: '班主任工作',
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('Home')}
+                  style={{ marginRight: 15 }}>
+                  <Text style={{ color: '#007EFF' }}>发布</Text>
+                </TouchableOpacity>
+              ),
             })}></Stack.Screen>
           <Stack.Screen
             name="StudentDetail"

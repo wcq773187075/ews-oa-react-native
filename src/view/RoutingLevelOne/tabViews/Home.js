@@ -173,8 +173,8 @@ async function displayLocalNotification(title,content,data) {
         {/* 公告 */}
         <View style={styles.noticeBox}>
           <Text style={styles.noticeTag}>公告</Text>
-          <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail">关于2024元旦学校放假通知关于2024元旦学校放假通知</Text>
-          <TouchableOpacity onPress={() => navigation.navigate('')} >
+          <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => navigation.navigate('NoticeDetail',{id:''})} >关于2024元旦学校放假通知关于2024元旦学校放假通知</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('NoticeList')} >
             <Text style={styles.noticeMore}>更多</Text>
           </TouchableOpacity>
         </View>
