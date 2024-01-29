@@ -35,7 +35,7 @@ export default function Login({ navigation }) {
     const headersConfig = {
         'Content-Type': 'application/json;charset=UTF-8',
     };
-    const [_username, setUsername] = useState('test2');
+    const [_username, setUsername] = useState('dev');
     const [_password, setPassword] = useState('Sdews@8309899');
     const [_secureTextEntry, setSecureTextEntry] = useState(true)
 

@@ -1,36 +1,55 @@
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import CalendarStrip from 'react-native-calendar-strip';
 import 'moment/locale/zh-cn'
 import SpliteLine from '../component/SpliteLine';
+import { apiGet, apiPost } from '../../request/http';
+import Api from '../../request/api/Api';
+import { da } from 'date-fns/locale';
 
-const TabTimetable = () => {
-  const events = [
-    { id: '1', start: new Date('2024-01-20T09:00'), end: new Date('2024-01-20T10:00') },
-    { id: '2', start: new Date('2024-01-20T14:00'), end: new Date('2024-01-20T15:00') },
-    { id: '1', start: new Date('2024-01-20T09:00'), end: new Date('2024-01-20T10:00') },
-    { id: '2', start: new Date('2024-01-20T14:00'), end: new Date('2024-01-20T15:00') },
-    { id: '1', start: new Date('2024-01-20T09:00'), end: new Date('2024-01-20T10:00') },
-    { id: '2', start: new Date('2024-01-20T14:00'), end: new Date('2024-01-20T15:00') },
-  ];
-  const items = [
-
-    {
-      title: 'My Event',
-      start: new Date('2024-01-20T14:00'), // 2023年6月15日 10:00
-      id: '12',
-      end: new Date('2024-01-20T14:00')
-    },
-
-    // ... 其他事件项  
-
-  ];
+const TabTimetable = ({ }) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const marks = ['2024-01-18', '2024-01-17']
+  const [day, setDay] = useState(0);
+  const marks = []
+  const [dataObj, setDataObj] = useState({ mainTeacher: {}, assistant: {}, classSubjectTeacherList: [] });
+  const [dataList, setDataList] = useState([]);
+
+  useEffect(() => {
+    apiGet(Api.moralEdu.classInfo).then((res) => {
+      if (res.data.success) {
+        //  setDataObj(res.data.data);
+        apiPost(Api.moralEdu.classSchedule, { "classId": res.data.data.id, "teacherId": null, "subjectId": null, "times": "2024-01-29~2024-02-04" }).then((res) => {
+          if (res.data.success) {
+            console.log("json")
+            // console.log(JSON.stringify(res.data.data))
+
+            // var data = [];
+            // res.data.data.forEach(element => {
+            //   console.log(element.data[0])
+            //  if(element.data[0].length>0){ data.concat(element.data[0])}
+            // });
+
+            console.log("11222")
+            // console.log(data)
+
+            setDataList(res.data.data)
+          } else {
+            Alert.alert('提示', res.data.msg);
+          }
+        });
+      } else {
+        Alert.alert('提示', res.data.msg);
+      }
+    });
+
+
+  }, []);
+
+
   return (
     <View>
-        <CalendarStrip
-        scrollable
+      <CalendarStrip
+        scrollable={false}
         calendarAnimation={{ type: 'sequence', duration: 30 }}
         daySelectionAnimation={{ type: 'background', duration: 300, highlightColor: '#9265DC' }}
         style={{ height: 100, paddingTop: 20, paddingBottom: 10 }}
@@ -45,36 +64,57 @@ const TabTimetable = () => {
         markedDates={marks}
         selectedDate={selectedDate}
         useIsoWeekday={true}
+        onDateSelected={(date) => {
+          setSelectedDate(date);
+           setDay(date.day()-1) 
+           if(date.day()==0){setDay(6)}
+          }}
+      // onWeekChanged={(start,end)=>{Alert.alert('周',JSON.stringify(start)+"~"+JSON.stringify(end))}}
       />
-    <ScrollView  >
+      <ScrollView  >
 
-      
 
-      <View style={[styles.container]}>
-        {
-          events.map((item, index) => {
-            return (<View key={index}>
 
-              <View style={{ backgroundColor: 'white' }}>
+        <View style={[styles.container]}>
+          {
+            dataList.map((item, index) => {
+              console.log(item.name)
+              console.log(day)
+              console.log(item.data[day])
+              console.log(1)
+              return <View>
+                {item.data[day].map((it, i) => {
+                  console.log(it)
+                  if(it.startTime){
 
-              <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
-              <Text style={styles.icon} >{'\ue605'}</Text>
-                  <Text style={{color:'#7b7b7b',fontSize:14}}>8:10-08:50</Text>
-                </View>
+                
+                  return (<View key={i+index*100}>
+                    <View style={{ backgroundColor: 'white' }}>
 
-                <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
-                  <Text style={[styles.label,{width:'25%',color:"#101010",fontSize:16}]}>语文</Text>
-                  <Text style={[styles.content]}>老师：韩老师</Text>
-                </View>
-                <SpliteLine style={styles.line} />
+                      <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
+                        <Text style={styles.icon} >{'\ue605'}</Text>
+                        <Text style={{ color: '#7b7b7b', fontSize: 14 }}>{it.startTime}-{it.endTime}</Text>
+                      </View>
+
+                      <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
+                        <Text style={[styles.label, { width: '25%', color: "#101010", fontSize: 16 }]}>{it.subject}</Text>
+                        <Text style={[styles.content]}>老师：{it.teacher}</Text>
+                      </View>
+                      <SpliteLine style={styles.line} />
+                    </View>
+
+                  </View>)
+                    }
+                })}
+                
               </View>
+            })
 
-            </View>)
-          })
-        }
+          }
 
-      </View>
-    </ScrollView>
+        </View>
+        <View style={{paddingBottom:100}}></View>
+      </ScrollView>
     </View>
 
   )
@@ -83,7 +123,7 @@ const TabTimetable = () => {
 export default TabTimetable
 
 const styles = StyleSheet.create({
-  icon:{ fontFamily: "iconfont", color: "#007EFF", fontSize: 20, paddingRight: 10,paddingLeft:20 },
+  icon: { fontFamily: "iconfont", color: "#007EFF", fontSize: 20, paddingRight: 10, paddingLeft: 20 },
   container: {
     paddingTop: 10
   },
@@ -106,17 +146,17 @@ const styles = StyleSheet.create({
     color: 'white',
 
   },
-  line:{
-    paddingLeft:20,
-    paddingRight:20
-},
-label:{
-    paddingLeft:47,
-    fontSize:16,
-},
-content:{
-  color:"#101010",
-  fontSize:16
-}
+  line: {
+    paddingLeft: 20,
+    paddingRight: 20
+  },
+  label: {
+    paddingLeft: 47,
+    fontSize: 16,
+  },
+  content: {
+    color: "#101010",
+    fontSize: 16
+  }
 
 });

@@ -23,12 +23,12 @@ export default class StudentItem extends Component {
     return (
       <View style={{ backgroundColor: 'white' }}>
 
-        <TouchableOpacity onPress={()=>{this.props.navigation.navigate('StudentDetail')}}>
+        <TouchableOpacity onPress={()=>{this.props.navigation.navigate('StudentDetail',{id:id})}}>
         <View style={{ flexDirection: "row", alignItems: 'center', height: 55 }}>
           <View style={styles.name}><Text style={{ color: 'white' }}>{this.props.name.slice(-1)}</Text></View>
           <Text style={[styles.label]}>{this.props.name}</Text>
-          <Text style={[styles.content]}>{this.props.no}</Text>
-          <Text style={[styles.content, { paddingLeft: 10 }]}>{this.props.job}</Text>
+          <Text style={[styles.content,{flex:3}]}>{this.props.no}</Text>
+          <Text style={[styles.content, { flex:4}]}>{this.props.job}</Text>
         </View>
         </TouchableOpacity>
         <SpliteLine style={[styles.line]} />
@@ -47,7 +47,8 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     fontSize: 15,
     color:'#101010',
-    paddingRight: 10
+    paddingRight: 10,
+    flex:2
   },
   content: {
     fontSize: 15,
@@ -60,7 +61,6 @@ const styles = StyleSheet.create({
     alignItems:'center',
     justifyContent:'center',
     marginLeft: 20,
-    
     borderRadius: 6
   }
 })

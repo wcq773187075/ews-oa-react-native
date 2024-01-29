@@ -1,22 +1,39 @@
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import ClassFormItem from './component/ClassFormItem'
-const dataList=["dd1","2dd3","3dd","dfdfdfd","dfdf"]
+import { apiGet, apiPost } from '../../request/http'
+import Api from '../../request/api/Api'
 const TabClass = () => {
+
+    const [dataObj,setDataObj]=useState({mainTeacher:{},assistant:{},classSubjectTeacherList:[]});
+    
+    useEffect(()=>{
+      apiGet(Api.moralEdu.classInfo).then((res)=>{
+        if(res.data.success){
+           setDataObj(res.data.data);
+        
+        }else{
+            Alert.alert('提示',res.data.msg);
+        }
+      });
+    },[]);
+
     return (
         <View style={{flex:1}}>
         <ScrollView>
             <Text style={[styles.title]}>基本信息</Text>
-            <ClassFormItem label="班级号" content="202301" />
-            <ClassFormItem label="班级人数" content="40人" />
-            <ClassFormItem label="联系电话" content="202301" />
-            <ClassFormItem label="班主任助理" content="202301" />
-            <ClassFormItem label="联系电话" content="202301" />
+            <ClassFormItem label="班级号" content={dataObj.className} />
+            <ClassFormItem label="班级人数" content={dataObj.stuCount+"人"} />
+            <ClassFormItem label="联系电话" content={dataObj.mainTeacher.phone} />
+            <ClassFormItem label="班主任助理" content={dataObj.assistantName} />
+            <ClassFormItem label="联系电话" content={dataObj.assistant.phone} />
 
             <Text style={[styles.title]}>任课教师</Text>
             {
-              dataList.map((item,index)=>{
-                    return (<View key={index}><ClassFormItem  label={item} content={index+""} /></View>)
+              dataObj.classSubjectTeacherList.map((item,index)=>{
+                if(item.teacherName){
+                    return (<View key={index}><ClassFormItem  label={item.subjectName+'老师'} content={item.teacherName} /></View>)
+                }
                 })
               
             }
