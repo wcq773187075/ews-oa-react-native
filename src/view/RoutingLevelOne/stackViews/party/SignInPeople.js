@@ -1,7 +1,4 @@
-import React, { useState, useEffect } from 'react'
 import {Text,View,StyleSheet,FlatList,Dimensions,ActivityIndicator} from 'react-native';
-import {apiGet,apiPost} from '../../../../request/http';
-import Api from '../../../../request/api/Api';
 
 const Item = ({ title }) => {
     return (

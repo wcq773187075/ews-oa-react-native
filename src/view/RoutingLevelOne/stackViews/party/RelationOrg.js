@@ -13,11 +13,11 @@ function BottomButton(props) {
 }
 export default function AddressBook({navigation,route}) {
   const [pageFrom, setPageFrom] = useState('');
-  const [dataArray, setDataArray] = useState([{id:'1',title:'关于学校各党支部调整结果会议的通知发布公告活动', time:'2020-10-02'},
-  {id:'2',title:'关于学校各党支部调整结果会议的通知发布公告活动的通知消息广而告之所有人参会进行评审呃呃呃呃呃呃呃呃呃呃呃呃呃呃杀杀杀', time:'2020-10-02 09:00:00'},
-  {id:'3',title:'关于学校各党支部调整结果会议的通知活动', time:'2020-10-02 09:00:00'},
-  {id:'4',title:'关于学校各党支部调整结果会议的通知活动', time:'2020-10-02 09:00:00'},
-  {id:'5',title:'关于学校各党支部调整结果会议的通知活动', time:'2020-10-02 09:00:00'}])
+  const [dataArray, setDataArray] = useState([{id:'1',topic:'关于学校各党支部调整结果会议的通知发布公告活动', activeDate:'2020-10-02'},
+  {id:'2',topic:'关于学校各党支部调整结果会议的通知发布公告活动的通知消息广而告之所有人参会进行评审呃呃呃呃呃呃呃呃呃呃呃呃呃呃杀杀杀', activeDate:'2020-10-02 09:00:00'},
+  {id:'3',topic:'关于学校各党支部调整结果会议的通知活动', activeDate:'2020-10-02 09:00:00'},
+  {id:'4',topic:'关于学校各党支部调整结果会议的通知活动', activeDate:'2020-10-02 09:00:00'},
+  {id:'5',topic:'关于学校各党支部调整结果会议的通知活动', activeDate:'2020-10-02 09:00:00'}])
   // 进入页面时，初始化页面
   useEffect(() => {
     init();
@@ -31,7 +31,7 @@ export default function AddressBook({navigation,route}) {
     }
   };
 
-// 跳转联系人详情页面
+// 跳转申请活动详情页面
 const toselect = (user)=>{
   // 改变状态
   setDataArray(prevData =>
@@ -86,8 +86,8 @@ const toSubmit = ()=>{
                     </View>
                   ):(<View style={styles.radioNoActive}></View>)}
                   <View style={{flexDirection:'column'}}>
-                    <Text style={styles.nameBox}>{item.title}</Text>
-                    <Text style={styles.timeBox}>活动时间：{item.time}</Text>
+                    <Text style={styles.nameBox}>{item.topic}</Text>
+                    <Text style={styles.timeBox}>活动时间：{item.activeDate}</Text>
                   </View>
                 </TouchableOpacity>
               </View>

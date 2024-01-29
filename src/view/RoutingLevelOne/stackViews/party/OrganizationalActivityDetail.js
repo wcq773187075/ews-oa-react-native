@@ -27,7 +27,7 @@ const ActivityInfo =(props)=>{
         if(obj.signRange){
             obj.positionName = JSON.parse(obj.signRange).positionName
         }
-        
+        obj.type='组织活动'
         setResultData(obj);
       })  
   }, [])
@@ -41,12 +41,12 @@ const ActivityInfo =(props)=>{
             }
             props.navigation.navigate(path, {users:resultData.signs, signInfo:resultData.signInfo});    
         }
-        if(path==='LeavePeople'&&resultData.leaves.length===0) {
+        if(path==='LeavePeople') {
             if(resultData.leaves.length===0){
                 Alert.alert("暂无请假人员")
                 return
             }
-            props.navigation.navigate(path, {users:resultData.leaves});    
+            props.navigation.navigate(path, {users:resultData.leaves, leaveInfo:resultData.leaveInfo});    
         }
     }
   };
@@ -98,7 +98,16 @@ const ActivityInfo =(props)=>{
 
             </ScrollView>
             <View style={styles.buttons}>
-                <TouchableOpacity >
+                <TouchableOpacity onPress={() => {
+                    props.navigation.navigate('ApplyAdd', {
+                      category: 'hdqj',
+                      title: '党务活动请假申请',
+                      backPath: 'MyInitiatedPartyOrgApplyTab',
+                      data: {
+                        selectedOrg:resultData
+                      }  
+                    });
+                  }}>
                     <Text style={styles.button}>请假</Text>
                 </TouchableOpacity>
                 <TouchableOpacity >
@@ -152,7 +161,6 @@ const styles = StyleSheet.create({
         flexDirection:'row',
         justifyContent:'flex-start',
         alignItems:'center',
-        // paddingHorizontal:10,
       },
       listBox:{
         backgroundColor:'#fff',

@@ -16,16 +16,19 @@ import { useNavigation } from '@react-navigation/native';
         remark: '',
         fileList: [],
     });
-    const sex = [
-        { label: '男', value: '男' },
-        { label: '女', value: '女' },]
+    const orgType = [
+        { label: '组织活动', value: '组织活动' },
+        { label: '党务活动', value: '党务活动' },]
     const [orgInfo, setOrgInfo] = useState({id:'',title:'',time:''})
-    const [testData, setTestData] = useState({ type: '', date: '2024-01-01 11:11' });
+    const [orgApplyType, setOrgApplyType] = useState({type:''});
     const [selectedValue, setSelectedValue] = useState(null);
     const [selecteOption, setSelecteOption] = useState([]);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
+
     useEffect(() => {
       if(props.route.params.data){
+        const orgDetail = props.route.params.data.selectedOrg;
+        setOrgApplyType((old)=> { old.type = orgDetail.type; return old;})
         setOrgInfo(props.route.params.data.selectedOrg)
       }
     }, [props.route]);
@@ -182,7 +185,7 @@ import { useNavigation } from '@react-navigation/native';
             <View>
                 <View style={styles.empty} />
                 <View>
-                    <ClassWorkUploadSelectItem data={testData} items={sex} label='活动类型' type='select' require={true} />
+                    <ClassWorkUploadSelectItem data={orgApplyType} items={orgType} label='活动类型' type='select' require={true} />
                 </View>
                 <View style={styles.empty} />
                 <View style={[styles.background]}>
@@ -198,10 +201,10 @@ import { useNavigation } from '@react-navigation/native';
                   </View>  
                   
                   {
-                    (orgInfo.title=='')?'':
+                    (orgInfo.topic==''||orgInfo.topic==undefined)?'':
                     <View style={{backgroundColor:'#FAFAFA',marginLeft:15, marginBottom:15,marginRight:15,minHeight:71}}>
-                    <Text style={{paddingLeft:15,paddingTop:12, fontSize:14, color:'#101010'}}>{orgInfo.title}</Text>
-                    <Text style={{paddingLeft:15,paddingTop:10, fontSize:14, color:'#777777'}}>活动时间：{orgInfo.time}</Text>
+                    <Text style={{paddingLeft:15,paddingTop:12, fontSize:14, color:'#101010'}}>{orgInfo.topic}</Text>
+                    <Text style={{paddingLeft:15,paddingTop:10, fontSize:14, color:'#777777'}}>活动时间：{orgInfo.activeDate}</Text>
                   </View>  
                   }
                   
