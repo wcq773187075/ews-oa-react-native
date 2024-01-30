@@ -10,8 +10,10 @@ import Api from '../../../../request/api/Api';
 const ActivityInfo =(props)=>{
   const [resultData, setResultData] = useState({})
   const activityId = props.route.params.id
+  const type = props.route.params.classify;
   useEffect(()=>{
-    apiGet(Api.party.orglifeDetail + activityId).then((res)=>{
+    const url = (type==='volunteer')?Api.party.volunteerDetail:Api.party.orglifeDetail;
+    apiGet(url + activityId).then((res)=>{
         const obj = res.data.data;
         obj.htmlContent = {
             html:JSON.stringify(obj.detail)
@@ -27,7 +29,9 @@ const ActivityInfo =(props)=>{
         if(obj.signRange){
             obj.positionName = JSON.parse(obj.signRange).positionName
         }
-        obj.type='组织活动'
+        if(type==='volunteer') {
+            obj.type='志愿服务'
+        } else {obj.type='组织活动'}
         setResultData(obj);
       })  
   }, [])

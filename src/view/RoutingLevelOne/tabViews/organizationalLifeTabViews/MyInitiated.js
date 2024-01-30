@@ -70,7 +70,7 @@ const MyInitiated =({navigation})=>{
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {
-      navigation.navigate(path, {id:id});
+      navigation.navigate(path, {id:id, classify:'orglife'});
     }
   };
   const renderItem = ({ item }) => (

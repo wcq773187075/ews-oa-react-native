@@ -3,24 +3,12 @@ import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Activity
 import BottomLine from '../../../component/BottomLine';
 import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
-
-const Item = ({ title }) => {
-  return (
-    <View style={styles.item}>
-      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
-      <View style={styles.view}>
-        <Text style={styles.word}>公示类型：{title.typeName}</Text>
-        <View style={styles.content}>
-            <Text style={styles.word}>公示时间：{title.created}</Text>
-        </View>
-      </View>
-    </View>
-  );
-}
+import { getDictName,getDictValueList } from '../../../../request/api/dict';
 
 
 const PartyPublic =(props)=>{
   const type = props.route.params.type;
+  const [dictList, setDictList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData,setHasMoreData] = useState(true)
@@ -42,6 +30,24 @@ const PartyPublic =(props)=>{
       direction: 'DESC'
     }]
   })
+  const getDict = async () => {
+    const dicts = await getDictValueList(['partyPublicType'])
+    console.log(dicts)
+    setDictList(dicts);
+  }
+  const Item = ({ title }) => {
+    return (
+      <View style={styles.item}>
+        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+        <View style={styles.view}>
+          <Text style={styles.word}>公示类型：{getDictName(dictList['partyPublicType'], title.type)}</Text>
+          <View style={styles.content}>
+              <Text style={styles.word}>公示时间：{title.created}</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
   const listRequest=(type)=>{
     apiPost(Api.party.publicList, param).then((res)=>{
       if(res.data.success){
@@ -63,12 +69,13 @@ const PartyPublic =(props)=>{
     })  
   }
   useEffect(()=>{
+    getDict();
     listRequest(true);
   }, [])
   // 传入路由名称，跳转
-  const navigationGo = (path, id) => {
+  const navigationGo = (path, item) => {
     if (path) {
-      props.navigation.navigate(path, {id:id});
+      props.navigation.navigate(path, {item});
     }
   };
   const renderItem = ({ item }) => (

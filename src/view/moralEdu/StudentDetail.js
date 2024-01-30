@@ -16,7 +16,6 @@ const StudentDetail = ({ navigation, route }) => {
   const [rewardList, setRewardList] = useState([]);
   const getDict = async () => {
     const dicts = await getDictValueList(['studentPosition', 'sex'])
-    console.log(dicts)
     setDictList(dicts);
   }
   useEffect(() => {
@@ -24,7 +23,6 @@ const StudentDetail = ({ navigation, route }) => {
     apiGet(Api.moralEdu.studentDetail + route.params.id).then(res => {
       if (res.data.success) {
         setData(res.data.data);
-
       } else {
         Alert.alert('提示', res.data.msg);
       }

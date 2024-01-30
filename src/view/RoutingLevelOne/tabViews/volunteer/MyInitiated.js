@@ -6,7 +6,7 @@ import Api from '../../../../request/api/Api';
 
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
-  if(title.organizeStatus=='进行中') {
+  if(title.volunteerStatus=='进行中') {
       stateColor = '#FF7E00'
   }
   return (
@@ -16,7 +16,7 @@ const Item = ({ title }) => {
         <Text style={styles.word}>活动地点：{title.address}</Text>
         <View style={styles.content}>
             <Text style={styles.word}>活动时间：{title.activeDate}</Text>
-            <Text style={styles.word}>{title.volunteerStatus}</Text>
+            <Text style={[styles.word,{color:stateColor}]}>{title.volunteerStatus}</Text>
         </View>
       </View>
 
@@ -64,7 +64,7 @@ const MyInitiated =({navigation})=>{
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {
-      navigation.navigate(path, {id:id});
+      navigation.navigate(path, {id:id,classify:'volunteer'});
     }
   };
   const renderItem = ({ item }) => (

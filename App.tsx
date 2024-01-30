@@ -964,7 +964,9 @@ function App() {
           <Stack.Screen
             name="OrganizationalActivityDetail"
             component={OrganizationalActivityDetail}
-            options={{ title: '组织活动详情' }}
+            options={( {route} ) => ({
+              title: route.params.classify==='volunteer'?'志愿服务详情':'组织活动详情',
+            })}
           />
           <Stack.Screen
             name="SignInPeople"

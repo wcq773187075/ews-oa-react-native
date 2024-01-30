@@ -18,7 +18,7 @@ import { useNavigation } from '@react-navigation/native';
     });
     const orgType = [
         { label: '组织活动', value: '组织活动' },
-        { label: '党务活动', value: '党务活动' },]
+        { label: '志愿服务', value: '志愿服务' },]
     const [orgInfo, setOrgInfo] = useState({id:'',title:'',time:''})
     const [orgApplyType, setOrgApplyType] = useState({type:''});
     const [selectedValue, setSelectedValue] = useState(null);

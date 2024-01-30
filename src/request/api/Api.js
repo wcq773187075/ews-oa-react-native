@@ -6,7 +6,9 @@ export default Api={
           orglifeList: apiPre+'party/life/partylist',
           orglifeDetail: apiPre+'party/life/detail/',
           volunteerList: apiPre+'party/volunteer/partylist',
-          publicList: apiPre+'party/public/list'
+          volunteerDetail: apiPre+'party/volunteer/detail/',
+          publicList: apiPre+'party/public/list',
+          publicDetail: apiPre+'party/public/detail/'
     },
     moralEdu:{
         //班级工作
