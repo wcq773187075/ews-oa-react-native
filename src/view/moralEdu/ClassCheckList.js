@@ -1,54 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 
-import { apiGet } from '../../request/http';
+import { apiGet, apiPost } from '../../request/http';
 import SpliteLine from '../component/SpliteLine';
 import BottomLine from '../component/BottomLine';
+import Api from '../../request/api/Api';
+import { useFocusEffect } from '@react-navigation/native';
 
-const DATA = [
-  {
-    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '进行中'
-  },
-  {
-    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '进行中'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d72',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d73',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d74',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d75',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-0110:00',
-    state: '进行中'
-  }
-];
 
 const Item = ({ title }) => {
   return (
@@ -67,17 +25,50 @@ const Item = ({ title }) => {
 const ClassCheckList = ({navigation}) => {
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData,setHasMoreData] = useState(true)
-  const RequestData = {
-    'page': 1,
-    'size': 10
+  const [listData,setListData] =useState([])
+  const requestData = {
+    page: 1,
+    size: 10
   }
-  apiGet("oa/news/dict").then((res) => {
-    console.log(res);
-  })
 
-  useEffect(() => {
+  const fetchData=()=>{
+    apiPost(Api.moralEdu.classCheckList, requestData).then((res)=>{
+      if(res.data.success){
+        if(type) {
+          const finalData = resultData.concat(res.data.data.result)
+          setListData((old)=>{
+            return finalData;
+          });
+        } else{
+          setListData((old)=>{
+            return res.data.data.result;
+          });
+        }
+        
+        // setParam((old)=>{
+        //   old.query=[];
+        //   return old;
+        // })
+      } else{
+        Alert.alert("信息获取异常")
+      }
+    })  
+  }
 
-  })
+
+  useFocusEffect(
+    React.useCallback(() => {
+      // const fetchData = async () => {
+      //   const data = await getDataFromAPI();
+      //   setItems(data);
+      // };
+      fetchData();
+
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, []), // 依赖项数组为空，表示只在聚焦时执行一次
+  );
+
   const [loading, setLoading] = useState(false);
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={()=>onItemPress(item)}>
@@ -150,7 +141,7 @@ const ClassCheckList = ({navigation}) => {
 
       <FlatList
         style={{ marginBottom: 100  }}
-        data={DATA}
+        data={listData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ItemSeparatorComponent={() => {

@@ -30,9 +30,9 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                                     useNativeAndroidPickerStyle={false}
                                     // pickerProps={{mode:'dropdown'}}
                                     style={pickerSelectStyles}
-                                    textInputProps={Platform.OS === 'ios'
-                                        ? styles.inputIOS
-                                        : styles.inputAndroid}
+                                    // textInputProps={Platform.OS === 'ios'
+                                    //     ? styles.inputIOS
+                                    //     : styles.inputAndroid}
                                 />
                             </View>
 
@@ -106,6 +106,8 @@ const styles = StyleSheet.create({
 const pickerSelectStyles = {
     inputAndroid: {
       color: '#101010', // 设置选中后文本颜色为黑色
+      fontSize: 15,
+      padding:10
     },
   };
 

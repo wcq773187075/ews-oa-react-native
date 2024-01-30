@@ -27,12 +27,14 @@ const SdutentEditItem = ({ label, content, onChangeText, list, placeholder }) =>
                   value: null,
                   color: '#9EA0A4',
                 }}
+                style={pickerSelectStyles}
                 useNativeAndroidPickerStyle={false}
                   value={content}
                   onValueChange={onChangeText}
                   items={list}
                   // pickerProps={{mode:'dropdown'}}
                   textInputProps={{fontSize:16}}
+
                 />
               </View>
 
@@ -68,3 +70,8 @@ const styles = StyleSheet.create({
     flex: 1
   }
 })
+const pickerSelectStyles = {
+  inputAndroid: {
+    color: '#101010', // 设置选中后文本颜色为黑色
+  },
+};

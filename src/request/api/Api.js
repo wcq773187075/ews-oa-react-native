@@ -21,8 +21,12 @@ export default Api={
         rewardList: apiPre+'reward/list',
         //综合评价
         evaluationList: apiPre+'quality/evaluation/list',
+        //获取奖励
         growthList: apiPre+'growth/files/list',
-        updateStudent:apiPre+'student/update'
+        updateStudent:apiPre+'student/update',
+        //班级检查列表
+        classCheckList:apiPre+'class/check/list',
+        classCheckSave:apiPre+'class/check/save',
     },
     my:{
         // 根据token，获取用户信息存储本地
