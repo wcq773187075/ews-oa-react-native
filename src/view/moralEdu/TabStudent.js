@@ -1,7 +1,7 @@
 import { Alert, StyleSheet, Text, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import StudentItem from './component/StudentItem'
-import { useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
 import { getDictName, getDictValueList } from '../../request/api/dict'
@@ -15,7 +15,16 @@ const TabStudent = ({}) => {
         // console.log(dicts)
           setDictList(dicts);
     }
-    useEffect(()=>{
+
+    useFocusEffect(
+        React.useCallback(() => {
+          fetchData();
+    
+          // 返回一个清理函数，这里不需要所以返回空函数
+          return () => {};
+        }, []), // 依赖项数组为空，表示只在聚焦时执行一次
+        );
+  const fetchData=()=>{
      getDict();
     //   console.log(dictList)
         apiPost(Api.moralEdu.studentInfo,{page:1,size:30}).then(res=>{
@@ -25,7 +34,7 @@ const TabStudent = ({}) => {
                 Alert.alert('提示',res.data.msg);
             }
         });
-    },[]);
+    }
 
     return (
         <View>

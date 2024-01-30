@@ -45,6 +45,14 @@ export function getDictLabel(value, dataCombo, keyName = 'label', valueName) {
     }
     return actions.join('')
 }
+/**
+ * 字典值转成字典名称
+ * @author renxh
+ * @date 2024-01-30 14:28
+ * @param {*} list  字典数组
+ * @param {*} value 字典值
+ * @returns 
+ */
 export function getDictName(list,value){
     if(!list)return value;
     // console.log(3333+""+value)
@@ -52,4 +60,12 @@ export function getDictName(list,value){
     var name= list.filter(item => item.value=== value);
     // console.log(name)
     return name.length>0?name[0].name:'';
+}
+
+export function dictWithLabel(dictList){
+
+    return dictList.map((item)=>{
+        item.label=item.name;
+        return item;
+    });
 }

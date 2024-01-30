@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color:'#101010',
         marginRight:10,
-        
+        lineHeight:24,
         flex:7
     },
     icon: { 

@@ -1,7 +1,5 @@
 const apiPre='oa/';
-
 export default Api={
-
     party:{
           orglifeList: apiPre+'party/life/partylist',
           orglifeDetail: apiPre+'party/life/detail/',
@@ -16,7 +14,17 @@ export default Api={
         //学生干部
         studentInfo:apiPre+'student/mine/list',
         //班级课表
-      classSchedule: apiPre+'class/schedule',
+        classSchedule: apiPre+'class/schedule',
+        //班级课表
+        classSchedule: apiPre+'class/schedule',
+        //学生详情
+        studentDetail: apiPre+'student/detail/',
+        //奖励表彰
+        rewardList: apiPre+'reward/list',
+        //综合评价
+        evaluationList: apiPre+'quality/evaluation/list',
+        growthList: apiPre+'growth/files/list',
+        updateStudent:apiPre+'student/update'
     },
     my:{
         // 根据token，获取用户信息存储本地
@@ -27,7 +35,5 @@ export default Api={
         myInfo:apiPre+'user/info',
         // 用户信息更新
         myUpdate:apiPre+'user/update',
-        studentDetail: apiPre+'student/detail/',
-        rewardList: apiPre+'reward/list'
     }
 }
