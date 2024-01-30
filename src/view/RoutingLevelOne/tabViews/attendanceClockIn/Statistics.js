@@ -23,7 +23,6 @@ import {Dimensions, StatusBar} from 'react-native';
 import {LocaleConfig} from 'react-native-calendars';
 import React, {useState, useEffect} from 'react';
 import {useNavigation} from '@react-navigation/native';
-import SpliteLine from '../../../component/SpliteLine';
 
 LocaleConfig.locales['zh'] = {
   monthNames: [
@@ -95,82 +94,111 @@ const CustomDotMarking = ({marked, selected, date}) => {
 
 // 日统计流程图
 function FlowProcess({}) {
-
-  const handleError = (data)=>{
-    console.log('触发了',data);
-  }
+  const handleError = data => {
+    console.log('触发了', data);
+  };
   const list = [
-[    {
-      time:'07:45',
-      title:'上班',
-      content:'正常(07:42)',
-      type:'normal'
-    },
-    {
-      time:'07:45',
-      title:'下班',
-      content:'正常(07:42)',
-      type:'normal'
-    },],
-    [    {
-      time:'07:45',
-      title:'上班',
-      content:'异常(07:42)',
-      type:'abnormal'
-    },
-    {
-      time:'07:45',
-      title:'下班',
-      content:'正常(07:42)',
-      type:'none'
-    },]
-  ]
+    [
+      {
+        time: '07:45',
+        title: '上班',
+        content: '正常(07:42)',
+        type: 'normal',
+      },
+      {
+        time: '07:45',
+        title: '下班',
+        content: '正常(07:42)',
+        type: 'normal',
+      },
+    ],
+    [
+      {
+        time: '07:45',
+        title: '上班',
+        content: '异常(07:42)',
+        type: 'abnormal',
+      },
+      {
+        time: '07:45',
+        title: '下班',
+        content: '正常(07:42)',
+        type: 'none',
+      },
+    ],
+  ];
 
-
-  function StatusItem ({type,hasRightBorder,handleError}){
-
-
+  function StatusItem({type, hasRightBorder, handleError}) {
     const status = {
-      normal:(
-      <View>
-        <View style={stylesFlowProcess.title}>
-          <Text style={stylesFlowProcess.titleLeft}>07:45</Text>
-          <Text style={stylesFlowProcess.titleRight}>上班</Text>
-        </View>
-        <View style={[stylesFlowProcess.contain,{borderLeftWidth:hasRightBorder?1:0}]}>
-          <Text style={[stylesFlowProcess.containLeft,{color:'#888888'}]}>正常(07:42)</Text>
-        </View>
-      </View>),
-      abnormal:(<View>
-        <View style={stylesFlowProcess.title}>
-          <Text style={stylesFlowProcess.titleLeft}>07:45</Text>
-          <Text style={[stylesFlowProcess.titleRight,{color:'#FF0404'}]}>下班</Text>
-        </View>
-        <View style={[stylesFlowProcess.contain,{borderLeftWidth:hasRightBorder?1:0}]}>
-          <Text style={[stylesFlowProcess.containLeft,{color:'#FF0404',}]}>未打卡</Text>
-          <TouchableOpacity onPress={() => {handleError(999)}}>
-            <Text style={[stylesFlowProcess.titleRight,{color:'#007AF6'}]}>处理异常</Text>
-          </TouchableOpacity>
-        </View>
-      </View>),
-      none:(
+      normal: (
         <View>
-        <View style={stylesFlowProcess.title}>
-          <Text style={[stylesFlowProcess.titleLeft,{color:'#9A9A9A'}]}>07:45</Text>
-          <Text style={[stylesFlowProcess.titleRight,{color:'#9A9A9A'}]}>下班</Text>
+          <View style={stylesFlowProcess.title}>
+            <Text style={stylesFlowProcess.titleLeft}>07:45</Text>
+            <Text style={stylesFlowProcess.titleRight}>上班</Text>
+          </View>
+          <View
+            style={[
+              stylesFlowProcess.contain,
+              {borderLeftWidth: hasRightBorder ? 1 : 0},
+            ]}>
+            <Text style={[stylesFlowProcess.containLeft, {color: '#888888'}]}>
+              正常(07:42)
+            </Text>
+          </View>
         </View>
-        <View style={[stylesFlowProcess.contain,{borderLeftWidth:hasRightBorder?1:0}]}>
-          <Text style={[stylesFlowProcess.containLeft]}></Text>
-          <TouchableOpacity onPress={() => {}}>
-            <Text style={[stylesFlowProcess.titleRight]}></Text>
-          </TouchableOpacity>
+      ),
+      abnormal: (
+        <View>
+          <View style={stylesFlowProcess.title}>
+            <Text style={stylesFlowProcess.titleLeft}>07:45</Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
+              下班
+            </Text>
+          </View>
+          <View
+            style={[
+              stylesFlowProcess.contain,
+              {borderLeftWidth: hasRightBorder ? 1 : 0},
+            ]}>
+            <Text style={[stylesFlowProcess.containLeft, {color: '#FF0404'}]}>
+              未打卡
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                handleError(999);
+              }}>
+              <Text style={[stylesFlowProcess.titleRight, {color: '#007AF6'}]}>
+                处理异常
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
-      )
-    }
+      ),
+      none: (
+        <View>
+          <View style={stylesFlowProcess.title}>
+            <Text style={[stylesFlowProcess.titleLeft, {color: '#9A9A9A'}]}>
+              07:45
+            </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: '#9A9A9A'}]}>
+              下班
+            </Text>
+          </View>
+          <View
+            style={[
+              stylesFlowProcess.contain,
+              {borderLeftWidth: hasRightBorder ? 1 : 0},
+            ]}>
+            <Text style={[stylesFlowProcess.containLeft]}></Text>
+            <TouchableOpacity onPress={() => {}}>
+              <Text style={[stylesFlowProcess.titleRight]}></Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ),
+    };
 
-    return status[type] || null
-
+    return status[type] || null;
   }
 
   return (
@@ -179,13 +207,25 @@ function FlowProcess({}) {
       <StatusItem type={'abnormal'} hasRightBorder={false}/>
       <StatusItem type={'normal'} hasRightBorder={true}/>
       <StatusItem type={'none'} hasRightBorder={false} /> */}
-      {list.map((item,index)=>{
+      {list.map((item, index) => {
         return (
           <View key={index}>
-            <StatusItem type={'normal'} hasRightBorder={true} handleError={(data)=>{handleError(data)}}/>
-            <StatusItem type={'abnormal'} hasRightBorder={false} handleError={(data)=>{handleError(data)}}/>
+            <StatusItem
+              type={'normal'}
+              hasRightBorder={true}
+              handleError={data => {
+                handleError(data);
+              }}
+            />
+            <StatusItem
+              type={'abnormal'}
+              hasRightBorder={false}
+              handleError={data => {
+                handleError(data);
+              }}
+            />
           </View>
-        )
+        );
       })}
     </View>
   );
@@ -233,7 +273,7 @@ function DailyStatistics() {
   return (
     <ScrollView style={{flex: 1}} edges={['bottom']}>
       <View>
-        <CalendarProvider date={currentTime} >
+        <CalendarProvider date={currentTime}>
           <ExpandableCalendar
             // style={calendarStyle}
             allowShadow={false}
@@ -241,7 +281,7 @@ function DailyStatistics() {
             markedDates={markedDates}
             onDayPress={handleDayPress}
             theme={theme}
-            initialPosition= 'open'
+            initialPosition="open"
             closeOnDayPress={false}
           />
         </CalendarProvider>
@@ -276,9 +316,140 @@ function WeeklyStatistics() {
 }
 // 月统计
 function MonthlyStatistics() {
+  const [showMonth, setShowMonth] = useState('2024.01');
+  useEffect(() => {
+    console.log('请求底部数据');
+  }, [showMonth]);
+
+  // 点击左侧按钮
+  const onPressLeft = () => {
+    let month = Number(showMonth.slice(-2));
+    let year = Number(showMonth.slice(0, 4));
+    if (month == 1) {
+      year = year - 1;
+      month = 12;
+    } else {
+      month--;
+    }
+    if (String(month).length == 1) {
+      month = '0' + month;
+    }
+    setShowMonth(year + '.' + month);
+  };
+
+  // 点击右侧按钮
+  const onPressRight = () => {
+    let month = Number(showMonth.slice(-2));
+    let year = Number(showMonth.slice(0, 4));
+    if (month == 12) {
+      year = year + 1;
+      month = 1;
+    } else {
+      month++;
+    }
+    if (String(month).length == 1) {
+      month = '0' + month;
+    }
+    setShowMonth(year + '.' + month);
+  };
+
   return (
     <View>
-      <Text>月统计</Text>
+
+      {/* 顶部月份切换 */}
+      <View style={stylesMonthlyStatistics.top}>
+        <TouchableOpacity
+          onPress={() => {
+            onPressLeft();
+          }}>
+          <Text style={{fontFamily: 'iconfont'}}>{'\ue6e5'}</Text>
+        </TouchableOpacity>
+
+        <Text style={{color: '#101010'}}>{showMonth}</Text>
+        <TouchableOpacity
+          onPress={() => {
+            onPressRight();
+          }}>
+          <Text style={{fontFamily: 'iconfont'}}>{'\ue6ea'}</Text>
+        </TouchableOpacity>
+      </View>
+
+
+      {/* 上下班打卡 */}
+      <View style={stylesMonthlyStatistics.clockContain}>
+        <View style={stylesMonthlyStatistics.clockTop}>
+          <Text style={{color: '#101010'}}>上下班打卡</Text>
+          <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
+        </View>
+        {/* 中间的环形图 */}
+        <View style={stylesMonthlyStatistics.clockCircle}>
+          <View
+            style={{width: 140, height: 140, backgroundColor: 'pink'}}>
+            </View>
+        </View>
+        {/* 底部统计 */}
+        <View style={stylesMonthlyStatistics.clockStatic}>
+          <View style={stylesMonthlyStatistics.clockStaticItem}>
+            <Text style={{color: '#007AF6'}}>24</Text>
+            <Text style={{color: '#888888'}}>正常/次</Text>
+          </View>
+          <View style={stylesMonthlyStatistics.clockStaticItem}>
+            <Text style={{color: '#FF6D6D'}}>24</Text>
+            <Text style={{color: '#888888'}}>迟到/次</Text>
+          </View>
+          <View style={stylesMonthlyStatistics.clockStaticItem}>
+            <Text style={{color: '#FF6D6D'}}>24</Text>
+            <Text style={{color: '#888888'}}>早退/次</Text>
+          </View>
+          <View style={stylesMonthlyStatistics.clockStaticItem}>
+            <Text style={{color: '#888888'}}>-</Text>
+            <Text style={{color: '#888888'}}>缺卡/次</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* 假勤/次 */}
+      <View style={stylesMonthlyStatistics.rest}>
+        {/* 标题 */}
+        <View style={stylesMonthlyStatistics.restTop}>
+          <Text style={{color: '#101010'}}>假勤/次</Text>
+          <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
+        </View>
+        {/* 内容 */}
+        <View style={stylesMonthlyStatistics.restContent}>
+          <View style={stylesMonthlyStatistics.restContentItem}>
+            <Text style={{color: '#101010'}}>24</Text>
+            <Text style={{color: '#888888'}}>请假</Text>
+          </View>
+          <View style={stylesMonthlyStatistics.restContentItem}>
+            <Text style={{color: '#101010'}}>24</Text>
+            <Text style={{color: '#888888'}}>补卡</Text>
+          </View>
+          <View style={stylesMonthlyStatistics.restContentItem}>
+            <Text style={{color: '#101010'}}>24</Text>
+            <Text style={{color: '#888888'}}>出差</Text>
+          </View>
+          <View style={stylesMonthlyStatistics.restContentItem}>
+            <Text style={{color: '#888888'}}>-</Text>
+            <Text style={{color: '#888888'}}>外勤</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* 值班/次 */}
+      <View style={stylesMonthlyStatistics.beOnDuty}>
+        {/* 标题 */}
+        <View style={stylesMonthlyStatistics.beOnDutyTop}>
+          <Text style={{color: '#101010'}}>值班/次</Text>
+          <View style={{display:'flex',flexDirection:'row'}}>
+          <Text style={{color:'#101010',marginRight:10}}>11/11</Text>
+          <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
+          </View>
+        </View>
+      </View>
+
+
+
     </View>
   );
 }
@@ -288,10 +459,9 @@ function HomeMaterialTabs({navigation}) {
     <Tab.Navigator
       screenOptions={{
         tabBarScrollEnabled: true,
-        tabBarItemStyle: {width: 136},
+        tabBarItemStyle: {width: 137},
         tabBarActiveTintColor: '#007EFF',
         tabBarInactiveTintColor: '#999',
-        tabStyle: {with: 30},
       }}>
       <Tab.Screen name="日统计" component={DailyStatistics} />
       <Tab.Screen name="周统计" component={WeeklyStatistics} />
@@ -337,8 +507,8 @@ const stylesDaily = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 20,
-    borderWidth:1,
-    borderColor:'#F5F5F5'
+    borderWidth: 1,
+    borderColor: '#F5F5F5',
   },
   headerText: {
     color: '#101010',
@@ -379,4 +549,98 @@ const stylesFlowProcess = StyleSheet.create({
     paddingRight: 56,
   },
   containLeft: {},
+});
+
+const stylesMonthlyStatistics = StyleSheet.create({
+  top: {
+    height: 44,
+    backgroundColor: 'white',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingLeft: 50,
+    paddingRight: 50,
+  },
+  clockContain: {
+    margin: 10,
+    backgroundColor: 'white',
+  },
+  clockTop: {
+    height: 58,
+    borderBottomWidth: 1,
+    borderColor: '#F5F5F5',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingLeft: 15,
+    paddingRight: 15,
+  },
+  clockCircle: {
+    height: 160,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clockStatic: {
+    height: 60,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    padding: 40,
+  },
+  clockStaticItem: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 60,
+  },
+  rest: {
+    backgroundColor: 'white',
+    margin: 10,
+    marginTop: 0,
+  },
+  restTop: {
+    height: 58,
+    borderColor: '#F5F5F5',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingLeft: 15,
+    paddingRight: 15,
+  },
+  restContent: {
+    height: 60,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    padding: 40,
+  },
+  restContentItem: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 60,
+  },
+  // 值班
+  beOnDuty:{
+    height:58,
+    backgroundColor:'white',
+    marginLeft:10,
+    marginRight:10,
+  },
+  beOnDutyTop:{
+    height: 58,
+    borderColor: '#F5F5F5',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingLeft: 15,
+    paddingRight: 15,
+  },
 });
