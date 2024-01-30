@@ -46,19 +46,10 @@ const MyInitiated =({navigation})=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
-          setResultData((old)=>{
-            return finalData;
-          });
+          setResultData((old)=>{return finalData;});
         } else{
-          setResultData((old)=>{
-            return res.data.data.result;
-          });
+          setResultData((old)=>{return res.data.data.result;});
         }
-        
-        // setParam((old)=>{
-        //   old.query=[];
-        //   return old;
-        // })
       } else{
         Alert.alert("信息获取异常")
       }
@@ -78,20 +69,13 @@ const MyInitiated =({navigation})=>{
   );
   const loadData=()=> {
     setLoading(true);
-    setPage((old)=>{
-      return 1;
-    });
-    setParam((old)=>{
-      old.page=1;
-      return old;
-    })
-    
+    setPage((old)=>{return 1;});
+    setParam((old)=>{old.page=1;return old;})
     listRequest(false);
     setLoading(false)
     setHasMoreData(true)
   }
   const toSearch = (title)=>{
-    
     if(title!=''){
       setParam((old)=>{
         old.query = []

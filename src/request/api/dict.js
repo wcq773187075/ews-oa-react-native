@@ -63,7 +63,9 @@ export function getDictName(list,value){
 }
 
 export function dictWithLabel(dictList){
-
+    if(!dictList) {
+        return []
+    };
     return dictList.map((item)=>{
         item.label=item.name;
         return item;

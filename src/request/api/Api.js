@@ -1,12 +1,20 @@
 const apiPre='oa/';
 export default Api={
     party:{
-          orglifeList: apiPre+'party/life/partylist',
-          orglifeDetail: apiPre+'party/life/detail/',
-          volunteerList: apiPre+'party/volunteer/partylist',
-          volunteerDetail: apiPre+'party/volunteer/detail/',
-          publicList: apiPre+'party/public/list',
-          publicDetail: apiPre+'party/public/detail/'
+        //组织生活列表    
+        orglifeList: apiPre+'party/life/partylist',
+        //组织生活详情
+        orglifeDetail: apiPre+'party/life/detail/',
+        //志愿服务列表
+        volunteerList: apiPre+'party/volunteer/partylist',
+        //志愿服务详情
+        volunteerDetail: apiPre+'party/volunteer/detail/',
+        //党务公开列表
+        publicList: apiPre+'party/public/list',
+        //党务公开详情
+        publicDetail: apiPre+'party/public/detail/',
+        //党务学习列表
+        studyList: apiPre + 'party/study/list',
     },
     moralEdu:{
         //班级工作
