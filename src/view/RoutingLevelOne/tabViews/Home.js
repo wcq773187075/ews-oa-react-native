@@ -107,7 +107,8 @@ export default function Home({ navigation }) {
 
   //初始化websocket
   const initWebsocket = () => {
-    connection = new WebSocket("wss://oadev.ewsoftware.cn/message/dev")
+    console.log(userInfo.id);
+    connection = new WebSocket('wss://oadev.ewsoftware.cn/message/mobile/'+userInfo.id)
     connection.onopen = function (event) {
       console.log(event)
       connectStatus = true;
@@ -125,7 +126,7 @@ export default function Home({ navigation }) {
     }
     //连接断开
     connection.onclose = (event) => {
-      console.log(event)
+      // console.log(event)
       connectStatus = false;
       console.log("连接已断开！")
       setTimeout(() => {
@@ -133,7 +134,7 @@ export default function Home({ navigation }) {
       }, 5000);
     }
     connection.onerror = (event) => {
-      console.log(event);
+      // console.log(event);
       connectStatus = false;
       console.log("服务连接异常")
       // setTimeout(()=>{
