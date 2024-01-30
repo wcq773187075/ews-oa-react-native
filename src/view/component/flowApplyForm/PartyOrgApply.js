@@ -185,7 +185,7 @@ import { useNavigation } from '@react-navigation/native';
             <View>
                 <View style={styles.empty} />
                 <View>
-                    <ClassWorkUploadSelectItem data={orgApplyType} items={orgType} label='活动类型' type='select' require={true} />
+                    <ClassWorkUploadSelectItem data={orgApplyType} items={orgType} label='活动类型' type='select' require={true}/>
                 </View>
                 <View style={styles.empty} />
                 <View style={[styles.background]}>

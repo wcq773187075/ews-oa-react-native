@@ -1,10 +1,11 @@
 import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React from 'react'
+import React,{useState} from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from './MyDatePicker';
 import SpliteLine from './SpliteLine';
 const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder }) => {
+    const [inputValueColor, setInputValueColor] = useState('');
     return (
         <View>
             <View style={[styles.background]}>
@@ -25,14 +26,18 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                                     value={data.type}
                                     showPicker={true}
                                     placeholderTextColor={ '#9EA0A4'}
-                                    onValueChange={onChangeText}
+                                    onValueChange={(value) => {
+                                        onChangeText;
+                                        setInputValueColor((old)=>{old=value; return old}) }
+                                    }
                                     items={items}
                                     useNativeAndroidPickerStyle={false}
                                     // pickerProps={{mode:'dropdown'}}
                                     style={pickerSelectStyles}
                                     textInputProps={Platform.OS === 'ios'
-                                        ? styles.inputIOS
-                                        : styles.inputAndroid}
+                                        ? ((inputValueColor===null||inputValueColor==='')?styles.inputIOSSelect:styles.inputIOS)
+                                        :((inputValueColor===null||inputValueColor==='')?styles.inputAndroidSelect:styles.inputAndroid)
+                                    }
                                 />
                             </View>
 
@@ -95,11 +100,23 @@ const styles = StyleSheet.create({
     },
     inputIOS: {
         fontSize: 15,
-        padding:15
+        padding:15,
+        color:'#333333'
     },
     inputAndroid: {
         fontSize: 15,
-        padding:10
+        padding:10,
+        color:'#333333'
+    },
+    inputAndroidSelect: {
+        fontSize: 15,
+        padding:10,
+        color:'#999999'
+    },
+    inputIOSSelect: {
+        fontSize: 15,
+        padding:15,
+        color:'#999999'
     },
 })
 
