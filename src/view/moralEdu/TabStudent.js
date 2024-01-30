@@ -4,20 +4,12 @@ import StudentItem from './component/StudentItem'
 import { useNavigation } from '@react-navigation/native'
 import { apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
-import { getDictValueList } from '../../request/api/dict'
+import { getDictName, getDictValueList } from '../../request/api/dict'
 import { it } from 'date-fns/locale'
 const TabStudent = ({}) => {
     const navigation=useNavigation();
     const [dataList,setDataList]=useState([]);
     const [dictList,setDictList]=useState([]);
-   
-    const getDictName=(list,value)=>{
-        // console.log(3333+""+value)
-        // console.log(list)
-        var name= list.filter(item => item.value=== value);
-        // console.log(name)
-        return name[0].name;
-    }
     const getDict= async ()=>{
         const dicts=  await getDictValueList(['studentPosition'])
         // console.log(dicts)

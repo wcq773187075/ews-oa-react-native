@@ -45,3 +45,11 @@ export function getDictLabel(value, dataCombo, keyName = 'label', valueName) {
     }
     return actions.join('')
 }
+export function getDictName(list,value){
+    if(!list)return value;
+    // console.log(3333+""+value)
+    // console.log(list)
+    var name= list.filter(item => item.value=== value);
+    // console.log(name)
+    return name.length>0?name[0].name:'';
+}

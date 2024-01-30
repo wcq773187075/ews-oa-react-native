@@ -17,7 +17,7 @@ export default class RewardsItem extends Component {
     render() {
         return (
             <View style={{ backgroundColor: 'white' }}>
-                <View style={{ flexDirection: "row", alignItems: 'center', height: 55 }}>
+                <View style={{ flexDirection: "row", alignItems:'flex-start', marginTop:20,minHeight: 35,paddingBottom:10,marginRight:10,flex:1 }}>
                     <Text style={[styles.icon]} >{'\ue873'}</Text>
                     <Text style={[styles.label]}>{this.props.date}</Text>
                     <Text style={[styles.content]}>{this.props.content}</Text>
@@ -34,20 +34,24 @@ const styles = StyleSheet.create({
         paddingRight: 20,
     },
     label: {
-        paddingLeft: 20,
         fontSize: 16,
-        width: '25%',
-        color:'#101010'
+        color:'#101010',
+        paddingRight:10,
+        flex:2
     },
     content: {
         fontSize: 16,
-        color:'#101010'
+        color:'#101010',
+        marginRight:10,
+        
+        flex:7
     },
     icon: { 
         fontFamily: "iconfont",
         color: "#007EFF",
         fontSize: 20,
-        paddingLeft: 20 
+        paddingLeft: 20,
+        flex:1
     }
 
 })
