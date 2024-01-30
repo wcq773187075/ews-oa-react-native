@@ -1,10 +1,9 @@
 import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from '../../component/MyDatePicker';
 const ClassWorkUploadSelectItem = ({ data, items, label, require, type }) => {
-    const [inputValueColor, setInputValueColor] = useState('');
     return (
         <View>
             <View style={[styles.background]}>
@@ -25,14 +24,13 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type }) => {
                                     value={data.type}
                                     showPicker={true}
                                     placeholderTextColor={ '#9EA0A4'}
-                                    onValueChange={(value) => {setInputValueColor((old)=>{old=value; return old}) }}
+                                    onValueChange={() => { }}
                                     items={items}
                                     useNativeAndroidPickerStyle={false}
                                     // pickerProps={{mode:'dropdown'}}
                                     textInputProps={Platform.OS === 'ios'
-                                        ? ((inputValueColor===null||inputValueColor==='')?styles.inputIOSSelect:styles.inputIOS)
-                                        :((inputValueColor===null||inputValueColor==='')?styles.inputAndroidSelect:styles.inputAndroid)
-                                    }
+                                        ? styles.inputIOS
+                                        : styles.inputAndroid}
                                 />
                             </View>
 
@@ -84,22 +82,10 @@ const styles = StyleSheet.create({
     },
     inputIOS: {
         fontSize: 15,
-        padding:15,
-        color:'#333333'
+        padding:15
     },
     inputAndroid: {
         fontSize: 15,
-        padding:10,
-        color:'#333333'
-    },
-    inputAndroidSelect: {
-        fontSize: 15,
-        padding:10,
-        color:'#999999'
-    },
-    inputIOSSelect: {
-        fontSize: 15,
-        padding:15,
-        color:'#999999'
+        padding:10
     },
 })
