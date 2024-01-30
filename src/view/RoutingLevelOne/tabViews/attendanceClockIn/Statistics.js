@@ -23,6 +23,43 @@ import {Dimensions, StatusBar} from 'react-native';
 import {LocaleConfig} from 'react-native-calendars';
 import React, {useState, useEffect} from 'react';
 import {useNavigation} from '@react-navigation/native';
+import {PieChart, Decorators} from 'react-native-svg-charts';
+const data = [
+  {
+    key: 2,
+    value: 6,
+    svg: {fill: '#007af6'},
+    arc: {cornerRadius: 5},
+  },
+  {
+    key: 1,
+    value: 1,
+    svg: {fill: '#ff6d6d'},
+    arc: {cornerRadius: 5},
+  },
+];
+
+
+
+const RingChart = () => {
+  return (
+      <View style={{position:'relative',height: 240,with:240}}>
+      <PieChart
+      style={{height: 240,with:240}}
+      outerRadius={'70%'}
+      innerRadius={'54%'}
+      data={data}
+      ></PieChart>
+      <View style={{position:'absolute',height:240,width:240,top:100,left:80}}>
+        
+        <Text style={{fontSize:13,color:'#007AF6'}}>正常天数：6</Text>
+        <Text style={{fontSize:13,color:'#FF6D6D',marginTop:5}}>异常天数：6</Text>
+      </View>
+      </View>
+     
+    
+  );
+};
 
 LocaleConfig.locales['zh'] = {
   monthNames: [
@@ -298,6 +335,7 @@ function DailyStatistics() {
     </ScrollView>
   );
 }
+
 // 周统计
 function WeeklyStatistics() {
   const navigation = useNavigation();
@@ -355,7 +393,6 @@ function MonthlyStatistics() {
 
   return (
     <View>
-
       {/* 顶部月份切换 */}
       <View style={stylesMonthlyStatistics.top}>
         <TouchableOpacity
@@ -374,7 +411,6 @@ function MonthlyStatistics() {
         </TouchableOpacity>
       </View>
 
-
       {/* 上下班打卡 */}
       <View style={stylesMonthlyStatistics.clockContain}>
         <View style={stylesMonthlyStatistics.clockTop}>
@@ -383,9 +419,9 @@ function MonthlyStatistics() {
         </View>
         {/* 中间的环形图 */}
         <View style={stylesMonthlyStatistics.clockCircle}>
-          <View
-            style={{width: 140, height: 140, backgroundColor: 'pink'}}>
-            </View>
+          <View style={{width: 240, height: 240, }}>
+            <RingChart></RingChart>
+          </View>
         </View>
         {/* 底部统计 */}
         <View style={stylesMonthlyStatistics.clockStatic}>
@@ -441,14 +477,14 @@ function MonthlyStatistics() {
         {/* 标题 */}
         <View style={stylesMonthlyStatistics.beOnDutyTop}>
           <Text style={{color: '#101010'}}>值班/次</Text>
-          <View style={{display:'flex',flexDirection:'row'}}>
-          <Text style={{color:'#101010',marginRight:10}}>11/11</Text>
-          <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
+          <View style={{display: 'flex', flexDirection: 'row'}}>
+            <Text style={{color: '#101010', marginRight: 10}}>11/11</Text>
+            <Text style={{fontFamily: 'iconfont', fontSize: 18}}>
+              {'\ue6ea'}
+            </Text>
           </View>
         </View>
       </View>
-
-
 
     </View>
   );
@@ -578,7 +614,7 @@ const stylesMonthlyStatistics = StyleSheet.create({
     paddingRight: 15,
   },
   clockCircle: {
-    height: 160,
+    height: 240,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -627,13 +663,13 @@ const stylesMonthlyStatistics = StyleSheet.create({
     height: 60,
   },
   // 值班
-  beOnDuty:{
-    height:58,
-    backgroundColor:'white',
-    marginLeft:10,
-    marginRight:10,
+  beOnDuty: {
+    height: 58,
+    backgroundColor: 'white',
+    marginLeft: 10,
+    marginRight: 10,
   },
-  beOnDutyTop:{
+  beOnDutyTop: {
     height: 58,
     borderColor: '#F5F5F5',
     display: 'flex',
