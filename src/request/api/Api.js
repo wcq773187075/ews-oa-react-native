@@ -15,8 +15,6 @@ export default Api={
         studentInfo:apiPre+'student/mine/list',
         //班级课表
         classSchedule: apiPre+'class/schedule',
-        //班级课表
-        classSchedule: apiPre+'class/schedule',
         //学生详情
         studentDetail: apiPre+'student/detail/',
         //奖励表彰
