@@ -32,7 +32,6 @@ const PartyPublic =(props)=>{
   })
   const getDict = async () => {
     const dicts = await getDictValueList(['partyPublicType'])
-    console.log(dicts)
     setDictList(dicts);
   }
   const Item = ({ title }) => {

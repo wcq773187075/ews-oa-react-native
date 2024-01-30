@@ -1,5 +1,5 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useState, useRef, forwardRef,useImperativeHandle } from 'react'
+import React, { useEffect, useState, useRef, forwardRef,useImperativeHandle } from 'react'
 import SpliteLine from '../SpliteLine';
 import ClassWorkUploadSelectItem from '../../moralEdu/component/ClassWorkUploadSelectItem';
 import { Picker } from '@react-native-picker/picker';
@@ -7,18 +7,26 @@ import { getFile, getCameraOrImage } from '../upLoadFile';
 
 const StudyReport = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
-        day: '',
-        remark: '',
-        fileList: [],
-    });
-    const sex = [
-        { label: '男', value: '男' },
-        { label: '女', value: '女' },]
-    const [testData, setTestData] = useState({ type: '', date: '2024-01-01 11:11' });
+        fileList: [],//文件列表
+        reportTitle:'',//上报标题
+        studyType: undefined, //学习类型
+        duration: '', //学习时长
+        getScore: '',//获得积分
+        remark: '', //备注说明
+      });
+    const [dictList, setDictList] = useState([]);
+    const [testData, setTestData] = useState({ type: ''});
     const [selectedValue, setSelectedValue] = useState(null);
     const [selecteOption, setSelecteOption] = useState([]);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
     const pickerRef = useRef();
+    useEffect(()=>{
+        getDict();
+    })
+    const getDict = async () => {
+        const dicts = await getDictValueList(['partyStudyType'])
+        setDictList(dicts);
+      }
     // 点击进行选择时，改变展示的可选数据
     const onClickSelectButton = currentSelectKey => {
         console.log('点击了选择按钮');
@@ -151,15 +159,15 @@ const StudyReport = forwardRef((props, ref) => {
             <View style={styles.empty} />
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>上报标题</Text><Text style={{ color: "red" }}>*</Text></View>
-                <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"}></TextInput>
+                <TextInput style={styles.input} value={formValue.reportTitle} placeholder='请填写' placeholderTextColor={"#9EA0A4"}></TextInput>
             </View>
             <View style={styles.empty} />
             <View>
-                <ClassWorkUploadSelectItem data={testData} items={sex} label='学习类型' type='select' require={true} />
+                <ClassWorkUploadSelectItem data={testData} items={dictList['partyStudyType']} label='学习类型' type='select' require={true} />
                 <SpliteLine />
-                <ClassWorkUploadSelectItem data={testData} items={sex} label='学习时长' type='num' require={true} />
+                <ClassWorkUploadSelectItem data={testData} label='学习时长' type='num' require={true} />
                 <SpliteLine />
-                <ClassWorkUploadSelectItem data={testData} items={sex} label='获得积分' type='num' require={true} />
+                <ClassWorkUploadSelectItem data={testData} label='获得积分' type='num' require={true} />
             </View>
             <View style={styles.empty} />
             <View style={[styles.background]}>
