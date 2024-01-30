@@ -3,10 +3,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 class Storage {
     /**
      * 添加数据
-     * 
+     *
      * @param {string} key
      * @param {mixed} value
-     * 
+     *
      * @return {Promise}
      */
     static set(key, value) {
@@ -40,7 +40,7 @@ class Storage {
         })
     }
     /**
-     * @param {string} key 
+     * @param {string} key
      * @returns {Promise}
      */
     static delete(key){

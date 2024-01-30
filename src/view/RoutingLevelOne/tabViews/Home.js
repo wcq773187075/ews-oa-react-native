@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react'
-import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform,Dimension,AppState, BackHandler } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react'
+import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform, Dimension, AppState, BackHandler } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,67 +12,68 @@ import { da } from 'date-fns/locale';
 export default function Home({ navigation }) {
 
   let connection;
-  let connectStatus=false;
+  let connectStatus = false;
 
-  const appState = useRef(AppState.currentState); 
+  const appState = useRef(AppState.currentState);
+  const [userInfo, setUserInfo] = useState({})
 
   // 创建一个通知频道（仅Android 8.0+需要）
-async function createNotificationChannel() {
-  if (Platform.OS === 'android') {
-    try {
-      await notifee.createChannel({
-        id: 'default',
-        name: '智慧校园',
-        importance: AndroidImportance.HIGH,
-        vibration: true,
-      });
-    } catch (error) {
-      console.error('创建通知频道时出错:', error);
+  async function createNotificationChannel() {
+    if (Platform.OS === 'android') {
+      try {
+        await notifee.createChannel({
+          id: 'default',
+          name: '智慧校园',
+          importance: AndroidImportance.HIGH,
+          vibration: true,
+        });
+      } catch (error) {
+        console.error('创建通知频道时出错:', error);
+      }
     }
   }
-}
-// 定义并显示本地通知
-async function displayLocalNotification(title,content,data) {
+  // 定义并显示本地通知
+  async function displayLocalNotification(title, content, data) {
 
-  await createNotificationChannel();
-  const notification = {
-    title: title,
-    body: content,
-    android: {
-      channelId: 'default',
-      pressAction: {
-        id: 'default Press Action',
-        launchActivity: 'default', // 或者指定启动的Activity名称
-        intent: {
-          data: { screen: 'YourTargetScreen' }, // 可以传递需要的数据
+    await createNotificationChannel();
+    const notification = {
+      title: title,
+      body: content,
+      android: {
+        channelId: 'default',
+        pressAction: {
+          id: 'default Press Action',
+          launchActivity: 'default', // 或者指定启动的Activity名称
+          intent: {
+            data: { screen: 'YourTargetScreen' }, // 可以传递需要的数据
+          },
         },
       },
-    },
-    ios: {
-      sound: 'default',
-    },
-    data: data
-  };
-  // 立即触发通知
-  await notifee.displayNotification(notification).then((res) => {
-    console.log(res)
-  });
-  // 或者定时触发
-  // await notifee.scheduleNotification(notification, {
-  //   time: new Date(Date.now() + 5 * 1000), // 5秒后触发
-  // });
-}
+      ios: {
+        sound: 'default',
+      },
+      data: data
+    };
+    // 立即触发通知
+    await notifee.displayNotification(notification).then((res) => {
+      console.log(res)
+    });
+    // 或者定时触发
+    // await notifee.scheduleNotification(notification, {
+    //   time: new Date(Date.now() + 5 * 1000), // 5秒后触发
+    // });
+  }
 
   useEffect(() => {
     notifee.onBackgroundEvent(async ({ type, detail }) => {
       const { notification, pressAction } = detail;
-  
+
       // console.log(detail)
       console.log(
         `[onBackgroundEvent] notification id: ${notification?.id},  event type: ${EventType[type]}, press action: ${pressAction}`,
       );
       // Check if the user pressed the "Mark as read" action
-      console.log(type+"="+EventType.PRESS)
+      console.log(type + "=" + EventType.PRESS)
       if (
         type === EventType.PRESS
       ) {
@@ -96,49 +97,58 @@ async function displayLocalNotification(title,content,data) {
           break;
       }
     });
-    
+
   }, []);
 
-  useEffect(()=>{
+  useEffect(() => {
     initWebsocket();
-  },[]);
+    getUserInfo();
+  }, []);
 
-
-  const initWebsocket=()=>{
+  //初始化websocket
+  const initWebsocket = () => {
     connection = new WebSocket("wss://oadev.ewsoftware.cn/message/dev")
-    connection.onopen = function(event) {
-        console.log(event)
-        connectStatus=true;
-        console.log("服务器已连接");
+    connection.onopen = function (event) {
+      console.log(event)
+      connectStatus = true;
+      console.log("服务器已连接");
 
     }
-    connection.onmessage = function(event) {
-        //console.log(event)
-        let data  =JSON.parse(event.data)
-        if(data.type=='Message'){
-          displayLocalNotification(data.title,data.content,data.data);
-        }
-      
-        // that.list.push(JSON.parse(event.data));
+    connection.onmessage = function (event) {
+      console.log(event)
+      let data = JSON.parse(event.data)
+      if (data.type == 'Message') {
+        displayLocalNotification(data.title, data.content, data.data);
+      }
+
+      // that.list.push(JSON.parse(event.data));
     }
     //连接断开
-    connection.onclose=(event)=>{
-        console.log(event)
-        connectStatus=false;
-        console.log("连接已断开！")
-        setTimeout(()=>{
-            initWebsocket();
-        },5000);
+    connection.onclose = (event) => {
+      console.log(event)
+      connectStatus = false;
+      console.log("连接已断开！")
+      setTimeout(() => {
+        initWebsocket();
+      }, 5000);
     }
-    connection.onerror=(event)=>{
-        console.log(event);
-        connectStatus=false;
-        console.log("服务连接异常")
-        // setTimeout(()=>{
-        //     initWebsocket();
-        // },1000);
-      }
+    connection.onerror = (event) => {
+      console.log(event);
+      connectStatus = false;
+      console.log("服务连接异常")
+      // setTimeout(()=>{
+      //     initWebsocket();
+      // },1000);
+    }
   }
+
+  // 获取用户信息
+  const getUserInfo = async () => {
+    let userInfo =  await Storage.get('userInfo')
+    console.log('userInfo:',userInfo)
+    setUserInfo(userInfo)
+  }
+
 
 
   let ImageData = [
@@ -162,8 +172,8 @@ async function displayLocalNotification(title,content,data) {
   return (
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
-
-        <Text style={[styles.hello]}>您好，张可欣</Text>
+    
+        <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
 
         <Image
           style={styles.bannerImg}
@@ -173,7 +183,7 @@ async function displayLocalNotification(title,content,data) {
         {/* 公告 */}
         <View style={styles.noticeBox}>
           <Text style={styles.noticeTag}>公告</Text>
-          <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => navigation.navigate('NoticeDetail',{id:''})} >关于2024元旦学校放假通知关于2024元旦学校放假通知</Text>
+          <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => navigation.navigate('NoticeDetail', { id: '' })} >关于2024元旦学校放假通知关于2024元旦学校放假通知</Text>
           <TouchableOpacity onPress={() => navigation.navigate('NoticeList')} >
             <Text style={styles.noticeMore}>更多</Text>
           </TouchableOpacity>
@@ -285,7 +295,7 @@ const styles = StyleSheet.create({
   },
   bannerImg: {
     width: '100%',
-    height:146
+    height: 146
   },
   noticeBox: {
     flex: 1,

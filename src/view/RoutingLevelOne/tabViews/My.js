@@ -1,36 +1,82 @@
 // 我的
 import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Dimensions } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import SpliteLine from '../../component/SpliteLine'
 import DetailItem from '../../component/DetailItem'
 import Storage from '../../../Storage';
+import Api from '../../../request/api/Api';
+import { apiPost } from '../../../request/http';
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
   return surname
 }
 
+
 export default function My({ navigation }) {
+  const [userName, setUserName] = useState('')
+  const [userInfo,setUserInfo] = useState({})
+
+  // 获取用户信息
+  const getUserInfo = async () => {
+    let userInfoDetail = await Storage.get('userInfo')
+    setUserName(userInfoDetail.name)
+    let paramsData = {
+      page: 1,
+      size: 1,
+      query: [{ fieldName: 'user.name', operator: 'EQ', value: userInfoDetail.name }]
+    }
+    let res = await apiPost(Api.my.myList, paramsData)
+    // console.log('查询结果：', res.data)
+    if(res.data.success){
+      let resData = res.data.data
+      if(resData.result.length>0){
+        console.log(resData.result[0])
+        setUserInfo(resData.result[0])
+        setDetailListData([
+          { title: '手机号', detail: userInfo.phone },
+          { title: '角色', detail: userInfo.roleName },
+          { title: '部门', detail: userInfo.departmentName },
+          { title: '职位', detail: userInfo.position },
+          { title: '人员类型', detail: userInfo.staffType },
+          { title: '政治面貌', detail: userInfo.politicalStatus },
+        ])
+      }
+    }
+    
+
+
+
+
+    // setDetailListData[0].detail= userInfo.phone
+  }
+  useEffect(() => {
+    getUserInfo()
+  }, [])
+
   const [detailListData, setDetailListData] = useState([
-    { title: '手机号', detail: '15066037939' },
-    { title: '角色', detail: '15066037939' },
-    { title: '部门', detail: '15066037939' },
-    { title: '职位', detail: '2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任' },
-    { title: '人员类型', detail: '15066037939' },
-    { title: '政治面貌', detail: '15066037939' },
+    // { title: '手机号', detail: '15066037939' },
+    // { title: '角色', detail: '15066037939' },
+    // { title: '部门', detail: '15066037939' },
+    // { title: '职位', detail: '12222222222' },
+    // { title: '人员类型', detail: '15066037939' },
+    // { title: '政治面貌', detail: '15066037939' },
   ])
   // 跳转编辑页面
   const toEditContact = () => {
     navigation.navigate('MyEdit', { id: '123456' })
   }
-
+  const outLogin = async () => {
+    Storage.clear()
+    navigation.navigate('Login')
+  }
   return (
     <ScrollView style={styles.contentBody}>
       <View style={styles.descTopBox}>
         <View style={styles.nameBox}>
-          <View style={styles.leftNameBox}>
-            <Text style={styles.surname}>{getSurname('张可欣')}</Text>
-            <Text style={styles.name}>张可欣</Text>
+          <View style={styles.leftNameBox}>        
+            <Text style={styles.surname}>{getSurname(userName)}</Text>
+            <Text style={styles.name}>{userName}</Text>
           </View>
           <TouchableOpacity onPress={() => { toEditContact() }}>
             <Text style={styles.editButton}>编辑资料</Text>
@@ -54,9 +100,7 @@ export default function My({ navigation }) {
           }) : ''
         }
       </View>
-      <TouchableOpacity onPress={() => {
-        Storage.delete('EWS_Token_RN'), navigation.navigate('Login')
-      }} style={styles.outLoginBox}>
+      <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
         <Text style={styles.outLoginText}>退出登录</Text>
       </TouchableOpacity>
     </ScrollView>

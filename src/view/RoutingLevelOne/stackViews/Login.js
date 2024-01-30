@@ -13,11 +13,12 @@
 // import RoutingLevelOneTabs from
 
 import React, { useState } from 'react';
-import { SafeAreaView, View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground,Image } from 'react-native';
+import { SafeAreaView, View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image } from 'react-native';
 import axios from 'react-native-axios';
-import { BASE_URL } from '../../../request/http'
+import { BASE_URL, apiGet } from '../../../request/http'
 import CryptoJS from "crypto-js"
 import Storage from '../../../Storage';
+import Api from '../../../request/api/Api';
 // import Ionicons from 'react-native-vector-icons/Ionicons'
 
 export default function Login({ navigation }) {
@@ -76,7 +77,6 @@ export default function Login({ navigation }) {
         }
 
         let url = 'framework/boot/user/login'
-        let userInfoUrl = 'framework/boot/info'
         const data = {
             _username: _username,
             _password: encryptPassword(_password)
@@ -91,19 +91,16 @@ export default function Login({ navigation }) {
         const resData = res.data
         if (resData.success) {
             await Storage.set('EWS_Token_RN', resData.data)
-            let token = await Storage.get('EWS_Token_RN');
-            const userRes = await axios({
-                method: 'GET',
-                url: `${BASE_URL}/${userInfoUrl}`,
-                headers: {
-                    'Content-Type': 'application/json;charset=UTF-8',
-                    'Authorization': 'Bearer ' + token
-                },
-            });
-            if(userRes.data.success) {
-                await Storage.set('userInfo', userRes.data.data.userInfo)
+            // let token = await Storage.get('EWS_Token_RN');
+
+            const userRes = await apiGet(Api.my.myUserInfo, {})
+            
+            if (userRes.data.success) {
+                let resData = userRes.data.data
+                console.log('结果：', resData.userInfo);
+                await Storage.set('userInfo', resData.userInfo)
+                navigation.navigate('RoutingLevelOneTabs')
             }
-            navigation.navigate('RoutingLevelOneTabs')
         } else {
             Alert.alert(
                 '提示',
@@ -120,11 +117,11 @@ export default function Login({ navigation }) {
     }
     return (
         <SafeAreaView style={styles.bodyBox} >
-            <ImageBackground source={require('../../../assets/img/loginBg.png')} style={{flex:1, padding: 20,justifyContent: "center"}}>
+            <ImageBackground source={require('../../../assets/img/loginBg.png')} style={{ flex: 1, padding: 20, justifyContent: "center" }}>
 
                 <View style={styles.titleBox}>
-                    <Text  style={styles.title}>你好，</Text>
-                    <Text  style={styles.title}>欢迎使用智慧校园综合服务平台！</Text>
+                    <Text style={styles.title}>你好，</Text>
+                    <Text style={styles.title}>欢迎使用智慧校园综合服务平台！</Text>
                 </View>
 
                 <View style={[styles.cellItem]}>
@@ -157,7 +154,7 @@ export default function Login({ navigation }) {
                 <View style={styles.copyRight}>
                     <Image source={require('../../../assets/img/logo.png')} style={styles.copyRightLogo}></Image>
                     <Text style={styles.copyRightName}>东营市胜利第一初级中学</Text>
-                    </View>
+                </View>
             </ImageBackground>
         </SafeAreaView>
     );
@@ -167,14 +164,14 @@ const styles = StyleSheet.create({
     bodyBox: {
         flex: 1,
     },
-    titleBox:{
-        marginBottom:50
+    titleBox: {
+        marginBottom: 50
     },
-    title:{
-        fontSize:18,
-        color:'#000',
-        fontWeight:'bold',
-        marginBottom:10
+    title: {
+        fontSize: 18,
+        color: '#000',
+        fontWeight: 'bold',
+        marginBottom: 10
     },
     cellItem: {
         // display: 'flex',
@@ -185,7 +182,7 @@ const styles = StyleSheet.create({
         height: 50,
         position: 'relative',
         marginBottom: 20,
-        zIndex:2
+        zIndex: 2
     },
     tipTitle: {
         fontSize: 18,
@@ -212,11 +209,11 @@ const styles = StyleSheet.create({
         paddingRight: 50,
         borderRadius: 40,
         fontSize: 16,
-        color:'#000'
+        color: '#000'
     },
     loginButtonBox: {
         marginTop: 40,
-        zIndex:2
+        zIndex: 2
     },
     loginButton: {
         fontSize: 16,
@@ -235,22 +232,22 @@ const styles = StyleSheet.create({
         position: 'absolute',
         right: 5
     },
-    copyRight:{
-        display:'flex',
-        flexDirection:'row',
-        justifyContent:'center',
-        alignItems:'center',
-        width:'100%',
-        position:'absolute',
-        bottom:30,
-        zIndex:1
+    copyRight: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+        position: 'absolute',
+        bottom: 30,
+        zIndex: 1
     },
-    copyRightLogo:{
+    copyRightLogo: {
 
     },
-    copyRightName:{
-        marginLeft:5,
-        fontSize:12
+    copyRightName: {
+        marginLeft: 5,
+        fontSize: 12
     }
 
 })
