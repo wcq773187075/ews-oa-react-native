@@ -29,6 +29,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                                     items={items}
                                     useNativeAndroidPickerStyle={false}
                                     // pickerProps={{mode:'dropdown'}}
+                                    style={pickerSelectStyles}
                                     textInputProps={Platform.OS === 'ios'
                                         ? styles.inputIOS
                                         : styles.inputAndroid}
@@ -101,3 +102,9 @@ const styles = StyleSheet.create({
         padding:10
     },
 })
+
+const pickerSelectStyles = {
+    inputAndroid: {
+      color: '#101010', // 设置选中后文本颜色为黑色
+    },
+  };
