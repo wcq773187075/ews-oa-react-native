@@ -26,6 +26,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type }) => {
                                     placeholderTextColor={ '#9EA0A4'}
                                     onValueChange={() => { }}
                                     items={items}
+                                    style={pickerSelectStyles}
                                     useNativeAndroidPickerStyle={false}
                                     // pickerProps={{mode:'dropdown'}}
                                     textInputProps={Platform.OS === 'ios'
@@ -89,3 +90,8 @@ const styles = StyleSheet.create({
         padding:10
     },
 })
+const pickerSelectStyles = {
+    inputAndroid: {
+      color: '#101010', // 设置选中后文本颜色为黑色
+    },
+  };
