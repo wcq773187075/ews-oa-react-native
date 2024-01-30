@@ -115,7 +115,7 @@ export default function Home({ navigation }) {
 
     }
     connection.onmessage = function (event) {
-      console.log(event)
+      // console.log(event)
       let data = JSON.parse(event.data)
       if (data.type == 'Message') {
         displayLocalNotification(data.title, data.content, data.data);
