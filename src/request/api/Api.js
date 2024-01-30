@@ -1,4 +1,4 @@
-const apiPre='oa/mobile/';
+const apiPre='oa/';
 export default Api={
     
     party:{
@@ -13,6 +13,6 @@ export default Api={
         //学生干部
         studentInfo:apiPre+'student/mine/list',
         //班级课表
-        classSchedule: 'oa//class/schedule',
+        classSchedule: apiPre+'class/schedule',
     }
 }

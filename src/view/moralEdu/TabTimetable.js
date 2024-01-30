@@ -7,18 +7,22 @@ import { apiGet, apiPost } from '../../request/http';
 import Api from '../../request/api/Api';
 import { da } from 'date-fns/locale';
 
-const TabTimetable = ({ }) => {
+const TabTimetable = ({route}) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [day, setDay] = useState(0);
   const marks = []
   const [dataObj, setDataObj] = useState({ mainTeacher: {}, assistant: {}, classSubjectTeacherList: [] });
   const [dataList, setDataList] = useState([]);
 
+  useEffect(() => {  
+    // 在这里手动触发组件的重新渲染  
+    // 可以使用 setCount 函数来更新状态  
+    // 也可以直接调用 this.forceUpdate() 方法来强制更新组件  
+    console.log("obj",route.params.id);
+     
+  },[route.params.id]); // 将 count 作为依赖数组传入 useEffect 钩子函数  
   useEffect(() => {
-    apiGet(Api.moralEdu.classInfo).then((res) => {
-      if (res.data.success) {
-        //  setDataObj(res.data.data);
-        apiPost(Api.moralEdu.classSchedule, { "classId": res.data.data.id, "teacherId": null, "subjectId": null, "times": "2024-01-29~2024-02-04" }).then((res) => {
+        apiPost(Api.moralEdu.classSchedule, { "classId": route.params.id, "teacherId": null, "subjectId": null, "times": "2024-01-29~2024-02-04" }).then((res) => {
           if (res.data.success) {
             console.log("json")
             // console.log(JSON.stringify(res.data.data))
@@ -36,10 +40,6 @@ const TabTimetable = ({ }) => {
           } else {
             Alert.alert('提示', res.data.msg);
           }
-        });
-      } else {
-        Alert.alert('提示', res.data.msg);
-      }
     });
 
 
@@ -78,17 +78,17 @@ const TabTimetable = ({ }) => {
         <View style={[styles.container]}>
           {
             dataList.map((item, index) => {
-              console.log(item.name)
-              console.log(day)
-              console.log(item.data[day])
-              console.log(1)
-              return <View>
+              //console.log(item.name)
+              // console.log(day)
+              // console.log(item.data[day])
+              // console.log(1)
+              return <View key={index}>
                 {item.data[day].map((it, i) => {
-                  console.log(it)
+                 // console.log(it)
                   if(it.startTime){
 
                 
-                  return (<View key={i+index*100}>
+                  return (<View key={it.id}>
                     <View style={{ backgroundColor: 'white' }}>
 
                       <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>

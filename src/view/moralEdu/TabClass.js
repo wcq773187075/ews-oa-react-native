@@ -3,19 +3,20 @@ import React, { useEffect, useState } from 'react'
 import ClassFormItem from './component/ClassFormItem'
 import { apiGet, apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
-const TabClass = () => {
+const TabClass = ({route}) => {
 
     const [dataObj,setDataObj]=useState({mainTeacher:{},assistant:{},classSubjectTeacherList:[]});
     
     useEffect(()=>{
-      apiGet(Api.moralEdu.classInfo).then((res)=>{
-        if(res.data.success){
-           setDataObj(res.data.data);
+    //   apiGet(Api.moralEdu.classInfo).then((res)=>{
+    //     if(res.data.success){
+    //        setDataObj(res.data.data);
         
-        }else{
-            Alert.alert('提示',res.data.msg);
-        }
-      });
+    //     }else{
+    //         Alert.alert('提示',res.data.msg);
+    //     }
+    //   });
+    setDataObj(route.params)
     },[]);
 
     return (

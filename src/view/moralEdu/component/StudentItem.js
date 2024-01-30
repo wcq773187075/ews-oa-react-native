@@ -23,7 +23,7 @@ export default class StudentItem extends Component {
     return (
       <View style={{ backgroundColor: 'white' }}>
 
-        <TouchableOpacity onPress={()=>{this.props.navigation.navigate('StudentDetail',{id:id})}}>
+        <TouchableOpacity onPress={()=>{this.props.navigation.navigate('StudentDetail',{id:this.props.id})}}>
         <View style={{ flexDirection: "row", alignItems: 'center', height: 55 }}>
           <View style={styles.name}><Text style={{ color: 'white' }}>{this.props.name.slice(-1)}</Text></View>
           <Text style={[styles.label]}>{this.props.name}</Text>
