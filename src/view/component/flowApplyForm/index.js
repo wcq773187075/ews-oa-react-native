@@ -68,7 +68,7 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
 
   switch (props.address) {
     case 'LeaveApplication'://请假申请
-      return <LeaveApplicationComponent route={props.route} ref={ComponentRef} />;
+      return <LeaveApplicationComponent route={props.route} ref={ComponentRef} type={props.type}/>;
       case 'LeaveCancellationApplication'://销假申请
       return <LeaveCancellationApplicationComponent route={props.route} ref={ComponentRef} />;
       case 'BusinessTripApplication'://出差申请

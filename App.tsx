@@ -22,6 +22,7 @@ import Document from './src/view/RoutingLevelOne/tabViews/Document';
 import My from './src/view/RoutingLevelOne/tabViews/My';
 import ToDoList from './src/view/RoutingLevelOne/stackViews/ToDoList';
 import ToDoDetail from './src/view/RoutingLevelOne/stackViews/ToDoDetail';
+import ApplyInfo from './src/view/RoutingLevelOne/stackViews/ApplyInfo';
 import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail';
 // 通知公告
 import NoticeList from './src/view/RoutingLevelOne/stackViews/notice/NoticeList';
@@ -1115,6 +1116,11 @@ function App() {
           <Stack.Screen
             name="ToDoDetail"
             component={ToDoDetail}
+            options={{ title: '待办事项详情' }}
+          />
+          <Stack.Screen
+            name="ApplyInfo"
+            component={ApplyInfo}
             options={{ title: '待办事项详情' }}
           />
           <Stack.Screen

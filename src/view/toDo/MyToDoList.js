@@ -4,8 +4,9 @@ import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensio
 import { Picker } from '@react-native-picker/picker';
 import RNPickerSelect from 'react-native-picker-select';
 import BottomLine from '../component/BottomLine';
-
-
+import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict';
+import Api from '../../request/api/Api';
+import { apiGet, apiPost } from '../../request/http';
 
 const DATA = [
   {
@@ -58,59 +59,24 @@ const DATA = [
   }
 ];
 
-const auditStatus = [
-  { label: '待审批', value: '待审批' },
-  { label: '已通过', value: '已通过' },
-  { label: '已拒绝', value: '已拒绝' },
-];
-const emergency = [
-  { label: '紧急', value: '紧急' },
-  { label: '一般', value: '一般' },
-];
-const eventType = [
-  { label: '学习强国', value: '学习强国' },
-];
+// const auditStatus = [
+//   { label: '待审批', value: '待审批' },
+//   { label: '已通过', value: '已通过' },
+//   { label: '已拒绝', value: '已拒绝' },
+// ];
+// const emergency = [
+//   { label: '紧急', value: '紧急' },
+//   { label: '一般', value: '一般' },
+// ];
+// const eventType = [
+//   { label: '学习强国', value: '学习强国' },
+// ];
 const submitTime = [
-  { label: '全部', value: '全部' },
-  { label: '近七日', value: '近七日' },
+  { label: '全部', value: 'all' },
+  { label: '近七日', value: 'seven' },
   { label: '近30天', value: '近30天' },
 ];
-const Item = ({ title }) => {
-  let degreeTip = ''
-  let degreeColor = ''
-  let degreeBgColor = ''
-  let stateColor = '#FF7E00'
-  if (title.degree === '紧急') {
-    degreeTip = '紧急'
-    degreeColor = ' rgba(255,32,32,1)'
-    degreeBgColor = 'rgba(255,234,234,1)'
-  } else if (title.degree === '优先') {
-    degreeTip = '优先'
-    degreeColor = 'rgba(255,126,0,1)'
-    degreeBgColor = 'rgba(255,244,224,1)'
-  } else {
-    degreeTip = '正常'
-    degreeColor = '#48ADFD'
-    degreeBgColor = '#E0E8FC'
-  }
 
-  return (
-    <View style={styles.item} >
-      <View style={styles.titleBox}>
-        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
-        <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
-      </View>
-      <View style={styles.view}>
-        <Text numberOfLines={1} ellipsizeMode='tail'>{title.port}</Text>
-        <View style={styles.content}>
-          <Text>{title.time}</Text>
-          <Text style={{ color: stateColor, fontSize: 14 }}>{title.state}</Text>
-        </View>
-      </View>
-
-    </View>
-  );
-}
 const PickerItem = (list) => {
   const placeholder = {
     label: list.title,
@@ -129,6 +95,46 @@ const PickerItem = (list) => {
   )
 }
 const MyToDoList = ({ route, navigation }) => {
+
+  const Item = ({ title }) => {
+    let degreeTip = ''
+    let degreeColor = ''
+    let degreeBgColor = ''
+    let stateColor = '#FF7E00'
+
+    degreeTip = getDictName(dictList['urgencyDegree'], title.urgencyDegree)
+    if (title.urgencyDegree === '0') {
+      degreeColor = ' rgba(255,32,32,1)'
+      degreeBgColor = 'rgba(255,234,234,1)'
+    } else if (title.degree === '1') {
+      degreeColor = 'rgba(255,126,0,1)'
+      degreeBgColor = 'rgba(255,244,224,1)'
+    } else {
+      degreeColor = '#48ADFD'
+      degreeBgColor = '#E0E8FC'
+    }
+
+    return (
+      <View style={styles.item} >
+        <View style={styles.titleBox}>
+          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
+          <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
+        </View>
+        <View style={styles.view}>
+          <Text numberOfLines={1} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
+
+          <View style={styles.content}>
+            <Text>创建时间：{title.created}</Text>
+            <Text style={{ color: stateColor, fontSize: 14 }}>{getDictName(dictList['flowStatus'], title.instanceStatus)}</Text>
+          </View>
+        </View>
+
+      </View>
+    );
+  }
+
+
+
   // console.log(route)
   if (route.params) {
     const { inputStr } = route.params;
@@ -143,33 +149,99 @@ const MyToDoList = ({ route, navigation }) => {
   //   });
   // });
 
-
+  const [dictList, setDictList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData, setHasMoreData] = useState(true)
+  const [resultData, setResultData] = useState([])
+  const [inputValue, setInputValue] = useState('')
+  const [page, setPage] = useState(1)
+  const [param, setParam] = useState({
+    page: page,
+    size: 5,
+    query: [],
+    sorters: [
+      // {
+      //   property: 'urgencyDegree',
+      //   direction: 'ASC'
+      // }, 
+      // {
+      //   property: 'flowStatus',
+      //   direction: 'ASC'
+      // },
+      {
+        property: 'created',
+        direction: 'DESC'
+      }
+    ],
+    example: {
+      groupId: '',
+      // category: '',
+      // itemNo: '',
+      // itemTitle: '',
+      // timeQuery: '',
+    }
+  })
 
-  const [pagenation, setPagenation] = useState({
-    current: 1,
-    pageSize: 5,
-    total: 100,
-  });
+  const listRequest = (type) => {
+    apiPost(Api.todo.list, param).then((res) => {
+      if (res.data.success) {
+        console.log(res.data.data.result)
+        if (type) {
+          const finalData = resultData.concat(res.data.data.result)
+          setResultData((old) => { return finalData; });
+        } else {
+          setResultData((old) => { return res.data.data.result; });
+        }
+      } else {
+        Alert.alert("信息获取异常")
+      }
+    })
+  }
 
-  const getData = () => {
+  const getDict = async () => {
+    const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
+    setDictList(dicts);
+  }
 
-  };
+  useEffect(() => {
+    getDict();
+    listRequest();
+  }, [])
 
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={() => { navigation.navigate('ToDoDetail',{id:item.id}) }} >
+    <TouchableOpacity onPress={() => { navigation.navigate('ApplyInfo', { id: item.id, taskId: item.taskId }) }} >
       <Item title={item} />
     </TouchableOpacity>
   );
   const loadData = () => {
-    Alert.alert("aaaaaaaaa")
     setLoading(true);
+    setPage((old) => { return 1; });
+    setParam((old) => { old.page = 1; return old; })
+    listRequest(false);
     setLoading(false)
-  };
-  const toSearch = (keyword) => {
-    Alert.alert(keyword);
+    setHasMoreData(true)
+  }
+  const toSearch = (title) => {
+    if (title != '') {
+      setParam((old) => {
+        old.query = []
+        old.query.push({
+          fieldName: 'title',
+          value: title,
+          operator: 'LIKE'
+        })
+        old.page = 1;
+        return old;
+      })
+    } else {
+      setParam((old) => {
+        old.query = []
+        old.page = 1;
+        return old;
+      })
+    }
+    listRequest(false);
   };
   const renderLoadMoreView = () => {
     return (
@@ -185,7 +257,7 @@ const MyToDoList = ({ route, navigation }) => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-          <BottomLine hasMoreData={hasMoreData} />
+        <BottomLine hasMoreData={hasMoreData} />
 
       </View>
     )
@@ -193,43 +265,42 @@ const MyToDoList = ({ route, navigation }) => {
   };
 
   const loadMoreData = () => {
-
     if (hasMoreData) {
       setLoadingMore(true)
-      //模拟网络请求
-      // Alert.alert("加载更多");
-      setTimeout(() => {
-        console.log(11111111111111111)
-        setLoadingMore(false)
-        setHasMoreData(false)
-      }, 5000)
+      param.page = page + 1;
+      listRequest(true);
+      setLoadingMore(false)
+      setHasMoreData(false)
     }
-
-
   }
-  const [selectedLanguage, setSelectedLanguage] = useState();
+
+
   return (
+
+    // // 会签类型、审批状态、流程评语
+    // const dicts = await getDictValueList(["flowType","urgencyDegree","flowStatus"])
+
     <View>
       <View style={styles.pickers}>
-        <PickerItem name={auditStatus} title='审批状态'></PickerItem>
-        <PickerItem name={emergency} title='紧急程度'></PickerItem>
-        <PickerItem name={eventType} title='事项类型'></PickerItem>
-        <PickerItem name={submitTime} title='提交时间'></PickerItem>
+        {/* <PickerItem  name={dictWithLabel(dictList['flowStatus'])} title='审批状态'></PickerItem>
+        <PickerItem name={dictWithLabel(dictList['partyStudyType'])} title='事项类型'></PickerItem>
+        <PickerItem name={dictWithLabel(dictList['urgencyDegree'])} title='紧急程度'></PickerItem>
+        <PickerItem name={submitTime} title='提交时间'></PickerItem> */}
       </View>
 
       <FlatList
         style={styles.flatListBox}
-        data={DATA}
+        data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ItemSeparatorComponent={() => {
           return <View style={styles.separator}></View>
         }}
         //下拉刷新
-        // refreshing={loading}
-        // onRefresh={() => {
-        //   loadData();
-        // }}
+        refreshing={loading}
+        onRefresh={() => {
+          loadData();
+        }}
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
@@ -237,6 +308,11 @@ const MyToDoList = ({ route, navigation }) => {
 
     </View>
   )
+  // -----------
+
+
+
+
 }
 
 
@@ -303,9 +379,9 @@ const styles = StyleSheet.create({
   pick: {
     width: Dimensions.get('window').width / 4,
     fontSize: 1,
-    display:'flex',
-    justifyContent:'center',
-    alignItems:'center'
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center'
   },
   pickers: {
     flexDirection: 'row',

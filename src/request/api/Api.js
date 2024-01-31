@@ -15,10 +15,6 @@ export default Api={
         publicDetail: apiPre+'party/public/detail/',
         //党务学习列表
         studyList: apiPre + 'party/study/list',
-        //党务活动申请
-        orgApplyList: 'flow/processInstance/myProcess?hasVars=true',
-        //关联活动
-        relationOrg: apiPre+'party/leave/activitylist?type='
     },
     moralEdu:{
         //班级工作
@@ -39,19 +35,8 @@ export default Api={
         //班级检查列表
         classCheckList:apiPre+'class/check/list',
         classCheckSave:apiPre+'class/check/save',
-        classCheckDetail:apiPre+'mobile/class/check/detail/',
-        //德育活动
-        moralActivityList: apiPre+'moral/activity/list',
-        moralActivityDetail: apiPre+'moral/activity/view/',
-        //学生社团
-        clubList: apiPre+'club/achievement/list',
-        clubDetail: apiPre+'club/achievement/view/',
-
-        //毕业生风采
-        graduateList:apiPre+'excellent/graduate/list',
-        graduateDetail:apiPre+'excellent/graduate/detail/'
-
     },
+    // 我的
     my:{
         // 根据token，获取用户信息存储本地
         myUserInfo:'framework/boot/info',
@@ -61,5 +46,23 @@ export default Api={
         myInfo:apiPre+'user/detail',
         // 用户信息更新
         myUpdate:apiPre+'user/update',
+    },
+    //我的待办
+    todo:{
+        // 列表
+        list:'flow/processInstance/todo/list',
+        // 模块类型
+        moduleType:apiPre+'flow/group/findAll',
+        // 详情
+        detail:'flow/processInstance/detail/',
+        // 审批记录
+        flowRecord:'flow/processInstance/flowRecord/',
+        // 
+        flowForm:'flow/processInstance/getForm',
+        //获取部门
+        dept:'party/leave/getdept',
+        // 步骤图
+        processDiagram:'flow/processInstance/getProcessDiagram/'
+        
     }
 }

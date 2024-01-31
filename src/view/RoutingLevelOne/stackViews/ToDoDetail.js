@@ -1,20 +1,71 @@
 // 代办事项-详情
-import React, { useState } from 'react'
-import { StyleSheet, Text, View, Button, ScrollView, TouchableOpacity, Modal, TextInput } from 'react-native';
+import React, { useState,useRef,useEffect,forwardRef,useImperativeHandle, } from 'react'
+import { StyleSheet, Text, View, Button, ScrollView, TouchableOpacity, Modal, TextInput,Dimensions,Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DetailItem from '../../component/DetailItem';
+import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
+import Api from '../../../request/api/Api';
+import { apiGet,apiPost } from '../../../request/http';
+// 动态表单
+import DynamicComponentLoader from '../../component/flowApplyForm/index';
 import ApplyFlowDetail from '../../component/ApplyFlowDetail';
 
-export const getSurname = (str) => {
-  let surname = str.substring(0, 1)
-  return surname
-}
+
+export default function ToDoDetail({ navigation, route }) {
+  const [dictList, setDictList] = useState([]);
+  const [detail,setDetail] = useState({})
+  const [nameOne,setNameOne] = useState('')
+  // const 
+  const getSurname = (str) => {
+    let surname = str.substring(0, 1)
+    return surname
+  }
+  const getDict = async () => {    
+    const dicts = await getDictValueList(["flowType","urgencyDegree","flowStatus"])
+    setDictList(dicts);
+  }
+
+    /**
+   * 动态表单start
+   */
+    const DynamicComponentRef = useRef(null);
+    const [componentUrl, setComponentUrl] = useState(null); //动态表单名称
+
+  useEffect(()=>{
+    let id = route.params.id
+    let taskId = route.params.taskId
+    console.log(id)
+    console.log(taskId)
+    getDict()
+    let url = Api.todo.detail+id
+    console.log(url)
+    apiGet(url,{'taskId':taskId}).then(res=>{
+      if(res.data.success){
+        console.log(res.data.data)
+        let detail = res.data.data
+        setDetail((old)=>{return detail})
+        setNameOne(getSurname(detail.initiatorName))
+        
+      }
 
 
+      // if(){}
+    })
 
+    console.log(id)
+  },[])
 
-
-export default function ToDoDetail({ navigation }) {
+  // 对表单展示组件，进行赋值
+  const setFormData = async()=>{
+    await DynamicComponentRef.current.setInfoData({
+      fileList: [],
+      duration: '', //请假时长
+      startTime: undefined, //开始时间
+      endTime: undefined, //结束时间
+      leaveType: undefined, //请假类型
+      reason: '', //请假事由
+    })
+  }
 
   const [applyInfo, setApplyInfo] = useState({
     name: '张可欣',
@@ -85,7 +136,6 @@ export default function ToDoDetail({ navigation }) {
   const CancelTipView = () => {
     console.log('cancelOpinionTip', cancelOpinionTip);
     return cancelOpinionTip ? <Text style={{ color: 'red' }}>请输入拒绝意见！</Text> : ''
-
   }
 
   // 同意--------------------------
@@ -117,14 +167,19 @@ export default function ToDoDetail({ navigation }) {
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <ScrollView style={[styles.contentBox]}>
         < View style={styles.topBox}>
-          <Text style={styles.surname}>{getSurname('张可欣')}</Text>
+          <Text style={styles.surname}>{nameOne}</Text>
           <View style={styles.tipBox}>
-            <Text style={styles.applyTitle} >张可欣发起的请假申请张可欣发起的请假申请张可欣发起的请假申请张可欣发起的请假申请</Text>
-            <Text style={styles.progessState}>待审批</Text>
+            <Text style={styles.applyTitle} >{detail.itemTitle}</Text>
+            <Text style={styles.progessState}>{getDictName(dictList['flowStatus'], detail.instanceStatus)}</Text>
           </View>
         </View>
         <View style={styles.detailBox}>
-          {
+
+          {/* 动态组件 */}
+          {/* <LeaveApplication/> */}
+          <DynamicComponentLoader ref={DynamicComponentRef} route={route} address={componentUrl}/>
+
+          {/* {
             detailList ? detailList.map((item, index) => {
               return (<DetailItem title={item.title} detail={item.detail} key={index}></DetailItem>)
             }) : ''
@@ -132,7 +187,7 @@ export default function ToDoDetail({ navigation }) {
           <View style={styles.detailItem}>
             <Text style={styles.detailTitle}>说明附件</Text>
             <Text style={styles.detailContent}></Text>
-          </View>
+          </View> */}
         </View>
 
         <View style={styles.applyFlow}>
@@ -249,7 +304,7 @@ const styles = StyleSheet.create({
   contentBox: {
     paddingVertical: 10,
     marginBottom: 10,
-    flex:1
+    flex: 1
   },
   topBox: {
     minHeight: 80,
@@ -332,11 +387,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 49,
     backgroundColor: '#fff',
-       // borderTopWidth: 1,
+    // borderTopWidth: 1,
     // borderTopColor: '#aaaaaa'
-    elevation:5,
-    shadowOffset:-1,
-    shadowOpacity:0.1
+    elevation: 5,
+    shadowOffset: -1,
+    shadowOpacity: 0.1
   },
   editBtn: {
 
