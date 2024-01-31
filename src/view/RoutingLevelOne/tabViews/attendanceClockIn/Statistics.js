@@ -338,22 +338,24 @@ function DailyStatistics() {
 
 // 周统计
 function WeeklyStatistics() {
-  const navigation = useNavigation();
-
+  // const navigation = useNavigation();
+  // return (
+  //   <View>
+  //     <Text>周统计</Text>
+  //     <TouchableOpacity
+  //       onPress={() => {
+  //         navigation.navigate('AttendanceManagementTabs');
+  //       }}>
+  //       <Text>考勤管理</Text>
+  //     </TouchableOpacity>
+  //   </View>
+  // );
   return (
-    <View>
-      <Text>周统计</Text>
-      <TouchableOpacity
-        onPress={() => {
-          navigation.navigate('AttendanceManagementTabs');
-        }}>
-        <Text>考勤管理</Text>
-      </TouchableOpacity>
-    </View>
-  );
+    <MonthlyOrWeeklyStatistics type='weekly'></MonthlyOrWeeklyStatistics>
+  )
 }
-// 月统计
-function MonthlyStatistics() {
+
+function MonthlyOrWeeklyStatistics({type}) {
   const [showMonth, setShowMonth] = useState('2024.01');
   useEffect(() => {
     console.log('请求底部数据');
@@ -361,6 +363,8 @@ function MonthlyStatistics() {
 
   // 点击左侧按钮
   const onPressLeft = () => {
+    if(type == 'monthly'){
+
     let month = Number(showMonth.slice(-2));
     let year = Number(showMonth.slice(0, 4));
     if (month == 1) {
@@ -373,23 +377,40 @@ function MonthlyStatistics() {
       month = '0' + month;
     }
     setShowMonth(year + '.' + month);
+  }else if(type == 'weekly'){
+
+  }
   };
 
   // 点击右侧按钮
   const onPressRight = () => {
-    let month = Number(showMonth.slice(-2));
-    let year = Number(showMonth.slice(0, 4));
-    if (month == 12) {
-      year = year + 1;
-      month = 1;
-    } else {
-      month++;
+    if(type == 'monthly'){
+      let month = Number(showMonth.slice(-2));
+      let year = Number(showMonth.slice(0, 4));
+      if (month == 12) {
+        year = year + 1;
+        month = 1;
+      } else {
+        month++;
+      }
+      if (String(month).length == 1) {
+        month = '0' + month;
+      }
+      setShowMonth(year + '.' + month);
+    }else if(type == 'weekly'){
+
     }
-    if (String(month).length == 1) {
-      month = '0' + month;
-    }
-    setShowMonth(year + '.' + month);
+    
+
   };
+
+  useEffect(()=>{
+    if(type == 'weekly'){
+      setShowMonth('2024.01.01~2024.01.07')
+    }else if(type == 'monthly'){
+      setShowMonth('2024.01')
+    }
+  },[type])
 
   return (
     <View>
@@ -488,6 +509,12 @@ function MonthlyStatistics() {
 
     </View>
   );
+}
+// 月统计
+function MonthlyStatistics() {
+  return (
+    <MonthlyOrWeeklyStatistics type='monthly'></MonthlyOrWeeklyStatistics>
+  )
 }
 
 function HomeMaterialTabs({navigation}) {
