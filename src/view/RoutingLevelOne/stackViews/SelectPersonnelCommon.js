@@ -30,8 +30,8 @@ export default function AddressBook({navigation,route}) {
   }
 
   const [callData, setCallData] = useState([
-    { title: '党政办公室', leaf: true, personCount: 3, id: '1' },
-    { title: '张可欣', leaf: false, personCount: 1, id: '41',selected:false, },
+    // { title: '党政办公室', leaf: true, personCount: 3, id: '1' },
+    // { title: '张可欣', leaf: false, personCount: 1, id: '41',selected:false, },
 
     // { name: '人事办公室', tree: true, num: 5, id: '2' },
     // { name: '德育处', tree: true, num: 6, id: '3',selected:false, },

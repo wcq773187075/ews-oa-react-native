@@ -242,8 +242,6 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
    * @param validate 是否校验表单，默认是true
    */
   const returnData = async (validate = true) => {
-    console.log( handleFormData());
-    return false
     // 如果不校验，直接返回form数据
     if (!validate) {
       return handleFormData();

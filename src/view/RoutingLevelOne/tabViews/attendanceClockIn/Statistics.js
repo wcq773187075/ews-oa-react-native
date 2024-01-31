@@ -101,7 +101,7 @@ const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
 console.log(screenHeight);
 
-const Tab = createMaterialTopTabNavigator();
+const TopTab = createMaterialTopTabNavigator();
 
 const CustomDotMarking = ({marked, selected, date}) => {
   let dotColor = 'gray';
@@ -525,17 +525,15 @@ function MonthlyStatistics() {
 
 function HomeMaterialTabs({navigation}) {
   return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarScrollEnabled: true,
-        tabBarItemStyle: {width: 137},
-        tabBarActiveTintColor: '#007EFF',
-        tabBarInactiveTintColor: '#999',
-      }}>
-      <Tab.Screen name="日统计" component={DailyStatistics} />
-      <Tab.Screen name="周统计" component={WeeklyStatistics} />
-      <Tab.Screen name="月统计" component={MonthlyStatistics} />
-    </Tab.Navigator>
+<TopTab.Navigator screenOptions={{
+    tabBarScrollEnabled: false,
+    tabBarActiveTintColor: '#007EFF',
+    tabBarInactiveTintColor: "#999",
+  }}>
+    <TopTab.Screen name="日统计" component={DailyStatistics} />
+    <TopTab.Screen name="周统计" component={WeeklyStatistics} />
+    <TopTab.Screen name="月统计" component={MonthlyStatistics} />
+  </TopTab.Navigator>
   );
 }
 export default function Statistics({navigation}) {
