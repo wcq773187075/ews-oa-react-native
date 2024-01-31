@@ -1,12 +1,47 @@
-import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import { Dimensions, Image, ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import { Card } from 'react-native-paper'
-import { Image } from 'react-native-animatable'
-import { da } from 'date-fns/locale'
+import { da, tr } from 'date-fns/locale'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { apiPost } from '../../request/http'
+import Api from '../../request/api/Api'
 const GraduateList = ({navigation}) => {
 
-    const data =[{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'}]
+    // const data =[{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'}]
+
+    const [data,setData] =useState([]);
+
+    useEffect(()=>{
+        fetchData(true)
+    },[]);
+
+    const fetchData=(isFirst)=>{
+   
+        // if(isFirst&&param.page!=1){
+        //   return;
+        // }
+        apiPost(Api.moralEdu.graduateList, {page:1,size:100}).then((res)=>{
+          if(res.data.success){
+            // if(!isFirst) {
+            //   const finalData = listData.concat(res.data.data.result)
+            //   setListData((old)=>{
+            //     return finalData;
+            //   });
+            // } else{
+              setData((old)=>{
+                return res.data.data.result;
+               });
+            // }
+            
+            // setParam((old)=>{
+            //   old.query=[];
+            //   return old;
+            // })
+          } else{
+            Alert.alert("信息获取异常")
+          }
+        })  
+      }
 
     return (
         <SafeAreaView edges={['bottom']}>
@@ -14,15 +49,16 @@ const GraduateList = ({navigation}) => {
             <View style={styles.container}>
                 {
                     data.map((item,index)=>{
+
                       return  <View key={index}>
-                        <Card onPress={()=>navigation.navigate('GraduateDetail')} style={{ margin:10,backgroundColor:'white',width:Dimensions.get('screen').width/2.3 ,borderRadius:8 }}>
+                        <Card onPress={()=>navigation.navigate('GraduateDetail',{id:item.id})} style={{ margin:10,backgroundColor:'white',width:Dimensions.get('screen').width/2.3 ,borderRadius:8 }}>
                         <View style={{  justifyContent: 'center',alignItems:'center' }}>
-                            <Image source={require('../../assets/img/example.jpg')} style={styles.imgage} />
+                            <Image source={{uri:item.cover}} style={styles.imgage} />
                         </View>
                         <Card.Content>
                             <View>
-                            <Text style={styles.font}>{item.name}</Text>
-                            <Text style={styles.grade}>{item.grade}</Text>
+                            <Text style={styles.font}>{item.title}</Text>
+                            <Text style={styles.grade}>{item.grade}级</Text>
                             </View>
                            
                         </Card.Content>

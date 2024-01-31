@@ -1,33 +1,55 @@
-import { Dimensions, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import HTML from 'react-native-render-html';
 import SpliteLine from '../component/SpliteLine';
+import { apiPost } from '../../request/http';
+import Api from '../../request/api/Api';
+import { format } from 'date-fns';
+import { SafeAreaView } from 'react-native-safe-area-context';
 const htmlContent = {
 
     html: '<h1>Hello, world!</h1> <h1>Hello World</h1><p>This is a <strong>rich</strong> text example.</p>',
 
 };
-const StudentOrgDetail = () => {
+const StudentOrgDetail = ({route}) => {
+
+    const [data, setData] = useState({ created: '2024-01-01', content: '',studentClub:{} });
+    useEffect(() => {
+       // console.log('You ddd :', route.params);
+        //setData(route.params.item);
+
+        
+        apiPost(Api.moralEdu.clubDetail+route.params.item.id, {}).then((res)=>{
+            if(res.data.success){
+                setData(res.data.data);
+            } else{
+              Alert.alert("信息获取异常")
+            }
+          })  
+
+    }, []);
+
     return (
-        <View>
+        <SafeAreaView edges={['bottom']}>
+            <ScrollView>
             <View style={styles.title}>
-                <Text style={styles.titleFont}>关于通报2023.12.01教室卫生检查结果公示</Text>
+                <Text style={styles.titleFont}>{data.title}</Text>
                 <View style={styles.autorInfo}>
-                    <Text style={[styles.titleName,{paddingLeft:15}]}>发布：行政部 2024-01-19 11:22</Text>
+                    <Text style={[styles.titleName,{paddingLeft:15}]}>{format(data.created,'yyyy-MM-dd HH:mm')}</Text>
                     <View style={styles.reads}>
                         <Text style={styles.icon} >{'\ue66c'}</Text>
-                        <Text style={[styles.titleName,{paddingLeft:5}]}>112</Text>
+                        <Text style={[styles.titleName,{paddingLeft:5}]}>{data.viewCount}</Text>
                     </View>
                 </View>
             </View>
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
-            <Text style={styles.stuName}>学生社团：话剧社</Text>
-            <Text style={styles.stuName} >指导老师：马老师</Text>
+            <Text style={styles.stuName}>学生社团：{data.studentClub.name}</Text>
+            <Text style={styles.stuName} >指导老师：{data.mentor}</Text>
             <View style={styles.detail}>
-                <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} />
-
+                <HTML contentWidth={Dimensions.get('window').width} source={{html:data.content}} />
             </View>
-        </View>
+            </ScrollView>
+        </SafeAreaView>
     )
 }
 

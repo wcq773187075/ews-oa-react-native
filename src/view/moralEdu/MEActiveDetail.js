@@ -1,44 +1,71 @@
-import { Dimensions, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import HTML from 'react-native-render-html';
 import SpliteLine from '../component/SpliteLine';
+import { format } from 'date-fns';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Api from '../../request/api/Api';
+import { apiPost } from '../../request/http';
 const htmlContent = {
 
     html: '<h1>Hello, world!</h1> <h1>Hello World</h1><p>This is a <strong>rich</strong> text example.</p>',
 
 };
-const MEActiveDetail = () => {
+const MEActiveDetail = ({ route }) => {
 
+    const [data, setData] = useState({ created: '2024-01-01', content: '' });
+    useEffect(() => {
+       // console.log('You ddd :', route.params);
+        //setData(route.params.item);
+
+        
+        apiPost(Api.moralEdu.moralActivityDetail+route.params.item.id, {}).then((res)=>{
+            if(res.data.success){
+                setData(res.data.data);
+            } else{
+              Alert.alert("信息获取异常")
+            }
+          })  
+
+    }, []);
 
     return (
-        <View>
-            <View style={styles.title}>
-                <Text style={styles.titleFont}>关于通报2023.12.01教室卫生检查结果公示</Text>
-                <View style={styles.autorInfo}>
-                    <Text style={[styles.titleName,{paddingLeft:15}]}>发布：行政部 2024-01-19 11:22</Text>
-                    <View style={styles.reads}>
-                        <Text style={styles.icon} >{'\ue66c'}</Text>
-                        <Text style={[styles.titleName,{paddingLeft:5}]}>112</Text>
+        <SafeAreaView  edges={['bottom']}>
+            <ScrollView>
+                <View style={styles.title}>
+                    <Text style={styles.titleFont}>{data.title}</Text>
+                    <View style={styles.autorInfo}>
+                        <Text style={[styles.titleName, { paddingLeft: 15 }]}>发布：{data.uploaderDep} {format(data.created, 'yyyy-MM-dd HH:mm')}</Text>
+                        <View style={styles.reads}>
+                            <Text style={styles.icon} >{'\ue66c'}</Text>
+                            <Text style={[styles.titleName, { paddingLeft: 5 }]}>{data.viewCount}</Text>
+                        </View>
                     </View>
                 </View>
-            </View>
-            <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
-            <View style={styles.detail}>
-                <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} />
+                <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
+                <View style={styles.detail}>
+                    <HTML contentWidth={Dimensions.get('window').width} source={{ html: data.content }} />
 
-            </View>
-        </View>
+                </View>
+
+                {/* todo 附件预览 */}
+                <View style={{flexDirection:'row',backgroundColor:'white',padding:10}}>
+
+                 <Text>附件：</Text>
+                </View>
+            </ScrollView>
+        </SafeAreaView>
     )
 }
 
 export default MEActiveDetail
 
 const styles = StyleSheet.create({
-    icon:{ 
+    icon: {
         fontFamily: "iconfont",
         color: "#8a8a8a",
         fontSize: 16,
-        paddingBottom:10 
+        paddingBottom: 10
     },
     reads: {
         flexDirection: "row",
@@ -49,11 +76,11 @@ const styles = StyleSheet.create({
     autorInfo: {
         flexDirection: 'row',
         justifyContent: "space-around",
-        alignItems:'center'
+        alignItems: 'center'
     },
     detail: {
         backgroundColor: 'white',
-        padding: 15  
+        padding: 15
     },
     title: {
         backgroundColor: 'white'

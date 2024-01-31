@@ -14,11 +14,10 @@ import { useFocusEffect } from '@react-navigation/native'
 const StudentDetail = ({ navigation, route }) => {
 
   const [data, setData] = useState({});
-  const [dictList, setDictList] = useState([]);
   const [rewardList, setRewardList] = useState([]);
   const [evaluationList, setEvaluationList] = useState([]);
   const [growthList, setGrowthList] = useState([]);
-  
+  const [dictList, setDictList] = useState([]);
   const getDict = async () => {
     const dicts = await getDictValueList(['studentPosition', 'sex'])
     setDictList(dicts);

@@ -23,7 +23,7 @@ export default function ToDoDetail({ navigation }) {
   const [nameTip, setNameTip] = useState('')
 
   const [detailList, setDetailList] = useState([
-    { title: '事项编号', detail: '测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试' },
+    { title: '事项编号', detail: '测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试测试' },
     { title: '提交时间', detail: '' },
     { title: '所在部门', detail: '' },
     { title: '请假类型', detail: '' },

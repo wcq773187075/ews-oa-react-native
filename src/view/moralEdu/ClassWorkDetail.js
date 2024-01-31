@@ -1,24 +1,48 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import DetailItem from '../component/DetailItem'
 import SpliteLine from '../component/SpliteLine'
+import { format } from 'date-fns'
+import { getDictName } from '../../request/api/dict'
+import { apiGet } from '../../request/http'
+import Api from '../../request/api/Api'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
-const ClassWorkDetail = () => {
+const ClassWorkDetail = ({route}) => {
 
-  const dataList = [{ name: '2021级', classes: ['一班', '二班', '三班', '四班', '五班'] }, { name: '2022级', classes: ['一班', '二班', '三班', '四班', '五班', '三班', '四班', '五班'] }]
+  const [data,setData] =useState({checkDate:'2024-01-01',gradeClass:[]});
+  const [dictList,setDictList] =useState([]);
+
+  useEffect(()=>{
+    // console.log('You ddd :', route.params);
+    // setData(route.params.item);
+    setDictList(route.params.dictList)
+
+    apiGet(Api.moralEdu.classCheckDetail+route.params.item.id).then((res)=>{
+      if(res.data.success){
+          setData(res.data.data);
+      } else{
+        Alert.alert("信息获取异常")
+      }
+    })  
+
+}, []);
+
+  // const dataList = [{ name: '2021级', classes: ['一班', '二班', '三班', '四班', '五班'] }, { name: '2022级', classes: ['一班', '二班', '三班', '四班', '五班', '三班', '四班', '五班'] }]
   return (
-    <View>
+    <SafeAreaView edges={['bottom']}>
+    <ScrollView >
       <View style={styles.title}>
-        <Text style={styles.titleFont}>关于通报2023.12.01教室卫生检查结果公示</Text>
-        <Text style={styles.titleName}>张可欣</Text>
+        <Text style={styles.titleFont}>{data.checkTitle}</Text>
+        {/* <Text style={styles.titleName}>张可欣</Text> */}
       </View>
 
       <View style={styles.items}>
-        <DetailItem title='检查类型' detail='卫生检查' />
-        <DetailItem title='检查时间' detail='2021-10-01' />
-        <DetailItem title='检查内容' detail='卫生检到的查' />
-        <DetailItem title='检查结果' detail='卫呃呃呃呃生检查' />
-        <DetailItem title='获取积分' detail='10' />
+        <DetailItem title='检查类型' detail={getDictName(dictList,data.checkType)} />
+        <DetailItem title='检查时间' detail={format(data.checkDate,'yyyy-MM-dd')} />
+        <DetailItem title='检查内容' detail={data.checkContent} />
+        <DetailItem title='检查结果' detail={data.checkResult} />
+        <DetailItem title='获取积分' detail={data.points+''} />
       </View>
 
       <View style={styles.classContainer}>
@@ -26,15 +50,15 @@ const ClassWorkDetail = () => {
         <SpliteLine style={{ paddingLeft: 15, paddingRight: 15 }}></SpliteLine>
 
         {
-          dataList.map((item, index) => {
+          data.gradeClass.map((item, index) => {
 
             return <View style={{width:"100%"}} key={index}>
 
-              <Text style={styles.classTitle}>{item.name}（{item.classes.length}个）</Text>
+              <Text style={styles.classTitle}>{item.gradeName}（{item.classNames.length}个）</Text>
               <View style={styles.className}>
-              {item.classes.map((classItem, classIndex) => {
+              {item.classNames.map((classItem, classIndex) => {
 
-                return<View key={classIndex}  style={styles.classNameBg}>
+                return<View key={classIndex+index*100}  style={styles.classNameBg}>
                   <View>
                   <Text style={styles.classFont}>{classItem}</Text>
                   </View>
@@ -50,7 +74,8 @@ const ClassWorkDetail = () => {
 
 
 
-    </View>
+    </ScrollView>
+    </SafeAreaView>
   )
 }
 

@@ -3,7 +3,7 @@ import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from '../../component/MyDatePicker';
-const ClassWorkUploadSelectItem = ({ data, items, label, require, type }) => {
+const ClassWorkUploadSelectItem = ({ data, items, label, require, type,onchange}) => {
     return (
         <View>
             <View style={[styles.background]}>
@@ -21,10 +21,10 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type }) => {
                                     value: null,
                                      color: '#ccc',
                                 }}
-                                    value={data.type}
+                                    value={data}
                                     showPicker={true}
                                     placeholderTextColor={ '#9EA0A4'}
-                                    onValueChange={() => { }}
+                                    onValueChange={onchange}
                                     items={items}
                                     style={pickerSelectStyles}
                                     useNativeAndroidPickerStyle={false}
@@ -42,16 +42,14 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type }) => {
                     }
                     {
                         type == 'date' && <View style={styles.picker}>
-                            <MyDatePicker placeholder="请选择" value={data} onConfirm={(date)=>{
-                                    console.log("选中ss："+date)
-                            }} style={{flex:1}} fontStyle={{fontSize:15,padding:15}} />
+                            <MyDatePicker placeholder="请选择" value={data} onConfirm={onchange} style={{flex:1}} fontStyle={{fontSize:15,padding:15}} />
                     
                             <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
                         </View>
                     }
                     {
                         type == 'num' && <View style={styles.picker}>
-                            <TextInput style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}} placeholder='请填写' placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
+                            <TextInput  onchange={onchange} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}} placeholder='请填写' placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >分</Text>
                         </View>
                     }

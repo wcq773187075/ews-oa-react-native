@@ -1,14 +1,24 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ClassWorkUploadSelectItem from './component/ClassWorkUploadSelectItem';
+import { dictWithLabel, getDictValueList } from '../../request/api/dict';
 
 const ClassWorkUpload = () => {
-    const sex = [
-        { label: '男', value: '男' },
-        { label: '女', value: '女' },]
     const [data, setData] = useState({ type: '' ,date:'2024-01-01 11:11'});
+
+    const [dictList, setDictList] = useState([]);
+
+    const getDict = async () => {
+        const dicts = await getDictValueList(['classCheckType'])
+        setDictList(dicts);
+      }
+
+      useEffect(()=>{
+        getDict();
+      },[]);
+
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             <ScrollView style={styles.container}>
@@ -19,18 +29,18 @@ const ClassWorkUpload = () => {
                 </View>
                 <View style={styles.empty} />
                
-               <ClassWorkUploadSelectItem data={data} items={sex} label='检查类型' type='select' require={true} />
+               <ClassWorkUploadSelectItem data={data.type} items={dictWithLabel(dictList['classCheckType'])} label='检查类型' type='select' require={true}  onchange={(value)=>{setData({...data,type:value})}} />
                <View style={styles.empty} />
-               <ClassWorkUploadSelectItem data={data.date} items={sex} label='检查时间' type='date' require={true} />
+               <ClassWorkUploadSelectItem data={data.date}  label='检查时间' type='date' require={true}  onchange={(value)=>{setData({...data,type:value})}} />
                <View style={styles.empty} />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>检查内容</Text><Text style={{ color: "red" }}>*</Text></View>
                     <TextInput style={styles.inputArea}  placeholderTextColor={"#9EA0A4"} placeholder='请填写'  multiline={true}  ></TextInput>
                 </View>
                 <View style={styles.empty} />
-               <ClassWorkUploadSelectItem data={data} items={sex} label='获取积分' type='num' require={true} />
+               <ClassWorkUploadSelectItem data={data.num}  label='获取积分' type='num' require={true}  onchange={(value)=>{setData({...data,type:value})}}/>
                <View style={styles.empty} />
-               <ClassWorkUploadSelectItem data={data} items={sex} label='对应班级' type='select' require={true} />
+               <ClassWorkUploadSelectItem data={data.class} items={dictWithLabel(dictList['classCheckType'])} label='对应班级' type='select' require={true}  onchange={(value)=>{setData({...data,class:value})}} />
 
 
 

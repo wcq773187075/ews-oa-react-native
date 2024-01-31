@@ -49,6 +49,7 @@ const styles = StyleSheet.create({
   detailContent: {
     flex: 1,
     fontSize: 14,
-    color: '#000'
+    color: '#000',
+    lineHeight:21
   }
 })

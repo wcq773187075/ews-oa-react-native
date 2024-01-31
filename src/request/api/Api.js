@@ -39,6 +39,18 @@ export default Api={
         //班级检查列表
         classCheckList:apiPre+'class/check/list',
         classCheckSave:apiPre+'class/check/save',
+        classCheckDetail:apiPre+'mobile/class/check/detail/',
+        //德育活动
+        moralActivityList: apiPre+'moral/activity/list',
+        moralActivityDetail: apiPre+'moral/activity/view/',
+        //学生社团
+        clubList: apiPre+'club/achievement/list',
+        clubDetail: apiPre+'club/achievement/view/',
+
+        //毕业生风采
+        graduateList:apiPre+'excellent/graduate/list',
+        graduateDetail:apiPre+'excellent/graduate/detail/'
+
     },
     my:{
         // 根据token，获取用户信息存储本地

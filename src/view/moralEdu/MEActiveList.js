@@ -2,94 +2,124 @@
 import React, { useState, useEffect } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 
-import { apiGet } from '../../request/http';
+import { apiGet, apiPost } from '../../request/http';
 import SpliteLine from '../component/SpliteLine';
 import BottomLine from '../component/BottomLine';
-
-const DATA = [
-  {
-    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '进行中'
-  },
-  {
-    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '进行中'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d72',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d73',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d74',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d75',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '进行中'
-  }
-];
-
-const Item = ({ title }) => {
-  return (
-    <View style={styles.item}>
-      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
-      <View style={styles.view}>
-        <Text style={styles.word}>发布：{title.port} {title.time}</Text>
-      </View>
-    </View>
-  );
-}
+import Api from '../../request/api/Api';
+import { getDictValueList } from '../../request/api/dict';
+import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { format } from 'date-fns';
 
 const MEActiveList = ({navigation}) => {
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData,setHasMoreData] = useState(true)
-  const RequestData = {
-    'page': 1,
-    'size': 10
-  }
-  apiGet("oa/news/dict").then((res) => {
-    console.log(res);
-  })
-
-  useEffect(() => {
-
-  })
+  const [listData,setListData] =useState([])
   const [loading, setLoading] = useState(false);
+  const [page, setPage]=useState(1)
+  const [dictList, setDictList] = useState([]);
+  const getDict = async () => {
+    const dicts = await getDictValueList(['classCheckType'])
+    setDictList(dicts);
+  }
+  const [param,setParam]=useState({
+    page:page,
+    size:10,
+    query:[
+
+    ]
+  })
+
+  const fetchData=(isFirst)=>{
+   
+    if(isFirst&&param.page!=1){
+      return;
+    }
+    apiPost(Api.moralEdu.moralActivityList, param).then((res)=>{
+      if(res.data.success){
+        if(!isFirst) {
+          const finalData = listData.concat(res.data.data.result)
+          setListData((old)=>{
+            return finalData;
+          });
+        } else{
+          setListData((old)=>{
+            return res.data.data.result;
+          });
+        }
+        
+        // setParam((old)=>{
+        //   old.query=[];
+        //   return old;
+        // })
+      } else{
+        Alert.alert("信息获取异常")
+      }
+    })  
+  }
+
+
+  useFocusEffect(
+    React.useCallback(() => {
+      // setPage(1);
+      getDict();
+      console.log('-----')
+      fetchData(true);
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, []), // 依赖项数组为空，表示只在聚焦时执行一次
+  );
+  const Item = ({ title }) => {
+    return (
+      <View style={styles.item}>
+        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+        <View style={styles.view}>
+          <Text style={styles.word}>发布：{title.uploaderDep} {format(title.created,'yyyy-MM-dd HH:mm')}</Text>
+        </View>
+      </View>
+    );
+  }
+
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={()=>onItemPress(item)}>
       <Item title={item} />
     </TouchableOpacity>
 
   );
-  loadData = () => {
-
+  const loadData=()=> {
     setLoading(true);
+    setPage((old)=>{
+      return 1;
+    });
+    setParam((old)=>{
+      old.page=1;
+      return old;
+    })
+    console.log("=====load====");
+    fetchData(true);
     setLoading(false)
+    setHasMoreData(true)
   }
-  const toSearch = (keyword) => {
-    Alert.alert(keyword);
+  const toSearch = (title)=>{
+    if(title!=''){
+      setParam((old)=>{
+        old.query = []
+        old.query.push({
+          fieldName:'checkTitle',
+          value:title,
+          operator:'LIKE'
+        })
+        old.page=1;
+        return old;
+      })
+    } else{
+      setParam((old)=>{
+        old.query = []
+        old.page=1;
+        return old;
+      })
+    }
+    fetchData(true);
   };
   renderLoadMoreView = () => {
     return  <View>
@@ -104,34 +134,32 @@ const MEActiveList = ({navigation}) => {
       <Text>加载更多...</Text>
     </View>
     {/* 没有更多了 */}
-   <BottomLine hasMoreData={hasMoreData}/>
+   <BottomLine hasMoreData={hasMoreData} />
 
   </View>
   }
 
-  loadMoreData = () => {
-    //模拟网络请求
-    //Alert.alert("加载更多");
+  const loadMoreData = () => {
     if(hasMoreData){
       setLoadingMore(true)
-      //模拟网络请求
-      // Alert.alert("加载更多");
-      setTimeout(() => {
-        setLoadingMore(false)
-        setHasMoreData(false)
-      }, 5000)
+      param.page=page+1;
+      console.log("=====");
+      fetchData(false);
+      setLoadingMore(false)
+      setHasMoreData(false)
     }
   }
   const onItemPress = (item) => {
 
-    // console.log('You clicked:', item);
-   navigation.navigate('MEActiveDetail')
+
+    // console.log({item:item,dictList:dictList['classCheckType']})
+   navigation.navigate('MEActiveDetail',{item:item})
     
     // 在这里处理点击事件  
 
   };
   return (
-    <View>
+    <SafeAreaView edges={['bottom']}>
       <View style={styles.search}>
         <TextInput placeholder='搜索'
           style={styles.input}
@@ -140,15 +168,17 @@ const MEActiveList = ({navigation}) => {
           returnKeyType='search'
           // placeholderTextColor="#6435c9"// = hint color
           underlineColorAndroid='transparent'// 下划线透明
-          onSubmitEditing={() => {
-            toSearch("abcd");
-          }}
+          onChangeText={(val)=>{
+            // setInputValue(val);
+            toSearch(val)
+          }
+        }
         ></TextInput>
       </View>
 
       <FlatList
-        style={{ marginBottom: 100 }}
-        data={DATA}
+        style={{ marginBottom: 100  }}
+        data={listData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ItemSeparatorComponent={() => {
@@ -164,12 +194,9 @@ const MEActiveList = ({navigation}) => {
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
       />
-    </View>
+    </SafeAreaView>
   )
 }
-
-
-
 
 
 

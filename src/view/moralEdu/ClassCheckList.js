@@ -6,36 +6,38 @@ import SpliteLine from '../component/SpliteLine';
 import BottomLine from '../component/BottomLine';
 import Api from '../../request/api/Api';
 import { useFocusEffect } from '@react-navigation/native';
-
-
-const Item = ({ title }) => {
-  return (
-    <View style={styles.item}>
-      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
-      <View style={styles.view}>
-        <Text style={styles.word}>检查类型：{title.port}</Text>
-        <View style={styles.content}>
-          <Text style={styles.word}>检查时间：{title.time}</Text>
-        </View>
-      </View>
-    </View>
-  );
-}
+import { format } from 'date-fns';
+import { tr } from 'date-fns/locale';
+import { getDictName, getDictValueList } from '../../request/api/dict';
 
 const ClassCheckList = ({navigation}) => {
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData,setHasMoreData] = useState(true)
   const [listData,setListData] =useState([])
-  const requestData = {
-    page: 1,
-    size: 10
+  const [loading, setLoading] = useState(false);
+  const [page, setPage]=useState(1)
+  const [dictList, setDictList] = useState([]);
+  const getDict = async () => {
+    const dicts = await getDictValueList(['classCheckType'])
+    setDictList(dicts);
   }
+  const [param,setParam]=useState({
+    page:page,
+    size:10,
+    query:[
 
-  const fetchData=()=>{
-    apiPost(Api.moralEdu.classCheckList, requestData).then((res)=>{
+    ]
+  })
+
+  const fetchData=(isFirst)=>{
+   
+    if(isFirst&&param.page!=1){
+      return;
+    }
+    apiPost(Api.moralEdu.classCheckList, param).then((res)=>{
       if(res.data.success){
-        if(type) {
-          const finalData = resultData.concat(res.data.data.result)
+        if(!isFirst) {
+          const finalData = listData.concat(res.data.data.result)
           setListData((old)=>{
             return finalData;
           });
@@ -58,31 +60,68 @@ const ClassCheckList = ({navigation}) => {
 
   useFocusEffect(
     React.useCallback(() => {
-      // const fetchData = async () => {
-      //   const data = await getDataFromAPI();
-      //   setItems(data);
-      // };
-      fetchData();
-
+      // setPage(1);
+      getDict();
+      console.log('-----')
+      fetchData(true);
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => {};
     }, []), // 依赖项数组为空，表示只在聚焦时执行一次
   );
+  const Item = ({ title }) => {
+    return (
+      <View style={styles.item}>
+        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.checkTitle}</Text>
+        <View style={styles.view}>
+          <Text style={styles.word}>检查类型：{getDictName(dictList['classCheckType'],title.checkType)}</Text>
+          <View style={styles.content}>
+            <Text style={styles.word}>检查时间：{format(title.checkDate,'yyyy-MM-dd')}</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
 
-  const [loading, setLoading] = useState(false);
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={()=>onItemPress(item)}>
       <Item title={item} />
     </TouchableOpacity>
 
   );
-  loadData = () => {
-
+  const loadData=()=> {
     setLoading(true);
+    setPage((old)=>{
+      return 1;
+    });
+    setParam((old)=>{
+      old.page=1;
+      return old;
+    })
+    console.log("=====load====");
+    fetchData(true);
     setLoading(false)
+    setHasMoreData(true)
   }
-  const toSearch = (keyword) => {
-    Alert.alert(keyword);
+  const toSearch = (title)=>{
+    if(title!=''){
+      setParam((old)=>{
+        old.query = []
+        old.query.push({
+          fieldName:'checkTitle',
+          value:title,
+          operator:'LIKE'
+        })
+        old.page=1;
+        return old;
+      })
+    } else{
+      setParam((old)=>{
+        old.query = []
+        old.page=1;
+        return old;
+      })
+    }
+    fetchData(true);
   };
   renderLoadMoreView = () => {
     return  <View>
@@ -102,23 +141,21 @@ const ClassCheckList = ({navigation}) => {
   </View>
   }
 
-  loadMoreData = () => {
-    //模拟网络请求
-    //Alert.alert("加载更多");
+  const loadMoreData = () => {
     if(hasMoreData){
       setLoadingMore(true)
-      //模拟网络请求
-      // Alert.alert("加载更多");
-      setTimeout(() => {
-        setLoadingMore(false)
-        setHasMoreData(false)
-      }, 5000)
+      param.page=page+1;
+      console.log("=====");
+      fetchData(false);
+      setLoadingMore(false)
+      setHasMoreData(false)
     }
   }
   const onItemPress = (item) => {
 
-    // console.log('You clicked:', item);
-   navigation.navigate('ClassWorkDetail')
+
+    console.log({item:item,dictList:dictList['classCheckType']})
+   navigation.navigate('ClassWorkDetail',{item:item,dictList:dictList['classCheckType']})
     
     // 在这里处理点击事件  
 
@@ -133,9 +170,11 @@ const ClassCheckList = ({navigation}) => {
           returnKeyType='search'
           // placeholderTextColor="#6435c9"// = hint color
           underlineColorAndroid='transparent'// 下划线透明
-          onSubmitEditing={() => {
-            toSearch("abcd");
-          }}
+          onChangeText={(val)=>{
+            // setInputValue(val);
+            toSearch(val)
+          }
+        }
         ></TextInput>
       </View>
 
@@ -160,9 +199,6 @@ const ClassCheckList = ({navigation}) => {
     </View>
   )
 }
-
-
-
 
 
 

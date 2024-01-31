@@ -59,7 +59,7 @@ export function getDictName(list,value){
     // console.log(list)
     var name= list.filter(item => item.value=== value);
     // console.log(name)
-    return name.length>0?name[0].name:'';
+    return name.length>0?name[0].name:value;
 }
 
 

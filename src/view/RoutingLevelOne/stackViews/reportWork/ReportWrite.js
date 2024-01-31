@@ -117,9 +117,9 @@ export default function ReportWrite({  }) {
         }
     };
     // 将ref绑定到组件的某个属性上
-    useImperativeHandle(ref, () => ({
-        returnData,
-    }));
+    // useImperativeHandle(ref, () => ({
+    //     returnData,
+    // }));
 
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
