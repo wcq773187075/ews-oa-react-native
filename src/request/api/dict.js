@@ -15,7 +15,7 @@ export function getDictValueByCollectionList(collections) {
   /**
  * @description 根据collection集合获得字典值集合
  */
-export async function getDictValueList(collections) {   
+export async function getDictValueList(collections) {
     let res = await getDictValueByCollectionList(collections)
     return res.data.success? res.data.data : []
 }
@@ -51,7 +51,7 @@ export function getDictLabel(value, dataCombo, keyName = 'label', valueName) {
  * @date 2024-01-30 14:28
  * @param {*} list  字典数组
  * @param {*} value 字典值
- * @returns 
+ * @returns
  */
 export function getDictName(list,value){
     if(!list)return value;
@@ -61,6 +61,9 @@ export function getDictName(list,value){
     // console.log(name)
     return name.length>0?name[0].name:'';
 }
+
+
+//   获取字典列表，转换数组[{label:'',value:''}]
 
 export function dictWithLabel(dictList){
     if(!dictList) {

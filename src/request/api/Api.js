@@ -42,7 +42,7 @@ export default Api={
         // 用户列表
         myList:apiPre+'user/list',
         // 用户详情
-        myInfo:apiPre+'user/info',
+        myInfo:apiPre+'user/detail',
         // 用户信息更新
         myUpdate:apiPre+'user/update',
     }

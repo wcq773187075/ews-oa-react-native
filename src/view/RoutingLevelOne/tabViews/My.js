@@ -6,6 +6,7 @@ import DetailItem from '../../component/DetailItem'
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
 import { apiPost } from '../../../request/http';
+import { getDictName, getDictValueList } from '../../../request/api/dict';
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -15,56 +16,60 @@ export const getSurname = (str) => {
 
 export default function My({ navigation }) {
   const [userName, setUserName] = useState('')
-  const [userInfo,setUserInfo] = useState({})
+  const [id,setId] =useState('')
 
   // 获取用户信息
   const getUserInfo = async () => {
+    // 职位、人员类型、 政治面貌
+    const dictValueList = await getDictValueList(['position', 'staffType', 'politicalStatus'])  
     let userInfoDetail = await Storage.get('userInfo')
     setUserName(userInfoDetail.name)
+
     let paramsData = {
       page: 1,
       size: 1,
       query: [{ fieldName: 'user.name', operator: 'EQ', value: userInfoDetail.name }]
     }
+
     let res = await apiPost(Api.my.myList, paramsData)
-    // console.log('查询结果：', res.data)
-    if(res.data.success){
+
+    if (res.data.success) {
       let resData = res.data.data
-      if(resData.result.length>0){
-        console.log(resData.result[0])
-        setUserInfo(resData.result[0])
+      if (resData.result.length > 0) { 
+        //用户id  
+        setId(resData.result[0].id)
+        let userInfo = resData.result[0]
+        let position = getDictName(dictValueList['position'], userInfo.position)
+        let staffType = getDictName(dictValueList['staffType'], userInfo.staffType)
+        let politicalStatus = getDictName(dictValueList['politicalStatus'], userInfo.politicalStatus)
+        let phone = userInfo['user'].phone
+       
         setDetailListData([
-          { title: '手机号', detail: userInfo.phone },
+          { title: '手机号', detail: phone},
           { title: '角色', detail: userInfo.roleName },
           { title: '部门', detail: userInfo.departmentName },
-          { title: '职位', detail: userInfo.position },
-          { title: '人员类型', detail: userInfo.staffType },
-          { title: '政治面貌', detail: userInfo.politicalStatus },
+          { title: '职位', detail: position },
+          { title: '人员类型', detail: staffType },
+          { title: '政治面貌', detail: politicalStatus },
         ])
       }
     }
-    
-
-
-
-
-    // setDetailListData[0].detail= userInfo.phone
   }
+
+
+
+  //数据展示列表 
+  const [detailListData, setDetailListData] = useState([])
+
   useEffect(() => {
-    getUserInfo()
+    // 获取详情
+    getUserInfo()    
   }, [])
 
-  const [detailListData, setDetailListData] = useState([
-    // { title: '手机号', detail: '15066037939' },
-    // { title: '角色', detail: '15066037939' },
-    // { title: '部门', detail: '15066037939' },
-    // { title: '职位', detail: '12222222222' },
-    // { title: '人员类型', detail: '15066037939' },
-    // { title: '政治面貌', detail: '15066037939' },
-  ])
+
   // 跳转编辑页面
-  const toEditContact = () => {
-    navigation.navigate('MyEdit', { id: '123456' })
+  const toEditContact = (id) => {
+    navigation.navigate('MyEdit', { id: id })
   }
   const outLogin = async () => {
     Storage.clear()
@@ -74,11 +79,11 @@ export default function My({ navigation }) {
     <ScrollView style={styles.contentBody}>
       <View style={styles.descTopBox}>
         <View style={styles.nameBox}>
-          <View style={styles.leftNameBox}>        
+          <View style={styles.leftNameBox}>
             <Text style={styles.surname}>{getSurname(userName)}</Text>
             <Text style={styles.name}>{userName}</Text>
           </View>
-          <TouchableOpacity onPress={() => { toEditContact() }}>
+          <TouchableOpacity onPress={() => { toEditContact(id) }}>
             <Text style={styles.editButton}>编辑资料</Text>
           </TouchableOpacity>
         </View>
@@ -92,12 +97,11 @@ export default function My({ navigation }) {
       </View>
       <View style={styles.detailBox}>
         {
-          detailListData ? detailListData.map((item, index) => {
+          detailListData && detailListData.map((item, index) => {
             return <View style={styles.detailItemBox} key={index}>
               <DetailItem title={item.title} detail={item.detail} style={{ fontSize: 16 }}></DetailItem>
-              {/* <SpliteLine color='#eee'></SpliteLine> */}
             </View>
-          }) : ''
+          })
         }
       </View>
       <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
