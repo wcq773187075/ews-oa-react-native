@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   PermissionsAndroid,
   Image,
+  Modal,
 } from 'react-native';
 import {useState, useEffect} from 'react';
 import {
@@ -82,6 +83,10 @@ const ClockLocation = ({currentType, currentLoaction, isInRange}) => {
       //休息日
       prompt: '今日休息！',
     },
+    overtime: {
+      //休息日
+      prompt: '今日休息！',
+    },
     clockComplete: {
       //打卡完成
       prompt: '今日已打卡完成，好好休息',
@@ -92,11 +97,17 @@ const ClockLocation = ({currentType, currentLoaction, isInRange}) => {
   if (!currentStatus) {
     // 获取当前位置
     // 如果在打卡范围内
-    if (isInRange) {
-      currentStatus = status.inRange;
-    } else {
-      currentStatus = status.outRange;
+    if(!currentType == 'overtime'){
+      if (isInRange) {
+        currentStatus = status.inRange;
+      } else {
+        currentStatus = status.outRange;
+      }
+    }else{
+      currentStatus = status.overtime;
+
     }
+    
   }
   // currentStatus = {
   //   //打卡完成
@@ -135,7 +146,8 @@ const ClockLocation = ({currentType, currentLoaction, isInRange}) => {
         <View>
           <Text style={styles.locationIcon}></Text>
         </View>
-        <Text style={[styles.locationText]}></Text>
+        <Text style={[styles.locationText]}>
+        </Text>
       </View>
     </View>
   );
@@ -259,6 +271,7 @@ export default function ClockIn({navigation}) {
   useEffect(() => {
     computedCanClock();
   }, [clockInfo]);
+  
   /**
    * 打卡
    */
@@ -266,15 +279,15 @@ export default function ClockIn({navigation}) {
     // 判断当前是否是外勤打卡，如果是的话，需要调用检查表单接口
     // 如果返回false，则不允许打卡了
     let isPass = true;
-    // 如果不在范围内，就是外勤打卡
-    if (!isInRange) {
+    // 如果不在范围内，并且不是加班打卡，就是外勤打卡
+    if (!isInRange && clockInfo.currentType != 'overtime') {
       const isPassRes = await ClockCheck('outside');
-      console.log(isPassRes);
+      getAttendanceInfo();
       if (isPassRes.data.success) {
         isPass = true;
       } else {
         isPass = false;
-        Alert.alert(isPassRes.data.msg);
+        toggleModal()
       }
     }
 
@@ -283,7 +296,6 @@ export default function ClockIn({navigation}) {
     }
 
     // 点击下班打卡时，如果还不到点，一般要做个提示
-    console.log(currentTime);
     let params = {
       attendanceId: clockInfo.attendanceId,
       clockTime: clockInfo.currentClockTime,
@@ -318,31 +330,34 @@ export default function ClockIn({navigation}) {
   };
   // 计算是否可以打卡
   const computedCanClock = async () => {
-    for (let i = 0; i < clockInfo.attendanceClockInList.length; i++) {
-      // 获取目的地的经纬度
-      let punchLon = clockInfo.attendanceClockInList[i].longi;
-      let punchLat = clockInfo.attendanceClockInList[i].lati;
-
-      let url = `https://restapi.amap.com/v3/distance?origins=${lonLat.longitude},${lonLat.latitude}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
-      const distance = await axios.get(url);
-      // 如果获取到的距离在打卡范围内，则可以打卡
-      if (distance.data.status == 1) {
-        // 只要一个可以打卡，就跳出循环
-        if (distance.data.results.length) {
-          if (
-            distance.data.results[0].distance <=
-            clockInfo.attendanceClockInList[i].distance
-          ) {
-            setIsInRange(true);
-            return true;
-          } else {
-            setIsInRange(false);
+    if(clockInfo.attendanceClockInList){
+      for (let i = 0; i < clockInfo.attendanceClockInList.length; i++) {
+        // 获取目的地的经纬度
+        let punchLon = clockInfo.attendanceClockInList[i].longi;
+        let punchLat = clockInfo.attendanceClockInList[i].lati;
+  
+        let url = `https://restapi.amap.com/v3/distance?origins=${lonLat.longitude},${lonLat.latitude}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
+        const distance = await axios.get(url);
+        // 如果获取到的距离在打卡范围内，则可以打卡
+        if (distance.data.status == 1) {
+          // 只要一个可以打卡，就跳出循环
+          if (distance.data.results.length) {
+            if (
+              distance.data.results[0].distance <=
+              clockInfo.attendanceClockInList[i].distance
+            ) {
+              setIsInRange(true);
+              return true;
+            } else {
+              setIsInRange(false);
+            }
           }
+        } else {
+          Alert.alert('获取高德计算距离数据失败了');
         }
-      } else {
-        Alert.alert('获取高德计算距离数据失败了');
       }
     }
+    
   };
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
@@ -350,6 +365,7 @@ export default function ClockIn({navigation}) {
       `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=2cfb9a097e52ba614947b6e1aefd5d6a&radius=1000&extensions=all`,
     );
     if (response.data.status == 1) {
+      console.log('当前位置',response.data.regeocode.formatted_address);
       setCurrentLoaction(response.data.regeocode.formatted_address);
     }
 
@@ -408,10 +424,24 @@ export default function ClockIn({navigation}) {
     }
   };
 
+  // 加班申请弹窗
+  const [isModalVisible, setModalVisible] = useState(false);
   /**
-   * 高德地图根据经纬度获取位置信息
+   * 关闭弹窗
    */
-  const getLocationGaoDe = async () => {};
+  const toggleModal = () => {
+    setModalVisible(!isModalVisible);
+  };
+  /**
+   * 跳转到加班申请页面
+   */
+  const toOvertimeApplication = () => {
+      navigation.navigate('ApplyAdd',{
+        category: 'ccsq',
+        title:'出差申请',
+        backPath:'AattendanceClockInTabs'
+      });
+  };
 
   /**
    * 动态表单start
@@ -426,6 +456,9 @@ export default function ClockIn({navigation}) {
   useEffect(() => {
     initPage();
   }, []);
+
+
+
   return (
     <ScrollView style={{flex: 1}} edges={['bottom']}>
       <View style={styles.container}>
@@ -453,17 +486,13 @@ export default function ClockIn({navigation}) {
             currentLoaction={currentLoaction}
             isInRange={isInRange}></ClockLocation>
           {/* 打卡按钮 */}
-          {/* 如果currentType是none，则不展示打卡按钮 */}
-          {clockInfo.currentType == 'none' ? null : (
             <ClockButton
               type={clockInfo.currentType}
               isInRange={isInRange}
               handleClock={handleClock}></ClockButton>
-          )}
         </View>
         {/* 底部 */}
         {/* 如果currentType是none，则不展示底部 */}
-        {clockInfo.currentType == 'none' ? null : (
           <View style={styles.bottom}>
             {/* 统计 */}
             {/* 分为休息日和出勤日两种样式 */}
@@ -510,6 +539,8 @@ export default function ClockIn({navigation}) {
             )}
 
             {/* 详情 */}
+        {clockInfo.currentType == 'none' ? null : (
+
             <View style={styles.bottomDetails}>
               {clockInfo.clockTimeList.length
                 ? clockInfo.clockTimeList.map((item, index) => {
@@ -525,9 +556,43 @@ export default function ClockIn({navigation}) {
                   })
                 : null}
             </View>
-          </View>
         )}
+
+          </View>
       </View>
+                  {/* 加班申请弹窗 */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={isModalVisible}
+        onRequestClose={toggleModal}
+      >
+        <View style={stylesModal.modalContainer}>
+          <View style={stylesModal.modalContent}>
+            <View style={stylesModal.modalContentTop}>
+            <Text style={{fontSize:16,color:'#101010'}}>提示</Text>
+            </View>
+            <View style={stylesModal.modalContentMiddle}>
+            <Text style={{fontSize:14,color:'#101010',lineHeight:21}}>您未申请出差流程，无法进行外勤打卡，请先进行出差申请流程。
+            </Text>
+            </View>
+            <View style={stylesModal.modalContentButtom}>
+            <TouchableOpacity
+              style={[stylesModal.closeButton,{backgroundColor:'white',borderWidth:1,borderColor:'#BBBBBB',marginRight:15}]}
+              onPress={toggleModal}
+            >
+              <Text style={{color:'#666666'}}>取消</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={stylesModal.closeButton}
+              onPress={toOvertimeApplication}
+            >
+              <Text style={{color:'white'}}>出差申请</Text>
+            </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -544,6 +609,7 @@ const styles = StyleSheet.create({
     padding: 10,
     backgroundColor: 'white',
     margin: 7,
+    minHeight:580,
   },
   // 顶部
   top: {
@@ -708,4 +774,59 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginRight: 2,
   },
+  
 });
+
+
+const stylesModal = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+  },
+  modalContent: {
+    width: 360,
+    height: 200,
+    backgroundColor: 'white',
+    borderRadius: 4,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  modalContentTop:{
+    height:48,
+    width:360,
+    display:'flex',
+    justifyContent:'center',
+    alignItems:'center',
+    borderBottomColor:'#ECECEC',
+    borderBottomWidth:1,
+  },
+  modalContentMiddle:{
+    width:360,
+    padding:20,
+
+  },
+  modalContentButtom:{
+    height:60,
+    width:360,
+    borderTopColor:'#ECECEC',
+    borderTopWidth:1,
+    display:'flex',
+    justifyContent:'center',
+    alignItems:'center',
+    flexDirection:'row',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  closeButton:{
+    backgroundColor: '#007af6',
+    borderRadius: 4,
+    width:80,
+    height:30,
+    display:'flex',
+    justifyContent:'center',
+    alignItems:'center'
+  },
+})
