@@ -300,8 +300,7 @@ export default function ClockIn({navigation}) {
       attendanceId: clockInfo.attendanceId,
       clockTime: clockInfo.currentClockTime,
       clockType: clockInfo.currentType,
-      // realClockTime:currentTime.substring(0, 5)
-      realClockTime: '14:31',
+      realClockTime:currentTime.substring(0, 5)
     };
     console.log('打卡请求参数', params);
 

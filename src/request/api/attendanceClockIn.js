@@ -1,7 +1,7 @@
 // 考勤打卡
 import {apiUpLoad,apiGet,apiPost} from '../../request/http';
 const Api =  {
-    ApplyList :'oa/mobile/flow/process/applyList',
+    ApplyList :'flow/process/applyList',
     TodayAttendanceInfo :'oa/mobile/clock/todayAttendanceInfo',
     ToClock :'oa/mobile/clock/clock',
     ClockCheck :'oa/mobile/clock/check/',

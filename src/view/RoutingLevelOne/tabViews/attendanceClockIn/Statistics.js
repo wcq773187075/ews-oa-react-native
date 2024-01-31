@@ -474,10 +474,10 @@ function MonthlyOrWeeklyStatistics({type}) {
       {/* 假勤/次 */}
       <View style={stylesMonthlyStatistics.rest}>
         {/* 标题 */}
-        <View style={stylesMonthlyStatistics.restTop}>
+        <TouchableOpacity style={stylesMonthlyStatistics.restTop} onPress={()=>{goClockDetails()}}> 
           <Text style={{color: '#101010'}}>假勤/次</Text>
           <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
-        </View>
+        </TouchableOpacity>
         {/* 内容 */}
         <View style={stylesMonthlyStatistics.restContent}>
           <View style={stylesMonthlyStatistics.restContentItem}>
@@ -502,7 +502,7 @@ function MonthlyOrWeeklyStatistics({type}) {
       {/* 值班/次 */}
       <View style={stylesMonthlyStatistics.beOnDuty}>
         {/* 标题 */}
-        <View style={stylesMonthlyStatistics.beOnDutyTop}>
+        <TouchableOpacity style={stylesMonthlyStatistics.beOnDutyTop} onPress={()=>{goClockDetails()}}>
           <Text style={{color: '#101010'}}>值班/次</Text>
           <View style={{display: 'flex', flexDirection: 'row'}}>
             <Text style={{color: '#101010', marginRight: 10}}>11/11</Text>
@@ -510,7 +510,7 @@ function MonthlyOrWeeklyStatistics({type}) {
               {'\ue6ea'}
             </Text>
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
 
     </View>

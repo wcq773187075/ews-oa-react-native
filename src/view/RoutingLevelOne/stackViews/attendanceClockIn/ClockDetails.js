@@ -1,48 +1,152 @@
-// 考勤打卡-申请
+// 考勤打卡-统计
 import {
-    SafeAreaView,
-    View,
-    FlatList,
-    StyleSheet,
-    Text,
-    StatusBar,
-    Button,
-    Alert,
-    TextInput,
-    ScrollView,
-    Dimensions,
-    Pressable,
-    Platform,
-    TouchableOpacity,
-  } from 'react-native';
-  import {useState, useEffect} from 'react';
-  import {getApplyList} from '../../../../request/api/attendanceClockIn';
-  import {getDictValueList } from "../../../../request/api/dict"
-  
-  
-  export default function ClockDetails({navigation}) {
+  Text,
+  View,
+  Button,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Platform,
+} from 'react-native';
+import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 
-  
-    return (
-      <ScrollView style={{ flex: 1 }} edges={['bottom']}>
-        <View style={styles.container}>
-            <Text>明细详情</Text>
+import React, {useState, useEffect} from 'react';
+import {useNavigation} from '@react-navigation/native';
+import {Dimensions, StatusBar} from 'react-native';
+
+const statusBarHeight = StatusBar.currentHeight || 0;
+const screenHeight = Dimensions.get('window').height - statusBarHeight;
+const Tab = createMaterialTopTabNavigator();
+
+// 上下班打卡
+function DailyStatistics(props) {
+  return (
+    <ScrollView style={{flex: 1}} edges={['bottom']}>
+      <View style={stylesDaily.container}>
+        {/* 头部筛选 */}
+        <View style={stylesDaily.top}>
+          <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
+          <View style={{display: 'flex', flexDirection: 'row'}}>
+            <Text style={{color: '#888888', marginRight: 10}}>全部</Text>
+            <Text
+              style={{fontFamily: 'iconfont', fontSize: 18, color: '#888888'}}>
+              {'\ue6e8'}
+            </Text>
+          </View>
         </View>
-      </ScrollView>
-    );
-  }
-  
-  const styles = StyleSheet.create({
-    container: {
-      paddingTop: 20,
-      paddingBottom: 30,
-      paddingLeft: 16,
-      paddingRight: 16,
-      backgroundColor: 'white',
-      marginTop:15,
-      marginLeft:10,
-      marginRight:10,
-    },
+        {/* 底部列表 */}
+        <View>
+          {/* 每一项 */}
+          <View>
+            <View style={stylesDaily.listItem}>
+              <Text style={{color: '#101010'}}>
+                1月1日-<Text style={{color: '#ff1313'}}>早退1次</Text>
+              </Text>
+              <TouchableOpacity>
+                <Text style={stylesDaily.button}>处理</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
 
-  });
-  
+// 假勤
+function WeeklyStatistics() {
+  return <Text>假勤</Text>;
+}
+
+// 值班
+function MonthlyStatistics() {
+  return <Text>值班</Text>;
+}
+
+function HomeMaterialTabs({navigation, dateArea}) {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        tabBarScrollEnabled: true,
+        tabBarItemStyle: {width: 137},
+        tabBarActiveTintColor: '#007EFF',
+        tabBarInactiveTintColor: '#999',
+      }}>
+      <Tab.Screen
+        initialParams={{dateArea: dateArea}}
+        name="上下班打卡"
+        component={DailyStatistics}
+      />
+      <Tab.Screen name="假勤" component={WeeklyStatistics} />
+      <Tab.Screen name="值班" component={MonthlyStatistics} />
+    </Tab.Navigator>
+  );
+}
+export default function ClockDetails({navigation}) {
+  const [dateArea, setDateArea] = useState('2024.1.1-2024.1-7');
+  return (
+    <View>
+      {/* <ScrollView style={(flex = 1)}> */}
+
+      <View style={[styles.topControl, styles.bottomBox]}>
+        {dateArea ? (
+          <HomeMaterialTabs dateArea={dateArea}></HomeMaterialTabs>
+        ) : null}
+      </View>
+      {/* </ScrollView> */}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  topControl: {
+    // height: 195,
+    minHeight: screenHeight - 84,
+    backgroundColor: '#fff',
+    borderRadius: 5,
+    marginBottom: 10,
+  },
+  bottomBox: {
+    marginBottom: 30,
+  },
+});
+
+const stylesDaily = StyleSheet.create({
+  container: {
+    marginTop: 10,
+    backgroundColor: 'white',
+    minHeight: 500,
+  },
+  top: {
+    height: 48,
+    borderBottomColor: '#F5F5F5',
+    borderBottomWidth: 1,
+    borderColor: '#F5F5F5',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingLeft: 15,
+    paddingRight: 15,
+  },
+  listItem: {
+    height: 50,
+    borderBottomColor: '#F5F5F5',
+    borderBottomWidth: 1,
+    paddingLeft: 26,
+    paddingRight: 26,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  button: {
+    backgroundColor: '#007af6',
+    borderRadius: 4,
+    width: 54,
+    height: 30,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    color: 'white',
+  },
+});
