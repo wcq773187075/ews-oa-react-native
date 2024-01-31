@@ -21,7 +21,7 @@ import Api from '../../../../request/api/Api';
       <View style={styles.pick}>
         <View style={{marginLeft:12}}>
         <RNPickerSelect placeholder={placeholder} 
-              onValueChange={(value) => }
+              onValueChange={(value) => console.log('111')}
               useNativeAndroidPickerStyle={false}
               items={list.name}
             />
