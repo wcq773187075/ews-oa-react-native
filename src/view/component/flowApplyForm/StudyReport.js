@@ -16,7 +16,6 @@ const StudyReport = forwardRef((props, ref) => {
         remark: '', //备注说明
       });
     const [dictList, setDictList] = useState([]);
-    const [testData, setTestData] = useState({ type: ''});
     const [selectedValue, setSelectedValue] = useState(null);
     const [selecteOption, setSelecteOption] = useState([]);
     const [currentSelectKey, setSurrentSelectKey] = useState('');

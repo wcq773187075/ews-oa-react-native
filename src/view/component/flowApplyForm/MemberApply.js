@@ -1,28 +1,103 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useState, useRef, forwardRef,useImperativeHandle } from 'react'
-import SpliteLine from '../SpliteLine';
-import ClassWorkUploadSelectItem from '../../moralEdu/component/ClassWorkUploadSelectItem';
+import React, { useState, useRef, forwardRef,useImperativeHandle,useEffect } from 'react'
 import { Picker } from '@react-native-picker/picker';
-import { getFile, getCameraOrImage } from '../upLoadFile';
+import { getFile, getCameraOrImage,upLoadFile } from '../upLoadFile';
 import FormSelectItem from '../FormSelectItem';
-
+import { apiGet, apiPost } from '../../../request/http';
+import Api from '../../../request/api/Api';
+import { dictWithLabel, getDictValueList } from '../../../request/api/dict';
+import {Icon} from 'react-native-paper';
 const MemberApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
         fileList:[],
+        grade:'',
         class:'',//申请班级
         studentName:'',//学生姓名
         sex:'',//性别
         duty:'',//职务
         introduce:''//介绍
     });
-    const sex = [
-        { label: '男', value: '男' },
-        { label: '女', value: '女' },]
     const [testData, setTestData] = useState({ type: '', date: '2024-01-01 11:11' });
+    const [gradeList,setGradeList] = useState([])
+    const [classList,setClassList] = useState([])
+    const [studentList,setStudentList] = useState([])
     const [selectedValue, setSelectedValue] = useState(null);
     const [selecteOption, setSelecteOption] = useState([]);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
+    const [dictList, setDictList] = useState([]);
     const pickerRef = useRef();
+    const [formData,setFormData] = useState({
+        grade:'',
+        class:'',
+        student:''
+    })
+    const getDict = async () => {
+        const dicts = await getDictValueList(['studentPosition', 'sex'])
+        setDictList(dicts);
+      }
+    const allGrade =()=>{
+        apiGet(Api.moralEdu.noFinishedGrade).then((res)=>{
+            if(res.data.success){
+                let datas = [];
+                datas = res.data.data;
+                    datas.map((item)=>{
+                        item.label=item.gradeName;
+                        item.value = item.gradeNum
+                        return item;
+                    });
+                setGradeList(datas.sort((a,b)=>b.gradeNum-a.gradeNum));
+            } else{
+              Alert.alert("年级信息获取异常")
+            }
+          })  
+    }
+    const gradeClass =(grade)=>{
+        if(!grade)return;
+        apiGet(Api.moralEdu.gradeClass+grade).then((res)=>{
+            if(res.data.success){
+                let datass = [];
+                datass = res.data.data;
+                    datass.map((item)=>{
+                        item.label=item.className;
+                        item.value = item.id
+                        return item;
+                    });
+                
+                setClassList(datass.sort((a,b)=>b.gradeNum-a.gradeNum));
+            } else{
+              //Alert.alert("班级信息获取异常")
+            }
+          })  
+    }
+    const classStudent=(id)=>{
+        if(!id)return;
+        const params={
+            page:1,
+            size:99,
+            query:[{
+                fieldName:'classId',
+                operator:'EQ',
+                value:id
+            }]
+        }
+        apiPost(Api.moralEdu.classStudent, params).then((res)=>{
+            if(res.data.success) {
+                let datasss = [];
+                datasss = res.data.data.result;
+                    datasss.map((item)=>{
+                        item.label=item.name;
+                        item.value = item.id
+                        return item;
+                    });
+                    
+                setStudentList(datasss)
+            }
+        })
+    }
+    useEffect(()=>{
+        getDict();
+        allGrade();
+    }, [])
     // 点击进行选择时，改变展示的可选数据
     const onClickSelectButton = currentSelectKey => {
         console.log('点击了选择按钮');
@@ -57,7 +132,6 @@ const MemberApply = forwardRef((props, ref) => {
 
     // 相机\选择照片
     const handleImagePicker = async type => {
-        console.log("rrrrrrrrr")
         const fileData = await getCameraOrImage(type);
         if (fileData.status == 'success') {
             fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
@@ -114,13 +188,16 @@ const MemberApply = forwardRef((props, ref) => {
    */
   const validateForm = async () => {
     let pass = true;
-    // 请假类型
+    if (!formValue.grade) {
+        Alert.alert('请选择申请年级');
+  
+        return false;
+      }
     if (!formValue.class) {
       Alert.alert('请选择申请班级');
 
       return false;
     }
-    // 开始时间
     if (!formValue.studentName) {
       Alert.alert('请选择学生姓名');
 
@@ -134,39 +211,81 @@ const MemberApply = forwardRef((props, ref) => {
    */
   const handleFormData = () => {
     let params = {...formValue};
-    params.startTime = getDate(params.startTime)
-    params.endTime = getDate(params.endTime)
     return params;
   };
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />
             <View>
+                
                 <FormSelectItem
-                      data={orgApplyType}
-                      items={dictWithLabel(dictList['partyLeaveType'])}
+                      data={formData.grade}
+                      items={gradeList}
                       label="申请年级"
                       type="select"
                       require={true}
-                      onChangeText={text => {
-                          setFormValue({...formValue, orgType: text});
+                      spliteLine={true}
+                      onChangeText={(text) => {
+                          setFormValue({...formValue, class: '', grade:text, studentName:''});
+                        //   setFormData((old)=>{old.class='';old.student='';return old;})
+                          gradeClass(text);
                       }}
                     />
-                <ClassWorkUploadSelectItem data={testData} items={sex} label='学生姓名' type='select' require={true} />
-                <SpliteLine />
-                <ClassWorkUploadSelectItem data={testData} items={sex} label='学生性别' type='select' require={true} />
-                <SpliteLine />
+                    <FormSelectItem
+                      data={formData.class}
+                      items={classList}
+                      label="申请班级"
+                      type="select"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                          setFormValue({...formValue, class: text, studentName:''});
+                        //   setFormData({...formData, student:''})
+                          classStudent(text);
+                      }}
+                    />
+                <FormSelectItem
+                      data={formData.student}
+                      items={studentList}
+                      label="学生姓名"
+                      type="select"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                          setFormValue({...formValue, studentName: text});
+                      }}
+                    />
+                <FormSelectItem
+                      data={{}}
+                      items={dictWithLabel(dictList['sex'])}
+                      label="学生性别"
+                      type="select"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                          setFormValue({...formValue, sex: text});
+                      }}
+                    />
+                
                 <View style={[styles.background]}>
                     <View style={[styles.label]}>
                         <Text style={styles.lableFont}>班级职务</Text>
-                        <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} ></TextInput>
+                        <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} 
+                            onChangeText={text => {
+                                setFormValue({...formValue, duty: text});
+                            }}
+                        ></TextInput>
                     </View>
                 </View>
             </View>
             <View style={styles.empty} />
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>学生介绍</Text><Text style={{ color: "red" }}>*</Text></View>
-                <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}  ></TextInput>
+                <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
+                    onChangeText={text => {
+                        setFormValue({...formValue, introduce: text});
+                    }}
+                ></TextInput>
             </View>
 
             <TouchableOpacity
@@ -310,5 +429,45 @@ const styles = StyleSheet.create({
         
 })
 
+// 文件上传
+const stylesFile = StyleSheet.create({
+    fileItem: {
+      height: 60,
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginLeft: 20,
+      marginRight: 20,
+      backgroundColor: 'white',
+      alignItems: 'center',
+      backgroundColor: '#f2f2f2',
+    },
+    fileItemLeft: {
+      width: 60,
+      height: 60,
+    },
+    fileItemMiddle: {
+      height: 60,
+      flex: 1,
+    },
+    fileItemMiddleTop: {
+      height: 30,
+      lineHeight: 30,
+      color: '#282828',
+    },
+    fileItemMiddleBottom: {
+      height: 30,
+      lineHeight: 30,
+      color: '#a5a5a5',
+    },
+    fileItemRight: {
+      width: 40,
+      height: 60,
+      lineHeight: 60,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
 export default MemberApply;
 

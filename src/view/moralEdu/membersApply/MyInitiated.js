@@ -1,10 +1,11 @@
 import React, {useState, useEffect} from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
-import Api from '../../../request/api/Api';
 import { dictWithLabel, getDictName,getDictValueList } from '../../../request/api/dict';
 import BottomLine from '../../component/BottomLine';
 import { apiPost } from '../../../request/http';
+import Api from '../../../request/api/Api';
+
   const submitTime = [
     { label: '全部', value: 'all' },
     { label: '近七日', value: 'seven' },
@@ -85,9 +86,8 @@ const MyInitiated =({navigation})=>{
     // }]
   })
   const listRequest=(type)=>{
-    apiPost(Api.moralEdu.myInitMembers, param).then((res)=>{
+    apiPost(Api.moralEdu.myInitMember, param).then((res)=>{
       if(res.data.success){
-        console.log('33333333333333333333333333333'+JSON.stringify(res.data.data.result))
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
           if(finalData.length<5) setHasMoreData(false)

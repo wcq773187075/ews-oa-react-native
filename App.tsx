@@ -1296,7 +1296,7 @@ function App() {
                     navigation.navigate('ApplyAdd', {
                       category: 'zjzz',
                       title: '资助申请',
-                      backPath: 'MyInitiatedMembersApplyTab'
+                      backPath: 'FundApplyTabs'
                     });
                   }}
                   style={{ marginRight: 15, }}
