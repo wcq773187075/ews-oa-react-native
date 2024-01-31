@@ -48,6 +48,7 @@ import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/Clock
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor'; //申请
 import Statistics from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/Statistics'; //统计
 import ApplyAdd from './src/view/RoutingLevelOne/stackViews/ApplyAdd'; //请假申请
+import ClockDetails from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetails';//明细详情
 // 考勤管理
 import AttendanceManagementApproved from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementApproved'; //考勤管理-我审批的
 import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
@@ -1160,6 +1161,11 @@ function App() {
             name="ApplyAdd"
             component={ApplyAdd}
             options={{ title: '请假申请' }}
+          />
+          <Stack.Screen
+            name="ClockDetails"
+            component={ClockDetails}
+            options={{ title: '明细详情' }}
           />
           {/* 考勤管理 */}
           <Stack.Screen

@@ -403,6 +403,12 @@ function MonthlyOrWeeklyStatistics({type}) {
     
 
   };
+  const navigation = useNavigation();
+
+  // 跳转到明细详情页面
+  const goClockDetails = ()=>{
+    navigation.navigate('ClockDetails');
+  }
 
   useEffect(()=>{
     if(type == 'weekly'){
@@ -434,10 +440,10 @@ function MonthlyOrWeeklyStatistics({type}) {
 
       {/* 上下班打卡 */}
       <View style={stylesMonthlyStatistics.clockContain}>
-        <View style={stylesMonthlyStatistics.clockTop}>
+        <TouchableOpacity style={stylesMonthlyStatistics.clockTop} onPress={()=>{goClockDetails()}}>
           <Text style={{color: '#101010'}}>上下班打卡</Text>
           <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
-        </View>
+        </TouchableOpacity>
         {/* 中间的环形图 */}
         <View style={stylesMonthlyStatistics.clockCircle}>
           <View style={{width: 240, height: 240, }}>
