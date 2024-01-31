@@ -36,7 +36,7 @@ import {
       duration: '', //请假时长
       startTime: undefined, //开始时间
       endTime: undefined, //结束时间
-      leaveType: undefined, //请假类型
+      cancelType: undefined, //销假类型
       reason: '', //请假事由
     });
     const pickerRef = useRef();
@@ -136,8 +136,8 @@ import {
     const validateForm = async () => {
       let pass = true;
       // 请假类型
-      if (!formValue.leaveType) {
-        Alert.alert('请选择请假类型');
+      if (!formValue.cancelType) {
+        Alert.alert('请选择销假类型');
   
         return false;
       }
@@ -153,9 +153,9 @@ import {
   
         return false;
       }
-      // 请假时长
+      // 销假时长
       if (!formValue.duration) {
-        Alert.alert('请填写请假时长');
+        Alert.alert('请填写销假时长');
   
         return false;
       }
@@ -250,16 +250,16 @@ import {
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
         <View>
-          {/* 请假类型 */}
+          {/* 销假类型 */}
           <FormSelectItem
             data={{}}
             items={DictOptions.leaveTypeOptions}
-            label="请假类型"
+            label="销假类型"
             type="select"
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue({...formValue, leaveType: text});
+              setFormValue({...formValue, cancelType: text});
             }}
           />
   
@@ -289,11 +289,11 @@ import {
             }}
           />
   
-          {/* 请假时长 */}
+          {/* 销假时长 */}
           <FormSelectItem
             data={{}}
             items={{}}
-            label="请假时长"
+            label="销假时长"
             rightLabel="天"
             type="num"
             require={true}
@@ -304,10 +304,10 @@ import {
   
           <View style={formItemStyles.empty} />
   
-          {/* 请假事由 */}
+          {/* 销假时长 */}
           <View style={[{backgroundColor: 'white'}]}>
             <View style={[formItemStyles.label]}>
-              <Text style={formItemStyles.lableFont}>请假事由</Text>
+              <Text style={formItemStyles.lableFont}>销假时长</Text>
             </View>
             <TextInput
               style={formItemStyles.inputArea}
