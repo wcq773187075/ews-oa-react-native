@@ -41,7 +41,7 @@ const InviteMe =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
-    apiPost(Api.party.volunteerList+"?status=", param).then((res)=>{
+    apiPost(Api.party.volunteerList+"?status=no", param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)

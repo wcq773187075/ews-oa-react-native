@@ -41,8 +41,7 @@ const InviteMe =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
-    console.log(Api.party.orglifeList)
-    apiPost(Api.party.orglifeList+"?status=", param).then((res)=>{
+    apiPost(Api.party.orglifeList+"?status=no", param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
@@ -72,7 +71,7 @@ const InviteMe =({navigation})=>{
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {
-      navigation.navigate(path, {id:id, classify:'orglife'});
+      navigation.navigate(path, {id:id, classify:'organizeLife'});
     }
   };
   const renderItem = ({ item }) => (

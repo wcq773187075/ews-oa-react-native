@@ -4,12 +4,16 @@ import SpliteLine from '../SpliteLine';
 import ClassWorkUploadSelectItem from '../../moralEdu/component/ClassWorkUploadSelectItem';
 import { Picker } from '@react-native-picker/picker';
 import { getFile, getCameraOrImage } from '../upLoadFile';
+import FormSelectItem from '../FormSelectItem';
 
 const MemberApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
-        day: '',
-        remark: '',
-        fileList: [],
+        fileList:[],
+        class:'',//申请班级
+        studentName:'',//学生姓名
+        sex:'',//性别
+        duty:'',//职务
+        introduce:''//介绍
     });
     const sex = [
         { label: '男', value: '男' },
@@ -111,30 +115,18 @@ const MemberApply = forwardRef((props, ref) => {
   const validateForm = async () => {
     let pass = true;
     // 请假类型
-    if (!formValue.leaveType) {
-      Alert.alert('请选择请假类型');
+    if (!formValue.class) {
+      Alert.alert('请选择申请班级');
 
       return false;
     }
     // 开始时间
-    if (!formValue.startTime) {
-      Alert.alert('请选择开始时间');
+    if (!formValue.studentName) {
+      Alert.alert('请选择学生姓名');
 
       return false;
     }
-    // 结束时间
-    if (!formValue.endTime) {
-      Alert.alert('请选择结束时间');
-
-      return false;
-    }
-    // 请假时长
-    if (!formValue.duration) {
-      Alert.alert('请填写请假时长');
-
-      return false;
-    }
-
+    
     return pass;
   };
   /**
@@ -150,8 +142,16 @@ const MemberApply = forwardRef((props, ref) => {
         <ScrollView style={styles.container}>
             <View style={styles.empty} />
             <View>
-                <ClassWorkUploadSelectItem data={testData} items={sex} label='申请班级' type='select' require={true} />
-                <SpliteLine />
+                <FormSelectItem
+                      data={orgApplyType}
+                      items={dictWithLabel(dictList['partyLeaveType'])}
+                      label="申请年级"
+                      type="select"
+                      require={true}
+                      onChangeText={text => {
+                          setFormValue({...formValue, orgType: text});
+                      }}
+                    />
                 <ClassWorkUploadSelectItem data={testData} items={sex} label='学生姓名' type='select' require={true} />
                 <SpliteLine />
                 <ClassWorkUploadSelectItem data={testData} items={sex} label='学生性别' type='select' require={true} />

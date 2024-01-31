@@ -72,8 +72,7 @@ import PartyPublicTab from './src/view/RoutingLevelOne/stackViews/party/PartyPub
 import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/party/PartyPublicDetail';
 //党务学习
 import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
-import InviteMePartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/InviteMe';
-import MyParticipatedInPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyParticipatedIn';
+import MyApprovalPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyApproval';
 import StudyReport from './src/view/component/flowApplyForm/StudyReport';
 //党务活动请假申请
 import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
@@ -459,10 +458,10 @@ function PartyStudyTabs() {
         }}
       />
       <Tab.Screen
-        name="InviteMePartyStudyTab"
-        component={InviteMePartyStudyTab}
+        name="MyApprovalPartyStudyTab"
+        component={MyApprovalPartyStudyTab}
         options={{
-          title: '我审批的',
+          title: '我的审批',
           headerShown: false,
           tabBarIcon: ({ focused }) => (
             <Text
@@ -472,24 +471,6 @@ function PartyStudyTabs() {
                 color: focused ? '#007EFF' : '#ccc',
               }}>
               {'\ue72e'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="MyParticipatedInPartyStudyTab"
-        component={MyParticipatedInPartyStudyTab}
-        options={{
-          title: '我参加的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue736'}
             </Text>
           ),
         }}
@@ -1044,11 +1025,6 @@ function App() {
             name="VolunteerTabs"
             component={VolunteerTabs}
             options={{ title: '志愿服务' }}
-          />
-          <Stack.Screen
-            name="VolunteerDetail"
-            component={VolunteerDetail}
-            options={{ title: '志愿服务详情' }}
           />
 
           {/* 党务公开tab页 */}

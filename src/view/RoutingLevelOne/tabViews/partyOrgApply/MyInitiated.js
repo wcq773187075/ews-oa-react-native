@@ -59,10 +59,10 @@ const MyInitiated =({navigation})=>{
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>活动类型：{getDictName(dictList['partyLeaveType'], title.processVars.type)}</Text>
+          <Text style={styles.word}>活动类型：{getDictName(dictList['partyLeaveType'], title.processVars.orgType)}</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>申请时间：{title.created}</Text>
-              <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.flowStatus)}</Text>
+              <Text style={styles.word}>申请时间：{title.processVars.activeDate}</Text>
+              <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
   
@@ -105,7 +105,8 @@ const MyInitiated =({navigation})=>{
     })  
   }
   const getDict = async () => {
-    const dicts = await getDictValueList(['partyLeaveType'])
+    const dicts = await getDictValueList(['partyLeaveType','flowStatus'])
+    console.log('------------------------'+JSON.stringify(dicts))
     setDictList(dicts);
   }
   

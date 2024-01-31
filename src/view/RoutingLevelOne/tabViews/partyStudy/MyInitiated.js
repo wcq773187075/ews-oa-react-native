@@ -55,7 +55,7 @@ const MyInitiated =({navigation})=>{
     return (
       <View style={styles.item}>
         <View style={styles.titleBox}>
-          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
@@ -80,16 +80,19 @@ const MyInitiated =({navigation})=>{
     page:page,
     size:5,
     query:[],
-    sorters:[{
-      property:'urgencyDegree',
-      direction: 'ASC'
-    },{
-      property:'flowStatus',
-      direction: 'ASC'
-    },{
-      property:'created',
-      direction: 'DESC'
-    }]
+    example:{
+      category:'xxsb'
+    }
+    // sorters:[{
+    //   property:'urgencyDegree',
+    //   direction: 'ASC'
+    // },{
+    //   property:'flowStatus',
+    //   direction: 'ASC'
+    // },{
+    //   property:'created',
+    //   direction: 'DESC'
+    // }]
   })
   const listRequest=(type)=>{
     apiPost(Api.party.studyList, param).then((res)=>{

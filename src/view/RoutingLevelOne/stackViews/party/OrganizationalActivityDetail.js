@@ -5,13 +5,21 @@ import DetailItem from '../../../component/DetailItem';
 import SpliteLine from '../../../component/SpliteLine';
 import HTML from 'react-native-render-html';
 import Api from '../../../../request/api/Api';
+import { getDictName,getDictValueList } from '../../../../request/api/dict';
 
 
 const ActivityInfo =(props)=>{
   const [resultData, setResultData] = useState({})
+  const [dictList, setDictList] = useState([]);
   const activityId = props.route.params.id
   const type = props.route.params.classify;
+  console.log('111111111111111111111111'+type)
+  const getDict = async () => {
+    const dicts = await getDictValueList(['partyLeaveType'])
+    setDictList(dicts);
+  }
   useEffect(()=>{
+    getDict();
     const url = (type==='volunteer')?Api.party.volunteerDetail:Api.party.orglifeDetail;
     apiGet(url + activityId).then((res)=>{
         const obj = res.data.data;
@@ -30,7 +38,6 @@ const ActivityInfo =(props)=>{
             obj.positionName = JSON.parse(obj.signRange).positionName
         }
         obj.type = type;
-        console.log('0000000000000000000'+type)
         setResultData(obj);
       })  
   }, [])
@@ -62,7 +69,7 @@ const ActivityInfo =(props)=>{
                     <DetailItem title='活动地点' detail={resultData.address}></DetailItem>
                 </View>
                 <View style={[styles.container,{paddingLeft:10, paddingRight:10}]}>
-                  <DetailItem title='活动类型' detail={resultData.type}></DetailItem>
+                  <DetailItem title='活动类型' detail={getDictName(dictList['partyLeaveType'],resultData.type)}></DetailItem>
                   <SpliteLine />
                   <DetailItem title='开始时间' detail={resultData.activeDate}></DetailItem>
                   <SpliteLine />
@@ -105,10 +112,10 @@ const ActivityInfo =(props)=>{
                     props.navigation.navigate('ApplyAdd', {
                       category: 'hdqj',
                       title: '党务活动请假申请',
-                      backPath: 'MyInitiatedPartyOrgApplyTab',
+                      backPath: type==='volunteer'?'VolunteerTabs':'OrganizationalLifeTabs',
                       data: {
                         selectedOrg:resultData
-                      }  
+                      }
                     });
                   }}>
                     <Text style={styles.button}>请假</Text>
