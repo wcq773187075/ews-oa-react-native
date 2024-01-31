@@ -1,9 +1,10 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState, useRef, forwardRef,useImperativeHandle } from 'react'
-import SpliteLine from '../SpliteLine';
-import ClassWorkUploadSelectItem from '../../moralEdu/component/ClassWorkUploadSelectItem';
 import { Picker } from '@react-native-picker/picker';
-import { getFile, getCameraOrImage } from '../upLoadFile';
+import { getFile, getCameraOrImage,upLoadFile } from '../upLoadFile';
+import { getDictValueList, dictWithLabel } from '../../../request/api/dict';
+import FormSelectItem from '../FormSelectItem';
+import {Icon} from 'react-native-paper';
 
 const StudyReport = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
@@ -22,7 +23,7 @@ const StudyReport = forwardRef((props, ref) => {
     const pickerRef = useRef();
     useEffect(()=>{
         getDict();
-    })
+    },[])
     const getDict = async () => {
         const dicts = await getDictValueList(['partyStudyType'])
         setDictList(dicts);
@@ -118,31 +119,22 @@ const StudyReport = forwardRef((props, ref) => {
    */
   const validateForm = async () => {
     let pass = true;
+    console.log('000000000000000000000'+JSON.stringify(formValue))
     // 请假类型
-    if (!formValue.leaveType) {
-      Alert.alert('请选择请假类型');
-
+    if (!formValue.reportTitle) {
+      Alert.alert('请填写上报标题');
       return false;
     }
     // 开始时间
-    if (!formValue.startTime) {
-      Alert.alert('请选择开始时间');
-
+    if (!formValue.studyType) {
+      Alert.alert('请选择学习类型');
       return false;
     }
-    // 结束时间
-    if (!formValue.endTime) {
-      Alert.alert('请选择结束时间');
-
-      return false;
-    }
-    // 请假时长
+    //学习时长
     if (!formValue.duration) {
-      Alert.alert('请填写请假时长');
-
+      Alert.alert('请填写学习时长');
       return false;
     }
-
     return pass;
   };
   /**
@@ -150,8 +142,7 @@ const StudyReport = forwardRef((props, ref) => {
    */
   const handleFormData = () => {
     let params = {...formValue};
-    params.startTime = getDate(params.startTime)
-    params.endTime = getDate(params.endTime)
+    console.log('wwwwwwwwwwwwwwwwwwwwwwwwwwwwwww'+JSON.stringify(params))
     return params;
   };
     return (
@@ -159,20 +150,60 @@ const StudyReport = forwardRef((props, ref) => {
             <View style={styles.empty} />
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>上报标题</Text><Text style={{ color: "red" }}>*</Text></View>
-                <TextInput style={styles.input} value={formValue.reportTitle} placeholder='请填写' placeholderTextColor={"#9EA0A4"}></TextInput>
+                <TextInput style={styles.input} 
+                    placeholder='请填写' placeholderTextColor={"#9EA0A4"}
+                    onChangeText={text => {
+                        setFormValue({...formValue, reportTitle: text});
+                    }}
+                ></TextInput>
             </View>
             <View style={styles.empty} />
             <View>
-                <ClassWorkUploadSelectItem data={testData} items={dictList['partyStudyType']} label='学习类型' type='select' require={true} />
-                <SpliteLine />
-                <ClassWorkUploadSelectItem data={testData} label='学习时长' type='num' require={true} />
-                <SpliteLine />
-                <ClassWorkUploadSelectItem data={testData} label='获得积分' type='num' require={true} />
+                <FormSelectItem
+                    data={{}}
+                    items={dictWithLabel(dictList['partyStudyType'])}
+                    label="学习类型"
+                    type="select"
+                    require={true}
+                    spliteLine={true}
+                    onChangeText={text => {
+                        setFormValue({...formValue, studyType: text});
+                    }}
+                />
+                <FormSelectItem
+                    data={{}}
+                    items={{}}
+                    label="学习时长"
+                    rightLabel="分钟"
+                    type="num"
+                    spliteLine={true}
+                    require={true}
+                    onChangeText={text => {
+                        setFormValue({...formValue, duration: text});
+                    }}
+                    />
+                <FormSelectItem
+                    data={{}}
+                    items={{}}
+                    label="获得积分"
+                    rightLabel="分"
+                    type="num"
+                    require={true}
+                    onChangeText={text => {
+                        setFormValue({...formValue, getScore: text});
+                    }}
+                />      
             </View>
             <View style={styles.empty} />
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>备注说明</Text><Text style={{ color: "red" }}>*</Text></View>
-                <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}  ></TextInput>
+                <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} 
+                    placeholder='请填写' multiline={true}  
+                    onChangeText={text => {
+                        setFormValue({...formValue, remark: text});
+                    }}
+                >
+                </TextInput>
             </View>
 
 
@@ -317,5 +348,46 @@ const styles = StyleSheet.create({
       },
 })
 
+// 文件上传
+const stylesFile = StyleSheet.create({
+    fileItem: {
+      height: 60,
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginLeft: 20,
+      marginRight: 20,
+      backgroundColor: 'white',
+      alignItems: 'center',
+      backgroundColor: '#f2f2f2',
+    },
+    fileItemLeft: {
+      width: 60,
+      height: 60,
+    },
+    fileItemMiddle: {
+      height: 60,
+      flex: 1,
+    },
+    fileItemMiddleTop: {
+      height: 30,
+      lineHeight: 30,
+      color: '#282828',
+    },
+    fileItemMiddleBottom: {
+      height: 30,
+      lineHeight: 30,
+      color: '#a5a5a5',
+    },
+    fileItemRight: {
+      width: 40,
+      height: 60,
+      lineHeight: 60,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
+  
 export default StudyReport;
 

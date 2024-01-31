@@ -21,7 +21,7 @@ const ActivityInfo =(props)=>{
         let users = [];
         users = obj.userIds;
         let leaves = users.filter(user => 'leave'===user.status)
-        let signs = users.filter(user => 'sign'===user.status)
+        let signs = users.filter(user => 'sign'===user.status) 
         obj.leaves = leaves;
         obj.signs = signs;
         obj.signInfo = signs.length+'/'+users.length+'人'
@@ -29,9 +29,8 @@ const ActivityInfo =(props)=>{
         if(obj.signRange){
             obj.positionName = JSON.parse(obj.signRange).positionName
         }
-        if(type==='volunteer') {
-            obj.type='志愿服务'
-        } else {obj.type='组织活动'}
+        obj.type = type;
+        console.log('0000000000000000000'+type)
         setResultData(obj);
       })  
   }, [])

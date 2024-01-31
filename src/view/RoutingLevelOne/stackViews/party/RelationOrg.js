@@ -2,6 +2,9 @@ import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert 
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from 'react-native-paper';
+import { apiGet, apiPost } from '../../../../request/http';
+import Api from '../../../../request/api/Api';
+
 function BottomButton(props) {
   return (
     <View style={styleSubmitButton.container}>
@@ -12,16 +15,29 @@ function BottomButton(props) {
   );
 }
 export default function AddressBook({navigation,route}) {
+  const type = route.params.type;
   const [pageFrom, setPageFrom] = useState('');
-  const [dataArray, setDataArray] = useState([{id:'1',topic:'关于学校各党支部调整结果会议的通知发布公告活动', activeDate:'2020-10-02'},
-  {id:'2',topic:'关于学校各党支部调整结果会议的通知发布公告活动的通知消息广而告之所有人参会进行评审呃呃呃呃呃呃呃呃呃呃呃呃呃呃杀杀杀', activeDate:'2020-10-02 09:00:00'},
-  {id:'3',topic:'关于学校各党支部调整结果会议的通知活动', activeDate:'2020-10-02 09:00:00'},
-  {id:'4',topic:'关于学校各党支部调整结果会议的通知活动', activeDate:'2020-10-02 09:00:00'},
-  {id:'5',topic:'关于学校各党支部调整结果会议的通知活动', activeDate:'2020-10-02 09:00:00'}])
+  const [dataArray, setDataArray] = useState([])
   // 进入页面时，初始化页面
   useEffect(() => {
     init();
+    listRequest();
   }, []);
+  const listRequest=()=>{
+    apiPost(Api.party.relationOrg+type+'&topic=').then((res)=>{
+      if(res.data.success){
+        let datas = [];
+        datas = res.data.data;
+        datas.map((item)=>{
+          item.selected = false;
+          return item;
+        })
+        setDataArray(datas);
+      } else{
+        Alert.alert("信息获取异常")
+      }
+    })  
+  }
   // 初始化页面
   const init = async () => {
     console.log(route.params.from)
@@ -58,6 +74,7 @@ const toSubmit = ()=>{
   let selectedOrg = dataArray.find(item=>{
     return item.selected == true
   })
+  selectedOrg.type = type;
   if(!selectedOrg){
     Alert.alert('请选择活动');
     return false
@@ -68,7 +85,7 @@ const toSubmit = ()=>{
     backPath: 'MyInitiatedPartyOrgApplyTab',
     data:{
       selectedOrg
-    }
+    },
   });
 }
   return (

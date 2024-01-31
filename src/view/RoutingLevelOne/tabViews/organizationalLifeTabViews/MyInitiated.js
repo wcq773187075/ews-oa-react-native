@@ -46,8 +46,10 @@ const MyInitiated =({navigation})=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
+          if(finalData.length<5) setHasMoreData(false)
           setResultData((old)=>{return finalData;});
         } else{
+          if(res.data.data.result.length<5) setHasMoreData(false)
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{
@@ -61,7 +63,7 @@ const MyInitiated =({navigation})=>{
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {
-      navigation.navigate(path, {id:id, classify:'orglife'});
+      navigation.navigate(path, {id:id, classify:'organizeLife'});
     }
   };
   const renderItem = ({ item }) => (

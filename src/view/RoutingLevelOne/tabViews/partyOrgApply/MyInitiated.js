@@ -55,13 +55,13 @@ const MyInitiated =({navigation})=>{
     return (
       <View style={styles.item}>
         <View style={styles.titleBox}>
-          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>学习类型：{getDictName(dictList['partyStudyType'], title.type)}</Text>
+          <Text style={styles.word}>活动类型：{getDictName(dictList['partyLeaveType'], title.processVars.type)}</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>上报时间：{title.created}</Text>
+              <Text style={styles.word}>申请时间：{title.created}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.flowStatus)}</Text>
           </View>
         </View>
@@ -80,24 +80,23 @@ const MyInitiated =({navigation})=>{
     page:page,
     size:5,
     query:[],
-    sorters:[{
-      property:'urgencyDegree',
-      direction: 'ASC'
-    },{
-      property:'flowStatus',
-      direction: 'ASC'
-    },{
-      property:'created',
-      direction: 'DESC'
-    }]
+    example:{
+      category:'hdqj'
+    },
+    // sorters:[{
+    //   property:'urgencyDegree',
+    //   direction: 'ASC'
+    // }]
   })
   const listRequest=(type)=>{
-    apiPost(Api.party.studyList, param).then((res)=>{
+    apiPost(Api.party.orgApplyList, param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
+          if(finalData.length<5) setHasMoreData(false)
           setResultData((old)=>{return finalData;});
         } else{
+          if(res.data.data.result.length<5) setHasMoreData(false)
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{
@@ -106,7 +105,7 @@ const MyInitiated =({navigation})=>{
     })  
   }
   const getDict = async () => {
-    const dicts = await getDictValueList(['partyStudyType','flowStatus','urgencyDegree'])
+    const dicts = await getDictValueList(['partyLeaveType'])
     setDictList(dicts);
   }
   
@@ -136,7 +135,7 @@ const MyInitiated =({navigation})=>{
       setParam((old)=>{
         old.query = []
         old.query.push({
-          fieldName:'title',
+          fieldName:'itemTitle',
           value:title,
           operator:'LIKE'
         })

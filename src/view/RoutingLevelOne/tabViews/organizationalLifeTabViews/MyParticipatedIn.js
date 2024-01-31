@@ -41,18 +41,15 @@ const MyParticipatedIn =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
-    console.log(Api.party.orglifeList)
     apiPost(Api.party.orglifeList+"?status=", param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
-          setResultData((old)=>{
-            return finalData;
-          });
+          if(finalData.length<5) setHasMoreData(false)
+          setResultData((old)=>{return finalData;});
         } else{
-          setResultData((old)=>{
-            return res.data.data.result;
-          });
+          if(res.data.data.result.length<5) setHasMoreData(false)
+          setResultData((old)=>{return res.data.data.result;});
         }
         
         // setParam((old)=>{

@@ -1,37 +1,47 @@
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,Button } from 'react-native'
+import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useState, useRef,forwardRef,useImperativeHandle,useEffect } from 'react'
 import {Badge, Icon} from 'react-native-paper';
-import ClassWorkUploadSelectItem from '../../moralEdu/component/ClassWorkUploadSelectItem';
 import { Picker } from '@react-native-picker/picker';
 import { getCameraOrImage, getFile, getDate } from '../upLoadFile';
 import { useNavigation } from '@react-navigation/native';
-// const PartyOrgApply = ({navigation}) => {
+import FormSelectItem from '../FormSelectItem';
+import { dictWithLabel,getDictValueList, getDictName } from '../../../request/api/dict';
+
+
   const PartyOrgApply = forwardRef((props, ref) => {
     const navigation = useNavigation();
     const navigationGo=()=> {
-      navigation.navigate("RelationOrg")
+      navigation.navigate("RelationOrg",{type:formValue.orgType})
     }
     const [formValue, setFormValue] = useState({
-        day: '',
-        remark: '',
-        fileList: [],
+        orgType:'',//活动类型
+        orgId:'',//关联活动
+        leaveReason:'',//请假是由
+        fileList: [],//文件列表
+        activeDate:''
     });
-    const orgType = [
-        { label: '组织活动', value: '组织活动' },
-        { label: '志愿服务', value: '志愿服务' },]
+    const getDict = async () => {
+      const dicts = await getDictValueList(['partyLeaveType'])
+      setDictList(dicts);
+    }
     const [orgInfo, setOrgInfo] = useState({id:'',title:'',time:''})
     const [orgApplyType, setOrgApplyType] = useState({type:''});
     const [selectedValue, setSelectedValue] = useState(null);
     const [selecteOption, setSelecteOption] = useState([]);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
+    const [dictList, setDictList] = useState([]);
 
     useEffect(() => {
       if(props.route.params.data){
         const orgDetail = props.route.params.data.selectedOrg;
         setOrgApplyType((old)=> { old.type = orgDetail.type; return old;})
         setOrgInfo(props.route.params.data.selectedOrg)
+        setFormValue({...formValue, orgId: orgDetail.id, activeDate:orgDetail.activeDate})
       }
     }, [props.route]);
+    useEffect(()=>{
+      getDict();
+    },[])
 
     const pickerRef = useRef();
     // 点击进行选择时，改变展示的可选数据
@@ -145,30 +155,15 @@ import { useNavigation } from '@react-navigation/native';
   const validateForm = async () => {
     let pass = true;
     // 请假类型
-    if (!formValue.leaveType) {
-      Alert.alert('请选择请假类型');
-
+    if (!formValue.orgType) {
+      Alert.alert('请选择活动类型');
       return false;
     }
     // 开始时间
-    if (!formValue.startTime) {
-      Alert.alert('请选择开始时间');
-
+    if (!formValue.orgId) {
+      Alert.alert('请关联活动');
       return false;
     }
-    // 结束时间
-    if (!formValue.endTime) {
-      Alert.alert('请选择结束时间');
-
-      return false;
-    }
-    // 请假时长
-    if (!formValue.duration) {
-      Alert.alert('请填写请假时长');
-
-      return false;
-    }
-
     return pass;
   };
   /**
@@ -176,8 +171,6 @@ import { useNavigation } from '@react-navigation/native';
    */
   const handleFormData = () => {
     let params = {...formValue};
-    params.startTime = getDate(params.startTime)
-    params.endTime = getDate(params.endTime)
     return params;
   };
     return (
@@ -185,7 +178,17 @@ import { useNavigation } from '@react-navigation/native';
             <View>
                 <View style={styles.empty} />
                 <View>
-                    <ClassWorkUploadSelectItem data={orgApplyType} items={orgType} label='活动类型' type='select' require={true}/>
+                    <FormSelectItem
+                      data={orgApplyType}
+                      items={dictWithLabel(dictList['partyLeaveType'])}
+                      label="活动类型"
+                      type="select"
+                      require={true}
+                      onChangeText={text => {
+                          setFormValue({...formValue, orgType: text});
+                          setOrgApplyType({type:text})
+                      }}
+                    />
                 </View>
                 <View style={styles.empty} />
                 <View style={[styles.background]}>
@@ -214,7 +217,11 @@ import { useNavigation } from '@react-navigation/native';
                 <View style={styles.empty} />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>请假事由</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}  ></TextInput>
+                    <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' 
+                      multiline={true}  onChangeText={text => {
+                        setFormValue({...formValue, leaveReason: text});
+                    }}
+                    ></TextInput>
                 </View>
 
 

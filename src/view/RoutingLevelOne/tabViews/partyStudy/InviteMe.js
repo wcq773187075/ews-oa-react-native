@@ -96,8 +96,10 @@ const InviteMe =({navigation})=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
+          if(finalData.length<5) setHasMoreData(false)
           setResultData((old)=>{return finalData;});
         } else{
+          if(res.data.data.result.length<5) setHasMoreData(false)
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{

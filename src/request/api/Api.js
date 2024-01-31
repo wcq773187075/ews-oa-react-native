@@ -15,6 +15,10 @@ export default Api={
         publicDetail: apiPre+'party/public/detail/',
         //党务学习列表
         studyList: apiPre + 'party/study/list',
+        //党务活动申请
+        orgApplyList: 'flow/processInstance/myProcess?hasVars=true',
+        //关联活动
+        relationOrg: apiPre+'party/leave/activitylist?type='
     },
     moralEdu:{
         //班级工作
