@@ -9,17 +9,26 @@ import {
   Platform,
 } from 'react-native';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
-
+import RNPickerSelect from 'react-native-picker-select';
 import React, {useState, useEffect} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {Dimensions, StatusBar} from 'react-native';
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
-const Tab = createMaterialTopTabNavigator();
+const TopTab = createMaterialTopTabNavigator();
 
 // 上下班打卡
 function DailyStatistics(props) {
+  const [filterArea, setFilterArea] = useState('全部');
+    const options = [
+        {label: '全部', value: '全部'},
+        {label: '正常', value: '正常'},
+        {label: '迟到', value: '迟到'},
+        {label: '早退', value: '早退'},
+        {label: '缺卡', value: '缺卡'},
+    ]
+
   return (
     <ScrollView style={{flex: 1}} edges={['bottom']}>
       <View style={stylesDaily.container}>
@@ -27,11 +36,30 @@ function DailyStatistics(props) {
         <View style={stylesDaily.top}>
           <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
           <View style={{display: 'flex', flexDirection: 'row'}}>
-            <Text style={{color: '#888888', marginRight: 10}}>全部</Text>
+            <View style={{display:'flex',flexDirection:'row',justifyContent:'center',alignItems:'center',}}>
+            <RNPickerSelect
+              placeholder={{
+                label: '请选择',
+                value: null,
+                color: '#ccc',
+              }}
+              value={filterArea}
+              showPicker={true}
+              placeholderTextColor={'#9EA0A4'}
+              onValueChange={text => {
+                setFilterArea(text);
+              }}
+              items={options}
+              useNativeAndroidPickerStyle={false}
+              style={pickerSelectStyles}
+
+            />
             <Text
               style={{fontFamily: 'iconfont', fontSize: 18, color: '#888888'}}>
               {'\ue6e8'}
             </Text>
+            </View>
+            
           </View>
         </View>
         {/* 底部列表 */}
@@ -65,21 +93,17 @@ function MonthlyStatistics() {
 
 function HomeMaterialTabs({navigation, dateArea}) {
   return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarScrollEnabled: true,
-        tabBarItemStyle: {width: 137},
-        tabBarActiveTintColor: '#007EFF',
-        tabBarInactiveTintColor: '#999',
-      }}>
-      <Tab.Screen
-        initialParams={{dateArea: dateArea}}
-        name="上下班打卡"
-        component={DailyStatistics}
-      />
-      <Tab.Screen name="假勤" component={WeeklyStatistics} />
-      <Tab.Screen name="值班" component={MonthlyStatistics} />
-    </Tab.Navigator>
+ 
+
+<TopTab.Navigator screenOptions={{
+    tabBarScrollEnabled: false,
+    tabBarActiveTintColor: '#007EFF',
+    tabBarInactiveTintColor: "#999",
+  }}>
+    <TopTab.Screen initialParams={{dateArea: dateArea}} name="上下班打卡" component={DailyStatistics} />
+    <TopTab.Screen name="假勤" component={WeeklyStatistics} />
+    <TopTab.Screen name="值班" component={MonthlyStatistics} />
+  </TopTab.Navigator>
   );
 }
 export default function ClockDetails({navigation}) {
@@ -133,8 +157,8 @@ const stylesDaily = StyleSheet.create({
     height: 50,
     borderBottomColor: '#F5F5F5',
     borderBottomWidth: 1,
-    paddingLeft: 26,
-    paddingRight: 26,
+    marginLeft: 26,
+    marginRight: 26,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -150,3 +174,11 @@ const stylesDaily = StyleSheet.create({
     color: 'white',
   },
 });
+
+const pickerSelectStyles = {
+    inputAndroid: {
+      color: '#888888', // 设置选中后文本颜色为黑色
+      fontSize: 15,
+      padding:10
+    },
+  };
