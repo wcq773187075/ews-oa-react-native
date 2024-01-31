@@ -1,52 +1,116 @@
-import { Text, StyleSheet, View } from 'react-native'
-import React, { Component } from 'react'
+import { Text, StyleSheet, View, ScrollView } from 'react-native'
+import React, { Component, useEffect } from 'react'
+import { getDictValueList, getDictName } from '../../request/api/dict'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
   return surname
 }
-export default class ApplyFlowDetail extends Component {
-  static defaultProps = {
-    isLast:false,
-  };
-  
-  render() {
-    let lastColor = this.props.isLast?'#ffffff':'#99BBDE'
-    return (
-      <View style={styles.applyFlowItemBox}>
-            <View style={styles.applyItemTitleBox}>
-              {/* 动态修改背景色：到谁'#99BBDE' ，未到谁'#C4C4C4',*/}
-              <View style={[styles.applyIconBox, { backgroundColor: '#99BBDE' }]}>
-                <Text style={{ fontFamily: "iconfont", color: "#fff", fontSize: 18, }} >{'\ue72d'}</Text>
-              </View>
-              <View style={styles.applyItemTitle}>
-                <Text style={styles.applyItemDept}>直接上级 </Text>
-                <Text style={styles.applyItemResult}>已同意</Text>
-              </View>
-            </View>
-            {/* 动态修改左边框颜色 到谁'#99BBDE' ，未到谁'#C4C4C4',或者'#fff'(最后一个时设置) */}
-            <View style={[styles.applyFlowItem, { borderLeftColor: lastColor }]}>
-              <View style={styles.applySignBox}>
-                <View style={styles.applySignTopBox}>
-                  <View style={styles.applySurnameBox}>
-                    <Text style={styles.applySurname}>{getSurname('张可欣')}</Text>
-                    {/* 动态修改背景颜色：通过'#17B441'，待审'#C4C4C4', 拒绝'#FF0000',到谁审批'#FF7E00 '*/}
-                    <View style={[styles.alppyTipIcon, { backgroundColor: '#17B441' }]} ></View>
-                  </View>
-                  <Text style={styles.signUser}>张可欣</Text>
-                </View>
 
-                <View style={styles.applySignResultBox}>
-                  <Text style={styles.applySignResult}>同意</Text>
-                  <Text style={styles.applySignTime}>12/24 14:02</Text>
+
+export default class ApplyFlowDetail extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      dictList: [],
+    };
+    // this.getDict()
+  }
+
+  static defaultProps = {
+    // isLast: false,
+    data: [],
+    dictList: []
+  };
+
+
+  // // 获取字典
+  // getDict = async () => {
+  //   const dicts = await getDictValueList(["flowMultiType", "flowStatus"])
+  //   this.state(()=>{
+  //     dictList:dicts
+  //   })
+  //   console.log('字典：-----------',this.state.dictList)
+  // }
+
+  render() {
+    // let lastColor = this.props.isLast ? '#ffffff' : '#99BBDE'
+    let { data } = this.props
+    console.log('data:', data)
+    return (
+      <ScrollView>
+        {
+          data ? data.map((item, index) => {
+            return <View style={styles.applyFlowItemBox} key={index}>
+              <View style={styles.applyItemTitleBox}>
+                {/* 动态修改背景色：到谁'#99BBDE' ，未到谁'#C4C4C4',*/}
+                <View style={[styles.applyIconBox, { backgroundColor: '#99BBDE' }]}>
+                  <Text style={{ fontFamily: "iconfont", color: "#fff", fontSize: 18, }} >{'\ue72d'}</Text>
+                </View>
+                <View style={styles.applyItemTitle}>
+                  {/*转字典 flowMultiType */}
+                  <Text style={styles.applyItemDept}>{item.name} {getDictName(this.props.dictList['flowMultiType'], item.multiType)}</Text>
+                  <Text style={styles.applyItemResult}> {getDictName(this.props.dictList['flowTaskStatus'], item.status)}</Text>
                 </View>
               </View>
-              <Text style={styles.applyOpinion}>
-                意见：已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅已阅
-              </Text>
+
+              {
+                item.approvalList ? item.approvalList.map((subItem, subIndex) => {
+                  {/* 动态修改左边框颜色 到谁'#99BBDE' ，未到谁'#C4C4C4',或者'#fff'(最后一个时设置) */ }
+                  return <View View style={[styles.applyFlowItem, { borderLeftColor: index == data.length - 1 ? '#fff' : item.status==-1?'#C4C4C4':'#99BBDE' }]}>
+                    <View style={styles.applySignBox}>
+                      <View style={styles.applySignTopBox}>
+                        <View style={styles.applySurnameBox}>
+                          <Text style={styles.applySurname}>{getSurname(subItem.assigneeName)}</Text>
+                          {/* 动态修改背景颜色：通过'#17B441'，待审'#C4C4C4', 拒绝'#FF0000',到谁审批'#FF7E00 '*/}                        
+                          {
+                            (subItem.status == -1) &&
+                            <View style={[styles.alppyTipIcon, { backgroundColor: '#FF7E00' }]} ></View>                            
+                          }
+                          {
+                            (subItem.status == 0 ||subItem.status == 4 ||subItem.status == 5 ||subItem.status == 6||subItem.status == 7||subItem.status == 9||subItem.status == 10) &&
+                            <View style={[styles.alppyTipIcon, { backgroundColor: '#C4C4C4' }]} ></View>
+                          }
+                          {
+                            (subItem.status == 1 || subItem.status == 8) &&
+                            <View style={[styles.alppyTipIcon, { backgroundColor: '#17B441' }]} ></View>
+                          }
+                          {
+                            (subItem.status == 2 || subItem.status == 3) &&
+                            <View style={[styles.alppyTipIcon, { backgroundColor: '#FF0000' }]} ></View>
+                          }
+                        
+                        </View>
+                        <Text style={styles.signUser}>{subItem.assigneeName}</Text>
+                      </View>
+
+                      <View style={styles.applySignResultBox}>
+                        <Text style={styles.applySignResult}>{getDictName(this.props.dictList['flowTaskStatus'], subItem.status)}</Text>
+                        <Text style={styles.applySignTime}>{subItem.approvalTime}</Text>
+                      </View>
+                    </View>
+                    {
+                      subItem.comment && <Text style={styles.applyOpinion}>
+                        意见：{subItem.comment}
+                      </Text>
+                    }
+                  </View>
+
+                }) : ''
+              }
+
+
+
             </View>
-          </View>
+          }) : ''
+        }
+
+      </ScrollView >
+
     )
+
+
+
   }
 }
 

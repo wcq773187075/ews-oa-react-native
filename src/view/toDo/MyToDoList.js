@@ -210,7 +210,13 @@ const MyToDoList = ({ route, navigation }) => {
   }, [])
 
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={() => { navigation.navigate('ApplyInfo', { id: item.id, taskId: item.taskId }) }} >
+    <TouchableOpacity onPress={() => { navigation.navigate('ApplyInfo', { 
+      id: item.id,
+       taskId: item.taskId,
+       category: 'hdqj',
+       title: '请假申请',
+       backPath: 'LeaveApplication',    
+       }) }} >
       <Item title={item} />
     </TouchableOpacity>
   );

@@ -64,5 +64,13 @@ export default Api={
         // 步骤图
         processDiagram:'flow/processInstance/getProcessDiagram/'
         
+    },
+    applyFlow:{
+        // 审批列表
+        flowList:apiPre+'mobile/flow/processInstance/getMobileProcessDiagram/',
+        // 同意
+        complate:apiPre+'flow/processInstance/complete',
+        // 拒绝
+        reject:apiPre+'flow/processInstance/reject'
     }
 }

@@ -1,5 +1,5 @@
 // 用于维护申请流程动态表单的引入，键名需要和PC端输入的对应
-import {lazy, useRef, forwardRef, useImperativeHandle} from 'react';
+import {lazy, useRef, forwardRef, useImperativeHandle, useState} from 'react';
 
 // 引入动态表单start
 // 请假申请
@@ -66,9 +66,11 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
     getRuturnData,
   }));
 
+  const [type,setType] = useState('')
+
   switch (props.address) {
     case 'LeaveApplication'://请假申请
-      return <LeaveApplicationComponent route={props.route} ref={ComponentRef} type={props.type}/>;
+      return <LeaveApplicationComponent route={props.route} ref={ComponentRef} type={type}/>;
       case 'LeaveCancellationApplication'://销假申请
       return <LeaveCancellationApplicationComponent route={props.route} ref={ComponentRef} />;
       case 'BusinessTripApplication'://出差申请
