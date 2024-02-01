@@ -1,11 +1,11 @@
 import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import HTML from 'react-native-render-html';
 import SpliteLine from '../component/SpliteLine';
 import { format } from 'date-fns';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Api from '../../request/api/Api';
 import { apiPost } from '../../request/http';
+import MyHtml from '../component/MyHtml';
 const htmlContent = {
 
     html: '<h1>Hello, world!</h1> <h1>Hello World</h1><p>This is a <strong>rich</strong> text example.</p>',
@@ -15,46 +15,51 @@ const MEActiveDetail = ({ route }) => {
 
     const [data, setData] = useState({ created: '2024-01-01', content: '' });
     useEffect(() => {
-       // console.log('You ddd :', route.params);
+        // console.log('You ddd :', route.params);
         //setData(route.params.item);
 
-        
-        apiPost(Api.moralEdu.moralActivityDetail+route.params.item.id, {}).then((res)=>{
-            if(res.data.success){
+
+        apiPost(Api.moralEdu.moralActivityDetail + route.params.item.id, {}).then((res) => {
+            if (res.data.success) {
                 setData(res.data.data);
-            } else{
-              Alert.alert("信息获取异常")
+            } else {
+                Alert.alert("信息获取异常")
             }
-          })  
+        })
 
     }, []);
 
     return (
-        <SafeAreaView  edges={['bottom']}>
-            <ScrollView>
-                <View style={styles.title}>
-                    <Text style={styles.titleFont}>{data.title}</Text>
-                    <View style={styles.autorInfo}>
-                        <Text style={[styles.titleName, { paddingLeft: 15 }]}>发布：{data.uploaderDep} {format(data.created, 'yyyy-MM-dd HH:mm')}</Text>
-                        <View style={styles.reads}>
-                            <Text style={styles.icon} >{'\ue66c'}</Text>
-                            <Text style={[styles.titleName, { paddingLeft: 5 }]}>{data.viewCount}</Text>
-                        </View>
+
+        <SafeAreaView edges={['bottom']}>
+
+            <View style={styles.title}>
+                <Text style={styles.titleFont}>{data.title}</Text>
+                <View style={styles.autorInfo}>
+                    <Text style={[styles.titleName, { paddingLeft: 15 }]}>发布：{data.uploaderDep} {format(data.created, 'yyyy-MM-dd HH:mm')}</Text>
+                    <View style={styles.reads}>
+                        <Text style={styles.icon} >{'\ue66c'}</Text>
+                        <Text style={[styles.titleName, { paddingLeft: 5 }]}>{data.viewCount}</Text>
                     </View>
                 </View>
-                <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
+            </View>
+            <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
+            <ScrollView>
                 <View style={styles.detail}>
-                    <HTML contentWidth={Dimensions.get('window').width} source={{ html: data.content }} />
+
+                    <MyHtml data={data.content} style={{}}></MyHtml>
 
                 </View>
 
                 {/* todo 附件预览 */}
-                <View style={{flexDirection:'row',backgroundColor:'white',padding:10}}>
+                <View style={{ flexDirection: 'row', backgroundColor: 'white', padding: 10 }}>
 
-                 <Text>附件：</Text>
+                    <Text>附件：</Text>
                 </View>
             </ScrollView>
+
         </SafeAreaView>
+
     )
 }
 

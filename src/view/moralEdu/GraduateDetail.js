@@ -1,10 +1,10 @@
 import { Alert, Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import HTML from 'react-native-render-html';
 import SpliteLine from '../component/SpliteLine';
 import { apiGet } from '../../request/http';
 import Api from '../../request/api/Api';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import MyHtml from '../component/MyHtml';
 const htmlContent = {
 
     html: '<h1>Hello, world!</h1> <h1>Hello World</h1><p>This is a <strong>rich</strong> text example.</p>',
@@ -43,7 +43,8 @@ const GraduateDetail = ({route}) => {
             </View>
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
             <View style={styles.detail}>
-                <HTML contentWidth={Dimensions.get('window').width} source={{html:data.content}} />
+                {/* <HTML contentWidth={Dimensions.get('window').width} source={{html:data.content}} /> */}
+                <MyHtml data={data.content}></MyHtml>
 
             </View>
         </ScrollView>

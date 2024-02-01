@@ -119,7 +119,7 @@ import NoonBreakAudit from './src/view/moralEdu/NoonBreakAudit';
 import notifee, {
   EventType,
   AuthorizationStatus,
-} from '@notifee/react-native'
+} from '@notifee/react-native';
 
 
 

@@ -1,8 +1,8 @@
 import React, { useState,useEffect } from 'react'
 import { View, Text, StyleSheet, Dimensions} from 'react-native';
-import HTML from 'react-native-render-html';
 import Api from '../../../../request/api/Api';
 import { apiGet } from '../../../../request/http';
+import MyHtml from '../../../component/MyHtml';
 const InfoItem =(info)=>{
     return (
       <View>
@@ -16,7 +16,8 @@ const InfoItem =(info)=>{
           </View>
           
           <View style={{backgroundColor:'white', minHeight:Dimensions.get('window').height*0.7, paddingLeft:15}}>
-            <HTML contentWidth={Dimensions.get('window').width} source={{html:info.name.content}} />
+            {/* <HTML contentWidth={Dimensions.get('window').width} source={{html:info.name.content}} /> */}
+            <MyHtml data={info.name.content}></MyHtml>
           </View>
       </View>
   )

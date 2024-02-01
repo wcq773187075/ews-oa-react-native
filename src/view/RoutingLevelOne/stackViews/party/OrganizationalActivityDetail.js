@@ -3,9 +3,9 @@ import { View, StyleSheet, Text,Alert, ScrollView, Dimensions, Pressable, Toucha
 import {apiGet, apiPost} from '../../../../request/http';
 import DetailItem from '../../../component/DetailItem';
 import SpliteLine from '../../../component/SpliteLine';
-import HTML from 'react-native-render-html';
 import Api from '../../../../request/api/Api';
 import { getDictName,getDictValueList } from '../../../../request/api/dict';
+import MyHtml from '../../../component/MyHtml';
 
 
 const ActivityInfo =(props)=>{
@@ -79,7 +79,7 @@ const ActivityInfo =(props)=>{
                     <Text style={styles.texts}>活动详情</Text>
                     <SpliteLine/>
                     <View style={styles.detail}>
-                        <HTML contentWidth={Dimensions.get('window').width} source={{'html':resultData.detail}} />
+                        <MyHtml data={resultData.detail}></MyHtml>
                         {/* <HTML contentWidth={Dimensions.get('window').width} source={resultData.htmlContent} /> */}
                     </View>
                 </View>
