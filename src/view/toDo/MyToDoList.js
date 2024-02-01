@@ -59,10 +59,10 @@ const MyToDoList = ({ route, navigation }) => {
   const [inputValue, setInputValue] = useState('')
   const [page, setPage] = useState(1)
   const [example, setExample] = useState({
-      itemTitle: '',//标题
-      instanceStatus: '',//审批状态
-      category: '',//事项类型
-      urgencyDegree: '',//紧急程度      
+    itemTitle: '',//标题
+    instanceStatus: '',//审批状态
+    category: '',//事项类型
+    urgencyDegree: '',//紧急程度      
   })
   const [param, setParam] = useState({
     page: page,
@@ -91,6 +91,8 @@ const MyToDoList = ({ route, navigation }) => {
       console.log('子页面结果', inputStr)
       if (example.itemTitle != inputStr) {
         setExample({ ...example, itemTitle: inputStr })
+        setParam((old) => { old.example = example; return old })
+        // setParam((old) => { old.page = 1; return old; })
         toSearch()
       }
     }
@@ -105,19 +107,23 @@ const MyToDoList = ({ route, navigation }) => {
 
   // setExample({...example,category:''})
   const listRequest = (type) => {
-    console.log('查询参数：',param)
+    console.log('请求查询参数：params', param)
     apiPost(Api.todo.list, param).then((res) => {
       if (res.data.success) {
-        console.log('查询结果：',res.data.data.result)
+        console.log('查询结果：', res.data.data.result)
         if (type) {
           const finalData = resultData.concat(res.data.data.result)
+          if (finalData.length < 5) setHasMoreData(false)
           setResultData((old) => { return finalData; });
         } else {
+          if (res.data.data.total > 5) { setHasMoreData(true) } else { setHasMoreData(false) }
           setResultData((old) => { return res.data.data.result; });
         }
       } else {
         Alert.alert("信息获取异常")
       }
+      console.log('查询参数：example', example)
+      console.log('查询参数：param', param)
     })
   }
 
@@ -157,7 +163,7 @@ const MyToDoList = ({ route, navigation }) => {
     setPage((old) => { return 1; });
     setParam((old) => { old.page = 1; return old; })
     listRequest(false);
-    console.log('查询参数：param',param)
+
   };
   // const toSearch = (title) => {
   //   if (title != '') {
@@ -221,13 +227,13 @@ const MyToDoList = ({ route, navigation }) => {
     <View>
       <View style={styles.pickers}>
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
-          setExample({ ...example, instanceStatus: text });
+          setExample({ ...example, instanceStatus: text });toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
-          setExample({ ...example, category: text });
+          setExample({ ...example, category: text });toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-          setExample({ ...example, urgencyDegree: text });
+          setExample({ ...example, urgencyDegree: text });toSearch()
         }}></PickerItem>
       </View>
 
