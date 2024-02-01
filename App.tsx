@@ -67,7 +67,6 @@ import LeavePeople from './src/view/RoutingLevelOne/stackViews/party/LeavePeople
 import MyInitiatedVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyInitiated';
 import InviteMeVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/InviteMe';
 import MyParticipatedInVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyParticipatedIn';
-import VolunteerDetail from './src/view/RoutingLevelOne/stackViews/party/VolunteerDetail';
 //党务公开
 import PartyPublicTab from './src/view/RoutingLevelOne/stackViews/party/PartyPublic';
 import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/party/PartyPublicDetail';
