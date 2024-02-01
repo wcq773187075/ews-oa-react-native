@@ -59,6 +59,7 @@ export default function ToDoList({ navigation }) {
   const [inputStr,setInputStr]=useState('')
   const toNavSearch=(inputStr)=>{
     setInputStr(inputStr)
+    console.log('父页面结果：',inputStr)
     navigation.navigate('待处理',{inputStr:inputStr})
     // navigation.navigate('已处理',{inputStr:inputStr})
     // navigation.navigate('抄送我',{inputStr:inputStr})
@@ -79,9 +80,9 @@ export default function ToDoList({ navigation }) {
           placeholderTextColor="#999999"
           underlineColorAndroid='transparent'// 下划线透明
           onSubmitEditing={() => {
-            toNavSearch();
+            toNavSearch(inputStr);
           }}
-          onChangeText={(inputStr) => {toNavSearch(inputStr)}}
+          onChangeText={(inputStr) => {setInputStr(inputStr)}}
         />
       </View>
 

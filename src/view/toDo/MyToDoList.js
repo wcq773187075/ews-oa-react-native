@@ -7,93 +7,8 @@ import BottomLine from '../component/BottomLine';
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict';
 import Api from '../../request/api/Api';
 import { apiGet, apiPost } from '../../request/http';
+import PickerItem from '../component/PickerItem';
 
-const DATA = [
-  {
-    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-    title: '关于参加学校党支部“爱读书读好书”活动关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼党建办公室二楼党建办公室二楼党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '紧急'
-  },
-  {
-    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '优先'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d72',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '正常'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d73',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '紧急'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d74',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '紧急'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d75',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '紧急'
-  }
-];
-
-// const auditStatus = [
-//   { label: '待审批', value: '待审批' },
-//   { label: '已通过', value: '已通过' },
-//   { label: '已拒绝', value: '已拒绝' },
-// ];
-// const emergency = [
-//   { label: '紧急', value: '紧急' },
-//   { label: '一般', value: '一般' },
-// ];
-// const eventType = [
-//   { label: '学习强国', value: '学习强国' },
-// ];
-const submitTime = [
-  { label: '全部', value: 'all' },
-  { label: '近七日', value: 'seven' },
-  { label: '近30天', value: '近30天' },
-];
-
-const PickerItem = (list) => {
-  const placeholder = {
-    label: list.title,
-    value: null,
-    color: '#9EA0A4',
-  };
-  return (
-
-    <View style={styles.pick}>
-      <RNPickerSelect placeholder={placeholder}
-        onValueChange={(value) => console.log(value)}
-        useNativeAndroidPickerStyle={false}
-        items={list.name}
-      />
-    </View>
-  )
-}
 const MyToDoList = ({ route, navigation }) => {
 
   const Item = ({ title }) => {
@@ -135,19 +50,6 @@ const MyToDoList = ({ route, navigation }) => {
 
 
 
-  // console.log(route)
-  if (route.params) {
-    const { inputStr } = route.params;
-    console.log({ inputStr })
-  }
-  // useEffect(() => {
-  //   navigation.addListener('tabPress', (e) => {
-
-  //     console.log('监听tabs:',e);
-  //     // 禁止默认行为
-  //     // e.preventDefault();
-  //   });
-  // });
 
   const [dictList, setDictList] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -156,37 +58,57 @@ const MyToDoList = ({ route, navigation }) => {
   const [resultData, setResultData] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [page, setPage] = useState(1)
+  const [example, setExample] = useState({
+      itemTitle: '',//标题
+      instanceStatus: '',//审批状态
+      category: '',//事项类型
+      urgencyDegree: '',//紧急程度      
+  })
   const [param, setParam] = useState({
     page: page,
     size: 5,
     query: [],
     sorters: [
-      // {
-      //   property: 'urgencyDegree',
-      //   direction: 'ASC'
-      // }, 
-      // {
-      //   property: 'flowStatus',
-      //   direction: 'ASC'
-      // },
       {
         property: 'created',
         direction: 'DESC'
       }
     ],
-    example: {
-      groupId: '',
-      // category: '',
-      // itemNo: '',
-      // itemTitle: '',
-      // timeQuery: '',
-    }
+    example: example
   })
 
+
+
+  // console.log(route)
+  // if (route.params) {
+  //   const { inputStr } = route.params;
+  //   console.log('子页面结果',inputStr)
+  //   setExample({ ...example, itemTitle: inputStr })
+  // }
+  useEffect(() => {
+    if (route.params) {
+      const { inputStr } = route.params;
+      console.log('子页面结果', inputStr)
+      if (example.itemTitle != inputStr) {
+        setExample({ ...example, itemTitle: inputStr })
+        toSearch()
+      }
+    }
+    navigation.addListener('tabPress', (e) => {
+
+      console.log('监听tabs:', e);
+      // 禁止默认行为
+      // e.preventDefault();
+    });
+  });
+
+
+  // setExample({...example,category:''})
   const listRequest = (type) => {
+    console.log('查询参数：',param)
     apiPost(Api.todo.list, param).then((res) => {
       if (res.data.success) {
-        console.log(res.data.data.result)
+        console.log('查询结果：',res.data.data.result)
         if (type) {
           const finalData = resultData.concat(res.data.data.result)
           setResultData((old) => { return finalData; });
@@ -210,13 +132,15 @@ const MyToDoList = ({ route, navigation }) => {
   }, [])
 
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={() => { navigation.navigate('ApplyInfo', { 
-      id: item.id,
-       taskId: item.taskId,
-       category: 'hdqj',
-       title: '请假申请',
-       backPath: 'LeaveApplication',    
-       }) }} >
+    <TouchableOpacity onPress={() => {
+      navigation.navigate('ApplyInfo', {
+        id: item.id,
+        taskId: item.taskId,
+        category: 'hdqj',
+        title: '请假申请',
+        backPath: 'LeaveApplication',
+      })
+    }} >
       <Item title={item} />
     </TouchableOpacity>
   );
@@ -228,27 +152,34 @@ const MyToDoList = ({ route, navigation }) => {
     setLoading(false)
     setHasMoreData(true)
   }
-  const toSearch = (title) => {
-    if (title != '') {
-      setParam((old) => {
-        old.query = []
-        old.query.push({
-          fieldName: 'title',
-          value: title,
-          operator: 'LIKE'
-        })
-        old.page = 1;
-        return old;
-      })
-    } else {
-      setParam((old) => {
-        old.query = []
-        old.page = 1;
-        return old;
-      })
-    }
+
+  const toSearch = () => {
+    setPage((old) => { return 1; });
+    setParam((old) => { old.page = 1; return old; })
     listRequest(false);
+    console.log('查询参数：param',param)
   };
+  // const toSearch = (title) => {
+  //   if (title != '') {
+  //     setParam((old) => {
+  //       old.query = []
+  //       old.query.push({
+  //         fieldName: 'title',
+  //         value: title,
+  //         operator: 'LIKE'
+  //       })
+  //       old.page = 1;
+  //       return old;
+  //     })
+  //   } else {
+  //     setParam((old) => {
+  //       old.query = []
+  //       old.page = 1;
+  //       return old;
+  //     })
+  //   }
+  //   listRequest(false);
+  // };
   const renderLoadMoreView = () => {
     return (
       <View>
@@ -285,13 +216,19 @@ const MyToDoList = ({ route, navigation }) => {
 
     // // 会签类型、审批状态、流程评语
     // const dicts = await getDictValueList(["flowType","urgencyDegree","flowStatus"])
+    // flowType事项类型（流程类型）
 
     <View>
       <View style={styles.pickers}>
-        {/* <PickerItem  name={dictWithLabel(dictList['flowStatus'])} title='审批状态'></PickerItem>
-        <PickerItem name={dictWithLabel(dictList['partyStudyType'])} title='事项类型'></PickerItem>
-        <PickerItem name={dictWithLabel(dictList['urgencyDegree'])} title='紧急程度'></PickerItem>
-        <PickerItem name={submitTime} title='提交时间'></PickerItem> */}
+        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
+          setExample({ ...example, instanceStatus: text });
+        }}></PickerItem>
+        <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+          setExample({ ...example, category: text });
+        }}></PickerItem>
+        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
+          setExample({ ...example, urgencyDegree: text });
+        }}></PickerItem>
       </View>
 
       <FlatList
