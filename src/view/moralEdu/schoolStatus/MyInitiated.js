@@ -59,7 +59,7 @@ const MyInitiated =({navigation})=>{
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>申请类型：团员申请</Text>
+          <Text style={styles.word}>申请类型：{getDictName(dictList['applyType'], title.processVars.applyType)}</Text>
           <View style={styles.content}>
               <Text style={styles.word}>活动时间：{title.created}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.flowStatus)}</Text>
@@ -80,15 +80,18 @@ const MyInitiated =({navigation})=>{
     page:page,
     size:5,
     query:[],
-    // sorters:[{
-    //   property:'urgencyDegree',
-    //   direction: 'ASC'
-    // }]
+    example:{
+      category:"xjsq"
+    },
+    sorters:[{
+      property:'urgencyDegree',
+      direction: 'DESC'
+    }]
   })
   const listRequest=(type)=>{
     apiPost(Api.moralEdu.myInitSchoolRoll, param).then((res)=>{
       if(res.data.success){
-        console.log('-----------------------'+JSON.stringify(res.data))
+        console.log('1111111111111111111'+JSON.stringify(res.data))
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
           if(finalData.length<5) setHasMoreData(false)
@@ -103,7 +106,7 @@ const MyInitiated =({navigation})=>{
     })  
   }
   const getDict = async () => {
-    const dicts = await getDictValueList(['partyLeaveType','flowStatus'])
+    const dicts = await getDictValueList(['partyLeaveType','flowStatus','applyType'])
     setDictList(dicts);
   }
   

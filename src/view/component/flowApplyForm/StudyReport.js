@@ -25,6 +25,7 @@ const StudyReport = forwardRef((props, ref) => {
     },[])
     const getDict = async () => {
         const dicts = await getDictValueList(['partyStudyType'])
+        console.log('000000000000000000000'+JSON.stringify(dicts))
         setDictList(dicts);
       }
     // 点击进行选择时，改变展示的可选数据

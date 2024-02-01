@@ -559,7 +559,7 @@ function MembersApplyTabs() {
     </Tab.Navigator>
   );
 }
-//团员申请
+//资助申请
 function FundApplyTabs() {
   return (
     <Tab.Navigator>
@@ -1296,7 +1296,7 @@ function App() {
                     navigation.navigate('ApplyAdd', {
                       category: 'zjzz',
                       title: '资助申请',
-                      backPath: 'FundApplyTabs'
+                      backPath: 'MyInitiatedFundApplyTab'
                     });
                   }}
                   style={{ marginRight: 15, }}

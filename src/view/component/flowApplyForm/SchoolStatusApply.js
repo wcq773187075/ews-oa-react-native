@@ -190,7 +190,7 @@ const FundApply = forwardRef((props, ref) => {
    */
   const validateForm = async () => {
     let pass = true;
-    if (!formValue.applyProject) {
+    if (!formValue.applyType) {
         Alert.alert('请填写申请类型');
   
         return false;
@@ -231,9 +231,9 @@ const FundApply = forwardRef((props, ref) => {
                       type="select"
                       require={true}
                       onChangeText={(text) => {
+                        console.log('-------------------------'+text)
                           setFormValue({...formValue, applyType:text});
                         //   setFormData((old)=>{old.class='';old.student='';return old;})
-                          gradeClass(text);
                       }}
                     />
                     <View style={styles.empty} />

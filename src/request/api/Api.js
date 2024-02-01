@@ -16,7 +16,9 @@ export default Api={
         //党务学习列表
         studyList: apiPre + 'party/study/list',
         //我发起的党务活动
-        orgApplyList:'flow/processInstance/myProcess?hasVars=true'
+        orgApplyList:'flow/processInstance/myProcess?hasVars=true',
+        //党务活动请假关联活动
+        relationOrg:apiPre+'party/leave/activitylist?type='
     },
     moralEdu:{
         //班级工作
