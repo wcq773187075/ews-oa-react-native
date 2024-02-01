@@ -1,11 +1,12 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useState, useRef,forwardRef,useImperativeHandle,useEffect } from 'react'
-import {Badge, Icon} from 'react-native-paper';
+import {Icon} from 'react-native-paper';
 import { Picker } from '@react-native-picker/picker';
-import { getCameraOrImage, getFile, getDate } from '../upLoadFile';
+import { getCameraOrImage, getFile, upLoadFile } from '../upLoadFile';
 import { useNavigation } from '@react-navigation/native';
 import FormSelectItem from '../FormSelectItem';
 import { dictWithLabel,getDictValueList, getDictName } from '../../../request/api/dict';
+
 
 
   const PartyOrgApply = forwardRef((props, ref) => {

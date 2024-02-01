@@ -83,10 +83,10 @@ const MyInitiated =({navigation})=>{
     example:{
       category:'hdqj'
     },
-    // sorters:[{
-    //   property:'urgencyDegree',
-    //   direction: 'ASC'
-    // }]
+    sorters:[{
+      property:'urgencyDegree',
+      direction: 'ASC'
+    }]
   })
   const listRequest=(type)=>{
     apiPost(Api.party.orgApplyList, param).then((res)=>{
@@ -96,7 +96,7 @@ const MyInitiated =({navigation})=>{
           if(finalData.length<5) setHasMoreData(false)
           setResultData((old)=>{return finalData;});
         } else{
-          if(res.data.data.result.length<5) setHasMoreData(false)
+          if(res.data.data.total>5) {setHasMoreData(true)}else{setHasMoreData(false)}
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{
@@ -106,7 +106,6 @@ const MyInitiated =({navigation})=>{
   }
   const getDict = async () => {
     const dicts = await getDictValueList(['partyLeaveType','flowStatus'])
-    console.log('------------------------'+JSON.stringify(dicts))
     setDictList(dicts);
   }
   
@@ -129,7 +128,6 @@ const MyInitiated =({navigation})=>{
     setParam((old)=>{old.page=1;return old;})
     listRequest(false);
     setLoading(false)
-    setHasMoreData(true)
   }
   const toSearch = (title)=>{
     if(title!=''){
