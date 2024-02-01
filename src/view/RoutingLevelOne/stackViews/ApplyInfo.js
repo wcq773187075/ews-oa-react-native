@@ -10,17 +10,11 @@ import {
   TextInput,
   Button,
 } from 'react-native';
-import {
-  useState,
-  useRef,
-  useEffect,
-
-} from 'react';
+import {useState, useRef, useEffect} from 'react';
 import {getDictName, getDictValueList} from '../../../request/api/dict';
 import ApplyFlowDetail from '../../component/ApplyFlowDetail';
 import Api from '../../../request/api/Api';
 import {apiGet, apiPost} from '../../../request/http';
-
 
 // 动态表单
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
@@ -262,11 +256,18 @@ export default function ApplyInfo({navigation, route}) {
   const [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
 
   useEffect(() => {
+    console.log('进入了第一个动态表单');
     if (DynamicComponentRef.current && DynamicComponentRef.current.toInitData) {
-      DynamicComponentRef.current.toInitData(
-        processDetail.processVars,
-        canEditSubmitForm,
-      );
+      // 创建定时器
+      const timerId = setInterval(() => {
+        const result = DynamicComponentRef.current.toInitData(
+          processDetail.processVars,
+          canEditSubmitForm,
+        );
+        if (result) {
+          clearInterval(timerId);
+        }
+      }, 300);
     }
   }, [componentUrl]);
 
@@ -279,6 +280,17 @@ export default function ApplyInfo({navigation, route}) {
         processDetail.taskVars,
         pageType,
       );
+
+      // 创建定时器
+      const timerId = setInterval(() => {
+        const result = DynamicFormComponentRef.current.toInitData(
+          processDetail.taskVars,
+          pageType,
+        );
+        if (result) {
+          clearInterval(timerId);
+        }
+      }, 300);
     }
   }, [formComponentUrl]);
 

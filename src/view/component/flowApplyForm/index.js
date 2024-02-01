@@ -61,9 +61,12 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
     
   };
 
-  const toInitData = async (formData, pageType) => {
+  const toInitData =  (formData, pageType) => {
+    console.log('调用了toInitData');
+    console.log('动态组件REF',ComponentRef.current);
     if(ComponentRef.current &&ComponentRef.current.initData){
       ComponentRef.current.initData(formData, pageType);
+      return true
     }else{
       return false
     }
@@ -76,11 +79,10 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
     toInitData,
   }));
 
-  const [type,setType] = useState('')
 
   switch (props.address) {
     case 'LeaveApplication'://请假申请
-      return <LeaveApplicationComponent route={props.route} ref={ComponentRef} type={type}/>;
+      return <LeaveApplicationComponent route={props.route} ref={ComponentRef}/>;
       case 'LeaveCancellationApplication'://销假申请
       return <LeaveCancellationApplicationComponent route={props.route} ref={ComponentRef} />;
       case 'BusinessTripApplication'://出差申请
