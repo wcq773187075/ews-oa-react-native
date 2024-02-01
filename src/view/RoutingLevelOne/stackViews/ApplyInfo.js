@@ -1,5 +1,4 @@
-// 请假申请详情
-import {SafeAreaView} from 'react-native-safe-area-context';
+// 通用流程申请详情
 import {
   Text,
   View,
@@ -7,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
-  Dimensions,
   Modal,
   TextInput,
   Button,
@@ -16,20 +14,13 @@ import {
   useState,
   useRef,
   useEffect,
-  forwardRef,
-  useImperativeHandle,
-  lazy,
+
 } from 'react';
 import {getDictName, getDictValueList} from '../../../request/api/dict';
 import ApplyFlowDetail from '../../component/ApplyFlowDetail';
 import Api from '../../../request/api/Api';
 import {apiGet, apiPost} from '../../../request/http';
-import {
-  getProcessDefRecord,
-  getProcess,
-  initiateProcess,
-  getStartForm,
-} from '../../../request/api/approvalProcess';
+
 
 // 动态表单
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
@@ -145,11 +136,9 @@ export default function ApplyInfo({navigation, route}) {
   //   // '已阅', '已核对', '同意', '收到', '情况属实', '知道了', '辛苦了'
   // ])
   const PassTextView = () => {
-    // console.log('同意字典：',dictList['agreeComment'])
     let listData = dictList['agreeComment'];
     let optionListViews = listData
       ? listData.map((item, index) => {
-          // let str = JSON.stringify(item).split('"').join("");
           return (
             <TouchableOpacity
               key={index}
@@ -191,7 +180,6 @@ export default function ApplyInfo({navigation, route}) {
       taskId: taskId,
       variables: formData,
     };
-    console.log('同意的请求参数', params);
     apiPost(Api.applyFlow.complate, [params]).then(res => {
       if (res.data.success) {
         setModalPassVisible(false);
@@ -303,8 +291,6 @@ export default function ApplyInfo({navigation, route}) {
     let url = Api.todo.flowForm + '?id=' + id + '&&taskId=' + taskId;
     apiGet(url).then(res => {
       if (res.data.success) {
-        console.log('拿取到的数据', res.data.data);
-
         let processDetail = res.data.data;
         setProcessDetail({...processDetail});
 
@@ -337,7 +323,6 @@ export default function ApplyInfo({navigation, route}) {
             Alert.alert('流程表单获取失败！请联系管理员');
           }
         }
-        setFormComponentUrl('LeaveApplication');
       } else {
         Alert.alert(res.data.msg);
       }
