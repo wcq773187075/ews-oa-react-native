@@ -1,7 +1,7 @@
 const apiPre='oa/';
 export default Api={
     party:{
-        //组织生活列表    
+        //组织生活列表
         orglifeList: apiPre+'party/life/partylist',
         //组织生活详情
         orglifeDetail: apiPre+'party/life/detail/',
@@ -37,6 +37,17 @@ export default Api={
         //班级检查列表
         classCheckList:apiPre+'class/check/list',
         classCheckSave:apiPre+'class/check/save',
+        classCheckDetail:apiPre+'mobile/class/check/detail/',
+        //德育活动
+        moralActivityList: apiPre+'moral/activity/list',
+        moralActivityDetail: apiPre+'moral/activity/view/',
+        //学生社团
+        clubList: apiPre+'club/achievement/list',
+        clubDetail: apiPre+'club/achievement/view/',
+
+        //毕业生风采
+        graduateList:apiPre+'excellent/graduate/list',
+        graduateDetail:apiPre+'excellent/graduate/detail/',
         //未毕业班级
         noFinishedGrade: apiPre+'grade/combo/type?type=1',
         gradeClass: apiPre+'grade/classes?gradeNum=',
@@ -70,13 +81,13 @@ export default Api={
         detail:'flow/processInstance/detail/',
         // 审批记录
         flowRecord:'flow/processInstance/flowRecord/',
-        // 
+        //
         flowForm:'flow/processInstance/getForm',
         //获取部门
         dept:'party/leave/getdept',
         // 步骤图
         processDiagram:'flow/processInstance/getProcessDiagram/'
-        
+
     },
     applyFlow:{
         // 审批列表

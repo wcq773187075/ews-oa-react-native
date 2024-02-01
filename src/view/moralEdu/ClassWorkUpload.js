@@ -4,9 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ClassWorkUploadSelectItem from './component/ClassWorkUploadSelectItem';
 import { dictWithLabel, getDictValueList } from '../../request/api/dict';
+import { format } from 'date-fns';
 
 const ClassWorkUpload = () => {
-    const [data, setData] = useState({ type: '' ,date:'2024-01-01 11:11'});
+    const [data, setData] = useState({ type: '' ,date:format(new Date(),'yyyy-MM-dd HH:mm')});
 
     const [dictList, setDictList] = useState([]);
 
@@ -31,7 +32,7 @@ const ClassWorkUpload = () => {
                
                <ClassWorkUploadSelectItem data={data.type} items={dictWithLabel(dictList['classCheckType'])} label='检查类型' type='select' require={true}  onchange={(value)=>{setData({...data,type:value})}} />
                <View style={styles.empty} />
-               <ClassWorkUploadSelectItem data={data.date}  label='检查时间' type='date' require={true}  onchange={(value)=>{setData({...data,type:value})}} />
+               <ClassWorkUploadSelectItem data={data.date}  label='检查时间' type='date' require={true}  onchange={(value)=>{setData({...data,date:value})}} />
                <View style={styles.empty} />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>检查内容</Text><Text style={{ color: "red" }}>*</Text></View>
