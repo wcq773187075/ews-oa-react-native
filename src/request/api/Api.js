@@ -15,6 +15,8 @@ export default Api={
         publicDetail: apiPre+'party/public/detail/',
         //党务学习列表
         studyList: apiPre + 'party/study/list',
+        //我发起的党务活动
+        orgApplyList:'flow/processInstance/myProcess?hasVars=true'
     },
     moralEdu:{
         //班级工作
@@ -35,6 +37,17 @@ export default Api={
         //班级检查列表
         classCheckList:apiPre+'class/check/list',
         classCheckSave:apiPre+'class/check/save',
+        //未毕业班级
+        noFinishedGrade: apiPre+'grade/combo/type?type=1',
+        gradeClass: apiPre+'grade/classes?gradeNum=',
+        classStudent:apiPre+'student/list',
+
+        //团员我发起的
+        myInitMember: apiPre+'member/apply/mine/list',
+        //资助我发起的
+        myInitFund: apiPre+'student/funding/mine/list',
+        //学籍管理我发起的
+        myInitSchoolRoll:'flow/processInstance/myProcess?hasVars=true'
     },
     // 我的
     my:{
