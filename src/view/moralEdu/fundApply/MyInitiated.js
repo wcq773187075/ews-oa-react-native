@@ -93,7 +93,7 @@ const MyInitiated =({navigation})=>{
           if(finalData.length<5) setHasMoreData(false)
           setResultData((old)=>{return finalData;});
         } else{
-          if(res.data.data.result.length<5) setHasMoreData(false)
+          if(res.data.data.total>5) {setHasMoreData(true)}else{setHasMoreData(false)}
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{

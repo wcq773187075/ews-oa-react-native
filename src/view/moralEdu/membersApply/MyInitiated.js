@@ -80,12 +80,13 @@ const MyInitiated =({navigation})=>{
     page:page,
     size:5,
     query:[],
-    // sorters:[{
-    //   property:'urgencyDegree',
-    //   direction: 'ASC'
-    // }]
+    sorters:[{
+      property:'urgencyDegree',
+      direction: 'DESC'
+    }]
   })
   const listRequest=(type)=>{
+    console.log('--------------------'+JSON.stringify(param)+'0000000000000000000'+type)
     apiPost(Api.moralEdu.myInitMember, param).then((res)=>{
       if(res.data.success){
         if(type) {
@@ -93,7 +94,7 @@ const MyInitiated =({navigation})=>{
           if(finalData.length<5) setHasMoreData(false)
           setResultData((old)=>{return finalData;});
         } else{
-          if(res.data.data.result.length<5) setHasMoreData(false)
+          if(res.data.data.total>5) {setHasMoreData(true)}else{setHasMoreData(false)}
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{
@@ -121,11 +122,11 @@ const MyInitiated =({navigation})=>{
   );
   const loadData=()=> {
     setLoading(true);
-    setPage((old)=>{return 1;});
+    setPage((old)=>{old=1;return old;});
     setParam((old)=>{old.page=1;return old;})
     listRequest(false);
     setLoading(false)
-    setHasMoreData(true)
+    // setHasMoreData(true)
   }
   const toSearch = (title)=>{
     if(title!=''){

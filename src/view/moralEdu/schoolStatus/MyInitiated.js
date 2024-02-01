@@ -61,8 +61,8 @@ const MyInitiated =({navigation})=>{
         <View style={styles.view}>
           <Text style={styles.word}>申请类型：{getDictName(dictList['applyType'], title.processVars.applyType)}</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>活动时间：{title.created}</Text>
-              <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.flowStatus)}</Text>
+              <Text style={styles.word}>创建时间：{title.created}</Text>
+              <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
   
@@ -91,13 +91,12 @@ const MyInitiated =({navigation})=>{
   const listRequest=(type)=>{
     apiPost(Api.moralEdu.myInitSchoolRoll, param).then((res)=>{
       if(res.data.success){
-        console.log('1111111111111111111'+JSON.stringify(res.data))
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
           if(finalData.length<5) setHasMoreData(false)
           setResultData((old)=>{return finalData;});
         } else{
-          if(res.data.data.result.length<5) setHasMoreData(false)
+          if(res.data.data.total>5) {setHasMoreData(true)}else{setHasMoreData(false)}
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{

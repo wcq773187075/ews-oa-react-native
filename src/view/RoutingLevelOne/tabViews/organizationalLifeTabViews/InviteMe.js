@@ -46,14 +46,10 @@ const InviteMe =({navigation})=>{
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
           if(finalData.length<5) setHasMoreData(false)
-          setResultData((old)=>{
-            return finalData;
-          });
+          setResultData((old)=>{return finalData;});
         } else{
-          if(res.data.data.result.length<5) setHasMoreData(false)
-          setResultData((old)=>{
-            return res.data.data.result;
-          });
+          if(res.data.data.total>5) {setHasMoreData(true)}else{setHasMoreData(false)}
+          setResultData((old)=>{return res.data.data.result;});
         }
         
         // setParam((old)=>{
@@ -89,7 +85,6 @@ const InviteMe =({navigation})=>{
     
     listRequest(false);
     setLoading(false)
-    setHasMoreData(true)
   }
   const toSearch = (title)=>{
     
