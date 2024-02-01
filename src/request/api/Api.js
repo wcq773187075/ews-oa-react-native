@@ -14,7 +14,7 @@ export default Api={
         //党务公开详情
         publicDetail: apiPre+'party/public/detail/',
         //党务学习列表
-        studyList: apiPre + 'party/study/list',
+        studyList: 'flow/processInstance/myProcess?hasVars=true',
         //我发起的党务活动
         orgApplyList:'flow/processInstance/myProcess?hasVars=true',
         //党务活动请假关联活动
@@ -52,7 +52,9 @@ export default Api={
         graduateDetail:apiPre+'excellent/graduate/detail/',
         //未毕业班级
         noFinishedGrade: apiPre+'grade/combo/type?type=1',
+        //根据年级获取班级
         gradeClass: apiPre+'grade/classes?gradeNum=',
+        //根据班级获取学生信息
         classStudent:apiPre+'student/list',
 
         //团员我发起的
