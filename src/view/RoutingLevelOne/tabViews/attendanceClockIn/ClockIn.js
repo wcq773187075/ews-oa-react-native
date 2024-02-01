@@ -97,7 +97,7 @@ const ClockLocation = ({currentType, currentLoaction, isInRange}) => {
   if (!currentStatus) {
     // 获取当前位置
     // 如果在打卡范围内
-    if(!currentType == 'overtime'){
+    if(currentType != 'overtime'){
       if (isInRange) {
         currentStatus = status.inRange;
       } else {
@@ -436,8 +436,8 @@ export default function ClockIn({navigation}) {
    */
   const toOvertimeApplication = () => {
       navigation.navigate('ApplyAdd',{
-        category: 'ccsq',
-        title:'出差申请',
+        category: 'ycsq',
+        title:'外出申请',
         backPath:'AattendanceClockInTabs'
       });
   };
@@ -572,7 +572,7 @@ export default function ClockIn({navigation}) {
             <Text style={{fontSize:16,color:'#101010'}}>提示</Text>
             </View>
             <View style={stylesModal.modalContentMiddle}>
-            <Text style={{fontSize:14,color:'#101010',lineHeight:21}}>您未申请出差流程，无法进行外勤打卡，请先进行出差申请流程。
+            <Text style={{fontSize:14,color:'#101010',lineHeight:21}}>您未申请外出流程，无法进行外勤打卡，请先进行外出申请流程。
             </Text>
             </View>
             <View style={stylesModal.modalContentButtom}>
@@ -586,7 +586,7 @@ export default function ClockIn({navigation}) {
               style={stylesModal.closeButton}
               onPress={toOvertimeApplication}
             >
-              <Text style={{color:'white'}}>出差申请</Text>
+              <Text style={{color:'white'}}>外出申请</Text>
             </TouchableOpacity>
             </View>
           </View>

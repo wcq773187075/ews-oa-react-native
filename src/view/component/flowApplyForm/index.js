@@ -61,9 +61,19 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
     
   };
 
+  const toInitData = async (formData, pageType) => {
+    if(ComponentRef.current){
+      ComponentRef.current.initData(formData, pageType);
+    }else{
+      return false
+    }
+    
+  };
+
   // 将ref绑定到组件的某个属性上
   useImperativeHandle(ref, () => ({
     getRuturnData,
+    toInitData,
   }));
 
   const [type,setType] = useState('')

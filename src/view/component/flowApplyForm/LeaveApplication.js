@@ -28,6 +28,8 @@ import {
 import FormSelectItem from '../../component/FormSelectItem';
 import DetailItem from '../DetailItem';
 export default LeaveApplication = forwardRef((props, ref) => {
+
+  const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
@@ -216,6 +218,17 @@ export default LeaveApplication = forwardRef((props, ref) => {
     return handleFormData();
   };
 
+/**
+ * 该方法是必须暴露出来
+ * @param formData 流程中的processVars中的数据
+ * @param pageType 页面状态
+ */
+  const initData =  (formData, pageType = 'add') => {
+    console.log('动态组件接到数据',formData);
+    console.log('动态组件接到数据',pageType);
+    setPageType(pageType)
+  };
+
   const [DictOptions, setDictOptions] = useState({
     leaveTypeOptions: [],
   });
@@ -263,8 +276,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
   // 将ref绑定到组件的某个属性上
   useImperativeHandle(ref, () => ({
     returnData,
+    initData,
   }));
-  if (type == 'info') {
+  if (pageType == 'detail') {
     return (
     <ScrollView>
       <DetailItem title='请假类型' detail=''></DetailItem>
@@ -278,7 +292,6 @@ export default LeaveApplication = forwardRef((props, ref) => {
   } else {
     return (
       <ScrollView style={(flex = 1)}>
-        {/* 表单start */}
         <View>
           {/* 请假类型 */}
           <FormSelectItem
@@ -407,6 +420,11 @@ export default LeaveApplication = forwardRef((props, ref) => {
           </View> */}
           {/* 附件预览 end*/}
         </View>
+
+
+
+        {/* 表单start */}
+        
 
         {/* 表单end */}
 

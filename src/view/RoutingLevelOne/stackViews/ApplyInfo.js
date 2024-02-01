@@ -24,13 +24,10 @@ import {
   getStartForm,
 } from '../../../request/api/approvalProcess';
 
-// 动态表单
+// 动态表单 
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
-// 审批流程
-import ApprovalProcess from '../../component/ApprovalProcess';
 
 
-import FormSelectItem from '../../component/FormSelectItem';
 
 
 
@@ -62,36 +59,12 @@ export default function ApplyInfo({ navigation, route }) {
     let url = Api.applyFlow.flowList + id
     apiGet(url).then(res => {
       if (res.data.success) {
-        console.log('流程数据', JSON.stringify(res.data.data))
         let data = res.data.data
         setApplyFlowData((old) => { return data })
       }
     })
   }
-  //回显详情 -----------------------------------------------------------------
-  useEffect(() => {
-    let routeId = route.params.id
-    let routeTaskId = route.params.taskId
-    let routeBackPath =route.params.backPath
-    
-    setId(routeId)
-    setTaskId(routeTaskId)
-    setBackPath(routeBackPath)
-    
-    console.log(routeId)
-    console.log(routeTaskId)
-    getDict()
-    let url = Api.todo.detail + routeId
-    apiGet(url, { 'taskId': routeTaskId }).then(res => {
-      if (res.data.success) {
-        console.log(res.data.data)
-        let detail = res.data.data
-        setDetail((old) => { return detail })
-        setNameOne(getSurname(detail.initiatorName))
-      }
-    })
-    getFlowList(routeId)
-  }, [])
+
 
   const [modalPassVisible, setModalPassVisible] = useState(false);
   const [modalCancelVisible, setModalCancelVisible] = useState(false);
@@ -117,7 +90,6 @@ export default function ApplyInfo({ navigation, route }) {
   //   '拒绝', '不同意', '取消', '作废', '重复提交', '未解决', '请核实', '请补充材料', '时间不对'
   // ])
   const CancelTextView = () => {
-    console.log('拒绝字典', dictList['rejectComment'])
     let listData = dictList['rejectComment']
     let optionListViews = listData ? listData.map((item, index) => {
       // let str = JSON.stringify(item).split('"').join("");
@@ -137,7 +109,6 @@ export default function ApplyInfo({ navigation, route }) {
   }
   //拒绝意见提示 
   const CancelTipView = () => {
-    console.log('cancelOpinionTip', cancelOpinionTip);
     return cancelOpinionTip ? <Text style={{ color: 'red' }}>请输入拒绝意见！</Text> : ''
   }
 
@@ -170,7 +141,6 @@ export default function ApplyInfo({ navigation, route }) {
       taskId: taskId,
       variables: {}
     }
-    console.log('同意参数：',params)
     apiPost(Api.applyFlow.complate, params).then(res => {
       if (res.data.success) {
         setModalPassVisible(false)
@@ -181,7 +151,6 @@ export default function ApplyInfo({ navigation, route }) {
             style: 'default',
           },
         ]);
-        console.log(backPath);
         navigation.navigate(backPath)
       } else {
 
@@ -204,7 +173,6 @@ export default function ApplyInfo({ navigation, route }) {
         taskId: taskId,
         variables: {}
       }
-      console.log('params',params)
       apiPost(Api.applyFlow.reject, params).then(res => {
         if (res.data.success) {
           setModalCancelVisible(false)
@@ -215,7 +183,6 @@ export default function ApplyInfo({ navigation, route }) {
               style: 'default',
             },
           ]);
-          console.log(backPath);
           navigation.navigate(backPath)
         } else {
           Alert.alert('提示', '提交失败！', [
@@ -239,7 +206,18 @@ export default function ApplyInfo({ navigation, route }) {
    * 动态表单start
    */
   const DynamicComponentRef = useRef(null);
-  const [componentUrl, setComponentUrl] = useState(null); //动态表单名称
+  const [componentUrl, setComponentUrl] = useState(null); //第一个动态表单名称
+
+  useEffect(()=>{
+    console.log('路由地址变化了',DynamicComponentRef.current);
+    if(DynamicComponentRef.current.toInitData){
+      DynamicComponentRef.current.toInitData(
+        {num:999},
+        // 后端返回的canEditSubmitForm
+        'detail'
+      );
+    }
+  },[componentUrl])
 
 
   const [processDetail, setProcessDetail] = useState({}); //表单详情
@@ -330,6 +308,48 @@ export default function ApplyInfo({ navigation, route }) {
   };
 
   /**
+   * 获取流程表单
+   */
+  const getProcessForm = (id,taskId)=>{
+    let url = Api.todo.flowForm + '?id='+id+'&&taskId='+taskId
+    apiGet(url).then(res => {
+      if (res.data.success) {
+          let processDetail = res.data.data
+          setProcessDetail({...processDetail})
+
+
+          //   如果拿到了地址，则渲染并展示详情
+          let componentPath = undefined
+          if(processDetail.processForm && processDetail.processForm.mobileComponentPath){
+            componentPath = processDetail.processForm.mobileComponentPath
+          }
+          console.log('路由名称',componentPath);
+          if (componentPath) {
+            try {
+              setComponentUrl(componentPath)
+            } catch (error) {
+              message.error('流程表单获取失败！请联系管理员')
+            }
+          }
+          // 如果拿到了，地址，则渲染并展示表单
+          // const formComponentPath =
+          //   processDetail?.taskForm?.componentPath;
+          // if (formComponentPath) {
+          //   try {
+          //     dynamicTaskComponent.value = defineAsyncComponent(
+          //       componentsModules[formComponentPath] 
+          //     );
+          //   } catch (error) {
+          //     message.error('任务表单获取失败！请联系管理员')
+          //   }
+          // }
+      }else{
+        Alert.alert(res.data.msg)
+      }
+    })
+  }
+
+  /**
    * 拿到流程时处理数据
    */
   const handleProcess = () => {
@@ -379,75 +399,7 @@ export default function ApplyInfo({ navigation, route }) {
     });
   };
 
-  /**
-   * 提交整个表单
-   */
-  const handleSubmit = async () => {
-    // 如果不需要填写itemTitle且有returnTitle方法
-    handleProcess();
-    // 处理异步数据
-    let dynamicComponentForm = await DynamicComponentRef.current.getRuturnData()
-    // 如果返回的是false
-    console.log('拿到的数据', dynamicComponentForm);
-    if (dynamicComponentForm == false) {
-      return false
-    }
 
-    // 校验审批流程
-    let pass = true;
-    try {
-      validateProcess();
-    } catch (e) {
-      Alert.alert('提示', e.message || '请检查数据！', [
-        {
-          text: '确定',
-          onPress: () => { },
-          style: 'default',
-        },
-      ]);
-      pass = false;
-    }
-    // 校验审批流程
-    if (!pass) {
-      pageState.loading = false;
-      return;
-    }
-
-    const { category, urgencyDegree } = formState.form;
-    const req = {
-      ...formState.form,
-      processVars: {
-        ...formState.form.processVars,
-        ...dynamicComponentForm,//动态组件数据
-        category,
-        urgencyDegree,
-      },
-      defRecord: processDefRecord,
-      urgencyDegree,
-    };
-    console.log(req);
-    let res = await initiateProcess(req);
-
-    if (res.data.success) {
-      Alert.alert('提示', '操作成功！', [
-        {
-          text: '确定',
-          onPress: () => { },
-          style: 'default',
-        },
-      ]);
-      console.log(backPath);
-      navigation.navigate(backPath)
-    } else {
-      Alert.alert('提示', res.data.msg, [
-        {
-          text: '确定',
-          onPress: () => { },
-          style: 'default',
-        },
-      ]);
-    }
-  };
 
 
 
@@ -510,67 +462,46 @@ export default function ApplyInfo({ navigation, route }) {
     }
   };
 
-  // 字典
-  const [DictOptions, setDictOptions] = useState({
-    urgencyDegreeDict: [
 
-    ],
-  });
-
-  /**
-* 初始化页面，根据路由参数请求处理数据
-*/
-  const initDict = async () => {
-    const dictValueList = await getDictValueList(['urgencyDegree'])
-    dictValueList['urgencyDegree'].forEach(item => {
-      item.label = item.name
-    })
-    setDictOptions({
-      ...DictOptions,
-      urgencyDegreeDict: dictValueList['urgencyDegree']
-    })
-  }
-
-  /**
- * 初始化页面，根据路由参数请求处理数据
- */
-  const init = async () => {
-    setBackPath(route.params.backPath)
-    let title = route.params.title || '新增申请';
-    let backPath = route.params.backPath || '-1';
-
-    setPageState({
-      ...pageState,
-      title,
-      backPath,
-    });
-    // 动态的设置一下title的展示
-    navigation.setOptions({ title });
-    if (route.params.category) {
-      // 获取详情
-      await fetchProcess(route.params.category);
-      // 获取字典
-      initDict()
-    }
-  };
+ 
 
 
   
+  //回显详情 -----------------------------------------------------------------
+  useEffect(() => {
+    let routeId = route.params.id
+    let routeTaskId = route.params.taskId
+    let routeBackPath =route.params.backPath
+    
+    setId(routeId)
+    setTaskId(routeTaskId)
+    setBackPath(routeBackPath)
+    
+    getDict()
+    let url = Api.todo.detail + routeId
+    apiGet(url, { 'taskId': routeTaskId }).then(res => {
+      if (res.data.success) {
+        let detail = res.data.data
+        setDetail((old) => { return detail })
+        setNameOne(getSurname(detail.initiatorName))
+        navigation.setOptions({title:res.data.data.itemTitle});
 
+      }
+    })
+    // 获取流程表单
+    getProcessForm(routeId,routeTaskId)
+    getFlowList(routeId)
+  }, [])
 
 
   /**
    * 选择人员返回页面时，获取人员数据
    */
-  useEffect(() => {
-    // 如果是从选择人员页面返回
-    if (route.params.from == 'SelectPersonnelCommon') {
-      handleSelectUser(route.params.data.userList);
-    } else {
-      // 页面初始化
-      init();
-    }
-  }, [route.params]);
+  // useEffect(() => {
+
+  //     // 页面初始化
+  //     init();
+  // }, [route.params]);
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
