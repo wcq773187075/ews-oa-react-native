@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text, View } from 'react-native'
+import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
 import React from 'react';
 import SpliteLine from '../../../component/SpliteLine';
 import MyHtml from '../../../component/MyHtml';
@@ -23,11 +23,12 @@ const NoticeDetail = () => {
                 </View>
             </View>
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
+            <ScrollView>
             <View style={styles.detail}>
                 {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
                 <MyHtml data={htmlContent.html}></MyHtml>
-
             </View>
+            </ScrollView>
         </View>
     )
 }

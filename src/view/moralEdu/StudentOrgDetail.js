@@ -31,7 +31,7 @@ const StudentOrgDetail = ({route}) => {
 
     return (
         <SafeAreaView edges={['bottom']}>
-            <ScrollView>
+            
             <View style={styles.title}>
                 <Text style={styles.titleFont}>{data.title}</Text>
                 <View style={styles.autorInfo}>
@@ -45,6 +45,7 @@ const StudentOrgDetail = ({route}) => {
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
             <Text style={styles.stuName}>学生社团：{data.studentClub.name}</Text>
             <Text style={styles.stuName} >指导老师：{data.mentor}</Text>
+            <ScrollView>
             <View style={styles.detail}>
                 <MyHtml data={data.content}></MyHtml>
             </View>

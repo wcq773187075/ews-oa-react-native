@@ -78,10 +78,12 @@ const ActivityInfo =(props)=>{
                 <View style={[styles.container,{paddingRight:10, paddingLeft:10}]}>
                     <Text style={styles.texts}>活动详情</Text>
                     <SpliteLine/>
+                    <ScrollView>
                     <View style={styles.detail}>
                         <MyHtml data={resultData.detail}></MyHtml>
                         {/* <HTML contentWidth={Dimensions.get('window').width} source={resultData.htmlContent} /> */}
                     </View>
+                    </ScrollView>
                 </View>
 
                 <Text style={styles.title}>活动设置</Text>
