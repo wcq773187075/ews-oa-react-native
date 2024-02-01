@@ -62,7 +62,7 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
   };
 
   const toInitData = async (formData, pageType) => {
-    if(ComponentRef.current){
+    if(ComponentRef.current &&ComponentRef.current.initData){
       ComponentRef.current.initData(formData, pageType);
     }else{
       return false

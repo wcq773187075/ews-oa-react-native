@@ -280,7 +280,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
   }));
   if (pageType == 'detail') {
     return (
-    <ScrollView>
+    <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
       <DetailItem title='请假类型' detail=''></DetailItem>
       <DetailItem title='开始时间' detail=''></DetailItem>
       <DetailItem title='结束时间' detail=''></DetailItem>
