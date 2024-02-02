@@ -312,6 +312,8 @@ export default function ClockIn({navigation}) {
     const res = await ToClock(params);
     if (res.data.success) {
       console.log(res.data.data);
+      Alert.alert('提示','打卡成功');
+
       getAttendanceInfo();
     } else {
       Alert.alert(res.data.msg);
@@ -334,14 +336,12 @@ export default function ClockIn({navigation}) {
   };
   // 计算是否可以打卡
   const computedCanClock = async () => {
-    console.log('判断计算是否进入',clockInfo.attendanceClockInList,lonLat);
+    // 只要一个距离在范围内，则方法结束，设置isInRange为true,返回true，否则返回false
     if(clockInfo.attendanceClockInList &&lonLat.longitude &&lonLat.latitude){
-        console.log('计算是否可以打卡');
+      
 
-      // console.log('获取的位置数据',distanceLocation.data.locations);
       for (let i = 0; i < clockInfo.attendanceClockInList.length; i++) {
 
-        let currentIsInRange = isInRange
         // 获取目的地的经纬度
         let punchLon = clockInfo.attendanceClockInList[i].longi;
         let punchLat = clockInfo.attendanceClockInList[i].lati;
@@ -355,26 +355,30 @@ export default function ClockIn({navigation}) {
           if (distance.data.results.length) {
             // Alert.alert('提示','当前经纬度'+JSON.stringify(lonLat)+'规定经纬度'+JSON.stringify(clockInfo.attendanceClockInList[i].longi)+JSON.stringify(clockInfo.attendanceClockInList[i].lati)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
             // Alert.alert('提示','当前距离'+JSON.stringify(distance.data.results[0].distance)+'规定距离'+JSON.stringify(clockInfo.attendanceClockInList[i].distance)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
+            // 如果在范围内，则设置为true
             if (
               distance.data.results[0].distance <=
               clockInfo.attendanceClockInList[i].distance
             ) {
               setIsInRange(true);
               return true;
-            } else {
-              currentIsInRange = false
-            }
+            } 
           }
-          if(!currentIsInRange){
-            setIsInRange(false);
-          }
+          
 
 
         } else {
           Alert.alert('获取高德计算距离数据失败了');
         }
       }
+      
+
+
     }
+
+    // 如果没有在范围内的
+    setIsInRange(false);
+    return false
     
   };
   // 根据经纬度获取当前位置名称
@@ -411,16 +415,6 @@ export default function ClockIn({navigation}) {
     if (granted === PermissionsAndroid.RESULTS.GRANTED) {
 
       const geo_success =async info => {
-        const result = info.coords.latitude + ',' + info.coords.longitude;
-        // Alert.alert(JSON.stringify(result))
-        console.log('获取经纬度成功', JSON.stringify(result));
-
-        // 成功了就把经纬度数据存起来
-
-        // setLonLat({
-        //   longitude: info.coords.longitude,
-        //   latitude: info.coords.latitude,
-        // });
         const locationUrl=`https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
       const distanceLocation = await axios.get(locationUrl);
       if(distanceLocation.data.locations){
@@ -442,13 +436,15 @@ export default function ClockIn({navigation}) {
         // });
         // Alert.alert(JSON.stringify(error))
       };
-        // setLonLat({
-        //   longitude: '117.145411',
-        //   latitude: '36.660926',
-        // });
-
+    
       
-      Geolocation.getCurrentPosition(geo_success, geo_error);
+      // Geolocation.getCurrentPosition(geo_success, geo_error);
+      setLonLat({
+        longitude: '117.145411',
+        latitude: '36.660926',
+      });
+
+
       // 这个是高德API测试，暂时用不到
       // init({
       //   android:'ce3e43cd9c5705e1a60f4420f62e6c0b'
