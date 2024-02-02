@@ -219,7 +219,7 @@ const ClockButton = ({type, handleClock, isInRange}) => {
     return (
       <TouchableOpacity
         activeOpacity={0.7}
-        style={[styles.clockIn, {backgroundColor: currentStatus.color}]}
+        style={[styles.clockIn, {backgroundColor: currentStatus.color,zIndex: 99}]}
         onPress={() => {
           handleClock(currentTime);
         }}>
@@ -351,9 +351,8 @@ export default function ClockIn({navigation}) {
         if (distance.data.status == 1) {
           // 只要一个可以打卡，就跳出循环
           if (distance.data.results.length) {
-
-            Alert.alert('提示','当前经纬度'+JSON.stringify(lonLat)+'规定经纬度'+JSON.stringify(clockInfo.attendanceClockInList[i].longi)+JSON.stringify(clockInfo.attendanceClockInList[i].lati)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
-            Alert.alert('提示','当前距离'+JSON.stringify(distance.data.results[0].distance)+'规定距离'+JSON.stringify(clockInfo.attendanceClockInList[i].distance)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
+            // Alert.alert('提示','当前经纬度'+JSON.stringify(lonLat)+'规定经纬度'+JSON.stringify(clockInfo.attendanceClockInList[i].longi)+JSON.stringify(clockInfo.attendanceClockInList[i].lati)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
+            // Alert.alert('提示','当前距离'+JSON.stringify(distance.data.results[0].distance)+'规定距离'+JSON.stringify(clockInfo.attendanceClockInList[i].distance)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
             if (
               distance.data.results[0].distance <=
               clockInfo.attendanceClockInList[i].distance
@@ -411,10 +410,22 @@ export default function ClockIn({navigation}) {
 
         // 成功了就把经纬度数据存起来
 
-        setLonLat({
-          longitude: info.coords.longitude,
-          latitude: info.coords.latitude,
-        });
+        // setLonLat({
+        //   longitude: info.coords.longitude,
+        //   latitude: info.coords.latitude,
+        // });
+        const locationUrl=`https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
+      const distanceLocation = await axios.get(locationUrl);
+      if(distanceLocation.data.locations){
+        let locations = distanceLocation.data.locations.split(',');
+        if(locations.length == 2){
+          setLonLat({
+            longitude: locations[0],
+            latitude: locations[1],
+          });
+
+        }
+      }
       };
       const geo_error = error => {
         console.log('获取经纬度失败', error);
@@ -426,20 +437,7 @@ export default function ClockIn({navigation}) {
       };
       
 
-      const locationUrl=`https://restapi.amap.com/v3/assistant/coordinate/convert?locations=117.145411,36.660926&coordsys=gps&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
-      const distanceLocation = await axios.get(locationUrl);
-      if(distanceLocation.data.locations){
-        let locations = distanceLocation.data.locations.split(',');
-        console.log(88888,locations);
-        if(locations.length == 2){
-          setLonLat({
-            longitude: locations[0],
-            latitude: locations[1],
-          });
-      console.log('当前位置999',locations);
-
-        }
-      }
+      
       Geolocation.getCurrentPosition(geo_success, geo_error);
       // 这个是高德API测试，暂时用不到
       // init({
@@ -475,6 +473,7 @@ export default function ClockIn({navigation}) {
    * 跳转到加班申请页面
    */
   const toOvertimeApplication = () => {
+    setModalVisible(false)
       navigation.navigate('ApplyAdd',{
         category: 'wcsq',
         title:'外出申请',
@@ -494,6 +493,7 @@ export default function ClockIn({navigation}) {
   // 初始化
   useEffect(() => {
     initPage();
+    // toOvertimeApplication()
   }, []);
 
 
@@ -602,7 +602,6 @@ export default function ClockIn({navigation}) {
                   {/* 加班申请弹窗 */}
       <Modal
         animationType="slide"
-        transparent={true}
         visible={isModalVisible}
         onRequestClose={toggleModal}
       >
