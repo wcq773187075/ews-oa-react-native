@@ -29,6 +29,7 @@ export default Api={
         classSchedule: apiPre+'class/schedule',
         //学生详情
         studentDetail: apiPre+'student/detail/',
+        myWork: apiPre+'mobile/class/schedule/my/work',
         //奖励表彰
         rewardList: apiPre+'reward/list',
         //综合评价
