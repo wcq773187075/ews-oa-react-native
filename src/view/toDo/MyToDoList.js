@@ -374,5 +374,3 @@ const styles = StyleSheet.create({
     color: '#7B7B7B'
   }
 });
-
-

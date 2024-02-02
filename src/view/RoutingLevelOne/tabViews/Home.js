@@ -263,11 +263,18 @@ export default function Home({ navigation }) {
             </TouchableOpacity>
           </View>
           <View style={styles.commonUseContent}>
+          
             <TouchableOpacity onPress={() => navigation.navigate('AattendanceClockInTabs')} style={styles.commonUseItem}>
               <View style={styles.appModuleLogo}>
                 <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
               </View>
               <Text style={styles.appModuleTitle}>考勤打卡</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigation.navigate('AttendanceManagementTabs')} style={styles.commonUseItem}>
+              <View style={styles.appModuleLogo}>
+                <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
+              </View>
+              <Text style={styles.appModuleTitle}>考勤管理</Text>
             </TouchableOpacity>
           </View>
         </View>

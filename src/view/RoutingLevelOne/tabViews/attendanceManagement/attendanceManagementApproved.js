@@ -1,176 +1,167 @@
 // 考勤管理-我审批的
-// 代办事项-列表
 import React, { useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 import BottomLine from '../../../component/BottomLine';
+import { dictWithLabel, getDictName, getDictValueList} from '../../../../request/api/dict';
+import Api from '../../../../request/api/Api';
+import { apiGet, apiPost } from '../../../../request/http';
+import PickerItem from '../../../component/PickerItem';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-
-
-const DATA = [
-  {
-    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-    title: '关于参加学校党支部“爱读书读好书”活动关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼党建办公室二楼党建办公室二楼党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '紧急'
-  },
-  {
-    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '优先'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d72',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '正常'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d73',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '紧急'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d74',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '紧急'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d75',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '待审批',
-    degree: '紧急'
-  }
-];
-
-const auditStatus = [
-  { label: '待审批', value: '待审批' },
-  { label: '已通过', value: '已通过' },
-  { label: '已拒绝', value: '已拒绝' },
-];
-const emergency = [
-  { label: '紧急', value: '紧急' },
-  { label: '一般', value: '一般' },
-];
-const eventType = [
-  { label: '学习强国', value: '学习强国' },
-];
-const submitTime = [
-  { label: '全部', value: '全部' },
-  { label: '近七日', value: '近七日' },
-  { label: '近30天', value: '近30天' },
-];
-const Item = ({ title }) => {
-  let degreeTip = ''
-  let degreeColor = ''
-  let degreeBgColor = ''
-  let stateColor = '#FF7E00'
-  if (title.degree === '紧急') {
-    degreeTip = '紧急'
-    degreeColor = ' rgba(255,32,32,1)'
-    degreeBgColor = 'rgba(255,234,234,1)'
-  } else if (title.degree === '优先') {
-    degreeTip = '优先'
-    degreeColor = 'rgba(255,126,0,1)'
-    degreeBgColor = 'rgba(255,244,224,1)'
-  } else {
-    degreeTip = '正常'
-    degreeColor = '#48ADFD'
-    degreeBgColor = '#E0E8FC'
-  }
-
-  return (
-    <View style={styles.item} >
-      <View style={styles.titleBox}>
-        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
-        <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
-      </View>
-      <View style={styles.view}>
-        <Text numberOfLines={1} ellipsizeMode='tail'>{title.port}</Text>
-        <View style={styles.content}>
-          <Text>{title.time}</Text>
-          <Text style={{ color: stateColor, fontSize: 14 }}>{title.state}</Text>
-        </View>
-      </View>
-
-    </View>
-  );
-}
-const PickerItem = (list) => {
-  const placeholder = {
-    label: list.title,
-    value: null,
-    color: '#9EA0A4',
-  };
-  return (
-
-    <View style={styles.pick}>
-      <RNPickerSelect placeholder={placeholder}
-        onValueChange={(value) => console.log(value)}
-        useNativeAndroidPickerStyle={false}
-        items={list.name}
-      />
-    </View>
-  )
-}
 const AttendanceManagementApproved = ({ route, navigation }) => {
-  // console.log(route)
-  if (route.params) {
-    const { inputStr } = route.params;
-    console.log({ inputStr })
+
+  const Item = ({ title }) => {
+    let degreeTip = ''
+    let degreeColor = ''
+    let degreeBgColor = ''
+    let stateColor = '#FF7E00'
+
+    degreeTip = getDictName(dictList['urgencyDegree'], title.urgencyDegree)
+    if (title.urgencyDegree === '0') {
+      degreeColor = ' rgba(255,32,32,1)'
+      degreeBgColor = 'rgba(255,234,234,1)'
+    } else if (title.degree === '1') {
+      degreeColor = 'rgba(255,126,0,1)'
+      degreeBgColor = 'rgba(255,244,224,1)'
+    } else {
+      degreeColor = '#48ADFD'
+      degreeBgColor = '#E0E8FC'
+    }
+
+    return (
+      <View style={styles.item} >
+        <View style={styles.titleBox}>
+          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
+          <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
+        </View>
+        <View style={styles.view}>
+          <Text numberOfLines={1} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
+
+          <View style={styles.content}>
+            <Text>创建时间：{title.created}</Text>
+            <Text style={{ color: stateColor, fontSize: 14 }}>{getDictName(dictList['flowStatus'], title.instanceStatus)}</Text>
+          </View>
+        </View>
+
+      </View>
+    );
   }
-  // useEffect(() => {
-  //   navigation.addListener('tabPress', (e) => {
 
-  //     console.log('监听tabs:',e);
-  //     // 禁止默认行为
-  //     // e.preventDefault();
-  //   });
-  // });
-
-
+  const [dictList, setDictList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData, setHasMoreData] = useState(true)
+  const [resultData, setResultData] = useState([])
+  const [inputValue, setInputValue] = useState('')
 
-  const [pagenation, setPagenation] = useState({
-    current: 1,
-    pageSize: 5,
-    total: 100,
-  });
+  const [page, setPage] = useState(1)
+  const [example, setExample] = useState({
+    itemTitle: '',//标题
+    instanceStatus: '',//审批状态
+    category: '',//事项类型
+    urgencyDegree: '',//紧急程度      
+  })
+  const [param, setParam] = useState({
+    page: page,
+    size: 5,
+    query: [],
+    sorters: [
+      {
+        property: 'created',
+        direction: 'DESC'
+      }
+    ],
+    example: example
+  })
 
-  const getData = () => {
 
-  };
+  const listRequest = (type) => {
+    // console.log('请求查询参数：params', param)
+    apiPost(Api.todo.listComplete, param).then((res) => {
+      if (res.data.success) {
+        // console.log('查询结果：', res.data.data.result)
+        if (type) {
+          const finalData = resultData.concat(res.data.data.result)
+          if (finalData.length < 5) setHasMoreData(false)
+          setResultData((old) => { return finalData; });
+        } else {
+          if (res.data.data.total > 5) { setHasMoreData(true) } else { setHasMoreData(false) }
+          setResultData((old) => { return res.data.data.result; });
+        }
+      } else {
+        Alert.alert("信息获取异常")
+      }
+      // console.log('查询参数：example', example)
+      // console.log('查询参数：param', param)
+    })
+  }
+
+  const getDict = async () => {
+    const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
+    // console.log('字典查询',dicts)
+    setDictList(dicts);
+  }
+
+  useEffect(() => {
+    getDict();
+    listRequest();
+  }, [])
+
+  useEffect(() => {
+    setParam((old) => { old.example = example; return old })
+  }, [example])
+
 
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={() => { navigation.navigate('NoonBreakDetail',{id:item.id}) }} >
+    <TouchableOpacity onPress={() => {
+      navigation.navigate('ApplyInfo', {
+        id: item.id,
+        taskId: item.taskId,
+        category: 'hdqj',
+        title: '请假申请',
+        backPath: 'LeaveApplication',
+      })
+    }} >
       <Item title={item} />
     </TouchableOpacity>
   );
   const loadData = () => {
-    Alert.alert("aaaaaaaaa")
     setLoading(true);
+    setPage((old) => { return 1; });
+    setParam((old) => { old.page = 1; return old; })
+    listRequest(false);
     setLoading(false)
+    setHasMoreData(true)
+  }
+
+  const toSearch = () => {
+    setPage((old) => { return 1; });
+    setParam((old) => { old.page = 1; return old; })
+    //  console.log('请求查询参数：params', param)
+    listRequest(false);
   };
-  const toSearch = (keyword) => {
-    Alert.alert(keyword);
-  };
+  // const toSearch = (title) => {
+  //   if (title != '') {
+  //     setParam((old) => {
+  //       old.query = []
+  //       old.query.push({
+  //         fieldName: 'title',
+  //         value: title,
+  //         operator: 'LIKE'
+  //       })
+  //       old.page = 1;
+  //       return old;
+  //     })
+  //   } else {
+  //     setParam((old) => {
+  //       old.query = []
+  //       old.page = 1;
+  //       return old;
+  //     })
+  //   }
+  //   listRequest(false);
+  // };
   const renderLoadMoreView = () => {
     return (
       <View>
@@ -185,73 +176,80 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-          <BottomLine hasMoreData={hasMoreData} />
+        <BottomLine hasMoreData={hasMoreData} />
 
       </View>
     )
 
   };
 
-  loadMoreData = () => {
-
+  const loadMoreData = () => {
     if (hasMoreData) {
       setLoadingMore(true)
-      //模拟网络请求
-      // Alert.alert("加载更多");
-      setTimeout(() => {
-        console.log(11111111111111111)
-        setLoadingMore(false)
-        setHasMoreData(false)
-      }, 5000)
+      param.page = page + 1;
+      listRequest(true);
+      setLoadingMore(false)
+      setHasMoreData(false)
     }
-
-
   }
-  const [selectedLanguage, setSelectedLanguage] = useState();
+
+
   return (
-    <View>
-
-<View style={styles.search}>
-        <TextInput placeholder='搜索'
+    <SafeAreaView  style={{ flex: 1 }} edges={['bottom']}>
+      {/* 搜索 */}
+      <View style={styles.search}>
+        <TextInput
+          placeholder="搜索"
           style={styles.input}
-          // autoFocus={true}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          // placeholderTextColor="#6435c9"// = hint color
-          underlineColorAndroid='transparent'// 下划线透明
+          clearButtonMode="while-editing"
+          returnKeyType="search"
+          underlineColorAndroid="transparent" // 下划线透明
           onSubmitEditing={() => {
-            toSearch("abcd");
+            toSearch();
           }}
-        ></TextInput>
+          onChangeText={(inputValue) => { setExample({...example,itemTitle:inputValue}) }}
+          ></TextInput>
       </View>
-
+      {/* setParam((old) => { old.example = example; return old }) */}
       <View style={styles.pickers}>
-        <PickerItem name={auditStatus} title='审批状态'></PickerItem>
-        <PickerItem name={emergency} title='紧急程度'></PickerItem>
-        <PickerItem name={eventType} title='事项类型'></PickerItem>
-        <PickerItem name={submitTime} title='提交时间'></PickerItem>
+        {/* setExample({ ...example, instanceStatus: text }); */}
+        {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
+        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
+          setExample({ ...example, instanceStatus: text }); toSearch()
+        }}></PickerItem>
+        <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+          setExample({ ...example, category: text }); toSearch()
+        }}></PickerItem>
+        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
+          setExample({ ...example, urgencyDegree: text }); toSearch()
+        }}></PickerItem>
       </View>
 
       <FlatList
         style={styles.flatListBox}
-        data={DATA}
+        data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ItemSeparatorComponent={() => {
           return <View style={styles.separator}></View>
         }}
         //下拉刷新
-        // refreshing={loading}
-        // onRefresh={() => {
-        //   loadData();
-        // }}
+        refreshing={loading}
+        onRefresh={() => {
+          loadData();
+        }}
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
       />
+    </SafeAreaView>
 
-    </View>
   )
+  // -----------
+
+
+
+
 }
 
 
@@ -273,10 +271,10 @@ const styles = StyleSheet.create({
     padding: 5,
     margin: 16,
     fontSize: 16,
-    flex: 1
+    flex: 1,
   },
   flatListBox: {
-    height: Dimensions.get('window').height - 270
+    height: Dimensions.get('window').height - 200
   },
   item: {
     backgroundColor: 'white',
@@ -333,15 +331,17 @@ const styles = StyleSheet.create({
   },
   pick: {
     width: Dimensions.get('window').width / 4,
-    fontSize: 1
+    fontSize: 1,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center'
   },
   pickers: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: 'white',
-    marginBottom: 1,
-    padding:5
+    marginBottom: 5
   },
   word: {
     fontSize: 14,
