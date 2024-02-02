@@ -59,7 +59,7 @@ const MyInitiated =({navigation})=>{
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>申请类型：团员申请</Text>
+          <Text style={styles.word}>申请类型：资助申请</Text>
           <View style={styles.content}>
               <Text style={styles.word}>活动时间：{title.created}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.flowStatus)}</Text>

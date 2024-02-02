@@ -11,6 +11,7 @@ import Api from '../../../../request/api/Api';
     { label: '近30天', value: '近30天' },
   ];
 
+const MyInitiated =({navigation})=>{
   const PickerItem=(list)=>{
     const placeholder = {
       label: list.title,
@@ -29,7 +30,6 @@ import Api from '../../../../request/api/Api';
       </View> 
     )
   }
-const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
     let degreeTip = ''
     let degreeColor = ''
@@ -59,10 +59,10 @@ const MyInitiated =({navigation})=>{
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>学习类型：{getDictName(dictList['partyStudyType'], title.type)}</Text>
+          <Text style={styles.word}>学习类型：{getDictName(dictList['partyStudyType'], title.processVars.type)}</Text>
           <View style={styles.content}>
               <Text style={styles.word}>上报时间：{title.created}</Text>
-              <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.flowStatus)}</Text>
+              <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
   
@@ -82,16 +82,10 @@ const MyInitiated =({navigation})=>{
     query:[],
     example:{
       category:'xxsb'
-    }
+    },
     // sorters:[{
     //   property:'urgencyDegree',
-    //   direction: 'ASC'
-    // },{
-    //   property:'flowStatus',
-    //   direction: 'ASC'
-    // },{
-    //   property:'created',
-    //   direction: 'DESC'
+    //   direction: 'asc'
     // }]
   })
   const listRequest=(type)=>{

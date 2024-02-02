@@ -3,11 +3,9 @@
 import {
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
   StyleSheet,
   TextInput,
-  Image,
   Alert,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
@@ -19,7 +17,6 @@ import {
   forwardRef,
   useImperativeHandle,
 } from 'react';
-import { Icon } from 'react-native-paper';
 import {
   upLoadFile,
   getCameraOrImage,

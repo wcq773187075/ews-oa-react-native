@@ -10,12 +10,14 @@ import {Icon} from 'react-native-paper';
 const MemberApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
         fileList:[],
-        grade:'',
-        class:'',//申请班级
+        grade:'',//申请年级
+        classId:'',//申请班级id
+        className:'',//申请班级名称
+        studentId:'',//学生id
         studentName:'',//学生姓名
-        sex:'',//性别
-        duty:'',//职务
-        introduce:''//介绍
+        studentSex:'',//性别
+        studentPosition:'',//职务
+        studentDesc:''//介绍
     });
     const [testData, setTestData] = useState({ type: '', date: '2024-01-01 11:11' });
     const [gradeList,setGradeList] = useState([])
@@ -42,7 +44,7 @@ const MemberApply = forwardRef((props, ref) => {
                 datas = res.data.data;
                     datas.map((item)=>{
                         item.label=item.gradeName;
-                        item.value = item.gradeNum
+                        item.value = item.id;
                         return item;
                     });
                 setGradeList(datas.sort((a,b)=>b.gradeNum-a.gradeNum));
@@ -51,9 +53,9 @@ const MemberApply = forwardRef((props, ref) => {
             }
           })  
     }
-    const gradeClass =(grade)=>{
-        if(!grade)return;
-        apiGet(Api.moralEdu.gradeClass+grade).then((res)=>{
+    const gradeClass =(classId)=>{
+        if(!classId)return;
+        apiGet(Api.moralEdu.gradeClass+classId).then((res)=>{
             if(res.data.success){
                 let datass = [];
                 datass = res.data.data;
@@ -63,9 +65,9 @@ const MemberApply = forwardRef((props, ref) => {
                         return item;
                     });
                 
-                setClassList(datass.sort((a,b)=>b.gradeNum-a.gradeNum));
+                setClassList(datass.sort((a,b)=>a.className-b.className));
             } else{
-              //Alert.alert("班级信息获取异常")
+              Alert.alert("班级信息获取异常")
             }
           })  
     }
@@ -89,7 +91,6 @@ const MemberApply = forwardRef((props, ref) => {
                         item.value = item.id
                         return item;
                     });
-                    
                 setStudentList(datasss)
             }
         })
@@ -193,7 +194,7 @@ const MemberApply = forwardRef((props, ref) => {
   
         return false;
       }
-    if (!formValue.class) {
+    if (!formValue.classId) {
       Alert.alert('请选择申请班级');
 
       return false;
@@ -226,8 +227,7 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={(text) => {
-                          setFormValue({...formValue, class: '', grade:text, studentName:''});
-                        //   setFormData((old)=>{old.class='';old.student='';return old;})
+                          setFormValue({...formValue, classId: '', grade:text, studentId:''});
                           gradeClass(text);
                       }}
                     />
@@ -239,8 +239,7 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                          setFormValue({...formValue, class: text, studentName:''});
-                        //   setFormData({...formData, student:''})
+                          setFormValue({...formValue, classId: text, studentId:''});
                           classStudent(text);
                       }}
                     />
@@ -252,7 +251,7 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                          setFormValue({...formValue, studentName: text});
+                          setFormValue({...formValue, studentId: text});
                       }}
                     />
                 <FormSelectItem
@@ -263,7 +262,7 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                          setFormValue({...formValue, sex: text});
+                          setFormValue({...formValue, studentSex: text});
                       }}
                     />
                 
@@ -272,7 +271,7 @@ const MemberApply = forwardRef((props, ref) => {
                         <Text style={styles.lableFont}>班级职务</Text>
                         <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} 
                             onChangeText={text => {
-                                setFormValue({...formValue, duty: text});
+                                setFormValue({...formValue, studentPosition: text});
                             }}
                         ></TextInput>
                     </View>
@@ -283,7 +282,7 @@ const MemberApply = forwardRef((props, ref) => {
                 <View style={[styles.label]}><Text style={styles.lableFont}>学生介绍</Text><Text style={{ color: "red" }}>*</Text></View>
                 <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
                     onChangeText={text => {
-                        setFormValue({...formValue, introduce: text});
+                        setFormValue({...formValue, studentDesc: text});
                     }}
                 ></TextInput>
             </View>

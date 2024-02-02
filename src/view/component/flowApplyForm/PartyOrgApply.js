@@ -12,14 +12,15 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
   const PartyOrgApply = forwardRef((props, ref) => {
     const navigation = useNavigation();
     const navigationGo=()=> {
-      navigation.navigate("RelationOrg",{type:formValue.orgType})
+      navigation.navigate("RelationOrg",{type:formValue.type})
     }
     const [formValue, setFormValue] = useState({
-        orgType:'',//活动类型
-        orgId:'',//关联活动
-        leaveReason:'',//请假是由
+        type:'',//活动类型
+        activityId:'',//关联活动
+        reason:'',//请假是由
         fileList: [],//文件列表
-        activeDate:''
+        activeDate:'',//活动时间
+        topic:''//活动名称
     });
     const getDict = async () => {
       const dicts = await getDictValueList(['partyLeaveType'])
@@ -37,7 +38,7 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
         const orgDetail = props.route.params.data.selectedOrg;
         setOrgApplyType((old)=> { old.type = orgDetail.type; return old;})
         setOrgInfo(props.route.params.data.selectedOrg)
-        setFormValue({...formValue, orgId: orgDetail.id, activeDate:orgDetail.activeDate})
+        setFormValue({...formValue, activityId: orgDetail.id, activeDate:orgDetail.activeDate,topic:orgDetail.topic})
       }
     }, [props.route]);
     useEffect(()=>{
@@ -156,12 +157,12 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
   const validateForm = async () => {
     let pass = true;
     // 请假类型
-    if (!formValue.orgType) {
+    if (!formValue.type) {
       Alert.alert('请选择活动类型');
       return false;
     }
     // 开始时间
-    if (!formValue.orgId) {
+    if (!formValue.activityId) {
       Alert.alert('请关联活动');
       return false;
     }
@@ -186,7 +187,7 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
                       type="select"
                       require={true}
                       onChangeText={text => {
-                          setFormValue({...formValue, orgType: text});
+                          setFormValue({...formValue, type: text});
                           setOrgApplyType({type:text})
                       }}
                     />
@@ -220,7 +221,7 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
                     <View style={[styles.label]}><Text style={styles.lableFont}>请假事由</Text><Text style={{ color: "red" }}>*</Text></View>
                     <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' 
                       multiline={true}  onChangeText={text => {
-                        setFormValue({...formValue, leaveReason: text});
+                        setFormValue({...formValue, reason: text});
                     }}
                     ></TextInput>
                 </View>

@@ -9,23 +9,33 @@ import {Icon} from 'react-native-paper';
 const StudyReport = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
         fileList: [],//文件列表
-        reportTitle:'',//上报标题
-        studyType: undefined, //学习类型
+        title:'',//上报标题
+        type: undefined, //学习类型
         duration: '', //学习时长
-        getScore: '',//获得积分
-        remark: '', //备注说明
+        integral: '',//获得积分
+        note: '', //备注说明
       });
+    const [pageType, setPageType] = useState('add');
     const [dictList, setDictList] = useState([]);
     const [selectedValue, setSelectedValue] = useState(null);
     const [selecteOption, setSelecteOption] = useState([]);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
     const pickerRef = useRef();
+    /**
+ * 该方法是必须暴露出来
+ * @param formData 流程中的processVars中的数据
+ * @param pageType 页面状态
+ */
+  const initData =  (formData, pageType = 'add') => {
+    console.log('动态组件接到数据',formData);
+    console.log('动态组件接到数据',pageType);
+    setPageType(pageType)
+  };
     useEffect(()=>{
         getDict();
     },[])
     const getDict = async () => {
         const dicts = await getDictValueList(['partyStudyType'])
-        console.log('000000000000000000000'+JSON.stringify(dicts))
         setDictList(dicts);
       }
     // 点击进行选择时，改变展示的可选数据
@@ -62,7 +72,6 @@ const StudyReport = forwardRef((props, ref) => {
 
     // 相机\选择照片
     const handleImagePicker = async type => {
-        console.log("rrrrrrrrr")
         const fileData = await getCameraOrImage(type);
         if (fileData.status == 'success') {
             fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
@@ -97,6 +106,7 @@ const StudyReport = forwardRef((props, ref) => {
   // 将ref绑定到组件的某个属性上
   useImperativeHandle(ref, () => ({
     returnData,
+    initData
   }));
   /**
    * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
@@ -119,14 +129,13 @@ const StudyReport = forwardRef((props, ref) => {
    */
   const validateForm = async () => {
     let pass = true;
-    console.log('000000000000000000000'+JSON.stringify(formValue))
     // 请假类型
-    if (!formValue.reportTitle) {
+    if (!formValue.title) {
       Alert.alert('请填写上报标题');
       return false;
     }
     // 开始时间
-    if (!formValue.studyType) {
+    if (!formValue.type) {
       Alert.alert('请选择学习类型');
       return false;
     }
@@ -142,9 +151,20 @@ const StudyReport = forwardRef((props, ref) => {
    */
   const handleFormData = () => {
     let params = {...formValue};
-    console.log('wwwwwwwwwwwwwwwwwwwwwwwwwwwwwww'+JSON.stringify(params))
-    return params;
+    return params; 
   };
+  if(pageType==='detail'){
+    return (
+        <ScrollView>
+          <DetailItem title='上报标题' detail=''></DetailItem>
+          <DetailItem title='学习类型' detail=''></DetailItem>
+          <DetailItem title='学习时长' detail=''></DetailItem>
+          <DetailItem title='获得积分' detail='天'></DetailItem>
+          <DetailItem title='备注说明' detail=''></DetailItem>
+          <DetailItem title='截图说明' detail='未开发'></DetailItem>
+        </ScrollView>
+        )
+  } else{
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />
@@ -153,7 +173,7 @@ const StudyReport = forwardRef((props, ref) => {
                 <TextInput style={styles.input} 
                     placeholder='请填写' placeholderTextColor={"#9EA0A4"}
                     onChangeText={text => {
-                        setFormValue({...formValue, reportTitle: text});
+                        setFormValue({...formValue, title: text});
                     }}
                 ></TextInput>
             </View>
@@ -167,7 +187,7 @@ const StudyReport = forwardRef((props, ref) => {
                     require={true}
                     spliteLine={true}
                     onChangeText={text => {
-                        setFormValue({...formValue, studyType: text});
+                        setFormValue({...formValue, type: text});
                     }}
                 />
                 <FormSelectItem
@@ -190,7 +210,7 @@ const StudyReport = forwardRef((props, ref) => {
                     type="num"
                     require={true}
                     onChangeText={text => {
-                        setFormValue({...formValue, getScore: text});
+                        setFormValue({...formValue, integral: text});
                     }}
                 />      
             </View>
@@ -200,7 +220,7 @@ const StudyReport = forwardRef((props, ref) => {
                 <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} 
                     placeholder='请填写' multiline={true}  
                     onChangeText={text => {
-                        setFormValue({...formValue, remark: text});
+                        setFormValue({...formValue, note: text});
                     }}
                 >
                 </TextInput>
@@ -274,6 +294,8 @@ const StudyReport = forwardRef((props, ref) => {
         </ScrollView>
 
     )
+  }
+    
 })
 
 const styles = StyleSheet.create({
