@@ -219,7 +219,7 @@ const ClockButton = ({type, handleClock, isInRange}) => {
     return (
       <TouchableOpacity
         activeOpacity={0.7}
-        style={[styles.clockIn, {backgroundColor: currentStatus.color,zIndex: 99}]}
+        style={[styles.clockIn, {backgroundColor: currentStatus.color}]}
         onPress={() => {
           handleClock(currentTime);
         }}>
@@ -340,6 +340,8 @@ export default function ClockIn({navigation}) {
 
       // console.log('获取的位置数据',distanceLocation.data.locations);
       for (let i = 0; i < clockInfo.attendanceClockInList.length; i++) {
+
+        let currentIsInRange = isInRange
         // 获取目的地的经纬度
         let punchLon = clockInfo.attendanceClockInList[i].longi;
         let punchLat = clockInfo.attendanceClockInList[i].lati;
@@ -360,9 +362,14 @@ export default function ClockIn({navigation}) {
               setIsInRange(true);
               return true;
             } else {
-              setIsInRange(false);
+              currentIsInRange = false
             }
           }
+          if(!currentIsInRange){
+            setIsInRange(false);
+          }
+
+
         } else {
           Alert.alert('获取高德计算距离数据失败了');
         }
@@ -435,7 +442,10 @@ export default function ClockIn({navigation}) {
         // });
         // Alert.alert(JSON.stringify(error))
       };
-      
+        // setLonLat({
+        //   longitude: '117.145411',
+        //   latitude: '36.660926',
+        // });
 
       
       Geolocation.getCurrentPosition(geo_success, geo_error);
