@@ -260,9 +260,14 @@ export default function ClockIn({navigation}) {
   }); //当前页面展示数据
   // 当前位置的经纬度
   const [lonLat, setLonLat] = useState({
-    longitude: '117.145411',
-    latitude: '36.660926',
+    longitude: '',
+    latitude: '',
   });
+  useEffect(()=>{
+    console.log('经纬度发生了变化');
+    getLocationName();
+    computedCanClock();
+  },[lonLat])
   // 当前的位置描述
   const [currentLoaction, setCurrentLoaction] = useState('');
 
@@ -321,7 +326,7 @@ export default function ClockIn({navigation}) {
     if (res.data.success) {
       console.log(res.data.data);
       // 计算是否在打卡范围内
-      getLocationName('117.145411', '36.660926');
+      
       setClockInfo(res.data.data);
     } else {
       Alert.alert(res.data.msg);
@@ -329,14 +334,20 @@ export default function ClockIn({navigation}) {
   };
   // 计算是否可以打卡
   const computedCanClock = async () => {
-    if(clockInfo.attendanceClockInList){
+    console.log('判断计算是否进入',clockInfo.attendanceClockInList,lonLat);
+    if(clockInfo.attendanceClockInList &&lonLat.longitude &&lonLat.latitude){
+        console.log('计算是否可以打卡');
+      const locationUrl=`https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${lonLat.longitude},${lonLat.latitude}&coordsys=gps&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
+      const distanceLocation = await axios.get(locationUrl);
+      console.log('获取的位置数据',distanceLocation.data.locations);
       for (let i = 0; i < clockInfo.attendanceClockInList.length; i++) {
         // 获取目的地的经纬度
         let punchLon = clockInfo.attendanceClockInList[i].longi;
         let punchLat = clockInfo.attendanceClockInList[i].lati;
-  
-        let url = `https://restapi.amap.com/v3/distance?origins=${lonLat.longitude},${lonLat.latitude}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
+
+        let url = `https://restapi.amap.com/v3/distance?origins=${distanceLocation.data.locations}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
         const distance = await axios.get(url);
+        console.log('获取的位置结果',distance.data.results);
         // 如果获取到的距离在打卡范围内，则可以打卡
         if (distance.data.status == 1) {
           // 只要一个可以打卡，就跳出循环
@@ -360,13 +371,17 @@ export default function ClockIn({navigation}) {
   };
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
-    const response = await axios.get(
-      `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=2cfb9a097e52ba614947b6e1aefd5d6a&radius=1000&extensions=all`,
-    );
-    if (response.data.status == 1) {
-      console.log('当前位置',response.data.regeocode.formatted_address);
-      setCurrentLoaction(response.data.regeocode.formatted_address);
+    if(lonLat.longitude && lonLat.latitude){
+      console.log('开始获取位置信息');
+      const response = await axios.get(
+        `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=2cfb9a097e52ba614947b6e1aefd5d6a&radius=1000&extensions=all`,
+      );
+      if (response.data.status == 1) {
+        console.log('当前位置',response.data.regeocode.formatted_address);
+        setCurrentLoaction(response.data.regeocode.formatted_address);
+      }
     }
+    
 
     // computedCanClock()
   };
@@ -375,6 +390,7 @@ export default function ClockIn({navigation}) {
    */
   const getPosition = async () => {
     // 获取权限
+
     const granted = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
       {
@@ -383,6 +399,7 @@ export default function ClockIn({navigation}) {
       },
     );
     if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+
       const geo_success = info => {
         const result = info.coords.latitude + ',' + info.coords.longitude;
         // Alert.alert(JSON.stringify(result))
@@ -396,11 +413,17 @@ export default function ClockIn({navigation}) {
       };
       const geo_error = error => {
         console.log('获取经纬度失败', error);
+        // setLonLat({
+        //   longitude: '117.145411',
+        //   latitude: '36.660926',
+        // });
         // Alert.alert(JSON.stringify(error))
       };
-
+      // setLonLat({
+      //   longitude: '117.145411',
+      //   latitude: '36.660926',
+      // });
       Geolocation.getCurrentPosition(geo_success, geo_error);
-
       // 这个是高德API测试，暂时用不到
       // init({
       //   android:'ce3e43cd9c5705e1a60f4420f62e6c0b'
