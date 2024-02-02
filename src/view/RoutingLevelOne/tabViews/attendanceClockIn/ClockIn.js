@@ -337,21 +337,23 @@ export default function ClockIn({navigation}) {
     console.log('判断计算是否进入',clockInfo.attendanceClockInList,lonLat);
     if(clockInfo.attendanceClockInList &&lonLat.longitude &&lonLat.latitude){
         console.log('计算是否可以打卡');
-      const locationUrl=`https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${lonLat.longitude},${lonLat.latitude}&coordsys=gps&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
-      const distanceLocation = await axios.get(locationUrl);
-      console.log('获取的位置数据',distanceLocation.data.locations);
+
+      // console.log('获取的位置数据',distanceLocation.data.locations);
       for (let i = 0; i < clockInfo.attendanceClockInList.length; i++) {
         // 获取目的地的经纬度
         let punchLon = clockInfo.attendanceClockInList[i].longi;
         let punchLat = clockInfo.attendanceClockInList[i].lati;
 
-        let url = `https://restapi.amap.com/v3/distance?origins=${distanceLocation.data.locations}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
+        let url = `https://restapi.amap.com/v3/distance?origins=${lonLat.longitude},${lonLat.latitude}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
         const distance = await axios.get(url);
         console.log('获取的位置结果',distance.data.results);
         // 如果获取到的距离在打卡范围内，则可以打卡
         if (distance.data.status == 1) {
           // 只要一个可以打卡，就跳出循环
           if (distance.data.results.length) {
+
+            Alert.alert('提示','当前经纬度'+JSON.stringify(lonLat)+'规定经纬度'+JSON.stringify(clockInfo.attendanceClockInList[i].longi)+JSON.stringify(clockInfo.attendanceClockInList[i].lati)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
+            Alert.alert('提示','当前距离'+JSON.stringify(distance.data.results[0].distance)+'规定距离'+JSON.stringify(clockInfo.attendanceClockInList[i].distance)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
             if (
               distance.data.results[0].distance <=
               clockInfo.attendanceClockInList[i].distance
@@ -377,6 +379,8 @@ export default function ClockIn({navigation}) {
         `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=2cfb9a097e52ba614947b6e1aefd5d6a&radius=1000&extensions=all`,
       );
       if (response.data.status == 1) {
+       
+        console.log('当前位置',JSON.stringify(response.data));
         console.log('当前位置',response.data.regeocode.formatted_address);
         setCurrentLoaction(response.data.regeocode.formatted_address);
       }
@@ -400,12 +404,13 @@ export default function ClockIn({navigation}) {
     );
     if (granted === PermissionsAndroid.RESULTS.GRANTED) {
 
-      const geo_success = info => {
+      const geo_success =async info => {
         const result = info.coords.latitude + ',' + info.coords.longitude;
         // Alert.alert(JSON.stringify(result))
         console.log('获取经纬度成功', JSON.stringify(result));
 
         // 成功了就把经纬度数据存起来
+
         setLonLat({
           longitude: info.coords.longitude,
           latitude: info.coords.latitude,
@@ -419,10 +424,22 @@ export default function ClockIn({navigation}) {
         // });
         // Alert.alert(JSON.stringify(error))
       };
-      // setLonLat({
-      //   longitude: '117.145411',
-      //   latitude: '36.660926',
-      // });
+      
+
+      const locationUrl=`https://restapi.amap.com/v3/assistant/coordinate/convert?locations=117.145411,36.660926&coordsys=gps&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
+      const distanceLocation = await axios.get(locationUrl);
+      if(distanceLocation.data.locations){
+        let locations = distanceLocation.data.locations.split(',');
+        console.log(88888,locations);
+        if(locations.length == 2){
+          setLonLat({
+            longitude: locations[0],
+            latitude: locations[1],
+          });
+      console.log('当前位置999',locations);
+
+        }
+      }
       Geolocation.getCurrentPosition(geo_success, geo_error);
       // 这个是高德API测试，暂时用不到
       // init({
