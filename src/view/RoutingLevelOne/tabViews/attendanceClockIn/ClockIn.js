@@ -276,11 +276,26 @@ export default function ClockIn({navigation}) {
   useEffect(() => {
     computedCanClock();
   }, [clockInfo]);
+
+  /**
+   * 防抖通用
+   */
+  function debounce(func, delay) {
+    let timeoutId;
+  
+    return function (...args) {
+      clearTimeout(timeoutId);
+  
+      timeoutId = setTimeout(() => {
+        func.apply(this, args);
+      }, delay);
+    };
+  }
   
   /**
    * 打卡
    */
-  const handleClock = async currentTime => {
+  const toHandleClock = async currentTime => {
     // 获取最新的当前位置
     const location = await getPosition()
     // 如果拿不到位置则不能打卡
@@ -330,6 +345,12 @@ export default function ClockIn({navigation}) {
       Alert.alert(res.data.msg);
     }
   };
+
+  
+  /**
+   * 打卡防抖1s
+   */
+const handleClock = debounce(toHandleClock, 1000);
 
   /**
    * 获取今日考勤信息
