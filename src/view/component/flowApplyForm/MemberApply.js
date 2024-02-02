@@ -5,7 +5,7 @@ import { getFile, getCameraOrImage,upLoadFile } from '../upLoadFile';
 import FormSelectItem from '../FormSelectItem';
 import { apiGet, apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
-import { dictWithLabel, getDictValueList } from '../../../request/api/dict';
+import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
 import {Icon} from 'react-native-paper';
 import DetailItem from '../../component/DetailItem';
 import Storage from '../../../Storage';
@@ -103,7 +103,7 @@ const MemberApply = forwardRef((props, ref) => {
                 datasss = res.data.data.result;
                     datasss.map((item)=>{
                         item.label=item.name;
-                        item.value = item.id
+                        item.value = JSON.stringify(item)
                         return item;
                     });
                 setStudentList(datasss)
@@ -228,6 +228,7 @@ const MemberApply = forwardRef((props, ref) => {
    */
   const handleFormData = () => {
     let params = {...formValue};
+    console.log('dddddddddddddddddddddddddd'+JSON.stringify(params))
     return params;
   };
   if(pageType==='detail'){
@@ -237,11 +238,11 @@ const MemberApply = forwardRef((props, ref) => {
           <DetailItem title='提交时间' detail={formValue.itemNo}></DetailItem>
           <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
           <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
-          <DetailItem title='申请班级' detail=''></DetailItem>
-          <DetailItem title='学生姓名' detail=''></DetailItem>
-          <DetailItem title='学生性别' detail=''></DetailItem>
-          <DetailItem title='班级职务' detail=''></DetailItem>
-          <DetailItem title='学生介绍' detail=''></DetailItem>
+          <DetailItem title='申请班级' detail={formValue.className}></DetailItem>
+          <DetailItem title='学生姓名' detail={formValue.studentName}></DetailItem>
+          <DetailItem title='学生性别' detail={getDictName(dictList['sex'], formValue.studentSex)}></DetailItem>
+          <DetailItem title='班级职务' detail={formValue.studentPosition}></DetailItem>
+          <DetailItem title='学生介绍' detail={formValue.studentDesc}></DetailItem>
           <DetailItem title='附件说明' detail=''></DetailItem>
         </ScrollView>
         )
@@ -260,9 +261,10 @@ const MemberApply = forwardRef((props, ref) => {
                       spliteLine={true}
                       onChangeText={(text) => {
                         if(text!=null){
+                            console.log('ppppppppppppppppppppppp'+text)
                             const obj = JSON.parse(text)
-                            setFormValue({...formValue, classId: '', grade:gradeId, studentId:''});
-                            gradeClass(gradeId);
+                            setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
+                            gradeClass(obj.id);
                         }
                       }}
                     />
@@ -274,9 +276,11 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                          const classInfo = JSON.parse(text);
-                          setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
-                          classStudent(text);
+                        if(text!=null){
+                            const classInfo = JSON.parse(text);
+                            setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
+                            classStudent(classInfo.id);
+                        }
                       }}
                     />
                 <FormSelectItem
@@ -287,7 +291,11 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                          setFormValue({...formValue, studentId: text});
+                        if(text!=null){
+                            const obj = JSON.parse(text)
+                            setFormValue({...formValue, studentId: obj.id, studentName:obj.name});
+                        }
+                            
                       }}
                     />
                 <FormSelectItem

@@ -14,14 +14,17 @@ const FundApply = forwardRef((props, ref) => {
         fileList:[],
         applyType:'',
         grade:'',
-        classId:'',//申请班级
-        studentId:'',//学生姓名
+        classId:'',//申请班级id
+        className:'',//申请班级名称
+        studentId:'',//学生id
+        studentName:'',//学生姓名
         inSchool:'',//转入学校
         inClass:'',//转入班级
         outSchool:'',//转出学校
         outClass:'',//转出班级
         reason:''
     });
+    const [pageType, setPageType] = useState('add');
     const [gradeList,setGradeList] = useState([])
     const [classList,setClassList] = useState([])
     const [studentList,setStudentList] = useState([])
@@ -35,41 +38,53 @@ const FundApply = forwardRef((props, ref) => {
         class:'',
         student:''
     })
+    const initData =  (formData, pageType = 'add') => {
+        console.log('动态组件接到数据',pageType);
+        setPageType(pageType);
+        Storage.get('userInfo').then(userInfoDetail=>{
+            formData.submitor = userInfoDetail.name;
+            formData.department = userInfoDetail.departmentName
+           })
+        
+        setFormValue((old)=>{old = formData; return old;})
+      };
     const getDict = async () => {
         const dicts = await getDictValueList(['applyType'])
         setDictList(dicts);
       }
-    const allGrade =()=>{
+      const allGrade =()=>{
         apiGet(Api.moralEdu.noFinishedGrade).then((res)=>{
             if(res.data.success){
                 let datas = [];
                 datas = res.data.data;
                     datas.map((item)=>{
                         item.label=item.gradeName;
-                        item.value = item.gradeNum
+                        item.value = JSON.stringify(item)
                         return item;
                     });
                 setGradeList(datas.sort((a,b)=>b.gradeNum-a.gradeNum));
             } else{
               Alert.alert("年级信息获取异常")
+              
             }
           })  
     }
-    const gradeClass =(grade)=>{
-        if(!grade)return;
-        apiGet(Api.moralEdu.gradeClassById+grade).then((res)=>{
+    const gradeClass =(gradeId)=>{
+        if(!gradeId)return;
+        
+        apiGet(Api.moralEdu.gradeClassById+gradeId).then((res)=>{
             if(res.data.success){
                 let datass = [];
                 datass = res.data.data;
                     datass.map((item)=>{
                         item.label=item.className;
-                        item.value = item.id
+                        item.value = JSON.stringify(item)
                         return item;
                     });
                 
-                setClassList(datass.sort((a,b)=>b.gradeNum-a.gradeNum));
+                setClassList(datass.sort((a,b)=>a.className-b.className));
             } else{
-              //Alert.alert("班级信息获取异常")
+              Alert.alert("班级信息获取异常")
             }
           })  
     }
@@ -90,10 +105,9 @@ const FundApply = forwardRef((props, ref) => {
                 datasss = res.data.data.result;
                     datasss.map((item)=>{
                         item.label=item.name;
-                        item.value = item.id
+                        item.value = JSON.stringify(item)
                         return item;
                     });
-                    
                 setStudentList(datasss)
             }
         })
@@ -170,6 +184,7 @@ const FundApply = forwardRef((props, ref) => {
   // 将ref绑定到组件的某个属性上
   useImperativeHandle(ref, () => ({
     returnData,
+    initData
   }));
   /**
    * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
@@ -202,7 +217,7 @@ const FundApply = forwardRef((props, ref) => {
   
         return false;
       }
-    if (!formValue.class) {
+    if (!formValue.classId) {
       Alert.alert('请选择申请班级');
 
       return false;
@@ -220,8 +235,25 @@ const FundApply = forwardRef((props, ref) => {
    */
   const handleFormData = () => {
     let params = {...formValue};
+    console.log('oooooooooooooooooooooooooo'+JSON.stringify(params))
     return params;
   };
+  if(pageType==='detail'){
+    return (
+        <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+          <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
+          <DetailItem title='提交时间' detail={formValue.itemNo}></DetailItem>
+          <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
+          <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
+          <DetailItem title='申请班级' detail=''></DetailItem>
+          <DetailItem title='学生姓名' detail=''></DetailItem>
+          <DetailItem title='学生性别' detail=''></DetailItem>
+          <DetailItem title='班级职务' detail=''></DetailItem>
+          <DetailItem title='学生介绍' detail=''></DetailItem>
+          <DetailItem title='附件说明' detail=''></DetailItem>
+        </ScrollView>
+        )
+  } else{
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />
@@ -237,28 +269,35 @@ const FundApply = forwardRef((props, ref) => {
                       }}
                     />
                     <View style={styles.empty} />
-                <FormSelectItem
+                    <FormSelectItem
                       data={formData.grade}
                       items={gradeList}
-                      label="选择年级"
+                      label="申请年级"
                       type="select"
                       require={true}
                       spliteLine={true}
                       onChangeText={(text) => {
-                          setFormValue({...formValue, classId: '', grade:text, studentId:''});
-                          gradeClass(text);
+                        if(text!=null){
+                            console.log('ppppppppppppppppppppppp'+text)
+                            const obj = JSON.parse(text)
+                            setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
+                            gradeClass(obj.id);
+                        }
                       }}
                     />
                     <FormSelectItem
                       data={formData.class}
                       items={classList}
-                      label="选择班级"
+                      label="申请班级"
                       type="select"
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                          setFormValue({...formValue, classId: text, studentId:''});
-                          classStudent(text);
+                        if(text!=null){
+                            const classInfo = JSON.parse(text);
+                            setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
+                            classStudent(classInfo.id);
+                        }
                       }}
                     />
                 <FormSelectItem
@@ -269,7 +308,11 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                          setFormValue({...formValue, studentId: text});
+                        if(text!=null){
+                            const obj = JSON.parse(text)
+                            setFormValue({...formValue, studentId: obj.id, studentName:obj.name});
+                        }
+                            
                       }}
                     />
                 
@@ -393,6 +436,7 @@ const FundApply = forwardRef((props, ref) => {
         </ScrollView>
 
     )
+                }
 })
 
 const styles = StyleSheet.create({
