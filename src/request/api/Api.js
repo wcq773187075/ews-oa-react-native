@@ -99,6 +99,8 @@ export default Api={
         // 同意
         complate:'flow/processInstance/complete',
         // 拒绝
-        reject:'flow/processInstance/reject'
+        reject:'flow/processInstance/reject',
+        // 撤销
+        revoke:'flow/processInstance/stopProcess',
     }
 }

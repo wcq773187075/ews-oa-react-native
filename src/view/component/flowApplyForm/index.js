@@ -62,8 +62,6 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
   };
 
   const toInitData =  (formData, pageType) => {
-    console.log('调用了toInitData');
-    console.log('动态组件REF',ComponentRef.current);
     if(ComponentRef.current &&ComponentRef.current.initData){
       ComponentRef.current.initData(formData, pageType);
       return true

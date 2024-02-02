@@ -15,12 +15,21 @@ import {getDictName, getDictValueList} from '../../../request/api/dict';
 import ApplyFlowDetail from '../../component/ApplyFlowDetail';
 import Api from '../../../request/api/Api';
 import {apiGet, apiPost} from '../../../request/http';
-
+import Storage from '../../../Storage';
 // 动态表单
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
 
 // 页面主体
 export default function ApplyInfo({navigation, route}) {
+  // 展示的按钮
+  // 打印print 拒绝refuse 同意agree 再次发起initiateAgain 撤销revoke 催办urging
+  const [showBtns, setShowBtns] = useState([]);
+  // 用户ID
+   // 获取用户信息
+   Storage.get('userInfo').then(userInfoDetail=>{
+    setUserId(userInfoDetail.id)
+   })
+  const [userId,setUserId] = useState('')
   //顶部模块信息
   const [dictList, setDictList] = useState([]);
   const [detail, setDetail] = useState({});
@@ -30,6 +39,79 @@ export default function ApplyInfo({navigation, route}) {
   const [taskId, setTaskId] = useState('');
   // 完成递交后返回的路由名称
   const [backPath, setBackPath] = useState('');
+
+  /**
+ * 控制按钮的显示隐藏
+ * @param type 按钮种类
+ */
+const customBtnsVisible = (type) => {
+  let visible = false;
+  //1.先判断showBtns中是否有该按钮
+  //2.再根据detail.instanceStatus再判断
+  /**
+   * draft("草稿","-1"),
+   * approval("待审批","0"),
+   * submit("待提交”,"1"),
+   * pass("已完成","2"),
+   * cancel("已取消","3"),
+   * reject("已拒绝","4"),
+   * returnTask("已退回","5"),
+   */
+ 
+  switch (type) {
+    case "print":
+      console.log('打印',showBtns.includes(type));
+      // 打印
+      visible = showBtns.includes(type);
+      break;
+    case "refuse":
+      // 拒绝显示规则:showBtns必须有拒绝且状态必须是待审批且发起人不是当前登录用户
+      const refuseStatus = ['0']
+      visible = showBtns.includes(type)
+        && refuseStatus.includes(detail.instanceStatus)
+        && userId !== detail.initiatorId;
+      break;
+    case "agree":
+      // before-该规则弃用，只做记录使用：同意显示规则:showBtns必须有同意且状态必须是待审批且发起人不是当前登录用户
+      // after：同意显示规则:showBtns必须有同意且状态必须是待审批
+      const agreeStatus = ['0', '1']
+      if (detail.instanceStatus === '1') {
+        visible = showBtns.includes(type)
+          && agreeStatus.includes(detail.instanceStatus)
+          && userId === detail.initiatorId;
+      } else if (detail.instanceStatus === '0') {
+        visible = showBtns.includes(type)
+          && agreeStatus.includes(detail.instanceStatus)
+          && userId !== detail.initiatorId;
+      }
+
+      break;
+    case "initiateAgain":
+      // 再次提交显示规则:showBtns必须有再次提交且状态必须是已完成，已取消，已拒绝或已退回且发起人必须是当前登录用户
+      const initiateAgainStatus = ['2', '3', '4', '5']
+      visible = showBtns.includes(type)
+        && initiateAgainStatus.includes(detail.instanceStatus)
+        && userId === detail.initiatorId
+      break;
+    case "revoke":
+      //撤销显示规则：showBtns必须有撤销且状态必须是待审批（审批中）或待提交且发起人必须是当前登录用户
+      const revokeStatus = ['0', '1']
+      visible = showBtns.includes(type)
+        && revokeStatus.includes(detail.instanceStatus)
+        && userId === detail.initiatorId
+      break;
+    case "urging":
+      // 催办
+      visible = showBtns.includes(type);
+      break;
+    default:
+      visible = false;
+      break;
+  }
+  console.log('返回的结果',visible);
+  return visible;
+}
+
   // 姓
   const getSurname = str => {
     let surname = str.substring(0, 1);
@@ -78,10 +160,14 @@ export default function ApplyInfo({navigation, route}) {
   const [cancelOpinionTip, setCancelOpinionTip] = useState(false);
   // 同意意见
   const [passOpinion, setPassOpinion] = useState('');
+  // 撤销意见
+  const [modalRevokeVisible, setModalRevokeVisible] = useState(false);
+  const [revokeOpinion, setRevokeOpinion] = useState('');
   // 关闭弹窗
   const closeModal = () => {
     setModalPassVisible(false);
     setModalCancelVisible(false);
+    setModalRevokeVisible(false);
     setCancelOpinion('');
   };
   //拒绝----------------
@@ -152,6 +238,32 @@ export default function ApplyInfo({navigation, route}) {
     setPassOpinion(str);
   };
 
+
+  // 撤销
+  const RevokeTextView = () => {
+    let listData = dictList['cancelComment'];
+    let optionListViews = listData
+      ? listData.map((item, index) => {
+          return (
+            <TouchableOpacity
+              key={index}
+              onPress={() => {
+                addRevokeOption(item.name);
+              }}>
+              <Text style={styles.opinionItem}>{item.name}</Text>
+            </TouchableOpacity>
+          );
+        })
+      : '';
+    return optionListViews;
+  };
+  // 添加同意词汇
+  const addRevokeOption = item => {
+    let str = revokeOpinion + item;
+    console.log(str);
+    setRevokeOpinion(str);
+  };
+
   // 确认同意
   const toAgree = async () => {
     let done = true;
@@ -217,7 +329,7 @@ export default function ApplyInfo({navigation, route}) {
       let params = {
         comment: cancelOpinion,
         taskId: taskId,
-        variables: {},
+        variables: formData,
       };
       apiPost(Api.applyFlow.reject, [params]).then(res => {
         if (res.data.success) {
@@ -245,6 +357,70 @@ export default function ApplyInfo({navigation, route}) {
     }
   };
 
+  // 确认撤销
+  const toRevoke = async () => {
+    if (revokeOpinion) {
+      let done = true;
+
+      // 页面的新增
+      let formData;
+      if (DynamicFormComponentRef.current) {
+        formData = await DynamicFormComponentRef.current.getRuturnData();
+        if (!formData) {
+          done = false;
+        }
+      }
+      if (!done) {
+        Alert.alert('请完成表单详情内的内容');
+        return false;
+      }
+      let params = {
+        comment: revokeOpinion,
+        variables: formData,
+        instanceId :detail.instanceId
+      };
+      console.log('撤销参数',params);
+      apiPost(Api.applyFlow.revoke, params).then(res => {
+        if (res.data.success) {
+          Alert.alert('提示', '操作成功！', [
+            {
+              text: '确定',
+              onPress: () => {},
+              style: 'default',
+            },
+          ]);
+          navigation.navigate(backPath);
+        } else {
+          Alert.alert('提示', '提交失败！', [
+            {
+              text: '确定',
+              onPress: () => {},
+              style: 'default',
+            },
+          ]);
+        }
+      });
+    } else {
+      setCancelOpinionTip(true);
+    }
+  };
+
+  // 再次发起
+  
+const handleInitiateAgain = async () => {
+  const { id, category } =detail
+  const { backPath, pageTitle } = processDetail.processVars
+
+  // 打开发起申请页面
+  navigation.navigate('ApplyAdd', {
+    id: id,
+    category: category,
+    title: pageTitle,
+    backPath: backPath,
+  })
+  
+}
+
   /**
    * 动态表单start
    */
@@ -256,42 +432,47 @@ export default function ApplyInfo({navigation, route}) {
   const [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
 
   useEffect(() => {
-    console.log('进入了第一个动态表单');
-    if (DynamicComponentRef.current && DynamicComponentRef.current.toInitData) {
-      // 创建定时器
-      const timerId = setInterval(() => {
-        const result = DynamicComponentRef.current.toInitData(
+    // 创建定时器
+    const timerId = setInterval(() => {
+      let result;
+      if (
+        DynamicComponentRef.current &&
+        DynamicComponentRef.current.toInitData
+      ) {
+        result = DynamicComponentRef.current.toInitData(
           processDetail.processVars,
           canEditSubmitForm,
         );
         if (result) {
           clearInterval(timerId);
         }
-      }, 300);
-    }
+      }
+    }, 300);
+    return () => {
+      clearInterval(timerId);
+    };
   }, [componentUrl]);
 
   useEffect(() => {
-    if (
-      DynamicFormComponentRef.current &&
-      DynamicComponentRef.current.toInitData
-    ) {
-      DynamicFormComponentRef.current.toInitData(
-        processDetail.taskVars,
-        pageType,
-      );
-
-      // 创建定时器
-      const timerId = setInterval(() => {
-        const result = DynamicFormComponentRef.current.toInitData(
-          processDetail.taskVars,
-          pageType,
+    const timerId = setInterval(() => {
+      let result;
+      if (
+        DynamicFormComponentRef.current &&
+        DynamicFormComponentRef.current.toInitData
+      ) {
+        result = DynamicFormComponentRef.current.toInitData(
+          processDetail.processVars,
+          canEditSubmitForm,
         );
+
         if (result) {
           clearInterval(timerId);
         }
-      }, 300);
-    }
+      }
+    }, 300);
+    return () => {
+      clearInterval(timerId);
+    };
   }, [formComponentUrl]);
 
   const [processDetail, setProcessDetail] = useState({}); //表单详情
@@ -330,6 +511,7 @@ export default function ApplyInfo({navigation, route}) {
           formComponentPath = processDetail.taskForm.mobileComponentPath;
         }
         if (formComponentPath) {
+          setFormComponentUrl(formComponentPath)
           try {
           } catch (error) {
             Alert.alert('流程表单获取失败！请联系管理员');
@@ -343,6 +525,7 @@ export default function ApplyInfo({navigation, route}) {
 
   //回显详情 -----------------------------------------------------------------
   useEffect(() => {
+    // 请求详情接口
     let routeId = route.params.id;
     let routeTaskId = route.params.taskId;
     let routeBackPath = route.params.backPath;
@@ -350,11 +533,15 @@ export default function ApplyInfo({navigation, route}) {
     setId(routeId);
     setTaskId(routeTaskId);
     setBackPath(routeBackPath);
+    if (route.params.showBtns) {
+      setShowBtns(route.params.showBtns);
+    }
 
     getDict();
     let url = Api.todo.detail + routeId;
     apiGet(url, {taskId: routeTaskId}).then(res => {
       if (res.data.success) {
+        console.log( '详情数据',res.data.data);
         let detail = res.data.data;
         setDetail(old => {
           return detail;
@@ -431,44 +618,87 @@ export default function ApplyInfo({navigation, route}) {
         </View>
       </ScrollView>
 
-      {/* <View style={styles.editBtnTouch}>
-        <TouchableOpacity onPress={() => { setModalPassVisible(false); setModalCancelVisible(true) }}>
-          <Text style={styles.editBtnFontNo}>拒绝</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => { setModalPassVisible(true); setModalCancelVisible(false) }}>
-          <Text style={styles.editBtnFont}>同意</Text>
-        </TouchableOpacity>
-      </View> */}
-
       <View style={styleSubmitButton.container}>
+        {/* 同意 */}
+        {customBtnsVisible('agree')==true ? (
+          <TouchableOpacity
+            style={styleSubmitButton.button}
+            onPress={() => {
+              setModalRevokeVisible(false);
+              setModalCancelVisible(false);
+              setModalPassVisible(true);
+            }}>
+            <Text style={styleSubmitButton.buttonText}>同意</Text>
+          </TouchableOpacity>
+        ) : null}
+  
+
+        {/* 拒绝 */}
+        {customBtnsVisible('refuse')==true ? (
+          <TouchableOpacity
+            style={styleSubmitButton.button}
+            onPress={() => {
+              setModalPassVisible(false);
+              setModalRevokeVisible(false);
+              setModalCancelVisible(true);
+
+            }}>
+            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
+              拒绝
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+
+        {/* 打印 */}
+        {customBtnsVisible('print')==true ? (
+          <TouchableOpacity
+            style={styleSubmitButton.button}
+           
+            >
+            <Text style={[styleSubmitButton.buttonText, {color: '#929292'}]}>
+              打印
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+
+         {/* 撤销 */}
+         {customBtnsVisible('revoke')==true ? (
+          <TouchableOpacity
+            style={styleSubmitButton.button}
+            onPress={() => {
+              setModalPassVisible(false);
+              setModalRevokeVisible(true);
+              setModalCancelVisible(false);
+
+            }}>
+            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
+              撤销
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+        {/* 再次提交 */}
+        {customBtnsVisible('initiateAgain')==true ? (
+          <TouchableOpacity
+            style={styleSubmitButton.button}
+            onPress={() => {
+              handleInitiateAgain()
+            }}
+            >
+            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
+            再次发起
+            </Text>
+          </TouchableOpacity>
+        ) : null}
         <TouchableOpacity
-          style={styleSubmitButton.button}
-          onPress={() => {
-            setModalPassVisible(true);
-            setModalCancelVisible(false);
-          }}>
-          <Text style={styleSubmitButton.buttonText}>同意</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styleSubmitButton.button}
-          onPress={() => {
-            setModalPassVisible(false);
-            setModalCancelVisible(true);
-          }}>
-          <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
-            拒绝
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styleSubmitButton.button}
-          onPress={() => {
-            setModalPassVisible(false);
-            setModalCancelVisible(true);
-          }}>
-          <Text style={[styleSubmitButton.buttonText, {color: '#929292'}]}>
-            打印
-          </Text>
-        </TouchableOpacity>
+            style={styleSubmitButton.button}
+            onPress={() => {
+              handleInitiateAgain()
+            }}
+            >
+            <Text style={[styleSubmitButton.buttonText,]}>
+            再次发起
+            </Text>
+          </TouchableOpacity>
       </View>
 
       {/*拒绝  */}
@@ -566,6 +796,53 @@ export default function ApplyInfo({navigation, route}) {
                   title="确认同意"
                   onPress={() => {
                     toAgree();
+                  }}></Button>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* 撤销 */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalRevokeVisible}
+        onRequestClose={() => {
+          Alert.alert('Modal has been closed.');
+          setModalRevokeVisible(!modalRevokeVisible);
+        }}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <View style={styles.modalTitleBox}>
+              <TouchableOpacity
+                onPress={() => closeModal()}
+                style={styles.modalCloseBox}>
+                <Text style={styles.modalClose}>{'\ue70b'}</Text>
+              </TouchableOpacity>
+              <Text style={styles.modalTitle}>确认撤销</Text>
+            </View>
+            <View style={{width: '100%', padding: 5}}>
+              <TextInput
+                multiline={true}
+                onChangeText={text => setRevokeOpinion(text)}
+                value={revokeOpinion}
+                placeholder="请输入意见"
+                style={{
+                  flex: 1,
+                  minHeight: 150,
+                  borderBottomWidth: 1,
+                  borderBottomColor: '#eeeeee',
+                }}
+              />
+              <View style={styles.opinionTextBox}>
+                <RevokeTextView></RevokeTextView>
+              </View>
+              <View style={styles.controlBox}>
+                <Button
+                  title="确认撤销"
+                  onPress={() => {
+                    toRevoke();
                   }}></Button>
               </View>
             </View>
