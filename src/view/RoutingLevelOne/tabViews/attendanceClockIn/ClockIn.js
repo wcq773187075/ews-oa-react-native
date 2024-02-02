@@ -281,6 +281,17 @@ export default function ClockIn({navigation}) {
    * 打卡
    */
   const handleClock = async currentTime => {
+    // 获取最新的当前位置
+    const location = await getPosition()
+    // 如果拿不到位置则不能打卡
+    if(!location.longitude || !location.latitude){
+      Alert.alert('提示','获取位置失败，无法打卡')
+      return false
+    }
+    // 获取最新的打卡范围，是否在打卡范围内
+    let isInRange = await computedCanClock();
+    console.log('是否在范围内',isInRange);
+
     // 判断当前是否是外勤打卡，如果是的话，需要调用检查表单接口
     // 如果返回false，则不允许打卡了
     let isPass = true;
@@ -334,7 +345,7 @@ export default function ClockIn({navigation}) {
       Alert.alert(res.data.msg);
     }
   };
-  // 计算是否可以打卡
+  // 计算是否可以打卡（是否在打卡范围位置内）
   const computedCanClock = async () => {
     // 只要一个距离在范围内，则方法结束，设置isInRange为true,返回true，否则返回false
     if(clockInfo.attendanceClockInList &&lonLat.longitude &&lonLat.latitude){
@@ -403,6 +414,11 @@ export default function ClockIn({navigation}) {
    * 获取当前位置经纬度
    */
   const getPosition = async () => {
+    // 获取经纬度
+    let location = {
+      longitude:'',
+      latitude:'',
+    }
     // 获取权限
 
     const granted = await PermissionsAndroid.request(
@@ -424,7 +440,8 @@ export default function ClockIn({navigation}) {
             longitude: locations[0],
             latitude: locations[1],
           });
-
+          location.longitude = locations[0]
+          location.latitude = locations[1]
         }
       }
       };
@@ -438,12 +455,14 @@ export default function ClockIn({navigation}) {
       };
     
       
-      // Geolocation.getCurrentPosition(geo_success, geo_error);
-      setLonLat({
-        longitude: '117.145411',
-        latitude: '36.660926',
-      });
-
+      Geolocation.getCurrentPosition(geo_success, geo_error);
+      // setLonLat({
+      //   longitude: '117.145411',
+      //   latitude: '36.660926',
+      // });
+  
+      // location.longitude = '117.145411'
+      // location.latitude = '36.660926'
 
       // 这个是高德API测试，暂时用不到
       // init({
@@ -465,6 +484,8 @@ export default function ClockIn({navigation}) {
 
       // })
     }
+
+    return location
   };
 
   // 加班申请弹窗
