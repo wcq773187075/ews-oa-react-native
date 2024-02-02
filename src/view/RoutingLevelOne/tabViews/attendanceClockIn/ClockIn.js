@@ -614,6 +614,7 @@ export default function ClockIn({navigation}) {
         animationType="slide"
         visible={isModalVisible}
         onRequestClose={toggleModal}
+        transparent={true}
       >
         <View style={stylesModal.modalContainer}>
           <View style={stylesModal.modalContent}>
