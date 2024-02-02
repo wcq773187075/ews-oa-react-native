@@ -2,9 +2,10 @@ import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View 
 import React, { useEffect, useState, useRef, forwardRef,useImperativeHandle } from 'react'
 import { Picker } from '@react-native-picker/picker';
 import { getFile, getCameraOrImage,upLoadFile } from '../upLoadFile';
-import { getDictValueList, dictWithLabel } from '../../../request/api/dict';
+import { getDictValueList, dictWithLabel, getDictName } from '../../../request/api/dict';
 import FormSelectItem from '../FormSelectItem';
 import {Icon} from 'react-native-paper';
+import DetailItem from '../DetailItem';
 
 const StudyReport = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
@@ -22,14 +23,16 @@ const StudyReport = forwardRef((props, ref) => {
     const [currentSelectKey, setSurrentSelectKey] = useState('');
     const pickerRef = useRef();
     /**
- * 该方法是必须暴露出来
- * @param formData 流程中的processVars中的数据
- * @param pageType 页面状态
- */
+     * 该方法是必须暴露出来
+     * @param formData 流程中的processVars中的数据
+     * @param pageType 页面状态
+     */
   const initData =  (formData, pageType = 'add') => {
-    console.log('动态组件接到数据',formData);
     console.log('动态组件接到数据',pageType);
-    setPageType(pageType)
+    setPageType(pageType);
+    formData.duration = formData.duration?formData.duration+'分钟':''
+    formData.integral = formData.integral?formData.integral+'天':''
+    setFormValue((old)=>{old = formData; return old;})
   };
     useEffect(()=>{
         getDict();
@@ -155,13 +158,13 @@ const StudyReport = forwardRef((props, ref) => {
   };
   if(pageType==='detail'){
     return (
-        <ScrollView>
-          <DetailItem title='上报标题' detail=''></DetailItem>
-          <DetailItem title='学习类型' detail=''></DetailItem>
-          <DetailItem title='学习时长' detail=''></DetailItem>
-          <DetailItem title='获得积分' detail='天'></DetailItem>
-          <DetailItem title='备注说明' detail=''></DetailItem>
-          <DetailItem title='截图说明' detail='未开发'></DetailItem>
+        <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+          <DetailItem title='上报标题' detail={formValue.title}></DetailItem>
+          <DetailItem title='学习类型' detail={getDictName(dictList['partyStudyType'], formValue.type)}></DetailItem>
+          <DetailItem title='学习时长' detail={formValue.duration}></DetailItem>
+          <DetailItem title='获得积分' detail={formValue.integral}></DetailItem>
+          <DetailItem title='备注说明' detail={formValue.note}></DetailItem>
+          <DetailItem title='截图说明' detail=''></DetailItem>
         </ScrollView>
         )
   } else{

@@ -89,7 +89,7 @@ const MyInitiated =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
-    apiPost(Api.party.orgApplyList, param).then((res)=>{
+    apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
@@ -116,7 +116,13 @@ const MyInitiated =({navigation})=>{
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {
-      navigation.navigate(path, {id:id});
+      navigation.navigate('ApplyInfo', {
+        id: id,
+        taskId: taskId==null?'':taskId,
+        category: 'hdqj',
+        title: '党务活动请假申请',
+        backPath: 'OrgLeave',
+      })
     }
   };
   const renderItem = ({ item }) => (

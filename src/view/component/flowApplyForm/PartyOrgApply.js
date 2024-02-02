@@ -7,8 +7,6 @@ import { useNavigation } from '@react-navigation/native';
 import FormSelectItem from '../FormSelectItem';
 import { dictWithLabel,getDictValueList, getDictName } from '../../../request/api/dict';
 
-
-
   const PartyOrgApply = forwardRef((props, ref) => {
     const navigation = useNavigation();
     const navigationGo=()=> {
@@ -26,6 +24,7 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
       const dicts = await getDictValueList(['partyLeaveType'])
       setDictList(dicts);
     }
+    const [pageType, setPageType] = useState('add');
     const [orgInfo, setOrgInfo] = useState({id:'',title:'',time:''})
     const [orgApplyType, setOrgApplyType] = useState({type:''});
     const [selectedValue, setSelectedValue] = useState(null);
@@ -44,7 +43,13 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
     useEffect(()=>{
       getDict();
     },[])
-
+    const initData =  (formData, pageType = 'add') => {
+      console.log('动态组件接到数据',pageType);
+      setPageType(pageType);
+      formData.duration = formData.duration?formData.duration+'分钟':''
+      formData.integral = formData.integral?formData.integral+'天':''
+      setFormValue((old)=>{old = formData; return old;})
+    };
     const pickerRef = useRef();
     // 点击进行选择时，改变展示的可选数据
     const onClickSelectButton = currentSelectKey => {
@@ -134,6 +139,7 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
     // 将ref绑定到组件的某个属性上
   useImperativeHandle(ref, () => ({
     returnData,
+    initData
   }));
   /**
    * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
@@ -175,6 +181,18 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
     let params = {...formValue};
     return params;
   };
+  if(pageType==='detail'){
+    return (
+        <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+          <DetailItem title='上报标题' detail={formValue.title}></DetailItem>
+          <DetailItem title='学习类型' detail={getDictName(dictList['partyStudyType'], formValue.type)}></DetailItem>
+          <DetailItem title='学习时长' detail={formValue.duration}></DetailItem>
+          <DetailItem title='获得积分' detail={formValue.integral}></DetailItem>
+          <DetailItem title='备注说明' detail={formValue.note}></DetailItem>
+          <DetailItem title='截图说明' detail=''></DetailItem>
+        </ScrollView>
+        )
+  } else{
     return (
         <ScrollView style={styles.container}>
             <View>
@@ -304,6 +322,7 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
         </ScrollView>
 
     )
+  }
 })
 
 const styles = StyleSheet.create({

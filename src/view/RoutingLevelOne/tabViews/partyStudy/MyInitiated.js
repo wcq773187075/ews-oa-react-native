@@ -89,7 +89,7 @@ const MyInitiated =({navigation})=>{
     // }]
   })
   const listRequest=(type)=>{
-    apiPost(Api.party.studyList, param).then((res)=>{
+    apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
@@ -114,13 +114,17 @@ const MyInitiated =({navigation})=>{
     listRequest();
   }, [])
   // 传入路由名称，跳转
-  const navigationGo = (path, id) => {
-    if (path) {
-      navigation.navigate(path, {id:id});
-    }
+  const navigationGo = (id, taskId) => {
+    navigation.navigate('ApplyInfo', {
+      id: id,
+      taskId: taskId==null?'':taskId,
+      category: 'xxsb',
+      title: '党务学习',
+      backPath: 'StudyReport',
+    })
   };
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={()=>{navigationGo('NoonBreakDetail', item.id)}}><Item title={item} /></TouchableOpacity>
+    <TouchableOpacity onPress={()=>{navigationGo(item.id, item.taskId)}}><Item title={item} /></TouchableOpacity>
   );
   const loadData=()=> {
     setLoading(true);

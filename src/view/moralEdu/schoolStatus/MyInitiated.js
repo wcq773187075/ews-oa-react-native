@@ -89,7 +89,7 @@ const MyInitiated =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
-    apiPost(Api.moralEdu.myInitSchoolRoll, param).then((res)=>{
+    apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
