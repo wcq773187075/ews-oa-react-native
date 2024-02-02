@@ -695,16 +695,6 @@ const handleInitiateAgain = async () => {
             </Text>
           </TouchableOpacity>
         ) : null}
-        <TouchableOpacity
-            style={styleSubmitButton.button}
-            onPress={() => {
-              handleInitiateAgain()
-            }}
-            >
-            <Text style={[styleSubmitButton.buttonText,]}>
-            再次发起
-            </Text>
-          </TouchableOpacity>
       </View>
 
       {/*拒绝  */}

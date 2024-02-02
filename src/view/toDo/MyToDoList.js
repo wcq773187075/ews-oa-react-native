@@ -169,6 +169,7 @@ const MyToDoList = ({ route, navigation }) => {
         category: 'hdqj',
         title: '请假申请',
         backPath: 'LeaveApplication',
+        showBtns:['refuse','agree']
       })
     }} >
       <Item title={item} />

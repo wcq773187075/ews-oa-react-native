@@ -28,6 +28,7 @@ import {
   import FormSelectItem from '../../component/FormSelectItem';
   
   export default GoingOutApplication = forwardRef((props, ref) => {
+  const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
     const [selectedValue, setSelectedValue] = useState(null);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
     const [selecteOption, setSelecteOption] = useState([]);
@@ -203,6 +204,17 @@ import {
       }
       return handleFormData();
     };
+
+    /**
+ * 该方法是必须暴露出来
+ * @param formData 流程中的processVars中的数据
+ * @param pageType 页面状态
+ */
+  const initData =  (formData, pageType = 'add') => {
+    console.log('动态组件接到数据',formData);
+    console.log('动态组件接到数据',pageType);
+    setPageType(pageType)
+  };
   
     const [DictOptions, setDictOptions] = useState({
       leaveTypeOptions: [],
@@ -242,159 +254,169 @@ import {
     // 将ref绑定到组件的某个属性上
     useImperativeHandle(ref, () => ({
       returnData,
+      initData,
     }));
-  
-    return (
-      <ScrollView style={(flex = 1)}>
-        {/* 表单start */}
-        <View>
-          {/* 外出事由 */}
-        <View style={[{backgroundColor: 'white'}]}>
-            <View style={[formItemStyles.label]}>
-              <Text style={formItemStyles.lableFont}>外出事由<Text style={{ color: "red" }}>*</Text></Text>
-            </View>
-            <TextInput
-              style={formItemStyles.inputArea}
-              placeholderTextColor={'#9EA0A4'}
-              placeholder="请填写外出事由"
-              onChangeText={text => {
-                setFormValue({...formValue, reason: text});
-              }}
-              multiline={true}></TextInput>
-          </View>
-  
-          {/* 开始时间 */}
-          <FormSelectItem
-            data={undefined}
-            items={{}}
-            label="开始时间"
-            type="date"
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setFormValue({...formValue, startTime: text});
-            }}
-          />
-  
-          {/* 结束时间 */}
-          <FormSelectItem
-            data={undefined}
-            items={{}}
-            label="结束时间"
-            type="date"
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setFormValue({...formValue, endTime: text});
-            }}
-          />
-  
-          {/* 外出时长 */}
-          <FormSelectItem
-            data={{}}
-            items={{}}
-            label="外出时长"
-            rightLabel="天"
-            type="num"
-            require={true}
-            onChangeText={text => {
-              setFormValue({...formValue, duration: text});
-            }}
-          />
-  
-          <View style={formItemStyles.empty} />
-  
-          {/* 说明附件 */}
-          {/* <View style={{backgroundColor: 'white'}}>
-            <View style={[formItemStyles.label]}>
-              <View style={{marginRight: 30, flexDirection: 'row'}}>
-                <Text style={formItemStyles.lableFont}>附件说明</Text>
+    if (pageType == 'detail') {
+      return(
+        <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+        <Text>外出申请详情</Text>
+        </ScrollView>
+        )
+    }else{
+       return (
+        <ScrollView style={(flex = 1)}>
+          {/* 表单start */}
+          <View>
+            {/* 外出事由 */}
+          <View style={[{backgroundColor: 'white'}]}>
+              <View style={[formItemStyles.label]}>
+                <Text style={formItemStyles.lableFont}>外出事由<Text style={{ color: "red" }}>*</Text></Text>
               </View>
-              <TouchableOpacity
-                style={formItemStyles.picker}
-                onPress={() => onClickSelectButton('upLoad')}>
-                <View style={{flex: 1}}></View>
-  
-                <Text
-                  style={{
-                    fontFamily: 'iconfont',
-                    color: '#999999',
-                    fontSize: 20,
-                  }}>
-                  {'\ue6ea'}
-                </Text>
-              </TouchableOpacity>
+              <TextInput
+                style={formItemStyles.inputArea}
+                placeholderTextColor={'#9EA0A4'}
+                placeholder="请填写外出事由"
+                onChangeText={text => {
+                  setFormValue({...formValue, reason: text});
+                }}
+                multiline={true}></TextInput>
             </View>
-          </View> */}
-          {/* 附件预览 start*/}
-          {/* <View
-            style={[
-              {backgroundColor: 'white', paddingBottom: 10, marginBottom: 10},
-            ]}>
-            {formValue.fileList.length
-              ? formValue.fileList.map(item => {
-                  return (
-                    <View style={stylesFile.fileItem} key={item.path}>
-                      <View style={stylesFile.fileItemLeft}>
-                        <Icon source="file" size={60} />
-                      </View>
-                      <View style={stylesFile.fileItemMiddle}>
-                        <Text
-                          style={stylesFile.fileItemMiddleTop}
-                          numberOfLines={1}
-                          ellipsizeMode="tail">
-                          {item.name}
-                        </Text>
-                        <Text style={stylesFile.fileItemMiddleBottom}>
-                          {item.size}
-                        </Text>
-                      </View>
-                      <TouchableOpacity
-                        style={stylesFile.fileItemRight}
-                        onPress={() => removeFile(item)}>
-                        <Icon source="close" size={30} />
-                      </TouchableOpacity>
-                    </View>
-                  );
-                })
-              : ''}
-          </View> */}
-          {/* 附件预览 end*/}
-        </View>
-  
-        {/* 表单end */}
-  
-        {/* 选择框，不用管 */}
-        <View style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}>
-          <Picker
-            ref={pickerRef}
-            onValueChange={itemValue => handleClickSelect(itemValue)}>
-            <Picker.Item
-              label=""
-              value=""
-              enabled={false}
-              style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}
+    
+            {/* 开始时间 */}
+            <FormSelectItem
+              data={undefined}
+              items={{}}
+              label="开始时间"
+              type="date"
+              require={true}
+              spliteLine={true}
+              onChangeText={text => {
+                setFormValue({...formValue, startTime: text});
+              }}
             />
-  
-            {selecteOption.map(item => {
-              return (
-                <Picker.Item
-                  label={item.label}
-                  value={item.value}
-                  key={item.value}
-                />
-              );
-            })}
-            <Picker.Item
-              label=""
-              value=""
-              enabled={false}
-              style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}
+    
+            {/* 结束时间 */}
+            <FormSelectItem
+              data={undefined}
+              items={{}}
+              label="结束时间"
+              type="date"
+              require={true}
+              spliteLine={true}
+              onChangeText={text => {
+                setFormValue({...formValue, endTime: text});
+              }}
             />
-          </Picker>
-        </View>
-      </ScrollView>
-    );
+    
+            {/* 外出时长 */}
+            <FormSelectItem
+              data={{}}
+              items={{}}
+              label="外出时长"
+              rightLabel="天"
+              type="num"
+              require={true}
+              onChangeText={text => {
+                setFormValue({...formValue, duration: text});
+              }}
+            />
+    
+            <View style={formItemStyles.empty} />
+    
+            {/* 说明附件 */}
+            {/* <View style={{backgroundColor: 'white'}}>
+              <View style={[formItemStyles.label]}>
+                <View style={{marginRight: 30, flexDirection: 'row'}}>
+                  <Text style={formItemStyles.lableFont}>附件说明</Text>
+                </View>
+                <TouchableOpacity
+                  style={formItemStyles.picker}
+                  onPress={() => onClickSelectButton('upLoad')}>
+                  <View style={{flex: 1}}></View>
+    
+                  <Text
+                    style={{
+                      fontFamily: 'iconfont',
+                      color: '#999999',
+                      fontSize: 20,
+                    }}>
+                    {'\ue6ea'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View> */}
+            {/* 附件预览 start*/}
+            {/* <View
+              style={[
+                {backgroundColor: 'white', paddingBottom: 10, marginBottom: 10},
+              ]}>
+              {formValue.fileList.length
+                ? formValue.fileList.map(item => {
+                    return (
+                      <View style={stylesFile.fileItem} key={item.path}>
+                        <View style={stylesFile.fileItemLeft}>
+                          <Icon source="file" size={60} />
+                        </View>
+                        <View style={stylesFile.fileItemMiddle}>
+                          <Text
+                            style={stylesFile.fileItemMiddleTop}
+                            numberOfLines={1}
+                            ellipsizeMode="tail">
+                            {item.name}
+                          </Text>
+                          <Text style={stylesFile.fileItemMiddleBottom}>
+                            {item.size}
+                          </Text>
+                        </View>
+                        <TouchableOpacity
+                          style={stylesFile.fileItemRight}
+                          onPress={() => removeFile(item)}>
+                          <Icon source="close" size={30} />
+                        </TouchableOpacity>
+                      </View>
+                    );
+                  })
+                : ''}
+            </View> */}
+            {/* 附件预览 end*/}
+          </View>
+    
+          {/* 表单end */}
+    
+          {/* 选择框，不用管 */}
+          <View style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}>
+            <Picker
+              ref={pickerRef}
+              onValueChange={itemValue => handleClickSelect(itemValue)}>
+              <Picker.Item
+                label=""
+                value=""
+                enabled={false}
+                style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}
+              />
+    
+              {selecteOption.map(item => {
+                return (
+                  <Picker.Item
+                    label={item.label}
+                    value={item.value}
+                    key={item.value}
+                  />
+                );
+              })}
+              <Picker.Item
+                label=""
+                value=""
+                enabled={false}
+                style={{opacity: 0, height: 0, position: 'fixed', bottom: 0}}
+              />
+            </Picker>
+          </View>
+        </ScrollView>
+      );
+    }
+  
+    
   });
   
   
