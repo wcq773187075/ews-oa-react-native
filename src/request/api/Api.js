@@ -97,8 +97,8 @@ export default Api={
         // 审批列表
         flowList:apiPre+'mobile/flow/processInstance/getMobileProcessDiagram/',
         // 同意
-        complate:apiPre+'flow/processInstance/complete',
+        complate:'flow/processInstance/complete',
         // 拒绝
-        reject:apiPre+'flow/processInstance/reject'
+        reject:'flow/processInstance/reject'
     }
 }

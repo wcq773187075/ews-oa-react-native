@@ -57,7 +57,7 @@ export default class ApplyFlowDetail extends Component {
               {
                 item.approvalList ? item.approvalList.map((subItem, subIndex) => {
                   {/* 动态修改左边框颜色 到谁'#99BBDE' ，未到谁'#C4C4C4',或者'#fff'(最后一个时设置) */ }
-                  return <View View style={[styles.applyFlowItem, { borderLeftColor: index == data.length - 1 ? '#fff' : item.status==-1?'#C4C4C4':'#99BBDE' }]}>
+                  return <View View key={subIndex} style={[styles.applyFlowItem, { borderLeftColor: index == data.length - 1 ? '#fff' : item.status==-1?'#C4C4C4':'#99BBDE' }]}>
                     <View style={styles.applySignBox}>
                       <View style={styles.applySignTopBox}>
                         <View style={styles.applySurnameBox}>
