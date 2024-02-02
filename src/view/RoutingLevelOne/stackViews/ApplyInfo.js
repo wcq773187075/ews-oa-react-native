@@ -283,7 +283,7 @@ const customBtnsVisible = (type) => {
 
     let params = {
       comment: passOpinion,
-      taskId: taskId,
+      taskId: taskId || undefined,
       variables: formData,
     };
     apiPost(Api.applyFlow.complate, [params]).then(res => {
@@ -328,7 +328,7 @@ const customBtnsVisible = (type) => {
       }
       let params = {
         comment: cancelOpinion,
-        taskId: taskId,
+        taskId: taskId || undefined,
         variables: formData,
       };
       apiPost(Api.applyFlow.reject, [params]).then(res => {
@@ -481,7 +481,13 @@ const handleInitiateAgain = async () => {
    * 获取流程表单
    */
   const getProcessForm = (id, taskId) => {
-    let url = Api.todo.flowForm + '?id=' + id + '&&taskId=' + taskId;
+    let url;
+    if(taskId){
+      url = Api.todo.flowForm + '?id=' + id + '&&taskId=' + taskId;
+    }else{
+      url = Api.todo.flowForm + '?id=' + id;
+    }
+
     apiGet(url).then(res => {
       if (res.data.success) {
         let processDetail = res.data.data;
@@ -539,7 +545,7 @@ const handleInitiateAgain = async () => {
 
     getDict();
     let url = Api.todo.detail + routeId;
-    apiGet(url, {taskId: routeTaskId}).then(res => {
+    apiGet(url, {taskId: routeTaskId || undefined}).then(res => {
       if (res.data.success) {
         console.log( '详情数据',res.data.data);
         let detail = res.data.data;
