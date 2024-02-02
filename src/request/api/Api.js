@@ -77,8 +77,12 @@ export default Api={
     },
     //我的待办
     todo:{
-        // 列表
+        // 列表：待处理
         list:'flow/processInstance/todo/list',
+        // 列表：抄送
+        listCopy:'flow/processInstance/copy/list',
+        // 列表：处理完成
+        listComplete:'flow/processInstance/complete/list',
         // 模块类型
         moduleType:apiPre+'flow/group/findAll',
         // 详情

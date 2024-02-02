@@ -8,6 +8,7 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/
 import Api from '../../request/api/Api';
 import { apiGet, apiPost } from '../../request/http';
 import PickerItem from '../component/PickerItem';
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 
 const MyToDoList = ({ route, navigation }) => {
 
@@ -48,9 +49,6 @@ const MyToDoList = ({ route, navigation }) => {
     );
   }
 
-
-
-
   const [dictList, setDictList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
@@ -77,40 +75,61 @@ const MyToDoList = ({ route, navigation }) => {
     example: example
   })
 
-
-
   // console.log(route)
   // if (route.params) {
   //   const { inputStr } = route.params;
   //   console.log('子页面结果',inputStr)
   //   setExample({ ...example, itemTitle: inputStr })
   // }
-  useEffect(() => {
-    if (route.params) {
-      const { inputStr } = route.params;
-      console.log('子页面结果', inputStr)
+
+  useEffect(()=>{
+    if(route.params.inputStr){
+      const inputStr  = route.params.inputStr;
+      console.log('子页面收到的：', inputStr)
       if (example.itemTitle != inputStr) {
         setExample({ ...example, itemTitle: inputStr })
         setParam((old) => { old.example = example; return old })
         // setParam((old) => { old.page = 1; return old; })
         toSearch()
       }
-    }
-    navigation.addListener('tabPress', (e) => {
+    }    
+  },[route.params])
+  // useEffect(() => {
+  //   if (route.params) {
+  //     const { inputStr } = route.params;
+  //     console.log('子页面收到的：', inputStr)
+  //     if (example.itemTitle != inputStr) {
+  //       setExample({ ...example, itemTitle: inputStr })
+  //       setParam((old) => { old.example = example; return old })
+  //       // setParam((old) => { old.page = 1; return old; })
+  //       toSearch()
+  //     }
+  //   }
+  //   // navigation.addListener('tabPress', (e) => {
+  //   //   // 禁止默认行为
+  //   //   e.preventDefault();
+  //   //   console.log('监听tabs:',JSON.stringify(e));
+      
+  //   //   // const route = e.state.routes[e.state.index];  
 
-      console.log('监听tabs:', e);
-      // 禁止默认行为
-      // e.preventDefault();
-    });
-  });
+  //   //   const inputStr = props.route.params.inputStr; // 获取子路由的参数  
+  //   //   console.log(inputStr); // 打印参数  
+
+    
+  //   //   // const { inputStr } = route.params;
+  //   //   // 禁止默认行为
+  //   //   // e.preventDefault();
+     
+  //   // });
+  // },[route.params]);
 
 
   // setExample({...example,category:''})
   const listRequest = (type) => {
-    console.log('请求查询参数：params', param)
+    // console.log('请求查询参数：params', param)
     apiPost(Api.todo.list, param).then((res) => {
       if (res.data.success) {
-        console.log('查询结果：', res.data.data.result)
+        // console.log('查询结果：', res.data.data.result)
         if (type) {
           const finalData = resultData.concat(res.data.data.result)
           if (finalData.length < 5) setHasMoreData(false)
@@ -122,8 +141,8 @@ const MyToDoList = ({ route, navigation }) => {
       } else {
         Alert.alert("信息获取异常")
       }
-      console.log('查询参数：example', example)
-      console.log('查询参数：param', param)
+      // console.log('查询参数：example', example)
+      // console.log('查询参数：param', param)
     })
   }
 
@@ -136,6 +155,11 @@ const MyToDoList = ({ route, navigation }) => {
     getDict();
     listRequest();
   }, [])
+
+  useEffect(() => {
+    setParam((old) => { old.example = example; return old })
+  }, [example])
+
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
@@ -225,15 +249,20 @@ const MyToDoList = ({ route, navigation }) => {
     // flowType事项类型（流程类型）
 
     <View>
+
+
+      {/* setParam((old) => { old.example = example; return old }) */}
       <View style={styles.pickers}>
+        {/* setExample({ ...example, instanceStatus: text }); */}
+        {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
-          setExample({ ...example, instanceStatus: text });toSearch()
+          setExample({ ...example, instanceStatus: text }); toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
-          setExample({ ...example, category: text });toSearch()
+          setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-          setExample({ ...example, urgencyDegree: text });toSearch()
+          setExample({ ...example, urgencyDegree: text }); toSearch()
         }}></PickerItem>
       </View>
 
