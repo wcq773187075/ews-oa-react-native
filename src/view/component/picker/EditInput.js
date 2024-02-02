@@ -12,6 +12,7 @@ const EditInput = ({ label, content, onChangeText, placeholder }) => {
           style={[styles.content]}
           onChangeText={onChangeText}
           value={content}
+          placeholderTextColor={'#9EA0A4'}
         />
       </View>
       <SpliteLine style={styles.line} />
