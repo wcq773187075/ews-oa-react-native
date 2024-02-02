@@ -53,7 +53,7 @@ const FundApply = forwardRef((props, ref) => {
     }
     const gradeClass =(grade)=>{
         if(!grade)return;
-        apiGet(Api.moralEdu.gradeClass+grade).then((res)=>{
+        apiGet(Api.moralEdu.gradeClassById+grade).then((res)=>{
             if(res.data.success){
                 let datass = [];
                 datass = res.data.data;

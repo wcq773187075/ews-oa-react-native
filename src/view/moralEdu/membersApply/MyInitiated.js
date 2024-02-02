@@ -6,6 +6,7 @@ import BottomLine from '../../component/BottomLine';
 import { apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 
+
   const submitTime = [
     { label: '全部', value: 'all' },
     { label: '近七日', value: 'seven' },
@@ -62,7 +63,7 @@ const MyInitiated =({navigation})=>{
           <Text style={styles.word}>申请类型：团员申请</Text>
           <View style={styles.content}>
               <Text style={styles.word}>活动时间：{title.created}</Text>
-              <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.flowStatus)}</Text>
+              <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
   
@@ -80,14 +81,16 @@ const MyInitiated =({navigation})=>{
     page:page,
     size:5,
     query:[],
+    example:{
+      category:'tysq'
+    },
     sorters:[{
       property:'urgencyDegree',
       direction: 'DESC'
     }]
   })
   const listRequest=(type)=>{
-    console.log('--------------------'+JSON.stringify(param)+'0000000000000000000'+type)
-    apiPost(Api.moralEdu.myInitMember, param).then((res)=>{
+    apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
           const finalData = resultData.concat(res.data.data.result)
@@ -112,13 +115,17 @@ const MyInitiated =({navigation})=>{
     listRequest();
   }, [])
   // 传入路由名称，跳转
-  const navigationGo = (path, id) => {
-    if (path) {
-      navigation.navigate(path, {id:id});
-    }
+  const navigationGo = (id, taskId) => {
+    navigation.navigate('ApplyInfo', {
+      id: id,
+      taskId: taskId==null?'':taskId,
+      category: 'tysq',
+      title: '团员申请',
+      backPath: 'MemberApply',
+    })
   };
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={()=>{navigationGo('NoonBreakDetail', item.id)}}><Item title={item} /></TouchableOpacity>
+    <TouchableOpacity onPress={()=>{navigationGo(item.id, item.taskId)}}><Item title={item} /></TouchableOpacity>
   );
   const loadData=()=> {
     setLoading(true);

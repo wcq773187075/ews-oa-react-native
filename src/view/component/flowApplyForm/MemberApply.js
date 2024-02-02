@@ -1,5 +1,5 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useState, useRef, forwardRef,useImperativeHandle,useEffect } from 'react'
+import React, { useState, useRef, forwardRef,useImperativeHandle,useEffect, useReducer } from 'react'
 import { Picker } from '@react-native-picker/picker';
 import { getFile, getCameraOrImage,upLoadFile } from '../upLoadFile';
 import FormSelectItem from '../FormSelectItem';
@@ -7,6 +7,8 @@ import { apiGet, apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import { dictWithLabel, getDictValueList } from '../../../request/api/dict';
 import {Icon} from 'react-native-paper';
+import DetailItem from '../../component/DetailItem';
+import Storage from '../../../Storage';
 const MemberApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
         fileList:[],
@@ -21,6 +23,7 @@ const MemberApply = forwardRef((props, ref) => {
     });
     const [testData, setTestData] = useState({ type: '', date: '2024-01-01 11:11' });
     const [gradeList,setGradeList] = useState([])
+    const [pageType, setPageType] = useState('add');
     const [classList,setClassList] = useState([])
     const [studentList,setStudentList] = useState([])
     const [selectedValue, setSelectedValue] = useState(null);
@@ -33,6 +36,16 @@ const MemberApply = forwardRef((props, ref) => {
         class:'',
         student:''
     })
+    const initData =  (formData, pageType = 'add') => {
+        console.log('动态组件接到数据',pageType);
+        setPageType(pageType);
+        Storage.get('userInfo').then(userInfoDetail=>{
+            formData.submitor = userInfoDetail.name;
+            formData.department = userInfoDetail.departmentName
+           })
+        
+        setFormValue((old)=>{old = formData; return old;})
+      };
     const getDict = async () => {
         const dicts = await getDictValueList(['studentPosition', 'sex'])
         setDictList(dicts);
@@ -44,24 +57,26 @@ const MemberApply = forwardRef((props, ref) => {
                 datas = res.data.data;
                     datas.map((item)=>{
                         item.label=item.gradeName;
-                        item.value = item.id;
+                        item.value = JSON.stringify(item)
                         return item;
                     });
                 setGradeList(datas.sort((a,b)=>b.gradeNum-a.gradeNum));
             } else{
               Alert.alert("年级信息获取异常")
+              
             }
           })  
     }
-    const gradeClass =(classId)=>{
-        if(!classId)return;
-        apiGet(Api.moralEdu.gradeClass+classId).then((res)=>{
+    const gradeClass =(gradeId)=>{
+        if(!gradeId)return;
+        
+        apiGet(Api.moralEdu.gradeClassById+gradeId).then((res)=>{
             if(res.data.success){
                 let datass = [];
                 datass = res.data.data;
                     datass.map((item)=>{
                         item.label=item.className;
-                        item.value = item.id
+                        item.value = JSON.stringify(item)
                         return item;
                     });
                 
@@ -167,6 +182,7 @@ const MemberApply = forwardRef((props, ref) => {
   // 将ref绑定到组件的某个属性上
   useImperativeHandle(ref, () => ({
     returnData,
+    initData
   }));
   /**
    * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
@@ -199,7 +215,7 @@ const MemberApply = forwardRef((props, ref) => {
 
       return false;
     }
-    if (!formValue.studentName) {
+    if (!formValue.studentId) {
       Alert.alert('请选择学生姓名');
 
       return false;
@@ -214,6 +230,22 @@ const MemberApply = forwardRef((props, ref) => {
     let params = {...formValue};
     return params;
   };
+  if(pageType==='detail'){
+    return (
+        <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+          <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
+          <DetailItem title='提交时间' detail={formValue.itemNo}></DetailItem>
+          <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
+          <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
+          <DetailItem title='申请班级' detail=''></DetailItem>
+          <DetailItem title='学生姓名' detail=''></DetailItem>
+          <DetailItem title='学生性别' detail=''></DetailItem>
+          <DetailItem title='班级职务' detail=''></DetailItem>
+          <DetailItem title='学生介绍' detail=''></DetailItem>
+          <DetailItem title='附件说明' detail=''></DetailItem>
+        </ScrollView>
+        )
+  } else{
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />
@@ -227,8 +259,11 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={(text) => {
-                          setFormValue({...formValue, classId: '', grade:text, studentId:''});
-                          gradeClass(text);
+                        if(text!=null){
+                            const obj = JSON.parse(text)
+                            setFormValue({...formValue, classId: '', grade:gradeId, studentId:''});
+                            gradeClass(gradeId);
+                        }
                       }}
                     />
                     <FormSelectItem
@@ -239,7 +274,8 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                          setFormValue({...formValue, classId: text, studentId:''});
+                          const classInfo = JSON.parse(text);
+                          setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
                           classStudent(text);
                       }}
                     />
@@ -354,6 +390,7 @@ const MemberApply = forwardRef((props, ref) => {
         </ScrollView>
 
     )
+                }  
 })
 
 const styles = StyleSheet.create({
