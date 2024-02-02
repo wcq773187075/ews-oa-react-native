@@ -4,7 +4,7 @@ import PropTypes from 'prop-types'
 let goldenRatio = 0.618//黄金比例
 export default class Button extends Component {
     static defaultProps = {
-        bgColor:'#000',
+        bgColor:'#007EFF',
         fColor:'#fff',
         size:10
     };

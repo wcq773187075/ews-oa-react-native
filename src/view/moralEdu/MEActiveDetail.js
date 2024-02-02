@@ -97,7 +97,8 @@ const styles = StyleSheet.create({
         paddingBottom: 15,
         paddingRight: 15,
         fontSize: 16,
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        lineHeight:24
     },
     titleName: {
         paddingBottom: 10,

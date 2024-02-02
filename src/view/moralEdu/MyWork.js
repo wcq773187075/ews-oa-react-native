@@ -1,36 +1,42 @@
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import CalendarStrip from 'react-native-calendar-strip';
 import 'moment/locale/zh-cn'
 import SpliteLine from '../component/SpliteLine';
+import { apiGet, apiPost } from '../../request/http';
+import Api from '../../request/api/Api';
+import { format } from 'date-fns';
 
-const MyWork = () => {
-  const events = [
-    { id: '1', start: new Date('2024-01-20T09:00'), end: new Date('2024-01-20T10:00') },
-    { id: '2', start: new Date('2024-01-20T14:00'), end: new Date('2024-01-20T15:00') },
-    { id: '1', start: new Date('2024-01-20T09:00'), end: new Date('2024-01-20T10:00') },
-    { id: '2', start: new Date('2024-01-20T14:00'), end: new Date('2024-01-20T15:00') },
-    { id: '1', start: new Date('2024-01-20T09:00'), end: new Date('2024-01-20T10:00') },
-    { id: '2', start: new Date('2024-01-20T14:00'), end: new Date('2024-01-20T15:00') },
-  ];
-  const items = [
-
-    {
-      title: 'My Event',
-      start: new Date('2024-01-20T14:00'), // 2023年6月15日 10:00
-      id: '12',
-      end: new Date('2024-01-20T14:00')
-    },
-
-    // ... 其他事件项  
-
-  ];
+const Mywork = ({ route }) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const marks = ['2024-01-18', '2024-01-17']
+  const [day, setDay] = useState(0);
+  const marks = []
+  const [dataObj, setDataObj] = useState({ mainTeacher: {}, assistant: {}, classSubjectTeacherList: [] });
+  const [dataList, setDataList] = useState([]);
+  useEffect(() => {
+    var now =new Date();
+    fetchData(format(now, 'yyyy-MM-dd'), format(now, 'yyyy-MM-dd'));
+  }, []);
+
+  const fetchData = (startTime, endTime) => {
+    let param={ page: 1, pageSize: 100, times: startTime + "~" + endTime }
+    console.log(param);
+    apiPost(Api.moralEdu.myWork, param).then((res) => {
+      if (res.data.success) {
+        var list=res.data.data.result
+        list.reverse();
+        setDataList(list)
+      } else {
+        Alert.alert('提示', res.data.msg);
+      }
+    });
+  }
+
+
   return (
     <View>
-       <CalendarStrip
-        scrollable
+      <CalendarStrip
+        scrollable={false}
         calendarAnimation={{ type: 'sequence', duration: 30 }}
         daySelectionAnimation={{ type: 'background', duration: 300, highlightColor: '#9265DC' }}
         style={{ height: 100, paddingTop: 20, paddingBottom: 10 }}
@@ -45,45 +51,60 @@ const MyWork = () => {
         markedDates={marks}
         selectedDate={selectedDate}
         useIsoWeekday={true}
+        onDateSelected={(date) => {
+          setSelectedDate(date);
+          setDay(date.day() - 1)
+          fetchData(format(date.toLocaleString(), 'yyyy-MM-dd'), format(date.toLocaleString(), 'yyyy-MM-dd'));
+        }}
+        onWeekChanged={(start, end) => {
+          // Alert.alert('周',format(start.toLocaleString(),'yyyy-MM-dd')+"~"+JSON.stringify(end))
+
+
+        }}
       />
-    <ScrollView  >
+      <ScrollView  >
 
-     
 
-      <View style={[styles.container]}>
-        {
-          events.map((item, index) => {
-            return (<View key={index}>
 
-              <View style={{ backgroundColor: 'white' }}>
+        <View style={[styles.container]}>
+          {
+            dataList.map((item, index) => {
+              if (item.startDate) {
 
-              <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
-              <Text style={styles.icon} >{'\ue6c8'}</Text>
-                  <Text style={{color:'#7b7b7b',fontSize:14}}>8:10-08:50</Text>
-                </View>
 
-                <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
-                  <Text style={[styles.label,{width:'25%',color:"#101010",fontSize:16}]}>语文</Text>
-                  <Text style={[styles.content]}>班级：2023级一班</Text>
-                </View>
-                <SpliteLine style={styles.line} />
-              </View>
+                return (<View key={index}>
+                  <View style={{ backgroundColor: 'white' }}>
 
-            </View>)
-          })
-        }
+                    <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
+                      <Text style={[styles.icon,{color: item.status!='已完成'?'#FF7E00':'#007EFF',}]} >{'\ue605'}</Text>
+                      <Text style={{ color: '#7b7b7b', fontSize: 14 }}>{format(item.startDate,'HH:mm')}-{format(item.endDate,'HH:mm')}</Text>
+                    </View>
 
-      </View>
-    </ScrollView>
+                    <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
+                      <Text style={[styles.label, { width: '25%', color: "#101010", fontSize: 16 }]}>{item.subject}</Text>
+                      <Text style={[styles.content]}>班级：{item.content}</Text>
+                    </View>
+                    <SpliteLine style={styles.line} />
+                  </View>
+
+                </View>)
+              }
+            })
+          }
+
+
+        </View>
+        <View style={{ paddingBottom: 100 }}></View>
+      </ScrollView>
     </View>
 
   )
 }
 
-export default MyWork
+export default Mywork
 
 const styles = StyleSheet.create({
-  icon:{ fontFamily: "iconfont", color: "#007EFF", fontSize: 20, paddingRight: 10,paddingLeft:20 },
+  icon: { fontFamily: "iconfont", fontSize: 20, paddingRight: 10, paddingLeft: 20 },
   container: {
     paddingTop: 10
   },
@@ -106,17 +127,17 @@ const styles = StyleSheet.create({
     color: 'white',
 
   },
-  line:{
-    paddingLeft:20,
-    paddingRight:20
-},
-label:{
-    paddingLeft:47,
-    fontSize:16,
-},
-content:{
-  color:"#101010",
-  fontSize:16
-}
+  line: {
+    paddingLeft: 20,
+    paddingRight: 20
+  },
+  label: {
+    paddingLeft: 47,
+    fontSize: 16,
+  },
+  content: {
+    color: "#101010",
+    fontSize: 16
+  }
 
 });

@@ -122,6 +122,7 @@ import notifee, {
   EventType,
   AuthorizationStatus,
 } from '@notifee/react-native';
+import ClassSelecter from './src/view/component/ClassSelecter';
 
 
 
@@ -1223,6 +1224,10 @@ function App() {
             name="ClassWorkDetail"
             component={ClassWorkDetail}
             options={{ title: '班级检查' }}></Stack.Screen>
+             <Stack.Screen
+            name="ClassSelecter"
+            component={ClassSelecter}
+            options={{ title: '选择班级' }}></Stack.Screen>
           <Stack.Screen
             name="MEActiveList"
             component={MEActiveList}

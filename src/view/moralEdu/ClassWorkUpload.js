@@ -6,8 +6,8 @@ import ClassWorkUploadSelectItem from './component/ClassWorkUploadSelectItem';
 import { dictWithLabel, getDictValueList } from '../../request/api/dict';
 import { format } from 'date-fns';
 
-const ClassWorkUpload = () => {
-    const [data, setData] = useState({ type: '' ,date:format(new Date(),'yyyy-MM-dd HH:mm')});
+const ClassWorkUpload = ({route,navigation}) => {
+    const [data, setData] = useState({ type: '' ,date:format(new Date(),'yyyy-MM-dd HH:mm'),classes:[]});
 
     const [dictList, setDictList] = useState([]);
 
@@ -19,6 +19,14 @@ const ClassWorkUpload = () => {
       useEffect(()=>{
         getDict();
       },[]);
+
+      useEffect(()=>{
+        console.log("route",route)
+        if(route.params&&route.params.from =='ClassSelecter'){
+
+            setData({...data,classes:route.params.data.classList})
+        }
+      },[route.params]);
 
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
@@ -41,14 +49,10 @@ const ClassWorkUpload = () => {
                 <View style={styles.empty} />
                <ClassWorkUploadSelectItem data={data.num}  label='获取积分' type='num' require={true}  onchange={(value)=>{setData({...data,type:value})}}/>
                <View style={styles.empty} />
-               <ClassWorkUploadSelectItem data={data.class} items={dictWithLabel(dictList['classCheckType'])} label='对应班级' type='select' require={true}  onchange={(value)=>{setData({...data,class:value})}} />
-
-
-
+               <ClassWorkUploadSelectItem data={data.classes.length+"个"} items={data.classes} label='对应班级' navigation={navigation}
+                type='classSelect' require={true} />
 
             </ScrollView>
-
-
 
             <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
                 <View style={styles.editBtn}>

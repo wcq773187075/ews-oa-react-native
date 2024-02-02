@@ -5,7 +5,7 @@ import 'moment/locale/zh-cn'
 import SpliteLine from '../component/SpliteLine';
 import { apiGet, apiPost } from '../../request/http';
 import Api from '../../request/api/Api';
-import { da } from 'date-fns/locale';
+import { format } from 'date-fns';
 
 const TabTimetable = ({route}) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -14,36 +14,26 @@ const TabTimetable = ({route}) => {
   const [dataObj, setDataObj] = useState({ mainTeacher: {}, assistant: {}, classSubjectTeacherList: [] });
   const [dataList, setDataList] = useState([]);
 
-  useEffect(() => {  
-    // 在这里手动触发组件的重新渲染  
-    // 可以使用 setCount 函数来更新状态  
-    // 也可以直接调用 this.forceUpdate() 方法来强制更新组件  
-    console.log("obj",route.params.id);
+  // useEffect(() => {  
+  //   // 在这里手动触发组件的重新渲染  
+  //   // 可以使用 setCount 函数来更新状态  
+  //   // 也可以直接调用 this.forceUpdate() 方法来强制更新组件  
+  //   console.log("obj",route.params.id);
      
-  },[route.params.id]); // 将 count 作为依赖数组传入 useEffect 钩子函数  
-  useEffect(() => {
-        apiPost(Api.moralEdu.classSchedule, { "classId": route.params.id, "teacherId": null, "subjectId": null, "times": "2024-01-29~2024-02-04" }).then((res) => {
-          if (res.data.success) {
-            console.log("json")
-            // console.log(JSON.stringify(res.data.data))
+  // },[route.params.id]); // 将 count 作为依赖数组传入 useEffect 钩子函数  
+  // useEffect(() => {
+  // }, []);
 
-            // var data = [];
-            // res.data.data.forEach(element => {
-            //   console.log(element.data[0])
-            //  if(element.data[0].length>0){ data.concat(element.data[0])}
-            // });
-
-            console.log("11222")
-            // console.log(data)
-
-            setDataList(res.data.data)
-          } else {
-            Alert.alert('提示', res.data.msg);
-          }
-    });
-
-
-  }, []);
+  const fetchData=(startTime,endTime)=>{
+    apiPost(Api.moralEdu.classSchedule, { "classId": route.params.id, "teacherId": null, "subjectId": null, "times": startTime+"~"+endTime }).then((res) => {
+      if (res.data.success) {
+        console.log("json")
+        setDataList(res.data.data)
+      } else {
+        Alert.alert('提示', res.data.msg);
+      }
+});
+  }
 
 
   return (
@@ -69,7 +59,11 @@ const TabTimetable = ({route}) => {
            setDay(date.day()-1) 
            if(date.day()==0){setDay(6)}
           }}
-      // onWeekChanged={(start,end)=>{Alert.alert('周',JSON.stringify(start)+"~"+JSON.stringify(end))}}
+       onWeekChanged={(start,end)=>{
+        // Alert.alert('周',format(start.toLocaleString(),'yyyy-MM-dd')+"~"+JSON.stringify(end))
+
+        fetchData(format(start.toLocaleString(),'yyyy-MM-dd'),format(end.toLocaleString(),'yyyy-MM-dd'));
+      }}
       />
       <ScrollView  >
 

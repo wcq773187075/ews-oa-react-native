@@ -3,7 +3,7 @@ import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from '../../component/MyDatePicker';
-const ClassWorkUploadSelectItem = ({ data, items, label, require, type,onchange}) => {
+const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onchange, navigation }) => {
     return (
         <View>
             <View style={[styles.background]}>
@@ -19,11 +19,11 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type,onchange}
                                 <RNPickerSelect placeholder={{
                                     label: '请选择',
                                     value: null,
-                                     color: '#ccc',
+                                    color: '#ccc',
                                 }}
                                     value={data}
                                     showPicker={true}
-                                    placeholderTextColor={ '#9EA0A4'}
+                                    placeholderTextColor={'#9EA0A4'}
                                     onValueChange={onchange}
                                     items={items}
                                     style={pickerSelectStyles}
@@ -42,14 +42,24 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type,onchange}
                     }
                     {
                         type == 'date' && <View style={styles.picker}>
-                            <MyDatePicker placeholder="请选择" value={data} onConfirm={onchange} style={{flex:1}} fontStyle={{fontSize:15,padding:15}} />
-                    
+                            <MyDatePicker placeholder="请选择" value={data} onConfirm={onchange} style={{ flex: 1 }} fontStyle={{ fontSize: 15, padding: 15 }} />
+
                             <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
                         </View>
                     }
                     {
+                        type == 'classSelect' &&
+                        <TouchableOpacity style={styles.picker} onPress={() => { navigation.navigate('ClassSelecter',{from:'ClassWorkUpload',data:items}) }} >
+                            {/* <View > */}
+                                <Text style={{ padding:15, flex: 1, fontSize: 15,color:items.length>0?'#000':'#ccc'}} placeholder='请填写'>{items.length>0?items.length+'个':'请选择'}</Text>
+                                <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
+                            {/* </View> */}
+                        </TouchableOpacity>
+
+                    }
+                    {
                         type == 'num' && <View style={styles.picker}>
-                            <TextInput  onchange={onchange} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}} placeholder='请填写' placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
+                            <TextInput onchange={onchange} style={{ padding: Platform.OS == 'ios' ? 15 : 10, flex: 1, fontSize: 15 }} placeholder='请填写' placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >分</Text>
                         </View>
                     }
@@ -63,7 +73,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type,onchange}
 export default ClassWorkUploadSelectItem
 const styles = StyleSheet.create({
     label: {
-        flexDirection: "row", alignItems: 'center', paddingLeft:15, flex: 1
+        flexDirection: "row", alignItems: 'center', paddingLeft: 15, flex: 1
     },
     picker: {
         flexDirection: "row", alignItems: 'center', flex: 1
@@ -77,19 +87,19 @@ const styles = StyleSheet.create({
     },
     lableFont: {
         color: '#000000',
-        fontSize:15
+        fontSize: 15
     },
     inputIOS: {
         fontSize: 15,
-        padding:15
+        padding: 15
     },
     inputAndroid: {
         fontSize: 15,
-        padding:10
+        padding: 10
     },
 })
 const pickerSelectStyles = {
     inputAndroid: {
-      color: '#101010', // 设置选中后文本颜色为黑色
+        color: '#101010', // 设置选中后文本颜色为黑色
     },
-  };
+};
