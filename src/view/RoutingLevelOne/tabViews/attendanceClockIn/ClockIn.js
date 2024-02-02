@@ -476,7 +476,7 @@ export default function ClockIn({navigation}) {
    */
   const toOvertimeApplication = () => {
       navigation.navigate('ApplyAdd',{
-        category: 'ycsq',
+        category: 'wcsq',
         title:'外出申请',
         backPath:'AattendanceClockInTabs'
       });
