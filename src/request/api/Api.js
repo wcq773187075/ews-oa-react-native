@@ -1,5 +1,9 @@
 const apiPre='oa/';
 export default Api={
+    flow:{
+        //我的申请
+        myProcess:'flow/processInstance/myProcess?hasVars=true'
+    },
     party:{
         //组织生活列表
         orglifeList: apiPre+'party/life/partylist',
@@ -13,10 +17,6 @@ export default Api={
         publicList: apiPre+'party/public/list',
         //党务公开详情
         publicDetail: apiPre+'party/public/detail/',
-        //党务学习列表
-        studyList: 'flow/processInstance/myProcess?hasVars=true',
-        //我发起的党务活动
-        orgApplyList:'flow/processInstance/myProcess?hasVars=true',
         //党务活动请假关联活动
         relationOrg:apiPre+'party/leave/activitylist?type='
     },
@@ -55,6 +55,8 @@ export default Api={
         noFinishedGrade: apiPre+'grade/combo/type?type=1',
         //根据年级获取班级
         gradeClass: apiPre+'grade/classes?gradeNum=',
+        //根据年级id获取班级
+        gradeClassById:apiPre+'grade/classes/',
         //根据班级获取学生信息
         classStudent:apiPre+'student/list',
 
@@ -62,8 +64,6 @@ export default Api={
         myInitMember: apiPre+'member/apply/mine/list',
         //资助我发起的
         myInitFund: apiPre+'student/funding/mine/list',
-        //学籍管理我发起的
-        myInitSchoolRoll:'flow/processInstance/myProcess?hasVars=true'
     },
     // 我的
     my:{
