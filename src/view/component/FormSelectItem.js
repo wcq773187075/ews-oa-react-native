@@ -30,6 +30,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                                     useNativeAndroidPickerStyle={false}
                                     // pickerProps={{mode:'dropdown'}}
                                     style={pickerSelectStyles}
+                                    doneText="确认"
                                     // textInputProps={Platform.OS === 'ios'
                                     //     ? styles.inputIOS
                                     //     : styles.inputAndroid}

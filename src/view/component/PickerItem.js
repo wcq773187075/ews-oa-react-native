@@ -16,6 +16,7 @@ const PickerItem = ({ label, content, onChangeText, list, placeholder }) => {
                 value={content}
                 onValueChange={onChangeText}
                 items={list}
+                doneText="确认"
                 // pickerProps={{mode:'dropdown'}}
                 textInputProps={{ fontSize: 16 }}
             />
