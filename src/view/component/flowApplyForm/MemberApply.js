@@ -228,7 +228,6 @@ const MemberApply = forwardRef((props, ref) => {
    */
   const handleFormData = () => {
     let params = {...formValue};
-    console.log('dddddddddddddddddddddddddd'+JSON.stringify(params))
     return params;
   };
   if(pageType==='detail'){
@@ -249,8 +248,7 @@ const MemberApply = forwardRef((props, ref) => {
   } else{
     return (
         <ScrollView style={styles.container}>
-            <View style={styles.empty} />
-            <View>
+            <View>  
                 
                 <FormSelectItem
                       data={formData.grade}
@@ -334,7 +332,7 @@ const MemberApply = forwardRef((props, ref) => {
                 ></TextInput>
             </View>
 
-            <TouchableOpacity
+            {/* <TouchableOpacity
                 style={[styles.formItem, { marginTop: 10 }]}
                 onPress={() => onClickSelectButton('upLoad')}>
                 <Text style={styles.formItemTitleText}>说明附件</Text>
@@ -368,9 +366,9 @@ const MemberApply = forwardRef((props, ref) => {
                         );
                     })
                     : ''}
-            </View>
+            </View> */}
             {/* 选择框，不用管 */}
-            <View style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}>
+            {/* <View style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}>
                 <Picker
                     ref={pickerRef}
                     onValueChange={itemValue => handleClickSelect(itemValue)}>
@@ -397,7 +395,7 @@ const MemberApply = forwardRef((props, ref) => {
                         style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}
                     />
                 </Picker>
-            </View>
+            </View> */}
         </ScrollView>
 
     )
