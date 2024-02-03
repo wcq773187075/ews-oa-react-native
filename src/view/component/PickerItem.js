@@ -1,4 +1,4 @@
-import { Text, StyleSheet, View, TextInput,Dimensions } from 'react-native'
+import { Text, StyleSheet, View, TextInput, Dimensions } from 'react-native'
 import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 
@@ -18,7 +18,10 @@ const PickerItem = ({ label, content, onChangeText, list, placeholder }) => {
                 items={list}
                 doneText="确认"
                 // pickerProps={{mode:'dropdown'}}
-                textInputProps={{ fontSize: 16 }}
+                // textInputProps={{ fontSize: 16 }}
+                textInputProps={Platform.OS === 'ios'
+                    ? pickerSelectStyles.inputIOS
+                    : pickerSelectStyles.inputAndroid}
             />
         </View>
     )
@@ -51,11 +54,22 @@ const styles = StyleSheet.create({
         fontSize: 1,
         display: 'flex',
         justifyContent: 'center',
-        alignItems: 'center',       
+        alignItems: 'center',
+        textAlign: 'center',
+
     },
 })
 const pickerSelectStyles = {
     inputAndroid: {
         color: '#101010', // 设置选中后文本颜色为黑色
+        fontSize: 16
+
     },
+    inputIOS: {
+        // color:'#101010',
+        alignItems: 'center',
+        textAlign: 'center',
+        justifyContent: 'center',
+        fontSize: 16,
+    }
 };
