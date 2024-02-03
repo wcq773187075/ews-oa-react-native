@@ -60,7 +60,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onchange
                     }
                     {
                         type == 'num' && <View style={styles.picker}>
-                            <TextInput onchange={onchange} style={{ padding: Platform.OS == 'ios' ? 15 : 10, flex: 1, fontSize: 15 }} placeholder='请填写' placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
+                            <TextInput onchange={onchange} style={{ padding: Platform.OS == 'ios' ? 15 : 10, flex: 1, fontSize: 15 }} value={data} placeholder='请填写' placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >分</Text>
                         </View>
                     }

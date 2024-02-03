@@ -25,6 +25,7 @@ import ApprovalProcess from '../../component/ApprovalProcess';
 
 
 import FormSelectItem from '../../component/FormSelectItem';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 
 
@@ -366,8 +367,8 @@ export default function ApplyAdd({navigation, route}) {
   }, [route.params]);
 
   return (
-    <View>
-      <ScrollView style={(flex = 1)} edges={['bottom']}>
+    <View style={{flex:1}}>
+      <ScrollView style={(flex = 1)}>
         {/* 表单start */}
         <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height}}>
           {/* 紧急程度 */}
@@ -395,6 +396,9 @@ export default function ApplyAdd({navigation, route}) {
         {/* 表单end */}
       </ScrollView>
       {/* 提交按钮 */}
+      <SafeAreaView style={{backgroundColor:'white'}} edges={['bottom']}>
+
+     
       <View style={styleSubmitButton.container}>
         <TouchableOpacity
           style={styleSubmitButton.button}
@@ -402,28 +406,28 @@ export default function ApplyAdd({navigation, route}) {
           <Text style={styleSubmitButton.buttonText}>提交</Text>
         </TouchableOpacity>
       </View>
+      </SafeAreaView>
     </View>
   );
 }
 
 const styleSubmitButton = StyleSheet.create({
   container: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
+    // position: 'absolute',
+    // bottom: 0,
+    // left: 0,
+    // right: 0,
     paddingVertical: 10,
     paddingHorizontal: 20,
-    backgroundColor: 'pink',
     backgroundColor: 'white',
-    shadowColor: 'black',
-    shadowOffset: {
-      width: 0,
-      height: 6,
-    },
-    shadowOpacity: 0.7,
-    shadowRadius: 10,
-    elevation: 10,
+    // shadowColor: 'black',
+    // shadowOffset: {
+    //   width: 0,
+    //   height: 6,
+    // },
+    shadowOpacity: 0.1,
+    // shadowRadius: 5,
+    elevation: 5,
   },
   button: {
     backgroundColor: '#007eff',
