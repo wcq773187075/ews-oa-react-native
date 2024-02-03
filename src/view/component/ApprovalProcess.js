@@ -23,7 +23,8 @@ function AddButton(props) {
   }
   return (
     <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={()=>{toSelectPersonnel()}}>
-      <Icon source="plus" color="#0079F6" size={20} />
+      {/* <Icon source="plus" color="#0079F6" size={20} /> */}
+      <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20,textAlign:'center',justifyContent:'center',alignItems:'center'}} >{'\ue664'}</Text>
     </TouchableOpacity>
   );
 }
@@ -54,7 +55,9 @@ const deleteUserVisible = (nodeKey) => {
       </Text>
       {/* 关闭按钮 */}
       {deleteUserVisible(props.nodeKey)?(<TouchableOpacity style={stylesPeopleItem.close} onPress={()=>props.handleDeleteUser(props.nodeKey, props.id)}> 
-        <Icon source="close" color="#666666" size={16} />
+        {/* <Icon source="close" color="#666666" size={16} /> */}
+        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 20,textAlign:'center',justifyContent:'center',alignItems:'center'}} >{'\ue678'}</Text>
+
       </TouchableOpacity>):''}
       
     </View>
@@ -176,6 +179,7 @@ const stylesAddButton = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    textAlign:'center'
   },
 });
 
