@@ -248,7 +248,7 @@ const FundApply = forwardRef((props, ref) => {
           <DetailItem title='申请班级' detail={formValue.className}></DetailItem>
           <DetailItem title='申请学生' detail={formValue.studentName}></DetailItem>
           <DetailItem title='学生性别' detail={getDictName(dictList['sex'], formValue.studentSex)}></DetailItem>
-          <DetailItem title='学生职务' detail={formValue.studentPosition}></DetailItem>
+          <DetailItem title='学生职务' detail={getDictName(dictList['studentPosition'],formValue.studentPosition)}></DetailItem>
           <DetailItem title='学生介绍' detail={formValue.studentDesc}></DetailItem>
           <DetailItem title='附件说明' detail=''></DetailItem>
         </ScrollView>
@@ -277,7 +277,6 @@ const FundApply = forwardRef((props, ref) => {
                       spliteLine={true}
                       onChangeText={(text) => {
                         if(text!=null){
-                            console.log('ppppppppppppppppppppppp'+text)
                             const obj = JSON.parse(text)
                             setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
                             gradeClass(obj.id);
@@ -309,33 +308,35 @@ const FundApply = forwardRef((props, ref) => {
                       onChangeText={text => {
                         if(text!=null){
                             const obj = JSON.parse(text)
-                            setFormValue({...formValue, studentId: obj.id, studentName:obj.name});
+                            setFormValue({...formValue, studentId: obj.id, studentName:obj.name,studentSex:obj.sex, studentPosition:obj.position});
                         }
                             
                       }}
                     />
                 <FormSelectItem
-                      data={{}}
+                      data={getDictName(dictList['sex'],formValue.studentSex)}
                       items={dictWithLabel(dictList['sex'])}
                       label="学生性别"
-                      type="select"
+                      type="show"
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                          setFormValue({...formValue, studentSex: text});
+                        //   setFormValue({...formValue, studentSex: text});
                       }}
                     />
                 
-                <View style={[styles.background]}>
-                    <View style={[styles.label]}>
-                        <Text style={styles.lableFont}>班级职务</Text>
-                        <TextInput style={styles.inputText} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} 
-                            onChangeText={text => {
-                                setFormValue({...formValue, studentPosition: text});
-                            }}
-                        ></TextInput>
-                    </View>
-                </View>
+                <FormSelectItem
+                      data={getDictName(dictList['studentPosition'],formValue.studentPosition)}
+                      label="班级职务"
+                      type="show"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                        if(text!=null){
+                            // setFormValue({...formValue, studentPosition: text});
+                        }
+                      }}
+                    />
             </View>
             <View style={styles.empty} />
             <View style={[styles.background]}>

@@ -115,13 +115,17 @@ const MyInitiated =({navigation})=>{
     listRequest();
   }, [])
   // 传入路由名称，跳转
-  const navigationGo = (path, id) => {
-    if (path) {
-      navigation.navigate(path, {id:id});
-    }
+  const navigationGo = (id,taskId) => {
+    navigation.navigate('ApplyInfo', {
+      id: id,
+      taskId: taskId==null?'':taskId,
+      category: 'xjsq',
+      title: '学籍申请',
+      backPath: 'SchoolStatusApply',
+    })
   };
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={()=>{navigationGo('NoonBreakDetail', item.id)}}><Item title={item} /></TouchableOpacity>
+    <TouchableOpacity onPress={()=>{navigationGo(item.id, item.taskId)}}><Item title={item} /></TouchableOpacity>
   );
   const loadData=()=> {
     setLoading(true);

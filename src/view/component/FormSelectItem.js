@@ -53,14 +53,23 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     }
                     {
                         type == 'num' && <View style={styles.picker}>
-                            <TextInput onChangeText={onChangeText} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}} placeholder={placeholder||'请填写'} placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
+                            <TextInput onChangeText={onChangeText} value={data}  style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}}
+                             placeholder={placeholder||'请填写'} placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >{rightLabel || '分'}</Text>
                         </View>
                     }
                     {
                         type == 'text' && <View style={styles.picker}>
-                            <TextInput onChangeText={onChangeText} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}} placeholder={placeholder||'请填写'} placeholderTextColor={"#ccc"} ></TextInput>
-                            <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >{rightLabel || '分'}</Text>
+                            <TextInput onChangeText={onChangeText} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}}
+                             placeholder={placeholder||'请填写'} value={data} placeholderTextColor={"#ccc"} ></TextInput>
+                            <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} ></Text>
+                        </View>
+                    }
+                    {
+                        type == 'show' && <View style={styles.picker}>
+                            <TextInput editable={false} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15, color:'black'}}
+                             value={data}  ></TextInput>
+                            <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} ></Text>
                         </View>
                     }
                 </View>
@@ -81,7 +90,7 @@ const styles = StyleSheet.create({
         flexDirection: "row", alignItems: 'center', paddingLeft:15, flex: 1
     },
     picker: {
-        flexDirection: "row", alignItems: 'center', flex: 1
+        flexDirection: "row", alignItems: 'center', flex: 1,minHeight:30
     },
 
     background: {
@@ -92,7 +101,7 @@ const styles = StyleSheet.create({
     },
     lableFont: {
         color: '#000000',
-        fontSize:15
+        fontSize:16
     },
     inputIOS: {
         fontSize: 15,

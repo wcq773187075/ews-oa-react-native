@@ -5,9 +5,11 @@ import { getFile, getCameraOrImage,upLoadFile } from '../upLoadFile';
 import FormSelectItem from '../FormSelectItem';
 import { apiGet, apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
-import { dictWithLabel, getDictValueList } from '../../../request/api/dict';
+import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
 import {Icon} from 'react-native-paper';
-import SpliteLine from '../SpliteLine';
+import DetailItem from '../DetailItem';
+import Storage from '../../../Storage';
+
 
 const FundApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
@@ -33,6 +35,7 @@ const FundApply = forwardRef((props, ref) => {
     const [currentSelectKey, setSurrentSelectKey] = useState('');
     const [dictList, setDictList] = useState([]);
     const pickerRef = useRef();
+    const [applyType,setApplyType]=useState('')
     const [formData,setFormData] = useState({
         grade:'',
         class:'',
@@ -41,6 +44,7 @@ const FundApply = forwardRef((props, ref) => {
     const initData =  (formData, pageType = 'add') => {
         console.log('动态组件接到数据',pageType);
         setPageType(pageType);
+        setApplyType(formData.applyType)
         Storage.get('userInfo').then(userInfoDetail=>{
             formData.submitor = userInfoDetail.name;
             formData.department = userInfoDetail.departmentName
@@ -238,6 +242,109 @@ const FundApply = forwardRef((props, ref) => {
     console.log('oooooooooooooooooooooooooo'+JSON.stringify(params))
     return params;
   };
+  function OutForm(){
+    return (
+        <View>
+        <FormSelectItem
+                      data={formValue.inSchool}
+                      label="转入学校"
+                      type="text"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                            setFormValue({...formValue, inSchool: text});
+                      }}
+                    />
+        <FormSelectItem
+                      data={{}}
+                      label="转入班级"
+                      type="text"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                        if(text!=null){
+                            setFormValue({...formValue, inClass: text});
+                        }
+                      }}
+                    />
+
+        
+        <View style={[styles.background]}>
+            <View style={[styles.label]}><Text style={styles.lableFont}>转出理由</Text><Text style={{ color: "red" }}>*</Text></View>
+            <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
+                onChangeText={text => {
+                    setFormValue({...formValue, reason: text});
+                }}
+            ></TextInput>
+        </View>
+        </View>
+    )
+  }
+  function InForm(){
+    return (
+        <View>
+            <FormSelectItem
+                      data={formValue.outSchool}
+                      label="转出学校"
+                      type="text"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                        if(text!=null){
+                            console.log('33333333333333'+text)
+                            console.log('22222222222222'+applyType)
+                            setFormValue({...formValue, outSchool: text});
+                        }
+                      }}
+                    />
+                <FormSelectItem
+                      data={formValue.outClass}
+                      label="转出班级"
+                      type="text"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                        if(text!=null){
+                            setFormValue({...formValue, outClass: text});
+                        }
+                      }}
+                    />
+                <View style={[styles.background]}>
+                    <View style={[styles.label]}><Text style={styles.lableFont}>转入理由</Text><Text style={{ color: "red" }}>*</Text></View>
+                    <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
+                        onChangeText={text => {
+                            setFormValue({...formValue, reason: text});
+                        }}
+                    ></TextInput>
+                </View>
+
+        </View>
+    )
+  }
+  function OutItem(){
+    return (
+        <View>
+        <DetailItem title='申请类型' detail={getDictName(dictList['applyType'], formValue.applyType)}></DetailItem>
+                <DetailItem title='选择班级' detail={formValue.className}></DetailItem>
+                <DetailItem title='学生姓名' detail={formValue.studentName}></DetailItem>
+                <DetailItem title='转入学校' detail={formValue.inSchool}></DetailItem>
+                <DetailItem title='转入班级' detail={formValue.inClass}></DetailItem>
+                <DetailItem title='转出理由' detail={formValue.reason}></DetailItem>
+                </View>
+    )
+  }
+  function InItem(){
+    return (
+        <View>
+            <DetailItem title='申请类型' detail={getDictName(dictList['applyType'], formValue.applyType)}></DetailItem>
+            <DetailItem title='转入班级' detail={formValue.className}></DetailItem>
+                <DetailItem title='学生姓名' detail={formValue.studentName}></DetailItem>
+                <DetailItem title='转出学校' detail={formValue.outSchool}></DetailItem>
+                <DetailItem title='转出班级' detail={formValue.outClass}></DetailItem>
+                <DetailItem title='转入理由' detail={formValue.reason}></DetailItem>
+        </View>
+    )
+  }
   if(pageType==='detail'){
     return (
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
@@ -245,11 +352,13 @@ const FundApply = forwardRef((props, ref) => {
           <DetailItem title='提交时间' detail={formValue.itemNo}></DetailItem>
           <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
           <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
-          <DetailItem title='申请班级' detail=''></DetailItem>
-          <DetailItem title='学生姓名' detail=''></DetailItem>
-          <DetailItem title='学生性别' detail=''></DetailItem>
-          <DetailItem title='班级职务' detail=''></DetailItem>
-          <DetailItem title='学生介绍' detail=''></DetailItem>
+          
+            {applyType==='out'&&<OutItem></OutItem>}
+            {applyType==='in'&&<InItem></InItem>}
+            
+        
+                
+        
           <DetailItem title='附件说明' detail=''></DetailItem>
         </ScrollView>
         )
@@ -266,19 +375,19 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       onChangeText={(text) => {
                           setFormValue({...formValue, applyType:text});
+                          setApplyType(text)
                       }}
                     />
                     <View style={styles.empty} />
                     <FormSelectItem
                       data={formData.grade}
                       items={gradeList}
-                      label="申请年级"
+                      label="选择年级"
                       type="select"
                       require={true}
                       spliteLine={true}
                       onChangeText={(text) => {
                         if(text!=null){
-                            console.log('ppppppppppppppppppppppp'+text)
                             const obj = JSON.parse(text)
                             setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
                             gradeClass(obj.id);
@@ -288,7 +397,7 @@ const FundApply = forwardRef((props, ref) => {
                     <FormSelectItem
                       data={formData.class}
                       items={classList}
-                      label="申请班级"
+                      label="选择班级"
                       type="select"
                       require={true}
                       spliteLine={true}
@@ -316,59 +425,16 @@ const FundApply = forwardRef((props, ref) => {
                       }}
                     />
                 
-                <View style={[styles.background]}>
-                    <View style={[styles.label]}>
-                        <Text style={styles.lableFont}>转入学校</Text>
-                        <TextInput style={styles.inputText} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} 
-                            onChangeText={text => {
-                                setFormValue({...formValue, inSchool: text});
-                            }}
-                        ></TextInput>
-                    </View>
-                </View>
-                <SpliteLine></SpliteLine>
-                <View style={[styles.background]}>
-                    <View style={[styles.label]}>
-                        <Text style={styles.lableFont}>转入班级</Text>
-                        <TextInput style={styles.inputText} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} 
-                            onChangeText={text => {
-                                setFormValue({...formValue, inClass: text});
-                            }}
-                        ></TextInput>
-                    </View>
-                </View>
-{/* ---------------------转出 */}
-                <View style={[styles.background]}>
-                    <View style={[styles.label]}>
-                        <Text style={styles.lableFont}>转出学校</Text>
-                        <TextInput style={styles.inputText} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} 
-                            onChangeText={text => {
-                                setFormValue({...formValue, outSchool: text});
-                            }}
-                        ></TextInput>
-                    </View>
-                </View>
-                <View style={[styles.background]}>
-                    <View style={[styles.label]}>
-                        <Text style={styles.lableFont}>转出班级</Text>
-                        <TextInput style={styles.inputText} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} 
-                            onChangeText={text => {
-                                setFormValue({...formValue, outSchool: text});
-                            }}
-                        ></TextInput>
-                    </View>
-                </View>
-            </View>
-            <View style={styles.empty} />
-            <View style={[styles.background]}>
-                <View style={[styles.label]}><Text style={styles.lableFont}>转出理由</Text><Text style={{ color: "red" }}>*</Text></View>
-                <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
-                    onChangeText={text => {
-                        setFormValue({...formValue, reason: text});
-                    }}
-                ></TextInput>
-            </View>
+{/* -------------------------转出 */}
+{applyType==='out'&&<OutForm></OutForm>}
+{applyType==='in'&&<InForm></InForm>}
 
+                
+{/* ---------------------转入 */}
+                
+            </View>
+            {/* -----------------------------------转出结束 */}
+            <View style={styles.empty} />
             <TouchableOpacity
                 style={[styles.formItem, { marginTop: 10 }]}
                 onPress={() => onClickSelectButton('upLoad')}>
@@ -454,6 +520,7 @@ const styles = StyleSheet.create({
         marginLeft: 47,
         marginRight: 15,
         padding: 0,
+        minHeight:20
     },
     inputArea: {
         marginLeft: 15,
@@ -491,7 +558,7 @@ const styles = StyleSheet.create({
     },
     lableFont: {
         color: '#000000',
-        fontSize: 15
+        fontSize: 16
     },
     formItem: {
         display: 'flex',
