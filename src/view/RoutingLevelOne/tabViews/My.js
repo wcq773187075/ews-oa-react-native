@@ -80,7 +80,7 @@ export default function My({ navigation }) {
       <View style={styles.descTopBox}>
         <View style={styles.nameBox}>
           <View style={styles.leftNameBox}>
-            <Text style={styles.surname}>{getSurname(userName)}</Text>
+            <View  style={styles.surname}><Text style={{color:'white'}}>{getSurname(userName)}</Text></View>
             <Text style={styles.name}>{userName}</Text>
           </View>
           <TouchableOpacity onPress={() => { toEditContact(id) }}>
@@ -105,7 +105,7 @@ export default function My({ navigation }) {
         }
       </View>
       <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
-        <Text style={styles.outLoginText}>退出登录</Text>
+        <View style={styles.outLoginText}><Text style={{color:'white'}} >退出登录</Text></View>
       </TouchableOpacity>
     </ScrollView>
   )
