@@ -123,6 +123,7 @@ const PickerItem = (list) => {
         onValueChange={(value) => console.log(value)}
         useNativeAndroidPickerStyle={false}
         items={list.name}
+        doneText="确认"
       />
     </View>
   )

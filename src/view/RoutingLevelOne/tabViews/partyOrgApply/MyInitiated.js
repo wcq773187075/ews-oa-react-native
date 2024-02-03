@@ -24,6 +24,7 @@ import Api from '../../../../request/api/Api';
               onValueChange={(value) => console.log(value)}
               useNativeAndroidPickerStyle={false}
               items={list.name}
+              doneText="确认"
             />
         </View>
       </View> 
@@ -205,7 +206,7 @@ const renderLoadMoreView = () => {
               }}
           />
         </View>
-        <View style={styles.pickers}>
+        <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem  name={dictWithLabel(dictList['flowStatus'])} title='审批状态'></PickerItem>
           <PickerItem name={dictWithLabel(dictList['urgencyDegree'])} title='紧急程度'></PickerItem>
           <PickerItem name={dictWithLabel(dictList['partyStudyType'])} title='事项类型'></PickerItem>

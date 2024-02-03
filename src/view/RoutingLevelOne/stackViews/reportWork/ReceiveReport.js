@@ -117,6 +117,7 @@ const PickerItem = (list) => {
                 onValueChange={(value) => console.log(value)}
                 useNativeAndroidPickerStyle={false}
                 items={list.name}
+                doneText="确认"
             />
         </View>
     )
@@ -211,7 +212,7 @@ const ReceiveReport = ({ route, navigation }) => {
     const [selectedLanguage, setSelectedLanguage] = useState();
     return (
         <View>
-            <View style={styles.pickers}>
+        <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
                 <PickerItem name={auditStatus} title='汇报模板'></PickerItem>
                 <PickerItem name={emergency} title='汇报形式'></PickerItem>
                 <PickerItem name={eventType} title='汇报人'></PickerItem>

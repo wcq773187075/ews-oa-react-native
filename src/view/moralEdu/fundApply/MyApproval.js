@@ -117,6 +117,7 @@ const PickerItem=(list)=>{
             onValueChange={(value) => console.log(value)}
             useNativeAndroidPickerStyle={false}
             items={list.name}
+            doneText="确认"
           />
           </View> 
           </View>
@@ -205,7 +206,7 @@ const renderLoadMoreView = () => {
               }}
           />
         </View>
-        <View style={styles.pickers}>
+        <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem  name={auditStatus} title='审批状态'></PickerItem>
           <PickerItem name={emergency} title='紧急程度'></PickerItem>
           <PickerItem name={eventType} title='事项类型'></PickerItem>

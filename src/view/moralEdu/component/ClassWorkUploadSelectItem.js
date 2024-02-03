@@ -28,6 +28,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onchange
                                     items={items}
                                     style={pickerSelectStyles}
                                     useNativeAndroidPickerStyle={false}
+                                    doneText="确认"
                                     // pickerProps={{mode:'dropdown'}}
                                     textInputProps={Platform.OS === 'ios'
                                         ? styles.inputIOS

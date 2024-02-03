@@ -45,6 +45,7 @@ function DailyStatistics(props) {
               }}
               value={filterArea}
               showPicker={true}
+              doneText="确认"
               placeholderTextColor={'#9EA0A4'}
               onValueChange={text => {
                 setFilterArea(text);

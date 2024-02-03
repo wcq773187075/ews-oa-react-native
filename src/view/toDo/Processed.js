@@ -252,7 +252,7 @@ const SendMe = ({ route, navigation }) => {
 
 
       {/* setParam((old) => { old.example = example; return old }) */}
-      <View style={styles.pickers}>
+      <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
         {/* setExample({ ...example, instanceStatus: text }); */}
         {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {

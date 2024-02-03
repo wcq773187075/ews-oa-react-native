@@ -27,6 +27,7 @@ const SdutentEditItem = ({ label, content, onChangeText, list, placeholder }) =>
                   value: null,
                   color: '#9EA0A4',
                 }}
+                doneText="确认"
                 style={pickerSelectStyles}
                 useNativeAndroidPickerStyle={false}
                   value={content}

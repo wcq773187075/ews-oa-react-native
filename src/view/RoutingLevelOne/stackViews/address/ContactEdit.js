@@ -16,6 +16,7 @@ const PickerItem = (list) => {
       <RNPickerSelect placeholder={placeholder}
         onValueChange={(value) => console.log(value)}
         items={list.name}
+        doneText="确认"
       />
     </View>
   )

@@ -5,7 +5,7 @@ const BottomLine = ({hasMoreData}) => {
   // console.log(hasMoreData)
     return (
     <View style={[{ alignItems: 'center',marginTop:5 }, { display: hasMoreData ? 'none' : 'flex' }]} >
-      <Text style={{color:"#666"}}>————  我是有底线的  ————</Text>
+      <Text style={{color:"#ccc",marginTop:10}}> ———  我是有底线的  ——— </Text>
     </View>
   )
 }

@@ -53,6 +53,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode}) => {
                         style={{ height: 200 }}
                         mode={mode?mode:'datetime'}
                         date={selectedDate}
+                        locale='zh-CN'
                        onDateChange={onDateChange}
                     />
                 </View>
