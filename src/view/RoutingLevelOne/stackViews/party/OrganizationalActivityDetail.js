@@ -6,6 +6,7 @@ import SpliteLine from '../../../component/SpliteLine';
 import Api from '../../../../request/api/Api';
 import { getDictName,getDictValueList } from '../../../../request/api/dict';
 import MyHtml from '../../../component/MyHtml';
+import HTML from 'react-native-render-html';
 
 
 const ActivityInfo =(props)=>{
@@ -80,8 +81,8 @@ const ActivityInfo =(props)=>{
                     <SpliteLine/>
                     <ScrollView>
                     <View style={styles.detail}>
-                        <MyHtml data={resultData.detail}></MyHtml>
-                        {/* <HTML contentWidth={Dimensions.get('window').width} source={resultData.htmlContent} /> */}
+                        {/* <MyHtml data={resultData.detail}></MyHtml> */}
+                        <HTML contentWidth={Dimensions.get('window').width} source={{html:resultData.detail}} />
                     </View>
                     </ScrollView>
                 </View>

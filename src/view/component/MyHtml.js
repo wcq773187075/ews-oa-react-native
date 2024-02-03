@@ -33,9 +33,11 @@ const [webViewHeight, setWebViewHeight] = useState(0);
       style={{ minHeight: Dimensions.get('window').height*0.63}}
       // injectedJavaScript={injectedScript}
       // onMessage={onMessage}
-      source={{ html: '<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/><link href="https://cdn.bootcdn.net/ajax/libs/quill/1.3.7/quill.bubble.min.css" rel="stylesheet">'+
-      '<link href="https://cdn.bootcdn.net/ajax/libs/quill/1.3.7/quill.core.css" rel="stylesheet">'+
-      '<link href="https://cdn.bootcdn.net/ajax/libs/quill/1.3.7/quill.snow.css" rel="stylesheet"><style>body {white-space: pre-wrap;}img {display: block;margin-left: auto;margin-right: auto;max-width: 100%;}</style></head><body>'+data+'</body></html>' }}
+      source={{ html: '<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>'+
+      '<link href="https://oadev.ewsoftware.cn/app/css/quill.bubble.css" rel="stylesheet">'+
+      '<link href="https://oadev.ewsoftware.cn/app/css/quill.core.css" rel="stylesheet">'+
+      '<link href="https://oadev.ewsoftware.cn/app/css/quill.snow.css" rel="stylesheet">'+
+      '<style>body {white-space: pre-wrap;}img {display: block;margin-left: auto;margin-right: auto;max-width: 100%;}</style></head><body>'+data+'</body></html>' }}
 
       // source={{ html:data}}
       scalesPageToFit={true}

@@ -42,7 +42,7 @@ export default function News({ navigation }) {
   const onItemPress = (item) => {
 
     // console.log('You clicked:', item);
-    navigation.navigate('ClassWorkDetail')
+    // navigation.navigate('ClassWorkDetail')
 
     // 在这里处理点击事件  
 
