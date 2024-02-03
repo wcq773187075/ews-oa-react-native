@@ -87,7 +87,7 @@ export default function AddressBook({navigation}) {
             } else {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={()=>{toContactInfo(item)}}>
-                  <Text style={styles.surname}>{getSurname('张可欣')}</Text>
+                 <View  style={styles.surname}><Text style={{color:'white'}}>{getSurname('张可欣')}</Text></View> 
                   <Text style={styles.nameBox}>{item.name}</Text>
                 </TouchableOpacity>
               </View>

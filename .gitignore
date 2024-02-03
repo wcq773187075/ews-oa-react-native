@@ -66,3 +66,4 @@ yarn-error.log
 /coverage
 /android/app/release/app-release.apk
 package-lock.json
+yarn.lock
