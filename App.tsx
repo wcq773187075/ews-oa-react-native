@@ -193,7 +193,7 @@ function RoutingLevelOneTabs() {
             <TouchableOpacity
               onPress={() => Alert.alert('提示', '全部已读')}
               style={{ marginRight: 15 }}>
-              <Text style={{ color: '#007EFF' }}>全部已读</Text>
+              <Text style={{ color: '#007EFF',fontSize:18  }}>全部已读</Text>
             </TouchableOpacity>
           ),
         })}
@@ -993,7 +993,7 @@ function App() {
                   onPress={() => navigation.navigate('Home')}
                   style={{ marginRight: 15 }}>
                   <Text
-                    style={{ color: '#007EFF' }}
+                    style={{ color: '#007EFF',fontSize:18  }}
                     onPress={() => {
                       navigation.navigate('CourseServicePublish');
                     }}>
@@ -1059,7 +1059,7 @@ function App() {
                   }}
                   style={{ marginRight: 15 }}>
 
-                  <Text style={{ color: '#007EFF' }}>上报</Text>
+                  <Text style={{ color: '#007EFF',fontSize:18  }}>上报</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1080,7 +1080,7 @@ function App() {
                     });
                   }}
                   style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF' }}>申请</Text>
+                  <Text style={{ color: '#007EFF' ,fontSize:18 }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1162,7 +1162,7 @@ function App() {
                 <TouchableOpacity
                   onPress={() => navigation.navigate('NoonBreakApply')}
                   style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF' }}>申请</Text>
+                  <Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1211,7 +1211,7 @@ function App() {
                 <TouchableOpacity
                   onPress={() => navigation.navigate('ClassWorkUpload')}
                   style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF' }}>上传</Text>
+                  <Text style={{ color: '#007EFF',fontSize:18  }}>上传</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1253,7 +1253,7 @@ function App() {
                 <TouchableOpacity
                   onPress={() => navigation.navigate('NoonBreakApply')}
                   style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF' }}>申请</Text>
+                  <Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1288,7 +1288,7 @@ function App() {
                     });
                   }}
                   style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF' }}>申请</Text>
+                ><Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1307,7 +1307,7 @@ function App() {
                     });
                   }}
                   style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF' }}>申请</Text>
+                ><Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1326,7 +1326,7 @@ function App() {
                     });
                   }}
                   style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF' }}>申请</Text>
+                ><Text style={{ color: '#007EFF',fontSize:18 }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}

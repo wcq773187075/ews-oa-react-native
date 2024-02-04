@@ -119,5 +119,10 @@ const pickerSelectStyles = {
       fontSize: 15,
       padding:10
     },
+    inputIOS: {
+        color: '#101010', // 设置选中后文本颜色为黑色
+        fontSize: 15,
+        padding:15
+      },
   };
 
