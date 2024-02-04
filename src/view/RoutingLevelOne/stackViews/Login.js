@@ -13,12 +13,13 @@
 // import RoutingLevelOneTabs from
 
 import React, { useState } from 'react';
-import { SafeAreaView, View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image } from 'react-native';
+import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image } from 'react-native';
 import axios from 'react-native-axios';
 import { BASE_URL, apiGet } from '../../../request/http'
 import CryptoJS from "crypto-js"
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
+import { SafeAreaView } from 'react-native-safe-area-context';
 // import Ionicons from 'react-native-vector-icons/Ionicons'
 
 export default function Login({ navigation }) {
@@ -116,7 +117,7 @@ export default function Login({ navigation }) {
         }
     }
     return (
-        <SafeAreaView style={styles.bodyBox} >
+        <View style={styles.bodyBox} >
             <ImageBackground source={require('../../../assets/img/loginBg.png')} style={{ flex: 1, padding: 20, justifyContent: "center" }}>
 
                 <View style={styles.titleBox}>
@@ -141,14 +142,17 @@ export default function Login({ navigation }) {
                     />
                     <TouchableOpacity style={styles.passwordEyes} onPress={onSecureTextEntryChang}>
                         {_secureTextEntry ? (
-                            <Text style={styles.iconfontImg} >{'\ue70b'}</Text>) : (<Text style={styles.iconfontImgShow} >{'\ue70b'}</Text>)
+                            <Text style={styles.iconfontImg} >{'\ue693'}</Text>) : (<Text style={styles.iconfontImgShow} >{'\ue66c'}</Text>)
                         }
                     </TouchableOpacity>
                 </View>
-                <TouchableOpacity style={styles.loginButtonBox} onPress={handleLogin}       >
-                    <Text style={styles.loginButton}>
+                <TouchableOpacity style={styles.loginButtonBox} onPress={handleLogin} >
+                    <View style={styles.loginButton}>
+                    <Text style={{color:'white',fontSize:16}}>
                         登录
                     </Text>
+                    </View>
+                   
                 </TouchableOpacity>
 
                 <View style={styles.copyRight}>
@@ -156,7 +160,7 @@ export default function Login({ navigation }) {
                     <Text style={styles.copyRightName}>东营市胜利第一初级中学</Text>
                 </View>
             </ImageBackground>
-        </SafeAreaView>
+        </View>
     );
 };
 

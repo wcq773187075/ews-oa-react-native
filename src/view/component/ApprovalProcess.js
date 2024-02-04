@@ -45,7 +45,7 @@ const deleteUserVisible = (nodeKey) => {
   return (
     <View style={stylesPeopleItem.container}>
       <View style={stylesPeopleItem.icon}>
-        <Text style={stylesPeopleItem.iconContent}>U</Text>
+        <Text style={stylesPeopleItem.iconContent}>{props.name.substring(0, 1)}</Text>
       </View>
       <Text
         style={stylesPeopleItem.name}

@@ -289,7 +289,7 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        if(text!=null){
+                        if(text!=null&&text!='null'){
                             console.log('44444444444444444444'+JSON.stringify(text))
                             const obj = JSON.parse(text)
                             setFormValue({...formValue, studentId: obj.id, studentName:obj.name, studentSex:obj.sex, studentPosition:obj.position});
