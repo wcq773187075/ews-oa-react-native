@@ -110,7 +110,7 @@ export default function MyEdit({ navigation, route }) {
   };
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
+    <View  style={{ flex: 1 }}>
       <ScrollView style={styles.contentBody}>
       <EditInput label="姓名姓名" content={form.user.name} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
       <EditInput label="手机号" content={form.user.phone} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
@@ -153,15 +153,15 @@ export default function MyEdit({ navigation, route }) {
         </View> */}
 
       </ScrollView>
-      <View style={styles.controlBox}>
+      <SafeAreaView edges={['bottom']} style={styles.controlBox}>
         <TouchableOpacity style={styles.control} onPress={() => { navigation.navigate('My', { id: '' }) }}>
           <Text style={styles.cancel}>取消</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.control} onPress={() => { alert('保存成功'); navigation.navigate('My', { id: '' }) }}>
           <Text style={styles.save}>保存</Text>
         </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   )
 }
 
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   contentBody: {
     position: 'relative',
     flex: 1,
-    marginBottom: 50
+    marginBottom: 10
   },
   descTopBox: {
     backgroundColor: '#fff',
@@ -282,15 +282,13 @@ const styles = StyleSheet.create({
   },
   // 操作按钮
   controlBox: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     backgroundColor: '#fff',
-    flex: 1,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    elevation:5,
+    shadowOffset:-1,
+    shadowOpacity:0.1
   },
   control: {
     flex: 1,

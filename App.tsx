@@ -530,7 +530,7 @@ function PartyOrgApplyTabs() {
 //团员申请
 function MembersApplyTabs() {
   return (
-    <Tab.Navigator>
+    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
       <Tab.Screen name="MyInitiatedMembersApplyTab" component={MyInitiatedMembersApplyTab}
         options={{
           title: '我发起的', headerShown: false,
@@ -565,7 +565,7 @@ function MembersApplyTabs() {
 //资助申请
 function FundApplyTabs() {
   return (
-    <Tab.Navigator>
+    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
       <Tab.Screen name="MyInitiatedFundApplyTab" component={MyInitiatedFundApplyTab}
         options={{
           title: '我发起的', headerShown: false,
@@ -600,7 +600,7 @@ function FundApplyTabs() {
 //学籍申请
 function SchoolStatusApplyTabs() {
   return (
-    <Tab.Navigator>
+    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
       <Tab.Screen name="MyInitiatedSchoolStatusApplyTab" component={MyInitiatedSchoolStatusApplyTab}
         options={{
           title: '我发起的', headerShown: false,
@@ -636,7 +636,7 @@ function SchoolStatusApplyTabs() {
 function NoonBreakTabs() {
   return (
     <View style={{ flex: 1 }}>
-      <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#007EFF', tabBarInactiveTintColor: '#999' }}>
+      <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#007EFF', tabBarInactiveTintColor: '#999',tabBarLabelStyle: styles.tabFont  }}>
         <Tab.Screen name="NoonBreak" component={NoonBreak} options={{
           title: '我发起的', headerShown: false,
           tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue6f5'}</Text>
@@ -743,7 +743,7 @@ function PartyPublicTabs() {
 // 考勤打卡tabs页面
 function AattendanceClockInTabs() {
   return (
-    <Tab.Navigator>
+    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
       <Tab.Screen
         name="ClockIn"
         component={ClockIn}
@@ -806,7 +806,7 @@ function AattendanceClockInTabs() {
 // 考勤管理tabs页面
 function AttendanceManagementTabs() {
   return (
-    <Tab.Navigator>
+    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
       <Tab.Screen
         name="AttendanceManagementInitiated"
         component={AttendanceManagementInitiated}

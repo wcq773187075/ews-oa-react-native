@@ -1,20 +1,13 @@
 // 考勤打卡-打卡
-import {
-  SafeAreaView,
-  View,
-  FlatList,
+import {  View,
   StyleSheet,
   Text,
-  StatusBar,
-  Button,
   Alert,
-  TextInput,
   ScrollView,
-  Dimensions,
-  Pressable,
   Platform,
   TouchableOpacity,
   PermissionsAndroid,
+  Permission,
   Image,
   Modal,
 } from 'react-native';
@@ -28,6 +21,7 @@ import {getDictValueList} from '../../../../request/api/dict';
 import Geolocation from '@react-native-community/geolocation';
 // import { init, Geolocation,setNeedAddress, setAllowsBackgroundLocationUpdates ,GeoLanguage} from "react-native-amap-geolocation"
 import axios from 'react-native-axios';
+import { tr } from 'date-fns/locale';
 
 const currentTypeOptions = {
   in: '上班打卡',
@@ -299,6 +293,7 @@ export default function ClockIn({navigation}) {
     // 获取最新的当前位置
     const location = await getPosition()
     // 如果拿不到位置则不能打卡
+    console.log('location',location);
     if(!location.longitude || !location.latitude){
       Alert.alert('提示','获取位置失败，无法打卡')
       return false
@@ -369,6 +364,7 @@ const handleClock = debounce(toHandleClock, 1000);
   // 计算是否可以打卡（是否在打卡范围位置内）
   const computedCanClock = async () => {
     // 只要一个距离在范围内，则方法结束，设置isInRange为true,返回true，否则返回false
+    var canClock=false;
     if(clockInfo.attendanceClockInList &&lonLat.longitude &&lonLat.latitude){
       
 
@@ -392,8 +388,9 @@ const handleClock = debounce(toHandleClock, 1000);
               distance.data.results[0].distance <=
               clockInfo.attendanceClockInList[i].distance
             ) {
-              setIsInRange(true);
-              return true;
+              // setIsInRange(true);
+              canClock=true;
+              // return true;
             } 
           }
           
@@ -403,14 +400,12 @@ const handleClock = debounce(toHandleClock, 1000);
           Alert.alert('获取高德计算距离数据失败了');
         }
       }
-      
-
 
     }
 
     // 如果没有在范围内的
-    setIsInRange(false);
-    return false
+    setIsInRange(canClock);
+    return canClock
     
   };
   // 根据经纬度获取当前位置名称
@@ -442,14 +437,24 @@ const handleClock = debounce(toHandleClock, 1000);
     }
     // 获取权限
 
-    const granted = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-      {
-        title: '定位权限',
-        message: 'App需要使用您的位置信息以提供相关功能。',
-      },
-    );
-    if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+    var hasPermission=true;
+  //   if(Platform.OS=='android'){
+
+
+
+  //   const granted = await PermissionsAndroid.request(
+  //     PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+  //     {
+  //       title: '定位权限',
+  //       message: 'App需要使用您的位置信息以提供相关功能。',
+  //     },
+  //   );
+  //   hasPermission=granted === PermissionsAndroid.RESULTS.GRANTED
+  // }else{
+    
+  // }
+  // 检查是否有权限
+    if (hasPermission) {
 
       const geo_success =async info => {
         const locationUrl=`https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
@@ -463,11 +468,13 @@ const handleClock = debounce(toHandleClock, 1000);
           });
           location.longitude = locations[0]
           location.latitude = locations[1]
+          console.log("l1",location);
         }
       }
       };
       const geo_error = error => {
         console.log('获取经纬度失败', error);
+        Geolocation.requestAuthorization();
         // setLonLat({
         //   longitude: '117.145411',
         //   latitude: '36.660926',
@@ -505,7 +512,7 @@ const handleClock = debounce(toHandleClock, 1000);
 
       // })
     }
-
+    console.log("l2",location);
     return location
   };
 
