@@ -21,7 +21,7 @@ import {getDictValueList} from '../../../../request/api/dict';
 import Geolocation from '@react-native-community/geolocation';
 // import { init, Geolocation,setNeedAddress, setAllowsBackgroundLocationUpdates ,GeoLanguage} from "react-native-amap-geolocation"
 import axios from 'react-native-axios';
-import { tr } from 'date-fns/locale';
+import { is, tr } from 'date-fns/locale';
 
 const currentTypeOptions = {
   in: '上班打卡',
@@ -179,7 +179,7 @@ const ClockButton = ({type, handleClock, isInRange}) => {
   // 外勤打卡需要是currentType（上班打卡、下班打卡）且不在范围内
   if (['in', 'out'].includes(currentType)) {
     if (!isInRange) {
-      currentType = 'outside';
+      currentType = 'none';
     }
   }
 
@@ -291,10 +291,10 @@ export default function ClockIn({navigation}) {
    */
   const toHandleClock = async currentTime => {
     // 获取最新的当前位置
-    const location = await getPosition()
+    // const location = await getPosition()
     // 如果拿不到位置则不能打卡
-    console.log('location',location);
-    if(!location.longitude || !location.latitude){
+    console.log('location',lonLat);
+    if(!lonLat.longitude || !lonLat.latitude){
       Alert.alert('提示','获取位置失败，无法打卡')
       return false
     }
@@ -430,11 +430,11 @@ const handleClock = debounce(toHandleClock, 1000);
    * 获取当前位置经纬度
    */
   const getPosition = async () => {
-    // 获取经纬度
-    let location = {
-      longitude:'',
-      latitude:'',
-    }
+    // // 获取经纬度
+    // let location = {
+    //   longitude:'',
+    //   latitude:'',
+    // }
     // 获取权限
 
     var hasPermission=true;
@@ -454,6 +454,7 @@ const handleClock = debounce(toHandleClock, 1000);
     
   // }
   // 检查是否有权限
+
     if (hasPermission) {
 
       const geo_success =async info => {
@@ -466,9 +467,9 @@ const handleClock = debounce(toHandleClock, 1000);
             longitude: locations[0],
             latitude: locations[1],
           });
-          location.longitude = locations[0]
-          location.latitude = locations[1]
-          console.log("l1",location);
+          // location.longitude = locations[0]
+          // location.latitude = locations[1]
+          // console.log("l1",location);
         }
       }
       };
@@ -512,8 +513,6 @@ const handleClock = debounce(toHandleClock, 1000);
 
       // })
     }
-    console.log("l2",location);
-    return location
   };
 
   // 加班申请弹窗
