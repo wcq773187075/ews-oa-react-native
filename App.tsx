@@ -122,6 +122,10 @@ import notifee, {
   AuthorizationStatus,
 } from '@notifee/react-native';
 import ClassSelecter from './src/view/component/ClassSelecter';
+import DeviceInfo from 'react-native-device-info';
+import RNFetchBlob from 'rn-fetch-blob';
+import { apiGet } from './src/request/http';
+import Api from './src/request/api/Api';
 
 
 
@@ -868,7 +872,12 @@ function App() {
   }, []);
 
 
-
+  useEffect(()=>{
+    console.log('ddds',Platform.OS);
+    if (Platform.OS === 'android') {
+      updateApp();
+    }
+  },[]);
 
   useEffect(() => {
     Storage.get('EWS_Token_RN').then(tokenValue => {
@@ -877,7 +886,47 @@ function App() {
       setIsLoggedIn(isLoggedIn);
       setIsLoading(false);
     });
+    
+
   }, []);
+
+  const updateApp=  async () => {
+    // console.log('fff',DeviceInfo.getVersion()+"~"+DeviceInfo.getSystemVersion()+"~"+DeviceInfo.getReadableVersion());
+     var versionInfo=  await apiGet(Api.appVersion)
+     console.log(versionInfo.data)
+
+    if(versionInfo.data.success&&DeviceInfo.getVersion() !== versionInfo.data.data.versionName){
+      const android = RNFetchBlob.android;
+      //配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
+      RNFetchBlob.config({
+        addAndroidDownloads: {
+          useDownloadManager: true,
+          title: '智慧校园版本更新',
+          description: '请及时更新到最新版本！',
+          mime: 'application/vnd.android.package-archive',
+          path: `${RNFetchBlob.fs.dirs.DownloadDir}/update.apk`,
+          mediaScannable: true,
+          notification: true
+        }
+      }).fetch(
+        'GET',
+         "https://oadev.ewsoftware.cn/app/app-release.apk", //apk下载地址
+      ).progress({ interval: 250 }, (received, total) => {
+        // setpercent(received / total)// 下载进度
+    }).then(res => {
+        // setpercent(100)
+        //下载成功后自动打开安装已下载apk文件
+        console.log('安装包准备就绪');
+        android.actionViewIntent(
+          res.path(),
+          'application/vnd.android.package-archive'
+        );
+      }).catch((err) => {
+        console.log('err',err);
+        
+      })
+    }
+    }
 
   if (isLoading) {
     return (

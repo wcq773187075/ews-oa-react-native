@@ -1,5 +1,6 @@
 const apiPre='oa/';
 export default Api={
+    appVersion: apiPre+'app_info/current_version',
     flow:{
         //我的申请
         myProcess:'flow/processInstance/myProcess?hasVars=true'
