@@ -262,7 +262,7 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        if(text!=null){
+                        if(text!=null&&(text!='null')){
                             setFormValue({...formValue, inClass: text});
                         }
                       }}
@@ -290,7 +290,7 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        if(text!=null){
+                        if(text!=null&&(text!='null')){
                             console.log('33333333333333'+text)
                             console.log('22222222222222'+applyType)
                             setFormValue({...formValue, outSchool: text});
@@ -304,7 +304,7 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        if(text!=null){
+                        if(text!=null&&(text!='null')){
                             setFormValue({...formValue, outClass: text});
                         }
                       }}
@@ -356,9 +356,6 @@ const FundApply = forwardRef((props, ref) => {
             {applyType==='out'&&<OutItem></OutItem>}
             {applyType==='in'&&<InItem></InItem>}
             
-        
-                
-        
           <DetailItem title='附件说明' detail=''></DetailItem>
         </ScrollView>
         )
@@ -387,7 +384,7 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={(text) => {
-                        if(text!=null){
+                        if(text!=null&&(text!='null')){
                             const obj = JSON.parse(text)
                             setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
                             gradeClass(obj.id);
@@ -402,7 +399,7 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        if(text!=null){
+                        if(text!=null&&(text!='null')){
                             const classInfo = JSON.parse(text);
                             setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
                             classStudent(classInfo.id);
@@ -417,7 +414,7 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        if(text!=null){
+                        if(text!=null&&(text!='null')){
                             const obj = JSON.parse(text)
                             setFormValue({...formValue, studentId: obj.id, studentName:obj.name});
                         }
@@ -425,12 +422,12 @@ const FundApply = forwardRef((props, ref) => {
                       }}
                     />
                 
-{/* -------------------------转出 */}
-{applyType==='out'&&<OutForm></OutForm>}
-{applyType==='in'&&<InForm></InForm>}
+                {/* -------------------------转出 */}
+                {applyType==='out'&&<OutForm></OutForm>}
+                {applyType==='in'&&<InForm></InForm>}
 
-                
-{/* ---------------------转入 */}
+                                
+                {/* ---------------------转入 */}
                 
             </View>
             {/* -----------------------------------转出结束 */}

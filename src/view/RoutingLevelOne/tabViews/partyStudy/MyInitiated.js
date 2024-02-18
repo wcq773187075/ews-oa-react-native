@@ -1,36 +1,12 @@
-import React, {useState, useEffect} from 'react'
+import React, {useState, useEffect,useReducer} from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
-import RNPickerSelect from 'react-native-picker-select';
 import {apiGet, apiPost} from '../../../../request/http';
 import BottomLine from '../../../component/BottomLine';
 import { dictWithLabel, getDictName,getDictValueList, transLabel } from '../../../../request/api/dict';
 import Api from '../../../../request/api/Api';
-  const submitTime = [
-    { label: '全部', value: 'all' },
-    { label: '近七日', value: 'seven' },
-    { label: '近30天', value: '近30天' },
-  ];
+import PickerItem from '../../../component/PickerItem';
 
 const MyInitiated =({navigation})=>{
-  const PickerItem=(list)=>{
-    const placeholder = {
-      label: list.title,
-      value: null,
-      color: '#9EA0A4',
-    };
-    return(
-      <View style={styles.pick}>
-        <View style={{marginLeft:12}}>
-        <RNPickerSelect placeholder={placeholder} 
-              onValueChange={(value) => console.log(value)}
-              useNativeAndroidPickerStyle={false}
-              items={list.name}
-              doneText="确认"
-            />
-        </View>
-      </View> 
-    )
-  }
   const Item = ({ title }) => {
     let degreeTip = ''
     let degreeColor = ''
@@ -77,19 +53,24 @@ const MyInitiated =({navigation})=>{
   const [resultData, setResultData] = useState([])
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
+  const [studyType, setStudyType] = useState('')
+  const [example,setExample]=useState({
+    instanceStatus: '',//审批状态
+    urgencyDegree: '',//紧急程度      
+    category:'xxsb'
+  })
   const [param,setParam]=useState({
     page:page,
     size:5,
     query:[],
-    example:{
-      category:'xxsb'
-    },
-    // sorters:[{
-    //   property:'urgencyDegree',
-    //   direction: 'asc'
-    // }]
+    example:example,
+    sorters:[{
+      property:'urgencyDegree',
+      direction: 'DESC'
+    }]
   })
   const listRequest=(type)=>{
+    console.log('ooooooooooooooooooooooooo'+JSON.stringify(param))
     apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
@@ -135,11 +116,22 @@ const MyInitiated =({navigation})=>{
     setLoading(false)
   }
   const toSearch = (title)=>{
-    if(title!=''){
-      setParam((old)=>{
-        old.query = []
+    console.log('000000000000'+studyType)
+    setParam((old)=>{
+      if(studyType) {
         old.query.push({
-          fieldName:'title',
+          fieldName:'type',
+          value:studyType,
+          operator:'LIKE'
+        })
+      }else{old.query = []}
+      return old;
+    })
+    if(title){
+      console.log(11111111111111)
+      setParam((old)=>{
+        old.query.push({
+          fieldName:'itemTitle',
           value:title,
           operator:'LIKE'
         })
@@ -147,8 +139,9 @@ const MyInitiated =({navigation})=>{
         return old;
       })
     } else{
+      console.log(2222222222)
       setParam((old)=>{
-        old.query = []
+        // old.query = []
         old.page=1;
         return old;
       })
@@ -205,10 +198,25 @@ const renderLoadMoreView = () => {
           />
         </View>
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
-          <PickerItem  name={dictWithLabel(dictList['flowStatus'])} title='审批状态'></PickerItem>
-          <PickerItem name={dictWithLabel(dictList['urgencyDegree'])} title='紧急程度'></PickerItem>
-          <PickerItem name={dictWithLabel(dictList['partyStudyType'])} title='事项类型'></PickerItem>
-          <PickerItem name={submitTime} title='提交时间'></PickerItem>
+          <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
+              setExample((old)=>{old.instanceStatus=text;return old;});
+              setParam((old)=>{old.example=example;
+                return old;
+              }); 
+              toSearch()
+            }}></PickerItem>
+          <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
+            console.log('ppppppppppppp'+text)
+            setExample((old)=>{old.urgencyDegree=text;return old;});
+            setParam((old)=>{old.example=example;
+              return old;
+            });
+            toSearch()
+          }}></PickerItem>
+          <PickerItem list={dictWithLabel(dictList['partyStudyType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+            setStudyType(text); 
+            toSearch()
+          }}></PickerItem>
         </View>
         
           <FlatList style={{marginBottom:150}}

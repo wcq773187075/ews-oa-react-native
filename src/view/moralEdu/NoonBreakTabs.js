@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/Ionicons'
-import NoonBreak from './NoonBreak';
+import NoonBreak from './noonbreak/MyInitiated';
 import NoonBreakAudit from './NoonBreakAudit';
 const Tab = createBottomTabNavigator();
 const NoonBreakTabs = () => {

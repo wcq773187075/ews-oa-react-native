@@ -100,9 +100,8 @@ import MEActiveList from './src/view/moralEdu/MEActiveList';
 import MEActiveDetail from './src/view/moralEdu/MEActiveDetail';
 import StudentOrgList from './src/view/moralEdu/StudentOrgList';
 import StudentOrgDetail from './src/view/moralEdu/StudentOrgDetail';
-import NoonBreak from './src/view/moralEdu/NoonBreak';
+import NoonBreak from './src/view/moralEdu/noonbreak/MyInitiated';
 import NoonBreakApply from './src/view/moralEdu/NoonBreakApply';
-import NoonBreakDetail from './src/view/moralEdu/NoonBreakDetail';
 import GraduateList from './src/view/moralEdu/GraduateList';
 import GraduateDetail from './src/view/moralEdu/GraduateDetail';
 import { Badge } from 'react-native-paper';
@@ -1262,10 +1261,10 @@ function App() {
             name="NoonBreakApply"
             component={NoonBreakApply}
             options={{ title: '申请午餐午休' }}></Stack.Screen>
-          <Stack.Screen
+          {/* <Stack.Screen
             name="NoonBreakDetail"
             component={NoonBreakDetail}
-            options={{ title: '午餐午休详情' }}></Stack.Screen>
+            options={{ title: '午餐午休详情' }}></Stack.Screen> */}
           <Stack.Screen
             name="GraduateList"
             component={GraduateList}

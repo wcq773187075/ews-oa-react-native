@@ -276,7 +276,7 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={(text) => {
-                        if(text!=null){
+                        if(text!=null&&(text!='null')){
                             const obj = JSON.parse(text)
                             setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
                             gradeClass(obj.id);
@@ -291,7 +291,7 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        if(text!=null){
+                        if(text!=null&&(text!='null')){
                             const classInfo = JSON.parse(text);
                             setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
                             classStudent(classInfo.id);
@@ -306,7 +306,7 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        if(text!=null){
+                        if(text!=null&&(text!='null')){
                             const obj = JSON.parse(text)
                             setFormValue({...formValue, studentId: obj.id, studentName:obj.name,studentSex:obj.sex, studentPosition:obj.position});
                         }
@@ -321,7 +321,6 @@ const FundApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        //   setFormValue({...formValue, studentSex: text});
                       }}
                     />
                 
@@ -333,7 +332,6 @@ const FundApply = forwardRef((props, ref) => {
                       spliteLine={true}
                       onChangeText={text => {
                         if(text!=null){
-                            // setFormValue({...formValue, studentPosition: text});
                         }
                       }}
                     />

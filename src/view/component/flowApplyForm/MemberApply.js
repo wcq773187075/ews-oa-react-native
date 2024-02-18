@@ -258,7 +258,7 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={(text) => {
-                        if(text!=null){
+                        if(text!=null&&text!='null'){
                             console.log('ppppppppppppppppppppppp'+text)
                             const obj = JSON.parse(text)
                             setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
@@ -274,7 +274,7 @@ const MemberApply = forwardRef((props, ref) => {
                       require={true}
                       spliteLine={true}
                       onChangeText={text => {
-                        if(text!=null){
+                        if(text!=null&&text!='null'){
                             const classInfo = JSON.parse(text);
                             setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
                             classStudent(classInfo.id);

@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     //     flex: 1
     // },
     pick: {
-        width: Dimensions.get('window').width / 4,
+        width: Dimensions.get('window').width / 3,
         fontSize: 1,
         display: 'flex',
         justifyContent: 'center',
