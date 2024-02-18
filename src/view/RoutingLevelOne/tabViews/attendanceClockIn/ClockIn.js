@@ -62,7 +62,7 @@ const ClockStatusItem = ({type}) => {
 };
 
 // 顶部打卡范围和地点
-const ClockLocation = ({currentType, currentLoaction, isInRange}) => {
+const ClockLocation = ({currentType, currentLoaction, isInRange,isGetLocation}) => {
   let type = currentType;
 
   const status = {
@@ -86,10 +86,16 @@ const ClockLocation = ({currentType, currentLoaction, isInRange}) => {
       //打卡完成
       prompt: '今日已打卡完成，好好休息',
     },
+    positioning:{
+      // 定位中
+      prompt: '定位中',
+    },
   };
 
-  let currentStatus = status[type]; //今日休息是none，打卡完成是clockComplete，其余的两个需要自己判断
+  let currentStatus = status[type]; //今日休息是none，打卡完成是clockComplete，其余的两个需要自己判断,外加一个定位中
   if (!currentStatus) {
+    // 如果获取完成当前位置
+    if(isGetLocation){
     // 获取当前位置
     // 如果在打卡范围内
     if (currentType != 'overtime') {
@@ -100,7 +106,12 @@ const ClockLocation = ({currentType, currentLoaction, isInRange}) => {
       }
     } else {
       currentStatus = status.overtime;
+    } 
+    }else{
+      currentStatus = status.positioning;
+
     }
+    
   }
   // currentStatus = {
   //   //打卡完成
@@ -146,7 +157,7 @@ const ClockLocation = ({currentType, currentLoaction, isInRange}) => {
 };
 
 // 打卡按钮
-const ClockButton = ({type, handleClock, isInRange}) => {
+const ClockButton = ({type, handleClock, isInRange,isGetLocation}) => {
   let currentType = type;
   const [currentTime, setCurrentTime] = useState('');
 
@@ -175,10 +186,15 @@ const ClockButton = ({type, handleClock, isInRange}) => {
 
   // 上班打卡、下班打卡、外勤打卡、今日休息、加班打卡
   // 外勤打卡需要是currentType（上班打卡、下班打卡）且不在范围内
-  if (['in', 'out'].includes(currentType)) {
-    if (!isInRange) {
-      currentType = 'outside';
+  // 获取位置未完成则展示定位中
+  if(isGetLocation){
+    if (['in', 'out'].includes(currentType)) {
+      if (!isInRange) {
+        currentType = 'outside';
+      }
     }
+  }else{
+    currentType = 'positioning';
   }
 
   const status = {
@@ -191,6 +207,11 @@ const ClockButton = ({type, handleClock, isInRange}) => {
       color: '#007af6',
       label: '下班打卡',
       type: 'out',
+    },
+    positioning: {
+      color: '#f3f3f3',
+      label: '定位中',
+      type: 'positioning',
     },
     overtime: {
       color: '#007af6',
@@ -263,6 +284,8 @@ export default function ClockIn({navigation}) {
   // 当前的位置描述
   const [currentLoaction, setCurrentLoaction] = useState('');
 
+  // 是否计算完成位置
+  const [isGetLocation, setGetLocation] = useState(false);
   // 是否可以打卡(在打卡范围内)
   const [isInRange, setIsInRange] = useState(false);
   useEffect(() => {
@@ -284,7 +307,7 @@ export default function ClockIn({navigation}) {
     }
     // 获取最新的打卡范围，是否在打卡范围内
     let isInRange = await computedCanClock();
-
+    console.log(isInRange);
 
     // TODO，早退提示，请求后台时间，判断是否到打卡时候
 
@@ -346,10 +369,14 @@ export default function ClockIn({navigation}) {
       Alert.alert(res.data.msg);
     }
   };
+
+
   // 计算是否可以打卡（是否在打卡范围位置内）
-  const computedCanClock = async () => {
+  const computedCanClock =async () => {
+    console.log('开始计算是否可以打卡');
     // 只要一个距离在范围内，则方法结束，设置isInRange为true,返回true，否则返回false
     var canClock = false;
+
     if (
       clockInfo.attendanceClockInList &&
       lonLat.longitude &&
@@ -362,7 +389,6 @@ export default function ClockIn({navigation}) {
 
         let url = `https://restapi.amap.com/v3/distance?origins=${lonLat.longitude},${lonLat.latitude}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
         const distance = await axios.get(url);
-        console.log('获取的位置结果', distance.data.results);
         // 如果获取到的距离在打卡范围内，则可以打卡
         if (distance.data.status == 1) {
           // 只要一个可以打卡，就跳出循环
@@ -383,12 +409,15 @@ export default function ClockIn({navigation}) {
           Alert.alert('获取高德计算距离数据失败了');
         }
       }
+
+      // 是否在范围内
+      setIsInRange(canClock);
+      setGetLocation(true)
     }
 
-    // 如果没有在范围内的
-    setIsInRange(canClock);
+    
     return canClock;
-  };
+  }
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
     if (lonLat.longitude && lonLat.latitude) {
@@ -402,8 +431,6 @@ export default function ClockIn({navigation}) {
         setCurrentLoaction(response.data.regeocode.formatted_address);
       }
     }
-
-    // computedCanClock()
   };
   /**
    * 获取当前位置经纬度
@@ -441,6 +468,7 @@ export default function ClockIn({navigation}) {
                 longitude: locations[0],
                 latitude: locations[1],
               });
+              
               location.longitude = locations[0];
               location.latitude = locations[1];
               resolve();
@@ -516,6 +544,7 @@ export default function ClockIn({navigation}) {
         <View style={styles.middle}>
           {/* 当前位置 */}
           <ClockLocation
+            isGetLocation={isGetLocation}
             currentType={clockInfo.currentType}
             currentLoaction={currentLoaction}
             isInRange={isInRange}></ClockLocation>
@@ -523,6 +552,7 @@ export default function ClockIn({navigation}) {
           <ClockButton
             type={clockInfo.currentType}
             isInRange={isInRange}
+            isGetLocation={isGetLocation}
             handleClock={handleClock}></ClockButton>
         </View>
         {/* 底部 */}
