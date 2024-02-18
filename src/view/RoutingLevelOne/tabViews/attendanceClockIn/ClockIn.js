@@ -22,6 +22,7 @@ import {getDictValueList} from '../../../../request/api/dict';
 import Geolocation from '@react-native-community/geolocation';
 // import { init, Geolocation,setNeedAddress, setAllowsBackgroundLocationUpdates ,GeoLanguage} from "react-native-amap-geolocation"
 import axios from 'react-native-axios';
+import {debounce} from '../../../../utils'
 
 const currentTypeOptions = {
   in: '上班打卡',
@@ -268,20 +269,7 @@ export default function ClockIn({navigation}) {
     computedCanClock();
   }, [clockInfo]);
 
-  /**
-   * 防抖通用
-   */
-  function debounce(func, delay) {
-    let timeoutId;
 
-    return function (...args) {
-      clearTimeout(timeoutId);
-
-      timeoutId = setTimeout(() => {
-        func.apply(this, args);
-      }, delay);
-    };
-  }
 
   /**
    * 打卡
@@ -296,6 +284,9 @@ export default function ClockIn({navigation}) {
     }
     // 获取最新的打卡范围，是否在打卡范围内
     let isInRange = await computedCanClock();
+
+
+    // TODO，早退提示，请求后台时间，判断是否到打卡时候
 
     // 判断当前是否是外勤打卡，如果是的话，需要调用检查表单接口
     // 如果返回false，则不允许打卡了
