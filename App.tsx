@@ -1160,7 +1160,7 @@ function App() {
               title: '考勤管理',
               headerRight: () => (
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('NoonBreakApply')}
+                  onPress={() =>navigation.navigate('AattendanceClockInTabs', { screen: 'ApplyFor' })}
                   style={{ marginRight: 15 }}>
                   <Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
                 </TouchableOpacity>
