@@ -289,16 +289,13 @@ export default function ClockIn({navigation}) {
   const toHandleClock = async currentTime => {
     // 获取最新的当前位置
     const location = await getPosition();
-    Alert.alert('当前的经纬度' + JSON.stringify(location));
     // 如果拿不到位置则不能打卡
-    console.log('location', lonLat);
-    if (!lonLat.longitude || !lonLat.latitude) {
+    if (!location.longitude || !location.latitude) {
       Alert.alert('提示', '获取位置失败，无法打卡');
       return false;
     }
     // 获取最新的打卡范围，是否在打卡范围内
     let isInRange = await computedCanClock();
-    console.log('是否在范围内', isInRange);
 
     // 判断当前是否是外勤打卡，如果是的话，需要调用检查表单接口
     // 如果返回false，则不允许打卡了
@@ -456,7 +453,6 @@ export default function ClockIn({navigation}) {
               location.longitude = locations[0];
               location.latitude = locations[1];
               resolve();
-              // console.log("l1",location);
             }
           }
         };
@@ -469,9 +465,6 @@ export default function ClockIn({navigation}) {
         Geolocation.getCurrentPosition(geo_success, geo_error);
       });
     }
-
-    console.log('当前的经纬度1', JSON.stringify(location));
-
     return location;
   };
 
@@ -501,15 +494,12 @@ export default function ClockIn({navigation}) {
   const initPage = async () => {
     getAttendanceInfo();
     // 获取完成打卡规则后，才能获取当前位置信息，计算是否在打卡范围内
-    const location = await getPosition();
-    console.log('当前的经纬度2', JSON.stringify(location));
-    Alert.alert('当前的经纬度' + JSON.stringify(location));
+    getPosition();
   };
 
   // 初始化
   useEffect(() => {
     initPage();
-    // toOvertimeApplication()
   }, []);
 
   return (
