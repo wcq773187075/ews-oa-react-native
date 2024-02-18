@@ -11,6 +11,7 @@ import {
   Permission,
   Image,
   Modal,
+  AppState,
 } from 'react-native';
 import {useState, useEffect} from 'react';
 import {
@@ -20,7 +21,6 @@ import {
 } from '../../../../request/api/attendanceClockIn';
 import {getDictValueList} from '../../../../request/api/dict';
 import Geolocation from '@react-native-community/geolocation';
-// import { init, Geolocation,setNeedAddress, setAllowsBackgroundLocationUpdates ,GeoLanguage} from "react-native-amap-geolocation"
 import axios from 'react-native-axios';
 import {debounce} from '../../../../utils'
 
@@ -255,6 +255,9 @@ const ClockButton = ({type, handleClock, isInRange,isGetLocation}) => {
 };
 
 export default function ClockIn({navigation}) {
+  // 当前页面状态，当切换到当前应用时，刷新页面
+  const [appState, setAppState] = useState(AppState.currentState);
+  // 页面详情
   const [clockInfo, setClockInfo] = useState({
     userId: '',
     username: '',
@@ -277,7 +280,6 @@ export default function ClockIn({navigation}) {
     latitude: '',
   });
   useEffect(() => {
-    console.log('经纬度发生了变化', JSON.stringify(lonLat));
     getLocationName();
     computedCanClock();
   }, [lonLat]);
@@ -298,8 +300,12 @@ export default function ClockIn({navigation}) {
    * 打卡
    */
   const toHandleClock = async currentTime => {
+
+
+    console.log('开始打卡');
     // 获取最新的当前位置
     const location = await getPosition();
+    console.log('当前打卡位置',JSON.stringify(location));
     // 如果拿不到位置则不能打卡
     if (!location.longitude || !location.latitude) {
       Alert.alert('提示', '获取位置失败，无法打卡');
@@ -307,7 +313,7 @@ export default function ClockIn({navigation}) {
     }
     // 获取最新的打卡范围，是否在打卡范围内
     let isInRange = await computedCanClock();
-    console.log(isInRange);
+    console.log('是否在范围内',isInRange);
 
     // TODO，早退提示，请求后台时间，判断是否到打卡时候
 
@@ -341,7 +347,6 @@ export default function ClockIn({navigation}) {
 
     const res = await ToClock(params);
     if (res.data.success) {
-      console.log(res.data.data);
       Alert.alert('提示', '打卡成功');
 
       getAttendanceInfo();
@@ -361,9 +366,7 @@ export default function ClockIn({navigation}) {
   const getAttendanceInfo = async () => {
     const res = await getTodayAttendanceInfo();
     if (res.data.success) {
-      console.log(res.data.data);
       // 计算是否在打卡范围内
-
       setClockInfo(res.data.data);
     } else {
       Alert.alert(res.data.msg);
@@ -373,7 +376,6 @@ export default function ClockIn({navigation}) {
 
   // 计算是否可以打卡（是否在打卡范围位置内）
   const computedCanClock =async () => {
-    console.log('开始计算是否可以打卡');
     // 只要一个距离在范围内，则方法结束，设置isInRange为true,返回true，否则返回false
     var canClock = false;
 
@@ -421,13 +423,10 @@ export default function ClockIn({navigation}) {
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
     if (lonLat.longitude && lonLat.latitude) {
-      console.log('开始获取位置信息');
       const response = await axios.get(
         `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=2cfb9a097e52ba614947b6e1aefd5d6a&radius=1000&extensions=all`,
       );
       if (response.data.status == 1) {
-        console.log('当前位置', JSON.stringify(response.data));
-        console.log('当前位置', response.data.regeocode.formatted_address);
         setCurrentLoaction(response.data.regeocode.formatted_address);
       }
     }
@@ -479,10 +478,11 @@ export default function ClockIn({navigation}) {
         const geo_error = error => {
           console.log('获取经纬度失败', error);
           Geolocation.requestAuthorization();
-          reject();
+          resolve();
         };
         Geolocation.getCurrentPosition(geo_success, geo_error);
       });
+
     }
     return location;
   };
@@ -508,17 +508,40 @@ export default function ClockIn({navigation}) {
   };
 
   /**
-   * 动态表单start
+   * 初始化页面
    */
   const initPage = async () => {
+    console.log('刷新页面');
     getAttendanceInfo();
     // 获取完成打卡规则后，才能获取当前位置信息，计算是否在打卡范围内
     getPosition();
   };
 
+  /**
+   * 返回应用时，刷新页面
+   */
+  const handleAppStateChange = (nextAppState) => {
+    if (
+      nextAppState === 'active'
+    ) {
+      // 用户从其他应用切换到当前应用时
+      // 执行刷新页面的操作
+      initPage();
+    }
+    console.log(999);
+
+    setAppState(nextAppState);
+  };
+
   // 初始化
   useEffect(() => {
+    AppState.addEventListener('change', handleAppStateChange);
     initPage();
+    return () => {
+      if(AppState.removeEventListener){
+        AppState.removeEventListener('change', handleAppStateChange);
+      }
+    };
   }, []);
 
   return (
