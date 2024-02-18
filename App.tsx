@@ -137,9 +137,8 @@ function App() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  //未dutiaoshu
+  //未读条数
   const [noRead, setNoRead] = useState(0);
-
   //判断通知权限
   const requestUserPermission = async () => {
     const settings = await notifee.requestPermission();
@@ -159,7 +158,6 @@ function App() {
 
 
   useEffect(() => {
-    console.log('ddds', Platform.OS);
     if (Platform.OS === 'android') {
       updateApp();
     }
@@ -234,7 +232,7 @@ function App() {
                     top: 3,
                     right: -8,
                   }}>
-                {noRead}
+                {noRead<100?noRead:'...'}
                 </Badge>}
               </View>
             ),
