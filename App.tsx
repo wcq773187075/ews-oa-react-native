@@ -126,733 +126,19 @@ import DeviceInfo from 'react-native-device-info';
 import RNFetchBlob from 'rn-fetch-blob';
 import { apiGet } from './src/request/http';
 import Api from './src/request/api/Api';
+  // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
+  const Tab = createBottomTabNavigator();
+  const Stack = createNativeStackNavigator();
+  const TopTab = createMaterialTopTabNavigator();
 
-
-
-// 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
-const Tab = createBottomTabNavigator();
-const Stack = createNativeStackNavigator();
-
-const TopTab = createMaterialTopTabNavigator();
-
-// 一级路由配置tabs页面
-function RoutingLevelOneTabs() {
-  return (
-    <Tab.Navigator
-      initialRouteName="Home"
-      screenOptions={{
-        headerStyle: {
-          // 设置所有屏幕的头部样式
-          backgroundColor: 'white',
-        },
-        headerTitleAlign: 'center',
-        headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
-        headerTitleStyle: {
-          // 设置所有屏幕的头部标题样式
-          fontSize: 18,
-          color: '#000',
-          fontWeight: 'bold',
-        },
-        tabBarLabelStyle: styles.tabFont,
-      }}>
-      <Tab.Screen
-        name="News"
-        component={News}
-        options={({ navigation }) => ({
-          title: '消息',
-          tabBarIcon: ({ focused }) => (
-            <View style={{ flex: 1 }}>
-              <View
-                style={{
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  position: 'absolute',
-                }}>
-                <Text
-                  style={{
-                    fontFamily: 'iconfont',
-                    fontSize: 23,
-                    color: focused ? '#007EFF' : '#ccc',
-                    zIndex: 1,
-                    right: 4,
-                    bottom: -10,
-                  }}>
-                  {'\ue6b4'}
-                </Text>
-              </View>
-              <Badge
-                size={17}
-                style={{
-                  zIndex: 4,
-                  backgroundColor: '#c70909',
-                  top: 3,
-                  right: -8,
-                }}>
-                5
-              </Badge>
-            </View>
-          ),
-          headerRight: () => (
-            <TouchableOpacity
-              onPress={() => Alert.alert('提示', '全部已读')}
-              style={{ marginRight: 15 }}>
-              <Text style={{ color: '#007EFF',fontSize:18  }}>全部已读</Text>
-            </TouchableOpacity>
-          ),
-        })}
-      />
-      <Tab.Screen
-        name="Document"
-        component={Document}
-        options={{
-          title: '文档',
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue703'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Home"
-        component={Home}
-        options={{
-          title: '工作',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6b3'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="AddressBook"
-        component={AddressBook}
-        options={{
-          title: '通讯录',
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue78c'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="My"
-        component={My}
-        options={{
-          title: '我的',
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72d'}
-            </Text>
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-
-// 工作汇报tabs页面
-function ReportWorkTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen
-        name="ReportTag"
-        component={ReportTag}
-        options={{
-          title: '写汇报',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6f5'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="ReportList"
-        component={ReportList}
-        options={{
-          title: '看汇报',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72e'}
-            </Text>
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-
-// 组织生活tabs页面
-function OrganizationalLifeTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen
-        name="MyInitiatedOrganizationalLifeTab"
-        component={MyInitiatedOrganizationalLifeTab}
-        options={{
-          title: '我发起的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6f5'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="InviteMeOrganizationalLifeTab"
-        component={InviteMeOrganizationalLifeTab}
-        options={{
-          title: '邀请我的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72e'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="MyParticipatedInOrganizationalLifeTab"
-        component={MyParticipatedInOrganizationalLifeTab}
-        options={{
-          title: '我参加的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue736'}
-            </Text>
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-
-// 志愿服务tabs页面
-function VolunteerTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen
-        name="MyInitiatedVolunteerTab"
-        component={MyInitiatedVolunteerTab}
-        options={{
-          title: '我发起的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6f5'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="InviteMeVolunteerTab"
-        component={InviteMeVolunteerTab}
-        options={{
-          title: '邀请我的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72e'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="MyParticipatedInVolunteerTab"
-        component={MyParticipatedInVolunteerTab}
-        options={{
-          title: '我参加的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue736'}
-            </Text>
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-
-// 党务学习tabs页面
-function PartyStudyTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen
-        name="MyInitiatedPartyStudyTab"
-        component={MyInitiatedPartyStudyTab}
-        options={{
-          title: '我发起的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6f5'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="MyApprovalPartyStudyTab"
-        component={MyApprovalPartyStudyTab}
-        options={{
-          title: '我的审批',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72e'}
-            </Text>
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-//党务活动请假申请
-function PartyOrgApplyTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen
-        name="MyInitiatedPartyOrgApplyTab"
-        component={MyInitiatedPartyOrgApplyTab}
-        options={{
-          title: '我发起的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6f5'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="InviteMePartyOrgApplyTab"
-        component={InviteMePartyOrgApplyTab}
-        options={{
-          title: '我的审批',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72e'}
-            </Text>
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-
-
-//团员申请
-function MembersApplyTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen name="MyInitiatedMembersApplyTab" component={MyInitiatedMembersApplyTab}
-        options={{
-          title: '我发起的', headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6f5'}
-            </Text>
-          ),
-        }} />
-      <Tab.Screen name="MyApprovalMembersApplyTab" component={MyApprovalMembersApplyTab}
-        options={{
-          title: '我的审批', headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72e'}
-            </Text>
-          )
-        }} />
-    </Tab.Navigator>
-  );
-}
-//资助申请
-function FundApplyTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen name="MyInitiatedFundApplyTab" component={MyInitiatedFundApplyTab}
-        options={{
-          title: '我发起的', headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6f5'}
-            </Text>
-          ),
-        }} />
-      <Tab.Screen name="MyApprovalFundApplyTab" component={MyApprovalFundApplyTab}
-        options={{
-          title: '我的审批', headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72e'}
-            </Text>
-          )
-        }} />
-    </Tab.Navigator>
-  );
-}
-//学籍申请
-function SchoolStatusApplyTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen name="MyInitiatedSchoolStatusApplyTab" component={MyInitiatedSchoolStatusApplyTab}
-        options={{
-          title: '我发起的', headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6f5'}
-            </Text>
-          ),
-        }} />
-      <Tab.Screen name="MyApprovalSchoolStatusApplyTab" component={MyApprovalSchoolStatusApplyTab}
-        options={{
-          title: '我审批的', headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72e'}
-            </Text>
-          )
-        }} />
-    </Tab.Navigator>
-  );
-}
-
-function NoonBreakTabs() {
-  return (
-    <View style={{ flex: 1 }}>
-      <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#007EFF', tabBarInactiveTintColor: '#999',tabBarLabelStyle: styles.tabFont  }}>
-        <Tab.Screen name="NoonBreak" component={NoonBreak} options={{
-          title: '我发起的', headerShown: false,
-          tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue6f5'}</Text>
-        }} />
-        <Tab.Screen name="NoonBreakAudit" component={NoonBreakAudit} options={{
-          title: '我审批的', headerShown: false,
-          tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue72e'}</Text>
-        }} />
-      </Tab.Navigator>
-    </View>)
-}
-//德育 班主任工作
-function ClassWorkTabs() {
-  return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarActiveTintColor: '#007EFF',
-        tabBarInactiveTintColor: '#999',
-        tabBarLabelStyle: styles.tabFont,
-      }}>
-      <Tab.Screen
-        name="MyClass"
-        component={MyClass}
-        options={{
-          title: '我的班级',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6f5'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="MyWork"
-        component={MyWork}
-        options={{
-          title: '我的工作',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue72e'}
-            </Text>
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-
-//党务公开
-function PartyPublicTabs() {
-  return (
-    <TopTab.Navigator
-      screenOptions={{
-        tabBarLabelStyle: { fontSize: 10 },
-        tabBarActiveTintColor: '#007EFF',
-        tabBarInactiveTintColor: '#999',
-      }}>
-      <TopTab.Screen
-        name="党员发展"
-        component={PartyPublicTab}
-        initialParams={{ type: 'develop' }}
-        options={{ title: '党员发展' }}
-      />
-      <TopTab.Screen
-        name="党费收缴"
-        component={PartyPublicTab}
-        initialParams={{ type: 'collection' }}
-        options={{ title: '党费收缴' }}
-      />
-      <TopTab.Screen
-        name="党费使用"
-        component={PartyPublicTab}
-        initialParams={{ type: 'use' }}
-        options={{ title: '党费使用' }}
-      />
-      <TopTab.Screen
-        name="十佳党员"
-        component={PartyPublicTab}
-        initialParams={{ type: 'top' }}
-        options={{ title: '十佳党员' }}
-      />
-      <TopTab.Screen
-        name="民主评议"
-        component={PartyPublicTab}
-        initialParams={{ type: 'democratic' }}
-        options={{ title: '民主评议' }}
-      />
-    </TopTab.Navigator>
-  );
-}
-
-// 考勤打卡tabs页面
-function AattendanceClockInTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen
-        name="ClockIn"
-        component={ClockIn}
-        options={{
-          title: '打卡',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue6ad'}
-            </Text>
-          ),
-        }}
-      />
-
-      <Tab.Screen
-        name="ApplyFor"
-        component={ApplyFor}
-        options={{
-          title: '申请',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue73e'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Statistics"
-        component={Statistics}
-        options={{
-          title: '统计',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue861'}
-            </Text>
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-
-// 考勤管理tabs页面
-function AttendanceManagementTabs() {
-  return (
-    <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-      <Tab.Screen
-        name="AttendanceManagementInitiated"
-        component={AttendanceManagementInitiated}
-        options={{
-          title: '我发起的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue73e'}
-            </Text>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="AttendanceManagementApproved"
-        component={AttendanceManagementApproved}
-        options={{
-          title: '我审批的',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Text
-              style={{
-                fontFamily: 'iconfont',
-                fontSize: 23,
-                color: focused ? '#007EFF' : '#ccc',
-              }}>
-              {'\ue737'}
-            </Text>
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-// 第一层级路由
+  // 第一层级路由
 function App() {
+
+
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  //未dutiaoshu
+  const [noRead, setNoRead] = useState(0);
 
   //判断通知权限
   const requestUserPermission = async () => {
@@ -872,12 +158,12 @@ function App() {
   }, []);
 
 
-  useEffect(()=>{
-    console.log('ddds',Platform.OS);
+  useEffect(() => {
+    console.log('ddds', Platform.OS);
     if (Platform.OS === 'android') {
       updateApp();
     }
-  },[]);
+  }, []);
 
   useEffect(() => {
     Storage.get('EWS_Token_RN').then(tokenValue => {
@@ -886,16 +172,740 @@ function App() {
       setIsLoggedIn(isLoggedIn);
       setIsLoading(false);
     });
-    
+
 
   }, []);
 
-  const updateApp=  async () => {
-    // console.log('fff',DeviceInfo.getVersion()+"~"+DeviceInfo.getSystemVersion()+"~"+DeviceInfo.getReadableVersion());
-     var versionInfo=  await apiGet(Api.appVersion)
-     console.log(versionInfo.data)
+  // 一级路由配置tabs页面
+  function RoutingLevelOneTabs() {
+    return (
+      <Tab.Navigator
+        initialRouteName="Home"
+        screenOptions={{
+          headerStyle: {
+            // 设置所有屏幕的头部样式
+            backgroundColor: 'white',
+          },
+          headerTitleAlign: 'center',
+          headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
+          headerTitleStyle: {
+            // 设置所有屏幕的头部标题样式
+            fontSize: 18,
+            color: '#000',
+            fontWeight: 'bold',
+          },
+          tabBarLabelStyle: styles.tabFont,
+        }}>
+        <Tab.Screen
+          name="News"
+          component={News}
+          initialParams={{setNoRead}}
+          options={({ navigation }) => ({
+            title: '消息',
+            tabBarIcon: ({ focused }) => (
+              <View style={noRead>0?{ flex: 1 }:{}}>
+                <View
+                  style={noRead>0?{
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    position: 'absolute',
+                  }:{}}>
+                  <Text
+                    style={noRead>0?{
+                      fontFamily: 'iconfont',
+                      fontSize: 23,
+                      color: focused ? '#007EFF' : '#ccc',
+                      zIndex: 1,
+                      right: 4,
+                      bottom: -10,
+                    }:{
+                      fontFamily: 'iconfont',
+                      fontSize: 23,
+                      color: focused ? '#007EFF' : '#ccc',
+                    }}>
+                    {'\ue6b4'}
+                  </Text>
+                </View>
+                { noRead>0&&<Badge
+                  size={17}
+                  style={{
+                    zIndex: 4,
+                    backgroundColor: '#c70909',
+                    top: 3,
+                    right: -8,
+                  }}>
+                {noRead}
+                </Badge>}
+              </View>
+            ),
+            headerRight: () => (
+              <TouchableOpacity
+                onPress={() =>{
+                  setNoRead(0);
+                  Alert.alert('提示', '全部已读')
+                } }
+                style={{ marginRight: 15 }}>
+                <Text style={{ color: '#007EFF', fontSize: 18 }}>全部已读</Text>
+              </TouchableOpacity>
+            ),
+          })}
+        />
+        <Tab.Screen
+          name="Document"
+          component={Document}
+          options={{
+            title: '文档',
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue703'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="Home"
+          component={Home}
+          options={{
+            title: '工作',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6b3'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="AddressBook"
+          component={AddressBook}
+          options={{
+            title: '通讯录',
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue78c'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="My"
+          component={My}
+          options={{
+            title: '我的',
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72d'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
 
-    if(versionInfo.data.success&&DeviceInfo.getVersion() !== versionInfo.data.data.versionName){
+  // 工作汇报tabs页面
+  function ReportWorkTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen
+          name="ReportTag"
+          component={ReportTag}
+          options={{
+            title: '写汇报',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="ReportList"
+          component={ReportList}
+          options={{
+            title: '看汇报',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
+
+  // 组织生活tabs页面
+  function OrganizationalLifeTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen
+          name="MyInitiatedOrganizationalLifeTab"
+          component={MyInitiatedOrganizationalLifeTab}
+          options={{
+            title: '我发起的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="InviteMeOrganizationalLifeTab"
+          component={InviteMeOrganizationalLifeTab}
+          options={{
+            title: '邀请我的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MyParticipatedInOrganizationalLifeTab"
+          component={MyParticipatedInOrganizationalLifeTab}
+          options={{
+            title: '我参加的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue736'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
+
+  // 志愿服务tabs页面
+  function VolunteerTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen
+          name="MyInitiatedVolunteerTab"
+          component={MyInitiatedVolunteerTab}
+          options={{
+            title: '我发起的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="InviteMeVolunteerTab"
+          component={InviteMeVolunteerTab}
+          options={{
+            title: '邀请我的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MyParticipatedInVolunteerTab"
+          component={MyParticipatedInVolunteerTab}
+          options={{
+            title: '我参加的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue736'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
+
+  // 党务学习tabs页面
+  function PartyStudyTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen
+          name="MyInitiatedPartyStudyTab"
+          component={MyInitiatedPartyStudyTab}
+          options={{
+            title: '我发起的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MyApprovalPartyStudyTab"
+          component={MyApprovalPartyStudyTab}
+          options={{
+            title: '我的审批',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
+  //党务活动请假申请
+  function PartyOrgApplyTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen
+          name="MyInitiatedPartyOrgApplyTab"
+          component={MyInitiatedPartyOrgApplyTab}
+          options={{
+            title: '我发起的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="InviteMePartyOrgApplyTab"
+          component={InviteMePartyOrgApplyTab}
+          options={{
+            title: '我的审批',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
+
+
+  //团员申请
+  function MembersApplyTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen name="MyInitiatedMembersApplyTab" component={MyInitiatedMembersApplyTab}
+          options={{
+            title: '我发起的', headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }} />
+        <Tab.Screen name="MyApprovalMembersApplyTab" component={MyApprovalMembersApplyTab}
+          options={{
+            title: '我的审批', headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            )
+          }} />
+      </Tab.Navigator>
+    );
+  }
+  //资助申请
+  function FundApplyTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen name="MyInitiatedFundApplyTab" component={MyInitiatedFundApplyTab}
+          options={{
+            title: '我发起的', headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }} />
+        <Tab.Screen name="MyApprovalFundApplyTab" component={MyApprovalFundApplyTab}
+          options={{
+            title: '我的审批', headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            )
+          }} />
+      </Tab.Navigator>
+    );
+  }
+  //学籍申请
+  function SchoolStatusApplyTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen name="MyInitiatedSchoolStatusApplyTab" component={MyInitiatedSchoolStatusApplyTab}
+          options={{
+            title: '我发起的', headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }} />
+        <Tab.Screen name="MyApprovalSchoolStatusApplyTab" component={MyApprovalSchoolStatusApplyTab}
+          options={{
+            title: '我审批的', headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            )
+          }} />
+      </Tab.Navigator>
+    );
+  }
+
+  function NoonBreakTabs() {
+    return (
+      <View style={{ flex: 1 }}>
+        <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#007EFF', tabBarInactiveTintColor: '#999', tabBarLabelStyle: styles.tabFont }}>
+          <Tab.Screen name="NoonBreak" component={NoonBreak} options={{
+            title: '我发起的', headerShown: false,
+            tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue6f5'}</Text>
+          }} />
+          <Tab.Screen name="NoonBreakAudit" component={NoonBreakAudit} options={{
+            title: '我审批的', headerShown: false,
+            tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue72e'}</Text>
+          }} />
+        </Tab.Navigator>
+      </View>)
+  }
+  //德育 班主任工作
+  function ClassWorkTabs() {
+    return (
+      <Tab.Navigator
+        screenOptions={{
+          tabBarActiveTintColor: '#007EFF',
+          tabBarInactiveTintColor: '#999',
+          tabBarLabelStyle: styles.tabFont,
+        }}>
+        <Tab.Screen
+          name="MyClass"
+          component={MyClass}
+          options={{
+            title: '我的班级',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MyWork"
+          component={MyWork}
+          options={{
+            title: '我的工作',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
+
+  //党务公开
+  function PartyPublicTabs() {
+    return (
+      <TopTab.Navigator
+        screenOptions={{
+          tabBarLabelStyle: { fontSize: 10 },
+          tabBarActiveTintColor: '#007EFF',
+          tabBarInactiveTintColor: '#999',
+        }}>
+        <TopTab.Screen
+          name="党员发展"
+          component={PartyPublicTab}
+          initialParams={{ type: 'develop' }}
+          options={{ title: '党员发展' }}
+        />
+        <TopTab.Screen
+          name="党费收缴"
+          component={PartyPublicTab}
+          initialParams={{ type: 'collection' }}
+          options={{ title: '党费收缴' }}
+        />
+        <TopTab.Screen
+          name="党费使用"
+          component={PartyPublicTab}
+          initialParams={{ type: 'use' }}
+          options={{ title: '党费使用' }}
+        />
+        <TopTab.Screen
+          name="十佳党员"
+          component={PartyPublicTab}
+          initialParams={{ type: 'top' }}
+          options={{ title: '十佳党员' }}
+        />
+        <TopTab.Screen
+          name="民主评议"
+          component={PartyPublicTab}
+          initialParams={{ type: 'democratic' }}
+          options={{ title: '民主评议' }}
+        />
+      </TopTab.Navigator>
+    );
+  }
+
+  // 考勤打卡tabs页面
+  function AattendanceClockInTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen
+          name="ClockIn"
+          component={ClockIn}
+          options={{
+            title: '打卡',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6ad'}
+              </Text>
+            ),
+          }}
+        />
+
+        <Tab.Screen
+          name="ApplyFor"
+          component={ApplyFor}
+          options={{
+            title: '申请',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue73e'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="Statistics"
+          component={Statistics}
+          options={{
+            title: '统计',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue861'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
+
+  // 考勤管理tabs页面
+  function AttendanceManagementTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen
+          name="AttendanceManagementInitiated"
+          component={AttendanceManagementInitiated}
+          options={{
+            title: '我发起的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue73e'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="AttendanceManagementApproved"
+          component={AttendanceManagementApproved}
+          options={{
+            title: '我审批的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue737'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
+
+
+  const updateApp = async () => {
+    // console.log('fff',DeviceInfo.getVersion()+"~"+DeviceInfo.getSystemVersion()+"~"+DeviceInfo.getReadableVersion());
+    var versionInfo = await apiGet(Api.appVersion)
+    console.log(versionInfo.data)
+
+    if (versionInfo.data.success && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
       const android = RNFetchBlob.android;
       //配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
       RNFetchBlob.config({
@@ -910,10 +920,10 @@ function App() {
         }
       }).fetch(
         'GET',
-         "https://oadev.ewsoftware.cn/app/app-release.apk", //apk下载地址
+        "https://oadev.ewsoftware.cn/app/app-release.apk", //apk下载地址
       ).progress({ interval: 250 }, (received, total) => {
         // setpercent(received / total)// 下载进度
-    }).then(res => {
+      }).then(res => {
         // setpercent(100)
         //下载成功后自动打开安装已下载apk文件
         console.log('安装包准备就绪');
@@ -922,11 +932,11 @@ function App() {
           'application/vnd.android.package-archive'
         );
       }).catch((err) => {
-        console.log('err',err);
-        
+        console.log('err', err);
+
       })
     }
-    }
+  }
 
   if (isLoading) {
     return (
@@ -998,8 +1008,8 @@ function App() {
           <Stack.Screen
             name="OrganizationalActivityDetail"
             component={OrganizationalActivityDetail}
-            options={( {route} ) => ({
-              title: route.params.classify==='volunteer'?'志愿服务详情':'组织活动详情',
+            options={({ route }) => ({
+              title: route.params.classify === 'volunteer' ? '志愿服务详情' : '组织活动详情',
             })}
           />
           <Stack.Screen
@@ -1041,7 +1051,7 @@ function App() {
                   onPress={() => navigation.navigate('Home')}
                   style={{ marginRight: 15 }}>
                   <Text
-                    style={{ color: '#007EFF',fontSize:18  }}
+                    style={{ color: '#007EFF', fontSize: 18 }}
                     onPress={() => {
                       navigation.navigate('CourseServicePublish');
                     }}>
@@ -1107,7 +1117,7 @@ function App() {
                   }}
                   style={{ marginRight: 15 }}>
 
-                  <Text style={{ color: '#007EFF',fontSize:18  }}>上报</Text>
+                  <Text style={{ color: '#007EFF', fontSize: 18 }}>上报</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1128,7 +1138,7 @@ function App() {
                     });
                   }}
                   style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF' ,fontSize:18 }}>申请</Text>
+                  <Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1208,9 +1218,9 @@ function App() {
               title: '考勤管理',
               headerRight: () => (
                 <TouchableOpacity
-                  onPress={() =>navigation.navigate('AattendanceClockInTabs', { screen: 'ApplyFor' })}
+                  onPress={() => navigation.navigate('AattendanceClockInTabs', { screen: 'ApplyFor' })}
                   style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
+                  <Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1259,7 +1269,7 @@ function App() {
                 <TouchableOpacity
                   onPress={() => navigation.navigate('ClassWorkUpload')}
                   style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF',fontSize:18  }}>上传</Text>
+                  <Text style={{ color: '#007EFF', fontSize: 18 }}>上传</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1272,7 +1282,7 @@ function App() {
             name="ClassWorkDetail"
             component={ClassWorkDetail}
             options={{ title: '班级检查' }}></Stack.Screen>
-             <Stack.Screen
+          <Stack.Screen
             name="ClassSelecter"
             component={ClassSelecter}
             options={{ title: '选择班级' }}></Stack.Screen>
@@ -1301,7 +1311,7 @@ function App() {
                 <TouchableOpacity
                   onPress={() => navigation.navigate('NoonBreakApply')}
                   style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
+                  <Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1336,7 +1346,7 @@ function App() {
                     });
                   }}
                   style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
+                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1355,7 +1365,7 @@ function App() {
                     });
                   }}
                   style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
+                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1374,7 +1384,7 @@ function App() {
                     });
                   }}
                   style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF',fontSize:18 }}>申请</Text>
+                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}

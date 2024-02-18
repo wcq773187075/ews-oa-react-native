@@ -5,7 +5,7 @@ import { useState } from 'react';
 import BottomLine from '../../component/BottomLine';
 import SpliteLine from '../../component/SpliteLine';
 import MyDatePicker from '../../component/MyDatePicker';
-export default function News({ navigation }) {
+export default function News({ navigation,route }) {
 
   const data = [
     {month:"2024-01",read:12,no_read:13,items:[{ id: '1', title: '这是个标题', read: false, date: "01-19 11:22" ,autor:'张三丰',dept:'教务处'},
@@ -17,6 +17,7 @@ export default function News({ navigation }) {
   },
     
   ]
+  const {setNoRead} =route.params;
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData, setHasMoreData] = useState(true)
@@ -41,6 +42,10 @@ export default function News({ navigation }) {
   }
   const onItemPress = (item) => {
 
+    console.log(route)
+
+    setNoRead((old)=>{return old+1;})
+    
     // console.log('You clicked:', item);
     // navigation.navigate('ClassWorkDetail')
 
@@ -70,7 +75,7 @@ export default function News({ navigation }) {
     </View>
   };
   const renderItem = ({ item }) => (
-    <View key={item.month}>
+    <View key={item.month} style={{backgroundColor:'white'}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:20,paddingVertical:15}} >
 
         <Text style={{fontSize:16,color:"#000",fontWeight:'bold'}}>{item.month}</Text>
@@ -103,9 +108,9 @@ export default function News({ navigation }) {
 
   );
   return (
-    <View style={{ }}>
+    <View style={{flex:1 }}>
       <FlatList
-        style={{ marginBottom: 10, marginTop: 10, backgroundColor: 'white' }}
+        style={{ marginBottom: 10, marginTop: 10,flex:1 }}
         data={data}
         renderItem={renderItem}
         keyExtractor={item => item.month}
