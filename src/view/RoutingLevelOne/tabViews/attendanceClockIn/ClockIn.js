@@ -375,12 +375,13 @@ export default function ClockIn({navigation}) {
     console.log('时间比较', eventTime1, eventTime2);
     // 上班打卡
     if (clockInfo.currentType == 'in') {
-      if (isAfter(eventTime1, eventTime2)) {
-        console.log('迟到打卡');
-        toggleModal();
-        setModalDetail({...modalDetail,state:'beLate'})
-        return false
-      }
+      // 迟到打卡先不提示
+      // if (isAfter(eventTime1, eventTime2)) {
+      //   console.log('迟到打卡');
+      //   toggleModal();
+      //   setModalDetail({...modalDetail,state:'beLate'})
+      //   return false
+      // }
     } else if (clockInfo.currentType == 'out') {
       if (isBefore(eventTime1, eventTime2)) {
         console.log('早退打卡');
