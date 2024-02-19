@@ -22,7 +22,8 @@ import {
 import {getDictValueList} from '../../../../request/api/dict';
 import Geolocation from '@react-native-community/geolocation';
 import axios from 'react-native-axios';
-import {debounce} from '../../../../utils'
+import {debounce} from '../../../../utils';
+import {isBefore, isAfter, set} from 'date-fns';
 
 const currentTypeOptions = {
   in: '上班打卡',
@@ -62,7 +63,12 @@ const ClockStatusItem = ({type}) => {
 };
 
 // 顶部打卡范围和地点
-const ClockLocation = ({currentType, currentLoaction, isInRange,isGetLocation}) => {
+const ClockLocation = ({
+  currentType,
+  currentLoaction,
+  isInRange,
+  isGetLocation,
+}) => {
   let type = currentType;
 
   const status = {
@@ -86,7 +92,7 @@ const ClockLocation = ({currentType, currentLoaction, isInRange,isGetLocation}) 
       //打卡完成
       prompt: '今日已打卡完成，好好休息',
     },
-    positioning:{
+    positioning: {
       // 定位中
       prompt: '定位中',
     },
@@ -95,23 +101,21 @@ const ClockLocation = ({currentType, currentLoaction, isInRange,isGetLocation}) 
   let currentStatus = status[type]; //今日休息是none，打卡完成是clockComplete，其余的两个需要自己判断,外加一个定位中
   if (!currentStatus) {
     // 如果获取完成当前位置
-    if(isGetLocation){
-    // 获取当前位置
-    // 如果在打卡范围内
-    if (currentType != 'overtime') {
-      if (isInRange) {
-        currentStatus = status.inRange;
+    if (isGetLocation) {
+      // 获取当前位置
+      // 如果在打卡范围内
+      if (currentType != 'overtime') {
+        if (isInRange) {
+          currentStatus = status.inRange;
+        } else {
+          currentStatus = status.outRange;
+        }
       } else {
-        currentStatus = status.outRange;
+        currentStatus = status.overtime;
       }
     } else {
-      currentStatus = status.overtime;
-    } 
-    }else{
       currentStatus = status.positioning;
-
     }
-    
   }
   // currentStatus = {
   //   //打卡完成
@@ -157,7 +161,7 @@ const ClockLocation = ({currentType, currentLoaction, isInRange,isGetLocation}) 
 };
 
 // 打卡按钮
-const ClockButton = ({type, handleClock, isInRange,isGetLocation}) => {
+const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
   let currentType = type;
   const [currentTime, setCurrentTime] = useState('');
 
@@ -187,13 +191,13 @@ const ClockButton = ({type, handleClock, isInRange,isGetLocation}) => {
   // 上班打卡、下班打卡、外勤打卡、今日休息、加班打卡
   // 外勤打卡需要是currentType（上班打卡、下班打卡）且不在范围内
   // 获取位置未完成则展示定位中
-  if(isGetLocation){
+  if (isGetLocation) {
     if (['in', 'out'].includes(currentType)) {
       if (!isInRange) {
         currentType = 'outside';
       }
     }
-  }else{
+  } else {
     currentType = 'positioning';
   }
 
@@ -254,9 +258,10 @@ const ClockButton = ({type, handleClock, isInRange,isGetLocation}) => {
   }
 };
 
+// 点击打卡时的时间，存起来
+let pressClockTime = ''
+
 export default function ClockIn({navigation}) {
-  // 当前页面状态，当切换到当前应用时，刷新页面
-  const [appState, setAppState] = useState(AppState.currentState);
   // 页面详情
   const [clockInfo, setClockInfo] = useState({
     userId: '',
@@ -294,54 +299,19 @@ export default function ClockIn({navigation}) {
     computedCanClock();
   }, [clockInfo]);
 
-
-
   /**
-   * 打卡
+   * 打卡接口
    */
-  const toHandleClock = async currentTime => {
-
-
-    console.log('开始打卡');
-    // 获取最新的当前位置
-    const location = await getPosition();
-    console.log('当前打卡位置',JSON.stringify(location));
-    // 如果拿不到位置则不能打卡
-    if (!location.longitude || !location.latitude) {
-      Alert.alert('提示', '获取位置失败，无法打卡');
-      return false;
-    }
-    // 获取最新的打卡范围，是否在打卡范围内
-    let isInRange = await computedCanClock();
-    console.log('是否在范围内',isInRange);
-
-    // TODO，早退提示，请求后台时间，判断是否到打卡时候
-
-    // 判断当前是否是外勤打卡，如果是的话，需要调用检查表单接口
-    // 如果返回false，则不允许打卡了
-    let isPass = true;
-    // 如果不在范围内，并且不是加班打卡，就是外勤打卡
-    if (!isInRange && clockInfo.currentType != 'overtime') {
-      const isPassRes = await ClockCheck('outside');
-      getAttendanceInfo();
-      if (isPassRes.data.success) {
-        isPass = true;
-      } else {
-        isPass = false;
-        toggleModal();
-      }
-    }
-
-    if (!isPass) {
-      return false;
-    }
-
+  const fetchClock = async() => {
+    console.log('存储的打卡时间',pressClockTime);
+    // 关闭早退或迟到打卡提示弹窗
+    setModalVisible(false);
     // 点击下班打卡时，如果还不到点，一般要做个提示
     let params = {
       attendanceId: clockInfo.attendanceId,
       clockTime: clockInfo.currentClockTime,
       clockType: clockInfo.currentType,
-      realClockTime: currentTime.substring(0, 5),
+      realClockTime: pressClockTime.substring(0, 5),
     };
     console.log('打卡请求参数', params);
 
@@ -353,6 +323,75 @@ export default function ClockIn({navigation}) {
     } else {
       Alert.alert(res.data.msg);
     }
+  };
+
+  /**
+   * 打卡逻辑
+   */
+  const toHandleClock = async currentTime => {
+  // 点击打卡时的时间，存起来
+    pressClockTime = currentTime
+    console.log('开始打卡',pressClockTime);
+    // 获取最新的当前位置
+    const location = await getPosition();
+    console.log('当前打卡位置', JSON.stringify(location));
+    // 如果拿不到位置则不能打卡
+    if (!location.longitude || !location.latitude) {
+      Alert.alert('提示', '获取位置失败，无法打卡');
+      return false;
+    }
+    // 获取最新的打卡范围，是否在打卡范围内
+    let isInRange = await computedCanClock();
+    console.log('是否在范围内', isInRange);
+    // 判断当前是否是外勤打卡，如果是的话，需要调用检查表单接口
+    // 如果返回false，则不允许打卡了
+    // 如果不在范围内，并且不是加班打卡，就是外勤打卡
+    if (!isInRange && clockInfo.currentType != 'overtime') {
+      const isPassRes = await ClockCheck('outside');
+      getAttendanceInfo();
+      if (isPassRes.data.success) {
+      } else {
+        toggleModal();
+        setModalDetail({...modalDetail,state:'wcsq'})
+        return false
+      }
+    }
+
+    // TODO，早退和迟到打卡提示，currentType和currentClockTime判断
+    const now = new Date(); // 当前时间
+    const eventTime1 = set(now, {
+      hours: currentTime.substring(0, 5).split(':')[0],
+      minutes: currentTime.substring(0, 5).split(':')[1],
+    }); // 当前时间
+    const eventTime2 = set(now, {
+      hours: clockInfo.currentClockTime.split(':')[0],
+      minutes: clockInfo.currentClockTime.split(':')[1],
+    }); // 理应打卡时间
+    console.log('时间比较', eventTime1, eventTime2);
+    // 上班打卡
+    if (clockInfo.currentType == 'in') {
+      if (isAfter(eventTime1, eventTime2)) {
+        console.log('迟到打卡');
+        toggleModal();
+        setModalDetail({...modalDetail,state:'beLate'})
+        return false
+      }
+    } else if (clockInfo.currentType == 'out') {
+      if (isBefore(eventTime1, eventTime2)) {
+        console.log('早退打卡');
+        toggleModal();
+        setModalDetail({...modalDetail,state:'leaveEarly'})
+        return false
+      }
+    }
+
+    
+
+    
+
+   
+    // 打卡接口调用
+    fetchClock(currentTime);
   };
 
   /**
@@ -373,9 +412,8 @@ export default function ClockIn({navigation}) {
     }
   };
 
-
   // 计算是否可以打卡（是否在打卡范围位置内）
-  const computedCanClock =async () => {
+  const computedCanClock = async () => {
     // 只要一个距离在范围内，则方法结束，设置isInRange为true,返回true，否则返回false
     var canClock = false;
 
@@ -414,12 +452,11 @@ export default function ClockIn({navigation}) {
 
       // 是否在范围内
       setIsInRange(canClock);
-      setGetLocation(true)
+      setGetLocation(true);
     }
 
-    
     return canClock;
-  }
+  };
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
     if (lonLat.longitude && lonLat.latitude) {
@@ -467,7 +504,7 @@ export default function ClockIn({navigation}) {
                 longitude: locations[0],
                 latitude: locations[1],
               });
-              
+
               location.longitude = locations[0];
               location.latitude = locations[1];
               resolve();
@@ -482,18 +519,51 @@ export default function ClockIn({navigation}) {
         };
         Geolocation.getCurrentPosition(geo_success, geo_error);
       });
-
     }
     return location;
   };
 
-  // 加班申请弹窗
+  // 通用弹窗
   const [isModalVisible, setModalVisible] = useState(false);
+  // 弹窗状态
+  const modalDetails = {
+    wcsq:{//外出申请
+      contentText:'您未申请外出流程，无法进行外勤打卡，请先进行外出申请流程。',
+      cancelButtonText:'取消',
+      submitButtonText:'外出申请',
+    },
+    leaveEarly:{//早退打卡
+      contentText:'是否进行早退打卡',
+      cancelButtonText:'取消',
+      submitButtonText:'早退打卡',
+    },
+    beLate:{//迟到打卡
+      contentText:'是否进行迟到打卡',
+      cancelButtonText:'取消',
+      submitButtonText:'迟到打卡',
+    },
+  }
+  // 弹窗状态信息
+  const [modalDetail, setModalDetail] = useState({
+    state:'wcsq',//wcsq leaveEarly beLate
+  });
+
   /**
    * 关闭弹窗
    */
   const toggleModal = () => {
     setModalVisible(!isModalVisible);
+  };
+  /**
+   * 点击确认位置按钮
+   */
+  const handleSubmitModal = () => {
+    if(modalDetail.state == 'wcsq'){
+      toOvertimeApplication()
+    }else{
+      // 早退或迟到打卡
+      fetchClock()
+    }
   };
   /**
    * 跳转到加班申请页面
@@ -520,17 +590,13 @@ export default function ClockIn({navigation}) {
   /**
    * 返回应用时，刷新页面
    */
-  const handleAppStateChange = (nextAppState) => {
-    if (
-      nextAppState === 'active'
-    ) {
+  const handleAppStateChange = nextAppState => {
+    if (nextAppState === 'active') {
       // 用户从其他应用切换到当前应用时
       // 执行刷新页面的操作
       initPage();
     }
-    console.log(999);
 
-    setAppState(nextAppState);
   };
 
   // 初始化
@@ -538,7 +604,7 @@ export default function ClockIn({navigation}) {
     AppState.addEventListener('change', handleAppStateChange);
     initPage();
     return () => {
-      if(AppState.removeEventListener){
+      if (AppState.removeEventListener) {
         AppState.removeEventListener('change', handleAppStateChange);
       }
     };
@@ -658,7 +724,7 @@ export default function ClockIn({navigation}) {
             </View>
             <View style={stylesModal.modalContentMiddle}>
               <Text style={{fontSize: 14, color: '#101010', lineHeight: 21}}>
-                您未申请外出流程，无法进行外勤打卡，请先进行外出申请流程。
+                {modalDetails[modalDetail.state].contentText}
               </Text>
             </View>
             <View style={stylesModal.modalContentButtom}>
@@ -673,12 +739,12 @@ export default function ClockIn({navigation}) {
                   },
                 ]}
                 onPress={toggleModal}>
-                <Text style={{color: '#666666'}}>取消</Text>
+                <Text style={{color: '#666666'}}>{modalDetails[modalDetail.state].cancelButtonText}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={stylesModal.closeButton}
-                onPress={toOvertimeApplication}>
-                <Text style={{color: 'white'}}>外出申请</Text>
+                onPress={handleSubmitModal}>
+                <Text style={{color: 'white'}}>{modalDetails[modalDetail.state].submitButtonText}</Text>
               </TouchableOpacity>
             </View>
           </View>
