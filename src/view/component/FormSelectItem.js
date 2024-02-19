@@ -4,7 +4,7 @@ import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from './MyDatePicker';
 import SpliteLine from './SpliteLine';
-const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder }) => {
+const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder,format,dateMode }) => {
     return (
         <View>
             <View style={[styles.background]}>
@@ -44,7 +44,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     }
                     {
                         type == 'date' && <View style={styles.picker}>
-                            <MyDatePicker placeholder={placeholder||'请选择'} value={data} onConfirm={(date)=>{
+                            <MyDatePicker placeholder={placeholder||'请选择'} value={data} mode={dateMode} formatt={format} onConfirm={(date)=>{
                                     onChangeText(date)
                             }} style={{flex:1}} fontStyle={{fontSize:15,padding:15,paddingLeft:10}} />
                     

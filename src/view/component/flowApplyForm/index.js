@@ -45,6 +45,9 @@ const FundApplyComponent = lazy(() =>
 const SchoolStatusApplyComponent = lazy(() =>
   import('../../component/flowApplyForm/SchoolStatusApply'),
 );
+const LaunchBreakApplyComponent = lazy(() =>
+  import('../../component/flowApplyForm/LaunchBreakApply'),
+);
 // 引入动态表单end
 
 // 动态组件
@@ -101,6 +104,8 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
       return <FundApplyComponent route={props.route} ref={ComponentRef}/>
     case 'SchoolStatusApply':
       return <SchoolStatusApplyComponent route={props.route} ref={ComponentRef}/>
+    case 'LaunchBreakApply':
+      return <LaunchBreakApplyComponent route={props.route} ref={ComponentRef}/>
     default:
       return null;
   }

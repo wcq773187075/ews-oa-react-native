@@ -82,7 +82,7 @@ export function MoralEducationTab({ navigation }) {
                     <View style={[styles.appModuleLogo,{backgroundColor:'#664ee5'}]}>
                         <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
                     </View>
-                    <Text style={styles.appModuleTitle}>午餐午休</Text>
+                    <Text style={styles.appModuleTitle}>午休午餐</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => navigation.navigate('GraduateList')} style={styles.commonUseItem}>
 

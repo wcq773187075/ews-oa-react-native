@@ -1,17 +1,11 @@
 import React, {useState, useEffect} from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
-import RNPickerSelect from 'react-native-picker-select';
+import { useFocusEffect } from '@react-navigation/native';
 import {apiGet, apiPost} from '../../../../request/http';
 import BottomLine from '../../../component/BottomLine';
 import { dictWithLabel, getDictName,getDictValueList, transLabel } from '../../../../request/api/dict';
 import Api from '../../../../request/api/Api';
 import PickerItem from '../../../component/PickerItem';
-
-  const submitTime = [
-    { label: '全部', value: 'all' },
-    { label: '近七日', value: 'seven' },
-    { label: '近30天', value: '近30天' },
-  ];
 
 const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
@@ -60,7 +54,7 @@ const MyInitiated =({navigation})=>{
   const [resultData, setResultData] = useState([])
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
-  const [eventType, setEventType]=useState('')
+  let eventType = ''
   const [example,setExample]=useState({
     instanceStatus: '',//审批状态
     urgencyDegree: '',//紧急程度      
@@ -97,10 +91,14 @@ const MyInitiated =({navigation})=>{
     setDictList(dicts);
   }
   
-  useEffect(()=>{
-    getDict();
-    listRequest();
-  }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      getDict();
+      listRequest();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {
@@ -210,7 +208,6 @@ const renderLoadMoreView = () => {
               toSearch()
             }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-            console.log('ppppppppppppp'+text)
             setExample((old)=>{old.urgencyDegree=text;return old;});
             setParam((old)=>{old.example=example;
               return old;
@@ -218,7 +215,7 @@ const renderLoadMoreView = () => {
             toSearch()
           }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['partyLeaveType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
-            setEventType(text); 
+            eventType = text;
             toSearch()
           }}></PickerItem>
         </View>

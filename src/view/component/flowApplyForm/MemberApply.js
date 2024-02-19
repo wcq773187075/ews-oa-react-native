@@ -1,12 +1,13 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useState, useRef, forwardRef,useImperativeHandle,useEffect, useReducer } from 'react'
-import { Picker } from '@react-native-picker/picker';
 import { getFile, getCameraOrImage,upLoadFile } from '../upLoadFile';
 import FormSelectItem from '../FormSelectItem';
 import { apiGet, apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
-import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
+import { Picker } from '@react-native-picker/picker';
 import {Icon} from 'react-native-paper';
+import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
+
 import DetailItem from '../../component/DetailItem';
 import Storage from '../../../Storage';
 const MemberApply = forwardRef((props, ref) => {
@@ -248,6 +249,7 @@ const MemberApply = forwardRef((props, ref) => {
   } else{
     return (
         <ScrollView style={styles.container}>
+            <View style={styles.empty} />
             <View>  
                 
                 <FormSelectItem
@@ -332,7 +334,7 @@ const MemberApply = forwardRef((props, ref) => {
                 ></TextInput>
             </View>
 
-            {/* <TouchableOpacity
+            <TouchableOpacity
                 style={[styles.formItem, { marginTop: 10 }]}
                 onPress={() => onClickSelectButton('upLoad')}>
                 <Text style={styles.formItemTitleText}>说明附件</Text>
@@ -366,9 +368,9 @@ const MemberApply = forwardRef((props, ref) => {
                         );
                     })
                     : ''}
-            </View> */}
+            </View>
             {/* 选择框，不用管 */}
-            {/* <View style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}>
+            <View style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}>
                 <Picker
                     ref={pickerRef}
                     onValueChange={itemValue => handleClickSelect(itemValue)}>
@@ -395,7 +397,7 @@ const MemberApply = forwardRef((props, ref) => {
                         style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}
                     />
                 </Picker>
-            </View> */}
+            </View>
         </ScrollView>
 
     )

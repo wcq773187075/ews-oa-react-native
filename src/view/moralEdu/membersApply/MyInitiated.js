@@ -6,6 +6,8 @@ import BottomLine from '../../component/BottomLine';
 import { apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import PickerItem from '../../component/PickerItem';
+import { useFocusEffect } from '@react-navigation/native';
+
 
 const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
@@ -70,6 +72,7 @@ const MyInitiated =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
+    console.log('========================'+JSON.stringify(param))
     apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
@@ -89,10 +92,14 @@ const MyInitiated =({navigation})=>{
     const dicts = await getDictValueList(['partyLeaveType','flowStatus','urgencyDegree'])
     setDictList(dicts);
   }
-  useEffect(()=>{
-    getDict();
-    listRequest();
-  }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      getDict();
+      listRequest();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   // 传入路由名称，跳转
   const navigationGo = (id, taskId) => {
     navigation.navigate('ApplyInfo', {
@@ -185,7 +192,7 @@ const renderLoadMoreView = () => {
           />
         </View>
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
-        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
+          <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
               setExample((old)=>{old.instanceStatus=text;return old;});
               setParam((old)=>{old.example=example;
                 return old;

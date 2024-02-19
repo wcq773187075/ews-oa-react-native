@@ -4,14 +4,17 @@ import DatePicker from 'react-native-date-picker';
 import Modal from 'react-native-modal';
 import { format } from 'date-fns';
 
-const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode}) => {
+const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt}) => {
     const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
     const [selectedDate, setSelectedDate] = useState(value?new Date(value):new Date());
     const [showDate, setShowDate] = useState(value);
 
     useEffect(() => {
         if(value){
-            setShowDate(format(value, 'yyyy-MM-dd HH:mm'));
+            if(!formatt){
+                formatt='yyyy-MM-dd HH:mm'
+            }
+            setShowDate(format(value, formatt));
         }
       }, [value]);
 
@@ -30,7 +33,10 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode}) => {
     };
     const confirm = () => {
         onConfirm(selectedDate);
-        const formattedDate = format(selectedDate, 'yyyy-MM-dd HH:mm');  
+        if(!formatt){
+            formatt='yyyy-MM-dd HH:mm'
+        }
+        const formattedDate = format(selectedDate, formatt);  
         setShowDate(formattedDate)
         hideDatePicker();
      }; 

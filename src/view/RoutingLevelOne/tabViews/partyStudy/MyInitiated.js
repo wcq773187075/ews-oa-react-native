@@ -1,10 +1,11 @@
-import React, {useState, useEffect,useReducer} from 'react'
+import React, {useState} from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
 import {apiGet, apiPost} from '../../../../request/http';
 import BottomLine from '../../../component/BottomLine';
 import { dictWithLabel, getDictName,getDictValueList, transLabel } from '../../../../request/api/dict';
 import Api from '../../../../request/api/Api';
 import PickerItem from '../../../component/PickerItem';
+import { useFocusEffect } from '@react-navigation/native';
 
 const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
@@ -53,7 +54,8 @@ const MyInitiated =({navigation})=>{
   const [resultData, setResultData] = useState([])
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
-  const [studyType, setStudyType] = useState('')
+  // const [studyType, setStudyType] = useState('')
+  let studyType = '';
   const [example,setExample]=useState({
     instanceStatus: '',//审批状态
     urgencyDegree: '',//紧急程度      
@@ -91,10 +93,14 @@ const MyInitiated =({navigation})=>{
     setDictList(dicts);
   }
   
-  useEffect(()=>{
-    getDict();
-    listRequest();
-  }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      getDict();
+      listRequest();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   // 传入路由名称，跳转
   const navigationGo = (id, taskId) => {
     navigation.navigate('ApplyInfo', {
@@ -214,7 +220,8 @@ const renderLoadMoreView = () => {
             toSearch()
           }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['partyStudyType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
-            setStudyType(text); 
+            studyType = text;
+            console.log('333333333333333333'+studyType)
             toSearch()
           }}></PickerItem>
         </View>
