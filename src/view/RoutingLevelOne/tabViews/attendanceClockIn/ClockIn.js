@@ -233,19 +233,24 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
 
   let currentStatus = status[currentType];
   if (currentStatus) {
-    return (
-      <TouchableOpacity
-        activeOpacity={0.7}
-        style={[styles.clockIn, {backgroundColor: currentStatus.color}]}
-        onPress={() => {
-          handleClock(currentTime);
-        }}>
-        <Text style={styles.clockInText}>
-          {currentStatus.label || '数据异常'}
-        </Text>
-        <Text style={[styles.clockInText, {fontSize: 16}]}>{currentTime}</Text>
-      </TouchableOpacity>
-    );
+    if(currentType == 'positioning'){
+      return null;
+    }else{
+      return (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[styles.clockIn, {backgroundColor: currentStatus.color}]}
+          onPress={() => {
+            handleClock(currentTime);
+          }}>
+          <Text style={styles.clockInText}>
+            {currentStatus.label || '数据异常'}
+          </Text>
+          <Text style={[styles.clockInText, {fontSize: 16}]}>{currentTime}</Text>
+        </TouchableOpacity>
+      );
+    }
+    
   } else {
     return (
       <View style={[styles.clockCompleteImg]}>
@@ -645,71 +650,75 @@ export default function ClockIn({navigation}) {
             handleClock={handleClock}></ClockButton>
         </View>
         {/* 底部 */}
+        {/* 如果正在定位中，则都不显示 */}
         {/* 如果currentType是none，则不展示底部 */}
-        <View style={styles.bottom}>
-          {/* 统计 */}
-          {/* 分为休息日和出勤日两种样式 */}
-          {clockInfo.currentType == 'none' ? (
-            <View style={[styles.bottomStatistics, {justifyContent: 'center'}]}>
-              <Text style={{color: '#929292'}}>今日无打卡记录</Text>
-            </View>
-          ) : (
-            <View style={styles.bottomStatistics}>
-              <View style={styles.statisticsItem}>
-                <Text
-                  style={{
-                    fontFamily: 'iconfont',
-                    marginRight: 4,
-                    textAlign: 'center',
-                    color: '#929292',
-                  }}>
-                  {'\ue67f'}
-                </Text>
-                <Text style={{color: '#929292'}}>已打卡：</Text>
-                <Text style={styleColors.blackText}>
-                  {clockInfo.todayClockInfo.alreadyClock}
-                </Text>
+        {
+          isGetLocation?(<View style={styles.bottom}>
+            {/* 统计 */}
+            {/* 分为休息日和出勤日两种样式 */}
+            {clockInfo.currentType == 'none' ? (
+              <View style={[styles.bottomStatistics, {justifyContent: 'center'}]}>
+                <Text style={{color: '#929292'}}>今日无打卡记录</Text>
               </View>
-              <View style={styles.statisticsItem}>
-                <Text style={{color: '#929292'}}>迟到：</Text>
-                <Text style={styleColors.warnText}>
-                  {clockInfo.todayClockInfo.beLate}
-                </Text>
+            ) : (
+              <View style={styles.bottomStatistics}>
+                <View style={styles.statisticsItem}>
+                  <Text
+                    style={{
+                      fontFamily: 'iconfont',
+                      marginRight: 4,
+                      textAlign: 'center',
+                      color: '#929292',
+                    }}>
+                    {'\ue67f'}
+                  </Text>
+                  <Text style={{color: '#929292'}}>已打卡：</Text>
+                  <Text style={styleColors.blackText}>
+                    {clockInfo.todayClockInfo.alreadyClock}
+                  </Text>
+                </View>
+                <View style={styles.statisticsItem}>
+                  <Text style={{color: '#929292'}}>迟到：</Text>
+                  <Text style={styleColors.warnText}>
+                    {clockInfo.todayClockInfo.beLate}
+                  </Text>
+                </View>
+                <View style={styles.statisticsItem}>
+                  <Text style={{color: '#929292'}}>缺卡：</Text>
+                  <Text style={styleColors.warnText}>
+                    {clockInfo.todayClockInfo.missing}
+                  </Text>
+                </View>
+                <View style={styles.statisticsItem}>
+                  <Text style={{color: '#929292'}}>早退：</Text>
+                  <Text style={styleColors.warnText}>
+                    {clockInfo.todayClockInfo.early}
+                  </Text>
+                </View>
               </View>
-              <View style={styles.statisticsItem}>
-                <Text style={{color: '#929292'}}>缺卡：</Text>
-                <Text style={styleColors.warnText}>
-                  {clockInfo.todayClockInfo.missing}
-                </Text>
+            )}
+  
+            {/* 详情 */}
+            {clockInfo.currentType == 'none' ? null : (
+              <View style={styles.bottomDetails}>
+                {clockInfo.clockTimeList.length
+                  ? clockInfo.clockTimeList.map((item, index) => {
+                      return (
+                        <View key={index} style={styles.bottomDetailItem}>
+                          <ClockStatusItem type={item.type}></ClockStatusItem>
+                          <Text style={[{color: '#929292'}]}>
+                            {item.clockName}
+                            {item.time}
+                          </Text>
+                        </View>
+                      );
+                    })
+                  : null}
               </View>
-              <View style={styles.statisticsItem}>
-                <Text style={{color: '#929292'}}>早退：</Text>
-                <Text style={styleColors.warnText}>
-                  {clockInfo.todayClockInfo.early}
-                </Text>
-              </View>
-            </View>
-          )}
-
-          {/* 详情 */}
-          {clockInfo.currentType == 'none' ? null : (
-            <View style={styles.bottomDetails}>
-              {clockInfo.clockTimeList.length
-                ? clockInfo.clockTimeList.map((item, index) => {
-                    return (
-                      <View key={index} style={styles.bottomDetailItem}>
-                        <ClockStatusItem type={item.type}></ClockStatusItem>
-                        <Text style={[{color: '#929292'}]}>
-                          {item.clockName}
-                          {item.time}
-                        </Text>
-                      </View>
-                    );
-                  })
-                : null}
-            </View>
-          )}
-        </View>
+            )}
+          </View>):null
+        }
+        
       </View>
       {/* 加班申请弹窗 */}
       <Modal
