@@ -256,7 +256,7 @@ const FundApply = forwardRef((props, ref) => {
                       }}
                     />
         <FormSelectItem
-                      data={{}}
+                      data={formValue.inClass}
                       label="转入班级"
                       type="text"
                       require={true}
@@ -271,7 +271,7 @@ const FundApply = forwardRef((props, ref) => {
         
         <View style={[styles.background]}>
             <View style={[styles.label]}><Text style={styles.lableFont}>转出理由</Text><Text style={{ color: "red" }}>*</Text></View>
-            <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
+            <TextInput style={styles.inputArea} value={formValue.reason} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
                 onChangeText={text => {
                     setFormValue({...formValue, reason: text});
                 }}
@@ -291,8 +291,6 @@ const FundApply = forwardRef((props, ref) => {
                       spliteLine={true}
                       onChangeText={text => {
                         if(text!=null&&(text!='null')){
-                            console.log('33333333333333'+text)
-                            console.log('22222222222222'+applyType)
                             setFormValue({...formValue, outSchool: text});
                         }
                       }}
@@ -311,7 +309,7 @@ const FundApply = forwardRef((props, ref) => {
                     />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>转入理由</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
+                    <TextInput style={styles.inputArea} value={formValue.reason} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
                         onChangeText={text => {
                             setFormValue({...formValue, reason: text});
                         }}
