@@ -14,7 +14,6 @@ const ActivityInfo =(props)=>{
   const [dictList, setDictList] = useState([]);
   const activityId = props.route.params.id
   const type = props.route.params.classify;
-  console.log('111111111111111111111111'+type)
   const getDict = async () => {
     const dicts = await getDictValueList(['partyLeaveType'])
     setDictList(dicts);

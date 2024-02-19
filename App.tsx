@@ -82,6 +82,7 @@ import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/par
 import InviteMePartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyApproval';
 import PartyOrgApply from './src/view/component/flowApplyForm/PartyOrgApply';
 import RelationOrg from './src/view/RoutingLevelOne/stackViews/party/RelationOrg';
+import NoonBreakPeople from './src/view/RoutingLevelOne/stackViews/party/NoonBreakPeople';
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -125,6 +126,7 @@ import DeviceInfo from 'react-native-device-info';
 import RNFetchBlob from 'rn-fetch-blob';
 import { apiGet } from './src/request/http';
 import Api from './src/request/api/Api';
+import NoonBreakStudent from './src/view/moralEdu/noonbreak/NoonBreakStudent';
   // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
   const Tab = createBottomTabNavigator();
   const Stack = createNativeStackNavigator();
@@ -1155,6 +1157,11 @@ function App() {
             component={RelationOrg}
             options={{ title: '关联活动' }}
           />
+          <Stack.Screen
+            name="NoonBreakPeople"
+            component={NoonBreakPeople}
+            options={{ title: '申请学生名单' }}
+          />
           {/* 一级路由同级页面 */}
           <Stack.Screen
             name="Login"
@@ -1299,6 +1306,12 @@ function App() {
             name="StudentOrgDetail"
             component={StudentOrgDetail}
             options={{ title: '社团详情' }}></Stack.Screen>
+            
+          <Stack.Screen
+            name="NoonBreakStudent"
+            component={NoonBreakStudent}
+            options={{ title: '申请学生' }}
+          ></Stack.Screen>
           <Stack.Screen
             name="NoonBreakTabs"
             component={NoonBreakTabs}

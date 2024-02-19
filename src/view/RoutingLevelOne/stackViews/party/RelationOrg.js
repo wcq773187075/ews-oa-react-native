@@ -14,7 +14,7 @@ function BottomButton(props) {
     </View>
   );
 }
-export default function AddressBook({navigation,route}) {
+export default function RelationOrg({navigation,route}) {
   const type = route.params.type;
   const [pageFrom, setPageFrom] = useState('');
   const [dataArray, setDataArray] = useState([])

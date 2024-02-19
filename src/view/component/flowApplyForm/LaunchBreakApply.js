@@ -6,20 +6,20 @@ import { apiGet, apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import { Picker } from '@react-native-picker/picker';
 import {Icon} from 'react-native-paper';
-import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
+import { useNavigation } from '@react-navigation/native';
 
 import DetailItem from '../../component/DetailItem';
 import Storage from '../../../Storage';
+import SpliteLine from '../SpliteLine';
 const LaunchBreakApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
         fileList:[],
         grade:'',//申请年级
         classId:'',//申请班级id
         className:'',//申请班级名称
-        studentId:'',//学生id
-        studentName:'',//学生姓名
+        studentIds:'',//学生id
+        studentNames:'',//学生姓名
         applyDate:undefined,
-        studentDesc:''//介绍
     });
     const [testData, setTestData] = useState({ type: '', date: '2024-01-01 11:11' });
     const [gradeList,setGradeList] = useState([])
@@ -29,13 +29,18 @@ const LaunchBreakApply = forwardRef((props, ref) => {
     const [selectedValue, setSelectedValue] = useState(null);
     const [selecteOption, setSelecteOption] = useState([]);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
-    const [dictList, setDictList] = useState([]);
+    const [selectedStudent, setSelectedStudent] = useState([])
+    const [selectedName, setSelectedName] = useState('')
     const pickerRef = useRef();
     const [formData,setFormData] = useState({
         grade:'',
         class:'',
         student:''
     })
+    const navigation = useNavigation();
+    const studentNavigationGo=()=> {
+        navigation.navigate("NoonBreakStudent",{students:studentList})
+      }
     const initData =  (formData, pageType = 'add') => {
         console.log('动态组件接到数据',pageType);
         setPageType(pageType);
@@ -110,9 +115,21 @@ const LaunchBreakApply = forwardRef((props, ref) => {
         })
     }
     useEffect(()=>{
+        if(props.route.params.data){
+            const students = props.route.params.data.selectedStudent;
+            setSelectedStudent(students);  
+            setSelectedName((old)=>{
+                old = students.map((obj)=>{return obj.name}).join(",");
+                const name = old+""
+                return name;
+            })
+            setFormValue({...formValue, studentNames:students.map((obj)=>{return obj.name}).join(","), 
+                studentIds:students.map(obj=>{return obj.id}).join(",")
+            });
+        }
         //getDict();
         allGrade();
-    }, [])
+    }, [props.route])
     // 点击进行选择时，改变展示的可选数据
     const onClickSelectButton = currentSelectKey => {
         console.log('点击了选择按钮');
@@ -214,7 +231,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
 
       return false;
     }
-    if (!formValue.studentId) {
+    if (!formValue.studentIds) {
       Alert.alert('请选择学生姓名');
 
       return false;
@@ -229,6 +246,9 @@ const LaunchBreakApply = forwardRef((props, ref) => {
     let params = {...formValue};
     return params;
   };
+  const navigationGo=()=> {
+    navigation.navigate("NoonBreakPeople",{users:formValue.studentNames.split(",")})
+  }
   if(pageType==='detail'){
     return (
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
@@ -237,8 +257,16 @@ const LaunchBreakApply = forwardRef((props, ref) => {
           <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
           <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
           <DetailItem title='申请班级' detail={formValue.className}></DetailItem>
-          <DetailItem title='学生姓名' detail={formValue.studentName}></DetailItem>
-          <DetailItem title='学生介绍' detail={formValue.studentDesc}></DetailItem>
+          
+          <View style={{flex: 1,flexDirection: 'row',justifyContent: 'flex-start',alignItems: 'flex-start',marginVertical: 10}}>
+            <Text style={{fontSize: 14,color: '#666',marginRight: 24,width:80,fontSize:14,color:'#666'}}>申请学生</Text>
+            <View style={{flexDirection:'row',alignItems:'center'}}>
+                <Text style={{fontSize: 14,color: '#000',lineHeight:21,fontSize:14,color:'#000'}}>{formValue.studentNames.split(",").length+'个'}</Text>
+                <TouchableOpacity onPress={()=>{navigationGo()}}>
+                    <Text style={{color:'#007FFF',fontSize:14}}>  名单</Text>
+                </TouchableOpacity>
+            </View>
+          </View>
           <DetailItem title='附件说明' detail=''></DetailItem>
         </ScrollView>
         )
@@ -259,6 +287,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                             const obj = JSON.parse(text)
                             setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
                             gradeClass(obj.id);
+                            setSelectedStudent([]);
                         }
                       }}
                     />
@@ -274,24 +303,27 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                             const classInfo = JSON.parse(text);
                             setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
                             classStudent(classInfo.id);
+                            setSelectedStudent([]);
                         }
                       }}
                     />
-                <FormSelectItem
-                      data={formData.student}
-                      items={studentList}
-                      label="学生姓名"
-                      type="select"
-                      require={true}
-                      spliteLine={true}
-                      onChangeText={text => {
-                        if(text!=null&&text!='null'){
-                            const obj = JSON.parse(text)
-                            setFormValue({...formValue, studentId: obj.id, studentName:obj.name});
-                        }
-                            
-                      }}
-                    />
+                <View style={{flexDirection: "row", alignItems: 'center', paddingLeft:15, flex: 1,backgroundColor:'white',minHeight:50}}>
+                    <View style={{ marginRight: 30, flexDirection: "row", }}>
+                        <Text style={styles.lableFont}>申请学生</Text><Text style={{ color: "red" }}>{require ? '*' : ''}</Text>
+                    </View>
+                    {selectedStudent.length==0&&(<View style={{flexDirection: "row", alignItems: 'center', flex: 1,minHeight:30}}>
+                            <TouchableOpacity style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15, color:'black'}}
+                                onPress={()=>{studentNavigationGo()}}>
+                                <Text style={{color:'#ccc',paddingLeft:4}}>请选择</Text>
+                            </TouchableOpacity>
+                        {/* <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text> */}
+                    </View>)}
+                    {selectedStudent.length>0&&(<View style={{flexDirection: "row", alignItems: 'center', flex: 1,minHeight:30}}>
+                        <TextInput editable={false} style={{color:'black',paddingLeft:15}} value={selectedName}></TextInput>
+                    </View>)}
+                    
+                </View>
+                <SpliteLine style={{paddingLeft: 16,paddingRight: 16}}></SpliteLine>
                 <FormSelectItem
                     data={undefined}
                     items={{}}
@@ -307,15 +339,6 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                     setFormValue({...formValue, applyDate: date.toLocaleDateString()});
                     }}
                 />
-            </View>
-            <View style={styles.empty} />
-            <View style={[styles.background]}>
-                <View style={[styles.label]}><Text style={styles.lableFont}>学生介绍</Text><Text style={{ color: "red" }}>*</Text></View>
-                <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
-                    onChangeText={text => {
-                        setFormValue({...formValue, studentDesc: text});
-                    }}
-                ></TextInput>
             </View>
 
             <TouchableOpacity

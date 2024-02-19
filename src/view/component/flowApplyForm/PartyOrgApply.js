@@ -36,7 +36,7 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
       if(props.route.params.data){
         const orgDetail = props.route.params.data.selectedOrg;
         setOrgApplyType((old)=> { old.type = orgDetail.type; return old;})
-        setOrgInfo(props.route.params.data.selectedOrg)
+        setOrgInfo(orgDetail)
         setFormValue({...formValue, activityId: orgDetail.id, activeDate:orgDetail.activeDate,topic:orgDetail.topic})
       }
     }, [props.route]);

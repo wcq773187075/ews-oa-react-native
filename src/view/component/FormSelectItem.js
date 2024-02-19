@@ -1,10 +1,10 @@
-import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Alert, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from './MyDatePicker';
 import SpliteLine from './SpliteLine';
-const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder,format,dateMode }) => {
+const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder,format,dateMode,routePath }) => {
     return (
         <View>
             <View style={[styles.background]}>
@@ -70,6 +70,16 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                             <TextInput editable={false} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15, color:'black'}}
                              value={data}  ></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} ></Text>
+                        </View>
+                    }
+                    {
+                        type == 'navigate' && <View style={styles.picker}>
+                            
+                                <TouchableOpacity style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15, color:'black'}}
+                                    onPress={()=>{Alert.alert('22222')}}>
+                                    <Text style={{color:'#ccc'}}>请选择</Text>
+                                </TouchableOpacity>
+                            <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
                         </View>
                     }
                 </View>
