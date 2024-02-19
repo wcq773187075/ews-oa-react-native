@@ -7,6 +7,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Platform,
+  Alert,
 } from 'react-native';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import {
@@ -24,6 +25,13 @@ import {LocaleConfig} from 'react-native-calendars';
 import React, {useState, useEffect} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {PieChart, Decorators} from 'react-native-svg-charts';
+import { startOfMonth, endOfMonth,parseISO  } from 'date-fns';
+import {
+  getDateAreaClockStatistics,
+} from '../../../../request/api/attendanceClockIn';
+const { format, isBefore } = require('date-fns');
+import { ActivityIndicator } from 'react-native-paper';
+
 const data = [
   {
     key: 2,
@@ -103,31 +111,7 @@ console.log(screenHeight);
 
 const TopTab = createMaterialTopTabNavigator();
 
-const CustomDotMarking = ({marked, selected, date}) => {
-  let dotColor = 'gray';
-  let selectedDotColor = 'blue';
 
-  if (marked) {
-    dotColor = selected ? selectedDotColor : 'red';
-  }
-
-  const renderDotMarker = () => {
-    if (marked) {
-      return <View style={[styles.dot, {backgroundColor: dotColor}]} />;
-    }
-
-    return null;
-  };
-
-  return (
-    <DotMarking
-      marked={marked}
-      selected={selected}
-      date={date}
-      renderDotMarker={renderDotMarker}
-    />
-  );
-};
 
 // 日统计流程图
 function FlowProcess({}) {
@@ -269,43 +253,122 @@ function FlowProcess({}) {
 }
 
 // 日统计
-function DailyStatistics() {
+// function DailyStatistics({toggleLoadingVisible}) 
+const DailyStatistics = ({ toggleLoadingVisible }) =>{
   const [selected, setSelected] = useState('');
   const error = {key: 'error', color: '#ff3e3e', selectedDotColor: 'white'};
   const success = {key: 'success', color: '#9dccfb', selectedDotColor: 'white'};
   const white = {key: 'white', color: 'white', selectedDotColor: 'white'};
 
   const [markedDates, setMarkedDates] = useState({
-    '2024-01-17': {
-      marked: true,
-      dotColor: '#007af6',
-    },
-    '2024-01-16': {dots: [success]},
-    '2024-01-15': {dots: [error]},
-    '2024-01-20': {marked: true, dotColor: '#ff3e3e'},
-    '2024-01-24': {marked: true, dotColor: '#007af6'},
-    [selected]: {selected: true, selectedDotColor: 'black', dots: []},
+    // [selected]: {selected: true, selectedDotColor: 'black', dots: []},
   });
 
+  /**
+   * 根据年和月，获取这个月的开始日期和结束日期
+   */
+  const getMonthRange = (year, month) => {
+    const startDate = startOfMonth(parseISO(`${year}-${month.toString().padStart(2, '0')}-01`));
+    const endDate = endOfMonth(parseISO(`${year}-${month.toString().padStart(2, '0')}-01`));
+  
+    return {
+      startDate,
+      endDate,
+    };
+  };
+
+  /**
+   * 点击日
+   */
   const handleDayPress = day => {
     console.log(day);
+    console.log(markedDates);
     setSelected(day.dateString);
 
     return;
   };
+  /**
+   * 切换月
+   */
+  const handleMonthChange = date =>{
+    console.log(date);
+    const { startDate, endDate } = getMonthRange(date.year, date.month);
+    console.log('开始日期：', startDate); // 开始日期： 2022-09-01T00:00:00.000Z
+    console.log('结束日期：', endDate); // 结束日期： 2022-09-30T23:59:59.999Z
+    // 切换月后，会自动选中当前这个月的第一天
+    let monthFirstDay = date.dateString.substring(0, date.dateString.length - 2) + "01"
+    fetchDayStatic(monthFirstDay)
+    setSelected(monthFirstDay)
+  }
 
-  const [currentTime, setCurrentTime] = useState('2024-01-30');
+  const [currentTime, setCurrentTime] = useState(format(new Date(), 'yyyy-MM-dd'));
 
   const theme = {
     selectedDayBackgroundColor: '#357ef7', // 选中日期的背景颜色
     dotColor: 'white', // 底部小点的颜色
     selectedDotColor: 'white', // 选中日期的底部小点颜色
     arrowColor: '#999999', // 左右切换按钮的颜色
+    textDayFontSize: 14,
+    textMonthFontSize: 14,
   };
   const calendarStyle = {
     elevation: 0, // 取消阴影效果
     // 添加其他样式属性...
   };
+
+  /**
+   * 请求日统计数据
+   */
+  const fetchDayStatic = async(date)=>{
+    toggleLoadingVisible(true)
+    const res = await getDateAreaClockStatistics('day',date)
+    toggleLoadingVisible(false)
+
+    if(res.data.success){
+
+
+      console.log('请求成功',JSON.stringify(res.data.data));
+      const currentDate = new Date();
+      
+      // 拿到当前日期之前的那些日期数据
+      const beforDates = res.data.data.calendarList.filter(date=>{
+        let targetDate = new Date(date.date);
+        // isBefore 函数返回一个布尔值，用于判断第一个日期是否在第二个日期之后（大于）。通过逻辑或运算符 || 进行判断，如果日期相等也将返回 true。
+        const isBeforeOrEqual = isBefore(targetDate, currentDate) || format(currentDate, 'yyyy-MM-dd') === format(targetDate, 'yyyy-MM-dd');
+        return isBeforeOrEqual
+      })
+
+
+      let dates = {}
+      beforDates.forEach(date=>{
+        if(date.clockType == 'normal'){
+            dates[date.date] = {marked: true, dotColor: '#007af6'}
+        }else{
+            dates[date.date] = {marked: true, dotColor: '#ff3e3e'}
+        }
+      })
+      setMarkedDates({...dates})
+
+    }else{
+      Alert.alert(res.data.msg)
+    }
+
+  }
+
+/**
+   * 初始化日统计
+   */
+  const initPage = async()=>{
+    const currentDate = new Date();
+    const formattedCurrentDate = format(currentDate, 'yyyy-MM-dd');
+    fetchDayStatic(formattedCurrentDate)
+    setSelected(formattedCurrentDate)
+  }
+
+  // 初始化
+  useEffect(()=>{
+    initPage()
+  },[])
 
   return (
     <ScrollView style={{flex: 1}} edges={['bottom']}>
@@ -317,9 +380,13 @@ function DailyStatistics() {
             firstDay={1}
             markedDates={markedDates}
             onDayPress={handleDayPress}
+            onMonthChange={handleMonthChange}
             theme={theme}
             initialPosition="open"
             closeOnDayPress={false}
+            renderArrow={(direction) => (
+              direction === 'left' ?<Text style={{fontFamily: 'iconfont'}}>{'\ue6e5'}</Text>:<Text style={{fontFamily: 'iconfont'}}>{'\ue6ea'}</Text>
+            )}
           />
         </CalendarProvider>
         {/* 记录 */}
@@ -332,6 +399,8 @@ function DailyStatistics() {
           <FlowProcess />
         </View>
       </View>
+
+      
     </ScrollView>
   );
 }
@@ -523,27 +592,41 @@ function MonthlyStatistics() {
   )
 }
 
-function HomeMaterialTabs({navigation}) {
+function HomeMaterialTabs({navigation,toggleLoadingVisible}) {
+
+
   return (
 <TopTab.Navigator screenOptions={{
     tabBarScrollEnabled: false,
     tabBarActiveTintColor: '#007EFF',
     tabBarInactiveTintColor: "#999",
   }}>
-    <TopTab.Screen name="日统计" component={DailyStatistics} />
+    <TopTab.Screen name="日统计"   >
+   {() => <DailyStatistics toggleLoadingVisible={(value)=>toggleLoadingVisible(value)} />}
+    </TopTab.Screen>
     <TopTab.Screen name="周统计" component={WeeklyStatistics} />
     <TopTab.Screen name="月统计" component={MonthlyStatistics} />
   </TopTab.Navigator>
   );
 }
 export default function Statistics({navigation}) {
+  const [loading, setLoading] = useState(false);
+  const toggleLoadingVisible = (value)=>{
+    setLoading(value)
+  }
+
   return (
     <View>
       {/* <ScrollView style={(flex = 1)}> */}
 
       <View style={[styles.topControl, styles.bottomBox]}>
-        <HomeMaterialTabs></HomeMaterialTabs>
+        <HomeMaterialTabs toggleLoadingVisible={(value)=>toggleLoadingVisible(value)}></HomeMaterialTabs>
       </View>
+      {/* 模态框 */}
+      {loading?(<View style={stylesDaily.overlay}>
+        <ActivityIndicator animating={true} size="large" />
+      </View>):null}
+      
       {/* </ScrollView> */}
     </View>
   );
@@ -559,6 +642,30 @@ const styles = StyleSheet.create({
   },
   bottomBox: {
     marginBottom: 30,
+  },
+  leftArrow: {
+    // 自定义左箭头样式
+    // 例如：可以设置一个向左的箭头图标
+    width: 0,
+    height: 0,
+    borderTopWidth: 10,
+    borderBottomWidth: 10,
+    borderRightWidth: 15,
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
+    borderRightColor: 'blue',
+  },
+  rightArrow: {
+    // 自定义右箭头样式
+    // 例如：可以设置一个向右的箭头图标
+    width: 0,
+    height: 0,
+    borderTopWidth: 10,
+    borderBottomWidth: 10,
+    borderLeftWidth: 15,
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
+    borderLeftColor: 'blue',
   },
 });
 
@@ -579,6 +686,12 @@ const stylesDaily = StyleSheet.create({
   },
   headerText: {
     color: '#101010',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
@@ -620,14 +733,14 @@ const stylesFlowProcess = StyleSheet.create({
 
 const stylesMonthlyStatistics = StyleSheet.create({
   top: {
-    height: 44,
+    height: 50,
     backgroundColor: 'white',
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingLeft: 50,
-    paddingRight: 50,
+    paddingLeft: 35,
+    paddingRight: 35,
   },
   clockContain: {
     margin: 10,

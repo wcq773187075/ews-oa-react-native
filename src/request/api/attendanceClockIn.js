@@ -6,6 +6,7 @@ const Api =  {
     ToClock :'oa/mobile/clock/clock',
     ClockCheck :'oa/mobile/clock/check/',
     ReplaceClock :'oa/mobile/replaceClock/abnormalRecord/',
+    ClockStatistics :'oa/mobile/clock/statistics/',
 }
 
 // 获取应用列表
@@ -24,14 +25,19 @@ export function ToClock(data) {
 
 // 检查是否存在各类申请单(外勤打卡的时候)
 export function ClockCheck(type) {
-    console.log(Api.ClockCheck+type);
     return apiGet(Api.ClockCheck+type)
 }
 
 // 补卡申请，根据日期获取当前补卡班次
 export function getReplaceClock(date) {
-    console.log('请求路径'+Api.ReplaceClock+date);
     return apiGet(Api.ReplaceClock+date)
+}
+
+// 获取某个时间范围内的打卡考勤统计/
+// day,2024-01-01
+// week,month 2024-01-01~2024-01-02
+export function getDateAreaClockStatistics(type,date) {
+    return apiGet(Api.ClockStatistics+`${type}/${date}`)
 }
 
 
