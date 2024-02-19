@@ -12,6 +12,7 @@ import {
   Image,
   Modal,
   AppState,
+  Dimensions,
 } from 'react-native';
 import {useState, useEffect} from 'react';
 import {
@@ -266,10 +267,10 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
 
 // 点击打卡时的时间，存起来
 let pressClockTime = '';
-
+const windowWidth = Dimensions.get('window').width;
 export default function ClockIn({navigation}) {
   // 是否完成打卡,完成显示另一个页面
-  const [isCompleteClock, setIsCompleteClock] = useState(true);
+  const [isCompleteClock, setIsCompleteClock] = useState(false);
   const toggleClockPage = ()=>{
     setIsCompleteClock(!isCompleteClock)
   }
@@ -409,6 +410,10 @@ export default function ClockIn({navigation}) {
         console.log('早退打卡');
         toggleModal();
         setModalDetail({...modalDetail, state: 'leaveEarly'});
+        setModalDetails(prevParam=>{
+          prevParam.leaveEarly.contentText = '是否进行早退打卡 ' + pressClockTime.substring(0, 5)
+          return prevParam
+        })
         setPreClockStatus({
           clockTime:pressClockTime,
           clockPrompt:'下班打卡早退',
@@ -564,7 +569,7 @@ export default function ClockIn({navigation}) {
   // 通用弹窗
   const [isModalVisible, setModalVisible] = useState(false);
   // 弹窗状态
-  const modalDetails = {
+  const [modalDetails, setModalDetails] = useState({
     wcsq: {
       //外出申请
       contentText: '您未申请外出流程，无法进行外勤打卡，请先进行外出申请流程。',
@@ -583,7 +588,7 @@ export default function ClockIn({navigation}) {
       cancelButtonText: '取消',
       submitButtonText: '迟到打卡',
     },
-  };
+  });
   // 弹窗状态信息
   const [modalDetail, setModalDetail] = useState({
     state: 'wcsq', //wcsq leaveEarly beLate
@@ -806,21 +811,19 @@ export default function ClockIn({navigation}) {
                 style={[
                   stylesModal.closeButton,
                   {
-                    backgroundColor: 'white',
-                    borderWidth: 1,
-                    borderColor: '#BBBBBB',
-                    marginRight: 15,
-                  },
+                    borderRightWidth:1,
+                    borderColor:'#ECECEC',
+                  }
                 ]}
                 onPress={toggleModal}>
-                <Text style={{color: '#666666'}}>
+                <Text style={{color: '#1882f1'}}>
                   {modalDetails[modalDetail.state].cancelButtonText}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={stylesModal.closeButton}
+                style={[stylesModal.closeButton]}
                 onPress={handleSubmitModal}>
-                <Text style={{color: 'white'}}>
+                <Text style={{color:'#1882f1'}}>
                   {modalDetails[modalDetail.state].submitButtonText}
                 </Text>
               </TouchableOpacity>
@@ -1048,16 +1051,15 @@ const stylesModal = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
   },
   modalContent: {
-    width: 360,
+    width: windowWidth * 0.8,
     height: 200,
     backgroundColor: 'white',
-    borderRadius: 4,
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   modalContentTop: {
     height: 48,
-    width: 360,
+    width: windowWidth * 0.8,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1065,12 +1067,12 @@ const stylesModal = StyleSheet.create({
     borderBottomWidth: 1,
   },
   modalContentMiddle: {
-    width: 360,
+    width: windowWidth * 0.8,
     padding: 20,
   },
   modalContentButtom: {
     height: 60,
-    width: 360,
+    width: windowWidth * 0.8,
     borderTopColor: '#ECECEC',
     borderTopWidth: 1,
     display: 'flex',
@@ -1082,12 +1084,11 @@ const stylesModal = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   closeButton: {
-    backgroundColor: '#007af6',
-    borderRadius: 4,
-    width: 80,
-    height: 30,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    flex:1,
+    height:60,
+
   },
 });
