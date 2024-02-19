@@ -1,5 +1,12 @@
 const apiPre='oa/';
 export default Api={
+    application:{//应用管理
+        allApp:apiPre+'mobile/app/getAllApp',
+    },
+    notice:{//通知公告
+        noticeList:apiPre+'notice/list',
+        noticeInfo:apiPre+'notice/detail/'
+    },
     appVersion: apiPre+'app_info/current_version',
     flow:{
         //我的申请

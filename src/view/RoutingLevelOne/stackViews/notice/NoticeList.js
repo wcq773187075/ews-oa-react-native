@@ -1,135 +1,167 @@
 
 import React, { useState, useEffect } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { Dimensions, View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 
-import { apiGet } from '../../../../request/http';
+import { apiPost } from '../../../../request/http';
 import SpliteLine from '../../../component/SpliteLine';
 import BottomLine from '../../../component/BottomLine';
+import Api from '../../../../request/api/Api';
 
-const DATA = [
-  {
-    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '进行中'
-  },
-  {
-    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '进行中'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d72',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d73',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d74',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '已完成'
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d75',
-    title: '关于参加学校党支部“爱读书读好书”活动',
-    port: '党建办公室二楼',
-    time: '2023-12-01 10:00',
-    state: '进行中'
-  }
-];
+const NoticeList = ({ route, navigation }) => {
 
-const Item = ({ title }) => {
-  return (
-    <View style={styles.item}>
-      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
-      <View style={styles.view}>
-        <Text style={styles.word}>发布：{title.port} {title.time}</Text>
+  const Item = ({ title }) => {
+    return (
+      <View style={styles.item}>
+        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+        <View style={styles.view}>
+          <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.updated}</Text>
+        </View>
       </View>
-    </View>
-  );
-}
-
-const NoticeList = ({navigation}) => {
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData,setHasMoreData] = useState(true)
-  const RequestData = {
-    'page': 1,
-    'size': 10
+    );
   }
-  apiGet("oa/news/dict").then((res) => {
-    console.log(res);
+
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMoreData, setHasMoreData] = useState(true)
+  const [resultData, setResultData] = useState([])
+  // const [inputValue, setInputValue] = useState('')
+  const [page, setPage] = useState(1)
+  const [query, setQuery] = useState([{
+    "operator": "LIKE",
+    "fieldName": "title",
+    "value": ''
+  }])
+  const updateQuery = (queryTitle) => {
+    console.log('传入参数：',queryTitle)
+    setQuery(prevItems =>
+      prevItems.map(item => {
+        return { ...item, value: queryTitle }
+      }
+      )
+    )     
+  }
+
+  useEffect(() => {    
+    setQuery((old) => { old.query = query; return old })
+    console.log('query变化',query)
+  }, [query])
+  useEffect(()=>{
+    setParam((old)=>{
+      old.query = query;
+      return old
+    })
+  },[query])
+
+
+  const [param, setParam] = useState({
+    page: page,
+    size: 5,
+    query: query,
+    sorters: [
+      {
+        "property": "ifTop",
+        "direction": "DESC"
+      },
+      {
+        "property": "created",
+        "direction": "DESC"
+      }
+    ],
   })
+
 
   useEffect(() => {
+    toSearch()
+  }, [])
 
-  })
-  const [loading, setLoading] = useState(false);
+  const listRequest = (type) => {
+    console.log('请求查询接口：url', Api.notice.noticeList)
+    console.log('请求查询参数：params', param)
+    apiPost(Api.notice.noticeList, param).then((res) => {
+      console.log(res)
+      if (res.data.success) {
+        // console.log('查询结果：', res.data.data.result)
+        if (type) {
+          const finalData = resultData.concat(res.data.data.result)
+          if (finalData.length < 5) setHasMoreData(false)
+          setResultData((old) => { return finalData; });
+        } else {
+          if (res.data.data.total > 5) { setHasMoreData(true) } else { setHasMoreData(false) }
+          setResultData((old) => { return res.data.data.result; });
+        }
+      } else {
+        Alert.alert("信息获取异常")
+      }
+      // console.log('查询参数：example', example)
+      console.log('查询参数：param', param)
+    })
+  }
+
+  useEffect(() => {
+    listRequest();
+  }, [])
+
+  // useEffect(() => {
+  //   setParam((old) => { old.example = example; return old })
+  // }, [example])
+
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={()=>onItemPress(item)}>
+    // <TouchableOpacity onPress={() => onItemPress(item)}>
+    //   <Item title={item} />
+    // </TouchableOpacity>
+
+    <TouchableOpacity onPress={() => {
+      navigation.navigate('NoticeDetail', {
+        id: item.id,
+      })
+    }} >
       <Item title={item} />
     </TouchableOpacity>
 
   );
-  loadData = () => {
-
+  const loadData = () => {
     setLoading(true);
+    setPage((old) => { return 1; });
+    setParam((old) => { old.page = 1; return old; })
+    listRequest(false);
     setLoading(false)
+    setHasMoreData(true)
   }
-  const toSearch = (keyword) => {
-    Alert.alert(keyword);
+
+  const toSearch = () => {
+    setPage((old) => { return 1; });
+    setParam((old) => { old.page = 1; return old; })
+    listRequest(false);
+
   };
-  renderLoadMoreView = () => {
-    return  <View>
-    {/* 加载更多 */}
-    <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
-      <ActivityIndicator
-        style={styles.indicator}
-        size={"small"}
-        color={"#999"}
-        animating={true}
-      />
-      <Text>加载更多...</Text>
-    </View>
-    {/* 没有更多了 */}
-   <BottomLine hasMoreData={hasMoreData}/>
+  const renderLoadMoreView = () => {
+    return <View>
+      {/* 加载更多 */}
+      <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
+        <ActivityIndicator
+          style={styles.indicator}
+          size={"small"}
+          color={"#999"}
+          animating={true}
+        />
+        <Text>加载更多...</Text>
+      </View>
+      {/* 没有更多了 */}
+      <BottomLine hasMoreData={hasMoreData} />
 
-  </View>
+    </View>
   }
 
-  loadMoreData = () => {
-    //模拟网络请求
-    //Alert.alert("加载更多");
-    if(hasMoreData){
+  const loadMoreData = () => {
+    if (hasMoreData) {
       setLoadingMore(true)
-      //模拟网络请求
-      // Alert.alert("加载更多");
-      setTimeout(() => {
-        setLoadingMore(false)
-        setHasMoreData(false)
-      }, 5000)
+      param.page = page + 1;
+      listRequest(true);
+      setLoadingMore(false)
+      setHasMoreData(false)
     }
   }
-  const onItemPress = (item) => {
 
-    // console.log('You clicked:', item);
-   navigation.navigate('NoticeDetail')
-    
-    // 在这里处理点击事件  
-
-  };
   return (
     <View>
       <View style={styles.search}>
@@ -141,14 +173,16 @@ const NoticeList = ({navigation}) => {
           // placeholderTextColor="#6435c9"// = hint color
           underlineColorAndroid='transparent'// 下划线透明
           onSubmitEditing={() => {
-            toSearch("abcd");
+            toSearch();
           }}
+          // setQuery({...query,value:inputValue})
+          onChangeText={(inputValue) => {console.log(inputValue);updateQuery(inputValue)} }
         ></TextInput>
       </View>
 
       <FlatList
-        style={{ marginBottom: 100 }}
-        data={DATA}
+        style={styles.flatListBox}
+        data={resultData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ItemSeparatorComponent={() => {
@@ -159,7 +193,7 @@ const NoticeList = ({navigation}) => {
         onRefresh={() => {
           loadData();
         }}
-        onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
+        // onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
@@ -174,9 +208,24 @@ const NoticeList = ({navigation}) => {
 
 
 const styles = StyleSheet.create({
-  container: {
+  search: {
+    backgroundColor: 'white',
+    marginBottom: 5,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  input: {
+    height: 45,
+    borderColor: '#F0F0F0',
+    borderWidth: 2,
+    padding: 5,
+    margin: 16,
+    fontSize: 16,
     flex: 1,
-    marginTop: StatusBar.currentHeight || 0,
+  },
+  flatListBox: {
+    height: Dimensions.get('window').height - 200
   },
   item: {
     backgroundColor: 'white',

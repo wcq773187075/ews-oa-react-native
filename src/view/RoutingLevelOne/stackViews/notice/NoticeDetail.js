@@ -1,33 +1,61 @@
-import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
-import React from 'react';
+import { Alert, Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect, useState } from 'react';
 import SpliteLine from '../../../component/SpliteLine';
 import MyHtml from '../../../component/MyHtml';
+import { apiGet } from '../../../../request/http';
+import Api from '../../../../request/api/Api';
+
 const htmlContent = {
 
     html: '<h1>Hello, world!</h1> <h1>Hello World</h1><p>This is a <strong>rich</strong> text example.</p>',
 
 };
-const NoticeDetail = () => {
 
+
+const NoticeDetail = ({ route }) => {
+    let [infoData, setInfoData] = useState({})
+    let id = route.params.id
+    console.log('结果', id)
+    const getNewNoticeDetail = () => {
+        apiGet(Api.notice.noticeInfo + id).then(res => {
+            console.log(res)
+            if (res.data.success) {
+                let data = res.data.data
+                setInfoData(data)
+            } else {
+                Alert.alert('提示', res.data.msg);
+            }
+        })
+    }
+    useEffect(() => {
+        getNewNoticeDetail()
+    }, [])
 
     return (
         <View>
             <View style={styles.title}>
-                <Text style={styles.titleFont}>关于通报2023.12.01教室卫生检查结果公示</Text>
+                <Text style={styles.titleFont}>{infoData.title}</Text>
                 <View style={styles.autorInfo}>
-                    <Text style={[styles.titleName,{paddingLeft:15}]}>发布：行政部 2024-01-19 11:22</Text>
+                    <Text style={[styles.titleName, { paddingLeft: 15 }]}>发布：{infoData.publishDept} {infoData.publishPerson}  {infoData.updated}</Text>
                     <View style={styles.reads}>
                         <Text style={styles.icon} >{'\ue66c'}</Text>
-                        <Text style={[styles.titleName,{paddingLeft:5}]}>112</Text>
+                        <Text style={[styles.titleName, { paddingLeft: 5 }]}>{infoData.clickNumber}</Text>
                     </View>
                 </View>
             </View>
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
             <ScrollView>
-            <View style={styles.detail}>
-                {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
-                <MyHtml data={htmlContent.html}></MyHtml>
-            </View>
+                <View style={styles.detail}>
+                    {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
+                    {
+                        infoData.noticeContent?(<MyHtml data={infoData.noticeContent}></MyHtml>):('')
+                    }
+                    <View>
+                        
+                    </View>
+                  
+                    
+                </View>
             </ScrollView>
         </View>
     )
@@ -36,11 +64,11 @@ const NoticeDetail = () => {
 export default NoticeDetail
 
 const styles = StyleSheet.create({
-    icon:{ 
+    icon: {
         fontFamily: "iconfont",
         color: "#8a8a8a",
         fontSize: 16,
-        paddingBottom:10 
+        paddingBottom: 10
     },
     reads: {
         flexDirection: "row",
@@ -51,11 +79,11 @@ const styles = StyleSheet.create({
     autorInfo: {
         flexDirection: 'row',
         justifyContent: "space-around",
-        alignItems:'center'
+        alignItems: 'center'
     },
     detail: {
         backgroundColor: 'white',
-        padding: 15  
+        padding: 15
     },
     title: {
         backgroundColor: 'white'

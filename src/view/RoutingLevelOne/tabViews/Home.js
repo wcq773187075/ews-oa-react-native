@@ -1,16 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform, Dimension, AppState, BackHandler } from 'react-native';
+import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform, Dimension, AppState, BackHandler, Alert } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Storage from '../../../Storage';
+import Api from '../../../request/api/Api';
+import { apiPost } from '../../../request/http';
+
+// Api.notice.noticeList
 import notifee, {
   AndroidImportance,
   EventType
 } from '@notifee/react-native';
 import { da } from 'date-fns/locale';
 export default function Home({ navigation }) {
-
+  
+  
   let connection;
   let connectStatus = false;
 
@@ -103,12 +108,13 @@ export default function Home({ navigation }) {
   useEffect(() => {
     initWebsocket();
     getUserInfo();
+    getNewNotice();
   }, []);
 
   //初始化websocket
   const initWebsocket = () => {
     console.log(userInfo.id);
-    connection = new WebSocket('wss://oadev.ewsoftware.cn/message/mobile/'+userInfo.id)
+    connection = new WebSocket('wss://oadev.ewsoftware.cn/message/mobile/' + userInfo.id)
     connection.onopen = function (event) {
       console.log(event)
       connectStatus = true;
@@ -145,9 +151,35 @@ export default function Home({ navigation }) {
 
   // 获取用户信息
   const getUserInfo = async () => {
-    let userInfo =  await Storage.get('userInfo')
-    console.log('userInfo:',userInfo)
+    let userInfo = await Storage.get('userInfo')
+    console.log('userInfo:', userInfo)
     setUserInfo(userInfo)
+  }
+
+  // 通知公告
+  let [newNotice,setNewNotice]= useState({})
+  const getNewNotice = ()=>{
+    apiPost(Api.notice.noticeList, {
+      page: 1, size: 1,  sorters: [
+        {
+          "property": "ifTop",
+          "direction": "DESC"
+        },
+        {
+          "property": "created",
+          "direction": "DESC"
+        }
+      ]
+    }).then((res)=>{
+      if (res.data.success) {      
+        let noticeList = res.data.data.result
+        if(noticeList.length>0){
+          setNewNotice(noticeList[0]);
+        }  
+      } else {    
+        Alert.alert('提示', res.data.msg);
+      }
+    })
   }
 
 
@@ -173,7 +205,7 @@ export default function Home({ navigation }) {
   return (
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
-    
+
         <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
 
         <Image
@@ -184,7 +216,11 @@ export default function Home({ navigation }) {
         {/* 公告 */}
         <View style={styles.noticeBox}>
           <Text style={styles.noticeTag}>公告</Text>
-          <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => navigation.navigate('NoticeDetail', { id: '' })} >关于2024元旦学校放假通知关于2024元旦学校放假通知</Text>
+          <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => {if(newNotice.id){
+            navigation.navigate('NoticeDetail', { id: newNotice.id })
+          }}} >
+            {newNotice.title}
+          </Text>
           <TouchableOpacity onPress={() => navigation.navigate('NoticeList')} >
             <Text style={styles.noticeMore}>更多</Text>
           </TouchableOpacity>
@@ -263,7 +299,7 @@ export default function Home({ navigation }) {
             </TouchableOpacity>
           </View>
           <View style={styles.commonUseContent}>
-          
+
             <TouchableOpacity onPress={() => navigation.navigate('AattendanceClockInTabs')} style={styles.commonUseItem}>
               <View style={styles.appModuleLogo}>
                 <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
