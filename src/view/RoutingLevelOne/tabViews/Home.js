@@ -13,13 +13,14 @@ import notifee, {
   EventType
 } from '@notifee/react-native';
 import { apiGet } from '../../../request/http';
-export default function Home({ navigation,route }) {
+import { useFocusEffect } from '@react-navigation/native';
+export default function Home({ navigation, route }) {
 
 
   let connection;
   let connectStatus = false;
 
-  const {setNoRead} =useContext(route.params.AppContext)
+  const { setNoRead } = useContext(route.params.AppContext)
   const appState = useRef(AppState.currentState);
   const [userInfo, setUserInfo] = useState({})
 
@@ -84,7 +85,7 @@ export default function Home({ navigation,route }) {
         type === EventType.PRESS
       ) {
         navigation.navigate('ToDoList')
-        
+
         // Remove the notification
         if (notification?.id) {
           await notifee.cancelNotification(notification?.id);
@@ -98,7 +99,7 @@ export default function Home({ navigation,route }) {
           console.log('User dismissed notification', detail.notification);
           break;
         case EventType.PRESS:
-         navigation.navigate('ToDoList');
+          navigation.navigate('ToDoList');
           // Linking.openURL('/MyWork').catch(err => console.error('An error occurred', err));
           console.log('User pressed notification', detail.notification);
           break;
@@ -108,13 +109,13 @@ export default function Home({ navigation,route }) {
   }, []);
 
   useEffect(() => {
-    getUserInfo(); 
+    getUserInfo();
     getNewNotice();
   }, []);
 
   //初始化websocket
   const initWebsocket = (userInfo) => {
-    console.log('userID:',userInfo.id);
+    console.log('userID:', userInfo.id);
     connection = new WebSocket('wss://oadev.ewsoftware.cn/message/mobile/' + userInfo.id)
     connection.onopen = function (event) {
       console.log(event)
@@ -126,11 +127,11 @@ export default function Home({ navigation,route }) {
       // console.log(event.data)
       let data = JSON.parse(event.data)
       if (data.type == 'Message') {
-        displayLocalNotification(data.title, data.content, {path:data.routerPath});
-        apiGet(Api.message.unreadCount+"?data="+new Date().getTime()).then(res=>{
-    
-          console.log( "sdfrsdf",res.data.data)
-          if(res.data.success){
+        displayLocalNotification(data.title, data.content, { path: data.routerPath });
+        apiGet(Api.message.unreadCount + "?data=" + new Date().getTime()).then(res => {
+
+          console.log("sdfrsdf", res.data.data)
+          if (res.data.success) {
             setNoRead(res.data.data);
           }
         });
@@ -230,9 +231,16 @@ export default function Home({ navigation,route }) {
       }
     })
   }
-  useEffect(() => {
-    getCommonApplication()
-  }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      getCommonApplication()
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => { };
+    }, [])
+  )
+  // useEffect(() => {
+  //   getCommonApplication()
+  // }, [])
 
   return (
     <SafeAreaView edges={['top']}>
@@ -337,13 +345,13 @@ export default function Home({ navigation,route }) {
               commonList ? commonList.map((item) => {
                 return (
                   <TouchableOpacity key={item.menuId} onPress={() => navigation.navigate(item.routerPath)} style={styles.commonUseItem}>
-                    <View style={[styles.appModuleLogo,{backgroundColor:item.menuColor}]}>
+                    <View style={[styles.appModuleLogo, { backgroundColor: item.menuColor }]}>
                       <Text style={styles.appModuleImg} >{String.fromCharCode(parseInt(item.menuIcon, 16))}</Text>
                     </View>
                     <Text style={styles.appModuleTitle}>{item.name}</Text>
                   </TouchableOpacity>
                 )
-              }):''
+              }) : ''
             }
           </View>
         </View>
