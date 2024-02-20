@@ -14,6 +14,7 @@ import notifee, {
 } from '@notifee/react-native';
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
+import { el } from 'date-fns/locale';
 export default function Home({ navigation, route }) {
 
 
@@ -231,17 +232,36 @@ export default function Home({ navigation, route }) {
       }
     })
   }
+
+  // 获取待办状态
+  const [hasToDo, setHasToDo] = useState(false)
+  const [toDoParam, setToDoParam] = useState({
+    page: 1,
+    size: 5,
+    query: [],
+  })
+  const getToDoList = () => {
+    apiPost(Api.todo.list, toDoParam).then(res => {
+      if (res.data.success) {
+        if (res.data.data.result.length > 0) {
+          setHasToDo(true)
+        } else {
+          setHasToDo(false)
+        }
+      }
+    })
+  }
+
   useFocusEffect(
     React.useCallback(() => {
+      // 获取常用应用
       getCommonApplication()
+      // 获取待办状态
+      getToDoList()
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
     }, [])
   )
-  // useEffect(() => {
-  //   getCommonApplication()
-  // }, [])
-
   return (
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
@@ -296,7 +316,7 @@ export default function Home({ navigation, route }) {
                 />
               </View>
               <Text style={styles.tabTiitle}>
-                <View style={styles.tipDot}></View> 待办事项
+                {hasToDo ? (<View style={styles.tipDot}></View>) : ('')} 待办事项
               </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => navigation.navigate('ReportWorkTabs')} style={styles.tabItem}>
