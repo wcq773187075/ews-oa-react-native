@@ -25,7 +25,7 @@ import Geolocation from '@react-native-community/geolocation';
 import axios from 'react-native-axios';
 import {debounce} from '../../../../utils';
 import {isBefore, isAfter, set} from 'date-fns';
-import { useNavigationState  } from '@react-navigation/native';
+import {useNavigationState} from '@react-navigation/native';
 
 const currentTypeOptions = {
   in: '上班打卡',
@@ -270,16 +270,18 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
 let pressClockTime = '';
 const windowWidth = Dimensions.get('window').width;
 export default function ClockIn({navigation}) {
+  // 刚进入页面的时间
+  const [pageEntryTime,setPageEntryTime] = useState('')
   // 是否完成打卡,完成显示另一个页面
   const [isCompleteClock, setIsCompleteClock] = useState(false);
-  const toggleClockPage = ()=>{
-    setIsCompleteClock(!isCompleteClock)
-  }
+  const toggleClockPage = () => {
+    setIsCompleteClock(!isCompleteClock);
+  };
   // 上一次打卡状态：早退、迟到、正常
   const [preClockStatus, setPreClockStatus] = useState({
-    clockTime:'',//打卡时间
-    clockState:'',//打卡状态
-    clockPrompt:'',//打卡提示
+    clockTime: '', //打卡时间
+    clockState: '', //打卡状态
+    clockPrompt: '', //打卡提示
   });
 
   // 页面详情
@@ -338,7 +340,7 @@ export default function ClockIn({navigation}) {
     const res = await ToClock(params);
     if (res.data.success) {
       // Alert.alert('提示', '打卡成功');
-      toggleClockPage()
+      toggleClockPage();
       getAttendanceInfo();
     } else {
       Alert.alert(res.data.msg);
@@ -351,29 +353,61 @@ export default function ClockIn({navigation}) {
   const toHandleClock = async currentTime => {
     // 点击打卡时的时间，存起来
     pressClockTime = currentTime;
-    console.log('开始打卡', pressClockTime);
-    // 获取最新的当前位置
-    const location = await getPosition();
-    console.log('当前打卡位置', JSON.stringify(location));
-    // 如果拿不到位置则不能打卡
-    if (!location.longitude || !location.latitude) {
-      Alert.alert('提示', '获取位置失败，无法打卡');
-      return false;
-    }
-    // 获取最新的打卡范围，是否在打卡范围内
-    let isInRange = await computedCanClock();
-    console.log('是否在范围内', isInRange);
-    // 判断当前是否是外勤打卡，如果是的话，需要调用检查表单接口
-    // 如果返回false，则不允许打卡了
-    // 如果不在范围内，并且不是加班打卡，就是外勤打卡
-    if (!isInRange && clockInfo.currentType != 'overtime') {
-      const isPassRes = await ClockCheck('outside');
-      getAttendanceInfo();
-      if (isPassRes.data.success) {
-      } else {
-        toggleModal();
-        setModalDetail({...modalDetail, state: 'wcsq'});
+
+    // 登录页面超过五分钟才调用接口重新校验校验
+    const waitTIme = 5 * 60;
+    console.log(pageEntryTime.getTime());
+    console.log(new Date().getTime());
+
+    // 是否超过五分钟
+    const isOverFiveMinutes = Math.abs(new Date().getTime()/1000 - new Date(pageEntryTime).getTime()/1000)>waitTIme?true:false;
+
+    console.log(Math.abs(new Date().getTime()/1000 - new Date(pageEntryTime).getTime()/1000));
+
+    console.log(isOverFiveMinutes);
+
+    if (isOverFiveMinutes) {
+      console.log(1,new Date());
+      // 获取最新的当前位置
+      const location = await getPosition();
+      // 如果拿不到位置则不能打卡
+      if (!location.longitude || !location.latitude) {
+        Alert.alert('提示', '获取位置失败，无法打卡');
         return false;
+      }
+      // 获取最新的打卡范围，是否在打卡范围内
+      let isInRange = await computedCanClock();
+      // 判断当前是否是外勤打卡，如果是的话，需要调用检查表单接口
+      // 如果返回false，则不允许打卡了
+      // 如果不在范围内，并且不是加班打卡，就是外勤打卡
+      if (!isInRange && clockInfo.currentType != 'overtime') {
+        const isPassRes = await ClockCheck('outside');
+        getAttendanceInfo();
+        if (isPassRes.data.success) {
+        } else {
+          toggleModal();
+          setModalDetail({...modalDetail, state: 'wcsq'});
+          return false;
+        }
+      }
+    } else {
+      console.log(2,new Date());
+      // 用进入页面时存储的位置
+      if (!lonLat.longitude || !lonLat.latitude) {
+        Alert.alert('提示', '获取位置失败，无法打卡');
+        return false;
+      }
+
+      // 是否在范围内，也用进入页面时获取到的做判断
+      if (!isInRange && clockInfo.currentType != 'overtime') {
+        const isPassRes = await ClockCheck('outside');
+        getAttendanceInfo();
+        if (isPassRes.data.success) {
+        } else {
+          toggleModal();
+          setModalDetail({...modalDetail, state: 'wcsq'});
+          return false;
+        }
       }
     }
 
@@ -387,8 +421,7 @@ export default function ClockIn({navigation}) {
       hours: clockInfo.currentClockTime.split(':')[0],
       minutes: clockInfo.currentClockTime.split(':')[1],
     }); // 理应打卡时间
-    console.log('时间比较', eventTime1, eventTime2);
-    let clockState = 'normal'
+    let clockState = 'normal';
     // 上班打卡
     if (clockInfo.currentType == 'in') {
       // 迟到打卡先不提示
@@ -399,11 +432,11 @@ export default function ClockIn({navigation}) {
         // setModalDetail({...modalDetail,state:'beLate'})
         // 打卡完成页面提示
         setPreClockStatus({
-          clockTime:pressClockTime,
-          clockPrompt:'上班打卡迟到',
-          clockState:'beLate'
-        })
-        clockState = 'beLate'
+          clockTime: pressClockTime,
+          clockPrompt: '上班打卡迟到',
+          clockState: 'beLate',
+        });
+        clockState = 'beLate';
         // return false
       }
     } else if (clockInfo.currentType == 'out') {
@@ -411,28 +444,30 @@ export default function ClockIn({navigation}) {
         console.log('早退打卡');
         toggleModal();
         setModalDetail({...modalDetail, state: 'leaveEarly'});
-        setModalDetails(prevParam=>{
-          prevParam.leaveEarly.contentText = '是否进行早退打卡 ' + pressClockTime.substring(0, 5)
-          return prevParam
-        })
+        setModalDetails(prevParam => {
+          prevParam.leaveEarly.contentText =
+            '是否进行早退打卡 ' + pressClockTime.substring(0, 5);
+          return prevParam;
+        });
         setPreClockStatus({
-          clockTime:pressClockTime,
-          clockPrompt:'下班打卡早退',
-          clockState:'leaveEarly'
-        })
-        clockState = 'leaveEarly'
+          clockTime: pressClockTime,
+          clockPrompt: '下班打卡早退',
+          clockState: 'leaveEarly',
+        });
+        clockState = 'leaveEarly';
         return false;
       }
     }
 
     // 如果之前都没有迟到或早退,则为正常打卡
-    if(clockState == 'normal'){
+    if (clockState == 'normal') {
       setPreClockStatus({
-        clockTime:pressClockTime,
-        clockPrompt:'上班打卡正常',
-        clockState:'normal'
-      })
+        clockTime: pressClockTime,
+        clockPrompt: '上班打卡正常',
+        clockState: 'normal',
+      });
     }
+    console.log(3,new Date());
 
     // 打卡接口调用
     fetchClock(currentTime);
@@ -628,7 +663,9 @@ export default function ClockIn({navigation}) {
    * 初始化页面
    */
   const initPage = async () => {
-    console.log('刷新页面');
+    // 更新进入页面的时间
+    setPageEntryTime(new Date())
+    // 获取详情
     getAttendanceInfo();
     // 获取完成打卡规则后，才能获取当前位置信息，计算是否在打卡范围内
     getPosition();
@@ -645,17 +682,17 @@ export default function ClockIn({navigation}) {
     }
   };
 
-//   const routeNames = useNavigationState((state) =>
-//   state.routes.map((route) => route.name)
-// );
+  //   const routeNames = useNavigationState((state) =>
+  //   state.routes.map((route) => route.name)
+  // );
   /**
    * 跳转到日统计页面
    */
-  const goDayStatic = ()=>{
-    navigation.navigate('Statistics',{
-      tabName:'日统计'
+  const goDayStatic = () => {
+    navigation.navigate('Statistics', {
+      tabName: '日统计',
     });
-  }
+  };
 
   // 初始化
   useEffect(() => {
@@ -674,28 +711,42 @@ export default function ClockIn({navigation}) {
       {isCompleteClock ? (
         <View style={stylesClockComplete.container}>
           <View style={stylesClockComplete.clockStatus}>
-            <Text style={{color:preClockStatus.clockState=='normal'?'#101010':'#f47a26',fontSize:18,fontWeight:'bold'}}>{preClockStatus.clockPrompt}</Text>
-            <TouchableOpacity onPress={toggleClockPage}>
-            <Text style={{fontSize:18,fontFamily: "iconfont",color:'#9b9b9b'}}>
-            {'\ue6e7'}
+            <Text
+              style={{
+                color:
+                  preClockStatus.clockState == 'normal' ? '#101010' : '#f47a26',
+                fontSize: 18,
+                fontWeight: 'bold',
+              }}>
+              {preClockStatus.clockPrompt}
             </Text>
+            <TouchableOpacity onPress={toggleClockPage}>
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontFamily: 'iconfont',
+                  color: '#9b9b9b',
+                }}>
+                {'\ue6e7'}
+              </Text>
             </TouchableOpacity>
           </View>
-          <Text style={{marginTop:20}}>打卡时间 {preClockStatus.clockTime.substring(0, 5)}</Text>
+          <Text style={{marginTop: 20}}>
+            打卡时间 {preClockStatus.clockTime.substring(0, 5)}
+          </Text>
           {/* 展示图片 */}
           <View style={[stylesClockComplete.clockCompleteImg]}>
-        <Image
-          style={{width: 150, height: 150, resizeMode: 'contain'}}
-          source={require('../../../../assets/img/clockCompleteShow.png')}
-        />
-      </View>
-      {/* 查看打卡结果 */}
-      <TouchableOpacity style={stylesClockComplete.bottom} onPress={toggleClockPage}>
-      <Text style={{color:'#0f7df1'}}>查看打卡结果</Text>
-
-      </TouchableOpacity>
-
-          
+            <Image
+              style={{width: 150, height: 150, resizeMode: 'contain'}}
+              source={require('../../../../assets/img/clockCompleteShow.png')}
+            />
+          </View>
+          {/* 查看打卡结果 */}
+          <TouchableOpacity
+            style={stylesClockComplete.bottom}
+            onPress={toggleClockPage}>
+            <Text style={{color: '#0f7df1'}}>查看打卡结果</Text>
+          </TouchableOpacity>
         </View>
       ) : (
         <View style={styles.container}>
@@ -743,7 +794,7 @@ export default function ClockIn({navigation}) {
                   <Text style={{color: '#929292'}}>今日无打卡记录</Text>
                 </View>
               ) : (
-                <View  style={styles.bottomStatistics}>
+                <View style={styles.bottomStatistics}>
                   <View style={styles.statisticsItem}>
                     <Text
                       style={{
@@ -824,9 +875,9 @@ export default function ClockIn({navigation}) {
                 style={[
                   stylesModal.closeButton,
                   {
-                    borderRightWidth:1,
-                    borderColor:'#ECECEC',
-                  }
+                    borderRightWidth: 1,
+                    borderColor: '#ECECEC',
+                  },
                 ]}
                 onPress={toggleModal}>
                 <Text style={{color: '#1882f1'}}>
@@ -836,7 +887,7 @@ export default function ClockIn({navigation}) {
               <TouchableOpacity
                 style={[stylesModal.closeButton]}
                 onPress={handleSubmitModal}>
-                <Text style={{color:'#1882f1'}}>
+                <Text style={{color: '#1882f1'}}>
                   {modalDetails[modalDetail.state].submitButtonText}
                 </Text>
               </TouchableOpacity>
@@ -915,7 +966,7 @@ const styles = StyleSheet.create({
   location: {
     minHeight: 22,
     marginTop: 10,
-    paddingHorizontal:10,
+    paddingHorizontal: 10,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'center',
@@ -1036,10 +1087,10 @@ const stylesClockComplete = StyleSheet.create({
     margin: 7,
     minHeight: 580,
   },
-  clockStatus:{
-    display:'flex',
-    flexDirection:'row',
-    justifyContent:'space-between',
+  clockStatus: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   clockCompleteImg: {
     marginTop: 100,
@@ -1048,11 +1099,11 @@ const stylesClockComplete = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bottom:{
+  bottom: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop:100,
+    marginTop: 100,
   },
 });
 
@@ -1100,8 +1151,7 @@ const stylesModal = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    flex:1,
-    height:60,
-
+    flex: 1,
+    height: 60,
   },
 });
