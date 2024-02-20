@@ -271,7 +271,7 @@ export default function Home({ navigation,route }) {
               </View>
               <Text style={styles.tabTiitle}>考勤打卡</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.tabItem}>
+            <TouchableOpacity onPress={() => navigation.navigate('AllApplyFor')} style={styles.tabItem}>
               <View style={styles.tabImgBox}>
                 <Image
                   style={styles.tabImg}

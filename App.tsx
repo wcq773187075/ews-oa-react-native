@@ -17,6 +17,8 @@ import Login from './src/view/RoutingLevelOne/stackViews/Login';
 import Staging from './src/view/RoutingLevelOne/tabViews/Staging';
 import News from './src/view/RoutingLevelOne/tabViews/News';
 import NewsDetail from './src/view/RoutingLevelOne/stackViews/NewsDetail';
+// 发起申请
+import AllApplyFor from './src/view/AllApplyFor';
 
 import Document from './src/view/RoutingLevelOne/tabViews/Document';
 import My from './src/view/RoutingLevelOne/tabViews/My';
@@ -1019,6 +1021,8 @@ function App() {
           {/* 通知公告 */}
           <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告' }} />
+          {/* 发起申请 */}
+          <Stack.Screen name="AllApplyFor" component={AllApplyFor} options={{ title: '发起申请' }} />
           {/* 组织生活tab页 */}
           <Stack.Screen
             name="OrganizationalLifeTabs"

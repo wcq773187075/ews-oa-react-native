@@ -8,6 +8,9 @@ export default Api={
         // 常用应用
         commonApps:apiPre+'person/app/list'
     },
+    allApply:{//发起申请
+        list:'flow/process/applyList'
+    },
     notice:{//通知公告
         noticeList:apiPre+'notice/list',
         noticeInfo:apiPre+'notice/detail/'
