@@ -3,7 +3,7 @@ import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from '../../component/MyDatePicker';
-const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onchange, navigation }) => {
+const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onChange, navigation }) => {
     return (
         <View>
             <View style={[styles.background]}>
@@ -24,7 +24,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onchange
                                     value={data}
                                     showPicker={true}
                                     placeholderTextColor={'#9EA0A4'}
-                                    onValueChange={onchange}
+                                    onValueChange={onChange}
                                     items={items}
                                     style={pickerSelectStyles}
                                     useNativeAndroidPickerStyle={false}
@@ -43,7 +43,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onchange
                     }
                     {
                         type == 'date' && <View style={styles.picker}>
-                            <MyDatePicker placeholder="请选择" value={data} onConfirm={onchange} style={{ flex: 1 }} fontStyle={{ fontSize: 15, padding: 15 }} />
+                            <MyDatePicker placeholder="请选择" value={data} onConfirm={onChange} style={{ flex: 1 }} fontStyle={{ fontSize: 15, padding: 15 }} />
 
                             <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
                         </View>
@@ -60,7 +60,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onchange
                     }
                     {
                         type == 'num' && <View style={styles.picker}>
-                            <TextInput onchange={onchange} style={{ padding: Platform.OS == 'ios' ? 15 : 10, flex: 1, fontSize: 15 }} value={data} placeholder='请填写' placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
+                            <TextInput onChangeText={onChange} style={{ padding: Platform.OS == 'ios' ? 15 : 10, flex: 1, fontSize: 15 }} value={data} placeholder='请填写' placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >分</Text>
                         </View>
                     }

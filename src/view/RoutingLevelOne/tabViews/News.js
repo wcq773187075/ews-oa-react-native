@@ -1,62 +1,112 @@
 // 消息
 import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import Button from '../../component/Button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import BottomLine from '../../component/BottomLine';
 import SpliteLine from '../../component/SpliteLine';
 import MyDatePicker from '../../component/MyDatePicker';
+import Api from '../../../request/api/Api';
+import { apiGet, apiPost } from '../../../request/http';
+import { format } from 'date-fns';
 export default function News({ navigation,route }) {
 
-  const data = [
-    {month:"2024-01",read:12,no_read:13,items:[{ id: '1', title: '这是个标题', read: false, date: "01-19 11:22" ,autor:'张三丰',dept:'教务处'},
-    { id: '2', title: '这是个标题', read: true, date: "01-19 11:22",autor:'张三丰',dept:'教务处' },
-    { id: '3', title: '这是个标题', read: true, date: "01-19 11:22",autor:'张三丰',dept:'教务处' }]
-  },
-  {month:"2023-12",read:12,no_read:13,items:[{ id: '6', title: '这是个标题', read: false, date: "01-19 11:22" ,autor:'张三丰',dept:'教务处'},
-    { id: '4', title: '这是个标题', read: true, date: "01-19 11:22",autor:'张三丰',dept:'教务处' }]
-  },
-    
-  ]
   const {setNoRead} =route.params;
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData, setHasMoreData] = useState(true)
-  const requestData = {
-    'page': 1,
-    'size': 10
-  }
+  const [page, setPage]=useState(1)
+  const [param,setParam]=useState({
+    page:page,
+    size:10,
+    query:[
 
-  const loadMoreData = () => {
-    //模拟网络请求
-    //Alert.alert("加载更多");
-    if (hasMoreData&&requestData.page>1) {
-      setLoadingMore(true)
-      //模拟网络请求
-      // Alert.alert("加载更多");
-      setTimeout(() => {
-        setLoadingMore(false)
-        setHasMoreData(requestData.page==1?true:false)
+    ]
+  })
+
+  const [data,setData] =useState([]);
+
+  useEffect(()=>{
+      fetchData(true)
+  },[]);
+
+  const fetchData=(isFirst)=>{
+ 
+      // if(isFirst&&param.page!=1){
+      //   return;
+      // }
+      console.log(Api.message.list+'?page='+param.page+"&size="+param.size);
+      apiGet(Api.message.list+'?page='+param.page+"&size="+param.size).then((res)=>{
         
-      }, 5000)
+        console.log(res.data)
+        if(res.data.success){
+          if(!isFirst) {
+            const finalData = data.concat(res.data.data)
+            setData((old)=>{
+              return finalData;
+            });
+          } else{
+            setData((old)=>{
+              return res.data.data;
+            });
+          }
+        } else{
+          Alert.alert("信息获取异常")
+        }
+      })  
     }
+  
+
+
+    const loadMoreData = () => {
+      if(hasMoreData){
+        setLoadingMore(true)
+        param.page=page+1;
+        console.log("=====");
+        fetchData(false);
+        setLoadingMore(false)
+        setHasMoreData(false)
+      }
+    }
+  const loadData=()=> {
+    setLoading(true);
+    setPage((old)=>{
+      return 1;
+    });
+    setParam((old)=>{
+      old.page=1;
+      return old;
+    })
+    console.log("=====load====");
+    fetchData(true);
+    setLoading(false)
+    setHasMoreData(true)
   }
   const onItemPress = (item) => {
 
-    console.log(route)
+    console.log('item',item)
 
-    setNoRead((old)=>{return old+1;})
+    //setNoRead((old)=>{return old+1;})
     
+    apiGet(Api.message.readOne+item.id).then(res=>{
+
+      if(res.data.success){
+        apiGet(Api.message.unreadCount).then(res=>{
+          if(res.data.success){
+            setNoRead(res.data.data);
+          }
+        });
+
+      }
+
+    });
+
+
     // console.log('You clicked:', item);
     // navigation.navigate('ClassWorkDetail')
 
     // 在这里处理点击事件  
 
   };
-  loadData = () => {
-
-    setLoading(true);
-    setLoading(false)
-  }
   const renderLoadMoreView = () => {
     return <View>
       {/* 加载更多 */}
@@ -75,27 +125,27 @@ export default function News({ navigation,route }) {
     </View>
   };
   const renderItem = ({ item }) => (
-    <View key={item.month} style={{backgroundColor:'white'}}>
+    <View key={item.date} style={{backgroundColor:'white'}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:20,paddingVertical:15}} >
 
-        <Text style={{fontSize:16,color:"#000",fontWeight:'bold'}}>{item.month}</Text>
+        <Text style={{fontSize:16,color:"#000",fontWeight:'bold'}}>{item.date}</Text>
         <View style={{flexDirection:'row',alignItems:'center'}}>
-          <Text style={{color:'#c70909',paddingRight:20,fontSize:13}}>未读：{item.no_read}</Text>
-          <Text style={{color:'#929292',fontSize:13}}>已读：{item.read}</Text>
+          <Text style={{color:'#c70909',paddingRight:20,fontSize:13}}>未读：{item.unreadCount}</Text>
+          <Text style={{color:'#929292',fontSize:13}}>已读：{item.readCount}</Text>
         </View>
         </View>
         <SpliteLine></SpliteLine>
 
     {
-      item.items.map((it,index)=>{
+      item.list.map((it,index)=>{
 
-      return <TouchableOpacity key={it.id} onPress={() => onItemPress(item)}>
+      return <TouchableOpacity key={it.id} onPress={() => onItemPress(it)}>
       <View   style={{paddingHorizontal:20,paddingVertical:15}}>
         <View style={styles.itemTitle}>
-          <Text style={{ fontSize: 16, color: it.read ? '#ccc' : '#d92d45' }}>●</Text>
-          <Text style={{fontSize:15,color:'#000',paddingLeft:8}}>{it.title}</Text>
+          <Text style={{ fontSize: 16, color: it.readStatus ? '#ccc' : '#d92d45' }}>●</Text>
+          <Text style={{fontSize:15,color:'#000',paddingLeft:8,lineHeight:22}}>{it.content}</Text>
         </View>
-        <View><Text style={{fontSize:14,color:'#777',paddingLeft:22,paddingTop:5}}>{it.date}    {it.autor}/{it.dept}</Text></View>
+        <View><Text style={{fontSize:14,color:'#777',paddingLeft:22,paddingTop:5}}>{format(it.created,'MM-dd HH:mm')}    {it.creatorName}/{it.title}</Text></View>
       </View>
       <SpliteLine></SpliteLine>
     </TouchableOpacity>
@@ -113,7 +163,7 @@ export default function News({ navigation,route }) {
         style={{ marginBottom: 10, marginTop: 10,flex:1 }}
         data={data}
         renderItem={renderItem}
-        keyExtractor={item => item.month}
+        keyExtractor={item => item.date}
         ItemSeparatorComponent={() => {
           return <View style={{ height:10,backgroundColor:'#f0f0f0'}}></View>
         }}
@@ -122,7 +172,7 @@ export default function News({ navigation,route }) {
         onRefresh={() => {
           loadData();
         }}
-        onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
+       // onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}

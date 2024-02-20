@@ -52,7 +52,7 @@ export default Api={
         updateStudent:apiPre+'student/update',
         //班级检查列表
         classCheckList:apiPre+'class/check/list',
-        classCheckSave:apiPre+'class/check/save',
+        classCheckAdd:apiPre+'class/check/add',
         classCheckDetail:apiPre+'mobile/class/check/detail/',
         //德育活动
         moralActivityList: apiPre+'moral/activity/list',
@@ -77,6 +77,9 @@ export default Api={
         myInitMember: apiPre+'member/apply/mine/list',
         //资助我发起的
         myInitFund: apiPre+'student/funding/mine/list',
+        //班级选择
+        classSelector: apiPre+'mobile/class/check/queryClassByGrade',
+
     },
     // 我的
     my:{
@@ -120,5 +123,16 @@ export default Api={
         reject:'flow/processInstance/reject',
         // 撤销
         revoke:'flow/processInstance/stopProcess',
+    },
+    //消息
+    message:{
+        //全部已读 
+        readAll: apiPre+'message/notice/readAll',
+         //未读条数
+        unreadCount: apiPre+'message/notice/unreadCount',
+        //列表
+        list: apiPre+'message/notice/queryByMonth',
+        //单条已读
+        readOne: apiPre+'message/notice/readOne/'
     }
 }

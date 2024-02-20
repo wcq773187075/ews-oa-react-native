@@ -162,6 +162,14 @@ function App() {
     if (Platform.OS === 'android') {
       updateApp();
     }
+    apiGet(Api.message.unreadCount).then(res=>{
+    
+      console.log(res.data.data)
+      if(res.data.success){
+        setNoRead(res.data.data);
+      }
+
+    });
   }, []);
 
   useEffect(() => {
@@ -240,8 +248,20 @@ function App() {
             headerRight: () => (
               <TouchableOpacity
                 onPress={() =>{
-                  setNoRead(0);
-                  Alert.alert('提示', '全部已读')
+                 
+                  Alert.alert("提示", "确认全部已读?", [
+                    { text: '确认', onPress: () => {
+                      apiGet(Api.message.readAll).then(res=>{
+                        if(res.data.success){
+                          setNoRead(0);
+                          Alert.alert('提示','操作成功');
+                        }else{
+                          Alert.alert('提示',res.data.msg);
+                        }
+                      });
+                    } },
+                    { text: '取消', onPress: () => console.log('取消') },
+                ])
                 } }
                 style={{ marginRight: 15 }}>
                 <Text style={{ color: '#007EFF', fontSize: 18 }}>全部已读</Text>
@@ -269,6 +289,7 @@ function App() {
         <Tab.Screen
           name="Home"
           component={Home}
+          initialParams={{setNoRead}}
           options={{
             title: '工作',
             headerShown: false,
