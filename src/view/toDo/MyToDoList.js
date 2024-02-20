@@ -1,5 +1,5 @@
 // 代办事项-列表
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import RNPickerSelect from 'react-native-picker-select';
@@ -81,19 +81,22 @@ const MyToDoList = ({ route, navigation }) => {
   //   console.log('子页面结果',inputStr)
   //   setExample({ ...example, itemTitle: inputStr })
   // }
-
+  const { inputStr } = useContext(route.params.SearchContext);
   useEffect(()=>{
-    if(route.params.inputStr){
-      const inputStr  = route.params.inputStr;
-      console.log('子页面收到的：', inputStr)
-      if (example.itemTitle != inputStr) {
-        setExample({ ...example, itemTitle: inputStr })
-        setParam((old) => { old.example = example; return old })
-        // setParam((old) => { old.page = 1; return old; })
-        toSearch()
-      }
+    console.log(11111,route.params);
+    if(route.params){
+        // const inputStr  = route.params.inputStr;
+        console.log('子页面收到的：', inputStr)
+        if (example.itemTitle != inputStr) {
+          setExample({ ...example, itemTitle: inputStr })
+          setParam((old) => { old.example = example; return old })
+          // setParam((old) => { old.page = 1; return old; })
+          toSearch()
+        }
+  
+     
     }    
-  },[route.params])
+  },[inputStr])
   // useEffect(() => {
   //   if (route.params) {
   //     const { inputStr } = route.params;

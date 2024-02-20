@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const TopTab = createMaterialTopTabNavigator();
 
-
+const SearchContext = React.createContext();
 
 // export function MyTabs() {
 //   return (
@@ -88,17 +88,17 @@ export default function ToDoList({ navigation }) {
           onChangeText={(inputStr) => { setInputStr(inputStr) }}
         />
       </View>
-
-      <TopTab.Navigator screenOptions={{
-        tabBarScrollEnabled: false,
-        tabBarActiveTintColor: '#007EFF',
-        tabBarInactiveTintColor: "#999",
-      }}>
-        <TopTab.Screen initialParams={{ 'inputStr': inputStr }} name="待处理" options={{ title: '待处理' }} component={MyToDoList} />
-        <TopTab.Screen initialParams={{ 'inputStr': inputStr }} name="已处理" options={{ title: '已处理' }} component={Processed} />
-        <TopTab.Screen initialParams={{ 'inputStr': inputStr }} name="抄送我" options={{ title: '抄送我' }} component={SendMe} />
-      </TopTab.Navigator>
-
+      <SearchContext.Provider value={{ inputStr, setInputStr }}>
+        <TopTab.Navigator screenOptions={{
+          tabBarScrollEnabled: false,
+          tabBarActiveTintColor: '#007EFF',
+          tabBarInactiveTintColor: "#999",
+        }}>
+          <TopTab.Screen initialParams={{SearchContext }} name="待处理" options={{ title: '待处理' }} component={MyToDoList} />
+          <TopTab.Screen initialParams={{ SearchContext }} name="已处理" options={{ title: '已处理' }} component={Processed} />
+          <TopTab.Screen initialParams={{ SearchContext}} name="抄送我" options={{ title: '抄送我' }} component={SendMe} />
+        </TopTab.Navigator>
+      </SearchContext.Provider>
     </SafeAreaView>
   )
 }

@@ -85,9 +85,9 @@ const SendMe = ({ route, navigation }) => {
   //   console.log('子页面结果',inputStr)
   //   setExample({ ...example, itemTitle: inputStr })
   // }
+  const { inputStr } = useContext(route.params.SearchContext);
   useEffect(() => {
     if (route.params) {
-      const { inputStr } = route.params;
       // console.log('子页面结果', inputStr)
       if (example.itemTitle != inputStr) {
         setExample({ ...example, itemTitle: inputStr })
@@ -102,7 +102,7 @@ const SendMe = ({ route, navigation }) => {
       // 禁止默认行为
       // e.preventDefault();
     });
-  });
+  },[inputStr]);
 
 
   // setExample({...example,category:''})
