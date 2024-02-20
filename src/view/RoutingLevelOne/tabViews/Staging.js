@@ -1,93 +1,123 @@
 // 工作台
-// import {Text, View, Button} from 'react-native';
-// import {useSafeAreaInsets} from 'react-native-safe-area-context';
-// export default function Staging({navigation}) {
-//   const insets = useSafeAreaInsets();
-//   return (
-//     <View
-//       style={{
-//         flex: 1,
-//         justifyContent: 'space-between',
-//         alignItems: 'center',
-
-//         // Paddings to handle safe area
-//         paddingTop: insets.top,
-//         paddingBottom: insets.bottom,
-//         paddingLeft: insets.left,
-//         paddingRight: insets.right,
-//       }}>
-//       <Text>
-//         工作台-测试安全距离
-//         <Button
-//           title="Go to 登录页"
-//           onPress={() => navigation.navigate('Login')}
-//         />
-//         <Button
-//           title="Go to 考勤打卡"
-//           onPress={() => navigation.navigate('AattendanceClockInTabs')}
-//         />
-//       </Text>
-//     </View>
-//   );
-// }
-
-
-import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native'
-import React, { useState } from 'react'
+import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Alert } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import StagItemEdit from '../../homeMaterialTop/StagItemEdit'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import SpliteLine from '../../component/SpliteLine'
 
-let commonUseList = [
-  { img: '\ue70b', title: '测试', bgcolor: 'red',id:'1' },
-  { img: '\ue70b', title: '测试', bgcolor: 'red',id:'2' },
-  { img: '\ue70b', title: '测试', bgcolor: 'red',id:'3' },
-  { img: '\ue70b', title: '测试', bgcolor: 'red',id:'4' },
-  { img: '\ue70b', title: '测试', bgcolor: 'red',id:'5' },
-]
+import Api from '../../../request/api/Api'
+import { apiGet, apiPost } from '../../../request/http'
 
-let allList = [
-  {
-    title: '党务',
-    data: [
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'6' },
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'7' },
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'8' },
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'9' },
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'10' },
-    ]
-  },
-  {
-    title: '德育',
-    data: [
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'11' },
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'12' },
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'13' },
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'14' },
-      { img: '\ue70b', title: '测试', bgcolor: 'red',id:'15' },
-    ]
-  },
-  {
-    title: '教学',
-    data: [
-    { img: '\ue70b', title: '测试', bgcolor: 'red',id:'16' },
-    { img: '\ue70b', title: '测试', bgcolor: 'red',id:'17' },
-    { img: '\ue70b', title: '测试', bgcolor: 'red',id:'18' },
-    { img: '\ue70b', title: '测试', bgcolor: 'red',id:'19' },
-    { img: '\ue70b', title: '测试', bgcolor: 'red',id:'20' },
-    ]
+export default function Staging({ navigation }) {
+  // 获取所有的应用
+  const [allList, setAllList] = useState([]);
+  const getAllApplication = async () => {
+    await apiGet(Api.application.allApp).then((res) => {
+      if (res.data.success) {
+        setAllList(res.data.data)
+        console.log('全部', JSON.stringify(res.data.data))
+      } else {
+        Alert.alert(res.data.msg)
+      }
+    })
   }
-]
 
-export default function Staging() {
+  // 获取常用应用  
+  const [commonList, setCommonList] = useState([])
+  const [param, setParam] = useState({
+    page: 1,
+    size: 200,
+    example: {
+      mobileApp: true
+    }
+  })
+  const getCommonApplication = async () => {
+    await apiPost(Api.application.commonApps, param).then(res => {
+      if (res.data.success) {
+        setCommonList(res.data.data.result)
+        console.log('常用', res.data.data.result)
+      } else {
+        Alert.alert(res.data.msg)
+      }
+    })
+  }
+  // 保存常用应用
+  const saveCommonAllication = async () => {
+    console.log('保存的数据：', commonList)
+    apiPost(Api.application.saveAllApps, commonList).then(res => {
+      console.log('保存结果：', res)
+      if (res.data.success) {
+        // Alert.alert('提示', '保存成功', [
+        //   {
+        //     text: '确定',
+        //     onPress: () => {},
+        //     style: 'default',
+        //   },
+        // ]);
+      } else {
+        Alert.alert(res.data.msg)
+      }
+    })
+  }
+  // 获取新增的应用，更新常用应用列表
+  const toSetNewCommonApplicationByAdd = (data) => {
+    // 使用menuId进行判断
+    // 如果常用应用中已包含，提示“应用已添加”
+    // 如果常用应用中不包含，添加进常用数组中
+    console.log('接收到的数据', data)
+    let menuId = data.menuId
+    const index = commonList.findIndex(obj => obj.menuId === menuId)
+    if (index === -1) {
+      setCommonList((old) => {
+        let newCommonList = [...old, data]
+        return newCommonList
+      })
+    } else {
+      let tip = data.name
+      let tipStr = "'" + tip + "'已添加为常用应用"
+      Alert.alert('提示', tipStr, [
+        {
+          text: '确定',
+          onPress: () => { },
+          style: 'default',
+        },
+      ]);
+    }
+    console.log('toSetNewCommonApplicationByAdd', commonList)
+  }
+  // 获取移除应用，更新常用应用列表
+  const toSetNewCommonApplicationByRemove = (data) => {
+    // 使用menuId进行判断
+    // 判断commonList数组中的下标，移除
+    let newCommonList = [...commonList]
+    let menuId = data.menuId
+    const index = commonList.findIndex(obj => obj.menuId === menuId)
+    if (index != -1) {
+      newCommonList.splice(index, 1)
+    }
+    setCommonList((old) => {
+      return newCommonList
+    })
+    console.log('toSetNewCommonApplicationByRemove', commonList)
+  }
+
+  useEffect(() => {
+    getAllApplication()
+    getCommonApplication()
+  }, [])
+
   const [isEditMange, setIsEditMange] = useState(false)
   const changeManageToggle = () => {
+    if (isEditMange) {
+      saveCommonAllication()
+    }
     setIsEditMange(!isEditMange)
+
   }
   const editType = {
-    add:'add',
-    subtract:'subtract'
+    add: 'add',
+    subtract: 'subtract'
   }
   return (
     <SafeAreaView>
@@ -97,10 +127,23 @@ export default function Staging() {
           <View style={styles.content} >
             <View style={styles.commonUseContent}>
               {
-                commonUseList ? commonUseList.map((item, index) => {
+                commonList ? commonList.map((item, index) => {
                   return (
-                    // <View></View>
-                    <StagItemEdit key={index} img={item.img} title={item.title} bgcolor={item.bgcolor} isEdit={isEditMange}  editType={editType.subtract} id={item.id}></StagItemEdit>
+                    <StagItemEdit
+                      key={item.menuId}
+                      img={String.fromCharCode(parseInt(item.menuIcon, 16))}
+                      name={item.name}
+                      menuColor={item.menuColor}
+                      menuIcon={item.menuIcon}
+                      isEdit={isEditMange}
+                      editType={editType.subtract}
+                      menuId={item.menuId}
+                      routerPath={item.routerPath}
+                      onRemoveChange={(obj) => { console.log('减去的', obj); toSetNewCommonApplicationByRemove(obj) }}
+                      onToNavigation={(data) => { navigation.navigate(data) }}
+                    >
+
+                    </StagItemEdit>
                   )
                 }) : ''
               }
@@ -108,13 +151,18 @@ export default function Staging() {
           </View>
           <SpliteLine></SpliteLine>
           <View style={styles.manageBox}>
-          <TouchableOpacity style={styles.manageControl} onPress={() => changeManageToggle()}>
-            <Text style={styles.manageImg} >{'\ue70b'}</Text>
-            <Text style={styles.manageTitle} >管理</Text>
-          </TouchableOpacity>
+            {isEditMange ? (
+              <TouchableOpacity style={styles.manageControl} onPress={() => changeManageToggle()}>
+                <Text style={styles.manageImg} >{'\ue6c6'}</Text>
+                <Text style={styles.manageTitle} >保存</Text>
+              </TouchableOpacity>) : (
+              <TouchableOpacity style={styles.manageControl} onPress={() => changeManageToggle()}>
+                <Text style={styles.manageImg} >{'\ue6e4'}</Text>
+                <Text style={styles.manageTitle} >添加</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
-
 
         <View style={[styles.allListBox]} >
 
@@ -125,10 +173,24 @@ export default function Staging() {
                 <View style={styles.content} >
                   <View style={styles.commonUseContent}>
                     {
-                      item.data ? item.data.map((subItem, subIndex) => {
+                      item.children ? item.children.map((subItem, subIndex) => {
                         return (
-                          // <View></View>
-                          <StagItemEdit key={subIndex}  img={subItem.img} title={subItem.title} bgcolor={subItem.bgcolor} isEdit={isEditMange} editType={editType.add}  id={item.id}></StagItemEdit>
+                          <StagItemEdit
+                            key={subItem.menuId}
+                            img={String.fromCharCode(parseInt(subItem.menuIcon, 16))}
+                            name={subItem.title}
+                            menuColor={subItem.menuColor}
+                            menuIcon={subItem.menuIcon}
+                            isEdit={isEditMange}
+                            editType={editType.add}
+                            menuId={subItem.menuId}
+                            routerPath={subItem.routerPath}
+                            onAddChange={(obj) => { toSetNewCommonApplicationByAdd(obj) }}
+                            onToNavigation={(data) => { navigation.navigate(data) }}
+                          >
+
+                          </StagItemEdit>
+                          // <StagItemEdit key={subIndex} img={subItem.img} title={subItem.title} bgcolor={subItem.bgcolor} isEdit={isEditMange} editType={editType.add} id={item.id}></StagItemEdit>
                         )
                       }) : ''
                     }
@@ -169,9 +231,9 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     paddingBottom: 5
   },
-  manageControl:{
-    display:'flex',
-    alignItems:'center'
+  manageControl: {
+    display: 'flex',
+    alignItems: 'center'
   },
   manageImg: {
     fontFamily: "iconfont",

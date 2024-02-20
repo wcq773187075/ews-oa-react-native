@@ -14,8 +14,8 @@ import notifee, {
 } from '@notifee/react-native';
 import { da } from 'date-fns/locale';
 export default function Home({ navigation }) {
-  
-  
+
+
   let connection;
   let connectStatus = false;
 
@@ -157,10 +157,10 @@ export default function Home({ navigation }) {
   }
 
   // 通知公告
-  let [newNotice,setNewNotice]= useState({})
-  const getNewNotice = ()=>{
+  let [newNotice, setNewNotice] = useState({})
+  const getNewNotice = () => {
     apiPost(Api.notice.noticeList, {
-      page: 1, size: 1,  sorters: [
+      page: 1, size: 1, sorters: [
         {
           "property": "ifTop",
           "direction": "DESC"
@@ -170,13 +170,13 @@ export default function Home({ navigation }) {
           "direction": "DESC"
         }
       ]
-    }).then((res)=>{
-      if (res.data.success) {      
+    }).then((res) => {
+      if (res.data.success) {
         let noticeList = res.data.data.result
-        if(noticeList.length>0){
+        if (noticeList.length > 0) {
           setNewNotice(noticeList[0]);
-        }  
-      } else {    
+        }
+      } else {
         Alert.alert('提示', res.data.msg);
       }
     })
@@ -202,6 +202,29 @@ export default function Home({ navigation }) {
     }
   ]
 
+  // 获取常用应用  
+  const [commonList, setCommonList] = useState([])
+  const [param, setParam] = useState({
+    page: 1,
+    size: 200,
+    example: {
+      mobileApp: true
+    }
+  })
+  const getCommonApplication = async () => {
+    await apiPost(Api.application.commonApps, param).then(res => {
+      if (res.data.success) {
+        setCommonList(res.data.data.result)
+        console.log('常用', res.data.data.result)
+      } else {
+        Alert.alert(res.data.msg)
+      }
+    })
+  }
+  useEffect(() => {
+    getCommonApplication()
+  }, [])
+
   return (
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
@@ -216,9 +239,11 @@ export default function Home({ navigation }) {
         {/* 公告 */}
         <View style={styles.noticeBox}>
           <Text style={styles.noticeTag}>公告</Text>
-          <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => {if(newNotice.id){
-            navigation.navigate('NoticeDetail', { id: newNotice.id })
-          }}} >
+          <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => {
+            if (newNotice.id) {
+              navigation.navigate('NoticeDetail', { id: newNotice.id })
+            }
+          }} >
             {newNotice.title}
           </Text>
           <TouchableOpacity onPress={() => navigation.navigate('NoticeList')} >
@@ -299,19 +324,18 @@ export default function Home({ navigation }) {
             </TouchableOpacity>
           </View>
           <View style={styles.commonUseContent}>
-
-            <TouchableOpacity onPress={() => navigation.navigate('AattendanceClockInTabs')} style={styles.commonUseItem}>
-              <View style={styles.appModuleLogo}>
-                <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-              </View>
-              <Text style={styles.appModuleTitle}>考勤打卡</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('AttendanceManagementTabs')} style={styles.commonUseItem}>
-              <View style={styles.appModuleLogo}>
-                <Text style={styles.appModuleImg} >{'\ue70b'}</Text>
-              </View>
-              <Text style={styles.appModuleTitle}>考勤管理</Text>
-            </TouchableOpacity>
+            {
+              commonList ? commonList.map((item) => {
+                return (
+                  <TouchableOpacity key={item.menuId} onPress={() => navigation.navigate(item.routerPath)} style={styles.commonUseItem}>
+                    <View style={[styles.appModuleLogo,{backgroundColor:item.menuColor}]}>
+                      <Text style={styles.appModuleImg} >{String.fromCharCode(parseInt(item.menuIcon, 16))}</Text>
+                    </View>
+                    <Text style={styles.appModuleTitle}>{item.name}</Text>
+                  </TouchableOpacity>
+                )
+              }):''
+            }
           </View>
         </View>
         {/* 党务、德育、教学、教师、安全、总务。。。 */}
