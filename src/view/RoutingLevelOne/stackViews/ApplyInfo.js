@@ -25,11 +25,11 @@ export default function ApplyInfo({navigation, route}) {
   // 打印print 拒绝refuse 同意agree 再次发起initiateAgain 撤销revoke 催办urging
   const [showBtns, setShowBtns] = useState([]);
   // 用户ID
-   // 获取用户信息
-   Storage.get('userInfo').then(userInfoDetail=>{
-    setUserId(userInfoDetail.id)
-   })
-  const [userId,setUserId] = useState('')
+  // 获取用户信息
+  Storage.get('userInfo').then(userInfoDetail => {
+    setUserId(userInfoDetail.id);
+  });
+  const [userId, setUserId] = useState('');
   //顶部模块信息
   const [dictList, setDictList] = useState([]);
   const [detail, setDetail] = useState({});
@@ -41,76 +41,79 @@ export default function ApplyInfo({navigation, route}) {
   const [backPath, setBackPath] = useState('');
 
   /**
- * 控制按钮的显示隐藏
- * @param type 按钮种类
- */
-const customBtnsVisible = (type) => {
-  let visible = false;
-  //1.先判断showBtns中是否有该按钮
-  //2.再根据detail.instanceStatus再判断
-  /**
-   * draft("草稿","-1"),
-   * approval("待审批","0"),
-   * submit("待提交”,"1"),
-   * pass("已完成","2"),
-   * cancel("已取消","3"),
-   * reject("已拒绝","4"),
-   * returnTask("已退回","5"),
+   * 控制按钮的显示隐藏
+   * @param type 按钮种类
    */
- 
-  switch (type) {
-    case "print":
-      console.log('打印',showBtns.includes(type));
-      // 打印
-      visible = showBtns.includes(type);
-      break;
-    case "refuse":
-      // 拒绝显示规则:showBtns必须有拒绝且状态必须是待审批且发起人不是当前登录用户
-      const refuseStatus = ['0']
-      visible = showBtns.includes(type)
-        && refuseStatus.includes(detail.instanceStatus)
-        && userId !== detail.initiatorId;
-      break;
-    case "agree":
-      // before-该规则弃用，只做记录使用：同意显示规则:showBtns必须有同意且状态必须是待审批且发起人不是当前登录用户
-      // after：同意显示规则:showBtns必须有同意且状态必须是待审批
-      const agreeStatus = ['0', '1']
-      if (detail.instanceStatus === '1') {
-        visible = showBtns.includes(type)
-          && agreeStatus.includes(detail.instanceStatus)
-          && userId === detail.initiatorId;
-      } else if (detail.instanceStatus === '0') {
-        visible = showBtns.includes(type)
-          && agreeStatus.includes(detail.instanceStatus)
-          && userId !== detail.initiatorId;
-      }
+  const customBtnsVisible = type => {
+    let visible = false;
+    //1.先判断showBtns中是否有该按钮
+    //2.再根据detail.instanceStatus再判断
+    /**
+     * draft("草稿","-1"),
+     * submit("待提交","0"),
+     * approval("待审批","1"),
+     * pass("已完成","2"),
+     * cancel("已取消","3"),
+     * reject("已拒绝","4"),
+     * returnTask("已退回","5"),
+     */
 
-      break;
-    case "initiateAgain":
-      // 再次提交显示规则:showBtns必须有再次提交且状态必须是已完成，已取消，已拒绝或已退回且发起人必须是当前登录用户
-      const initiateAgainStatus = ['2', '3', '4', '5']
-      visible = showBtns.includes(type)
-        && initiateAgainStatus.includes(detail.instanceStatus)
-        && userId === detail.initiatorId
-      break;
-    case "revoke":
-      //撤销显示规则：showBtns必须有撤销且状态必须是待审批（审批中）或待提交且发起人必须是当前登录用户
-      const revokeStatus = ['0', '1']
-      visible = showBtns.includes(type)
-        && revokeStatus.includes(detail.instanceStatus)
-        && userId === detail.initiatorId
-      break;
-    case "urging":
-      // 催办
-      visible = showBtns.includes(type);
-      break;
-    default:
-      visible = false;
-      break;
-  }
-  console.log('返回的结果',visible);
-  return visible;
-}
+    switch (type) {
+      case 'print':
+        // 打印
+        visible = showBtns.includes(type);
+        break;
+      case 'refuse':
+        // 拒绝显示规则:showBtns必须有拒绝且状态必须是待审批且发起人不是当前登录用户
+        const refuseStatus = ['1'];
+        visible =
+          showBtns.includes(type) &&
+          refuseStatus.includes(detail.instanceStatus) &&
+          userId !== detail.initiatorId;
+        break;
+      case 'agree':
+        // before-该规则弃用，只做记录使用：同意显示规则:showBtns必须有同意且状态必须是待审批且发起人不是当前登录用户
+        // after：同意显示规则:showBtns必须有同意且状态必须是待审批
+        const agreeStatus = ['0', '1'];
+        if (detail.instanceStatus === '0') {
+          visible =
+            showBtns.includes(type) &&
+            agreeStatus.includes(detail.instanceStatus) &&
+            userId === detail.initiatorId;
+        } else if (detail.instanceStatus === '1') {
+          visible =
+            showBtns.includes(type) &&
+            agreeStatus.includes(detail.instanceStatus) &&
+            userId !== detail.initiatorId;
+        }
+
+        break;
+      case 'initiateAgain':
+        // 再次提交显示规则:showBtns必须有再次提交且状态必须是已完成，已取消，已拒绝或已退回且发起人必须是当前登录用户
+        const initiateAgainStatus = ['2', '3', '4', '5'];
+        visible =
+          showBtns.includes(type) &&
+          initiateAgainStatus.includes(detail.instanceStatus) &&
+          userId === detail.initiatorId;
+        break;
+      case 'revoke':
+        //撤销显示规则：showBtns必须有撤销且状态必须是待审批（审批中）或待提交且发起人必须是当前登录用户
+        const revokeStatus = ['0', '1'];
+        visible =
+          showBtns.includes(type) &&
+          revokeStatus.includes(detail.instanceStatus) &&
+          userId === detail.initiatorId;
+        break;
+      case 'urging':
+        // 催办
+        visible = showBtns.includes(type);
+        break;
+      default:
+        visible = false;
+        break;
+    }
+    return visible;
+  };
 
   // 姓
   const getSurname = str => {
@@ -237,7 +240,6 @@ const customBtnsVisible = (type) => {
     let str = passOpinion + item;
     setPassOpinion(str);
   };
-
 
   // 撤销
   const RevokeTextView = () => {
@@ -377,9 +379,9 @@ const customBtnsVisible = (type) => {
       let params = {
         comment: revokeOpinion,
         variables: formData,
-        instanceId :detail.instanceId
+        instanceId: detail.instanceId,
       };
-      console.log('撤销参数',params);
+      console.log('撤销参数', params);
       apiPost(Api.applyFlow.revoke, params).then(res => {
         if (res.data.success) {
           Alert.alert('提示', '操作成功！', [
@@ -406,20 +408,19 @@ const customBtnsVisible = (type) => {
   };
 
   // 再次发起
-  
-const handleInitiateAgain = async () => {
-  const { id, category } =detail
-  const { backPath, pageTitle } = processDetail.processVars
 
-  // 打开发起申请页面
-  navigation.navigate('ApplyAdd', {
-    id: id,
-    category: category,
-    title: pageTitle,
-    backPath: backPath,
-  })
-  
-}
+  const handleInitiateAgain = async () => {
+    const {id, category} = detail;
+    const {backPath, pageTitle} = processDetail.processVars;
+
+    // 打开发起申请页面
+    navigation.navigate('ApplyAdd', {
+      id: id,
+      category: category,
+      title: pageTitle,
+      backPath: backPath,
+    });
+  };
 
   /**
    * 动态表单start
@@ -482,9 +483,9 @@ const handleInitiateAgain = async () => {
    */
   const getProcessForm = (id, taskId) => {
     let url;
-    if(taskId){
+    if (taskId) {
       url = Api.todo.flowForm + '?id=' + id + '&&taskId=' + taskId;
-    }else{
+    } else {
       url = Api.todo.flowForm + '?id=' + id;
     }
 
@@ -517,7 +518,7 @@ const handleInitiateAgain = async () => {
           formComponentPath = processDetail.taskForm.mobileComponentPath;
         }
         if (formComponentPath) {
-          setFormComponentUrl(formComponentPath)
+          setFormComponentUrl(formComponentPath);
           try {
           } catch (error) {
             Alert.alert('流程表单获取失败！请联系管理员');
@@ -547,7 +548,7 @@ const handleInitiateAgain = async () => {
     let url = Api.todo.detail + routeId;
     apiGet(url, {taskId: routeTaskId || undefined}).then(res => {
       if (res.data.success) {
-        console.log( '详情数据',res.data.data);
+        console.log('详情数据', res.data.data);
         let detail = res.data.data;
         setDetail(old => {
           return detail;
@@ -626,7 +627,7 @@ const handleInitiateAgain = async () => {
 
       <View style={styleSubmitButton.container}>
         {/* 同意 */}
-        {customBtnsVisible('agree')==true ? (
+        {customBtnsVisible('agree') == true ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
@@ -637,17 +638,15 @@ const handleInitiateAgain = async () => {
             <Text style={styleSubmitButton.buttonText}>同意</Text>
           </TouchableOpacity>
         ) : null}
-  
 
         {/* 拒绝 */}
-        {customBtnsVisible('refuse')==true ? (
+        {customBtnsVisible('refuse') == true ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
               setModalPassVisible(false);
               setModalRevokeVisible(false);
               setModalCancelVisible(true);
-
             }}>
             <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
               拒绝
@@ -656,26 +655,22 @@ const handleInitiateAgain = async () => {
         ) : null}
 
         {/* 打印 */}
-        {customBtnsVisible('print')==true ? (
-          <TouchableOpacity
-            style={styleSubmitButton.button}
-           
-            >
+        {customBtnsVisible('print') == true ? (
+          <TouchableOpacity style={styleSubmitButton.button}>
             <Text style={[styleSubmitButton.buttonText, {color: '#929292'}]}>
               打印
             </Text>
           </TouchableOpacity>
         ) : null}
 
-         {/* 撤销 */}
-         {customBtnsVisible('revoke')==true ? (
+        {/* 撤销 */}
+        {customBtnsVisible('revoke') == true ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
               setModalPassVisible(false);
               setModalRevokeVisible(true);
               setModalCancelVisible(false);
-
             }}>
             <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
               撤销
@@ -683,15 +678,14 @@ const handleInitiateAgain = async () => {
           </TouchableOpacity>
         ) : null}
         {/* 再次提交 */}
-        {customBtnsVisible('initiateAgain')==true ? (
+        {customBtnsVisible('initiateAgain') == true ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
-              handleInitiateAgain()
-            }}
-            >
+              handleInitiateAgain();
+            }}>
             <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
-            再次发起
+              再次发起
             </Text>
           </TouchableOpacity>
         ) : null}
