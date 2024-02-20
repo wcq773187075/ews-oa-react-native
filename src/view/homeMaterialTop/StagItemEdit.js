@@ -52,7 +52,31 @@ class StagItemEdit extends Component {
                 )}
 
                 <TouchableOpacity  onPress={() => {
-                    if(!isEdit){
+                    if(isEdit && editType === 'add'){
+                        console.log('添加：',menuId);
+                        let obj = {
+                            menuId:menuId,
+                            name:name,
+                            routerPath:routerPath,
+                            menuIcon:menuIcon,
+                            menuColor:menuColor,
+                            mobileApp:true
+                        }
+                        console.log('添加抛出对象',obj)
+                        onAddChange(obj)   
+                    }else if(isEdit && editType === 'subtract'){
+                        console.log('移除：',menuId);
+                        let obj = {
+                            menuId:menuId,
+                            name:name,
+                            routerPath:routerPath,
+                            menuIcon:menuIcon,
+                            menuColor:menuColor,
+                            mobileApp:true
+                        }
+                        console.log('移除抛出对象',obj)
+                        onRemoveChange(obj) 
+                    }else if(!isEdit){
                         console.log(routerPath);                        
                         onToNavigation(routerPath)
                     }
