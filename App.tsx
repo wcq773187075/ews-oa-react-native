@@ -78,6 +78,7 @@ import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/party/Party
 //党务学习
 import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
 import MyApprovalPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyApproval';
+import PartyStudyMyApproval from './src/view/RoutingLevelOne/tabViews/partyStudy/PartyStudyMyApproval';
 import StudyReport from './src/view/component/flowApplyForm/StudyReport';
 //党务活动请假申请
 import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
@@ -85,6 +86,7 @@ import InviteMePartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyO
 import PartyOrgApply from './src/view/component/flowApplyForm/PartyOrgApply';
 import RelationOrg from './src/view/RoutingLevelOne/stackViews/party/RelationOrg';
 import NoonBreakPeople from './src/view/RoutingLevelOne/stackViews/party/NoonBreakPeople';
+import PartyOrgMyApproval from './src/view/RoutingLevelOne/tabViews/partyOrgApply/PartyOrgMyApproval';
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -540,8 +542,8 @@ function App() {
           }}
         />
         <Tab.Screen
-          name="MyApprovalPartyStudyTab"
-          component={MyApprovalPartyStudyTab}
+          name="PartyStudyMyApproval"
+          component={PartyStudyMyApproval}
           options={{
             title: '我的审批',
             headerShown: false,
@@ -583,8 +585,8 @@ function App() {
           }}
         />
         <Tab.Screen
-          name="InviteMePartyOrgApplyTab"
-          component={InviteMePartyOrgApplyTab}
+          name="PartyOrgMyApproval"
+          component={PartyOrgMyApproval}
           options={{
             title: '我的审批',
             headerShown: false,
@@ -1345,7 +1347,7 @@ function App() {
             name="NoonBreakTabs"
             component={NoonBreakTabs}
             options={({ navigation }) => ({
-              title: "申请午休午餐",
+              title: "午休午餐",
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
