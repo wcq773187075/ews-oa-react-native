@@ -335,9 +335,7 @@ function FlowProcess({clockInfoList}) {
 const DailyStatistics = ({toggleLoadingVisible}) => {
   const [selected, setSelected] = useState('');//当前选中的日期
   // 日历上的标记
-  const [markedDates, setMarkedDates] = useState({
-    // [selected]: {selected: true, selectedDotColor: 'black', dots: []},
-  });
+  const [markedDates, setMarkedDates] = useState({});
   // 当前日期的上下班工时
   const [workHours, setWorkHours] = useState('')
   // 底部的时间轴,打卡信息列表
@@ -363,8 +361,6 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
    * 点击日
    */
   const handleDayPress = day => {
-    console.log(day);
-    console.log(markedDates);
     setSelected(day.dateString);
     fetchDayStatic(day.dateString)
 
@@ -374,10 +370,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
    * 切换月
    */
   const handleMonthChange = date => {
-    console.log(date);
-    const {startDate, endDate} = getMonthRange(date.year, date.month);
-    console.log('开始日期：', startDate); // 开始日期： 2022-09-01T00:00:00.000Z
-    console.log('结束日期：', endDate); // 结束日期： 2022-09-30T23:59:59.999Z
+    // const {startDate, endDate} = getMonthRange(date.year, date.month);
     // 切换月后，会自动选中当前这个月的第一天
     let monthFirstDay =
       date.dateString.substring(0, date.dateString.length - 2) + '01';
@@ -398,18 +391,19 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
     textMonthFontSize: 14,
   };
 
+  const [loading,setLoading] = useState(false)
+
   /**
    * 请求日统计数据
    */
   const fetchDayStatic = async date => {
-    toggleLoadingVisible(true);
+    // toggleLoadingVisible(true);
+    setLoading(true)
     const res = await getDateAreaClockStatistics('day', date);
-    toggleLoadingVisible(false);
+    // toggleLoadingVisible(false);
+    setLoading(false)
 
     if (res.data.success) {
-      console.log('日统计数据',JSON.stringify(res.data.data));
-
-
       // 1、处理顶部日期正常和异常的展示数据
       const currentDate = new Date();
       // 拿到当前日期之前的那些日期数据
@@ -447,10 +441,6 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
       }else{
         setWorkHours('')
       }
-      
-      
-
-
     } else {
       Alert.alert(res.data.msg);
     }
@@ -496,14 +486,15 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
           />
         </CalendarProvider>
         {/* 记录 */}
-        <View style={stylesDaily.container}>
+        {loading?(<ActivityIndicator animating={true} style={{marginTop:80}} color='#337df4' size="large" />):(<View style={stylesDaily.container}>
           <View style={stylesDaily.header}>
             <Text style={stylesDaily.headerText}>
               上下班打卡（工时{workHours}）
             </Text>
           </View>
           <FlowProcess  clockInfoList={clockInfoList} />
-        </View>
+        </View>)}
+        
       </View>
     </ScrollView>
   );
