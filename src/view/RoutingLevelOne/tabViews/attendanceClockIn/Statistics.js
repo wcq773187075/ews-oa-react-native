@@ -310,7 +310,7 @@ function FlowProcess({clockInfoList}) {
 
   return (
     <View style={stylesFlowProcess.container}>
-      {list.map((item, index) => {
+      {clockInfoList.map((item, index) => {
         return (
           <View key={index}>
             <StatusItem
