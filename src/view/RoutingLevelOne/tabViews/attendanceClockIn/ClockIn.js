@@ -25,6 +25,7 @@ import Geolocation from '@react-native-community/geolocation';
 import axios from 'react-native-axios';
 import {debounce} from '../../../../utils';
 import {isBefore, isAfter, set} from 'date-fns';
+import { useNavigationState  } from '@react-navigation/native';
 
 const currentTypeOptions = {
   in: '上班打卡',
@@ -643,11 +644,17 @@ export default function ClockIn({navigation}) {
       initPage();
     }
   };
+
+//   const routeNames = useNavigationState((state) =>
+//   state.routes.map((route) => route.name)
+// );
   /**
    * 跳转到日统计页面
    */
   const goDayStatic = ()=>{
-    navigation.navigate('日统计');
+    navigation.navigate('Statistics',{
+      tabName:'日统计'
+    });
   }
 
   // 初始化

@@ -11,15 +11,17 @@ import {
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import RNPickerSelect from 'react-native-picker-select';
 import React, {useState, useEffect} from 'react';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation,useRoute} from '@react-navigation/native';
 import {Dimensions, StatusBar} from 'react-native';
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
 const TopTab = createMaterialTopTabNavigator();
 
+
 // 上下班打卡
 function DailyStatistics(props) {
+  const navigation = useNavigation();
   const [filterArea, setFilterArea] = useState('全部');
     const options = [
         {label: '全部', value: '全部'},
@@ -28,6 +30,10 @@ function DailyStatistics(props) {
         {label: '早退', value: '早退'},
         {label: '缺卡', value: '缺卡'},
     ]
+
+      useEffect(()=>{
+        navigation.navigate(props.route.params.route.params.tabName)
+      },[props.route.params.route.params.tabName])
 
   return (
     <ScrollView style={{flex: 1}} edges={['bottom']}>
@@ -83,16 +89,32 @@ function DailyStatistics(props) {
 }
 
 // 假勤
-function WeeklyStatistics() {
-  return <Text>假勤</Text>;
-}
+function WeeklyStatistics(props) {
+  const navigation = useNavigation();
+
+  useEffect(()=>{
+    navigation.navigate(props.route.params.route.params.tabName)
+  },[props.route.params.route.params.tabName])
+
+
+    return <Text>假勤</Text>;
+  }
 
 // 值班
-function MonthlyStatistics() {
+function MonthlyStatistics(props) {
+  const navigation = useNavigation();
+
+  useEffect(()=>{
+    navigation.navigate(props.route.params.route.params.tabName)
+  },[props.route.params.route.params.tabName])
   return <Text>值班</Text>;
 }
 
-function HomeMaterialTabs({navigation, dateArea}) {
+function HomeMaterialTabs({navigation, route, dateArea}) {
+
+  // useEffect(()=>{
+  //   navigation.navigate(route.params.tabName)
+  // },[route.params.tabName])
   return (
  
 
@@ -101,21 +123,39 @@ function HomeMaterialTabs({navigation, dateArea}) {
     tabBarActiveTintColor: '#007EFF',
     tabBarInactiveTintColor: "#999",
   }}>
-    <TopTab.Screen initialParams={{dateArea: dateArea}} name="上下班打卡" component={DailyStatistics} />
-    <TopTab.Screen name="假勤" component={WeeklyStatistics} />
-    <TopTab.Screen name="值班" component={MonthlyStatistics} />
+    <TopTab.Screen initialParams={{dateArea: dateArea,route}} name="上下班打卡" component={DailyStatistics} />
+    <TopTab.Screen initialParams={{dateArea: dateArea,route}} name="假勤" component={WeeklyStatistics} />
+    <TopTab.Screen initialParams={{dateArea: dateArea,route}} name="值班" component={MonthlyStatistics} />
   </TopTab.Navigator>
   );
 }
-export default function ClockDetails({navigation}) {
-  const [dateArea, setDateArea] = useState('2024.1.1-2024.1-7');
+export default function ClockDetails({navigation,route}) {
+  const [dateArea, setDateArea] = useState('');
+
+  /**
+   * 初始化页面
+   */
+  const initPage = ()=>{
+    // beOnDuty fakeAttendance clockIn
+
+  }
+
+
+  useEffect(()=>{
+    console.log('路由参数',JSON.stringify(route));
+    if(route&&route.params.dateArea){
+      setDateArea(route.params.dateArea)
+      initPage()
+    }
+
+  },[])
   return (
     <View>
       {/* <ScrollView style={(flex = 1)}> */}
 
       <View style={[styles.topControl, styles.bottomBox]}>
         {dateArea ? (
-          <HomeMaterialTabs dateArea={dateArea}></HomeMaterialTabs>
+          <HomeMaterialTabs dateArea={dateArea} navigation = {navigation} route = {route}></HomeMaterialTabs>
         ) : null}
       </View>
       {/* </ScrollView> */}

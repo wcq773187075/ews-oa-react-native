@@ -38,10 +38,10 @@ import {
   isSunday,
   subWeeks,
   addWeeks,
-  differenceInDays, differenceInHours, differenceInMinutes
 } from 'date-fns';
 import {getDateAreaClockStatistics} from '../../../../request/api/attendanceClockIn';
 import {ActivityIndicator} from 'react-native-paper';
+
 
 const RingChart = ({normal, abnormal}) => {
   const [data, setData] = useState([
@@ -127,9 +127,14 @@ const TopTab = createMaterialTopTabNavigator();
 // 日统计流程图
 function FlowProcess({clockInfoList}) {
   // none 未打卡   beLate 迟到 early 早退 normal 正常 notYet 未到
+  const navigation = useNavigation();
 
   const handleError = data => {
-    console.log('触发了', data);
+    navigation.navigate('ApplyAdd', {
+      category: 'bksq',
+      title: '补卡申请',
+      backPath: '日统计',
+    });
   };
 
   const list = [
@@ -305,7 +310,7 @@ function FlowProcess({clockInfoList}) {
 
   return (
     <View style={stylesFlowProcess.container}>
-      {clockInfoList.map((item, index) => {
+      {list.map((item, index) => {
         return (
           <View key={index}>
             <StatusItem
@@ -501,11 +506,11 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
 };
 
 // 周统计
-function WeeklyStatistics() {
-  return <MonthlyOrWeeklyStatistics type="weekly"></MonthlyOrWeeklyStatistics>;
+function WeeklyStatistics({route}) {
+  return <MonthlyOrWeeklyStatistics route={route} type="weekly"></MonthlyOrWeeklyStatistics>;
 }
 
-function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible}) {
+function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible,route}) {
   // 页面详情信息
   const [pageInfo, setPageInfo] = useState({
     countByDay: {
@@ -586,9 +591,20 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible}) {
   };
   const navigation = useNavigation();
 
-  // 跳转到明细详情页面
-  const goClockDetails = () => {
-    navigation.navigate('ClockDetails');
+  // 跳转到明细详情页面,routeName
+  const goClockDetails = (tabName) => {
+    let dateArea
+    if(type == 'weekly'){
+      dateArea = showMonth
+    }else if (type == 'monthly'){
+      dateArea = getMonthDateArea(showMonth)
+
+    }
+    navigation.navigate('ClockDetails',{
+      dateArea,
+      tabName
+    });
+
   };
 
   useEffect(() => {
@@ -624,7 +640,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible}) {
   };
 
   /**
-   * 获取某个月份的开始日期和结束日期
+   * 获取某个月份的开始日期和结束日期 2024.01
    */
   const getMonthDateArea = yyyyMM => {
     // 把字符串'2024.02'里的.替换为-
@@ -738,6 +754,15 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible}) {
     initPage();
   }, []);
 
+  // 跳转到日统计
+  // useEffect(()=>{
+  //   console.log('组组件',JSON.stringify(route));
+  //   if(route&&route.params&&route.params.route.params&&route.params.route.params.tabName){
+  //   navigation.navigate(route.params.route.params.tabName)
+
+  //   }
+  // },[route])
+
   return (
     <ScrollView>
       {/* 顶部月份切换 */}
@@ -763,7 +788,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible}) {
         <TouchableOpacity
           style={stylesMonthlyStatistics.clockTop}
           onPress={() => {
-            goClockDetails();
+            goClockDetails('上下班打卡');
           }}>
           <Text style={{color: '#101010'}}>上下班打卡</Text>
           <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
@@ -809,7 +834,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible}) {
         <TouchableOpacity
           style={stylesMonthlyStatistics.restTop}
           onPress={() => {
-            goClockDetails();
+            goClockDetails('假勤');
           }}>
           <Text style={{color: '#101010'}}>假勤/次</Text>
           <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
@@ -847,7 +872,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible}) {
         <TouchableOpacity
           style={stylesMonthlyStatistics.beOnDutyTop}
           onPress={() => {
-            goClockDetails();
+            goClockDetails('值班');
           }}>
           <Text style={{color: '#101010'}}>值班/次</Text>
           <View style={{display: 'flex', flexDirection: 'row'}}>
@@ -867,8 +892,8 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible}) {
 function MonthlyStatistics() {
   return <MonthlyOrWeeklyStatistics type="monthly"></MonthlyOrWeeklyStatistics>;
 }
-
-function HomeMaterialTabs({navigation, toggleLoadingVisible}) {
+// 顶部tab页
+function HomeMaterialTabs({navigation, toggleLoadingVisible,route}) {
   return (
     <TopTab.Navigator
       screenOptions={{
@@ -879,16 +904,18 @@ function HomeMaterialTabs({navigation, toggleLoadingVisible}) {
       <TopTab.Screen name="日统计">
         {() => (
           <DailyStatistics
+            initialParams={{route}}
             toggleLoadingVisible={value => toggleLoadingVisible(value)}
           />
         )}
       </TopTab.Screen>
-      <TopTab.Screen name="周统计" component={WeeklyStatistics} />
-      <TopTab.Screen name="月统计" component={MonthlyStatistics} />
+      <TopTab.Screen name="周统计" initialParams={{route}} component={WeeklyStatistics} />
+      <TopTab.Screen name="月统计" initialParams={{route}} component={MonthlyStatistics} />
     </TopTab.Navigator>
   );
 }
-export default function Statistics({navigation}) {
+// 页面主体
+export default function Statistics({navigation,route}) {
   const [loading, setLoading] = useState(false);
   const toggleLoadingVisible = value => {
     // setLoading(value)
@@ -900,6 +927,7 @@ export default function Statistics({navigation}) {
 
       <View style={[styles.topControl, styles.bottomBox]}>
         <HomeMaterialTabs
+        route={route}
           toggleLoadingVisible={value =>
             toggleLoadingVisible(value)
           }></HomeMaterialTabs>
