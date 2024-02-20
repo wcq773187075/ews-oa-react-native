@@ -643,6 +643,12 @@ export default function ClockIn({navigation}) {
       initPage();
     }
   };
+  /**
+   * 跳转到日统计页面
+   */
+  const goDayStatic = ()=>{
+    navigation.navigate('日统计');
+  }
 
   // 初始化
   useEffect(() => {
@@ -721,7 +727,7 @@ export default function ClockIn({navigation}) {
           {/* 如果正在定位中，则都不显示 */}
           {/* 如果currentType是none，则不展示底部 */}
           {isGetLocation ? (
-            <View style={styles.bottom}>
+            <TouchableOpacity onPress={goDayStatic} style={styles.bottom}>
               {/* 统计 */}
               {/* 分为休息日和出勤日两种样式 */}
               {clockInfo.currentType == 'none' ? (
@@ -730,7 +736,7 @@ export default function ClockIn({navigation}) {
                   <Text style={{color: '#929292'}}>今日无打卡记录</Text>
                 </View>
               ) : (
-                <View style={styles.bottomStatistics}>
+                <View  style={styles.bottomStatistics}>
                   <View style={styles.statisticsItem}>
                     <Text
                       style={{
@@ -785,7 +791,7 @@ export default function ClockIn({navigation}) {
                     : null}
                 </View>
               )}
-            </View>
+            </TouchableOpacity>
           ) : null}
         </View>
       )}
