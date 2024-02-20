@@ -1,7 +1,12 @@
-const apiPre='oa/';
+const apiPre='oa/'; 
 export default Api={
     application:{//应用管理
-        allApp:apiPre+'mobile/app/getAllApp',
+        // 所有应用        
+        allApp:apiPre+'mobile/menu/getMenus',
+        // 保存常用应用
+        saveAllApps:apiPre+'person/app/saveAllApps',
+        // 常用应用
+        commonApps:apiPre+'person/app/list'
     },
     notice:{//通知公告
         noticeList:apiPre+'notice/list',
