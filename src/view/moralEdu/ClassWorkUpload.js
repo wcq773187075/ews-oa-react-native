@@ -86,7 +86,7 @@ const ClassWorkUpload = ({route,navigation}) => {
 
             </ScrollView>
 
-            <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
+            <TouchableOpacity  onPress={handleSubmit}>
                 <View style={styles.editBtn}>
                     <Text style={styles.editBtnFont}>提交</Text>
                 </View>
@@ -130,6 +130,7 @@ const styles = StyleSheet.create({
     container: {
         flex: 1
     },
+      // 底部按钮
     editBtn: {
         height: 50,
         backgroundColor: 'white',
@@ -138,6 +139,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         color: '#007EFF',
         elevation: 4,
+        elevation:5,
+        shadowOffset:-1,
+        shadowOpacity:0.1
     },
     editBtnFont: {
         color: '#007EFF',

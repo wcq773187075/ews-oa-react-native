@@ -1,7 +1,7 @@
 // 消息
 import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import Button from '../../component/Button';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import BottomLine from '../../component/BottomLine';
 import SpliteLine from '../../component/SpliteLine';
 import MyDatePicker from '../../component/MyDatePicker';
@@ -10,7 +10,6 @@ import { apiGet, apiPost } from '../../../request/http';
 import { format } from 'date-fns';
 export default function News({ navigation,route }) {
 
-  const {setNoRead} =route.params;
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData, setHasMoreData] = useState(true)
@@ -23,6 +22,7 @@ export default function News({ navigation,route }) {
     ]
   })
 
+  const {setNoRead} =useContext(route.params.AppContext);
   const [data,setData] =useState([]);
 
   useEffect(()=>{

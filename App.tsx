@@ -17,8 +17,6 @@ import Login from './src/view/RoutingLevelOne/stackViews/Login';
 import Staging from './src/view/RoutingLevelOne/tabViews/Staging';
 import News from './src/view/RoutingLevelOne/tabViews/News';
 import NewsDetail from './src/view/RoutingLevelOne/stackViews/NewsDetail';
-// 发起申请
-import AllApplyFor from './src/view/AllApplyFor';
 
 import Document from './src/view/RoutingLevelOne/tabViews/Document';
 import My from './src/view/RoutingLevelOne/tabViews/My';
@@ -128,11 +126,13 @@ import DeviceInfo from 'react-native-device-info';
 import RNFetchBlob from 'rn-fetch-blob';
 import { apiGet } from './src/request/http';
 import Api from './src/request/api/Api';
+
 import NoonBreakStudent from './src/view/moralEdu/noonbreak/NoonBreakStudent';
   // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
   const Tab = createBottomTabNavigator();
   const Stack = createNativeStackNavigator();
   const TopTab = createMaterialTopTabNavigator();
+  const AppContext = React.createContext({});
 
   // 第一层级路由
 function App() {
@@ -188,6 +188,7 @@ function App() {
   // 一级路由配置tabs页面
   function RoutingLevelOneTabs() {
     return (
+      <AppContext.Provider value={{noRead,setNoRead}}>
       <Tab.Navigator
         initialRouteName="Home"
         screenOptions={{
@@ -208,7 +209,7 @@ function App() {
         <Tab.Screen
           name="News"
           component={News}
-          initialParams={{setNoRead}}
+          initialParams={{AppContext}}
           options={({ navigation }) => ({
             title: '消息',
             tabBarIcon: ({ focused }) => (
@@ -291,7 +292,7 @@ function App() {
         <Tab.Screen
           name="Home"
           component={Home}
-          initialParams={{setNoRead}}
+          initialParams={{AppContext}}
           options={{
             title: '工作',
             headerShown: false,
@@ -342,6 +343,7 @@ function App() {
           }}
         />
       </Tab.Navigator>
+      </AppContext.Provider>
     );
   }
 
@@ -1021,8 +1023,6 @@ function App() {
           {/* 通知公告 */}
           <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告' }} />
-          {/* 发起申请 */}
-          <Stack.Screen name="AllApplyFor" component={AllApplyFor} options={{ title: '发起申请' }} />
           {/* 组织生活tab页 */}
           <Stack.Screen
             name="OrganizationalLifeTabs"

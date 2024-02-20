@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform, Dimension, AppState, BackHandler, Alert } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
@@ -19,7 +19,7 @@ export default function Home({ navigation,route }) {
   let connection;
   let connectStatus = false;
 
-  const {setNoRead} =route.params;
+  const {setNoRead} =useContext(route.params.AppContext)
   const appState = useRef(AppState.currentState);
   const [userInfo, setUserInfo] = useState({})
 
