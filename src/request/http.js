@@ -23,6 +23,7 @@ function setAuthHeader(token) {
 
 export const apiGet = async function (url, params) {
   try {
+    console.log('doget:',url)
     setAuthHeader(await Storage.get('EWS_Token_RN'))
     return await axios({
       method: 'get',
@@ -38,6 +39,8 @@ export const apiGet = async function (url, params) {
 
 export const apiPost = async function (url, data) {
   try {
+    console.log('dopost:',url)
+    console.log(data);
     setAuthHeader(await Storage.get('EWS_Token_RN'))
     return await axios({
       method: 'post',

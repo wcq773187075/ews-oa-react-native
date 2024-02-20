@@ -18,6 +18,8 @@ const ClassWorkDetail = ({route}) => {
     // setData(route.params.item);
     setDictList(route.params.dictList)
 
+    console.log(Api.moralEdu.classCheckDetail+route.params.item.id)
+
     apiGet(Api.moralEdu.classCheckDetail+route.params.item.id).then((res)=>{
       if(res.data.success){
           setData(res.data.data);

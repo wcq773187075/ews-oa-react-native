@@ -34,7 +34,7 @@ const ClassWorkUpload = ({route,navigation}) => {
         Alert.alert("提示", "确认要保存?", [
             { text: '确认', onPress: () => {
                 var formData={...data}
-                formData.classIds=data.classIds.map(e=>{return e.id}).join(',')
+                formData.classIds=data.classIds.map(e=>{return e.id}).join('、')
                 formData.checkDate=data.checkDate+":00"
                 console.log(formData)
                 apiPost(Api.moralEdu.classCheckAdd,formData).then(res=>{

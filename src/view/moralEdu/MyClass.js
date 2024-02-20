@@ -1,4 +1,4 @@
-import {  StyleSheet, Text, View } from 'react-native'
+import {  Alert, StyleSheet, Text, View } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import SpliteLine from '../component/SpliteLine';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
