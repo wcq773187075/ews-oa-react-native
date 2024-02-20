@@ -4,27 +4,29 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Checkbox } from 'react-native-paper'
 import StudentCheckbox from './StudentCheckbox'
 import Button from './Button'
-import { tr } from 'date-fns/locale'
+import { apiGet } from '../../request/http'
+import Api from '../../request/api/Api'
 
 const ClassSelecter = ({ route, navigation }) => {
     const [allCheck, setAllCheck] = useState(false);
 
-    const grades = [
-        {
-            id: '2dfg2', name: '2021级', classes: [{ id: '3dfg04', name: '1班' }, { id: '30dfgsf4445', name: '2班' }, { id: '30dfddddwg6', name: '3班' }, { id: '30dfg7', name: '4班' },
-            { id: '1304', name: '5班' }, { id: '1305', name: '6班' }, { id: '1306', name: '7班' }, { id: '1307', name: '8班' }, { id: '230dfg4', name: '11班' }, { id: '30dfg25', name: '22班' }, { id: '3206', name: '23班' }, { id: '317ddfg', name: '4班' },
-            { id: '13024', name: '5班' }, { id: '13205', name: '6班' }, { id: '13206', name: '7班' }, { id: '13207', name: '8班' }]
-        },
-        {
-            id: '2ff3', name: '2022级', classes: [{ id: '30sdfsdfsdfsd4', name: '1班' }, { id: '30f5', name: '2班' }, { id: '3d06', name: '3班' }, { id: '3d07', name: '4班' },
-            { id: '13dfgdg04', name: '5班' }, { id: '13dfg05', name: '6班' }]
-        },
-        { id: '2ff4', name: '2023级', classes: [{ id: '3cc04', name: '1班' }, { id: '30er5', name: '2班' }] },
-        {
-            id: '2er5', name: '2024级', classes: [{ id: '3rres04', name: '1班' },
-            { id: '30asdfsdfg5', name: '2班' }, { id: '30dfg6', name: '3班' }]
-        }]
-    const [currentTab, setCurrentTab] = useState(grades[0]);
+    // const grades = [
+    //     {
+    //         id: '2dfg2', name: '2021级', classes: [{ id: '3dfg04', name: '1班' }, { id: '30dfgsf4445', name: '2班' }, { id: '30dfddddwg6', name: '3班' }, { id: '30dfg7', name: '4班' },
+    //         { id: '1304', name: '5班' }, { id: '1305', name: '6班' }, { id: '1306', name: '7班' }, { id: '1307', name: '8班' }, { id: '230dfg4', name: '11班' }, { id: '30dfg25', name: '22班' }, { id: '3206', name: '23班' }, { id: '317ddfg', name: '4班' },
+    //         { id: '13024', name: '5班' }, { id: '13205', name: '6班' }, { id: '13206', name: '7班' }, { id: '13207', name: '8班' }]
+    //     },
+    //     {
+    //         id: '2ff3', name: '2022级', classes: [{ id: '30sdfsdfsdfsd4', name: '1班' }, { id: '30f5', name: '2班' }, { id: '3d06', name: '3班' }, { id: '3d07', name: '4班' },
+    //         { id: '13dfgdg04', name: '5班' }, { id: '13dfg05', name: '6班' }]
+    //     },
+    //     { id: '2ff4', name: '2023级', classes: [{ id: '3cc04', name: '1班' }, { id: '30er5', name: '2班' }] },
+    //     {
+    //         id: '2er5', name: '2024级', classes: [{ id: '3rres04', name: '1班' },
+    //         { id: '30asdfsdfg5', name: '2班' }, { id: '30dfg6', name: '3班' }]
+    //     }]
+    const [grades, setGrades] = useState([]);
+    const [currentTab, setCurrentTab] = useState({classes:[]});
     const [selectKeys, setSelectKeys] = useState([]);
     const [selectKeyMap, setSelectKeyMap] = useState({});
     const [classNum, setClassNum] = useState(0);
@@ -43,6 +45,16 @@ const ClassSelecter = ({ route, navigation }) => {
         initKeys(false,true)
         console.log('路由传参');
     }, [route.params]);
+
+    useEffect(() => {
+        apiGet(Api.moralEdu.classSelector).then(res=>{
+            if(res.data.success){
+                setGrades(res.data.data);
+                setCurrentTab(res.data.data[0]);
+            }
+        })
+        
+    }, []);
 
     const initKeys = (status,isInit) => {
         var keyMaps = {}

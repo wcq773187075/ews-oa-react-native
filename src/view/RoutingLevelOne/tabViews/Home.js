@@ -12,13 +12,14 @@ import notifee, {
   AndroidImportance,
   EventType
 } from '@notifee/react-native';
-import { da } from 'date-fns/locale';
-export default function Home({ navigation }) {
+import { apiGet } from '../../../request/http';
+export default function Home({ navigation,route }) {
 
 
   let connection;
   let connectStatus = false;
 
+  const {setNoRead} =route.params;
   const appState = useRef(AppState.currentState);
   const [userInfo, setUserInfo] = useState({})
 
@@ -50,7 +51,7 @@ export default function Home({ navigation }) {
           id: 'default Press Action',
           launchActivity: 'default', // 或者指定启动的Activity名称
           intent: {
-            data: { screen: 'YourTargetScreen' }, // 可以传递需要的数据
+            data: data, // 可以传递需要的数据
           },
         },
       },
@@ -82,7 +83,8 @@ export default function Home({ navigation }) {
       if (
         type === EventType.PRESS
       ) {
-        navigation.navigate('News')
+        navigation.navigate('ToDoList')
+        
         // Remove the notification
         if (notification?.id) {
           await notifee.cancelNotification(notification?.id);
@@ -96,7 +98,7 @@ export default function Home({ navigation }) {
           console.log('User dismissed notification', detail.notification);
           break;
         case EventType.PRESS:
-          navigation.navigate('GraduateList');
+         navigation.navigate('ToDoList');
           // Linking.openURL('/MyWork').catch(err => console.error('An error occurred', err));
           console.log('User pressed notification', detail.notification);
           break;
@@ -106,14 +108,13 @@ export default function Home({ navigation }) {
   }, []);
 
   useEffect(() => {
-    initWebsocket();
-    getUserInfo();
+    getUserInfo(); 
     getNewNotice();
   }, []);
 
   //初始化websocket
-  const initWebsocket = () => {
-    console.log(userInfo.id);
+  const initWebsocket = (userInfo) => {
+    console.log('userID:',userInfo.id);
     connection = new WebSocket('wss://oadev.ewsoftware.cn/message/mobile/' + userInfo.id)
     connection.onopen = function (event) {
       console.log(event)
@@ -122,10 +123,17 @@ export default function Home({ navigation }) {
 
     }
     connection.onmessage = function (event) {
-      // console.log(event)
+      // console.log(event.data)
       let data = JSON.parse(event.data)
       if (data.type == 'Message') {
-        displayLocalNotification(data.title, data.content, data.data);
+        displayLocalNotification(data.title, data.content, {path:data.routerPath});
+        apiGet(Api.message.unreadCount+"?data="+new Date().getTime()).then(res=>{
+    
+          console.log( "sdfrsdf",res.data.data)
+          if(res.data.success){
+            setNoRead(res.data.data);
+          }
+        });
       }
 
       // that.list.push(JSON.parse(event.data));
@@ -136,7 +144,7 @@ export default function Home({ navigation }) {
       connectStatus = false;
       console.log("连接已断开！")
       setTimeout(() => {
-        initWebsocket();
+        initWebsocket(userInfo);
       }, 5000);
     }
     connection.onerror = (event) => {
@@ -154,6 +162,7 @@ export default function Home({ navigation }) {
     let userInfo = await Storage.get('userInfo')
     console.log('userInfo:', userInfo)
     setUserInfo(userInfo)
+    initWebsocket(userInfo);
   }
 
   // 通知公告
