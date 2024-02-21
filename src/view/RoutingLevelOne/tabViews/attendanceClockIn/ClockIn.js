@@ -233,7 +233,6 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
       type: 'outside',
     },
   };
-  console.log('打卡状态',currentType,isInRange);
   let currentStatus = status[currentType];
   if (currentStatus) {
     if (currentType == 'positioning') {

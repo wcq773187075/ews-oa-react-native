@@ -273,7 +273,7 @@ import {
           <View style={formItemStyles.empty} />
           {/* 出差地点 */}
           <FormSelectItem
-            data={{}}
+            data={undefined}
             items={{}}
             label="出差地点"
             rightLabel=" "
@@ -310,10 +310,9 @@ import {
               setFormValue({...formValue, endTime: text});
             }}
           />
-  
           {/* 出差时长 */}
           <FormSelectItem
-            data={{}}
+            data={undefined}
             items={{}}
             label="出差时长"
             rightLabel="天"
@@ -327,7 +326,7 @@ import {
           <View style={formItemStyles.empty} />
           {/* 预订酒店 */}
           <FormSelectItem
-            data={{}}
+            data={null}
             items={{}}
             label="预订酒店"
             rightLabel=" "

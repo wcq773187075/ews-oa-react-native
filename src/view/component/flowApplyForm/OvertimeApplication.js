@@ -313,9 +313,9 @@ return formattedDateString
   
           {/* 加班时长 */}
           <FormSelectItem
-            data={{}}
+            data={undefined}
             items={{}}
-            label="请假时长"
+            label="加班时长"
             rightLabel="小时"
             type="num"
             require={true}

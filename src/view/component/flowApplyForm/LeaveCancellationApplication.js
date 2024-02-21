@@ -291,7 +291,7 @@ import {
   
           {/* 销假时长 */}
           <FormSelectItem
-            data={{}}
+            data={undefined}
             items={{}}
             label="销假时长"
             rightLabel="天"
