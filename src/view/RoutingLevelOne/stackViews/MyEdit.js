@@ -1,15 +1,17 @@
-import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Dimensions } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Dimensions, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import SpliteLine from '../../component/SpliteLine'
 import DetailItem from '../../component/DetailItem'
 import RNPickerSelect from 'react-native-picker-select';
 import MyDatePicker from '../../component/MyDatePicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { apiGet } from '../../../request/http';
+import { apiGet, apiPost } from '../../../request/http';
 
+import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
 import Api from '../../../request/api/Api';
 import EditInput from '../../component/picker/EditInput';
 import EditPicker from '../../component/picker/EditPicker';
+import NoEditLine from '../../component/picker/NoEditLine';
 
 const PickerItem = (list) => {
   const placeholder = {
@@ -27,137 +29,108 @@ const PickerItem = (list) => {
     </View>
   )
 }
-const pickerOptions = [
-  { label: 'JAVA', value: '0' },
-  { label: 'js', value: '1' },
-  { label: 'ts', value: '2' },
-  { label: 'html', value: '3' },
-]
-
-
 
 export default function MyEdit({ navigation, route }) {
-  const [form, setForm] = useState({ sex: "",user:{} });
-  const [sex, setSex] = useState([]);
-  useEffect(() => {
+  const [form, setForm] = useState({ sex: "", user: {} });
 
-    //  console.log(route.params.id)
-    let id = route.params.id
-    console.log(id)
-    getInfo(id)
 
-  }, [])
   // 获取用户详情
   const getInfo = async (id) => {
     let url = Api.my.myInfo + '/' + id
     console.log(url)
     let res = await apiGet(url)
     if (res.data.success) {
-      console.log(res.data.data)
+      console.log('用户信息：', res.data.data)
       let infoData = res.data.data
       setForm(infoData)
-
-      // setDetailListData(
-      //   [
-      //     { title: '姓名', detail: infoData.user.name, type: 'normal' },
-      //     { title: '手机号', detail: infoData.user.phone, type: 'normal' },
-      //     { title: '角色', detail: '15066037939', type: 'picker', type: 'picker' },
-      //     { title: '部门', detail: '15066037939', type: 'picker' },
-      //     { title: '职位', detail: '2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任', type: 'picker' },
-      //     { title: '人员类型', detail: '15066037939', type: 'picker' },
-      //     { title: '政治面貌', detail: '15066037939', type: 'picker' },
-      //     { title: '籍贯', detail: '15066037939', type: 'picker' },
-      //     { title: '性别', detail: '15066037939', type: 'picker' },
-      //     { title: '出生日期', detail: '', type: 'datePicker' },
-      //     { title: '身份证号', detail: '15066037939', type: 'normal' },
-      //     { title: '民族', detail: '15066037939', type: 'picker' },
-      //     { title: '毕业院校', detail: '15066037939', type: 'normal' },
-      //     { title: '专业', detail: '15066037939', type: 'normal' },
-      //     { title: '学历', detail: '15066037939', type: 'normal' },
-      //     { title: '学位', detail: '15066037939', type: 'normal' },
-      //   ]
-      // )
     }
   }
-  // const [infoData, setInfoData] = useState({})
+  useEffect(() => {
+    //  console.log(route.params.id)
+    let id = route.params.id
+    console.log(id)
+    getInfo(id)
+  }, [])
 
+  // 所用到的字典
+  const [dictList, setDictList] = useState([]);
+  const getDict = async () => {
+    //职位、人员类型、性别、 民族、党务职位
+    const dicts = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
+    setDictList(dicts);
+  }
 
-  const [detailListData, setDetailListData] = useState(
-    [
-      // { title: '姓名', detail: '', type: 'normal' },
-      // { title: '手机号', detail: '15066037939', type: 'normal' },
-      // { title: '角色', detail: '15066037939', type: 'picker', type: 'picker' },
-      // { title: '部门', detail: '15066037939', type: 'picker' },
-      // { title: '职位', detail: '2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任', type: 'picker' },
-      // { title: '人员类型', detail: '15066037939', type: 'picker' },
-      // { title: '政治面貌', detail: '15066037939', type: 'picker' },
-      // { title: '籍贯', detail: '15066037939', type: 'picker' },
-      // { title: '性别', detail: '15066037939', type: 'picker' },
-      // { title: '出生日期', detail: '', type: 'datePicker' },
-      // { title: '身份证号', detail: '15066037939', type: 'normal' },
-      // { title: '民族', detail: '15066037939', type: 'picker' },
-      // { title: '毕业院校', detail: '15066037939', type: 'normal' },
-      // { title: '专业', detail: '15066037939', type: 'normal' },
-      // { title: '学历', detail: '15066037939', type: 'normal' },
-      // { title: '学位', detail: '15066037939', type: 'normal' },
-    ]
-  )
+  useEffect(() => {
 
-  const [language, setLanguage] = useState('Java');
+    getDict()
+  }, [])
 
-  const handleLanguageChange = (language) => {
-    setLanguage(language);
-  };
+  // 更新
+  const updateEdit = () => {
+    apiPost(Api.my.myUpdate, form).then(res => {
+      console.log('更新：', res)
+      if (res.data.success) {
+        let id = route.params.id
+        getInfo(id)
+        Alert.alert('提示', '更新成功', [
+          {
+            text: '确定',
+            onPress: () => { },
+            style: 'default',
+          },
+        ]);
+      } else {
+        Alert.alert('提示', '更新失败', [
+          {
+            text: '确定',
+            onPress: () => { },
+            style: 'default',
+          },
+        ]);
+      }
+    })
+  }
+
 
   return (
-    <View  style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <ScrollView style={styles.contentBody}>
-      <EditInput label="姓名姓名" content={form.user.name} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
-      <EditInput label="手机号" content={form.user.phone} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
-      <EditPicker label="角色" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
-      <EditPicker label="部门" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
-      <EditPicker label="职位" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
-      <EditPicker label="人员类型" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
-      <EditPicker label="政治面貌" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
-      <EditPicker label="籍贯" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
-      <EditPicker label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
-      <EditPicker label="出生日期" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
-      <EditInput label="身份证号" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
-      <EditInput label="民族" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
-      <EditInput label="毕业院校" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
-      <EditInput label="专业" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
-      <EditInput label="学历" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
-      <EditInput label="学位" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请输入" list={sex} />
-
-        {/* <View style={styles.detailBox}>      
-          {
-            detailListData ? detailListData.map((item, index) => {
-              if (item.type === 'normal') {
-                return <View style={styles.detailItemBox} key={index}>
-                  <DetailItem title={item.title} detail={item.detail} titleSize={16} detailSize={16}></DetailItem>
-                </View>
-              } else if (item.type === 'picker') {
-                return <View key={index}>    
-                  <EditPicker label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
-                </View>
-              } else if (item.type === 'datePicker') {
-                return <View style={styles.pickItemBox} key={index}>
-                  <Text style={styles.pickTitle}>{item.title}</Text>
-                  <MyDatePicker placeholder="请选择" value={detailListData[index].detail} onConfirm={(date) => {
-                    console.log("选中ss：" + date)
-                  }} style={styles.pick} fontStyle={{ fontSize: 15, padding: 15 }} />
-                </View>
-              }
-            }) : ''
-          }
-        </View> */}
-
+        <NoEditLine label="姓名" content={form.user.name}></NoEditLine>
+        <EditInput label="手机号" content={form.user.phone} onChangeText={(text) => setForm({ ...form, user: { ...form.user, phone: text } })} placeholder="请输入" />
+        {/* <EditPicker list={dictWithLabel(dictList['flowStatus'])} label="角色" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} /> */}
+        {/* <EditPicker label="部门" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择"  /> */}
+        <NoEditLine label="部门" content={form.departmentName}></NoEditLine>
+        <NoEditLine label="职位" content={getDictName(dictList['position'], form.position)} ></NoEditLine>
+        <NoEditLine label="人员类型" content={getDictName(dictList['staffType'], form.staffType)} ></NoEditLine>
+        {/* <EditPicker label="人员类型" content={form.staffType} onChangeText={(text) => setForm({ ...form, staffType: text })} placeholder="请选择" list={dictWithLabel(dictList['staffType'])} /> */}
+        <NoEditLine label="政治面貌" content={getDictName(dictList['politicalStatus'], form.politicalStatus)} ></NoEditLine>
+        <NoEditLine label="党务部门" content={form.partyDeptName}></NoEditLine>
+        <NoEditLine label="党务职位" content={getDictName(dictList['partyPosition'], form.partyPosition)}></NoEditLine>
+        {/* <EditPicker label="政治面貌" content={form.politicalStatus} onChangeText={(text) => setForm({ ...form, politicalStatus: text })} placeholder="请选择" list={dictWithLabel(dictList['politicalStatus'])} /> */}
+        <EditInput label="籍贯" content={form.birthPlace} onChangeText={(text) => setForm({ ...form, birthPlace: text })} placeholder="请输入" />
+        <EditPicker label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={dictWithLabel(dictList['sex'])} />
+        <View style={styles.pickItemBox}>
+          <Text style={styles.pickTitle}>出生日期</Text>
+          <MyDatePicker mode='date' formatt='yyyy-MM-dd' placeholder="请选择" value={form.birthDate} onConfirm={(date) => {
+            console.log("选中ss：" + date)
+            setForm((old) => {
+              old.birthDate = date
+              return old
+            })
+          }} style={styles.pick} fontStyle={{ fontSize: 17, padding: 15 }} />
+        </View>
+        <EditInput label="身份证号" content={form.idCard} onChangeText={(text) => setForm({ ...form, idCard: text })} placeholder="请输入" />
+        <EditPicker label="民族" content={form.nation} onChangeText={(text) => setForm({ ...form, nation: text })} placeholder="请选择" list={dictWithLabel(dictList['nation'])} />
+        <EditInput label="毕业院校" content={form.graduationSchool} onChangeText={(text) => setForm({ ...form, graduationSchool: text })} placeholder="请输入" />
+        <EditInput label="专业" content={form.major} onChangeText={(text) => setForm({ ...form, major: text })} placeholder="请输入" />
+        <EditInput label="学历" content={form.education} onChangeText={(text) => setForm({ ...form, education: text })} placeholder="请输入" />
+        <EditInput label="学位" content={form.degree} onChangeText={(text) => setForm({ ...form, degree: text })} placeholder="请输入" />
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={styles.controlBox}>
         <TouchableOpacity style={styles.control} onPress={() => { navigation.navigate('My', { id: '' }) }}>
           <Text style={styles.cancel}>取消</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.control} onPress={() => { alert('保存成功'); navigation.navigate('My', { id: '' }) }}>
+        <TouchableOpacity style={styles.control} onPress={() => { updateEdit(); }}>
           <Text style={styles.save}>保存</Text>
         </TouchableOpacity>
       </SafeAreaView>
@@ -170,6 +143,27 @@ const styles = StyleSheet.create({
     position: 'relative',
     flex: 1,
     marginBottom: 10
+  },
+  noEdit: {
+    paddingHorizontal: 20,
+    fontSize: 18,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    height: 55,
+    backgroundColor: '#fff',
+
+  },
+  noEditTitle: {
+    fontSize: 17,
+    color: '#666',
+    display: 'block',
+    width: 80
+  },
+  noEditInfo: {
+    fontSize: 17,
+    color: '#101010'
   },
   descTopBox: {
     backgroundColor: '#fff',
@@ -286,9 +280,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    elevation:5,
-    shadowOffset:-1,
-    shadowOpacity:0.1
+    elevation: 5,
+    shadowOffset: -1,
+    shadowOpacity: 0.1
   },
   control: {
     flex: 1,

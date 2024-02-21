@@ -41,6 +41,7 @@ import ReportDetail from './src/view/RoutingLevelOne/stackViews/reportWork/Repor
 import AddressBook from './src/view/RoutingLevelOne/tabViews/AddressBook';
 import ContactInfo from './src/view/RoutingLevelOne/stackViews/address/ContactInfo';
 import ContactEdit from './src/view/RoutingLevelOne/stackViews/address/ContactEdit';
+import AddressBookSearch from './src/view/RoutingLevelOne/tabViews/AddressBookSearch';
 // 我的
 import MyEdit from './src/view/RoutingLevelOne/stackViews/MyEdit';
 // 教学
@@ -326,7 +327,7 @@ function App() {
               </Text>
             ),
           }}
-        />
+        />           
         <Tab.Screen
           name="My"
           component={My}
@@ -1021,6 +1022,11 @@ function App() {
             name="ReportWrite"
             component={ReportWrite}
             options={{ title: '工作汇报' }}
+          />
+          <Stack.Screen
+            name="AddressBookSearch"
+            component={AddressBookSearch}
+            options={{ title: '通讯录' }}
           />
           {/* 通知公告 */}
           <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
