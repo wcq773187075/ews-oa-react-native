@@ -331,7 +331,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
 
           {/* 请假时长 */}
           <FormSelectItem
-            data={{}}
+            data={undefined}
             items={{}}
             label="请假时长"
             rightLabel="天"

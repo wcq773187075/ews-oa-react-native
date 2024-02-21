@@ -199,7 +199,8 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
         currentType = 'outside';
       }
     }
-  } else {
+  } else if(currentType != 'none') {//并且不是今日休息
+
     currentType = 'positioning';
   }
 
@@ -232,7 +233,6 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
       type: 'outside',
     },
   };
-
   let currentStatus = status[currentType];
   if (currentStatus) {
     if (currentType == 'positioning') {
@@ -484,6 +484,7 @@ export default function ClockIn({navigation}) {
   const getAttendanceInfo = async () => {
     const res = await getTodayAttendanceInfo();
     if (res.data.success) {
+      console.log('考勤页面信息',res.data.data);
       // 计算是否在打卡范围内
       setClockInfo(res.data.data);
     } else {
@@ -784,7 +785,7 @@ export default function ClockIn({navigation}) {
           {/* 底部 */}
           {/* 如果正在定位中，则都不显示 */}
           {/* 如果currentType是none，则不展示底部 */}
-          {isGetLocation ? (
+          {(isGetLocation || clockInfo.currentType=='none') ? (
             <TouchableOpacity onPress={goDayStatic} style={styles.bottom}>
               {/* 统计 */}
               {/* 分为休息日和出勤日两种样式 */}

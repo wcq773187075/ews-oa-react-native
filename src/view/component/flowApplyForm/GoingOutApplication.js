@@ -310,7 +310,7 @@ import {
     
             {/* 外出时长 */}
             <FormSelectItem
-              data={{}}
+              data={undefined}
               items={{}}
               label="外出时长"
               rightLabel="天"
