@@ -1,9 +1,6 @@
 // 代办事项-列表
 import React, { useContext, useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
-import RNPickerSelect from 'react-native-picker-select';
-import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import Api from '../../../../request/api/Api';
 import BottomLine from '../../../component/BottomLine';
 import PickerItem from '../../../component/PickerItem';
@@ -42,9 +39,9 @@ const PartyOrgApproval = ({ route, navigation }) => {
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>学习类型：{getDictName(dictList['partyStudyType'], title.processVars.type)}</Text>
+          <Text style={styles.word}>活动类型：{getDictName(dictList['partyLeaveType'], title.processVars.orgType)}</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>上报时间：{title.created}</Text>
+              <Text style={styles.word}>申请时间：{title.processVars.activeDate}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
@@ -60,7 +57,7 @@ const PartyOrgApproval = ({ route, navigation }) => {
   const [resultData, setResultData] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [page, setPage] = useState(1)
-  let studyType = '';
+  let eventType = '';
   let tabType = ''
   const [example, setExample] = useState({
     instanceStatus: '',//审批状态
@@ -142,9 +139,9 @@ console.log('888888888888888888888888888'+url)
       navigation.navigate('ApplyInfo', {
         id: item.id,
         taskId: item.taskId,
-        category: 'xxsb',
-        title: '学习上报',
-        backPath: 'StudyReport',
+        category: 'hdqj',
+        title: '党务活动请假',
+        backPath: 'PartyOrgApply',
         // showBtns:['refuse','agree']
       })
     }} >
@@ -161,12 +158,12 @@ console.log('888888888888888888888888888'+url)
   }
 
   const toSearch = () => {
-    // console.log('000000000000'+studyType)
+    // console.log('000000000000'+eventType)
     setParam((old)=>{
-      if(studyType) {
+      if(eventType) {
         old.query.push({
           fieldName:'type',
-          value:studyType,
+          value:eventType,
           operator:'LIKE'
         })
       }else{old.query = []}
@@ -248,8 +245,8 @@ console.log('888888888888888888888888888'+url)
             });
             toSearch()
           }}></PickerItem>
-          <PickerItem list={dictWithLabel(dictList['partyStudyType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
-            studyType = text;
+          <PickerItem list={dictWithLabel(dictList['partyLeaveType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+            eventType = text;
             toSearch()
           }}></PickerItem>
       </View>

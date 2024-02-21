@@ -11,7 +11,7 @@ import DetailItem from '../DetailItem';
 import Storage from '../../../Storage';
 
 
-const FundApply = forwardRef((props, ref) => {
+const SchoolStatusApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
         fileList:[],
         applyType:'',
@@ -619,5 +619,5 @@ const stylesFile = StyleSheet.create({
       justifyContent: 'center',
     },
   });
-export default FundApply;
+export default SchoolStatusApply;
 
