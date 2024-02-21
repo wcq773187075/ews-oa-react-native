@@ -1,11 +1,22 @@
-import { Alert, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React from 'react'
+import { Alert, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View,Button } from 'react-native'
+import React, { useEffect, useState,useRef } from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from './MyDatePicker';
 import MyDateHalfPicker from './MyDateHalfPicker'
 import SpliteLine from './SpliteLine';
 const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder,format,dateMode,routePath }) => {
+    
+    const InputNumberRef = useRef(null);
+    useEffect(()=>{
+        if(InputNumberRef.current){
+            if(data){
+                InputNumberRef.current.setNativeProps({ text: String(data) })
+            }
+        }
+    },[data])
+
+
     return (
         <View>
             <View style={[styles.background]}>
@@ -63,7 +74,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     }
                     {
                         type == 'num' && <View style={styles.picker}>
-                            <TextInput onChangeText={onChangeText} value={data}  style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}}
+                            <TextInput ref={InputNumberRef} onChangeText={onChangeText} value={data?String(data):data}  style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}}
                              placeholder={placeholder||'请填写'} placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >{rightLabel || '分'}</Text>
                         </View>
