@@ -45,9 +45,7 @@ export default function News({ navigation,route }) {
               return finalData;
             });
           } else{
-            setData((old)=>{
-              return res.data.data;
-            });
+            setData(res.data.data);
           }
         } else{
           Alert.alert("信息获取异常")
@@ -61,6 +59,7 @@ export default function News({ navigation,route }) {
       if(hasMoreData){
         setLoadingMore(true)
         param.page=page+1;
+       // setParam({...param,page:param.page+1})
         console.log("=====");
         fetchData(false);
         setLoadingMore(false)
@@ -69,14 +68,10 @@ export default function News({ navigation,route }) {
     }
   const loadData=()=> {
     setLoading(true);
-    setPage((old)=>{
-      return 1;
-    });
-    setParam((old)=>{
-      old.page=1;
-      return old;
-    })
-    console.log("=====load====");
+    setPage(1);
+    // setParam({...param,page:1})
+    param.page=1;
+    console.log("=====load====",param);
     fetchData(true);
     setLoading(false)
     setHasMoreData(true)
@@ -99,6 +94,15 @@ export default function News({ navigation,route }) {
       }
 
     });
+    console.log("id:"+item.data.processInstanceId+",taskId:"+item.data.taskId)
+    navigation.navigate('ApplyInfo', {
+      id: item.data.processInstanceId,
+      taskId: item.data.taskId,
+      category: 'hdqj',
+      title: '待办详情',
+      backPath: 'News',
+      showBtns:['refuse','agree']
+    })
 
 
     // console.log('You clicked:', item);

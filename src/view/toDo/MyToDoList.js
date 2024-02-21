@@ -166,12 +166,13 @@ const MyToDoList = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
+      console.log("id:"+item.id+",taskId:"+item.taskId)
       navigation.navigate('ApplyInfo', {
         id: item.id,
         taskId: item.taskId,
         category: 'hdqj',
         title: '请假申请',
-        backPath: 'LeaveApplication',
+        backPath: 'ToDOList',
         showBtns:['refuse','agree']
       })
     }} >

@@ -79,13 +79,14 @@ import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/party/Party
 //党务学习
 import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
 import MyApprovalPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyApproval';
+import PartyStudyMyApproval from './src/view/RoutingLevelOne/tabViews/partyStudy/PartyStudyMyApproval';
 import StudyReport from './src/view/component/flowApplyForm/StudyReport';
 //党务活动请假申请
 import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
 import InviteMePartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyApproval';
 import PartyOrgApply from './src/view/component/flowApplyForm/PartyOrgApply';
 import RelationOrg from './src/view/RoutingLevelOne/stackViews/party/RelationOrg';
-import NoonBreakPeople from './src/view/RoutingLevelOne/stackViews/party/NoonBreakPeople';
+import PartyOrgMyApproval from './src/view/RoutingLevelOne/tabViews/partyOrgApply/PartyOrgMyApproval';
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -104,7 +105,6 @@ import MEActiveList from './src/view/moralEdu/MEActiveList';
 import MEActiveDetail from './src/view/moralEdu/MEActiveDetail';
 import StudentOrgList from './src/view/moralEdu/StudentOrgList';
 import StudentOrgDetail from './src/view/moralEdu/StudentOrgDetail';
-import NoonBreak from './src/view/moralEdu/noonbreak/MyInitiated';
 import GraduateList from './src/view/moralEdu/GraduateList';
 import GraduateDetail from './src/view/moralEdu/GraduateDetail';
 import { Badge } from 'react-native-paper';
@@ -113,13 +113,23 @@ import MyWork from './src/view/moralEdu/MyWork';
 //团员申请
 import MyApprovalMembersApplyTab from './src/view/moralEdu/membersApply/MyApproval';
 import MyInitiatedMembersApplyTab from './src/view/moralEdu/membersApply/MyInitiated';
+import MemberApply from './src/view/component/flowApplyForm/MemberApply';
+import MemberMyApproval from './src/view/moralEdu/membersApply/MemberMyApproval';
 //资助申请
 import MyApprovalFundApplyTab from './src/view/moralEdu/fundApply/MyApproval';
 import MyInitiatedFundApplyTab from './src/view/moralEdu/fundApply/MyInitiated';
+import FundApplyApproval from './src/view/moralEdu/fundApply/FundApplyApproval';
 //学籍申请
 import MyApprovalSchoolStatusApplyTab from './src/view/moralEdu/schoolStatus/MyApproval';
 import MyInitiatedSchoolStatusApplyTab from './src/view/moralEdu/schoolStatus/MyInitiated';
-import NoonBreakAudit from './src/view/moralEdu/NoonBreakAudit';
+import SchoolStatusMyApproval from './src/view/moralEdu/schoolStatus/SchoolStatusMyApproval';
+import SchoolStatusApply from './src/view/component/flowApplyForm/SchoolStatusApply';
+//午休午餐
+import NoonBreak from './src/view/moralEdu/noonbreak/MyInitiated';
+import NoonBreakStudent from './src/view/moralEdu/noonbreak/NoonBreakStudent';
+import NoonBreakPeople from './src/view/RoutingLevelOne/stackViews/party/NoonBreakPeople';
+import NoonBreakMyApproval from './src/view/moralEdu/noonbreak/NoonBreakMyApproval';
+import NoonBreakApply from './src/view/moralEdu/NoonBreakApply';
 import notifee, {
   EventType,
   AuthorizationStatus,
@@ -130,7 +140,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { apiGet } from './src/request/http';
 import Api from './src/request/api/Api';
 
-import NoonBreakStudent from './src/view/moralEdu/noonbreak/NoonBreakStudent';
+import FundMyApproval from './src/view/moralEdu/fundApply/FundMyApproval';
   // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
   const Tab = createBottomTabNavigator();
   const Stack = createNativeStackNavigator();
@@ -541,8 +551,8 @@ function App() {
           }}
         />
         <Tab.Screen
-          name="MyApprovalPartyStudyTab"
-          component={MyApprovalPartyStudyTab}
+          name="PartyStudyMyApproval"
+          component={PartyStudyMyApproval}
           options={{
             title: '我的审批',
             headerShown: false,
@@ -584,8 +594,8 @@ function App() {
           }}
         />
         <Tab.Screen
-          name="InviteMePartyOrgApplyTab"
-          component={InviteMePartyOrgApplyTab}
+          name="PartyOrgMyApproval"
+          component={PartyOrgMyApproval}
           options={{
             title: '我的审批',
             headerShown: false,
@@ -624,7 +634,7 @@ function App() {
               </Text>
             ),
           }} />
-        <Tab.Screen name="MyApprovalMembersApplyTab" component={MyApprovalMembersApplyTab}
+        <Tab.Screen name="MemberMyApproval" component={MemberMyApproval}
           options={{
             title: '我的审批', headerShown: false,
             tabBarIcon: ({ focused }) => (
@@ -659,7 +669,7 @@ function App() {
               </Text>
             ),
           }} />
-        <Tab.Screen name="MyApprovalFundApplyTab" component={MyApprovalFundApplyTab}
+        <Tab.Screen name="FundMyApproval" component={FundMyApproval}
           options={{
             title: '我的审批', headerShown: false,
             tabBarIcon: ({ focused }) => (
@@ -694,7 +704,7 @@ function App() {
               </Text>
             ),
           }} />
-        <Tab.Screen name="MyApprovalSchoolStatusApplyTab" component={MyApprovalSchoolStatusApplyTab}
+        <Tab.Screen name="SchoolStatusMyApproval" component={SchoolStatusMyApproval}
           options={{
             title: '我审批的', headerShown: false,
             tabBarIcon: ({ focused }) => (
@@ -720,7 +730,7 @@ function App() {
             title: '我发起的', headerShown: false,
             tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue6f5'}</Text>
           }} />
-          <Tab.Screen name="NoonBreakAudit" component={NoonBreakAudit} options={{
+          <Tab.Screen name="NoonBreakMyApproval" component={NoonBreakMyApproval} options={{
             title: '我审批的', headerShown: false,
             tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue72e'}</Text>
           }} />
@@ -1351,7 +1361,7 @@ function App() {
             name="NoonBreakTabs"
             component={NoonBreakTabs}
             options={({ navigation }) => ({
-              title: "申请午休午餐",
+              title: "午休午餐",
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
@@ -1398,6 +1408,11 @@ function App() {
               ),
             })}
           />
+          <Stack.Screen
+            name="MemberApply"
+            component={MemberApply}
+            options={{ title: '团员申请' }}
+          />
           {/* 资金申请 */}
           <Stack.Screen name="FundApplyTabs" component={FundApplyTabs}
             options={({ navigation }) => ({
@@ -1435,6 +1450,16 @@ function App() {
                 </TouchableOpacity>
               ),
             })}
+          />
+          <Stack.Screen
+            name="SchoolStatusApply"
+            component={SchoolStatusApply}
+            options={{ title: '学籍申请' }}
+          />
+          <Stack.Screen
+            name="NoonBreakApply"
+            component={NoonBreakApply}
+            options={{ title: '学籍申请' }}
           />
           {/* 选择人员通用 */}
           <Stack.Screen

@@ -212,7 +212,6 @@ const renderLoadMoreView = () => {
               toSearch()
             }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-            console.log('ppppppppppppp'+text)
             setExample((old)=>{old.urgencyDegree=text;return old;});
             setParam((old)=>{old.example=example;
               return old;
@@ -221,7 +220,6 @@ const renderLoadMoreView = () => {
           }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['partyStudyType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
             studyType = text;
-            console.log('333333333333333333'+studyType)
             toSearch()
           }}></PickerItem>
         </View>

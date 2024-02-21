@@ -26,6 +26,8 @@ import {
     getFile,
   } from '../../component/upLoadFile';
   import FormSelectItem from '../../component/FormSelectItem';
+import {getDifferenceDay,getFormatTime} from '../../../utils'
+
   
   export default BusinessTripApplication = forwardRef((props, ref) => {
     const [selectedValue, setSelectedValue] = useState(null);
@@ -37,11 +39,19 @@ import {
       location: '', //出差地点
       startTime: undefined, //开始时间
       endTime: undefined, //结束时间
-      duration: '', //出差时长
+      duration: undefined, //出差时长
       hotel: '', //预订酒店
       transportation: '', //出差交通工具
 
     });
+      // 开始时间或结束时间变化，计算出差时长
+  useEffect(()=>{
+    if(formValue.startTime && formValue.endTime){
+      const totalDays = getDifferenceDay(formValue.startTime,formValue.endTime)
+      console.log(totalDays);
+      setFormValue({...formValue,duration:Number(totalDays)})
+    }
+  },[formValue.startTime,formValue.endTime])
     const pickerRef = useRef();
   
     // 移除文件
@@ -173,27 +183,12 @@ import {
      */
     const handleFormData = () => {
       let params = {...formValue};
-      params.startTime = getDate(params.startTime)
-      params.endTime = getDate(params.endTime)
+      params.startTime = getFormatTime('startTime',params.startTime)
+      params.endTime = getFormatTime('endTime',params.endTime)
       return params;
     };
   
-  /**
-     * 格式化日期
-     */
-    const getDate = (dateString)=>{
-      const date = new Date(dateString);
-  
-  const year = date.getFullYear();
-  const month = ("0" + (date.getMonth() + 1)).slice(-2);
-  const day = ("0" + date.getDate()).slice(-2);
-  const hours = ("0" + date.getHours()).slice(-2);
-  const minutes = ("0" + date.getMinutes()).slice(-2);
-  const seconds = ("0" + date.getSeconds()).slice(-2);
-  
-  const formattedDateString = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-  return formattedDateString
-    }
+ 
   
     /**
      * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
@@ -273,7 +268,7 @@ import {
           <View style={formItemStyles.empty} />
           {/* 出差地点 */}
           <FormSelectItem
-            data={{}}
+            data={undefined}
             items={{}}
             label="出差地点"
             rightLabel=" "
@@ -290,7 +285,7 @@ import {
             data={undefined}
             items={{}}
             label="开始时间"
-            type="date"
+            type="dateHalf"
             require={true}
             spliteLine={true}
             onChangeText={text => {
@@ -303,17 +298,16 @@ import {
             data={undefined}
             items={{}}
             label="结束时间"
-            type="date"
+            type="dateHalf"
             require={true}
             spliteLine={true}
             onChangeText={text => {
               setFormValue({...formValue, endTime: text});
             }}
           />
-  
           {/* 出差时长 */}
           <FormSelectItem
-            data={{}}
+            data={formValue.duration}
             items={{}}
             label="出差时长"
             rightLabel="天"
@@ -327,7 +321,7 @@ import {
           <View style={formItemStyles.empty} />
           {/* 预订酒店 */}
           <FormSelectItem
-            data={{}}
+            data={null}
             items={{}}
             label="预订酒店"
             rightLabel=" "

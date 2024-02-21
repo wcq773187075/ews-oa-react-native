@@ -194,7 +194,7 @@ const StudyReport = forwardRef((props, ref) => {
                     }}
                 />
                 <FormSelectItem
-                    data={{}}
+                    data={undefined}
                     items={{}}
                     label="学习时长"
                     rightLabel="分钟"
@@ -206,7 +206,7 @@ const StudyReport = forwardRef((props, ref) => {
                     }}
                     />
                 <FormSelectItem
-                    data={{}}
+                    data={undefined}
                     items={{}}
                     label="获得积分"
                     rightLabel="分"
