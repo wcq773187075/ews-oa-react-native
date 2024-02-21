@@ -18,6 +18,7 @@ import {apiGet, apiPost} from '../../../request/http';
 import Storage from '../../../Storage';
 // 动态表单
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // 页面主体
 export default function ApplyInfo({navigation, route}) {
@@ -576,7 +577,7 @@ export default function ApplyInfo({navigation, route}) {
   // }, [route.params]);
 
   return (
-    <View>
+    <View style={{flex:1}} edges={['bottom']}>
       <ScrollView edges={['bottom']} style={(flex = 1)}>
         <View style={styles.topBox}>
           <Text style={styles.surname}>{nameOne}</Text>
@@ -624,8 +625,9 @@ export default function ApplyInfo({navigation, route}) {
             dictList={dictList}></ApplyFlowDetail>
         </View>
       </ScrollView>
-
-      <View style={styleSubmitButton.container}>
+      <View style={{height:10}}></View>
+     <SafeAreaView  style={styleSubmitButton.container} edges={['bottom']}>
+      {/* <View style={styleSubmitButton.container}> */}
         {/* 同意 */}
         {customBtnsVisible('agree') == true ? (
           <TouchableOpacity
@@ -689,7 +691,7 @@ export default function ApplyInfo({navigation, route}) {
             </Text>
           </TouchableOpacity>
         ) : null}
-      </View>
+      </SafeAreaView>
 
       {/*拒绝  */}
       <Modal
@@ -1043,10 +1045,10 @@ const styles = StyleSheet.create({
 
 const styleSubmitButton = StyleSheet.create({
   container: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
+    // position: 'absolute',
+    // bottom: 0,
+    // left: 0,
+    // right: 0,
     backgroundColor: 'pink',
     backgroundColor: 'white',
     shadowColor: 'black',
@@ -1056,13 +1058,13 @@ const styleSubmitButton = StyleSheet.create({
     },
     shadowOpacity: 0.7,
     shadowRadius: 10,
-    elevation: 10,
+    elevation: 5,
     display: 'flex',
     flexDirection: 'row',
   },
   button: {
-    paddingVertical: 20,
-    paddingHorizontal: 20,
+    paddingVertical: 15,
+    paddingHorizontal: 15,
     borderRadius: 5,
     flex: 1,
   },
