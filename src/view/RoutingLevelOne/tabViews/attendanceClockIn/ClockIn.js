@@ -162,6 +162,18 @@ const ClockLocation = ({
   );
 };
 
+// 格式化时间
+const formatDate = date => {
+  const hours = addLeadingZero(date.getHours());
+  const minutes = addLeadingZero(date.getMinutes());
+  const seconds = addLeadingZero(date.getSeconds());
+
+  return `${hours}:${minutes}:${seconds}`;
+};
+// 格式化时间
+const addLeadingZero = number => {
+  return number < 10 ? `0${number}` : number;
+};
 // 打卡按钮
 const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
   let currentType = type;
@@ -169,18 +181,8 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
 
   // 监听时间变化
   useEffect(() => {
-    // 格式化时间
-    const formatDate = date => {
-      const hours = addLeadingZero(date.getHours());
-      const minutes = addLeadingZero(date.getMinutes());
-      const seconds = addLeadingZero(date.getSeconds());
-
-      return `${hours}:${minutes}:${seconds}`;
-    };
-    // 格式化时间
-    const addLeadingZero = number => {
-      return number < 10 ? `0${number}` : number;
-    };
+    
+    
     const interval = setInterval(() => {
       const date = new Date();
       const formattedTime = formatDate(date);
@@ -350,7 +352,8 @@ export default function ClockIn({navigation}) {
   /**
    * 打卡逻辑
    */
-  const toHandleClock = async currentTime => {
+  const toHandleClock = async() => {
+    const currentTime =  formatDate(new Date())
     // 点击打卡时的时间，存起来
     pressClockTime = currentTime;
 
@@ -421,6 +424,8 @@ export default function ClockIn({navigation}) {
       hours: clockInfo.currentClockTime.split(':')[0],
       minutes: clockInfo.currentClockTime.split(':')[1],
     }); // 理应打卡时间
+    console.log('eventTime1',eventTime1);
+    console.log('eventTime2',eventTime2);
     let clockState = 'normal';
     // 上班打卡
     if (clockInfo.currentType == 'in') {
@@ -461,9 +466,10 @@ export default function ClockIn({navigation}) {
 
     // 如果之前都没有迟到或早退,则为正常打卡
     if (clockState == 'normal') {
+      let clockName = clockInfo.currentType == 'in'?'上班':'下班'
       setPreClockStatus({
         clockTime: pressClockTime,
-        clockPrompt: '上班打卡正常',
+        clockPrompt: clockName+'打卡正常',
         clockState: 'normal',
       });
     }
@@ -721,10 +727,10 @@ export default function ClockIn({navigation}) {
               }}>
               {preClockStatus.clockPrompt}
             </Text>
-            <TouchableOpacity onPress={toggleClockPage}>
+            <TouchableOpacity style={{display:'flex',flexDirection:'row',justifyContent:'flex-end',width:50}} onPress={toggleClockPage}>
               <Text
                 style={{
-                  fontSize: 18,
+                  fontSize: 22,
                   fontFamily: 'iconfont',
                   color: '#9b9b9b',
                 }}>
@@ -1092,6 +1098,7 @@ const stylesClockComplete = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems:'center',
   },
   clockCompleteImg: {
     marginTop: 100,

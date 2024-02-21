@@ -26,6 +26,8 @@ import {
   getFile,
 } from '../../component/upLoadFile';
 import FormSelectItem from '../../component/FormSelectItem';
+import {getDifferenceDay,getFormatTime} from '../../../utils'
+
 
 export default OvertimeApplication = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
@@ -34,11 +36,19 @@ export default OvertimeApplication = forwardRef((props, ref) => {
   const [selecteOption, setSelecteOption] = useState([]);
   const [formValue, setFormValue] = useState({
     fileList: [],
-    duration: '', //加班时长
+    duration: undefined, //加班时长
     startTime: undefined, //开始时间
     endTime: undefined, //结束时间
     reason: '', //加班事由
   });
+    // 开始时间或结束时间变化，计算加班时长
+    useEffect(()=>{
+      if(formValue.startTime && formValue.endTime){
+        const totalDays = getDifferenceDay(formValue.startTime,formValue.endTime)
+        console.log(totalDays);
+        setFormValue({...formValue,duration:Number(totalDays)})
+      }
+    },[formValue.startTime,formValue.endTime])
   const pickerRef = useRef();
 
   // 移除文件
@@ -167,27 +177,11 @@ export default OvertimeApplication = forwardRef((props, ref) => {
    */
   const handleFormData = () => {
     let params = {...formValue};
-    params.startTime = getDate(params.startTime)
-    params.endTime = getDate(params.endTime)
+    params.startTime = getFormatTime('startTime',params.startTime)
+    params.endTime = getFormatTime('endTime',params.endTime)
     return params;
   };
 
-/**
-   * 格式化日期
-   */
-  const getDate = (dateString)=>{
-    const date = new Date(dateString);
-
-const year = date.getFullYear();
-const month = ("0" + (date.getMonth() + 1)).slice(-2);
-const day = ("0" + date.getDate()).slice(-2);
-const hours = ("0" + date.getHours()).slice(-2);
-const minutes = ("0" + date.getMinutes()).slice(-2);
-const seconds = ("0" + date.getSeconds()).slice(-2);
-
-const formattedDateString = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-return formattedDateString
-  }
 
   /**
    * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
@@ -290,7 +284,7 @@ return formattedDateString
             data={undefined}
             items={{}}
             label="开始时间"
-            type="date"
+            type="dateHalf"
             require={true}
             spliteLine={true}
             onChangeText={text => {
@@ -303,7 +297,7 @@ return formattedDateString
             data={undefined}
             items={{}}
             label="结束时间"
-            type="date"
+            type="dateHalf"
             require={true}
             spliteLine={true}
             onChangeText={text => {
@@ -313,10 +307,10 @@ return formattedDateString
   
           {/* 加班时长 */}
           <FormSelectItem
-            data={undefined}
+            data={formValue.duration}
             items={{}}
             label="加班时长"
-            rightLabel="小时"
+            rightLabel="天"
             type="num"
             require={true}
             onChangeText={text => {
