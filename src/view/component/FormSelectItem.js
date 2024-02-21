@@ -3,6 +3,7 @@ import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from './MyDatePicker';
+import MyDateHalfPicker from './MyDateHalfPicker'
 import SpliteLine from './SpliteLine';
 const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder,format,dateMode,routePath }) => {
     return (
@@ -45,6 +46,15 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     {
                         type == 'date' && <View style={styles.picker}>
                             <MyDatePicker placeholder={placeholder||'请选择'} value={data} mode={dateMode} formatt={format} onConfirm={(date)=>{
+                                    onChangeText(date)
+                            }} style={{flex:1}} fontStyle={{fontSize:15,padding:15,paddingLeft:10}} />
+                    
+                            <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
+                        </View>
+                    }
+                     {
+                        type == 'dateHalf' && <View style={styles.picker}>
+                            <MyDateHalfPicker placeholder={placeholder||'请选择'} value={data} mode={dateMode} formatt={format} onConfirm={(date)=>{
                                     onChangeText(date)
                             }} style={{flex:1}} fontStyle={{fontSize:15,padding:15,paddingLeft:10}} />
                     
