@@ -667,9 +667,11 @@ export default function ClockIn({navigation}) {
   /**
    * 初始化页面
    */
+  const [countInit, setCountInit] = useState(0);
   const initPage = async () => {
+    var now =new Date();
     // 更新进入页面的时间
-    setPageEntryTime(new Date())
+    setPageEntryTime(now)
     // 获取详情
     getAttendanceInfo();
     // 获取完成打卡规则后，才能获取当前位置信息，计算是否在打卡范围内
@@ -683,7 +685,11 @@ export default function ClockIn({navigation}) {
     if (nextAppState === 'active') {
       // 用户从其他应用切换到当前应用时
       // 执行刷新页面的操作
+      var now =new Date();
+      if(now.getTime()-countInit>1000*5){
       initPage();
+      }
+      setCountInit(now.getTime());
     }
   };
 
