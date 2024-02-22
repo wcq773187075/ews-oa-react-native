@@ -57,7 +57,7 @@ const GraduateList = ({navigation}) => {
                         </View>
                         <Card.Content>
                             <View>
-                            <Text style={styles.font}>{item.title}</Text>
+                            <Text ellipsizeMode="tail" numberOfLines={1}  style={styles.font}>{item.title}</Text>
                             <Text style={styles.grade}>{item.grade}级</Text>
                             </View>
                            
@@ -79,8 +79,8 @@ const styles = StyleSheet.create({
     container:{
         flexDirection:"row",
         flexWrap:'wrap',
-        justifyContent:'space-between',
-        alignItems:'flex-start',
+        justifyContent:'space-around',
+        alignItems:'center',
         // padding:5
     },
     imgage:{
