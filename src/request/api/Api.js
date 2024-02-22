@@ -97,11 +97,11 @@ export default Api={
         // 用户标签
         tagList:apiPre+'teacher/archive/querySubjectByUserId',
         // 用户详情
-        myInfo:apiPre+'user/detail',
+        myInfo:apiPre+'user/detail/',
         // 用户信息更新
         myUpdate:apiPre+'user/update',
         // 角色get
-        role:'framework/admin/role/combo?type=selected'
+        role:'framework/admin/role/combo?type=selected',
     },
     //我的待办
     todo:{
