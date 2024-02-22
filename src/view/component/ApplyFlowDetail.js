@@ -1,6 +1,7 @@
 import { Text, StyleSheet, View, ScrollView } from 'react-native'
 import React, { Component, useEffect } from 'react'
 import { getDictValueList, getDictName } from '../../request/api/dict'
+import { format } from 'date-fns'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -61,11 +62,11 @@ export default class ApplyFlowDetail extends Component {
                     <View style={styles.applySignBox}>
                       <View style={styles.applySignTopBox}>
                         <View style={styles.applySurnameBox}>
-                          <Text style={styles.applySurname}>{getSurname(subItem.assigneeName)}</Text>
+                          <View style={styles.applySurname}><Text style={{   color:'white'}}>{getSurname(subItem.assigneeName)}</Text></View>
                           {/* 动态修改背景颜色：通过'#17B441'，待审'#C4C4C4', 拒绝'#FF0000',到谁审批'#FF7E00 '*/}                        
                           {
                             (subItem.status == -1) &&
-                            <View style={[styles.alppyTipIcon, { backgroundColor: '#FF7E00' }]} ></View>                            
+                            <View style={[styles.alppyTipIcon, { backgroundColor: '#FF7E00'}]} ></View>                            
                           }
                           {
                             (subItem.status == 0 ||subItem.status == 4 ||subItem.status == 5 ||subItem.status == 6||subItem.status == 7||subItem.status == 9||subItem.status == 10) &&
@@ -86,7 +87,7 @@ export default class ApplyFlowDetail extends Component {
 
                       <View style={styles.applySignResultBox}>
                         <Text style={styles.applySignResult}>{getDictName(this.props.dictList['flowTaskStatus'], subItem.status)}</Text>
-                        <Text style={styles.applySignTime}>{subItem.approvalTime}</Text>
+                        {subItem.approvalTime&&<Text style={styles.applySignTime}>{format(subItem.approvalTime,'MM-dd HH:mm')}</Text>}
                       </View>
                     </View>
                     {
@@ -141,17 +142,20 @@ const styles = StyleSheet.create({
 
   },
   applyItemDept: {
-    fontSize: 14,
-    color: '#000'
+    fontSize: 16,
+    fontWeight:'bold',
+    color: '#000',
+
   },
   applyItemResult: {
     marginLeft: 17,
-    fontSize: 14,
+    fontSize: 16,
+    fontWeight:'bold',
     color: '#000'
   },
   applyFlowItem: {
     marginTop: 3,
-    minHeight: 100,
+    minHeight: 65,
     borderLeftWidth: 1,
 
     marginLeft: 11,
@@ -187,9 +191,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   alppyTipIcon: {
-    width: 8,
-    height: 8,
-    borderRadius: 8,
+    width: 10,
+    height: 10,
+    borderRadius: 10,
+    borderColor:'white',
+    borderWidth:1,
     position: 'absolute',
     bottom: -2,
     right: -2
@@ -218,11 +224,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
-    backgroundColor: '#FAFAFA',
+    backgroundColor: '#f2f2f2',
     paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingVertical: 6,
     marginLeft: 30,
-    marginVertical: 10
+    marginVertical: 10,
+    color:'#666'
   }
 
 

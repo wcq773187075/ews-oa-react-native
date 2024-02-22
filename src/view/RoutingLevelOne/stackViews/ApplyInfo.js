@@ -555,7 +555,7 @@ export default function ApplyInfo({navigation, route}) {
           return detail;
         });
         setNameOne(getSurname(detail.initiatorName));
-        navigation.setOptions({title: res.data.data.itemTitle});
+       // navigation.setOptions({title: res.data.data.itemTitle});
         let canEditSubmitForm = res.data.data.canEditSubmitForm
           ? 'add'
           : 'detail';
@@ -577,10 +577,10 @@ export default function ApplyInfo({navigation, route}) {
   // }, [route.params]);
 
   return (
-    <View style={{flex:1}} edges={['bottom']}>
-      <ScrollView edges={['bottom']} style={(flex = 1)}>
+    <View style={{flex:1}}>
+      <ScrollView  style={(flex = 1)}>
         <View style={styles.topBox}>
-          <Text style={styles.surname}>{nameOne}</Text>
+          <View style={styles.surname}><Text style={{    color: '#fff',}} >{nameOne}</Text></View>
           <View style={styles.tipBox}>
             <Text style={styles.applyTitle}>{detail.itemTitle}</Text>
             <Text style={styles.progessState}>
@@ -631,7 +631,7 @@ export default function ApplyInfo({navigation, route}) {
         {/* 同意 */}
         {customBtnsVisible('agree') == true ? (
           <TouchableOpacity
-            style={styleSubmitButton.button}
+            style={ [styleSubmitButton.button]}
             onPress={() => {
               setModalRevokeVisible(false);
               setModalCancelVisible(false);
@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
     height: 30,
     lineHeight: 30,
     backgroundColor: '#007BF6',
-    color: '#fff',
+
     borderRadius: 4,
     display: 'flex',
     justifyContent: 'center',
@@ -886,6 +886,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: '#000000',
     fontSize: 16,
+    fontWeight:'bold'
   },
   progessState: {
     fontSize: 14,
@@ -926,7 +927,8 @@ const styles = StyleSheet.create({
   },
   applyFlowTitle: {
     fontSize: 14,
-    color: '#000',
+    color: '#666',
+    fontWeight:'bold',
     marginBottom: 24,
   },
   // 底部按钮
@@ -1049,7 +1051,6 @@ const styleSubmitButton = StyleSheet.create({
     // bottom: 0,
     // left: 0,
     // right: 0,
-    backgroundColor: 'pink',
     backgroundColor: 'white',
     shadowColor: 'black',
     shadowOffset: {
@@ -1072,5 +1073,6 @@ const styleSubmitButton = StyleSheet.create({
     color: '#007BF6',
     fontWeight: 'bold',
     textAlign: 'center',
+    fontSize:16
   },
 });

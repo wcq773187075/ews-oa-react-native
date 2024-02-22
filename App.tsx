@@ -175,6 +175,7 @@ function App() {
 
 
   useEffect(() => {
+    console.log('fff',"~"+DeviceInfo.getUniqueIdSync());
     if (Platform.OS === 'android') {
       updateApp();
     }
@@ -939,10 +940,9 @@ function App() {
 
 
   const updateApp = async () => {
-    // console.log('fff',DeviceInfo.getVersion()+"~"+DeviceInfo.getSystemVersion()+"~"+DeviceInfo.getReadableVersion());
+    
     var versionInfo = await apiGet(Api.appVersion)
     console.log(versionInfo.data)
-
     if (versionInfo.data.success && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
       const android = RNFetchBlob.android;
       //配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件

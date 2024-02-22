@@ -41,7 +41,7 @@ const ClassWorkDetail = ({route}) => {
 
       <View style={styles.items}>
         <DetailItem title='检查类型' detail={getDictName(dictList,data.checkType)} />
-        <DetailItem title='检查时间' detail={format(data.checkDate,'yyyy-MM-dd')} />
+        <DetailItem title='检查时间' detail={format(data.checkDate,'yyyy-MM-dd HH:mm')} />
         <DetailItem title='检查内容' detail={data.checkContent} />
         <DetailItem title='检查结果' detail={data.checkResult} />
         <DetailItem title='获取积分' detail={data.points+''} />
