@@ -107,7 +107,6 @@ export default function AddressBook({navigation,route}) {
       return false
     }
     
-
     navigation.navigate(pageFrom, { 
       to:pageFrom,
       from:'SelectPersonnelCommon',//从哪里来
@@ -160,6 +159,7 @@ export default function AddressBook({navigation,route}) {
   const getOaUserTreeCombo = async()=>{
     const res = await oaUserTreeCombo();
     if (res.data.success) {
+      console.log('请求回来的部门数据',JSON.stringify(res.data.data));
       // 直接拿跟部门下边的结构展示
       setCrumbs([...res.data.data])
       setUserTreeCombo([...res.data.data[0].children])

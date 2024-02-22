@@ -358,7 +358,7 @@ export default function ApplyAdd({navigation, route}) {
    */
   useEffect(() => {
     // 如果是从选择人员页面返回
-    if (route.params.from == 'SelectPersonnelCommon') {
+    if (route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch') {
       handleSelectUser(route.params.data.userList);
     } else {
       // 页面初始化

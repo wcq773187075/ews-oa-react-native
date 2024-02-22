@@ -9,7 +9,7 @@ export const getSurname = (str) => {
   let surname = str.substring(0, 1)
   return surname
 }
-export default function SelectPersonnelCommonSearch({ navigation }) {
+export default function SelectPersonnelCommonSearch({ navigation,route }) {
   const [name, setName] = useState('')
  
 
@@ -35,10 +35,36 @@ export default function SelectPersonnelCommonSearch({ navigation }) {
 
   const [callData, setCallData] = useState([])
 
-  // 跳转联系人详情页面
+  // 跳转回到流程页面，返回数据和选择人一样
   const toContactInfo = (item) => {
-    navigation.navigate('ContactInfo', { id: item.id })
+    console.log(pageTo);
+    item.title = item.name
+    navigation.navigate(pageTo, { 
+      from:'SelectPersonnelCommonSearch',
+      data:{
+        userList:[
+          item
+        ]
+      }
+     })
   }
+
+
+    // 返回到哪个页面
+    const [pageTo, setPageTo] = useState('');
+
+    // 初始化页面
+    const init = async () => {
+      if(route.params.to){
+        setPageTo(route.params.to)
+      }
+      
+    };
+  
+    // 进入页面时，初始化页面
+    useEffect(() => {
+      init();
+    }, []);
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
