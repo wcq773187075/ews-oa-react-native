@@ -89,6 +89,7 @@ import RelationOrg from './src/view/RoutingLevelOne/stackViews/party/RelationOrg
 import PartyOrgMyApproval from './src/view/RoutingLevelOne/tabViews/partyOrgApply/PartyOrgMyApproval';
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
+import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonSearch';
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
 import { Text } from 'react-native-animatable';
@@ -1468,6 +1469,11 @@ function App() {
           <Stack.Screen
             name="SelectPersonnelCommon"
             component={SelectPersonnelCommon}
+            options={{ title: '选择人员' }}></Stack.Screen>
+            {/* 选择人员通用搜索 */}
+          <Stack.Screen
+            name="SelectPersonnelCommonSearch"
+            component={SelectPersonnelCommonSearch}
             options={{ title: '选择人员' }}></Stack.Screen>
         </Stack.Navigator>
       </NavigationContainer>

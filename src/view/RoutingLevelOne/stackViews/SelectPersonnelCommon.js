@@ -25,9 +25,14 @@ export const getSurname = (str) => {
 export default function AddressBook({navigation,route}) {
 
   const [inputStr, setInputStr] = useState('')
+  const toSearchByInput = (inputStr)=>{
+    console.log(JSON.stringify(callData));
+  }
   const toNavSearch = (inputStr) => {
     setInputStr(inputStr)
+    toSearchByInput(inputStr)
   }
+ 
 
   const [callData, setCallData] = useState([
     // { title: '党政办公室', leaf: true, personCount: 3, id: '1' },
@@ -69,8 +74,8 @@ export default function AddressBook({navigation,route}) {
   }
 
 
-  // 跳转联系人详情页面
-  const toContactInfo = (user)=>{
+  // 改变选择状态
+  const changeSelectStatus = (user)=>{
     // 改变状态
     setCallData(prevData =>
       prevData.map(item => {
@@ -130,9 +135,20 @@ export default function AddressBook({navigation,route}) {
         item.personCount = personCount
       }
 
+      // 使用Array.sort和自定义比较函数来排序
+      options.sort((obj1, obj2) => {
+        const leaf1 = obj1.leaf;
+        const leaf2 = obj2.leaf;
+
+        // 将true排在前面，false排在后面
+        return leaf2 - leaf1;
+      });
+
       // 所有的状态置为未选中
       item.selected = false
     })
+
+    console.log('用于渲染的数据',options);
 
     // 最后赋值
     setCallData([...options])
@@ -194,10 +210,14 @@ export default function AddressBook({navigation,route}) {
           returnKeyType='search'
           placeholderTextColor="#999999"
           underlineColorAndroid='transparent'// 下划线透明
-          onSubmitEditing={() => {
-            toNavSearch();
-          }}
-          onChangeText={(inputStr) => { toNavSearch(inputStr) }}
+          // onSubmitEditing={() => {
+          //   toNavSearch();
+          // }}
+          // onChangeText={(inputStr) => { toNavSearch(inputStr) }}
+          onFocus={()=>{navigation.navigate('SelectPersonnelCommonSearch',{
+            to:pageFrom,//返回到那里
+            from:'SelectPersonnelCommon',//从哪里来
+          })}}
         />
         <View style={styles.crumbBox}>
           {
@@ -226,7 +246,7 @@ export default function AddressBook({navigation,route}) {
               </View>
             } else {
               return <View style={styles.itemBox} key={item.id}>
-                <TouchableOpacity style={styles.cellItem} onPress={()=>{toContactInfo(item)}}>
+                <TouchableOpacity style={styles.cellItem} onPress={()=>{changeSelectStatus(item)}}>
                   {item.selected?(<View style={styles.radioOnActive}><Icon source="check" size={16} color='white'/></View>):(<View style={styles.radioNoActive}></View>)}
                   <Text style={styles.surname}>{getSurname(item.title)}</Text>
                   <Text style={styles.nameBox}>{item.title}</Text>
