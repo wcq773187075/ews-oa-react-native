@@ -172,7 +172,7 @@ const MyToDoList = ({ route, navigation }) => {
         taskId: item.taskId,
         category: 'hdqj',
         title: '请假申请',
-        backPath: 'ToDOList',
+        backPath: 'ToDoList',
         showBtns:['refuse','agree']
       })
     }} >
