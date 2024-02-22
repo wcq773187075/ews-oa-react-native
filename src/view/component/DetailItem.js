@@ -16,7 +16,7 @@ export default class DetailItem extends Component {
     // 标题颜色
     titleColor:PropTypes.string,
     //内容
-    detail: PropTypes.string,
+    detail: PropTypes.string || PropTypes.number,
     // 内容字体大小
     detailSize:PropTypes.number,
     // 内容颜色

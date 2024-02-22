@@ -9,7 +9,7 @@ import {
   Alert,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
-import { getDictValueList } from '../../../request/api/dict';
+import { getDictValueList,getDictLabel } from '../../../request/api/dict';
 import {
   useState,
   useRef,
@@ -221,23 +221,27 @@ export default LeaveApplication = forwardRef((props, ref) => {
     console.log('动态组件接到数据',formData);
     console.log('动态组件接到数据',pageType);
     setPageType(pageType)
+    setInfoData(formData)
   };
 
   const [DictOptions, setDictOptions] = useState({
     leaveTypeOptions: [],
+    urgencyDegreeDict: [],
   });
 
   /**
    * 初始化页面，根据路由参数请求处理数据
    */
   const initDict = async () => {
-    const dictValueList = await getDictValueList(['leaveType']);
+    const dictValueList = await getDictValueList(['leaveType','urgencyDegree']);
     dictValueList['leaveType'].forEach(item => {
       item.label = item.name;
     });
     setDictOptions({
       ...DictOptions,
       leaveTypeOptions: dictValueList['leaveType'],
+      urgencyDegreeDict:dictValueList['urgencyDegree'],
+
     });
   };
 
@@ -275,12 +279,20 @@ export default LeaveApplication = forwardRef((props, ref) => {
   if (pageType == 'detail') {
     return (
     <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
-      <DetailItem title='请假类型' detail=''></DetailItem>
-      <DetailItem title='开始时间' detail=''></DetailItem>
-      <DetailItem title='结束时间' detail=''></DetailItem>
-      <DetailItem title='请假时长' detail='天'></DetailItem>
-      <DetailItem title='请假事由' detail=''></DetailItem>
-      <DetailItem title='附件说明' detail='未开发'></DetailItem>
+      <DetailItem title='紧急程度' detail={getDictLabel(
+                                            infoData.urgencyDegree,
+                                            DictOptions.urgencyDegreeDict,
+                                            "name"
+                                        )}></DetailItem>
+      <DetailItem title='请假类型' detail={getDictLabel(
+                                            infoData.leaveType,
+                                            DictOptions.leaveTypeOptions,
+                                            "name"
+                                        )}></DetailItem>
+      <DetailItem title='开始时间' detail={infoData.startTime}></DetailItem>
+      <DetailItem title='结束时间' detail={infoData.endTime}></DetailItem>
+      <DetailItem title='请假时长' detail={infoData.duration + '天'}></DetailItem>
+      <DetailItem title='请假事由' detail={infoData.reason}></DetailItem>
     </ScrollView>
     )
   } else {
