@@ -45,7 +45,7 @@ export default function My({ navigation }) {
   // 获取用户信息
   const getUserInfo = async () => {
     // 职位、人员类型、 政治面貌
-    const dictValueList = await getDictValueList(['position', 'staffType', 'politicalStatus'])
+    const dictValueList = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
     let userInfoDetail = await Storage.get('userInfo')
     setUserName(userInfoDetail.name)
 
@@ -70,6 +70,16 @@ export default function My({ navigation }) {
         let staffType = getDictName(dictValueList['staffType'], userInfo.staffType)
         let politicalStatus = getDictName(dictValueList['politicalStatus'], userInfo.politicalStatus)
         let phone = userInfo['user'].phone
+        // ---------
+        let birthPlace = userInfo.birthPlace
+        let sex = getDictName(dictValueList['sex'], userInfo.sex)
+        let birthDate = userInfo.birthDate
+        let idCard = userInfo.idCard
+        let nation = getDictName(dictValueList['nation'], userInfo.nation)
+        let graduationSchool = userInfo.graduationSchool
+        let major = userInfo.major
+        let education = userInfo.education
+        let degree = userInfo.degree
 
         setDetailListData([
           { title: '手机号', detail: phone },
@@ -78,6 +88,16 @@ export default function My({ navigation }) {
           { title: '职位', detail: position },
           { title: '人员类型', detail: staffType },
           { title: '政治面貌', detail: politicalStatus },
+          // ---------------
+          { title: '籍贯', detail: birthPlace },
+          { title: '性别', detail: sex },
+          { title: '出生日期', detail: birthDate },
+          { title: '身份证号', detail: idCard },
+          { title: '民族', detail: nation },
+          { title: '毕业院校', detail: graduationSchool },
+          { title: '专业', detail: major },
+          { title: '学历', detail: education },
+          { title: '学位', detail: degree },
         ])
       }
     }

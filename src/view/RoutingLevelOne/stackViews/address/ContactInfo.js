@@ -52,15 +52,15 @@ export default function ContactInfo({ navigation, route }) {
         { title: '职位', detail: '' },
         { title: '人员类型', detail: '' },
         { title: '政治面貌', detail: '' },
-        { title: '籍贯', detail: '' },
         { title: '性别', detail: '' },
-        { title: '出生日期', detail: '' },
-        { title: '身份证号', detail: '' },
-        { title: '民族', detail: '' },
-        { title: '毕业院校', detail: '' },
-        { title: '专业', detail: '' },
-        { title: '学历', detail: '' },
-        { title: '学位', detail: '' },
+        // { title: '籍贯', detail: '' },
+        // { title: '出生日期', detail: '' },
+        // { title: '身份证号', detail: '' },
+        // { title: '民族', detail: '' },
+        // { title: '毕业院校', detail: '' },
+        // { title: '专业', detail: '' },
+        // { title: '学历', detail: '' },
+        // { title: '学位', detail: '' },
     ])
     const updateValue = (data) => {
         let newData = [...detailListData]
@@ -68,7 +68,7 @@ export default function ContactInfo({ navigation, route }) {
         newData[1].detail = data.roleName
         newData[2].detail = data.departmentName
 
-         console.log('ddddd',dictList)
+        console.log('ddddd', dictList)
         // 职位
         newData[3].detail = getDictName(dictList['position'], data.position)
 
@@ -77,25 +77,24 @@ export default function ContactInfo({ navigation, route }) {
 
         // 政治面貌
         newData[5].detail = getDictName(dictList['politicalStatus'], data.politicalStatus)
-
-        // 籍贯
-        newData[6].detail = data.birthPlace
         // 性别
-        newData[7].detail = getDictName(dictList['sex'], data.sex)
-        // 出生日期
-        newData[8].detail = data.birthDate
-        // 身份证号
-        newData[9].detail = data.idCard
-        // 民族
-        newData[10].detail = getDictName(dictList['nation'], data.nation)
-        // 毕业院校
-        newData[11].detail = data.graduationSchool
-        // 专业
-        newData[12].detail = data.major
-        // 学历
-        newData[13].detail = data.education
-        // 学位
-        newData[14].detail = data.degree
+        newData[6].detail = getDictName(dictList['sex'], data.sex)
+        // // 籍贯
+        // newData[7].detail = data.birthPlace        
+        // // 出生日期
+        // newData[8].detail = data.birthDate
+        // // 身份证号
+        // newData[9].detail = data.idCard
+        // // 民族
+        // newData[10].detail = getDictName(dictList['nation'], data.nation)
+        // // 毕业院校
+        // newData[11].detail = data.graduationSchool
+        // // 专业
+        // newData[12].detail = data.major
+        // // 学历
+        // newData[13].detail = data.education
+        // // 学位
+        // newData[14].detail = data.degree
 
 
         console.log('新的对象数组：', newData)
