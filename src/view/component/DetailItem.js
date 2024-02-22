@@ -1,4 +1,4 @@
-import { Text, StyleSheet, View, TouchableOpacity, Linking } from 'react-native'
+import { Text, StyleSheet, View, TouchableOpacity, Linking, Platform } from 'react-native'
 import React, { Component } from 'react'
 import PropTypes from 'prop-types'
 export default class DetailItem extends Component {
@@ -24,12 +24,22 @@ export default class DetailItem extends Component {
   }
   callPhoneNumber = async (phoneNumber) => {  
     try {  
-      const url = `tel:${phoneNumber}`;  
-      if (await Linking.canOpenURL(url)) {  
-        await Linking.openURL(url);  
-      } else {  
-        Alert.alert('无法拨打电话，请检查电话号码或设备支持');  
-      }  
+
+      if (Platform.OS === 'android') {
+        // 对于Android平台
+        Linking.openURL(`tel:${encodeURIComponent(phoneNumber)}`);
+      } else if (Platform.OS === 'ios') {
+        // 对于iOS平台
+        // Linking.openURL(`tel://${phoneNumber}`);
+        const url = `tel:${phoneNumber}`;  
+        if (await Linking.canOpenURL(url)) {  
+          await Linking.openURL(url);  
+        } else {  
+          Alert.alert('无法拨打电话，请检查电话号码或设备支持');  
+        }  
+      }
+
+
     } catch (error) {  
       console.error('拨打电话时发生错误:', error);  
     }  
@@ -39,7 +49,8 @@ export default class DetailItem extends Component {
       <View style={styles.detailItem}>
         <Text style={[styles.detailTitle,{fontSize:this.props.titleSize,color:this.props.titleColor}]}>{this.props.title}</Text>
         {this.props.title!='手机号'&& <Text style={[styles.detailContent,{fontSize:this.props.detailSize,color:this.props.detailColor}]}>{this.props.detail}</Text>}
-        {this.props.title=='手机号'&& <TouchableOpacity onPress={()=>{this.callPhoneNumber(this.props.detail)}} style={[styles.detailContent,{fontSize:this.props.detailSize,color:this.props.detailColor}]}><Text >{this.props.detail}</Text></TouchableOpacity>}
+        {this.props.title=='手机号'&& <TouchableOpacity onPress={()=>{this.callPhoneNumber(this.props.detail)}} style={[styles.detailContent,{fontSize:this.props.detailSize,color:this.props.detailColor}]}>
+          <Text style={{color:'#007cf6',    fontSize: 16,}}>{this.props.detail}</Text></TouchableOpacity>}
       </View>
     )
   }
@@ -54,14 +65,14 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   detailTitle: {
-    fontSize: 14,
+    fontSize: 16,
     color: '#666',
     marginRight: 24,
     width:80
   },
   detailContent: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 16,
     color: '#000',
     lineHeight:21
   }

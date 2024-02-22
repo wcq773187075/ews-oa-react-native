@@ -135,7 +135,7 @@ export default function ContactInfo({ navigation, route }) {
             <View style={styles.descTopBox}>
                 <View style={styles.nameBox}>
                     <View style={styles.leftNameBox}>
-                        <Text style={styles.surname}>{getSurname(userName)}</Text>
+                       <View style={styles.surname}><Text style={{color:'white'}}>{getSurname(userName)}</Text></View>
                         <Text style={styles.name}>{userName}</Text>
                     </View>
                 </View>
