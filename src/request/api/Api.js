@@ -1,149 +1,151 @@
-const apiPre='oa/'; 
-export default Api={
-    addressTel:{// 通讯录
-        list:apiPre+'mobile/address/book/list',   
-        search: apiPre+'mobile/address/book/queryByName'    
+const apiPre = 'oa/';
+export default Api = {
+    addressTel: {// 通讯录
+        list: apiPre + 'mobile/address/book/list',
+        search: apiPre + 'mobile/address/book/queryByName'
     },
-    application:{//应用管理
+    application: {//应用管理
         // 所有应用        
-        allApp:apiPre+'mobile/menu/getMenus',
+        allApp: apiPre + 'mobile/menu/getMenus',
         // 保存常用应用
-        saveAllApps:apiPre+'person/app/saveAllApps',
+        saveAllApps: apiPre + 'person/app/saveAllApps',
         // 常用应用
-        commonApps:apiPre+'person/app/list'
+        commonApps: apiPre + 'person/app/list'
     },
-    allApply:{//发起申请
-        list:'flow/process/applyList'
+    allApply: {//发起申请
+        list: 'flow/process/applyList'
     },
-    notice:{//通知公告
-        noticeList:apiPre+'notice/list',
-        noticeInfo:apiPre+'notice/detail/'
+    notice: {//通知公告
+        noticeList: apiPre + 'notice/list',
+        noticeInfo: apiPre + 'notice/detail/'
     },
-    appVersion: apiPre+'app_info/current_version',
-    flow:{
+    appVersion: apiPre + 'app_info/current_version',
+    flow: {
         //我的申请
-        myProcess:'flow/processInstance/myProcess?hasVars=true'
+        myProcess: 'flow/processInstance/myProcess?hasVars=true'
     },
-    party:{
+    party: {
         //组织生活列表
-        orglifeList: apiPre+'party/life/partylist',
+        orglifeList: apiPre + 'party/life/partylist',
         //组织生活详情
-        orglifeDetail: apiPre+'party/life/detail/',
+        orglifeDetail: apiPre + 'party/life/detail/',
         //志愿服务列表
-        volunteerList: apiPre+'party/volunteer/partylist',
+        volunteerList: apiPre + 'party/volunteer/partylist',
         //志愿服务详情
-        volunteerDetail: apiPre+'party/volunteer/detail/',
+        volunteerDetail: apiPre + 'party/volunteer/detail/',
         //党务公开列表
-        publicList: apiPre+'party/public/list',
+        publicList: apiPre + 'party/public/list',
         //党务公开详情
-        publicDetail: apiPre+'party/public/detail/',
+        publicDetail: apiPre + 'party/public/detail/',
         //党务活动请假关联活动
-        relationOrg:apiPre+'party/leave/activitylist?type='
+        relationOrg: apiPre + 'party/leave/activitylist?type='
     },
-    moralEdu:{
+    moralEdu: {
         //班级工作
-        classInfo:apiPre+'class/info/mine',
+        classInfo: apiPre + 'class/info/mine',
         //学生干部
-        studentInfo:apiPre+'student/mine/list',
+        studentInfo: apiPre + 'student/mine/list',
         //班级课表
-        classSchedule: apiPre+'class/schedule',
+        classSchedule: apiPre + 'class/schedule',
         //学生详情
-        studentDetail: apiPre+'student/detail/',
-        myWork: apiPre+'mobile/class/schedule/my/work',
+        studentDetail: apiPre + 'student/detail/',
+        myWork: apiPre + 'mobile/class/schedule/my/work',
         //奖励表彰
-        rewardList: apiPre+'reward/list',
+        rewardList: apiPre + 'reward/list',
         //综合评价
-        evaluationList: apiPre+'quality/evaluation/list',
+        evaluationList: apiPre + 'quality/evaluation/list',
         //获取奖励
-        growthList: apiPre+'growth/files/list',
-        updateStudent:apiPre+'student/update',
+        growthList: apiPre + 'growth/files/list',
+        updateStudent: apiPre + 'student/update',
         //班级检查列表
-        classCheckList:apiPre+'class/check/list',
-        classCheckAdd:apiPre+'class/check/add',
-        classCheckDetail:apiPre+'mobile/class/check/detail/',
+        classCheckList: apiPre + 'class/check/list',
+        classCheckAdd: apiPre + 'class/check/add',
+        classCheckDetail: apiPre + 'mobile/class/check/detail/',
         //德育活动
-        moralActivityList: apiPre+'moral/activity/list',
-        moralActivityDetail: apiPre+'moral/activity/view/',
+        moralActivityList: apiPre + 'moral/activity/list',
+        moralActivityDetail: apiPre + 'moral/activity/view/',
         //学生社团
-        clubList: apiPre+'club/achievement/list',
-        clubDetail: apiPre+'club/achievement/view/',
+        clubList: apiPre + 'club/achievement/list',
+        clubDetail: apiPre + 'club/achievement/view/',
 
         //毕业生风采
-        graduateList:apiPre+'excellent/graduate/list',
-        graduateDetail:apiPre+'excellent/graduate/detail/',
+        graduateList: apiPre + 'excellent/graduate/list',
+        graduateDetail: apiPre + 'excellent/graduate/detail/',
         //未毕业班级
-        noFinishedGrade: apiPre+'grade/combo/type?type=1',
+        noFinishedGrade: apiPre + 'grade/combo/type?type=1',
         //根据年级获取班级
-        gradeClass: apiPre+'grade/classes?gradeNum=',
+        gradeClass: apiPre + 'grade/classes?gradeNum=',
         //根据年级id获取班级
-        gradeClassById:apiPre+'grade/classes/',
+        gradeClassById: apiPre + 'grade/classes/',
         //根据班级获取学生信息
-        classStudent:apiPre+'student/list',
+        classStudent: apiPre + 'student/list',
 
         //团员我发起的
-        myInitMember: apiPre+'member/apply/mine/list',
+        myInitMember: apiPre + 'member/apply/mine/list',
         //资助我发起的
-        myInitFund: apiPre+'student/funding/mine/list',
+        myInitFund: apiPre + 'student/funding/mine/list',
         //班级选择
-        classSelector: apiPre+'mobile/class/check/queryClassByGrade',
+        classSelector: apiPre + 'mobile/class/check/queryClassByGrade',
 
     },
     // 我的
-    my:{
+    my: {
         // 根据token，获取用户信息存储本地
-        myUserInfo:'framework/boot/info',
+        myUserInfo: 'framework/boot/info',
         // 用户列表
-        myList:apiPre+'user/list',
+        myList: apiPre + 'user/list',
         // 用户标签
-        tagList:apiPre+'teacher/archive/querySubjectByUserId',
+        tagList: apiPre + 'teacher/archive/querySubjectByUserId',
         // 用户详情
-        myInfo:apiPre+'user/detail/',
+        myInfo: apiPre + 'user/detail/',
         // 用户信息更新
-        myUpdate:apiPre+'user/update',
+        myUpdate: apiPre + 'user/update',
         // 角色get
-        role:'framework/admin/role/combo?type=selected',
+        role: 'framework/admin/role/combo?type=selected',
     },
     //我的待办
-    todo:{
+    todo: {
         // 列表：待处理
-        list:'flow/processInstance/todo/list',
+        list: 'flow/processInstance/todo/list',
         // 列表：抄送
-        listCopy:'flow/processInstance/copy/list',
+        listCopy: 'flow/processInstance/copy/list',
         // 列表：处理完成
-        listComplete:'flow/processInstance/complete/list',
+        listComplete: 'flow/processInstance/complete/list',
         // 模块类型
-        moduleType:apiPre+'flow/group/findAll',
+        moduleType: apiPre + 'flow/group/findAll',
         // 详情
-        detail:'flow/processInstance/detail/',
+        detail: 'flow/processInstance/detail/',
         // 审批记录
-        flowRecord:'flow/processInstance/flowRecord/',
+        flowRecord: 'flow/processInstance/flowRecord/',
         //
-        flowForm:'flow/processInstance/getForm',
+        flowForm: 'flow/processInstance/getForm',
         //获取部门
-        dept:'party/leave/getdept',
+        dept: 'party/leave/getdept',
         // 步骤图
-        processDiagram:'flow/processInstance/getProcessDiagram/'
+        processDiagram: 'flow/processInstance/getProcessDiagram/'
 
     },
-    applyFlow:{
+    applyFlow: {
         // 审批列表
-        flowList:apiPre+'mobile/flow/processInstance/getMobileProcessDiagram/',
+        flowList: apiPre + 'mobile/flow/processInstance/getMobileProcessDiagram/',
         // 同意
-        complate:'flow/processInstance/complete',
+        complate: 'flow/processInstance/complete',
         // 拒绝
-        reject:'flow/processInstance/reject',
+        reject: 'flow/processInstance/reject',
         // 撤销
-        revoke:'flow/processInstance/stopProcess',
+        revoke: 'flow/processInstance/stopProcess',
     },
     //消息
-    message:{
+    message: {
         //全部已读 
-        readAll: apiPre+'message/notice/readAll',
-         //未读条数
-        unreadCount: apiPre+'message/notice/unreadCount',
+        readAll: apiPre + 'message/notice/readAll',
+        //未读条数
+        unreadCount: apiPre + 'message/notice/unreadCount',
         //列表
-        list: apiPre+'message/notice/queryByMonth',
+        list: apiPre + 'message/notice/queryByMonth',
         //单条已读
-        readOne: apiPre+'message/notice/readOne/'
+        readOne: apiPre + 'message/notice/readOne/',
+        // 首页展示前两条
+        twoList: apiPre + 'message/notice/top?size=2'
     }
 }

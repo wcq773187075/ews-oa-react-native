@@ -15,6 +15,7 @@ import notifee, {
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { el } from 'date-fns/locale';
+import { format } from 'date-fns'
 export default function Home({ navigation, route }) {
 
 
@@ -212,7 +213,24 @@ export default function Home({ navigation, route }) {
       url: require('../../../assets/img/gzhb.png')
     }
   ]
-
+  // 获取消息通知两条
+  const [messageList, setMessageList] = useState([])
+  const getTwoMessageList = () => {
+    apiGet(Api.message.twoList).then(res => {
+      if (res.data.success) {
+        console.log('消息通知结果：', res.data.data)
+        setMessageList(res.data.data)
+      } else {
+        Alert.alert('提示', '更新失败', [
+          {
+            text: '确定',
+            onPress: () => { },
+            style: 'default',
+          },
+        ])
+      }
+    })
+  }
   // 获取常用应用  
   const [commonList, setCommonList] = useState([])
   const [param, setParam] = useState({
@@ -254,6 +272,8 @@ export default function Home({ navigation, route }) {
 
   useFocusEffect(
     React.useCallback(() => {
+      // 获取消息通知两条
+      getTwoMessageList()
       // 获取常用应用
       getCommonApplication()
       // 获取待办状态
@@ -332,7 +352,27 @@ export default function Home({ navigation, route }) {
           <SpliteLine color='#000'></SpliteLine>
           {/* 消息 */}
           <View style={styles.msgBox}>
-            <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.msgItem}>
+            {
+              messageList && messageList.map(item => {
+                return <TouchableOpacity onPress={() => navigation.navigate('ApplyInfo', {
+                  id: item.data.processInstanceId,
+                  taskId: item.data.taskId,
+                  category: 'hdqj',
+                  title: '待办详情',
+                  backPath: 'News',
+                  showBtns: ['refuse', 'agree']
+                })} style={styles.msgItem}>
+                  <View style={styles.msgLeft}>
+                    <View style={styles.msgDot}></View>
+                    <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
+                      {item.content}
+                    </Text>
+                  </View>
+                  <Text style={styles.msgDate}>{format(item.created, 'MM-dd HH:mm')}</Text>
+                </TouchableOpacity>
+              })
+            }
+            {/* <TouchableOpacity onPress={() => navigation.navigate('')} style={styles.msgItem}>
               <View style={styles.msgLeft}>
                 <View style={styles.msgDot}></View>
                 <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
@@ -349,7 +389,7 @@ export default function Home({ navigation, route }) {
                 </Text>
               </View>
               <Text style={styles.msgDate}>01-17 24:00</Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         </View>
         {/* 常用 */}
@@ -481,8 +521,8 @@ const styles = StyleSheet.create({
   },
   // 消息
   msgBox: {
-    paddingLeft: 30,
-    paddingRight: 30,
+    paddingLeft: 20,
+    paddingRight: 20,
     paddingVertical: 7,
   },
   msgItem: {

@@ -20,9 +20,9 @@ export default function ContactInfo({ navigation, route }) {
 
     const getTags = (userId) => {
         apiGet(Api.my.tagList + '?userId=' + userId).then(res => {
-            console.log('标签结果', res)
+            // console.log('标签结果', res)
             if (res.data.success) {
-                console.log('标签结果', res.data.data)
+                // console.log('标签结果', res.data.data)
                 setSubject(res.data.data.subject)
                 setPosition(res.data.data.position)
             } else {
@@ -43,7 +43,7 @@ export default function ContactInfo({ navigation, route }) {
         //职位、人员类型、性别、 民族、党务职位
         const dicts = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
         setDictList(dicts);
-        console.log('获取字典：', dictList)
+        // console.log('获取字典：', dictList)
     }
     const [detailListData, setDetailListData] = useState([
         { title: '手机号', detail: '' },
@@ -68,7 +68,7 @@ export default function ContactInfo({ navigation, route }) {
         newData[1].detail = data.roleName
         newData[2].detail = data.departmentName
 
-        console.log('ddddd', dictList)
+        // console.log('ddddd', dictList)
         // 职位
         newData[3].detail = getDictName(dictList['position'], data.position)
 
@@ -97,13 +97,14 @@ export default function ContactInfo({ navigation, route }) {
         // newData[14].detail = data.degree
 
 
-        console.log('新的对象数组：', newData)
+        // console.log('新的对象数组：', newData)
         setDetailListData(newData)
     }
     const getUserInfo = (id) => {
         apiGet(Api.my.myInfo + id).then(res => {
             if (res.data.success) {
-                console.log('获取到的个人信息：', res.data.data)
+                // console.log('获取到的个人信息id：',id)
+                // console.log('获取到的个人信息：', res.data.data)
                 const data = res.data.data
                 setUserName(data.user.name)
                 updateValue(data)
@@ -124,7 +125,7 @@ export default function ContactInfo({ navigation, route }) {
         getDict()
     }, [])
     useEffect(() => {
-        console.log('获取到的用户id:', route.params.id)
+        // console.log('获取到的用户id:', route.params.id)
         getUserInfo(route.params.id)
         getTags(route.params.id)
     }, [dictList])
@@ -141,14 +142,14 @@ export default function ContactInfo({ navigation, route }) {
                 </View>
                 <SpliteLine color='#eee'></SpliteLine>
                 <View style={styles.flagBox}>
-                    <View style={styles.flagItem}>
+                    {subject&&<View style={styles.flagItem}>
                         <Text style={styles.flagIcon} >{'\ue855'}</Text>
                         <Text style={styles.flagTitle}>{subject}</Text>
-                    </View>
-                    <View style={styles.flagItem}>
+                    </View>}
+                    {position&&<View style={styles.flagItem}>
                         <Text style={styles.flagIcon} >{'\ue855'}</Text>
                         <Text style={styles.flagTitle}>{position}</Text>
-                    </View>
+                    </View>}
                 </View>
             </View>
             <View style={styles.detailBox}>
