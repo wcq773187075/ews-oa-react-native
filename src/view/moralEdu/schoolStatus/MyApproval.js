@@ -12,6 +12,7 @@ import MyToDoList from '../../toDo/MyToDoList';
 import Processed from '../../toDo/Processed';
 import SendMe from '../../toDo/SendMe';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import SearchInput from '../../component/SearchInput';
 
 const TopTab = createMaterialTopTabNavigator();
 
@@ -70,21 +71,10 @@ export default function ToDoList({ navigation }) {
   
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-      <View style={styles.searchBox}>
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          autoFocus={false}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          placeholderTextColor="#999999"
-          underlineColorAndroid='transparent'// 下划线透明
-          onSubmitEditing={() => {
+      <SearchInput  onSubmitEditing={() => {
             toNavSearch();
           }}
-          onChangeText={(inputStr) => {toNavSearch(inputStr)}}
-        />
-      </View>
-
+          onChangeText={(inputStr) => {toNavSearch(inputStr)}} ></SearchInput>
       <MyTabs></MyTabs>
 
     </SafeAreaView>
