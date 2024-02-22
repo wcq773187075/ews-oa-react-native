@@ -59,9 +59,7 @@ export default function MyEdit({ navigation, route }) {
     const dicts = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
     setDictList(dicts);
   }
-
   useEffect(() => {
-
     getDict()
   }, [])
 
