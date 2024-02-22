@@ -43,36 +43,38 @@ const MyToDoList = ({ route, navigation }) => {
     }
 
     flowStatus = getDictName(dictList['flowStatus'], title.instanceStatus)
-    if(title.instanceStatus==='0'){
+    if (title.instanceStatus === '0') {
       // 已退回
-      flowStatusColor='#007FFF'
-    }else if(title.instanceStatus==='1'){
+      flowStatusColor = '#007FFF'
+    } else if (title.instanceStatus === '1') {
       // 审批中
-      flowStatusColor='#FF7E00'
-    }else if(title.instanceStatus==='2'){
+      flowStatusColor = '#FF7E00'
+    } else if (title.instanceStatus === '2') {
       // 已完成
-      flowStatusColor='#08B023'
-    }else if(title.instanceStatus==='3'){
+      flowStatusColor = '#08B023'
+    } else if (title.instanceStatus === '3') {
       // 已取消
-      flowStatusColor='#666666'
-    }else if(title.instanceStatus==='4'){
+      flowStatusColor = '#666666'
+    } else if (title.instanceStatus === '4') {
       // 已拒绝
-      flowStatusColor='#FF2525'
-    }else {
-      flowStatusColor='#FF7E00'
+      flowStatusColor = '#FF2525'
+    } else {
+      flowStatusColor = '#FF7E00'
     }
 
     return (
       <View style={styles.item} >
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
-          <View style={[{backgroundColor: degreeBgColor,justifyContent:'center',paddingHorizontal:5,borderRadius:15}]}><Text style={[{ color: degreeColor,fontSize: 12,textAlign:'center'}]} >{degreeTip}  </Text></View>
+          <View style={[{ backgroundColor: degreeBgColor, paddingHorizontal: 5, borderRadius: 15 }]}>
+            <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{degreeTip}</Text>
+          </View>
         </View>
         <View style={styles.view}>
-          <Text numberOfLines={1}  style={{color:"#888"}} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
+          <Text numberOfLines={1} style={{ color: "#888" }} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
 
           <View style={styles.content}>
-            <Text style={{color:"#888"}}>创建时间：{title.created}</Text>
+            <Text style={{ color: "#888" }}>创建时间：{title.created}</Text>
             <Text style={{ color: flowStatusColor, fontSize: 14 }}>{flowStatus}</Text>
           </View>
         </View>
@@ -158,8 +160,8 @@ const MyToDoList = ({ route, navigation }) => {
 
   useFocusEffect(
     React.useCallback(() => {
-        getDict();
-        listRequest();
+      getDict();
+      listRequest();
     }, [])
   );
 
@@ -259,7 +261,7 @@ const MyToDoList = ({ route, navigation }) => {
         style={styles.flatListBox}
         data={resultData}
         renderItem={renderItem}
-        keyExtractor={item => item.id+'++'+item.taskId}
+        keyExtractor={item => item.id + '++' + item.taskId}
         ItemSeparatorComponent={() => {
           return <View style={styles.separator}></View>
         }}
