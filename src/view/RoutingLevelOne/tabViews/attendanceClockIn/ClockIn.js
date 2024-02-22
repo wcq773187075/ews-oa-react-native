@@ -327,7 +327,6 @@ export default function ClockIn({navigation}) {
    * 打卡接口
    */
   const fetchClock = async () => {
-    console.log('存储的打卡时间', pressClockTime);
     // 关闭早退或迟到打卡提示弹窗
     setModalVisible(false);
     // 点击下班打卡时，如果还不到点，一般要做个提示
@@ -336,6 +335,8 @@ export default function ClockIn({navigation}) {
       clockTime: clockInfo.currentClockTime,
       clockType: clockInfo.currentType,
       realClockTime: pressClockTime.substring(0, 5),
+      longitude:lonLat.longitude,//经度
+      latitude:lonLat.latitude,//维度
     };
     console.log('打卡请求参数', params);
 
@@ -359,18 +360,10 @@ export default function ClockIn({navigation}) {
 
     // 登录页面超过五分钟才调用接口重新校验校验
     const waitTIme = 5 * 60;
-    console.log(pageEntryTime.getTime());
-    console.log(new Date().getTime());
 
     // 是否超过五分钟
     const isOverFiveMinutes = Math.abs(new Date().getTime()/1000 - new Date(pageEntryTime).getTime()/1000)>waitTIme?true:false;
-
-    console.log(Math.abs(new Date().getTime()/1000 - new Date(pageEntryTime).getTime()/1000));
-
-    console.log(isOverFiveMinutes);
-
     if (isOverFiveMinutes) {
-      console.log(1,new Date());
       // 获取最新的当前位置
       const location = await getPosition();
       // 如果拿不到位置则不能打卡
@@ -394,7 +387,6 @@ export default function ClockIn({navigation}) {
         }
       }
     } else {
-      console.log(2,new Date());
       // 用进入页面时存储的位置
       if (!lonLat.longitude || !lonLat.latitude) {
         Alert.alert('提示', '获取位置失败，无法打卡');
@@ -424,8 +416,6 @@ export default function ClockIn({navigation}) {
       hours: clockInfo.currentClockTime.split(':')[0],
       minutes: clockInfo.currentClockTime.split(':')[1],
     }); // 理应打卡时间
-    console.log('eventTime1',eventTime1);
-    console.log('eventTime2',eventTime2);
     let clockState = 'normal';
     // 上班打卡
     if (clockInfo.currentType == 'in') {
@@ -473,10 +463,9 @@ export default function ClockIn({navigation}) {
         clockState: 'normal',
       });
     }
-    console.log(3,new Date());
 
     // 打卡接口调用
-    fetchClock(currentTime);
+    fetchClock();
   };
 
   /**
