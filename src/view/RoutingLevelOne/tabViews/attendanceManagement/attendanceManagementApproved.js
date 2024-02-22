@@ -15,7 +15,8 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
     let degreeTip = ''
     let degreeColor = ''
     let degreeBgColor = ''
-    let stateColor = '#FF7E00'
+    let flowStatus = ''
+    let flowStatusColor = ''
 
     degreeTip = getDictName(dictList['urgencyDegree'], title.urgencyDegree)
     if (title.urgencyDegree === '0') {
@@ -29,18 +30,41 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
       degreeBgColor = '#E0E8FC'
     }
 
+    flowStatus = getDictName(dictList['flowStatus'], title.instanceStatus)
+    if(title.instanceStatus==='0'){
+      // 已退回
+      flowStatusColor='#007FFF'
+    }else if(title.instanceStatus==='1'){
+      // 审批中
+      flowStatusColor='#FF7E00'
+    }else if(title.instanceStatus==='2'){
+      // 已完成
+      flowStatusColor='#08B023'
+    }else if(title.instanceStatus==='3'){
+      // 已取消
+      flowStatusColor='#666666'
+    }else if(title.instanceStatus==='4'){
+      // 已拒绝
+      flowStatusColor='#FF2525'
+    }else {
+      flowStatusColor='#FF7E00'
+    }
+
     return (
       <View style={styles.item} >
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
-          <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
+          {/* <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text> */}
+          <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
+            <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{degreeTip}</Text>
+          </View>
         </View>
         <View style={styles.view}>
-          <Text numberOfLines={1} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
+          <Text numberOfLines={1} style={{color:"#888"}} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
 
           <View style={styles.content}>
-            <Text>创建时间：{title.created}</Text>
-            <Text style={{ color: stateColor, fontSize: 14 }}>{getDictName(dictList['flowStatus'], title.instanceStatus)}</Text>
+            <Text style={{color:"#888"}}>创建时间：{title.created}</Text>
+            <Text style={{ color: flowStatusColor, fontSize: 14 }}>{flowStatus}</Text>
           </View>
         </View>
 
