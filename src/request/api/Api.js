@@ -1,5 +1,9 @@
 const apiPre='oa/'; 
 export default Api={
+    addressTel:{// 通讯录
+        list:apiPre+'mobile/address/book/list',   
+        search: apiPre+'mobile/address/book/queryByName'    
+    },
     application:{//应用管理
         // 所有应用        
         allApp:apiPre+'mobile/menu/getMenus',
@@ -90,10 +94,14 @@ export default Api={
         myUserInfo:'framework/boot/info',
         // 用户列表
         myList:apiPre+'user/list',
+        // 用户标签
+        tagList:apiPre+'teacher/archive/querySubjectByUserId',
         // 用户详情
-        myInfo:apiPre+'user/detail',
+        myInfo:apiPre+'user/detail/',
         // 用户信息更新
         myUpdate:apiPre+'user/update',
+        // 角色get
+        role:'framework/admin/role/combo?type=selected',
     },
     //我的待办
     todo:{

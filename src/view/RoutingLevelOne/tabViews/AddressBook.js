@@ -1,35 +1,63 @@
 // 通讯录
-import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { apiPost,apiGet } from '../../../request/http'
+import Api from '../../../request/api/Api'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
   return surname
 }
 export default function AddressBook({navigation}) {
-
-  const [inputStr, setInputStr] = useState('')
-  const toNavSearch = (inputStr) => {
-    setInputStr(inputStr)
+  const [parentId,setParentId]=useState('')
+  const [name,setName] = useState('')
+  const getAlllist=()=>{
+    apiGet(Api.addressTel.list+'?parentId='+parentId).then(res=>{
+      if(res.data.success){
+        console.log('通讯录：',JSON.stringify(res.data.data))
+        setCallData(res.data.data)
+      }else{
+        Alert.alert(res.data.msg)
+      }
+    })
   }
+  useEffect(()=>{
+    getAlllist()
+  },[parentId])
 
-  const [callData, setCallData] = useState([
-    { name: '党政办公室', tree: true, num: 3, id: '1' },
-    { name: '人事办公室', tree: true, num: 5, id: '2' },
-    { name: '德育处', tree: true, num: 6, id: '3' },
-    { name: '张可欣', tree: false, num: 1, id: '4' }
-  ])
+  // // 输入框查询
+  // const getListByName=()=>{
+  //   apiGet(Api.addressTel.list+'?name='+name).then(res=>{
+  //     if(res.data.success){
+  //       console.log('通讯录：',JSON.stringify(res.data.data))
+  //       setCallData(res.data.data)
+  //     }else{
+  //       Alert.alert(res.data.msg)
+  //     }
+  //   })
+  // }
+  // const [inputStr, setInputStr] = useState('')
+  // const toNavSearch = (inputStr) => {
+  //   setInputStr(inputStr)
+  // }
+  // useEffect(()=>{
+  //   getListByName()
+  // },[inputStr])
+
+  const [callData, setCallData] = useState([])
   const [crumbs, setCrumbs] = useState([
-    { name: '总览', tree: true, num: 3, id: '0' }
+    { name: '总览', dept: true, num: 0, id: '', }
   ])
   //点击树节点后，面包屑更改 
   const toSetCrumb = (item) => {
     const index = crumbs.findIndex(obj => obj.id === item.id);
     if (index === -1) {
       let newCrumbs = [...crumbs, item]
+      console.log(newCrumbs)
       setCrumbs(newCrumbs)
       // 请求接口，获取最新的通讯录数据
+      setParentId(item.id)
     } 
   }
   // 点击面包屑导航后，获取数据
@@ -39,6 +67,7 @@ export default function AddressBook({navigation}) {
       let newCrumbs = crumbs.slice(0,index+1)
       setCrumbs(newCrumbs)
       // 请求接口，获取最新的通讯录数据
+      setParentId(item.id)
     }
   }
   // 跳转联系人详情页面
@@ -49,18 +78,17 @@ export default function AddressBook({navigation}) {
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={styles.searchBox}>
+        
         <TextInput placeholder='搜索'
           style={styles.input}
           autoFocus={false}
           clearButtonMode='while-editing'
           returnKeyType='search'
           placeholderTextColor="#999999"
-          underlineColorAndroid='transparent'// 下划线透明
-          onSubmitEditing={() => {
-            toNavSearch();
-          }}
-          onChangeText={(inputStr) => { toNavSearch(inputStr) }}
+          underlineColorAndroid='transparent'// 下划线透明       
+          onFocus={()=>{navigation.navigate('AddressBookSearch')}}
         />
+       
         <View style={styles.crumbBox}>
           {
             crumbs ? crumbs.map((item, index) => {
@@ -77,7 +105,7 @@ export default function AddressBook({navigation}) {
       <ScrollView style={[styles.contentBox]}>
         {
           callData ? callData.map((item, index) => {
-            if (item.tree) {
+            if (item.dept) {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toSetCrumb(item) }}>
                   <Text style={styles.folder} >{'\ue856'}</Text>
@@ -87,7 +115,7 @@ export default function AddressBook({navigation}) {
             } else {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={()=>{toContactInfo(item)}}>
-                 <View  style={styles.surname}><Text style={{color:'white'}}>{getSurname('张可欣')}</Text></View> 
+                 <View  style={styles.surname}><Text style={{color:'white'}}>{getSurname(item.name)}</Text></View> 
                   <Text style={styles.nameBox}>{item.name}</Text>
                 </TouchableOpacity>
               </View>

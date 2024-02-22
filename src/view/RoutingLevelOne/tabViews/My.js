@@ -5,8 +5,9 @@ import SpliteLine from '../../component/SpliteLine'
 import DetailItem from '../../component/DetailItem'
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
-import { apiPost } from '../../../request/http';
+import { apiGet, apiPost } from '../../../request/http';
 import { getDictName, getDictValueList } from '../../../request/api/dict';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -16,12 +17,35 @@ export const getSurname = (str) => {
 
 export default function My({ navigation }) {
   const [userName, setUserName] = useState('')
-  const [id,setId] =useState('')
+  const [id, setId] = useState('')
 
+  // 获取用户标签
+  const [subject,setSubject]=useState('')
+  const [position,setPosition] = useState('')
+
+  const getTags = (userId)=>{
+    apiGet(Api.my.tagList+'?userId='+userId).then(res=>{
+      console.log('标签结果',res)
+      if(res.data.success){
+        console.log('标签结果',res.data.data)
+        setSubject(res.data.data.subject)
+        setPosition(res.data.data.position)
+      }else{
+        Alert.alert('提示', '获取信息失败', [
+          {
+            text: '确定',
+            onPress: () => { },
+            style: 'default',
+          },
+        ]);
+
+      }
+    })
+  }
   // 获取用户信息
   const getUserInfo = async () => {
     // 职位、人员类型、 政治面貌
-    const dictValueList = await getDictValueList(['position', 'staffType', 'politicalStatus'])  
+    const dictValueList = await getDictValueList(['position', 'staffType', 'politicalStatus'])
     let userInfoDetail = await Storage.get('userInfo')
     setUserName(userInfoDetail.name)
 
@@ -35,17 +59,20 @@ export default function My({ navigation }) {
 
     if (res.data.success) {
       let resData = res.data.data
-      if (resData.result.length > 0) { 
+      if (resData.result.length > 0) {
         //用户id  
-        setId(resData.result[0].id)
+        let userId = resData.result[0].id
+        
+        setId(userId)
+        getTags(userId)  
         let userInfo = resData.result[0]
         let position = getDictName(dictValueList['position'], userInfo.position)
         let staffType = getDictName(dictValueList['staffType'], userInfo.staffType)
         let politicalStatus = getDictName(dictValueList['politicalStatus'], userInfo.politicalStatus)
         let phone = userInfo['user'].phone
-       
+
         setDetailListData([
-          { title: '手机号', detail: phone},
+          { title: '手机号', detail: phone },
           { title: '角色', detail: userInfo.roleName },
           { title: '部门', detail: userInfo.departmentName },
           { title: '职位', detail: position },
@@ -61,10 +88,22 @@ export default function My({ navigation }) {
   //数据展示列表 
   const [detailListData, setDetailListData] = useState([])
 
-  useEffect(() => {
-    // 获取详情
-    getUserInfo()    
-  }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      // 获取详情
+      getUserInfo()      
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => { };
+    }, [])
+  )
+
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     getTags(userId)   
+  //     // 返回一个清理函数，这里不需要所以返回空函数
+  //     return () => { };
+  //   }, [id]
+  // )
 
 
   // 跳转编辑页面
@@ -80,7 +119,7 @@ export default function My({ navigation }) {
       <View style={styles.descTopBox}>
         <View style={styles.nameBox}>
           <View style={styles.leftNameBox}>
-            <View  style={styles.surname}><Text style={{color:'white'}}>{getSurname(userName)}</Text></View>
+            <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>
             <Text style={styles.name}>{userName}</Text>
           </View>
           <TouchableOpacity onPress={() => { toEditContact(id) }}>
@@ -91,7 +130,11 @@ export default function My({ navigation }) {
         <View style={styles.flagBox}>
           <View style={styles.flagItem}>
             <Text style={styles.flagIcon} >{'\ue855'}</Text>
-            <Text style={styles.flagTitle}>2021级1班班主任</Text>
+            <Text style={styles.flagTitle}>{subject}</Text>
+          </View>
+          <View style={styles.flagItem}>
+            <Text style={styles.flagIcon} >{'\ue855'}</Text>
+            <Text style={styles.flagTitle}>{position}</Text>
           </View>
         </View>
       </View>
@@ -105,7 +148,7 @@ export default function My({ navigation }) {
         }
       </View>
       <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
-        <View style={styles.outLoginText}><Text style={{color:'white'}} >退出登录</Text></View>
+        <View style={styles.outLoginText}><Text style={{ color: 'white' }} >退出登录</Text></View>
       </TouchableOpacity>
     </ScrollView>
   )
@@ -205,7 +248,8 @@ const styles = StyleSheet.create({
   outLoginBox: {
     display: 'flex',
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
+    marginBottom:20
   },
   outLoginText: {
     height: 32,

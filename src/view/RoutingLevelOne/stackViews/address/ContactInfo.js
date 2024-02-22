@@ -1,7 +1,10 @@
-import { ScrollView, StyleSheet, Text, View, TouchableOpacity } from 'react-native'
-import React, { useState } from 'react'
+import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Alert } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import SpliteLine from '../../../component/SpliteLine'
 import DetailItem from '../../../component/DetailItem'
+import { apiGet } from '../../../../request/http'
+import Api from '../../../../request/api/Api'
+import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict'
 
 export const getSurname = (str) => {
     let surname = str.substring(0, 1)
@@ -9,39 +12,143 @@ export const getSurname = (str) => {
 }
 
 
-export default function ContactInfo({ navigation }) {
+export default function ContactInfo({ navigation, route }) {
+    const [userName, setUserName] = useState('')
+    // 获取用户标签
+    const [subject, setSubject] = useState('')
+    const [position, setPosition] = useState('')
+
+    const getTags = (userId) => {
+        apiGet(Api.my.tagList + '?userId=' + userId).then(res => {
+            console.log('标签结果', res)
+            if (res.data.success) {
+                console.log('标签结果', res.data.data)
+                setSubject(res.data.data.subject)
+                setPosition(res.data.data.position)
+            } else {
+                Alert.alert('提示', '获取信息失败', [
+                    {
+                        text: '确定',
+                        onPress: () => { },
+                        style: 'default',
+                    },
+                ]);
+
+            }
+        })
+    }
+    // 所用到的字典
+    const [dictList, setDictList] = useState([]);
+    const getDict = async () => {
+        //职位、人员类型、性别、 民族、党务职位
+        const dicts = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
+        setDictList(dicts);
+        console.log('获取字典：', dictList)
+    }
     const [detailListData, setDetailListData] = useState([
-        { title: '手机号', detail: '15066037939' },
-        { title: '角色', detail: '15066037939' },
-        { title: '部门', detail: '15066037939' },
-        { title: '职位', detail: '2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任2021级1班班主任' },
-        { title: '人员类型', detail: '15066037939' },
-        { title: '政治面貌', detail: '15066037939' },
-        { title: '籍贯', detail: '15066037939' },
-        { title: '性别', detail: '15066037939' },
-        { title: '出生日期', detail: '15066037939' },
-        { title: '身份证号', detail: '15066037939' },
-        { title: '民族', detail: '15066037939' },
-        { title: '毕业院校', detail: '15066037939' },
-        { title: '专业', detail: '15066037939' },
-        { title: '学历', detail: '15066037939' },
-        { title: '学位', detail: '15066037939' },
+        { title: '手机号', detail: '' },
+        { title: '角色', detail: '' },
+        { title: '部门', detail: '' },
+        { title: '职位', detail: '' },
+        { title: '人员类型', detail: '' },
+        { title: '政治面貌', detail: '' },
+        { title: '籍贯', detail: '' },
+        { title: '性别', detail: '' },
+        { title: '出生日期', detail: '' },
+        { title: '身份证号', detail: '' },
+        { title: '民族', detail: '' },
+        { title: '毕业院校', detail: '' },
+        { title: '专业', detail: '' },
+        { title: '学历', detail: '' },
+        { title: '学位', detail: '' },
     ])
+    const updateValue = (data) => {
+        let newData = [...detailListData]
+        newData[0].detail = data.user.phone
+        newData[1].detail = data.roleName
+        newData[2].detail = data.departmentName
+
+         console.log('ddddd',dictList)
+        // 职位
+        newData[3].detail = getDictName(dictList['position'], data.position)
+
+        // 人员类型
+        newData[4].detail = getDictName(dictList['staffType'], data.staffType)
+
+        // 政治面貌
+        newData[5].detail = getDictName(dictList['politicalStatus'], data.politicalStatus)
+
+        // 籍贯
+        newData[6].detail = data.birthPlace
+        // 性别
+        newData[7].detail = getDictName(dictList['sex'], data.sex)
+        // 出生日期
+        newData[8].detail = data.birthDate
+        // 身份证号
+        newData[9].detail = data.idCard
+        // 民族
+        newData[10].detail = getDictName(dictList['nation'], data.nation)
+        // 毕业院校
+        newData[11].detail = data.graduationSchool
+        // 专业
+        newData[12].detail = data.major
+        // 学历
+        newData[13].detail = data.education
+        // 学位
+        newData[14].detail = data.degree
+
+
+        console.log('新的对象数组：', newData)
+        setDetailListData(newData)
+    }
+    const getUserInfo = (id) => {
+        apiGet(Api.my.myInfo + id).then(res => {
+            if (res.data.success) {
+                console.log('获取到的个人信息：', res.data.data)
+                const data = res.data.data
+                setUserName(data.user.name)
+                updateValue(data)
+            } else {
+                Alert.alert('提示', '获取信息失败', [
+                    {
+                        text: '确定',
+                        onPress: () => { },
+                        style: 'default',
+                    },
+                ]);
+
+            }
+        })
+    }
+
+    useEffect(() => {
+        getDict()
+    }, [])
+    useEffect(() => {
+        console.log('获取到的用户id:', route.params.id)
+        getUserInfo(route.params.id)
+        getTags(route.params.id)
+    }, [dictList])
+
 
     return (
         <ScrollView style={styles.contentBody}>
             <View style={styles.descTopBox}>
                 <View style={styles.nameBox}>
                     <View style={styles.leftNameBox}>
-                        <Text style={styles.surname}>{getSurname('张可欣')}</Text>
-                        <Text style={styles.name}>张可欣</Text>
+                        <Text style={styles.surname}>{getSurname(userName)}</Text>
+                        <Text style={styles.name}>{userName}</Text>
                     </View>
                 </View>
                 <SpliteLine color='#eee'></SpliteLine>
                 <View style={styles.flagBox}>
                     <View style={styles.flagItem}>
                         <Text style={styles.flagIcon} >{'\ue855'}</Text>
-                        <Text style={styles.flagTitle}>2021级1班班主任</Text>
+                        <Text style={styles.flagTitle}>{subject}</Text>
+                    </View>
+                    <View style={styles.flagItem}>
+                        <Text style={styles.flagIcon} >{'\ue855'}</Text>
+                        <Text style={styles.flagTitle}>{position}</Text>
                     </View>
                 </View>
             </View>
