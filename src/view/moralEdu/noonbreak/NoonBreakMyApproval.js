@@ -8,6 +8,7 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import NoonBreakApproval from './NoonBreakApproval';
+import SearchInput from '../../component/SearchInput';
 
 const TopTab = createMaterialTopTabNavigator();
 
@@ -25,20 +26,10 @@ export default function NoonBreakMyApproval({ navigation }) {
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-      <View style={styles.searchBox}>
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          autoFocus={false}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          placeholderTextColor="#999999"
-          underlineColorAndroid='transparent'// 下划线透明
-          onSubmitEditing={() => {
+      <SearchInput  onSubmitEditing={() => {
             toNavSearch(inputStr);
           }}
-          onChangeText={(inputStr) => { setInputStr(inputStr) }}
-        />
-      </View>
+          onChangeText={(inputStr) => { setInputStr(inputStr) }}></SearchInput>
       <SearchContext.Provider value={{ inputStr, setInputStr }}>
         <TopTab.Navigator screenOptions={{
           tabBarScrollEnabled: false,

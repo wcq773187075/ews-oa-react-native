@@ -7,6 +7,7 @@ import { apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import PickerItem from '../../component/PickerItem';
 import { useFocusEffect } from '@react-navigation/native';
+import SearchInput from '../../component/SearchInput';
 
 const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
@@ -174,22 +175,12 @@ const renderLoadMoreView = () => {
   }
   return (
       <View>
-        <View style={{backgroundColor:'white', marginBottom:10}}>
-          <TextInput placeholder='搜索'
-              style={styles.input}
-              clearButtonMode='while-editing'
-              returnKeyType='search'
-              underlineColorAndroid='transparent'// 下划线透明
-              onChangeText={(val) => {
+        <SearchInput        onChangeText={(val) => {
                 setInputValue(val);
                 toSearch(val)
               }
-              }
-              onSubmitEditing={() => {
-                toSearch(inputValue);
-              }}
-          />
-        </View>
+              }></SearchInput>
+
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
               setExample((old)=>{old.instanceStatus=text;return old;});

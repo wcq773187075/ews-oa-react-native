@@ -3,6 +3,7 @@ import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions
 import RNPickerSelect from 'react-native-picker-select';
 import {apiGet, apiPost} from '../../../request/http';
 import BottomLine from '../../component/BottomLine';
+import SearchInput from '../../component/SearchInput';
 
 const DATA = [
   {
@@ -195,17 +196,10 @@ const renderLoadMoreView = () => {
   }
   return (
       <View>
-        <View style={{backgroundColor:'white', marginBottom:10}}>
-          <TextInput placeholder='搜索'
-              style={styles.input}
-              autoFocus={false}
-              clearButtonMode='while-editing'
-              returnKeyType='search'
-              onSubmitEditing={() => {
+        <SearchInput  onSubmitEditing={() => {
                   toSearch("abcd");
-              }}
-          />
-        </View>
+              }}></SearchInput>
+
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem  name={auditStatus} title='审批状态'></PickerItem>
           <PickerItem name={emergency} title='紧急程度'></PickerItem>

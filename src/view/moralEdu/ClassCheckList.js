@@ -9,6 +9,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
 import { getDictName, getDictValueList } from '../../request/api/dict';
+import SearchInput from '../component/SearchInput';
 
 const ClassCheckList = ({navigation}) => {
   const [loadingMore, setLoadingMore] = useState(false)
@@ -162,21 +163,11 @@ const ClassCheckList = ({navigation}) => {
   };
   return (
     <View>
-      <View style={styles.search}>
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          // autoFocus={true}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          // placeholderTextColor="#6435c9"// = hint color
-          underlineColorAndroid='transparent'// 下划线透明
-          onChangeText={(val)=>{
+        <SearchInput           onChangeText={(val)=>{
             // setInputValue(val);
             toSearch(val)
-          }
-        }
-        ></TextInput>
-      </View>
+          }}></SearchInput>
+
 
       <FlatList
         style={{ marginBottom: 100  }}
