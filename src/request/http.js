@@ -23,7 +23,7 @@ function setAuthHeader(token) {
 
 export const apiGet = async function (url, params) {
   try {
-    console.log('doget:',url)
+    // console.log('doget:',url)
     setAuthHeader(await Storage.get('EWS_Token_RN'))
     return await axios({
       method: 'get',
@@ -32,15 +32,15 @@ export const apiGet = async function (url, params) {
       headers: headersConfig,
     });
   } catch (error) {
-    console.log('Error in GET request: ', error);
+    // console.log('Error in GET request: ', error);
     throw new Error(error);
   }
 };
 
 export const apiPost = async function (url, data) {
   try {
-    console.log('dopost:',url)
-    console.log(data);
+    // console.log('dopost:',url)
+    // console.log(data);
     setAuthHeader(await Storage.get('EWS_Token_RN'))
     return await axios({
       method: 'post',

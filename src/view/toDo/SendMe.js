@@ -8,6 +8,7 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/
 import Api from '../../request/api/Api';
 import { apiGet, apiPost } from '../../request/http';
 import PickerItem from '../component/PickerItem';
+import { useFocusEffect } from '@react-navigation/native';
 
 const SendMe = ({ route, navigation }) => {
 
@@ -136,6 +137,13 @@ const SendMe = ({ route, navigation }) => {
     getDict();
     listRequest();
   }, [])
+  
+  useFocusEffect(
+    React.useCallback(() => {
+        getDict();
+        listRequest();
+    }, [])
+  );
 
   useEffect(()=>{
     setParam((old) => { old.example = example; return old })

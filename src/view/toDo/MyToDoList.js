@@ -12,6 +12,17 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native'
 
 const MyToDoList = ({ route, navigation }) => {
 
+  const [isNeedRefresh, setIsNeedRefresh] = useState(false)
+
+  // console.log('返回的参数----：',route.params.isControlBack)
+  // setIsNeedRefresh(route.params.isControlBack)
+
+  // useFocusEffect(()=>{
+  //   getDict();
+  //   listRequest();
+  // },[route.params.isControlBack])
+
+
   const Item = ({ title }) => {
     let degreeTip = ''
     let degreeColor = ''
@@ -75,57 +86,20 @@ const MyToDoList = ({ route, navigation }) => {
     example: example
   })
 
-  // console.log(route)
-  // if (route.params) {
-  //   const { inputStr } = route.params;
-  //   console.log('子页面结果',inputStr)
-  //   setExample({ ...example, itemTitle: inputStr })
-  // }
   const { inputStr } = useContext(route.params.SearchContext);
-  useEffect(()=>{
-    console.log(11111,route.params);
-    if(route.params){
-        // const inputStr  = route.params.inputStr;
-        console.log('子页面收到的：', inputStr)
-        if (example.itemTitle != inputStr) {
-          setExample({ ...example, itemTitle: inputStr })
-          setParam((old) => { old.example = example; return old })
-          // setParam((old) => { old.page = 1; return old; })
-          toSearch()
-        }
-  
-     
-    }    
-  },[inputStr])
-  // useEffect(() => {
-  //   if (route.params) {
-  //     const { inputStr } = route.params;
-  //     console.log('子页面收到的：', inputStr)
-  //     if (example.itemTitle != inputStr) {
-  //       setExample({ ...example, itemTitle: inputStr })
-  //       setParam((old) => { old.example = example; return old })
-  //       // setParam((old) => { old.page = 1; return old; })
-  //       toSearch()
-  //     }
-  //   }
-  //   // navigation.addListener('tabPress', (e) => {
-  //   //   // 禁止默认行为
-  //   //   e.preventDefault();
-  //   //   console.log('监听tabs:',JSON.stringify(e));
-      
-  //   //   // const route = e.state.routes[e.state.index];  
-
-  //   //   const inputStr = props.route.params.inputStr; // 获取子路由的参数  
-  //   //   console.log(inputStr); // 打印参数  
-
-    
-  //   //   // const { inputStr } = route.params;
-  //   //   // 禁止默认行为
-  //   //   // e.preventDefault();
-     
-  //   // });
-  // },[route.params]);
-
+  useEffect(() => {
+    // console.log(11111,route.params);
+    if (route.params) {
+      // const inputStr  = route.params.inputStr;
+      // console.log('子页面收到的：', inputStr)
+      if (example.itemTitle != inputStr) {
+        setExample({ ...example, itemTitle: inputStr })
+        setParam((old) => { old.example = example; return old })
+        // setParam((old) => { old.page = 1; return old; })
+        toSearch()
+      }
+    }
+  }, [inputStr])
 
   // setExample({...example,category:''})
   const listRequest = (type) => {
@@ -159,6 +133,15 @@ const MyToDoList = ({ route, navigation }) => {
     listRequest();
   }, [])
 
+
+
+  useFocusEffect(
+    React.useCallback(() => {
+        getDict();
+        listRequest();
+    }, [])
+  );
+
   useEffect(() => {
     setParam((old) => { old.example = example; return old })
   }, [example])
@@ -166,14 +149,14 @@ const MyToDoList = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      console.log("id:"+item.id+",taskId:"+item.taskId)
+      // console.log("id:"+item.id+",taskId:"+item.taskId)
       navigation.navigate('ApplyInfo', {
         id: item.id,
         taskId: item.taskId,
         category: 'hdqj',
         title: '请假申请',
         backPath: 'ToDoList',
-        showBtns:['refuse','agree']
+        showBtns: ['refuse', 'agree']
       })
     }} >
       <Item title={item} />
@@ -194,27 +177,7 @@ const MyToDoList = ({ route, navigation }) => {
     listRequest(false);
 
   };
-  // const toSearch = (title) => {
-  //   if (title != '') {
-  //     setParam((old) => {
-  //       old.query = []
-  //       old.query.push({
-  //         fieldName: 'title',
-  //         value: title,
-  //         operator: 'LIKE'
-  //       })
-  //       old.page = 1;
-  //       return old;
-  //     })
-  //   } else {
-  //     setParam((old) => {
-  //       old.query = []
-  //       old.page = 1;
-  //       return old;
-  //     })
-  //   }
-  //   listRequest(false);
-  // };
+
   const renderLoadMoreView = () => {
     return (
       <View>
@@ -257,7 +220,7 @@ const MyToDoList = ({ route, navigation }) => {
 
 
       {/* setParam((old) => { old.example = example; return old }) */}
-        <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
+      <View style={[styles.pickers, Platform.OS == 'ios' && { paddingVertical: 15 }]}>
         {/* setExample({ ...example, instanceStatus: text }); */}
         {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {

@@ -139,6 +139,11 @@ export default function ReportWrite({  }) {
                     <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}></TextInput>
                 </View>
                 <View style={styles.empty} />
+                <View style={[styles.background]}>
+                    <View style={[styles.label]}><Text style={styles.lableFont}>其它事项</Text></View>
+                    <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}></TextInput>
+                </View>
+                <View style={styles.empty} />
                 {/* 附件说明 */}
                 <TouchableOpacity
                     style={[styles.formItem]}

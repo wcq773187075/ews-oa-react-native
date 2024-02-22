@@ -34,35 +34,10 @@ const SearchContext = React.createContext();
 export default function ToDoList({ navigation }) {
   const [currentRoute, setCurrentRoute] = useState('待处理')
 
-  // useEffect(() => {
-  //   navigation.addListener('tabPress', (e) => {
-  //     e.preventDefault();
-  //     // console.log('监听tabs:',JSON.stringify(e));
-  //     // console.log('e.target:-----',e.target)
-
-  //     // Prevent default behavior
-  //     // e.preventDefault();
-
-  //     // Do something manually
-  //     // ...
-  //   });
-  // },[]);
-
-  // navigation.addListener('tabPress', (e) => {
-
-  //   console.log(e);
-  //   // Prevent default behavior
-  //   // e.preventDefault();
-
-  //   // Do something manually
-  //   // ...
-  // });
-
-
   const [inputStr, setInputStr] = useState('')
   const toNavSearch = (inputStr) => {
     setInputStr(inputStr)
-    console.log('父页面结果：', inputStr)
+    // console.log('父页面结果：', inputStr)
     // navigation.navigate('待处理',{inputStr:inputStr})
     // navigation.navigate('已处理',{inputStr:inputStr})
     // navigation.navigate('抄送我',{inputStr:inputStr})
