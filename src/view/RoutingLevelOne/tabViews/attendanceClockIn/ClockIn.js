@@ -575,6 +575,7 @@ export default function ClockIn({navigation}) {
           if (distanceLocation.data.locations) {
             let locations = distanceLocation.data.locations.split(',');
             if (locations.length == 2) {
+              console.log('获取到了经纬度');
               setLonLat({
                 longitude: locations[0],
                 latitude: locations[1],
@@ -752,8 +753,16 @@ export default function ClockIn({navigation}) {
               <Text style={styles.topIconText}>{clockInfo.username[0]}</Text>
             </View>
             <View>
-              <View>
+              <View  style={styles.topNameAndLocation}>
                 <Text style={styles.topNameText}>{clockInfo.username}</Text>
+                <View >
+                  {/* <Text style={styles.topLocationText}>
+                    
+                  </Text> */}
+                  <Text >
+                      {lonLat.longitude},{lonLat.latitude}
+                    </Text>
+                </View>
               </View>
               <View>
                 <Text style={styles.topPositionText}>
@@ -931,7 +940,14 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
   },
+  topNameAndLocation: {
+    display:'flex',
+    justifyContent:'space-between',
+    flexDirection:'row',
+  },
+  topLocationText:{
 
+  },
   topNameText: {
     color: '#101010',
     fontSize: 16,
