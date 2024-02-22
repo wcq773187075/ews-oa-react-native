@@ -43,7 +43,7 @@ export default function ContactInfo({ navigation, route }) {
         //职位、人员类型、性别、 民族、党务职位
         const dicts = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
         setDictList(dicts);
-        console.log('获取字典：', dicts)
+        console.log('获取字典：', dictList)
     }
     const [detailListData, setDetailListData] = useState([
         { title: '手机号', detail: '' },
@@ -67,6 +67,8 @@ export default function ContactInfo({ navigation, route }) {
         newData[0].detail = data.user.phone
         newData[1].detail = data.roleName
         newData[2].detail = data.departmentName
+
+         console.log('ddddd',dictList)
         // 职位
         newData[3].detail = getDictName(dictList['position'], data.position)
 
@@ -126,7 +128,7 @@ export default function ContactInfo({ navigation, route }) {
         console.log('获取到的用户id:', route.params.id)
         getUserInfo(route.params.id)
         getTags(route.params.id)
-    }, [])
+    }, [dictList])
 
 
     return (

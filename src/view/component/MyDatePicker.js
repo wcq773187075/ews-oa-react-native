@@ -56,7 +56,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt}
                         <TouchableOpacity onPress={confirm} style={{ padding: 15 }}><Text style={{ color: '#007EFF', fontSize: 15 }}>确定</Text></TouchableOpacity>
                     </View>
                     <DatePicker
-                        style={{ height: 260 }}
+                        style={{ height: 260,justifyContent:'center',alignItems:'center' }}
                         mode={mode?mode:'datetime'}
                         date={selectedDate}
                         locale='zh-CN'
