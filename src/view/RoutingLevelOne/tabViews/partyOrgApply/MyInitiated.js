@@ -6,6 +6,7 @@ import BottomLine from '../../../component/BottomLine';
 import { dictWithLabel, getDictName,getDictValueList, transLabel } from '../../../../request/api/dict';
 import Api from '../../../../request/api/Api';
 import PickerItem from '../../../component/PickerItem';
+import SearchInput from '../../../component/SearchInput';
 
 const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
@@ -37,7 +38,7 @@ const MyInitiated =({navigation})=>{
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>活动类型：{getDictName(dictList['partyLeaveType'], title.processVars.orgType)}</Text>
+          <Text style={styles.word}>活动类型：{getDictName(dictList['partyLeaveType'], title.processVars.type)}</Text>
           <View style={styles.content}>
               <Text style={styles.word}>申请时间：{title.processVars.activeDate}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
@@ -100,19 +101,17 @@ const MyInitiated =({navigation})=>{
     }, [])
   )
   // 传入路由名称，跳转
-  const navigationGo = (path, id) => {
-    if (path) {
-      navigation.navigate('ApplyInfo', {
-        id: id,
-        taskId: taskId==null?'':taskId,
-        category: 'hdqj',
-        title: '党务活动请假申请',
-        backPath: 'OrgLeave',
-      })
-    }
+  const navigationGo = (id,taskId) => {
+    navigation.navigate('ApplyInfo', {
+      id: id,
+      taskId: taskId==null?'':taskId,
+      category: 'hdqj',
+      title: '党务活动请假申请',
+      backPath: 'OrgLeave',
+    })
   };
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={()=>{navigationGo('NoonBreakDetail', item.id)}}><Item title={item} /></TouchableOpacity>
+    <TouchableOpacity onPress={()=>{navigationGo(item.id,item.taskId)}}><Item title={item} /></TouchableOpacity>
   );
   const loadData=()=> {
     setLoading(true);
@@ -183,21 +182,17 @@ const renderLoadMoreView = () => {
   }
   return (
       <View>
-        <View style={{backgroundColor:'white', marginBottom:10}}>
-          <TextInput placeholder='搜索'
-              style={styles.input}
-              clearButtonMode='while-editing'
-              returnKeyType='search'
-              underlineColorAndroid='transparent'// 下划线透明
-              onChangeText={(val) => {
+        <View>
+          <SearchInput
+            onChangeText={(val) => {
                 setInputValue(val);
                 toSearch(val)
               }
-              }
-              onSubmitEditing={() => {
+            }
+            onSubmitEditing={() => {
                 toSearch(inputValue);
-              }}
-          />
+            }}
+          ></SearchInput>
         </View>
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {

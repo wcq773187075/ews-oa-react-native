@@ -6,6 +6,7 @@ import { dictWithLabel, getDictName,getDictValueList, transLabel } from '../../.
 import Api from '../../../../request/api/Api';
 import PickerItem from '../../../component/PickerItem';
 import { useFocusEffect } from '@react-navigation/native';
+import SearchInput from '../../../component/SearchInput';
 
 const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
@@ -72,7 +73,6 @@ const MyInitiated =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
-    console.log('ooooooooooooooooooooooooo'+JSON.stringify(param))
     apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
@@ -122,7 +122,6 @@ const MyInitiated =({navigation})=>{
     setLoading(false)
   }
   const toSearch = (title)=>{
-    console.log('000000000000'+studyType)
     setParam((old)=>{
       if(studyType) {
         old.query.push({
@@ -134,7 +133,6 @@ const MyInitiated =({navigation})=>{
       return old;
     })
     if(title){
-      console.log(11111111111111)
       setParam((old)=>{
         old.query.push({
           fieldName:'itemTitle',
@@ -145,9 +143,7 @@ const MyInitiated =({navigation})=>{
         return old;
       })
     } else{
-      console.log(2222222222)
       setParam((old)=>{
-        // old.query = []
         old.page=1;
         return old;
       })
@@ -187,21 +183,17 @@ const renderLoadMoreView = () => {
   }
   return (
       <View>
-        <View style={{backgroundColor:'white', marginBottom:10}}>
-          <TextInput placeholder='搜索'
-              style={styles.input}
-              clearButtonMode='while-editing'
-              returnKeyType='search'
-              underlineColorAndroid='transparent'// 下划线透明
-              onChangeText={(val) => {
+        <View>
+          <SearchInput
+            onChangeText={(val) => {
                 setInputValue(val);
                 toSearch(val)
               }
-              }
-              onSubmitEditing={() => {
+            }
+            onSubmitEditing={() => {
                 toSearch(inputValue);
-              }}
-          />
+            }}
+          ></SearchInput>
         </View>
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {

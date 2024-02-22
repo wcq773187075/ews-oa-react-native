@@ -3,6 +3,7 @@ import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Activity
 import BottomLine from '../../../component/BottomLine';
 import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
+import SearchInput from '../../../component/SearchInput';
 
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
@@ -140,23 +141,17 @@ const renderLoadMoreView = () => {
 
   return (
     <View>
-      <View style={styles.search}>
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          // autoFocus={true}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          // placeholderTextColor="#6435c9"// = hint color
-          underlineColorAndroid='transparent'// 下划线透明
-          onChangeText={(val)=>{
+      <View>
+        <SearchInput
+          onChangeText={(val) => {
               setInputValue(val);
               toSearch(val)
             }
           }
           onSubmitEditing={() => {
-            toSearch(inputValue);
+              toSearch(inputValue);
           }}
-        ></TextInput>
+          ></SearchInput>
       </View>
       
       <FlatList style={{marginBottom:90}}
@@ -231,12 +226,5 @@ const styles = StyleSheet.create({
     marginLeft:20,
     marginRight:20
   },
-  search:{
-    backgroundColor: 'white',
-    marginBottom: 10,
-    flexDirection:'row',
-    justifyContent:'center',
-    alignItems:'center',
-  }
 });
 export default MyParticipatedIn;

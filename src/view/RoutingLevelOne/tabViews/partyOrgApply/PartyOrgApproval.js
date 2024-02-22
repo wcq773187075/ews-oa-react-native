@@ -39,7 +39,7 @@ const PartyOrgApproval = ({ route, navigation }) => {
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>活动类型：{getDictName(dictList['partyLeaveType'], title.processVars.orgType)}</Text>
+          <Text style={styles.word}>活动类型：{getDictName(dictList['partyLeaveType'], title.processVars.type)}</Text>
           <View style={styles.content}>
               <Text style={styles.word}>申请时间：{title.processVars.activeDate}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>

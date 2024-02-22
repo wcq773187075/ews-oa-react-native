@@ -6,6 +6,7 @@ import { getDictValueList, dictWithLabel, getDictName } from '../../../request/a
 import FormSelectItem from '../FormSelectItem';
 import {Icon} from 'react-native-paper';
 import DetailItem from '../DetailItem';
+import Storage from '../../../Storage';
 
 const StudyReport = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
@@ -31,7 +32,21 @@ const StudyReport = forwardRef((props, ref) => {
     console.log('动态组件接到数据',pageType);
     setPageType(pageType);
     formData.duration = formData.duration?formData.duration+'分钟':''
-    formData.integral = formData.integral?formData.integral+'天':''
+    formData.integral = formData.integral?formData.integral+'分':''
+    Storage.get('userInfo').then(userInfoDetail=>{
+        formData.submitor = userInfoDetail.name;
+        formData.department = userInfoDetail.departmentName
+       })
+    const date = new Date(formData.createTime);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const hourr = date.getHours();
+    const minute = date.getMinutes();
+    const second = date.getSeconds();
+    
+    const newtime = year + '/' + month + '/' + day + " " + hourr + ":" + minute + ":" + second 
+    formData.createTime = newtime   
     setFormValue((old)=>{old = formData; return old;})
   };
     useEffect(()=>{
@@ -159,11 +174,13 @@ const StudyReport = forwardRef((props, ref) => {
   if(pageType==='detail'){
     return (
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
-          <DetailItem title='上报标题' detail={formValue.title}></DetailItem>
+          <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
+          <DetailItem title='提交时间' detail={formValue.createTime}></DetailItem>
+          <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
+          <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
           <DetailItem title='学习类型' detail={getDictName(dictList['partyStudyType'], formValue.type)}></DetailItem>
           <DetailItem title='学习时长' detail={formValue.duration}></DetailItem>
           <DetailItem title='获得积分' detail={formValue.integral}></DetailItem>
-          <DetailItem title='备注说明' detail={formValue.note}></DetailItem>
           <DetailItem title='截图说明' detail=''></DetailItem>
         </ScrollView>
         )

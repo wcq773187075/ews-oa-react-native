@@ -6,7 +6,8 @@ import { getCameraOrImage, getFile, upLoadFile } from '../upLoadFile';
 import { useNavigation } from '@react-navigation/native';
 import FormSelectItem from '../FormSelectItem';
 import { dictWithLabel,getDictValueList, getDictName } from '../../../request/api/dict';
-
+import DetailItem from '../DetailItem';
+import Storage from '../../../Storage';
   const PartyOrgApply = forwardRef((props, ref) => {
     const navigation = useNavigation();
     const navigationGo=()=> {
@@ -15,7 +16,7 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
     const [formValue, setFormValue] = useState({
         type:'',//活动类型
         activityId:'',//关联活动
-        reason:'',//请假是由
+        reason:'',//请假事由
         fileList: [],//文件列表
         activeDate:'',//活动时间
         topic:''//活动名称
@@ -35,9 +36,11 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
     useEffect(() => {
       if(props.route.params.data){
         const orgDetail = props.route.params.data.selectedOrg;
-        setOrgApplyType((old)=> { old.type = orgDetail.type; return old;})
-        setOrgInfo(orgDetail)
-        setFormValue({...formValue, activityId: orgDetail.id, activeDate:orgDetail.activeDate,topic:orgDetail.topic})
+        if(orgDetail){
+          setOrgApplyType((old)=> { old.type = orgDetail.type; return old;})
+          setOrgInfo(orgDetail)
+          setFormValue({...formValue, activityId: orgDetail.id, activeDate:orgDetail.activeDate,topic:orgDetail.topic})
+        }
       }
     }, [props.route]);
     useEffect(()=>{
@@ -47,7 +50,21 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
       console.log('动态组件接到数据',pageType);
       setPageType(pageType);
       formData.duration = formData.duration?formData.duration+'分钟':''
-      formData.integral = formData.integral?formData.integral+'天':''
+      formData.integral = formData.integral?formData.integral+'分':''
+      Storage.get('userInfo').then(userInfoDetail=>{
+        formData.submitor = userInfoDetail.name;
+        formData.department = userInfoDetail.departmentName
+       })
+      const date = new Date(formData.createTime);
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      const hour = date.getHours();
+      const minute = date.getMinutes();
+      const second = date.getSeconds();
+      const ms = date.getMilliseconds();
+      const newtime = year + '/' + month + '/' + day + " " + hour + ":" + minute + ":" + second 
+      formData.createTime = newtime
       setFormValue((old)=>{old = formData; return old;})
     };
     const pickerRef = useRef();
@@ -184,12 +201,20 @@ import { dictWithLabel,getDictValueList, getDictName } from '../../../request/ap
   if(pageType==='detail'){
     return (
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
-          <DetailItem title='上报标题' detail={formValue.title}></DetailItem>
-          <DetailItem title='学习类型' detail={getDictName(dictList['partyStudyType'], formValue.type)}></DetailItem>
-          <DetailItem title='学习时长' detail={formValue.duration}></DetailItem>
-          <DetailItem title='获得积分' detail={formValue.integral}></DetailItem>
-          <DetailItem title='备注说明' detail={formValue.note}></DetailItem>
-          <DetailItem title='截图说明' detail=''></DetailItem>
+          <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
+          <DetailItem title='提交时间' detail={formValue.createTime}></DetailItem>
+          <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
+          <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
+          <DetailItem title='活动类型' detail={getDictName(dictList['partyLeaveType'],formValue.type)}></DetailItem>
+          <View style={{flex: 1,marginVertical: 10,}}>
+            <Text style={{fontSize: 14,color: '#666',marginRight: 24,width:80}}>关联活动</Text>
+            <View style={{backgroundColor:'#FAFAFA',marginBottom:15,minHeight:71,marginTop:15}}>
+                    <Text style={{paddingLeft:15,paddingTop:12, fontSize:14, color:'#101010'}}>{formValue.topic}</Text>
+                    <Text style={{paddingLeft:15,paddingTop:10, fontSize:14, color:'#777777'}}>活动时间：{formValue.activeDate}</Text>
+                  </View>  
+          </View>
+          <DetailItem title='请假事由' detail={formValue.reason}></DetailItem>
+          <DetailItem title='附件说明' detail=''></DetailItem>
         </ScrollView>
         )
   } else{

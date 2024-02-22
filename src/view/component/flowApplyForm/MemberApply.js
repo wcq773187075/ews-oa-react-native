@@ -20,7 +20,7 @@ const MemberApply = forwardRef((props, ref) => {
         studentName:'',//学生姓名
         studentSex:'',//性别
         studentPosition:'',//职务
-        studentDesc:''//介绍
+        studentDesc:'',//介绍
     });
     const [testData, setTestData] = useState({ type: '', date: '2024-01-01 11:11' });
     const [gradeList,setGradeList] = useState([])
@@ -44,7 +44,16 @@ const MemberApply = forwardRef((props, ref) => {
             formData.submitor = userInfoDetail.name;
             formData.department = userInfoDetail.departmentName
            })
-        
+        const date = new Date(formData.createTime);
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        const hour = date.getHours();
+        const minute = date.getMinutes();
+        const second = date.getSeconds();
+        const ms = date.getMilliseconds();
+        const newtime = year + '/' + month + '/' + day + " " + hour + ":" + minute + ":" + second 
+        formData.createTime = newtime
         setFormValue((old)=>{old = formData; return old;})
       };
     const getDict = async () => {
@@ -235,7 +244,7 @@ const MemberApply = forwardRef((props, ref) => {
     return (
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
           <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
-          <DetailItem title='提交时间' detail={formValue.itemNo}></DetailItem>
+          <DetailItem title='提交时间' detail={formValue.createTime}></DetailItem>
           <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
           <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
           <DetailItem title='申请班级' detail={formValue.className}></DetailItem>

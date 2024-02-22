@@ -4,6 +4,7 @@ import BottomLine from '../../../component/BottomLine';
 import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import { getDictName,getDictValueList } from '../../../../request/api/dict';
+import SearchInput from '../../../component/SearchInput';
 
 
 const PartyPublic =(props)=>{
@@ -148,23 +149,17 @@ const renderLoadMoreView = () => {
 
   return (
     <View>
-      <View style={styles.search}>
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          // autoFocus={true}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          // placeholderTextColor="#6435c9"// = hint color
-          underlineColorAndroid='transparent'// 下划线透明
-          onChangeText={(val)=>{
+      <View>
+        <SearchInput
+          onChangeText={(val) => {
               setInputValue(val);
               toSearch(val)
             }
           }
           onSubmitEditing={() => {
-            toSearch(inputValue);
+              toSearch(inputValue);
           }}
-        ></TextInput>
+          ></SearchInput>
       </View>
       
       <FlatList style={{marginBottom:90}}
