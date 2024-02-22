@@ -949,7 +949,7 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
   },
-  topNameAndLocation: {
+  topNameAndLocation: { 
     display:'flex',
     justifyContent:'space-between',
     flexDirection:'row',
@@ -957,6 +957,7 @@ const styles = StyleSheet.create({
   topLocationText:{
     color:'#0e7bf1',
     fontFamily: 'iconfont',
+    height:20,
   },
   topNameText: {
     color: '#101010',
