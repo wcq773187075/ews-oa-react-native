@@ -66,7 +66,7 @@ const MyToDoList = ({ route, navigation }) => {
       <View style={styles.item} >
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
-          <View style={[{ backgroundColor: degreeBgColor, paddingHorizontal: 5, borderRadius: 15 }]}>
+          <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
             <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{degreeTip}</Text>
           </View>
         </View>
