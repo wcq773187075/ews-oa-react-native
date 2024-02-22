@@ -679,6 +679,18 @@ export default function ClockIn({navigation}) {
     }
   };
 
+  /**
+   * 重新定位
+   */
+    const repeatGetLoacation = async() => {
+      const data = await getPosition()
+      if(data.longitude&&data.latitude){
+        Alert.alert('重新定位成功')
+      }else{
+        Alert.alert('获取定位失败')
+      }
+    };
+
   //   const routeNames = useNavigationState((state) =>
   //   state.routes.map((route) => route.name)
   // );
@@ -752,17 +764,14 @@ export default function ClockIn({navigation}) {
             <View style={styles.topIcon}>
               <Text style={styles.topIconText}>{clockInfo.username[0]}</Text>
             </View>
-            <View>
+            <View style={{flex:1}}>
               <View  style={styles.topNameAndLocation}>
                 <Text style={styles.topNameText}>{clockInfo.username}</Text>
-                <View >
-                  {/* <Text style={styles.topLocationText}>
-                    
-                  </Text> */}
-                  <Text >
-                      {lonLat.longitude},{lonLat.latitude}
-                    </Text>
-                </View>
+                <TouchableOpacity onPress={repeatGetLoacation}>
+                  <Text style={styles.topLocationText}>
+                  {'\ue6ad'}重新定位
+                  </Text>
+                </TouchableOpacity>
               </View>
               <View>
                 <Text style={styles.topPositionText}>
@@ -946,7 +955,8 @@ const styles = StyleSheet.create({
     flexDirection:'row',
   },
   topLocationText:{
-
+    color:'#0e7bf1',
+    fontFamily: 'iconfont',
   },
   topNameText: {
     color: '#101010',
