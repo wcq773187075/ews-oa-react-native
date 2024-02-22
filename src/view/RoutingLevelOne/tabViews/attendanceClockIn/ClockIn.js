@@ -502,15 +502,17 @@ export default function ClockIn({navigation}) {
         let punchLon = clockInfo.attendanceClockInList[i].longi;
         let punchLat = clockInfo.attendanceClockInList[i].lati;
 
-        let url = `https://restapi.amap.com/v3/distance?origins=${lonLat.longitude},${lonLat.latitude}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
+        let url = `https://restapi.amap.com/v3/distance?type=0&origins=${lonLat.longitude},${lonLat.latitude}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
         const distance = await axios.get(url);
         // 如果获取到的距离在打卡范围内，则可以打卡
+        console.log(distance);
         if (distance.data.status == 1) {
           // 只要一个可以打卡，就跳出循环
           if (distance.data.results.length) {
             // Alert.alert('提示','当前经纬度'+JSON.stringify(lonLat)+'规定经纬度'+JSON.stringify(clockInfo.attendanceClockInList[i].longi)+JSON.stringify(clockInfo.attendanceClockInList[i].lati)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
             // Alert.alert('提示','当前距离'+JSON.stringify(distance.data.results[0].distance)+'规定距离'+JSON.stringify(clockInfo.attendanceClockInList[i].distance)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
             // 如果在范围内，则设置为true
+           
             if (
               distance.data.results[0].distance <=
               clockInfo.attendanceClockInList[i].distance
@@ -574,6 +576,7 @@ export default function ClockIn({navigation}) {
           const distanceLocation = await axios.get(locationUrl);
           if (distanceLocation.data.locations) {
             let locations = distanceLocation.data.locations.split(',');
+            
             if (locations.length == 2) {
               console.log('获取到了经纬度');
               setLonLat({
@@ -583,6 +586,7 @@ export default function ClockIn({navigation}) {
 
               location.longitude = locations[0];
               location.latitude = locations[1];
+              // Alert.alert('提示',location.latitude+','+location.longitude)
               resolve();
             }
           }
@@ -593,7 +597,11 @@ export default function ClockIn({navigation}) {
           Geolocation.requestAuthorization();
           resolve();
         };
-        Geolocation.getCurrentPosition(geo_success, geo_error);
+        Geolocation.getCurrentPosition(geo_success, geo_error,{
+          timeout: 10000,
+          maximumAge: 1000,
+          distanceFilter:5
+      });
       });
     }
     return location;
