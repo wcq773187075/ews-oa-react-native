@@ -1,4 +1,4 @@
-import { Text, StyleSheet, View } from 'react-native'
+import { Text, StyleSheet, View, TouchableOpacity, Linking } from 'react-native'
 import React, { Component } from 'react'
 import PropTypes from 'prop-types'
 export default class DetailItem extends Component {
@@ -22,11 +22,24 @@ export default class DetailItem extends Component {
     // 内容颜色
     detailColor:PropTypes.string,
   }
+  callPhoneNumber = async (phoneNumber) => {  
+    try {  
+      const url = `tel:${phoneNumber}`;  
+      if (await Linking.canOpenURL(url)) {  
+        await Linking.openURL(url);  
+      } else {  
+        Alert.alert('无法拨打电话，请检查电话号码或设备支持');  
+      }  
+    } catch (error) {  
+      console.error('拨打电话时发生错误:', error);  
+    }  
+  };  
   render() {
     return (
       <View style={styles.detailItem}>
         <Text style={[styles.detailTitle,{fontSize:this.props.titleSize,color:this.props.titleColor}]}>{this.props.title}</Text>
-        <Text style={[styles.detailContent,{fontSize:this.props.detailSize,color:this.props.detailColor}]}>{this.props.detail}</Text>
+        {this.props.title!='手机号'&& <Text style={[styles.detailContent,{fontSize:this.props.detailSize,color:this.props.detailColor}]}>{this.props.detail}</Text>}
+        {this.props.title=='手机号'&& <TouchableOpacity onPress={()=>{this.callPhoneNumber(this.props.detail)}} style={[styles.detailContent,{fontSize:this.props.detailSize,color:this.props.detailColor}]}><Text >{this.props.detail}</Text></TouchableOpacity>}
       </View>
     )
   }
