@@ -11,7 +11,7 @@ import {
     Alert,
   } from 'react-native';
   import {Picker} from '@react-native-picker/picker';
-  import {getDictValueList} from '../../../request/api/dict';
+  import {getDictValueList,getDictLabel} from '../../../request/api/dict';
   import {
     useState,
     useRef,
@@ -27,9 +27,11 @@ import {
   } from '../../component/upLoadFile';
   import FormSelectItem from '../../component/FormSelectItem';
 import {getDifferenceDay,getFormatTime} from '../../../utils'
+import DetailItem from '../DetailItem';
 
   
   export default BusinessTripApplication = forwardRef((props, ref) => {
+    const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
     const [selectedValue, setSelectedValue] = useState(null);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
     const [selecteOption, setSelecteOption] = useState([]);
@@ -53,6 +55,16 @@ import {getDifferenceDay,getFormatTime} from '../../../utils'
     }
   },[formValue.startTime,formValue.endTime])
     const pickerRef = useRef();
+
+    // 回显info/编辑edit
+  const [infoData, setInfoData] = useState({
+    fileList: [],
+    duration: '', //请假时长
+    startTime: undefined, //开始时间
+    endTime: undefined, //结束时间
+    leaveType: undefined, //请假类型
+    reason: '', //请假事由
+  })
   
     // 移除文件
     const removeFile = file => {
@@ -207,22 +219,37 @@ import {getDifferenceDay,getFormatTime} from '../../../utils'
       console.log('请求参数',handleFormData());
       return handleFormData();
     };
+
+    /**
+ * 该方法是必须暴露出来
+ * @param formData 流程中的processVars中的数据
+ * @param pageType 页面状态
+ */
+  const initData =  (formData, pageType = 'add') => {
+    console.log('动态组件接到数据',formData);
+    console.log('动态组件接到数据',pageType);
+    setPageType(pageType)
+    setInfoData(formData)
+  };
   
     const [DictOptions, setDictOptions] = useState({
       leaveTypeOptions: [],
+      urgencyDegreeDict: [],
     });
   
     /**
      * 初始化页面，根据路由参数请求处理数据
      */
     const initDict = async () => {
-      const dictValueList = await getDictValueList(['leaveType']);
+      const dictValueList = await getDictValueList(['leaveType','urgencyDegree']);
       dictValueList['leaveType'].forEach(item => {
         item.label = item.name;
       });
       setDictOptions({
         ...DictOptions,
         leaveTypeOptions: dictValueList['leaveType'],
+        urgencyDegreeDict:dictValueList['urgencyDegree'],
+
       });
     };
   
@@ -230,7 +257,7 @@ import {getDifferenceDay,getFormatTime} from '../../../utils'
      * 初始化页面，根据路由参数请求处理数据
      */
     const init = async () => {
-      // initDict();
+      initDict();
     };
   
     /**
@@ -245,8 +272,27 @@ import {getDifferenceDay,getFormatTime} from '../../../utils'
     // 将ref绑定到组件的某个属性上
     useImperativeHandle(ref, () => ({
       returnData,
+      initData
     }));
-  
+    if (pageType == 'detail') {
+      return (
+      <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+         <DetailItem title='紧急程度' detail={getDictLabel(
+                                              infoData.urgencyDegree,
+                                              DictOptions.urgencyDegreeDict,
+                                              "name"
+                                          )}></DetailItem>
+
+        <DetailItem title='出差事由' detail={infoData.reason}></DetailItem>
+        <DetailItem title='出差地点' detail={infoData.location}></DetailItem>
+        <DetailItem title='开始时间' detail={infoData.startTime}></DetailItem>
+        <DetailItem title='结束时间' detail={infoData.endTime}></DetailItem>
+        <DetailItem title='出差时长' detail={infoData.duration + '天'}></DetailItem>
+        <DetailItem title='预订酒店' detail={infoData.hotel}></DetailItem>
+        <DetailItem title='出差交通工具' detail={infoData.transportation}></DetailItem>
+      </ScrollView>
+      )
+    }else{
     return (
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
@@ -441,6 +487,7 @@ import {getDifferenceDay,getFormatTime} from '../../../utils'
         </View>
       </ScrollView>
     );
+          }
   });
   
   

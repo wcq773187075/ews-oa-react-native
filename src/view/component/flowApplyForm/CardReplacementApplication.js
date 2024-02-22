@@ -11,7 +11,7 @@ import {
   Alert,
 } from 'react-native';
 import {Picker} from '@react-native-picker/picker';
-import {getDictValueList} from '../../../request/api/dict';
+import {getDictValueList,getDictLabel} from '../../../request/api/dict';
 import {
   useState,
   useRef,
@@ -28,9 +28,11 @@ import {
 import FormSelectItem from '../../component/FormSelectItem';
 import {getReplaceClock} from '../../../request/api/attendanceClockIn'
 import { format } from 'date-fns';
+import DetailItem from '../DetailItem';
 
 
 export default CardReplacementApplication = forwardRef((props, ref) => {
+  const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
@@ -42,7 +44,15 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
     reason: '', //请假事由
   });
   const pickerRef = useRef();
-
+// 回显info/编辑edit
+const [infoData, setInfoData] = useState({
+  fileList: [],
+  duration: '', //请假时长
+  startTime: undefined, //开始时间
+  endTime: undefined, //结束时间
+  leaveType: undefined, //请假类型
+  reason: '', //请假事由
+})
   // 移除文件
   const removeFile = file => {
     let resultFileList = formValue.fileList.filter(item => {
@@ -169,6 +179,8 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
         ...DictOptions,
         abnormalTimeOptions:[... res.data.data]
       })
+      console.log('处理后的字典',JSON.stringify(res.data.data));
+
     }else{
       Alert.alert(res.data.msg)
     }
@@ -254,22 +266,37 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
     return handleFormData();
   };
 
+    /**
+ * 该方法是必须暴露出来
+ * @param formData 流程中的processVars中的数据
+ * @param pageType 页面状态
+ */
+    const initData =  (formData, pageType = 'add') => {
+      setPageType(pageType)
+      setInfoData(formData)
+      console.log('拿到的数据',JSON.stringify(formData));
+    };
+
   const [DictOptions, setDictOptions] = useState({
     leaveTypeOptions: [],
     abnormalTimeOptions: [],//补卡班次可选值
+    urgencyDegreeDict: [],
+
   });
 
   /**
    * 初始化页面，根据路由参数请求处理数据
    */
   const initDict = async () => {
-    const dictValueList = await getDictValueList(['leaveType']);
+    const dictValueList = await getDictValueList(['leaveType','urgencyDegree']);
     dictValueList['leaveType'].forEach(item => {
       item.label = item.name;
     });
     setDictOptions({
       ...DictOptions,
       leaveTypeOptions: dictValueList['leaveType'],
+      urgencyDegreeDict:dictValueList['urgencyDegree'],
+
     });
   };
 
@@ -277,7 +304,7 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
    * 初始化页面，根据路由参数请求处理数据
    */
   const init = async () => {
-    // initDict();
+    initDict();
   };
 
   /**
@@ -293,8 +320,24 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
   // 将ref绑定到组件的某个属性上
   useImperativeHandle(ref, () => ({
     returnData,
+    initData
   }));
+  if (pageType == 'detail') {
+    return (
+    <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+      <DetailItem title='紧急程度' detail={getDictLabel(
+                                            infoData.urgencyDegree,
+                                            DictOptions.urgencyDegreeDict,
+                                            "name"
+                                        )}></DetailItem>
+      <DetailItem title='补卡事由' detail={infoData.reason}></DetailItem>
 
+      <DetailItem title='补卡日期' detail={infoData.replaceDate}></DetailItem>
+      <DetailItem title='补卡班次' detail={infoData.abnormalTime}></DetailItem>
+      <DetailItem title='补卡时间' detail={infoData.normalTime }></DetailItem>
+    </ScrollView>
+    )
+  }else{
   return (
     <ScrollView style={(flex = 1)}>
       {/* 表单start */}
@@ -445,6 +488,7 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
       </View>
     </ScrollView>
   );
+        }
 });
 
 const formItemStyles = StyleSheet.create({
