@@ -19,6 +19,8 @@ import News from './src/view/RoutingLevelOne/tabViews/News';
 import NewsDetail from './src/view/RoutingLevelOne/stackViews/NewsDetail';
 // 发起申请
 import AllApplyFor from './src/view/AllApplyFor';
+// 关联申请
+import RelationApplyFor from './src/view/RoutingLevelOne/stackViews/RelationApplyFor';
 
 import Document from './src/view/RoutingLevelOne/tabViews/Document';
 import My from './src/view/RoutingLevelOne/tabViews/My';
@@ -1473,6 +1475,11 @@ function App() {
             name="SelectPersonnelCommonSearch"
             component={SelectPersonnelCommonSearch}
             options={{ title: '选择人员' }}></Stack.Screen>
+             {/* 关联申请 */}
+          <Stack.Screen
+            name="RelationApplyFor"
+            component={RelationApplyFor}
+            options={{ title: '关联申请' }}></Stack.Screen>
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>

@@ -28,7 +28,8 @@ import {
   import FormSelectItem from '../../component/FormSelectItem';
 import {getDifferenceDay,getFormatTime} from '../../../utils'
 import DetailItem from '../DetailItem';
-
+import { useNavigation } from '@react-navigation/native';
+import SpliteLine from '../SpliteLine';
   
   export default LeaveCancellationApplication = forwardRef((props, ref) => {
     const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
@@ -42,7 +43,14 @@ import DetailItem from '../DetailItem';
       endTime: undefined, //结束时间
       cancelType: undefined, //销假类型
       reason: '', //请假事由
+      leaveId:'',//关联申请
+      itemTitle:'',
+      startTime:'',
+      endTime:'',
     });
+
+
+
       // 开始时间或结束时间变化，计算销假时长
   useEffect(()=>{
     if(formValue.startTime && formValue.endTime){
@@ -50,6 +58,14 @@ import DetailItem from '../DetailItem';
       setFormValue({...formValue,duration:Number(totalDays)})
     }
   },[formValue.startTime,formValue.endTime])
+
+    // 获取关联申请
+    const navigation = useNavigation();
+    const navigationGo=()=> {
+      navigation.navigate("RelationApplyFor",{from:'ApplyAdd'})
+    }
+
+
     const pickerRef = useRef();
 
       // 回显info/编辑edit
@@ -156,6 +172,12 @@ import DetailItem from '../DetailItem';
      */
     const validateForm = async () => {
       let pass = true;
+      // 关联活动
+      if (!formValue.leaveId) {
+        Alert.alert('请选择关联活动');
+  
+        return false;
+      }
       // 请假类型
       if (!formValue.cancelType) {
         Alert.alert('请选择销假类型');
@@ -267,6 +289,24 @@ import DetailItem from '../DetailItem';
       initData
     }));
 
+
+      /**
+   * 选择人员返回页面时，获取人员数据
+   */
+  useEffect(() => {
+    // 如果是从选择人员页面返回
+    if (props.route.params.from == 'RelationApplyFor') {
+      const data = props.route.params.data
+      setFormValue({
+        ...formValue,
+        leaveId:data.id,
+        itemTitle:data.itemTitle,
+        startTime:data.startTime,
+        endTime:data.endTime,
+      })
+    } 
+  }, [props.route.params]);
+
     if (pageType == 'detail') {
       return (
       <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
@@ -290,6 +330,25 @@ import DetailItem from '../DetailItem';
       return (
         <ScrollView style={(flex = 1)}>
           {/* 表单start */}
+          <View style={{flexDirection:'row',backgroundColor:'white'}}>
+                    <View style={[formItemStyles.label]}><Text style={formItemStyles.lableFont}>关联活动</Text><Text style={{ color: "red" }}>*</Text></View>
+                    <View style={{marginTop:8,marginRight:8}}>
+                        <TouchableOpacity onPress={() => {navigationGo();}}
+                            style={{ marginRight: 6,marginTop:2,borderWidth:1,borderColor:'#007FFF' }}
+                        >
+                            <Text style={{ color: '#007EFF',padding:3 }}>关联活动</Text>
+                        </TouchableOpacity>
+                    </View>
+                    
+                  </View>  
+                  {formValue.leaveId?(<View style={formItemStyles.relationContainer}>
+                    <View style={formItemStyles.relationContain}>
+                    <Text style={{color:'#222222',fontSize:14}}>{formValue.itemTitle}</Text>
+                    <Text style={{fontSize:14,marginTop:4}} >请假时间：{formValue.startTime+'-'+formValue.endTime}</Text>
+
+                    </View>
+                  </View>):null}
+                  <SpliteLine style={formItemStyles.line}></SpliteLine>
           <View>
             {/* 销假类型 */}
             <FormSelectItem
@@ -485,6 +544,21 @@ import DetailItem from '../DetailItem';
       minHeight: 100,
       padding: 0,
       textAlignVertical: 'top',
+    },
+    line: {
+      paddingLeft: 16,
+      paddingRight: 16
+    },
+    relationContainer:{
+      backgroundColor:'white',
+    },
+    relationContain:{
+      minHeight:50,
+      padding:14,
+      marginHorizontal:14,
+      backgroundColor:'#fafafa',
+      marginBottom:10,
+
     },
   });
   // 文件上传
