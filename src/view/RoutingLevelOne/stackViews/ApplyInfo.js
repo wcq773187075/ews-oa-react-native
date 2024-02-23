@@ -708,7 +708,7 @@ export default function ApplyInfo({navigation, route}) {
               <TouchableOpacity
                 onPress={() => closeModal()}
                 style={styles.modalCloseBox}>
-                <Text style={styles.modalClose}>{'\ue70b'}</Text>
+                <Text style={styles.modalClose}>{'\ue678'}</Text>
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认拒绝</Text>
             </View>
@@ -763,7 +763,7 @@ export default function ApplyInfo({navigation, route}) {
               <TouchableOpacity
                 onPress={() => closeModal()}
                 style={styles.modalCloseBox}>
-                <Text style={styles.modalClose}>{'\ue70b'}</Text>
+                <Text style={styles.modalClose}>{'\ue678'}</Text>
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认同意</Text>
             </View>
@@ -810,7 +810,7 @@ export default function ApplyInfo({navigation, route}) {
               <TouchableOpacity
                 onPress={() => closeModal()}
                 style={styles.modalCloseBox}>
-                <Text style={styles.modalClose}>{'\ue70b'}</Text>
+                <Text style={styles.modalClose}>{'\ue678'}</Text>
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认撤销</Text>
             </View>
