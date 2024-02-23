@@ -45,7 +45,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt}
             {/* 显示触发日期选择器的按钮 */}
             <TouchableOpacity onPress={showDatePicker}>
                {!showDate&& <Text style={{...fontStyle,...style,color:'#ccc'}}>{placeholder}</Text>}
-               {showDate&& <Text style={{...fontStyle,color:'#101010'}}>{showDate}</Text>}
+               {showDate&& <Text style={{...fontStyle,color:'#101010'}}>{mode=='date'?showDate.slice(0,10):showDate}</Text>}
             </TouchableOpacity>
 
             {/* 使用Modal包裹日期选择器 */}

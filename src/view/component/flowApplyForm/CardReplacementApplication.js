@@ -366,6 +366,7 @@ const [infoData, setInfoData] = useState({
           items={{}}
           label="补卡日期"
           type="date"
+          dateMode="date"
           require={true}
           spliteLine={true}
           onChangeText={text => {
