@@ -7,12 +7,12 @@ import MyDateHalfPicker from './MyDateHalfPicker'
 import SpliteLine from './SpliteLine';
 const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder,format,dateMode,routePath }) => {
     
-    const InputNumberRef = useRef(null);
+    const FormRef = useRef(null);
     useEffect(()=>{
-        if(InputNumberRef.current){
+        if(FormRef.current){
             if(data){
                 if(type == 'num'){
-                    InputNumberRef.current.setNativeProps({ text: String(data) })
+                    FormRef.current.setNativeProps({ text: String(data) })
                 }
             }
         }
@@ -27,7 +27,6 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                         <Text style={styles.lableFont}>{label}</Text><Text style={{ color: "red" }}>{require ? '*' : ''}</Text>
                     </View>
                     {
-
                         type == 'select' &&
                         <View style={styles.picker}>
                             <View style={{ flex: 1 }}>
@@ -36,7 +35,8 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                                     value: null,
                                      color: '#ccc',
                                 }}
-                                    value={data.type}
+                                    ref={FormRef}
+                                    value={data}
                                     showPicker={true}
                                     placeholderTextColor={ '#9EA0A4'}
                                     onValueChange={onChangeText}
@@ -76,7 +76,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     }
                     {
                         type == 'num' && <View style={styles.picker}>
-                            <TextInput ref={InputNumberRef} onChangeText={onChangeText} value={data?String(data):data}  style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}}
+                            <TextInput ref={FormRef} onChangeText={onChangeText} value={data?String(data):data}  style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15}}
                              placeholder={placeholder||'请填写'} placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
                             <Text style={{ fontSize: 15, paddingRight: 15, paddingLeft: 10 }} >{rightLabel || '分'}</Text>
                         </View>

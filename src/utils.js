@@ -78,8 +78,6 @@ const { differenceInCalendarDays } = require('date-fns');
           date = date.replace(/23:59:59/g, "下午")
           date = date.replace(/12:00:00/g, "上午")
         }
-      console.log(type,time,date);
-
         return date
       }else {
         return date
