@@ -5,13 +5,15 @@ import DetailItem from '../../../component/DetailItem';
 import SpliteLine from '../../../component/SpliteLine';
 import Api from '../../../../request/api/Api';
 import { getDictName,getDictValueList } from '../../../../request/api/dict';
-import MyHtml from '../../../component/MyHtml';
 import HTML from 'react-native-render-html';
-
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { getPosition } from '../../../../request/api/position';
 
 const ActivityInfo =(props)=>{
   const [resultData, setResultData] = useState({})
   const [dictList, setDictList] = useState([]);
+  const [signInfoList, setSignInfoList] = useState([])
+  const [leaveInfoList, setLeaveInfoList] = useState([])
   const activityId = props.route.params.id
   const type = props.route.params.classify;
   const getDict = async () => {
@@ -32,6 +34,8 @@ const ActivityInfo =(props)=>{
         let signs = users.filter(user => 'sign'===user.status) 
         obj.leaves = leaves;
         obj.signs = signs;
+        setSignInfoList(signs)
+        setLeaveInfoList(leaves)
         obj.signInfo = signs.length+'/'+users.length+'人'
         obj.leaveInfo = leaves.length+'/'+users.length+'人'
         if(obj.signRange){
@@ -60,9 +64,15 @@ const ActivityInfo =(props)=>{
         }
     }
   };
+  const executeSign=async()=>{
+    const position = await getPosition();
+    console.log('---------------------'+position.latitude)
+    console.log('99999999999999999999'+resultData.id)
+    console.log("---------------------"+resultData.type)
+  }
   return(
     <View  style={{flex:1}}>
-            <ScrollView style={{marginBottom:50,padding:10}}>
+            <ScrollView style={{marginBottom:10,padding:10}}>
                 <View style={[styles.container, {paddingLeft:10,paddingRight:10}]}>
                     <DetailItem title='活动主题' detail={resultData.topic}></DetailItem>
                     <SpliteLine/>
@@ -89,19 +99,25 @@ const ActivityInfo =(props)=>{
                 <Text style={styles.title}>活动设置</Text>
 
                 <View style={[styles.container,{paddingLeft:10,paddingRight:10}]}>
-                      <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
+                    {signInfoList.length==0?(<View style={styles.studentBox}>
+                          <DetailItem title='签到人员' detail={resultData.signInfo} ></DetailItem>
+                          
+                      </View>):(<TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
                           <DetailItem title='签到人员' detail={resultData.signInfo} ></DetailItem>
                           <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
-                      </TouchableOpacity>
+                      </TouchableOpacity>)}  
                       <SpliteLine/>
-                      <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('LeavePeople', resultData.id) }}>
+                      {leaveInfoList.length==0?(<View style={styles.studentBox}>
+                          <DetailItem title='请假人员' detail={resultData.leaveInfo} ></DetailItem>
+                          
+                      </View>):(<TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('LeavePeople', resultData.id) }}>
                           <DetailItem title='请假人员' detail={resultData.leaveInfo} ></DetailItem>
                           <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
-                      </TouchableOpacity>
+                      </TouchableOpacity>)}
                       <SpliteLine/>
                       <View><DetailItem title='签到时间' detail={resultData.signEndTime}></DetailItem></View>
                       <SpliteLine/>
-                      <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
+                      <TouchableOpacity style={styles.studentBox} >
                           <DetailItem title='签到地点' detail={resultData.positionName} ></DetailItem>
                           <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
                       </TouchableOpacity>
@@ -109,8 +125,8 @@ const ActivityInfo =(props)=>{
 
 
             </ScrollView>
-            <View style={styles.buttons}>
-                <TouchableOpacity onPress={() => {
+            <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
+                <TouchableOpacity style={styleSubmitButton.button} onPress={() => {
                     props.navigation.navigate('ApplyAdd', {
                       category: 'hdqj',
                       title: '党务活动请假申请',
@@ -120,12 +136,12 @@ const ActivityInfo =(props)=>{
                       }
                     });
                   }}>
-                    <Text style={styles.button}>请假</Text>
+                    <Text style={styleSubmitButton.buttonText}>请假</Text>
                 </TouchableOpacity>
-                <TouchableOpacity >
-                    <Text style={styles.button}>签到</Text>
+                <TouchableOpacity style={styleSubmitButton.button} onPress={() => {executeSign();}}>
+                    <Text style={styleSubmitButton.buttonText}>签到</Text>
                 </TouchableOpacity>
-            </View>
+            </SafeAreaView>
         </View>
   )
 }
@@ -148,41 +164,53 @@ const styles = StyleSheet.create({
         paddingBottom: 7,
         color:'#7B7B7B'
     },
-    buttons:{
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        flex: 1,
-        flexDirection: 'row',
-        justifyContent: 'space-around',
-        alignItems: 'center',
-        height: 49,
-        backgroundColor: '#fff',
-        borderTopWidth: 1,
-        borderTopColor: '#aaaaaa'
-    },
-    button: {
-        color: '#007EFF',
-        fontSize: 16
-      },
-      studentBox:{
+    studentBox:{
         backgroundColor:'#fff',
         minHeight:50,
         display:'flex',
         flexDirection:'row',
         justifyContent:'flex-start',
         alignItems:'center',
-      },
-      listBox:{
+    },
+    listBox:{
         backgroundColor:'#fff',
         marginVertical:10,
         paddingHorizontal:20,
         paddingVertical:10
-      },
-      detail: {
+    },
+    detail: {
         backgroundColor: 'white',
     },
 })
 
+const styleSubmitButton = StyleSheet.create({
+    container: {
+      // position: 'absolute',
+      // bottom: 0,
+      // left: 0,
+      // right: 0,
+      backgroundColor: 'white',
+      shadowColor: 'black',
+      shadowOffset: {
+        width: 0,
+        height: 6,
+      },
+      shadowOpacity: 0.7,
+      shadowRadius: 10,
+      elevation: 5,
+      display: 'flex',
+      flexDirection: 'row',
+    },
+    button: {
+      paddingVertical: 15,
+      paddingHorizontal: 15,
+      borderRadius: 5,
+      flex: 1,
+    },
+    buttonText: {
+      color: '#007BF6',
+      textAlign: 'center',
+      fontSize:16
+    },
+  });
 export default ActivityInfo;

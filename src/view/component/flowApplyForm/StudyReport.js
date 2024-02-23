@@ -228,7 +228,7 @@ const StudyReport = forwardRef((props, ref) => {
                     label="获得积分"
                     rightLabel="分"
                     type="num"
-                    require={true}
+                    require={false}
                     onChangeText={text => {
                         setFormValue({...formValue, integral: text});
                     }}
@@ -236,7 +236,7 @@ const StudyReport = forwardRef((props, ref) => {
             </View>
             <View style={styles.empty} />
             <View style={[styles.background]}>
-                <View style={[styles.label]}><Text style={styles.lableFont}>备注说明</Text><Text style={{ color: "red" }}>*</Text></View>
+                <View style={[styles.label]}><Text style={styles.lableFont}>备注说明</Text></View>
                 <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} 
                     placeholder='请填写' multiline={true}  
                     onChangeText={text => {

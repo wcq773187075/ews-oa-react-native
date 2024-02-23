@@ -78,12 +78,10 @@ import PartyPublicTab from './src/view/RoutingLevelOne/stackViews/party/PartyPub
 import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/party/PartyPublicDetail';
 //党务学习
 import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
-import MyApprovalPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyApproval';
 import PartyStudyMyApproval from './src/view/RoutingLevelOne/tabViews/partyStudy/PartyStudyMyApproval';
 import StudyReport from './src/view/component/flowApplyForm/StudyReport';
 //党务活动请假申请
 import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
-import InviteMePartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyApproval';
 import PartyOrgApply from './src/view/component/flowApplyForm/PartyOrgApply';
 import RelationOrg from './src/view/RoutingLevelOne/stackViews/party/RelationOrg';
 import PartyOrgMyApproval from './src/view/RoutingLevelOne/tabViews/partyOrgApply/PartyOrgMyApproval';

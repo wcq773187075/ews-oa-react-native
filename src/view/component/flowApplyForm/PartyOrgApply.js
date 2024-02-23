@@ -239,13 +239,14 @@ import Storage from '../../../Storage';
                 <View style={[styles.background]}>
                   <View style={{flexDirection:'row'}}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>关联活动</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <View style={{marginTop:8,marginRight:8}}>
+                    {formValue.type&&(<View style={{marginTop:8,marginRight:8}}>
                         <TouchableOpacity onPress={() => {navigationGo();}}
                             style={{ marginRight: 6,marginTop:2,borderWidth:1,borderColor:'#007FFF' }}
                         >
                             <Text style={{ color: '#007EFF',padding:3 }}>关联活动</Text>
                         </TouchableOpacity>
-                    </View>
+                    </View>)}
+                    
                   </View>  
                   
                   {
@@ -261,7 +262,7 @@ import Storage from '../../../Storage';
                 </View>
                 <View style={styles.empty} />
                 <View style={[styles.background]}>
-                    <View style={[styles.label]}><Text style={styles.lableFont}>请假事由</Text><Text style={{ color: "red" }}>*</Text></View>
+                    <View style={[styles.label]}><Text style={styles.lableFont}>请假事由</Text></View>
                     <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' 
                       multiline={true}  onChangeText={text => {
                         setFormValue({...formValue, reason: text});
