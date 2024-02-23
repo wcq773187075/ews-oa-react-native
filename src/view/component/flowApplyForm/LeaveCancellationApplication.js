@@ -53,8 +53,10 @@ import SpliteLine from '../SpliteLine';
 
       // 开始时间或结束时间变化，计算销假时长
   useEffect(()=>{
+    console.log('自动计算',formValue.startTime,formValue.endTime);
     if(formValue.startTime && formValue.endTime){
       const totalDays = getDifferenceDay(formValue.startTime,formValue.endTime)
+      console.log('totalDays',totalDays);
       setFormValue({...formValue,duration:Number(totalDays)})
     }
   },[formValue.startTime,formValue.endTime])
@@ -302,8 +304,8 @@ import SpliteLine from '../SpliteLine';
             ...formValue,
             leaveId:data.id,
             itemTitle:data.itemTitle,
-            startTime:data.startTime,
-            endTime:data.endTime,
+            startTime:getFormatChinese('startTime',data.startTime),
+            endTime:getFormatChinese('endTime',data.endTime),
             cancelType:data.leaveType,
           }
       )
@@ -355,7 +357,7 @@ import SpliteLine from '../SpliteLine';
           <View>
             {/* 销假类型 */}
             <FormSelectItem
-              data={{}}
+              data={formValue.cancelType}
               items={DictOptions.leaveTypeOptions}
               label="销假类型"
               type="select"

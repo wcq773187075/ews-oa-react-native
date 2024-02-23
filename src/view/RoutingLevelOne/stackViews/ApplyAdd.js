@@ -187,7 +187,6 @@ export default function ApplyAdd({navigation, route}) {
     // 处理异步数据
     let dynamicComponentForm = await DynamicComponentRef.current.getRuturnData()
     // 如果返回的是false
-    console.log('拿到的数据',dynamicComponentForm);
     if(dynamicComponentForm == false){
       return false
     }
@@ -224,7 +223,6 @@ export default function ApplyAdd({navigation, route}) {
       defRecord: processDefRecord,
       urgencyDegree,
     };
-    console.log(req);
     let res = await initiateProcess(req);
 
     if (res.data.success) {
@@ -235,7 +233,6 @@ export default function ApplyAdd({navigation, route}) {
           style: 'default',
         },
       ]);
-      console.log(backPath);
       navigation.navigate(backPath)
     } else {
       Alert.alert('提示', res.data.msg, [
@@ -360,11 +357,13 @@ export default function ApplyAdd({navigation, route}) {
     // 如果是从选择人员页面返回
     if (route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch') {
       handleSelectUser(route.params.data.userList);
-    } else {
+    } 
+  }, [route.params]);
+
+  useEffect(() => {
       // 页面初始化
       init();
-    }
-  }, [route.params]);
+  }, []);
 
   return (
     <View style={{flex:1}}>
