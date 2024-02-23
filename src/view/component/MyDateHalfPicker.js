@@ -24,7 +24,7 @@ const MyDateHalfPicker = ({ value, placeholder, onConfirm, style, fontStyle, tim
                 setSelectedTime('上午');
             };
         }
-    }, []);
+    }, [value]);
 
     const showDatePicker = () => {
         setIsDatePickerVisible(true);
