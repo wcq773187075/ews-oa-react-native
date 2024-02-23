@@ -148,7 +148,8 @@ const [infoData, setInfoData] = useState({
     let data = JSON.parse(item)
     if(data){
       setFormValue({...formValue, abnormalTime: data.clockTime,
-        normalTime: data.clockDate.substring(0, 10)+' '+data.clockTime
+        normalTime: data.clockDate.substring(0, 10)+' '+data.clockTime,
+        clockType:data.clockType,
       });
     }
     
