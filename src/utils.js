@@ -58,3 +58,31 @@ const { differenceInCalendarDays } = require('date-fns');
       }
     }
   }
+
+
+    /**
+     * 获取：上午，下午时间格式化
+   * time:'2024-02-21 上午' 
+   * type:startTime/endTime
+   */
+    export function getFormatChinese(type, time) {
+      // 开始时间startTime 传 yyyy-MM-dd 00:00:00 或yyyy-MM-dd 12:00:00  转为 yyy-MM-dd 上午
+      // 结束时间startTime 传 yyyy-MM-dd 23:59:59 或yyyy-MM-dd 12:00:00  转为 yyy-MM-dd 下午
+
+      let date = time
+      if(date){
+        if(type == 'startTime'){
+          date = date.replace(/00:00:00/g, "上午")
+          date = date.replace(/12:00:00/g, "下午")
+        }else{
+          date = date.replace(/23:59:59/g, "下午")
+          date = date.replace(/12:00:00/g, "上午")
+        }
+      console.log(type,time,date);
+
+        return date
+      }else {
+        return date
+      }
+      
+    }

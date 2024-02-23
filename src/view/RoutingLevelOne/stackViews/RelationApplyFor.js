@@ -5,6 +5,7 @@ import { Icon } from 'react-native-paper';
 import { apiGet, apiPost } from  '../../../request/http';
 import Api from '../../../request/api/Api';
 import { getLeaveMineList } from '../../../request/api/attendanceManagement';
+import { getFormatChinese } from '../../../utils';
 
 function BottomButton(props) {
   return (
@@ -105,8 +106,8 @@ const toSubmit = ()=>{
                     </View>
                   ):(<View style={styles.radioNoActive}></View>)}
                   <View style={{flexDirection:'column'}}>
-                    <Text style={styles.nameBox}>{item.itemTitle}</Text>
-                    <Text style={styles.timeBox}>请假时间：{item.startTime+'-'+item.endTime}</Text>
+                    <Text style={styles.nameBox} numberOfLines={1} ellipsizeMode='tail'>{item.itemTitle}</Text>
+                    <Text style={styles.timeBox} numberOfLines={1} ellipsizeMode='tail'>请假时间：{getFormatChinese('startTime',item.startTime)+'-'+getFormatChinese('endTime',item.endTime)}</Text>
                   </View>
                 </TouchableOpacity>
               </View>

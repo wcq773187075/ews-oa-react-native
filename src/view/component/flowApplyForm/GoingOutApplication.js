@@ -28,6 +28,7 @@ import {
   import FormSelectItem from '../../component/FormSelectItem';
 import {getDifferenceDay,getFormatTime} from '../../../utils'
 import DetailItem from '../DetailItem';
+import { getFormatChinese } from '../../../utils';
 
   
   export default GoingOutApplication = forwardRef((props, ref) => {
@@ -275,8 +276,8 @@ import DetailItem from '../DetailItem';
                                           )}></DetailItem>
 
         <DetailItem title='外出事由' detail={infoData.startTime}></DetailItem>
-        <DetailItem title='开始时间' detail={infoData.startTime}></DetailItem>
-        <DetailItem title='结束时间' detail={infoData.endTime}></DetailItem>
+        <DetailItem title='开始时间' detail={getFormatChinese('startTime',infoData.startTime)}></DetailItem>
+      <DetailItem title='结束时间' detail={getFormatChinese('endTime',infoData.endTime)}></DetailItem>
         <DetailItem title='外出时长' detail={infoData.duration + '天'}></DetailItem>
       </ScrollView>
         )

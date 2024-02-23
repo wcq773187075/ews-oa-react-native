@@ -28,6 +28,7 @@ import {
 import FormSelectItem from '../../component/FormSelectItem';
 import {getDifferenceDay,getFormatTime} from '../../../utils'
 import DetailItem from '../DetailItem';
+import { getFormatChinese } from '../../../utils';
 
 
 export default OvertimeApplication = forwardRef((props, ref) => {
@@ -276,8 +277,8 @@ export default OvertimeApplication = forwardRef((props, ref) => {
                                               "name"
                                           )}></DetailItem>
         <DetailItem title='加班事由' detail={infoData.reason}></DetailItem>
-        <DetailItem title='开始时间' detail={infoData.startTime}></DetailItem>
-        <DetailItem title='结束时间' detail={infoData.endTime}></DetailItem>
+        <DetailItem title='开始时间' detail={getFormatChinese('startTime',infoData.startTime)}></DetailItem>
+      <DetailItem title='结束时间' detail={getFormatChinese('endTime',infoData.endTime)}></DetailItem>
         <DetailItem title='加班时长' detail={infoData.duration + '天'}></DetailItem>
       </ScrollView>
       )

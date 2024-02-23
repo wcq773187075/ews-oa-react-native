@@ -28,6 +28,8 @@ import {
   import FormSelectItem from '../../component/FormSelectItem';
 import {getDifferenceDay,getFormatTime} from '../../../utils'
 import DetailItem from '../DetailItem';
+import { getFormatChinese } from '../../../utils';
+
 
   
   export default BusinessTripApplication = forwardRef((props, ref) => {
@@ -285,8 +287,8 @@ import DetailItem from '../DetailItem';
 
         <DetailItem title='出差事由' detail={infoData.reason}></DetailItem>
         <DetailItem title='出差地点' detail={infoData.location}></DetailItem>
-        <DetailItem title='开始时间' detail={infoData.startTime}></DetailItem>
-        <DetailItem title='结束时间' detail={infoData.endTime}></DetailItem>
+        <DetailItem title='开始时间' detail={getFormatChinese('startTime',infoData.startTime)}></DetailItem>
+      <DetailItem title='结束时间' detail={getFormatChinese('endTime',infoData.endTime)}></DetailItem>
         <DetailItem title='出差时长' detail={infoData.duration + '天'}></DetailItem>
         <DetailItem title='预订酒店' detail={infoData.hotel}></DetailItem>
         <DetailItem title='出差交通工具' detail={infoData.transportation}></DetailItem>
