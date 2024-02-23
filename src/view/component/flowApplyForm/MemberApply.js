@@ -32,11 +32,6 @@ const MemberApply = forwardRef((props, ref) => {
     const [currentSelectKey, setSurrentSelectKey] = useState('');
     const [dictList, setDictList] = useState([]);
     const pickerRef = useRef();
-    const [formData,setFormData] = useState({
-        grade:'',
-        class:'',
-        student:''
-    })
     const initData =  (formData, pageType = 'add') => {
         console.log('动态组件接到数据',pageType);
         setPageType(pageType);
@@ -237,6 +232,10 @@ const MemberApply = forwardRef((props, ref) => {
    * 获取表单处理后的数据
    */
   const handleFormData = () => {
+    const classInfo = JSON.parse(formValue.className)
+    formValue.className = classInfo.className
+    const studentInfo = JSON.parse(formValue.studentName)
+    formValue.studentName = studentInfo.name
     let params = {...formValue};
     return params;
   };
@@ -262,7 +261,7 @@ const MemberApply = forwardRef((props, ref) => {
             <View>  
                 
                 <FormSelectItem
-                      data={formData.grade}
+                      data={formValue.grade}
                       items={gradeList}
                       label="申请年级"
                       type="select"
@@ -270,15 +269,14 @@ const MemberApply = forwardRef((props, ref) => {
                       spliteLine={true}
                       onChangeText={(text) => {
                         if(text!=null&&text!='null'){
-                            console.log('ppppppppppppppppppppppp'+text)
                             const obj = JSON.parse(text)
-                            setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
+                            setFormValue({...formValue, classId: '', grade:text, studentId:'',className:null,studentName:null});
                             gradeClass(obj.id);
                         }
                       }}
                     />
                     <FormSelectItem
-                      data={formData.class}
+                      data={formValue.className}
                       items={classList}
                       label="申请班级"
                       type="select"
@@ -287,13 +285,13 @@ const MemberApply = forwardRef((props, ref) => {
                       onChangeText={text => {
                         if(text!=null&&text!='null'){
                             const classInfo = JSON.parse(text);
-                            setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
+                            setFormValue({...formValue, classId: classInfo.id, className:text, studentId:'',studentName:null});
                             classStudent(classInfo.id);
                         }
                       }}
                     />
                 <FormSelectItem
-                      data={formData.student}
+                      data={formValue.studentName}
                       items={studentList}
                       label="学生姓名"
                       type="select"
@@ -301,9 +299,8 @@ const MemberApply = forwardRef((props, ref) => {
                       spliteLine={true}
                       onChangeText={text => {
                         if(text!=null&&text!='null'){
-                            console.log('44444444444444444444'+JSON.stringify(text))
                             const obj = JSON.parse(text)
-                            setFormValue({...formValue, studentId: obj.id, studentName:obj.name, studentSex:obj.sex, studentPosition:obj.position});
+                            setFormValue({...formValue, studentId: obj.id, studentName:text, studentSex:obj.sex, studentPosition:obj.position});
                         }
                             
                       }}
