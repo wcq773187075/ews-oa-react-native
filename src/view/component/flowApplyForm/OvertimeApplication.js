@@ -29,6 +29,7 @@ import FormSelectItem from '../../component/FormSelectItem';
 import {getDifferenceDay,getFormatTime} from '../../../utils'
 import DetailItem from '../DetailItem';
 import { getFormatChinese } from '../../../utils';
+import { format } from 'date-fns'
 
 
 export default OvertimeApplication = forwardRef((props, ref) => {
@@ -271,6 +272,8 @@ export default OvertimeApplication = forwardRef((props, ref) => {
   if (pageType == 'detail') {
     return(
       <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+        <DetailItem title='事项编号' detail={infoData.itemNo}></DetailItem>
+      <DetailItem title='提交时间' detail={infoData.createTime?format(infoData.createTime,'yyyy-MM-dd HH:MM'):infoData.createTime}></DetailItem>
         <DetailItem title='紧急程度' detail={getDictLabel(
                                               infoData.urgencyDegree,
                                               DictOptions.urgencyDegreeDict,

@@ -30,6 +30,7 @@ import {getDifferenceDay,getFormatTime,getFormatChinese} from '../../../utils'
 import DetailItem from '../DetailItem';
 import { useNavigation } from '@react-navigation/native';
 import SpliteLine from '../SpliteLine';
+import { format } from 'date-fns'
   
   export default LeaveCancellationApplication = forwardRef((props, ref) => {
     const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
@@ -315,6 +316,8 @@ import SpliteLine from '../SpliteLine';
     if (pageType == 'detail') {
       return (
       <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+        <DetailItem title='事项编号' detail={infoData.itemNo}></DetailItem>
+        <DetailItem title='提交时间' detail={infoData.createTime?format(infoData.createTime,'yyyy-MM-dd HH:MM'):infoData.createTime}></DetailItem>
         <DetailItem title='紧急程度' detail={getDictLabel(
                                               infoData.urgencyDegree,
                                               DictOptions.urgencyDegreeDict,

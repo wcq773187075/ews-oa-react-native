@@ -29,6 +29,7 @@ import {
 import {getDifferenceDay,getFormatTime} from '../../../utils'
 import DetailItem from '../DetailItem';
 import { getFormatChinese } from '../../../utils';
+import { format } from 'date-fns'
 
   
   export default GoingOutApplication = forwardRef((props, ref) => {
@@ -269,6 +270,8 @@ import { getFormatChinese } from '../../../utils';
     if (pageType == 'detail') {
       return(
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+          <DetailItem title='事项编号' detail={infoData.itemNo}></DetailItem>
+      <DetailItem title='提交时间' detail={infoData.createTime?format(infoData.createTime,'yyyy-MM-dd HH:MM'):infoData.createTime}></DetailItem>
         <DetailItem title='紧急程度' detail={getDictLabel(
                                               infoData.urgencyDegree,
                                               DictOptions.urgencyDegreeDict,
