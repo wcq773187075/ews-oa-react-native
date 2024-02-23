@@ -370,7 +370,7 @@ import SpliteLine from '../SpliteLine';
     
             {/* 开始时间 */}
             <FormSelectItem
-              data={undefined}
+              data={formValue.startTime}
               items={{}}
               label="开始时间"
               type="dateHalf"
@@ -383,7 +383,7 @@ import SpliteLine from '../SpliteLine';
     
             {/* 结束时间 */}
             <FormSelectItem
-              data={undefined}
+              data={formValue.endTime}
               items={{}}
               label="结束时间"
               type="dateHalf"
