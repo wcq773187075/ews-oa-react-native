@@ -38,7 +38,9 @@ export default Api = {
         //党务公开详情
         publicDetail: apiPre + 'party/public/detail/',
         //党务活动请假关联活动
-        relationOrg: apiPre + 'party/leave/activitylist?type='
+        relationOrg: apiPre + 'party/leave/activitylist?type=',
+        //活动签到
+        orgSign: apiPre + 'mobile/party/sign'
     },
     moralEdu: {
         //班级工作

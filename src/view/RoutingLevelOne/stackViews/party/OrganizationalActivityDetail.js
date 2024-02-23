@@ -66,9 +66,20 @@ const ActivityInfo =(props)=>{
   };
   const executeSign=async()=>{
     const position = await getPosition();
-    console.log('---------------------'+position.latitude)
-    console.log('99999999999999999999'+resultData.id)
-    console.log("---------------------"+resultData.type)
+    const param = {
+      id:resultData.id,
+      type:resultData.type,
+      latitude:position.latitude,
+      longitude:position.longitude
+    }
+    console.log('00000000000000000000'+JSON.stringify(param))
+    apiPost(Api.party.orgSign, param).then((res)=>{
+      if(res.data.success){
+        Alert.alert("完成签到")
+      } else{
+        Alert.alert(res.data.msg)
+      }
+    })  
   }
   return(
     <View  style={{flex:1}}>
