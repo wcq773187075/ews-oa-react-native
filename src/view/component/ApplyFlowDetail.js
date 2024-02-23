@@ -9,6 +9,36 @@ export const getSurname = (str) => {
 }
 
 
+  // 获取审批状态及颜色
+  const getApprovalStatus = (label,value)=>{
+    // 审批中和取消都不展示
+    if(value == '10' ||value == '0'){
+      return null
+    }
+    let color
+    switch (value) {
+      case "1":
+        color = "#40a30a";//绿色
+        break;
+      case "-1"://待审批-正在审批
+        color = "#ffa145";//黄色
+        break;
+      case "8":
+        color = "#40a30a";//绿色
+        break;
+      case "0"://待审批-未审批
+        color = "#c4c4c4";//灰色
+        break;
+      default:
+        color = "red";//红色
+        break;
+    }
+    return (
+      <Text style={{color:color}}>{label}</Text>
+    );
+    }
+
+
 export default class ApplyFlowDetail extends Component {
   constructor(props) {
     super(props);
@@ -23,6 +53,7 @@ export default class ApplyFlowDetail extends Component {
     data: [],
     dictList: []
   };
+
 
 
   // // 获取字典
@@ -51,7 +82,8 @@ export default class ApplyFlowDetail extends Component {
                 <View style={styles.applyItemTitle}>
                   {/*转字典 flowMultiType */}
                   <Text style={styles.applyItemDept}>{item.name} {getDictName(this.props.dictList['flowMultiType'], item.multiType)}</Text>
-                  <Text style={styles.applyItemResult}> {getDictName(this.props.dictList['flowTaskStatus'], item.status)}</Text>
+                  {/* 审批中status == '0' 时，不展示 */}
+                  <Text style={styles.applyItemResult}> {item.status == '0'?null:getDictName(this.props.dictList['flowTaskStatus'], item.status)}</Text>
                 </View>
               </View>
 
@@ -86,7 +118,7 @@ export default class ApplyFlowDetail extends Component {
                       </View>
 
                       <View style={styles.applySignResultBox}>
-                        <Text style={styles.applySignResult}>{getDictName(this.props.dictList['flowTaskStatus'], subItem.status)}</Text>
+                        <Text style={styles.applySignResult}>{getApprovalStatus(getDictName(this.props.dictList['flowTaskStatus'], subItem.status),subItem.status)}</Text>
                         {subItem.approvalTime&&<Text style={styles.applySignTime}>{format(subItem.approvalTime,'MM-dd HH:mm')}</Text>}
                       </View>
                     </View>
