@@ -14,7 +14,7 @@ export default class Surname extends Component {
             return surname
         }
         return (
-            type === 'first' ? <Text style={styles.surname}>{getSurname(name)}</Text> : <Text style={styles.surname}>{getLastWord(name)}</Text>
+            <View style={styles.surname}><Text style={{color:'white'}} >{type === 'first' ? getSurname(name):getLastWord(name)}</Text></View>
         )
     }
 }
