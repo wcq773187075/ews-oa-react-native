@@ -26,7 +26,7 @@ import {
     getFile,
   } from '../../component/upLoadFile';
   import FormSelectItem from '../../component/FormSelectItem';
-import {getDifferenceDay,getFormatTime} from '../../../utils'
+import {getDifferenceDay,getFormatTime,getFormatChinese} from '../../../utils'
 import DetailItem from '../DetailItem';
 import { useNavigation } from '@react-navigation/native';
 import SpliteLine from '../SpliteLine';
@@ -38,7 +38,7 @@ import SpliteLine from '../SpliteLine';
     const [selecteOption, setSelecteOption] = useState([]);
     const [formValue, setFormValue] = useState({
       fileList: [],
-      duration: undefined, //请假时长
+      duration: undefined, //销假时长
       startTime: undefined, //开始时间
       endTime: undefined, //结束时间
       cancelType: undefined, //销假类型
@@ -297,13 +297,16 @@ import SpliteLine from '../SpliteLine';
     // 如果是从选择人员页面返回
     if (props.route.params.from == 'RelationApplyFor') {
       const data = props.route.params.data
-      setFormValue({
-        ...formValue,
-        leaveId:data.id,
-        itemTitle:data.itemTitle,
-        startTime:data.startTime,
-        endTime:data.endTime,
-      })
+      setFormValue(
+          {
+            ...formValue,
+            leaveId:data.id,
+            itemTitle:data.itemTitle,
+            startTime:data.startTime,
+            endTime:data.endTime,
+            cancelType:data.leaveType,
+          }
+      )
     } 
   }, [props.route.params]);
 
@@ -320,8 +323,8 @@ import SpliteLine from '../SpliteLine';
                                               DictOptions.leaveTypeOptions,
                                               "name"
                                           )}></DetailItem>
-        <DetailItem title='开始时间' detail={infoData.startTime}></DetailItem>
-        <DetailItem title='结束时间' detail={infoData.endTime}></DetailItem>
+      <DetailItem title='开始时间' detail={getFormatChinese('startTime',infoData.startTime)}></DetailItem>
+      <DetailItem title='结束时间' detail={getFormatChinese('endTime',infoData.endTime)}></DetailItem>
         <DetailItem title='销假时长' detail={infoData.duration + '天'}></DetailItem>
         <DetailItem title='销假事由' detail={infoData.reason}></DetailItem>
       </ScrollView>
@@ -344,7 +347,7 @@ import SpliteLine from '../SpliteLine';
                   {formValue.leaveId?(<View style={formItemStyles.relationContainer}>
                     <View style={formItemStyles.relationContain}>
                     <Text style={{color:'#222222',fontSize:14}}>{formValue.itemTitle}</Text>
-                    <Text style={{fontSize:14,marginTop:4}} >请假时间：{formValue.startTime+'-'+formValue.endTime}</Text>
+                    <Text style={{fontSize:14,marginTop:4}} >请假时间：{getFormatChinese('startTime',formValue.startTime)+'-'+getFormatChinese('endTime',formValue.endTime)}</Text>
 
                     </View>
                   </View>):null}

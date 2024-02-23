@@ -25,6 +25,7 @@ import {
 import FormSelectItem from '../../component/FormSelectItem';
 import DetailItem from '../DetailItem';
 import {getDifferenceDay,getFormatTime} from '../../../utils'
+import { getFormatChinese } from '../../../utils';
 
 export default LeaveApplication = forwardRef((props, ref) => {
 
@@ -289,8 +290,8 @@ export default LeaveApplication = forwardRef((props, ref) => {
                                             DictOptions.leaveTypeOptions,
                                             "name"
                                         )}></DetailItem>
-      <DetailItem title='开始时间' detail={infoData.startTime}></DetailItem>
-      <DetailItem title='结束时间' detail={infoData.endTime}></DetailItem>
+      <DetailItem title='开始时间' detail={getFormatChinese('startTime',infoData.startTime)}></DetailItem>
+      <DetailItem title='结束时间' detail={getFormatChinese('endTime',infoData.endTime)}></DetailItem>
       <DetailItem title='请假时长' detail={infoData.duration + '天'}></DetailItem>
       <DetailItem title='请假事由' detail={infoData.reason}></DetailItem>
     </ScrollView>
