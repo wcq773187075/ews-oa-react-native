@@ -10,11 +10,11 @@ import {  CommonActions  } from '@react-navigation/native';
 function BottomButton(props) {
 
   return (
-    <View style={styleSubmitButton.container}>
+    <SafeAreaView edges={['bottom']} style={styleSubmitButton.container}>
       <TouchableOpacity style={styleSubmitButton.button} onPress={() => { props.toSubmit() }}>
         <Text style={styleSubmitButton.buttonText}>确定</Text>
       </TouchableOpacity>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -247,8 +247,8 @@ export default function AddressBook({navigation,route}) {
             } else {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={()=>{changeSelectStatus(item)}}>
-                  {item.selected?(<View style={styles.radioOnActive}><Icon source="check" size={16} color='white'/></View>):(<View style={styles.radioNoActive}></View>)}
-                  <Text style={styles.surname}>{getSurname(item.title)}</Text>
+                  {item.selected?(<View style={styles.radioOnActive}><Text style={{fontFamily: "iconfont", fontSize: 20, paddingRight: 10, paddingLeft: 2,color:'white'}} >{'\ue6cc'}</Text></View>):(<View style={styles.radioNoActive}></View>)}
+                  <View style={styles.surname}><Text style={{color:'white'}} >{getSurname(item.title)}</Text></View>
                   <Text style={styles.nameBox}>{item.title}</Text>
                 </TouchableOpacity>
               </View>
