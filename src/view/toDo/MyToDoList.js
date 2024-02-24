@@ -246,13 +246,13 @@ const MyToDoList = ({ route, navigation }) => {
       <View style={[styles.pickers, Platform.OS == 'ios' && { paddingVertical: 15 }]}>
         {/* setExample({ ...example, instanceStatus: text }); */}
         {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
-        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
+        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态'  fontSize={14}  placeholder='审批状态' onChangeText={text => {
           setExample({ ...example, instanceStatus: text }); toSearch()
         }}></PickerItem>
-        <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+        <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型'  fontSize={14} placeholder='事项类型' onChangeText={text => {
           setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
-        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
+        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'  fontSize={14}  placeholder='紧急程度' onChangeText={text => {
           setExample({ ...example, urgencyDegree: text }); toSearch()
         }}></PickerItem>
       </View>

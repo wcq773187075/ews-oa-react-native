@@ -1,49 +1,85 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
-import React, { useState } from 'react'
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import SpliteLine from '../../../component/SpliteLine'
 import Surname from '../../../component/Surname'
+import Api from '../../../../request/api/Api';
+import { apiPost, apiGet } from '../../../../request/http';
+import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
 
-export default function ReportDetail() {
+export default function ReportDetail({ route }) {
+  // 获取字典
+  const getDict = async () => {
+    const dicts = await getDictValueList(["reportWay", "reportTemplate"])
+    setDictList(dicts);
+  }
+
+  useEffect(() => {
+    getDict()
+    getDetail()
+  }, [])
+
+  // 获取详情
+  const getDetail = () => {
+    apiGet(Api.report.reportDetail + route.params.id).then(res => {
+      if (res.data.success) {
+        console.log('获取详情:', res.data.data)
+        setData({ ...res.data.data })
+      } else {
+        Alert.alert('提示', '信息获取异常', [
+          {
+            text: '确定',
+            onPress: () => { },
+            style: 'default',
+          },
+        ]);
+      }
+    })
+  }
+
+
   const [data, setData] = useState({
-    date: '2024/01/12',
-    time: '09:00',
-    report: {
-      name: '张可欣',
-      personType: '个人',
-      dateType: '日报',
-      nowDay: '1班、2班都在上课。',
-      nextDay: '按计划进行上课，全天体育课。',
-      files: []
-    }
+    // date: '2024/01/12',
+    // time: '09:00',
+    // report: {
+    //   name: '张可欣',
+    //   personType: '个人',
+    //   dateType: '日报',
+    //   nowDay: '1班、2班都在上课。',
+    //   nextDay: '按计划进行上课，全天体育课。',
+    //   files: []
+    // }
   })
   return (
     <ScrollView style={{ flex: 1 }}>
       <Text style={styles.dateBox}>
-        {data.date}
+        {data.created}
       </Text>
       <SpliteLine color='#eee'></SpliteLine>
       <View style={styles.contentBox}>
         <View style={styles.topBox}>
           <View style={styles.reportUserBox}>
-            <Surname name={data.report.name} type={'last'}></Surname>
-            <Text style={styles.nameDesc}>{data.report.name}的{data.report.personType}{data.report.dateType}</Text>
+            {data.reporterName&&<Surname name={data.reporterName} type={'last'}></Surname>}
+            <Text style={styles.nameDesc}>{data.reporterName}的{data.reportWay==='0'?'个人':'部门'}{data.reportTemplate==='0'?'日报':data.reportWay==='1'?'周报':'月报'}</Text>
           </View>
           <Text>{data.time}</Text>
         </View>
         <View style={styles.descItemBox}>
-          <Text style={styles.title}>今日工作总结：</Text>
+          <Text style={styles.title}>{data.reportTemplate==='0'?'今日':data.reportTemplate==='1'?'本周':'本月'}工作总结：</Text>
           <Text style={styles.detail}>
-            {data.report.nowDay}
+            {data.workSummary}
           </Text>
         </View>
         <View style={styles.descItemBox}>
-          <Text style={styles.title}>明日工作计划：</Text>
+          <Text style={styles.title}>{data.reportTemplate==='0'?'明日':data.reportTemplate==='1'?'下周':'下月'}工作计划：</Text>
           <Text style={styles.detail}>
-            {data.report.nextDay}
+            {data.workPlan}
           </Text>
         </View>
         <View style={styles.descItemBox}>
           <Text style={styles.title}>说明附件：</Text>
+          <View>
+            {/* {data.attachments} */}
+          </View>
         </View>
       </View>
 
@@ -51,17 +87,20 @@ export default function ReportDetail() {
       <View style={[styles.background]}>
         <View style={[styles.label]}><Text style={styles.lableFont}>汇报给</Text></View>
         <View style={styles.userList}>
-          <View style={stylesPeopleItem.container}>
-            <View style={stylesPeopleItem.icon}>
-              <Text style={stylesPeopleItem.iconContent}>U</Text>
+          {data.receiverList && data.receiverList.map((item) => {
+            return <View style={stylesPeopleItem.container}>
+              <View style={stylesPeopleItem.icon}>
+                <Text style={stylesPeopleItem.iconContent}>U</Text>
+              </View>
+              <Text
+                style={stylesPeopleItem.name}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                {item.name}
+              </Text>
             </View>
-            <Text
-              style={stylesPeopleItem.name}
-              numberOfLines={1}
-              ellipsizeMode="tail">
-              张三丰
-            </Text>
-          </View>
+          })
+          }
         </View>
 
       </View>
@@ -83,7 +122,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: 15,
     paddingVertical: 15,
-    marginBottom:10
+    marginBottom: 10
   },
   topBox: {
     flex: 1,
@@ -116,71 +155,71 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     paddingHorizontal: 15,
     paddingVertical: 15,
-},
+  },
 
-lableFont: {
+  lableFont: {
     color: '#000000',
     fontSize: 15
-},
-userList:{
-    display:'flex',
+  },
+  userList: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap:'wrap',
-    paddingBottom:5,
-    marginTop:10
-}
-}) 
+    flexWrap: 'wrap',
+    paddingBottom: 5,
+    marginTop: 10
+  }
+})
 const stylesPeopleItem = StyleSheet.create({
   container: {
-      maxWidth: 200,
-      backgroundColor: '#f0f0f0',
-      height: 34,
-      lineHeight: 34,
-      marginTop: 6,
-      marginLeft: 6,
-      paddingHorizontal:5,
-      paddingVertical:2,
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      overflow: 'hidden'
+    maxWidth: 200,
+    backgroundColor: '#f0f0f0',
+    height: 34,
+    lineHeight: 34,
+    marginTop: 6,
+    marginLeft: 6,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden'
   },
   icon: {
-      marginLeft: 4,
-      height: 24,
-      lineHeight: 24,
-      width: 24,
-      backgroundColor: '#0079f6',
-      borderRadius: 3,
-      flexShrink: 0,
+    marginLeft: 4,
+    height: 24,
+    lineHeight: 24,
+    width: 24,
+    backgroundColor: '#0079f6',
+    borderRadius: 3,
+    flexShrink: 0,
   },
   iconContent: {
-      fontFamily: 'iconfont',
-      height: 24,
-      lineHeight: 24,
-      color: 'white',
-      width: 24,
-      textAlign: 'center',
+    fontFamily: 'iconfont',
+    height: 24,
+    lineHeight: 24,
+    color: 'white',
+    width: 24,
+    textAlign: 'center',
   },
   name: {
-      marginLeft: 10,
-      marginRight: 10,
-      color: '#101010',
-      height: 30,
-      lineHeight: 30,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      maxWidth: 120,
+    marginLeft: 10,
+    marginRight: 10,
+    color: '#101010',
+    height: 30,
+    lineHeight: 30,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    maxWidth: 120,
   },
   close: {
-      height: 30,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      flexShrink: 0,
+    height: 30,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
 
   },
 });

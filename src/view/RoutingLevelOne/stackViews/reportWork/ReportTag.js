@@ -1,17 +1,25 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Button } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
+// import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
+// import { apiPost, apiGet } from '../../../../request/http';
 
-
-
-export default function ReportTag({navigation}) {
-
+export default function ReportTag({ navigation }) {
+    // 字典
+    const [dictList, setDictList] = useState([]);
+    const getDict = async () => {
+        const dicts = await getDictValueList(["reportTemplate"])
+        setDictList(dicts);
+    }
+    useEffect(() => {
+        getDict()
+    }, [])
 
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             <ScrollView style={styles.container}>
                 <View style={styles.listBox}>
-                    <TouchableOpacity style={styles.typeBtnTouch} onPress={() => {navigation.navigate('ReportWrite',{type:'day'}) }}>
+                    <TouchableOpacity style={styles.typeBtnTouch} onPress={() => { navigation.navigate('ReportWrite', { reportTemplate: '0', from: 'ReportTag' }) }}>
                         <View style={styles.itemBox}>
                             <Text style={styles.title}>日报</Text>
                             <Text style={styles.otherTip}>今日工作小结</Text>
@@ -19,7 +27,7 @@ export default function ReportTag({navigation}) {
                             <Text style={styles.otherTip}>其他事项</Text>
                         </View>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.typeBtnTouch} onPress={() => {navigation.navigate('ReportWrite',{type:'week'}) }}>
+                    <TouchableOpacity style={styles.typeBtnTouch} onPress={() => { navigation.navigate('ReportWrite', { reportTemplate: '1', from: 'ReportTag' }) }}>
                         <View style={styles.itemBox}>
                             <Text style={styles.title}>周报</Text>
                             <Text style={styles.otherTip}>本周工作小结</Text>
@@ -27,7 +35,7 @@ export default function ReportTag({navigation}) {
                             <Text style={styles.otherTip}>其他事项</Text>
                         </View>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.typeBtnTouch} onPress={() => { navigation.navigate('ReportWrite',{type:'month'})}}>
+                    <TouchableOpacity style={styles.typeBtnTouch} onPress={() => { navigation.navigate('ReportWrite', { reportTemplate: '2', from: 'ReportTag' }) }}>
                         <View style={styles.itemBox}>
                             <Text style={styles.title}>月报</Text>
                             <Text style={styles.otherTip}>本月工作小结</Text>
@@ -49,8 +57,8 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#fff',
-        paddingHorizontal:15,
-        paddingVertical:21
+        paddingHorizontal: 15,
+        paddingVertical: 21
     },
 
     listBox: {
@@ -63,11 +71,11 @@ const styles = StyleSheet.create({
     typeBtnTouch: {
         width: 105,
         height: 146,
-        borderRadius:3,
-        shadowColor: 'rgba(0,0,0,0.3)',
+        borderRadius: 3,
+        shadowColor: 'rgba(0,0,0,0.16)',
         shadowOffset: {
-          width: 5,
-          height: 5,
+            width: 5,
+            height: 5,
         },
         shadowOpacity: 0.2,
         shadowRadius: 10,
@@ -77,11 +85,12 @@ const styles = StyleSheet.create({
         display: 'flex',
         flex: 1,
         justifyContent: 'space-around',
-        padding: 10,        
+        padding: 10,
     },
     title: {
         fontSize: 16,
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        color: '#000'
     },
     otherTip: {
         fontSize: 12,

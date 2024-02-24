@@ -349,7 +349,7 @@ export default function Home({ navigation, route }) {
               <Text style={styles.tabTiitle}>工作汇报</Text>
             </TouchableOpacity>
           </View>
-          <SpliteLine color='#000'></SpliteLine>
+          <SpliteLine color='#F2F2F2'></SpliteLine>
           {/* 消息 */}
           <View style={styles.msgBox}>
             {

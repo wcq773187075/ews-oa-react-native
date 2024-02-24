@@ -1,5 +1,17 @@
 const apiPre = 'oa/';
 export default Api = {
+    report: {//汇报
+        // 汇报人员/组织获取
+        reportUser: '/boot/oa/user/info',
+        // 汇报提交
+        reportSubmit: apiPre + 'work/report/add',
+        // 我收到的
+        reportReceive: apiPre + 'work/report/receivePage',
+        // 我发起的
+        reportInitiate: apiPre + 'work/report/initiatePage',
+        // 汇报详情
+        reportDetail: apiPre + 'work/report/detail/',
+    },
     addressTel: {// 通讯录
         list: apiPre + 'mobile/address/book/list',
         search: apiPre + 'mobile/address/book/queryByName'

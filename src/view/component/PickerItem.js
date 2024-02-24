@@ -2,7 +2,11 @@ import { Text, StyleSheet, View, TextInput, Dimensions } from 'react-native'
 import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 
-const PickerItem = ({ label, content, onChangeText, list, placeholder }) => {
+const PickerItem = ({ label, content, onChangeText, list, placeholder,fontSize }) => {
+    let pickerFontSize = 16
+    if(fontSize){
+        pickerFontSize=fontSize
+    }
     return (
         <View style={styles.pick}>
             <RNPickerSelect
@@ -20,8 +24,17 @@ const PickerItem = ({ label, content, onChangeText, list, placeholder }) => {
                 // pickerProps={{mode:'dropdown'}}
                 // textInputProps={{ fontSize: 16 }}
                 textInputProps={Platform.OS === 'ios'
-                    ? pickerSelectStyles.inputIOS
-                    : pickerSelectStyles.inputAndroid}
+                    ? {
+                        color: '#101010', // 设置选中后文本颜色为黑色
+                        fontSize: pickerFontSize               
+                    }
+                    : {
+                        alignItems: 'center',
+                        textAlign: 'center',
+                        justifyContent: 'center',
+                        fontSize: pickerFontSize,
+                    }
+                }
             />
         </View>
     )
