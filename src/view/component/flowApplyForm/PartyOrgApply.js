@@ -27,7 +27,6 @@ import Storage from '../../../Storage';
     }
     const [pageType, setPageType] = useState('add');
     const [orgInfo, setOrgInfo] = useState({id:'',title:'',time:''})
-    const [orgApplyType, setOrgApplyType] = useState({type:''});
     const [selectedValue, setSelectedValue] = useState(null);
     const [selecteOption, setSelecteOption] = useState([]);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
@@ -37,12 +36,11 @@ import Storage from '../../../Storage';
       if(props.route.params.data){
         const orgDetail = props.route.params.data.selectedOrg;
         if(orgDetail){
-          setOrgApplyType((old)=> { old.type = orgDetail.type; return old;})
           setOrgInfo(orgDetail)
-          setFormValue({...formValue, activityId: orgDetail.id, activeDate:orgDetail.activeDate,topic:orgDetail.topic})
+          setFormValue({...formValue,type:orgDetail.type, activityId: orgDetail.id, activeDate:orgDetail.activeDate,topic:orgDetail.topic})
         }
       }
-    }, [props.route]);
+    }, [props.route.params]);
     useEffect(()=>{
       getDict();
     },[])
@@ -224,14 +222,13 @@ import Storage from '../../../Storage';
                 <View style={styles.empty} />
                 <View>
                     <FormSelectItem
-                      data={orgApplyType}
+                      data={formValue.type}
                       items={dictWithLabel(dictList['partyLeaveType'])}
                       label="活动类型"
                       type="select"
                       require={true}
                       onChangeText={text => {
                           setFormValue({...formValue, type: text});
-                          setOrgApplyType({type:text})
                       }}
                     />
                 </View>
