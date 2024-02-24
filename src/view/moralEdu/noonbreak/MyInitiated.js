@@ -183,18 +183,23 @@ const renderLoadMoreView = () => {
 
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
+            if(text){
               setExample((old)=>{old.instanceStatus=text;return old;});
               setParam((old)=>{old.example=example;
                 return old;
               }); 
               toSearch()
+            }
+              
             }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-            setExample((old)=>{old.urgencyDegree=text;return old;});
-            setParam((old)=>{old.example=example;
-              return old;
-            });
-            toSearch()
+            if(text){
+              setExample((old)=>{old.urgencyDegree=text;return old;});
+              setParam((old)=>{old.example=example;
+                return old;
+              });
+              toSearch()
+            }
           }}></PickerItem>
         </View>
         

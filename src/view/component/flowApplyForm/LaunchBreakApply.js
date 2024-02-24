@@ -32,11 +32,6 @@ const LaunchBreakApply = forwardRef((props, ref) => {
     const [selectedStudent, setSelectedStudent] = useState([])
     const [selectedName, setSelectedName] = useState('')
     const pickerRef = useRef();
-    const [formData,setFormData] = useState({
-        grade:'',
-        class:'',
-        student:''
-    })
     const navigation = useNavigation();
     const studentNavigationGo=()=> {
         navigation.navigate("NoonBreakStudent",{students:studentList})
@@ -243,6 +238,9 @@ const LaunchBreakApply = forwardRef((props, ref) => {
    * 获取表单处理后的数据
    */
   const handleFormData = () => {
+    const classInfo = JSON.parse(formValue.className)
+    formValue.className = classInfo.className
+    console.log('0000000000000000000000000'+JSON.stringify(formValue))
     let params = {...formValue};
     return params;
   };
@@ -276,7 +274,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
             <View style={styles.empty} />
             <View>  
                 <FormSelectItem
-                      data={formData.grade}
+                      data={formValue.grade}
                       items={gradeList}
                       label="申请年级"
                       type="select"
@@ -285,14 +283,14 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                       onChangeText={(text) => {
                         if(text!=null&&text!='null'){
                             const obj = JSON.parse(text)
-                            setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
+                            setFormValue({...formValue, classId: '', grade:text, studentId:'',className:null,studentNames:'',selectedName:null});
                             gradeClass(obj.id);
                             setSelectedStudent([]);
                         }
                       }}
                     />
                     <FormSelectItem
-                      data={formData.class}
+                      data={formValue.className}
                       items={classList}
                       label="申请班级"
                       type="select"
@@ -301,7 +299,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                       onChangeText={text => {
                         if(text!=null&&text!='null'){
                             const classInfo = JSON.parse(text);
-                            setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
+                            setFormValue({...formValue, classId: classInfo.id, className:text, studentId:'',studentNames:'',selectedName:null});
                             classStudent(classInfo.id);
                             setSelectedStudent([]);
                         }

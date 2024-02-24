@@ -71,6 +71,7 @@ const MyInitiated =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
+    console.log('----------------'+JSON.stringify(param))
     apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
@@ -187,18 +188,24 @@ const renderLoadMoreView = () => {
         ></SearchInput>
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
-              setExample((old)=>{old.instanceStatus=text;return old;});
-              setParam((old)=>{old.example=example;
-                return old;
-              }); 
-              toSearch()
-            }}></PickerItem>
-          <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-            setExample((old)=>{old.urgencyDegree=text;return old;});
+          if(text){
+            setExample((old)=>{old.instanceStatus=text;return old;});
             setParam((old)=>{old.example=example;
               return old;
-            });
+            }); 
+            console.log('aaaaa')
             toSearch()
+          }
+            }}></PickerItem>
+          <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
+            if(text){
+              setExample((old)=>{old.urgencyDegree=text;return old;});
+              setParam((old)=>{old.example=example;
+                return old;
+              });
+              console.log('bbbbb')
+              toSearch()
+            }
           }}></PickerItem>
         </View>
         

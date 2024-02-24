@@ -69,11 +69,11 @@ const MyInitiated =({navigation})=>{
     example:example,
     sorters:[{
       property:'urgencyDegree',
-      direction: 'DESC'
+      direction: 'ASC'
     }]
   })
   const listRequest=(type)=>{
-    console.log('========================'+JSON.stringify(param))
+    console.log("-----------------"+JSON.stringify(param))
     apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
@@ -81,7 +81,9 @@ const MyInitiated =({navigation})=>{
           if(finalData.length<5) setHasMoreData(false)
           setResultData((old)=>{return finalData;});
         } else{
-          if(res.data.data.total>5) {setHasMoreData(true)}else{setHasMoreData(false)}
+          if(res.data.data.total>5) {
+            setHasMoreData(true)
+          }else{setHasMoreData(false)}
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{
@@ -176,30 +178,36 @@ const renderLoadMoreView = () => {
   }
   return (
       <View>
-        <SearchInput
-         onChangeText={(val) => {
-          setInputValue(val);
-          toSearch(val)
-        }
-        }
-        onSubmitEditing={() => {
-          toSearch(inputValue);
-        }}
-        ></SearchInput>
+        <View>
+          <SearchInput
+            onChangeText={(val) => {
+              setInputValue(val);
+              toSearch(val)
+            }
+            }
+            onSubmitEditing={() => {
+              toSearch(inputValue);
+            }}
+          ></SearchInput>
+        </View>
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
+            if(text){
               setExample((old)=>{old.instanceStatus=text;return old;});
               setParam((old)=>{old.example=example;
                 return old;
               }); 
               toSearch()
+            }
             }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-            setExample((old)=>{old.urgencyDegree=text;return old;});
-            setParam((old)=>{old.example=example;
-              return old;
-            });
-            toSearch()
+            if(text){
+              setExample((old)=>{old.urgencyDegree=text;return old;});
+              setParam((old)=>{old.example=example;
+                return old;
+              });
+              toSearch()
+            }
           }}></PickerItem>
         </View>
         

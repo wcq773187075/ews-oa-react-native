@@ -130,7 +130,7 @@ import NoonBreak from './src/view/moralEdu/noonbreak/MyInitiated';
 import NoonBreakStudent from './src/view/moralEdu/noonbreak/NoonBreakStudent';
 import NoonBreakPeople from './src/view/RoutingLevelOne/stackViews/party/NoonBreakPeople';
 import NoonBreakMyApproval from './src/view/moralEdu/noonbreak/NoonBreakMyApproval';
-import NoonBreakApply from './src/view/moralEdu/NoonBreakApply';
+import LaunchBreakApply from './src/view/component/flowApplyForm/LaunchBreakApply';
 import notifee, {
   EventType,
   AuthorizationStatus,
@@ -1461,9 +1461,9 @@ function App() {
             options={{ title: '学籍申请' }}
           />
           <Stack.Screen
-            name="NoonBreakApply"
-            component={NoonBreakApply}
-            options={{ title: '学籍申请' }}
+            name="LaunchBreakApply"
+            component={LaunchBreakApply}
+            options={{ title: '午休午餐申请' }}
           />
           {/* 选择人员通用 */}
           <Stack.Screen

@@ -36,11 +36,6 @@ const SchoolStatusApply = forwardRef((props, ref) => {
     const [dictList, setDictList] = useState([]);
     const pickerRef = useRef();
     const [applyType,setApplyType]=useState('')
-    const [formData,setFormData] = useState({
-        grade:'',
-        class:'',
-        student:''
-    })
     const initData =  (formData, pageType = 'add') => {
         console.log('动态组件接到数据',pageType);
         setPageType(pageType);
@@ -237,18 +232,23 @@ const SchoolStatusApply = forwardRef((props, ref) => {
     }
     if (!formValue.studentName) {
       Alert.alert('请选择学生姓名');
-
       return false;
     }
-    
+    if (!formValue.reason) {
+        Alert.alert('请输入转入理由');
+        return false;
+      }
     return pass;
   };
   /**
    * 获取表单处理后的数据
    */
   const handleFormData = () => {
+    const classInfo = JSON.parse(formValue.className)
+    formValue.className = classInfo.className
+    const studentInfo = JSON.parse(formValue.studentName)
+    formValue.studentName = studentInfo.name
     let params = {...formValue};
-    console.log('oooooooooooooooooooooooooo'+JSON.stringify(params))
     return params;
   };
   function OutForm(){
@@ -258,7 +258,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                       data={formValue.inSchool}
                       label="转入学校"
                       type="text"
-                      require={true}
+                      require={false}
                       spliteLine={true}
                       onChangeText={text => {
                             setFormValue({...formValue, inSchool: text});
@@ -268,7 +268,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                       data={formValue.inClass}
                       label="转入班级"
                       type="text"
-                      require={true}
+                      require={false}
                       spliteLine={true}
                       onChangeText={text => {
                         if(text!=null&&(text!='null')){
@@ -296,7 +296,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                       data={formValue.outSchool}
                       label="转出学校"
                       type="text"
-                      require={true}
+                      require={false}
                       spliteLine={true}
                       onChangeText={text => {
                         if(text!=null&&(text!='null')){
@@ -308,7 +308,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                       data={formValue.outClass}
                       label="转出班级"
                       type="text"
-                      require={true}
+                      require={false}
                       spliteLine={true}
                       onChangeText={text => {
                         if(text!=null&&(text!='null')){
@@ -372,7 +372,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
             <View style={styles.empty} />
             <View>
             <FormSelectItem
-                      data={{}}
+                      data={formValue.applyType}
                       items={dictWithLabel(dictList['applyType'])}
                       label="申请类型"
                       type="select"
@@ -384,7 +384,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                     />
                     <View style={styles.empty} />
                     <FormSelectItem
-                      data={formData.grade}
+                      data={formValue.grade}
                       items={gradeList}
                       label="选择年级"
                       type="select"
@@ -393,13 +393,13 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                       onChangeText={(text) => {
                         if(text!=null&&(text!='null')){
                             const obj = JSON.parse(text)
-                            setFormValue({...formValue, classId: '', grade:obj.id, studentId:''});
+                            setFormValue({...formValue, classId: '', grade:text, studentId:'',className:null,studentName:null});
                             gradeClass(obj.id);
                         }
                       }}
                     />
                     <FormSelectItem
-                      data={formData.class}
+                      data={formValue.className}
                       items={classList}
                       label="选择班级"
                       type="select"
@@ -408,13 +408,13 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                       onChangeText={text => {
                         if(text!=null&&(text!='null')){
                             const classInfo = JSON.parse(text);
-                            setFormValue({...formValue, classId: classInfo.id, className:classInfo.className, studentId:''});
+                            setFormValue({...formValue, classId: classInfo.id, className:text, studentId:'',studentName:null});
                             classStudent(classInfo.id);
                         }
                       }}
                     />
                 <FormSelectItem
-                      data={formData.student}
+                      data={formValue.studentName}
                       items={studentList}
                       label="学生姓名"
                       type="select"
@@ -423,9 +423,8 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                       onChangeText={text => {
                         if(text!=null&&(text!='null')){
                             const obj = JSON.parse(text)
-                            setFormValue({...formValue, studentId: obj.id, studentName:obj.name});
+                            setFormValue({...formValue, studentId: obj.id, studentName:text});
                         }
-                            
                       }}
                     />
                 

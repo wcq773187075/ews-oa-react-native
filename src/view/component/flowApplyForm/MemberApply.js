@@ -300,9 +300,9 @@ const MemberApply = forwardRef((props, ref) => {
                       onChangeText={text => {
                         if(text!=null&&text!='null'){
                             const obj = JSON.parse(text)
-                            setFormValue({...formValue, studentId: obj.id, studentName:text, studentSex:obj.sex, studentPosition:obj.position});
+                            setFormValue({...formValue, studentId: obj.id, studentName:text, studentSex:obj.sex, 
+                                studentPosition:obj.position});
                         }
-                            
                       }}
                     />
                 <FormSelectItem

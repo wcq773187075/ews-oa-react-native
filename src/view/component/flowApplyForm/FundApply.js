@@ -301,7 +301,7 @@ const FundApply = forwardRef((props, ref) => {
                       onChangeText={text => {
                         if(text!=null&&(text!='null')){
                             const classInfo = JSON.parse(text);
-                            setFormValue({...formValue, classId: classInfo.id, className:text, studentId:''});
+                            setFormValue({...formValue, classId: classInfo.id, className:text, studentId:'',studentName:null});
                             classStudent(classInfo.id);
                         }
                       }}
