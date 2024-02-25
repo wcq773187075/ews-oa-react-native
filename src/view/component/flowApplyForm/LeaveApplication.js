@@ -7,6 +7,7 @@ import {
   StyleSheet,
   TextInput,
   Alert,
+  TouchableOpacity,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { getDictValueList,getDictLabel } from '../../../request/api/dict';
@@ -25,6 +26,7 @@ import {
 import FormSelectItem from '../../component/FormSelectItem';
 import DetailItem from '../DetailItem';
 import {getDifferenceDay,getFormatTime} from '../../../utils'
+import UploadFileView from '../UploadFileView';
 import { getFormatChinese } from '../../../utils';
 import { format } from 'date-fns'
 
@@ -297,6 +299,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
       <DetailItem title='结束时间' detail={getFormatChinese('endTime',infoData.endTime)}></DetailItem>
       <DetailItem title='请假时长' detail={infoData.duration + '天'}></DetailItem>
       <DetailItem title='请假事由' detail={infoData.reason}></DetailItem>
+      {infoData.files!=null&&<UploadFileView type='detail' data={infoData.files.split(',')}></UploadFileView>}
     </ScrollView>
     )
   } else {
@@ -305,7 +308,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
         <View>
           {/* 请假类型 */}
           <FormSelectItem
-            data={{}}
+            data={formValue.leaveType}
             items={DictOptions.leaveTypeOptions}
             label="请假类型"
             type="select"
@@ -374,7 +377,14 @@ export default LeaveApplication = forwardRef((props, ref) => {
           <View style={formItemStyles.empty} />
 
           {/* 说明附件 */}
-          {/* <View style={{backgroundColor: 'white'}}>
+
+<UploadFileView onSuccess={(val)=>{
+
+let files =val.map(e=>{return e.file}).join(",");
+
+  setFormValue({...formValue,files})}
+  }></UploadFileView>
+           {/* <View style={{backgroundColor: 'white'}}>
             <View style={[formItemStyles.label]}>
               <View style={{marginRight: 30, flexDirection: 'row'}}>
                 <Text style={formItemStyles.lableFont}>附件说明</Text>
@@ -383,7 +393,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
                 style={formItemStyles.picker}
                 onPress={() => onClickSelectButton('upLoad')}>
                 <View style={{flex: 1}}></View>
-  
+
                 <Text
                   style={{
                     fontFamily: 'iconfont',
@@ -394,47 +404,14 @@ export default LeaveApplication = forwardRef((props, ref) => {
                 </Text>
               </TouchableOpacity>
             </View>
-          </View> */}
-          {/* 附件预览 start*/}
-          {/* <View
-            style={[
-              {backgroundColor: 'white', paddingBottom: 10, marginBottom: 10},
-            ]}>
-            {formValue.fileList.length
-              ? formValue.fileList.map(item => {
-                  return (
-                    <View style={stylesFile.fileItem} key={item.path}>
-                      <View style={stylesFile.fileItemLeft}>
-                        <Icon source="file" size={60} />
-                      </View>
-                      <View style={stylesFile.fileItemMiddle}>
-                        <Text
-                          style={stylesFile.fileItemMiddleTop}
-                          numberOfLines={1}
-                          ellipsizeMode="tail">
-                          {item.name}
-                        </Text>
-                        <Text style={stylesFile.fileItemMiddleBottom}>
-                          {item.size}
-                        </Text>
-                      </View>
-                      <TouchableOpacity
-                        style={stylesFile.fileItemRight}
-                        onPress={() => removeFile(item)}>
-                        <Icon source="close" size={30} />
-                      </TouchableOpacity>
-                    </View>
-                  );
-                })
-              : ''}
-          </View> */}
-          {/* 附件预览 end*/}
+          </View>  */}
+
         </View>
 
 
 
         {/* 表单start */}
-        
+
 
         {/* 表单end */}
 
@@ -501,45 +478,5 @@ const formItemStyles = StyleSheet.create({
     minHeight: 100,
     padding: 0,
     textAlignVertical: 'top',
-  },
-});
-// 文件上传
-const stylesFile = StyleSheet.create({
-  fileItem: {
-    height: 60,
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginLeft: 20,
-    marginRight: 20,
-    backgroundColor: 'white',
-    alignItems: 'center',
-    backgroundColor: '#f2f2f2',
-  },
-  fileItemLeft: {
-    width: 60,
-    height: 60,
-  },
-  fileItemMiddle: {
-    height: 60,
-    flex: 1,
-  },
-  fileItemMiddleTop: {
-    height: 30,
-    lineHeight: 30,
-    color: '#282828',
-  },
-  fileItemMiddleBottom: {
-    height: 30,
-    lineHeight: 30,
-    color: '#a5a5a5',
-  },
-  fileItemRight: {
-    width: 40,
-    height: 60,
-    lineHeight: 60,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

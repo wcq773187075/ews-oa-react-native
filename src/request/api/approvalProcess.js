@@ -1,4 +1,4 @@
-import {apiUpLoad,apiGet,apiPost} from '../../request/http';
+import {apiGet,apiPost} from '../../request/http';
 const Api =  {
     ProcessDefRecord :'flow/process/getProcessDefRecord',
     GetProcess :'flow/process/getProcess',

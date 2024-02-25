@@ -5,7 +5,8 @@ import RNPickerSelect from 'react-native-picker-select';
 import MyDatePicker from './MyDatePicker';
 import MyDateHalfPicker from './MyDateHalfPicker'
 import SpliteLine from './SpliteLine';
-const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText,placeholder,format,dateMode,routePath }) => {
+import MyFilePicker from './MyFilePicker';
+const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText=()=>{},placeholder,format,dateMode,routePath,onConfirm=(v)=>{} }) => {
     
     const FormRef = useRef(null);
     useEffect(()=>{
@@ -44,6 +45,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                                     useNativeAndroidPickerStyle={false}
                                     // pickerProps={{mode:'dropdown'}}
                                     style={pickerSelectStyles}
+                                    onDonePress={onConfirm}
                                     doneText="确认"
                                     // textInputProps={Platform.OS === 'ios'
                                     //     ? styles.inputIOS
@@ -60,6 +62,15 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                         type == 'date' && <View style={styles.picker}>
                             <MyDatePicker placeholder={placeholder||'请选择'} value={data} mode={dateMode} formatt={format} onConfirm={(date)=>{
                                     onChangeText(date)
+                            }} style={{flex:1}} fontStyle={{fontSize:15,padding:15,paddingLeft:10}} />
+                    
+                            <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
+                        </View>
+                    }
+                       {
+                        type == 'file' && <View style={styles.picker}>
+                            <MyFilePicker placeholder={placeholder||'请选择'} value={data} items={items} onConfirm={(value,setIsPickerVisible)=>{
+                                    onChangeText(value,setIsPickerVisible)
                             }} style={{flex:1}} fontStyle={{fontSize:15,padding:15,paddingLeft:10}} />
                     
                             <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>

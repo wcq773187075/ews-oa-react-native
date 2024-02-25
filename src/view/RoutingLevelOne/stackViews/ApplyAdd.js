@@ -372,7 +372,7 @@ export default function ApplyAdd({navigation, route}) {
         <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height}}>
           {/* 紧急程度 */}
         <FormSelectItem
-          data={{}}
+          data={formState.form.urgencyDegree}
           items={DictOptions.urgencyDegreeDict}
           label="紧急程度"
           type="select"

@@ -63,12 +63,7 @@ const styles = StyleSheet.create({
   controlBox: {
     height: 49,
     backgroundColor: '#fff',
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     zIndex: 999,
-    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

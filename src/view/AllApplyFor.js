@@ -41,7 +41,7 @@ const AllApplyFor = ({navigation}) => {
                                     {
                                         item.process ? item.process.map((subItem, subIndex) => {
                                             return (
-                                                <View style={styles.commonUseItem}>
+                                                <View style={styles.commonUseItem} key={subIndex+index*subIndex}>
                                                     <TouchableOpacity onPress={() => {
                                                         navigation.navigate('ApplyAdd', {
                                                             category: subItem.category,

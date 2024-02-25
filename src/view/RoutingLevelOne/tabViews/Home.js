@@ -354,7 +354,7 @@ export default function Home({ navigation, route }) {
           <View style={styles.msgBox}>
             {
               messageList && messageList.map(item => {
-                return <TouchableOpacity onPress={() => navigation.navigate('ApplyInfo', {
+                return <TouchableOpacity key={item.data.processInstanceId+"-"+item.data.taskId} onPress={() => navigation.navigate('ApplyInfo', {
                   id: item.data.processInstanceId,
                   taskId: item.data.taskId,
                   category: 'hdqj',
