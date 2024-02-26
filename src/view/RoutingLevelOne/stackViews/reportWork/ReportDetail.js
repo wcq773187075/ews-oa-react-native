@@ -5,7 +5,7 @@ import Surname from '../../../component/Surname'
 import Api from '../../../../request/api/Api';
 import { apiPost, apiGet } from '../../../../request/http';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
-
+import UploadFileView from '../../../component/UploadFileView';
 export default function ReportDetail({ route }) {
   // 获取字典
   const getDict = async () => {
@@ -58,28 +58,26 @@ export default function ReportDetail({ route }) {
       <View style={styles.contentBox}>
         <View style={styles.topBox}>
           <View style={styles.reportUserBox}>
-            {data.reporterName&&<Surname name={data.reporterName} type={'last'}></Surname>}
-            <Text style={styles.nameDesc}>{data.reporterName}的{data.reportWay==='0'?'个人':'部门'}{data.reportTemplate==='0'?'日报':data.reportWay==='1'?'周报':'月报'}</Text>
+            {data.reporterName && <Surname name={data.reporterName} type={'last'}></Surname>}
+            <Text style={styles.nameDesc}>{data.reporterName}的{data.reportWay === '0' ? '个人' : '部门'}{data.reportTemplate === '0' ? '日报' : data.reportWay === '1' ? '周报' : '月报'}</Text>
           </View>
           <Text>{data.time}</Text>
         </View>
         <View style={styles.descItemBox}>
-          <Text style={styles.title}>{data.reportTemplate==='0'?'今日':data.reportTemplate==='1'?'本周':'本月'}工作总结：</Text>
+          <Text style={styles.title}>{data.reportTemplate === '0' ? '今日' : data.reportTemplate === '1' ? '本周' : '本月'}工作总结：</Text>
           <Text style={styles.detail}>
             {data.workSummary}
           </Text>
         </View>
         <View style={styles.descItemBox}>
-          <Text style={styles.title}>{data.reportTemplate==='0'?'明日':data.reportTemplate==='1'?'下周':'下月'}工作计划：</Text>
+          <Text style={styles.title}>{data.reportTemplate === '0' ? '明日' : data.reportTemplate === '1' ? '下周' : '下月'}工作计划：</Text>
           <Text style={styles.detail}>
             {data.workPlan}
           </Text>
         </View>
         <View style={styles.descItemBox}>
-          <Text style={styles.title}>说明附件：</Text>
-          <View>
-            {/* {data.attachments} */}
-          </View>
+          <Text style={[styles.title,{marginBottom:0}]}>说明附件：</Text>
+          {data.attachments && <UploadFileView type='detail' data={data.attachments} detailTitle=''></UploadFileView>}
         </View>
       </View>
 

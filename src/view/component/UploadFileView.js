@@ -10,7 +10,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import FileViewer from "react-native-file-viewer";
 import RNFS from "react-native-fs";
 import DetailItem from './DetailItem';
-const UploadFileView = ({ onSuccess = () => { },type='upload',data=[]}) => {
+const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitle='附件说明'}) => {
 
     const [selectValue, setSelectedValue] = useState('');
     const [formDatas, setFormDatas] = useState(data)
@@ -193,7 +193,7 @@ setFormDatas([...resultFileList]);
             />
             }
             {
-                type=='detail'&&<DetailItem title='附件'  />
+                type=='detail'&&<DetailItem title={detailTitle} />
             }
 
 
@@ -256,7 +256,7 @@ setFormDatas([...resultFileList]);
                                 <View style={stylesFile.fileItemLeft}>
                                 {/* <Icon source="file" size={60} /> */}
                                 {!(item.indexOf('jpg')>-1||item.indexOf('png')>-1) &&<Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
-                                {item.indexOf('jpg')>-1||item.indexOf('png')>-1 &&<Image source={{uri:item}} width={50} height={50} />}
+                                {(item.indexOf('jpg')>-1||item.indexOf('png')>-1) &&<Image source={{uri:item}} width={50} height={50} />}
                                 </View>
                                 <View style={[stylesFile.fileItemMiddle,{paddingRight:10, justifyContent:'center'}]}>
                                     <Text
