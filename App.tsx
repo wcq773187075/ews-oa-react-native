@@ -317,10 +317,10 @@ function App() {
               <Text
                 style={{
                   fontFamily: 'iconfont',
-                  fontSize: 23,
+                  fontSize: 28,
                   color: focused ? '#007EFF' : '#ccc',
                 }}>
-                {'\ue6b3'}
+                {'\ue84c'}
               </Text>
             ),
           }}
