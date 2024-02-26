@@ -75,7 +75,7 @@ const ClassSelecter = ({ route, navigation }) => {
             })
         })
         setClassNum(count)
-       if(isInit) setAllCheck(route.params.data.length == count)
+       if(isInit&&count) setAllCheck(route.params.data.length == count)
         setSelectKeyMap({ ...keyMaps });
         console.log(keyMaps);
         console.log(route.params.data.length,count);

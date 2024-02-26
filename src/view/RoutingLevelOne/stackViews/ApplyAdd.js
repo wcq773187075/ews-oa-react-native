@@ -26,6 +26,7 @@ import ApprovalProcess from '../../component/ApprovalProcess';
 
 import FormSelectItem from '../../component/FormSelectItem';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import UploadFileView from '../../component/UploadFileView';
 
 
 
@@ -384,6 +385,17 @@ export default function ApplyAdd({navigation, route}) {
           {/* 动态组件 */}
           {/* <LeaveApplication/> */}
           <DynamicComponentLoader ref={DynamicComponentRef} route={route} address={componentUrl} />
+
+
+          {/* 说明附件 */}
+
+          <UploadFileView onSuccess={(val)=>{
+
+let files =val.map(e=>{return e.file}).join(",");
+
+  setFormState({...formState,form:{...formState.form,files:files}})
+  }}></UploadFileView>
+
           {/* 审批流 */}
           <ApprovalProcess
             from={'ApplyAdd'}

@@ -282,7 +282,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
   }));
   if (pageType == 'detail') {
     return (
-    <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
+    <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: 'white',}}>
       <DetailItem title='事项编号' detail={infoData.itemNo}></DetailItem>
       <DetailItem title='提交时间' detail={infoData.createTime?format(infoData.createTime,'yyyy-MM-dd HH:MM'):infoData.createTime}></DetailItem>
       <DetailItem title='紧急程度' detail={getDictLabel(
@@ -299,7 +299,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
       <DetailItem title='结束时间' detail={getFormatChinese('endTime',infoData.endTime)}></DetailItem>
       <DetailItem title='请假时长' detail={infoData.duration + '天'}></DetailItem>
       <DetailItem title='请假事由' detail={infoData.reason}></DetailItem>
-      {infoData.files!=null&&<UploadFileView type='detail' data={infoData.files.split(',')}></UploadFileView>}
+      {/* {infoData.files!=null&&<UploadFileView type='detail' data={infoData.files.split(',')}></UploadFileView>} */}
     </ScrollView>
     )
   } else {
@@ -375,15 +375,6 @@ export default LeaveApplication = forwardRef((props, ref) => {
               multiline={true}></TextInput>
           </View>
           <View style={formItemStyles.empty} />
-
-          {/* 说明附件 */}
-
-<UploadFileView onSuccess={(val)=>{
-
-let files =val.map(e=>{return e.file}).join(",");
-
-  setFormValue({...formValue,files})}
-  }></UploadFileView>
            {/* <View style={{backgroundColor: 'white'}}>
             <View style={[formItemStyles.label]}>
               <View style={{marginRight: 30, flexDirection: 'row'}}>

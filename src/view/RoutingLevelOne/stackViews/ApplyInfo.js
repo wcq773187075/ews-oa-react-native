@@ -19,6 +19,7 @@ import Storage from '../../../Storage';
 // 动态表单
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import UploadFileView from '../../component/UploadFileView';
 
 // 页面主体
 export default function ApplyInfo({navigation, route}) {
@@ -616,6 +617,7 @@ export default function ApplyInfo({navigation, route}) {
               address={formComponentUrl}
             />
           ) : null}
+          {processDetail.processVars&&processDetail.processVars.files&&<View style={{backgroundColor:'white',paddingHorizontal:15}}><UploadFileView type='detail' data={processDetail.processVars.files.split(',')}></UploadFileView></View>}
         </View>
         <View style={styles.applyFlow}>
           <Text style={styles.applyFlowTitle}>审批流程</Text>
