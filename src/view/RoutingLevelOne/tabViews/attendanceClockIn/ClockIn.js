@@ -289,7 +289,7 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
             style={{width: 130, height: 130, resizeMode: 'contain'}}
             source={require('../../../../assets/img/clockComplete.png')}
           />
-          <View style={{display:'flex',flexDirection:'row'}}><Text>下班17:23</Text><TouchableOpacity onPress={() => {
+          <View style={{display:'flex',flexDirection:'row'}}><Text>下班{clockTimeList[clockTimeList.length-1].realTime}</Text><TouchableOpacity onPress={() => {
               handleClock(currentTime);
             }}><Text style={{color:'#6db0f5',marginLeft:10}}>更新时间</Text></TouchableOpacity></View>
         </View>
