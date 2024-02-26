@@ -67,7 +67,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
   })
   const [param, setParam] = useState({
     page: page,
-    size: 5,
+    size: 10,
     query: [],
     sorters: [
       {
@@ -97,17 +97,14 @@ const NoonBreakApproval = ({ route, navigation }) => {
     } else if(tabType=='抄送我'){
       url = Api.todo.listCopy;
     }
-console.log('wwwwwwwwwwwwwwww'+url)
-    // console.log('请求查询参数：params', param)
     apiPost(url, param).then((res) => {
       if (res.data.success) {
-        // console.log('查询结果：', res.data.data.result)
         if (type) {
           const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 5) setHasMoreData(false)
+          if (finalData.length < 10) setHasMoreData(false)
           setResultData((old) => { return finalData; });
         } else {
-          if (res.data.data.total > 5) { setHasMoreData(true) } else { setHasMoreData(false) }
+          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
           setResultData((old) => { return res.data.data.result; });
         }
       } else {
