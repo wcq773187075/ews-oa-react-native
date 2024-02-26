@@ -34,6 +34,9 @@ import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail
 // 通知公告
 import NoticeList from './src/view/RoutingLevelOne/stackViews/notice/NoticeList';
 import NoticeDetail from './src/view/RoutingLevelOne/stackViews/notice/NoticeDetail';
+// 校园新闻
+import CampusNews from './src/view/CampusNews';
+import CampusNewsInfo from './src/view/CampusNewsInfo';
 // 工作汇报
 import ReportWrite from './src/view/RoutingLevelOne/stackViews/reportWork/ReportWrite';
 import ReportTag from './src/view/RoutingLevelOne/stackViews/reportWork/ReportTag';
@@ -1042,6 +1045,9 @@ function App() {
             component={AddressBookSearch}
             options={{ title: '通讯录' }}
           />
+          {/* 校园新闻 */}
+          <Stack.Screen name="CampusNews" component={CampusNews} options={{ title: '校园新闻' }} />
+          <Stack.Screen name="CampusNewsInfo" component={CampusNewsInfo} options={{ title: '校园新闻' }} />
           {/* 通知公告 */}
           <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告' }} />
