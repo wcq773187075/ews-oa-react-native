@@ -258,7 +258,7 @@ setFormDatas([...resultFileList]);
                                 {!(item.indexOf('jpg')>-1||item.indexOf('png')>-1) &&<Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
                                 {item.indexOf('jpg')>-1||item.indexOf('png')>-1 &&<Image source={{uri:item}} width={50} height={50} />}
                                 </View>
-                                <View style={[stylesFile.fileItemMiddle,{paddingRight:10}]}>
+                                <View style={[stylesFile.fileItemMiddle,{paddingRight:10, justifyContent:'center'}]}>
                                     <Text
                                         style={stylesFile.fileItemMiddleTop}
                                         numberOfLines={1}
@@ -288,7 +288,7 @@ const stylesFile = StyleSheet.create({
         height: 60,
         display: 'flex',
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        justifyContent: 'space-between',       
         marginLeft: 20,
         marginRight: 20,
         backgroundColor: 'white',
@@ -302,7 +302,7 @@ const stylesFile = StyleSheet.create({
         paddingRight:5
     },
     fileItemMiddle: {
-        height: 60,
+        height: 60,        
         flex: 1,
     },
     fileItemMiddleTop: {

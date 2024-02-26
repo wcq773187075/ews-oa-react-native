@@ -4,13 +4,7 @@ import SpliteLine from '../../../component/SpliteLine';
 import MyHtml from '../../../component/MyHtml';
 import { apiGet } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
-
-const htmlContent = {
-
-    html: '<h1>Hello, world!</h1> <h1>Hello World</h1><p>This is a <strong>rich</strong> text example.</p>',
-
-};
-
+import UploadFileView from '../../../component/UploadFileView';
 
 const NoticeDetail = ({ route }) => {
     let [infoData, setInfoData] = useState({})
@@ -44,17 +38,15 @@ const NoticeDetail = ({ route }) => {
                 </View>
             </View>
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
-            <ScrollView>
+            <ScrollView style={{ marginBottom: 80 }}>
                 <View style={styles.detail}>
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
                     {
-                        infoData.noticeContent?(<MyHtml data={infoData.noticeContent}></MyHtml>):('')
+                        infoData.noticeContent ? (<MyHtml data={infoData.noticeContent}></MyHtml>) : ('')
                     }
                     <View>
-                        
+                        {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}
                     </View>
-                  
-                    
                 </View>
             </ScrollView>
         </View>
@@ -83,7 +75,7 @@ const styles = StyleSheet.create({
     },
     detail: {
         backgroundColor: 'white',
-        padding: 15
+        padding: 15,
     },
     title: {
         backgroundColor: 'white'

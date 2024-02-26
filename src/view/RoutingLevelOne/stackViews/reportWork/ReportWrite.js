@@ -11,6 +11,7 @@ import { apiGet, apiPost } from '../../../../request/http';
 import EditPicker from '../../../component/picker/EditPicker';
 import { useFocusEffect } from '@react-navigation/native';
 import Api from '../../../../request/api/Api';
+import UploadFileView from '../../../component/UploadFileView';
 
 export default function ReportWrite({ navigation, route }) {
 
@@ -157,19 +158,19 @@ export default function ReportWrite({ navigation, route }) {
                     text: '确认', onPress: () => {
                         console.log('确认')
                         console.log('提交的数据：', form)
-                        apiPost(Api.report.reportSubmit, form).then(res => {
-                            if (res.data.success) {
-                                // 跳转详情页
-                                console.log('提交成功')
-                                navigation.navigate('ReportTag')
-                            } else {
-                                Alert.alert("提示", "提交失败?", [
-                                    {
-                                        text: '确认', onPress: () => { }
-                                    }
-                                ])
-                            }
-                        })
+                        // apiPost(Api.report.reportSubmit, form).then(res => {
+                        //     if (res.data.success) {
+                        //         // 跳转详情页
+                        //         console.log('提交成功')
+                        //         navigation.navigate('ReportTag')
+                        //     } else {
+                        //         Alert.alert("提示", "提交失败?", [
+                        //             {
+                        //                 text: '确认', onPress: () => { }
+                        //             }
+                        //         ])
+                        //     }
+                        // })
                     }
                 },
                 { text: '取消', onPress: () => console.log('取消') },
@@ -182,105 +183,105 @@ export default function ReportWrite({ navigation, route }) {
 
 
 
-    // 附件上传-----------
-    const [formValue, setFormValue] = useState({
-        day: '',
-        remark: '',
-        fileList: [],
-    });
-    const [selectedValue, setSelectedValue] = useState(null);
-    const [selecteOption, setSelecteOption] = useState([]);
-    const [currentSelectKey, setSurrentSelectKey] = useState('');
-    const pickerRef = useRef();
-    // 点击进行选择时，改变展示的可选数据
-    const onClickSelectButton = currentSelectKey => {
-        // 设置当先进行选择的字段
-        setSurrentSelectKey(currentSelectKey);
-        // 上传附件
-        if (currentSelectKey == 'upLoad') {
-            setSelecteOption([
-                { label: '选择图库', value: 'imageLibrary' },
-                { label: '选择相机', value: 'camera' },
-                { label: '选择文件', value: 'file' },
-            ]);
-        }
+    // // 附件上传-----------
+    // const [formValue, setFormValue] = useState({
+    //     day: '',
+    //     remark: '',
+    //     fileList: [],
+    // });
+    // const [selectedValue, setSelectedValue] = useState(null);
+    // const [selecteOption, setSelecteOption] = useState([]);
+    // const [currentSelectKey, setSurrentSelectKey] = useState('');
+    // const pickerRef = useRef();
+    // // 点击进行选择时，改变展示的可选数据
+    // const onClickSelectButton = currentSelectKey => {
+    //     // 设置当先进行选择的字段
+    //     setSurrentSelectKey(currentSelectKey);
+    //     // 上传附件
+    //     if (currentSelectKey == 'upLoad') {
+    //         setSelecteOption([
+    //             { label: '选择图库', value: 'imageLibrary' },
+    //             { label: '选择相机', value: 'camera' },
+    //             { label: '选择文件', value: 'file' },
+    //         ]);
+    //     }
 
-        pickerRef.current.focus();
-    };
-    // 完成选择时，根据不同的结果做不同的处理
-    const handleClickSelect = value => {
-        setSelectedValue(value);
-        // 上传附件
-        if (currentSelectKey == 'upLoad') {
-            handleSelectUploadFile(value);
-        }
-    };
+    //     pickerRef.current.focus();
+    // };
+    // // 完成选择时，根据不同的结果做不同的处理
+    // const handleClickSelect = value => {
+    //     setSelectedValue(value);
+    //     // 上传附件
+    //     if (currentSelectKey == 'upLoad') {
+    //         handleSelectUploadFile(value);
+    //     }
+    // };
 
-    // 处理选择上传附件后的逻辑
-    const handleSelectUploadFile = value => {
-        if (value == 'camera') {
-            handleImagePicker('camera');
-        } else if (value == 'imageLibrary') {
-            handleImagePicker('imageLibrary');
-        } else if (value == 'file') {
-            pickDocument();
-        }
-    };
+    // // 处理选择上传附件后的逻辑
+    // const handleSelectUploadFile = value => {
+    //     if (value == 'camera') {
+    //         handleImagePicker('camera');
+    //     } else if (value == 'imageLibrary') {
+    //         handleImagePicker('imageLibrary');
+    //     } else if (value == 'file') {
+    //         pickDocument();
+    //     }
+    // };
 
-    // 相机\选择照片
-    const handleImagePicker = async type => {
-        const fileData = await getCameraOrImage(type);
-        if (fileData.status == 'success') {
-            fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
-        }
-    };
-    // 移除文件
-    const removeFile = file => {
-        let resultFileList = formValue.fileList.filter(item => {
-            return item.file != file.file;
-        });
-        setFormValue({
-            ...formValue,
-            fileList: [...resultFileList],
-        });
-    };
-    // 选择文件
-    const pickDocument = async () => {
-        const fileData = await getFile();
-        if (fileData.status == 'success') {
-            fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
-        }
-    };
+    // // 相机\选择照片
+    // const handleImagePicker = async type => {
+    //     const fileData = await getCameraOrImage(type);
+    //     if (fileData.status == 'success') {
+    //         fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
+    //     }
+    // };
+    // // 移除文件
+    // const removeFile = file => {
+    //     let resultFileList = formValue.fileList.filter(item => {
+    //         return item.file != file.file;
+    //     });
+    //     setFormValue({
+    //         ...formValue,
+    //         fileList: [...resultFileList],
+    //     });
+    // };
+    // // 选择文件
+    // const pickDocument = async () => {
+    //     const fileData = await getFile();
+    //     if (fileData.status == 'success') {
+    //         fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
+    //     }
+    // };
 
-    // 上传文件
-    const fileUploadHandle = async (formData, file) => {
-        const data = await upLoadFile(formData);
-        if (data.status == 'success') {
-            setFormValue({
-                ...formValue,
-                fileList: [
-                    ...formValue.fileList,
-                    {
-                        ...file,
-                        path: data.result.path,
-                        file: data.result.file,
-                    },
-                ],
-            });
-        } else {
-            Alert.alert('提示', '上传失败', [
-                {
-                    text: '确定',
-                    onPress: () => { },
-                    style: 'default',
-                },
-            ]);
-        }
-    };
-    // 将ref绑定到组件的某个属性上
-    // useImperativeHandle(ref, () => ({
-    //     returnData,
-    // }));
+    // // 上传文件
+    // const fileUploadHandle = async (formData, file) => {
+    //     const data = await upLoadFile(formData);
+    //     if (data.status == 'success') {
+    //         setFormValue({
+    //             ...formValue,
+    //             fileList: [
+    //                 ...formValue.fileList,
+    //                 {
+    //                     ...file,
+    //                     path: data.result.path,
+    //                     file: data.result.file,
+    //                 },
+    //             ],
+    //         });
+    //     } else {
+    //         Alert.alert('提示', '上传失败', [
+    //             {
+    //                 text: '确定',
+    //                 onPress: () => { },
+    //                 style: 'default',
+    //             },
+    //         ]);
+    //     }
+    // };
+    // // 将ref绑定到组件的某个属性上
+    // // useImperativeHandle(ref, () => ({
+    // //     returnData,
+    // // }));
 
 
     return (
@@ -319,14 +320,22 @@ export default function ReportWrite({ navigation, route }) {
                 </View>
                 <View style={styles.empty} />
                 {/* 附件说明 */}
-                <TouchableOpacity
+
+                <UploadFileView onSuccess={(val) => {
+                    console.log('接收到的val:',val)
+                    let files = val.map(e => { return e.file });    
+                    console.log('files数据：',files)
+                    setFormState({ ...form,attachments: files})
+                }}></UploadFileView>
+
+                {/* <TouchableOpacity
                     style={[styles.formItem]}
                     onPress={() => onClickSelectButton('upLoad')}>
                     <Text style={styles.formItemTitleText}>说明附件</Text>
                     <Text style={styles.formItemValueTextNotHave}>请选择</Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
                 {/* 附件预览 start*/}
-                <View style={[{ backgroundColor: 'white', marginBottom: 10 }]}>
+                {/* <View style={[{ backgroundColor: 'white', marginBottom: 10 }]}>
                     {formValue.fileList.length
                         ? formValue.fileList.map(item => {
                             return (
@@ -354,7 +363,7 @@ export default function ReportWrite({ navigation, route }) {
                             );
                         })
                         : ''}
-                </View>
+                </View> */}
                 {/* 附件预览 end*/}
 
                 {/* 汇报给 */}
@@ -402,7 +411,7 @@ export default function ReportWrite({ navigation, route }) {
             </TouchableOpacity>
 
             {/* 选择框，不用管 */}
-            <View style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}>
+            {/* <View style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}>
                 <Picker
                     ref={pickerRef}
                     onValueChange={itemValue => handleClickSelect(itemValue)}>
@@ -429,7 +438,7 @@ export default function ReportWrite({ navigation, route }) {
                         style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}
                     />
                 </Picker>
-            </View>
+            </View> */}
 
         </SafeAreaView>
     )
