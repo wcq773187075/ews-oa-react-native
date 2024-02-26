@@ -90,6 +90,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
 
   const listRequest = (type) => {
     let url = '';
+    console.log('9999999999999999999999999'+tabType)
     if(tabType=='待处理'){
       url = Api.todo.list;
     } else if(tabType=='已处理'){

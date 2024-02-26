@@ -104,15 +104,17 @@ const LaunchBreakApply = forwardRef((props, ref) => {
     useEffect(()=>{
         if(props.route.params.data){
             const students = props.route.params.data.selectedStudent;
-            setSelectedStudent(students);  
-            setSelectedName((old)=>{
-                old = students.map((obj)=>{return obj.name}).join(",");
-                const name = old+""
-                return name;
-            })
-            setFormValue({...formValue, studentNames:students.map((obj)=>{return obj.name}).join(","), 
-                studentIds:students.map(obj=>{return obj.id}).join(",")
-            });
+            if(students) {
+              setSelectedStudent(students);  
+              setSelectedName((old)=>{
+                  old = students.map((obj)=>{return obj.name}).join(",");
+                  const name = old+""
+                  return name;
+              })
+              setFormValue({...formValue, studentNames:students.map((obj)=>{return obj.name}).join(","), 
+                  studentIds:students.map(obj=>{return obj.id}).join(",")
+              });
+            }
         }
         //getDict();
         allGrade();

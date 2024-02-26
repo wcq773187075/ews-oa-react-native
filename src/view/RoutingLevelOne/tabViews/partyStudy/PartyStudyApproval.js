@@ -82,7 +82,6 @@ const PartyStudyApproval = ({ route, navigation }) => {
 
   const { inputStr } = useContext(route.params.SearchContext);
   useEffect(()=>{
-    console.log(11111,route.params);
     if(route.params){
         // const inputStr  = route.params.inputStr;
         console.log('子页面收到的：', inputStr)
@@ -99,8 +98,6 @@ const PartyStudyApproval = ({ route, navigation }) => {
     } else if(tabType=='抄送我'){
       url = Api.todo.listCopy;
     }
-console.log('888888888888888888888888888'+url)
-    // console.log('请求查询参数：params', param)
     apiPost(url, param).then((res) => {
       if (res.data.success) {
         // console.log('查询结果：', res.data.data.result)
@@ -115,8 +112,6 @@ console.log('888888888888888888888888888'+url)
       } else {
         Alert.alert("信息获取异常")
       }
-      // console.log('查询参数：example', example)
-      // console.log('查询参数：param', param)
     })
   }
 
@@ -161,7 +156,6 @@ console.log('888888888888888888888888888'+url)
   }
 
   const toSearch = () => {
-    // console.log('000000000000'+studyType)
     setParam((old)=>{
       if(studyType) {
         old.query.push({
