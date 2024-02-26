@@ -170,9 +170,10 @@ const [infoData, setInfoData] = useState({
         out:'下班',
         overtime: '加班',
       }
+
       res.data.data.forEach(item=>{
 
-        item.label = item.clockTime + clockTypes[item.clockType] +'缺卡'
+        item.label = item.clockTime + clockTypes[item.clockType] + item.replaceClockType
         item.value = JSON.stringify(item)
       })
 
