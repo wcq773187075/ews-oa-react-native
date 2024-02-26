@@ -127,7 +127,7 @@ const StudyReport = forwardRef((props, ref) => {
             <View style={styles.empty} />
             <View>
                 <FormSelectItem
-                    data={{}}
+                    data={formValue.type}
                     items={dictWithLabel(dictList['partyStudyType'])}
                     label="学习类型"
                     type="select"

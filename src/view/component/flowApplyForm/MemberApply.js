@@ -184,7 +184,6 @@ const MemberApply = forwardRef((props, ref) => {
         <ScrollView style={styles.container}>
             <View style={styles.empty} />
             <View>  
-                
                 <FormSelectItem
                       data={formValue.grade}
                       items={gradeList}

@@ -27,6 +27,7 @@ const FundApply = forwardRef((props, ref) => {
     const [dictList, setDictList] = useState([]);
     const initData =  (formData, pageType = 'add') => {
         console.log('动态组件接到数据',pageType);
+        console.log('ppppppppppppppppppppppppppppp'+JSON.stringify(formData))
         setPageType(pageType);
         Storage.get('userInfo').then(userInfoDetail=>{
             formData.submitor = userInfoDetail.name;

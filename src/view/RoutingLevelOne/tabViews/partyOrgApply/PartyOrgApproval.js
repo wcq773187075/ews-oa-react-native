@@ -6,7 +6,7 @@ import BottomLine from '../../../component/BottomLine';
 import PickerItem from '../../../component/PickerItem';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
 import { apiPost } from '../../../../request/http';
-
+import { useFocusEffect } from '@react-navigation/native';
 
 const PartyOrgApproval = ({ route, navigation }) => {
 
@@ -120,12 +120,20 @@ const PartyOrgApproval = ({ route, navigation }) => {
     setDictList(dicts);
   }
 
-  useEffect(() => {
-    tabType = route.params.title;
-    getDict();
-    listRequest();
-  }, [])
-
+  // useEffect(() => {
+  //   tabType = route.params.title;
+  //   getDict();
+  //   listRequest();
+  // }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      tabType = route.params.title;
+      getDict();
+      listRequest();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   useEffect(() => {
     setParam((old) => { old.example = example; return old })
   }, [example])
@@ -133,14 +141,26 @@ const PartyOrgApproval = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('ApplyInfo', {
-        id: item.id,
-        taskId: item.taskId,
-        category: 'hdqj',
-        title: '党务活动请假',
-        backPath: 'PartyOrgApply',
-        // showBtns:['refuse','agree']
-      })
+      tabType = route.params.title;
+      if(tabType==='待处理'){
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'hdqj',
+          title: '党务活动请假',
+          backPath: 'PartyOrgMyApproval',
+          showBtns:['refuse','agree']
+        })
+      } else{
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'hdqj',
+          title: '党务活动请假',
+          backPath: 'PartyOrgMyApproval',
+        })
+      }
+      
     }} >
       <Item title={item} />
     </TouchableOpacity>

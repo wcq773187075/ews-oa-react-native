@@ -1,8 +1,7 @@
 // 代办事项-列表
 import React, { useContext, useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
-
-
+import { useFocusEffect } from '@react-navigation/native';
 import Api from '../../../request/api/Api';
 import BottomLine from '../../component/BottomLine';
 import PickerItem from '../../component/PickerItem';
@@ -43,7 +42,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
         <View style={styles.view}>
           <Text style={styles.word}>申请类型：团员申请</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>活动时间：{title.created}</Text>
+              <Text style={styles.word}>申请时间：{title.created}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
@@ -90,7 +89,6 @@ const NoonBreakApproval = ({ route, navigation }) => {
 
   const listRequest = (type) => {
     let url = '';
-    console.log('9999999999999999999999999'+tabType)
     if(tabType=='待处理'){
       url = Api.todo.list;
     } else if(tabType=='已处理'){
@@ -122,12 +120,20 @@ const NoonBreakApproval = ({ route, navigation }) => {
     setDictList(dicts);
   }
 
-  useEffect(() => {
-    tabType = route.params.title;
-    getDict();
-    listRequest();
-  }, [])
-
+  // useEffect(() => {
+  //   tabType = route.params.title;
+  //   getDict();
+  //   listRequest();
+  // }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      tabType = route.params.title;
+      getDict();
+      listRequest();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   useEffect(() => {
     setParam((old) => { old.example = example; return old })
   }, [example])
@@ -135,14 +141,25 @@ const NoonBreakApproval = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('ApplyInfo', {
-        id: item.id,
-        taskId: item.taskId,
-        category: 'wxwc',
-        title: '午休午餐申请',
-        backPath: 'NoonBreakApply',
-        // showBtns:['refuse','agree']
-      })
+      tabType = route.params.title;
+      if(tabType=='待处理'){
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'wxwc',
+          title: '午休午餐申请',
+          backPath: 'NoonBreakMyApproval',
+          showBtns:['refuse','agree']
+        })
+      } else{
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'wxwc',
+          title: '午休午餐申请',
+          backPath: 'NoonBreakMyApproval',
+        }) 
+      }
     }} >
       <Item title={item} />
     </TouchableOpacity>
@@ -210,14 +227,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
 
 
   return (
-
-    // // 会签类型、审批状态、流程评语
-    // const dicts = await getDictValueList(["flowType","urgencyDegree","flowStatus"])
-    // flowType事项类型（流程类型）
-
     <View>
-
-
       {/* setParam((old) => { old.example = example; return old }) */}
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {

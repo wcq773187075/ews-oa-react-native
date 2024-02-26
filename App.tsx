@@ -115,14 +115,13 @@ import { Badge } from 'react-native-paper';
 import MyClass from './src/view/moralEdu/MyClass';
 import MyWork from './src/view/moralEdu/MyWork';
 //团员申请
-import MyApprovalMembersApplyTab from './src/view/moralEdu/membersApply/MyApproval';
 import MyInitiatedMembersApplyTab from './src/view/moralEdu/membersApply/MyInitiated';
 import MemberApply from './src/view/component/flowApplyForm/MemberApply';
 import MemberMyApproval from './src/view/moralEdu/membersApply/MemberMyApproval';
 //资助申请
-import MyApprovalFundApplyTab from './src/view/moralEdu/fundApply/MyApproval';
 import MyInitiatedFundApplyTab from './src/view/moralEdu/fundApply/MyInitiated';
 import FundApplyApproval from './src/view/moralEdu/fundApply/FundApplyApproval';
+import FundApply from './src/view/component/flowApplyForm/FundApply';
 //学籍申请
 import MyApprovalSchoolStatusApplyTab from './src/view/moralEdu/schoolStatus/MyApproval';
 import MyInitiatedSchoolStatusApplyTab from './src/view/moralEdu/schoolStatus/MyInitiated';
