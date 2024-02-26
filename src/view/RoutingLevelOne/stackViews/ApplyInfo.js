@@ -627,7 +627,6 @@ export default function ApplyInfo({navigation, route}) {
             dictList={dictList}></ApplyFlowDetail>
         </View>
       </ScrollView>
-      <View style={{height:10}}></View>
      <SafeAreaView  style={styleSubmitButton.container} edges={['bottom']}>
       {/* <View style={styleSubmitButton.container}> */}
         {/* 同意 */}
