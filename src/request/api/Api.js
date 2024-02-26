@@ -161,5 +161,8 @@ export default Api = {
         readOne: apiPre + 'message/notice/readOne/',
         // 首页展示前两条
         twoList: apiPre + 'message/notice/top?size=2'
+    },
+    edu:{
+        delayList:apiPre+'course/publish/list'
     }
 }

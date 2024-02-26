@@ -70,6 +70,7 @@ const MyDateHalfPicker = ({ value, placeholder, onConfirm, style, fontStyle, tim
                             mode={'date'}
                             date={selectedDate}
                             locale='zh-CN'
+                            androidVariant='nativeAndroid'
                             theme="light"
                             onDateChange={onDateChange}
                         />

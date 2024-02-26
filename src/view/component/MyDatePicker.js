@@ -60,6 +60,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt}
                         mode={mode?mode:'datetime'}
                         date={selectedDate}
                         locale='zh-CN'
+                        androidVariant='nativeAndroid'
                         theme="light"
                         is24hourSource='device'
                        onDateChange={onDateChange}
