@@ -125,11 +125,11 @@ export default Api = {
     //我的待办
     todo: {
         // 列表：待处理
-        list: 'flow/processInstance/todo/list',
+        list: 'flow/processInstance/todo/list?hasVars=true',
         // 列表：抄送
-        listCopy: 'flow/processInstance/copy/list',
+        listCopy: 'flow/processInstance/copy/list?hasVars=true',
         // 列表：处理完成
-        listComplete: 'flow/processInstance/complete/list',
+        listComplete: 'flow/processInstance/complete/list?hasVars=true',
         // 模块类型
         moduleType: apiPre + 'flow/group/findAll',
         // 详情
