@@ -1,5 +1,10 @@
 const apiPre = 'oa/';
 export default Api = {
+    // 校园新闻
+    campusNews: {
+        list: apiPre + 'news/list',
+        info: apiPre + 'news/detail/'
+    },
     report: {//汇报
         // 汇报人员/组织获取
         reportUser: '/boot/oa/user/info',
