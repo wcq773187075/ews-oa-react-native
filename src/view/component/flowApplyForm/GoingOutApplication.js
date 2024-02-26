@@ -278,7 +278,7 @@ import { format } from 'date-fns'
                                               "name"
                                           )}></DetailItem>
 
-        <DetailItem title='外出事由' detail={infoData.startTime}></DetailItem>
+        <DetailItem title='外出事由' detail={infoData.reason}></DetailItem>
         <DetailItem title='开始时间' detail={getFormatChinese('startTime',infoData.startTime)}></DetailItem>
       <DetailItem title='结束时间' detail={getFormatChinese('endTime',infoData.endTime)}></DetailItem>
         <DetailItem title='外出时长' detail={infoData.duration + '天'}></DetailItem>
