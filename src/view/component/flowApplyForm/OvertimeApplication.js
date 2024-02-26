@@ -273,7 +273,7 @@ export default OvertimeApplication = forwardRef((props, ref) => {
     return(
       <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
         <DetailItem title='事项编号' detail={infoData.itemNo}></DetailItem>
-      <DetailItem title='提交时间' detail={infoData.createTime?format(infoData.createTime,'yyyy-MM-dd HH:MM'):infoData.createTime}></DetailItem>
+      <DetailItem title='提交时间' detail={infoData.createTime?format(infoData.createTime,'yyyy-MM-dd HH:mm'):infoData.createTime}></DetailItem>
         <DetailItem title='紧急程度' detail={getDictLabel(
                                               infoData.urgencyDegree,
                                               DictOptions.urgencyDegreeDict,
