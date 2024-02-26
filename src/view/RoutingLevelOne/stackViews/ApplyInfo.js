@@ -759,7 +759,7 @@ export default function ApplyInfo({navigation, route}) {
           Alert.alert('Modal has been closed.');
           setModalPassVisible(!modalPassVisible);
         }}>
-        <View style={styles.centeredView}>
+        <SafeAreaView style={styles.centeredView} edges={['bottom']}>
           <View style={styles.modalView}>
             <View style={styles.modalTitleBox}>
               <TouchableOpacity
@@ -794,7 +794,7 @@ export default function ApplyInfo({navigation, route}) {
               </View>
             </View>
           </View>
-        </View>
+        </SafeAreaView>
       </Modal>
 
       {/* 撤销 */}

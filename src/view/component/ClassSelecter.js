@@ -42,7 +42,7 @@ const ClassSelecter = ({ route, navigation }) => {
             setPageFrom(route.params.from)
         }
         if (route.params.data) { setSelectKeys(route.params.data); }
-        initKeys(false,true)
+       
         console.log('路由传参');
     }, [route.params]);
 
@@ -55,6 +55,12 @@ const ClassSelecter = ({ route, navigation }) => {
         })
         
     }, []);
+    useEffect(() => {
+        if (grades.length>0) {
+            initKeys(false,true)
+        }
+        
+    }, [grades.length]);
 
     const initKeys = (status,isInit) => {
         var keyMaps = {}
@@ -63,6 +69,7 @@ const ClassSelecter = ({ route, navigation }) => {
             item.classes.forEach(it => {
                 count++;
                 let isPresent = route.params.data.some(it1 => it1.id == it.id);
+                console.log('==',isPresent)
                 if (isPresent) {
                     console.log(isPresent, it.id)
                     keyMaps[it.id] = isInit?true:status;
@@ -78,6 +85,7 @@ const ClassSelecter = ({ route, navigation }) => {
        if(isInit&&count) setAllCheck(route.params.data.length == count)
         setSelectKeyMap({ ...keyMaps });
         console.log(keyMaps);
+        console.log(grades);
         console.log(route.params.data.length,count);
 
     };
