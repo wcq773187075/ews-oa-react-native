@@ -165,7 +165,8 @@ export default Api = {
         //单条已读
         readOne: apiPre + 'message/notice/readOne/',
         // 首页展示前两条
-        twoList: apiPre + 'message/notice/top?size=2'
+        twoList: apiPre + 'message/notice/top?size=2',
+        status: '/flow/processInstance/judgeTaskNeedApproval/'
     },
     edu:{
         delayList:apiPre+'course/publish/list'

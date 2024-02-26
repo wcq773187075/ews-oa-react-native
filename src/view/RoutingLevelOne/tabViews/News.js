@@ -95,14 +95,21 @@ export default function News({ navigation,route }) {
 
     });
     console.log("id:"+item.data.processInstanceId+",taskId:"+item.data.taskId)
-    navigation.navigate('ApplyInfo', {
-      id: item.data.processInstanceId,
-      taskId: item.data.taskId,
-      category: 'hdqj',
-      title: '待办详情',
-      backPath: 'News',
-      showBtns:['refuse','agree']
+    apiGet(Api.message.status+item.data.taskId).then(res=>{
+      console.log('===========================',res.data)
+      if(res.data.success){
+        navigation.navigate('ApplyInfo', {
+          id: item.data.processInstanceId,
+          taskId: item.data.taskId,
+          category: 'hdqj',
+          title: '待办详情',
+          backPath: 'News',
+          showBtns:res.data.data?['refuse','agree']:[]
+        })
+      }
+     
     })
+    
 
 
     // console.log('You clicked:', item);
