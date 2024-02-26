@@ -5,7 +5,7 @@ import MyHtml from '../../../component/MyHtml';
 import { apiGet } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import UploadFileView from '../../../component/UploadFileView';
-
+import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 const NoticeDetail = ({ route }) => {
     let [infoData, setInfoData] = useState({})
     let id = route.params.id
@@ -24,9 +24,23 @@ const NoticeDetail = ({ route }) => {
     useEffect(() => {
         getNewNoticeDetail()
     }, [])
-
+    const renderersProps = {
+        img: {
+          enableExperimentalPercentWidth: true
+        }
+      };
+      const customHTMLElementModels = {
+        'img': HTMLElementModel.fromCustomModel({
+          tagName: 'img',
+          mixedUAStyles: {
+            width: Dimensions.get('window').width*0.9,
+            alignSelf: 'center',
+          },
+          contentModel: HTMLContentModel.block
+        })
+      };
     return (
-        <View>
+        <View style={{flex:1}}>
             <View style={styles.title}>
                 <Text style={styles.titleFont}>{infoData.title}</Text>
                 <View style={styles.autorInfo}>
@@ -38,11 +52,11 @@ const NoticeDetail = ({ route }) => {
                 </View>
             </View>
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
-            <ScrollView style={{ marginBottom: 80 }}>
+            <ScrollView style={{ marginBottom: 0,backgroundColor:'white' }}>
                 <View style={styles.detail}>
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
                     {
-                        infoData.noticeContent ? (<MyHtml data={infoData.noticeContent}></MyHtml>) : ('')
+                        infoData.noticeContent ? (<View style={{paddingHorizontal:10}}><HTML renderersProps={renderersProps} customHTMLElementModels={customHTMLElementModels} contentWidth={Dimensions.get('window').width} source={{html:infoData.noticeContent}} /></View>) : ('')
                     }
                     <View>
                         {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}
