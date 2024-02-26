@@ -143,7 +143,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
       navigation.navigate('ApplyInfo', {
         id: item.id,
         taskId: item.taskId,
-        category: 'hdqj',
+        category: item.category,
         title: item.itemTitle,
         backPath: 'AttendanceManagementApproved',
         showBtns: ['refuse', 'agree','revoke','urging']
