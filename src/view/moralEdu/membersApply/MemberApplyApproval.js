@@ -1,8 +1,7 @@
 // 代办事项-列表
 import React, { useContext, useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
-
-
+import { useFocusEffect } from '@react-navigation/native';
 import Api from '../../../request/api/Api';
 import BottomLine from '../../component/BottomLine';
 import PickerItem from '../../component/PickerItem';
@@ -121,12 +120,20 @@ const MemberApplyApproval = ({ route, navigation }) => {
     setDictList(dicts);
   }
 
-  useEffect(() => {
-    tabType = route.params.title;
-    getDict();
-    listRequest();
-  }, [])
-
+  // useEffect(() => {
+  //   tabType = route.params.title;
+  //   getDict();
+  //   listRequest();
+  // }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      tabType = route.params.title;
+      getDict();
+      listRequest();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   useEffect(() => {
     setParam((old) => { old.example = example; return old })
   }, [example])
@@ -134,14 +141,25 @@ const MemberApplyApproval = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('ApplyInfo', {
-        id: item.id,
-        taskId: item.taskId,
-        category: 'tysq',
-        title: '团员申请',
-        backPath: 'PartyOrgApply',
-        // showBtns:['refuse','agree']
-      })
+      tabType = route.params.title;
+      if(tabType==='待处理'){
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'tysq',
+          title: '团员申请',
+          backPath: 'MemberMyApproval',
+          showBtns:['refuse','agree']
+        })
+      }else{
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'tysq',
+          title: '团员申请',
+          backPath: 'MemberMyApproval',
+        })
+      }
     }} >
       <Item title={item} />
     </TouchableOpacity>

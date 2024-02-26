@@ -172,7 +172,7 @@ const [infoData, setInfoData] = useState({
       }
       res.data.data.forEach(item=>{
 
-        item.label = item.realClockTime + clockTypes[item.clockType] +'缺卡'
+        item.label = item.clockTime + clockTypes[item.clockType] +'缺卡'
         item.value = JSON.stringify(item)
       })
 

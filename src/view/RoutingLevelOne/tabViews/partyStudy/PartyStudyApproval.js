@@ -1,15 +1,12 @@
 // 代办事项-列表
 import React, { useContext, useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
-import RNPickerSelect from 'react-native-picker-select';
-import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import Api from '../../../../request/api/Api';
 import BottomLine from '../../../component/BottomLine';
 import PickerItem from '../../../component/PickerItem';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
 import { apiPost } from '../../../../request/http';
-
+import { useFocusEffect } from '@react-navigation/native';
 
 const PartyStudyApproval = ({ route, navigation }) => {
 
@@ -121,12 +118,20 @@ const PartyStudyApproval = ({ route, navigation }) => {
     setDictList(dicts);
   }
 
-  useEffect(() => {
-    tabType = route.params.title;
-    getDict();
-    listRequest();
-  }, [])
-
+  // useEffect(() => {
+  //   tabType = route.params.title;
+  //   getDict();
+  //   listRequest();
+  // }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      tabType = route.params.title;
+      getDict();
+      listRequest();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   useEffect(() => {
     setParam((old) => { old.example = example; return old })
   }, [example])
@@ -134,14 +139,25 @@ const PartyStudyApproval = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('ApplyInfo', {
-        id: item.id,
-        taskId: item.taskId,
-        category: 'xxsb',
-        title: '学习上报',
-        backPath: 'StudyReport',
-        // showBtns:['refuse','agree']
-      })
+      tabType = route.params.title;
+      if(tabType==='待处理'){
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'xxsb',
+          title: '学习上报',
+          backPath: 'PartyStudyMyApproval',
+          showBtns:['refuse','agree']
+        })
+      }else{
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'xxsb',
+          title: '学习上报',
+          backPath: 'PartyStudyMyApproval',
+        })
+      }
     }} >
       <Item title={item} />
     </TouchableOpacity>

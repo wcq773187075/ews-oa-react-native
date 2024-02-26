@@ -1,8 +1,7 @@
 // 代办事项-列表
 import React, { useContext, useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
-
-
+import { useFocusEffect } from '@react-navigation/native';
 import Api from '../../../request/api/Api';
 import BottomLine from '../../component/BottomLine';
 import PickerItem from '../../component/PickerItem';
@@ -43,7 +42,7 @@ const FundApplyApproval = ({ route, navigation }) => {
         <View style={styles.view}>
           <Text style={styles.word}>申请类型：资助申请</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>活动时间：{title.created}</Text>
+              <Text style={styles.word}>申请时间：{title.created}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
@@ -62,7 +61,7 @@ const FundApplyApproval = ({ route, navigation }) => {
   let tabType = ''
   const [example, setExample] = useState({
     instanceStatus: '',//审批状态
-    category: 'tysq',//事项类型
+    category: 'zjzz',//事项类型
     urgencyDegree: '',//紧急程度      
   })
   const [param, setParam] = useState({
@@ -121,11 +120,21 @@ const FundApplyApproval = ({ route, navigation }) => {
     setDictList(dicts);
   }
 
-  useEffect(() => {
-    tabType = route.params.title;
-    getDict();
-    listRequest();
-  }, [])
+  // useEffect(() => {
+  //   tabType = route.params.title;
+  //   getDict();
+  //   listRequest();
+  // }, [])
+
+  useFocusEffect(
+    React.useCallback(() => {
+      tabType = route.params.title;
+      getDict();
+      listRequest();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
 
   useEffect(() => {
     setParam((old) => { old.example = example; return old })
@@ -134,14 +143,25 @@ const FundApplyApproval = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('ApplyInfo', {
-        id: item.id,
-        taskId: item.taskId,
-        category: 'tysq',
-        title: '团员申请',
-        backPath: 'PartyOrgApply',
-        // showBtns:['refuse','agree']
-      })
+      tabType = route.params.title;
+      if(tabType==='待处理'){
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'zjzz',
+          title: '学生资助',
+          backPath: 'FundMyApproval',
+          showBtns:['refuse','agree']
+        })
+      }else{
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'zjzz',
+          title: '学生资助',
+          backPath: 'FundMyApproval',
+        })
+      }
     }} >
       <Item title={item} />
     </TouchableOpacity>

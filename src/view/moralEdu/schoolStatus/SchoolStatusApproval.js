@@ -1,8 +1,7 @@
 // 代办事项-列表
 import React, { useContext, useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
-
-
+import { useFocusEffect } from '@react-navigation/native';
 import Api from '../../../request/api/Api';
 import BottomLine from '../../component/BottomLine';
 import PickerItem from '../../component/PickerItem';
@@ -118,16 +117,25 @@ const SchoolStatusApproval = ({ route, navigation }) => {
 
   const getDict = async () => {
     
-    const dicts = await getDictValueList(["partyStudyType", "urgencyDegree", "flowStatus"])
+    const dicts = await getDictValueList(["applyType", "urgencyDegree", "flowStatus"])
     setDictList(dicts);
   }
 
-  useEffect(() => {
-    tabType = route.params.title;
-    getDict();
-    listRequest();
-  }, [])
+  // useEffect(() => {
+  //   tabType = route.params.title;
+  //   getDict();
+  //   listRequest();
+  // }, [])
 
+  useFocusEffect(
+    React.useCallback(() => {
+      tabType = route.params.title;
+      getDict();
+      listRequest();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   useEffect(() => {
     setParam((old) => { old.example = example; return old })
   }, [example])
@@ -135,14 +143,25 @@ const SchoolStatusApproval = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('ApplyInfo', {
-        id: item.id,
-        taskId: item.taskId,
-        category: 'xjsq',
-        title: '学籍申请',
-        backPath: 'SchoolStautsApply',
-        // showBtns:['refuse','agree']
-      })
+      tabType = route.params.title;
+      if(tabType==='待处理'){
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'xjsq',
+          title: '学籍申请',
+          backPath: 'SchoolStatusMyApproval',
+          showBtns:['refuse','agree']
+        })
+      }else{
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'xjsq',
+          title: '学籍申请',
+          backPath: 'SchoolStatusMyApproval',
+        })
+      }
     }} >
       <Item title={item} />
     </TouchableOpacity>
