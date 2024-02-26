@@ -139,6 +139,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
+    console.log('item数据',item);
       navigation.navigate('ApplyInfo', {
         id: item.id,
         taskId: item.taskId,

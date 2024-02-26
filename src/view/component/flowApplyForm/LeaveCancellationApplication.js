@@ -412,10 +412,10 @@ import { format } from 'date-fns'
     
             <View style={formItemStyles.empty} />
     
-            {/* 销假时长 */}
+            {/* 销假事由 */}
             <View style={[{backgroundColor: 'white'}]}>
               <View style={[formItemStyles.label]}>
-                <Text style={formItemStyles.lableFont}>销假时长</Text>
+                <Text style={formItemStyles.lableFont}>销假事由</Text>
               </View>
               <TextInput
                 style={formItemStyles.inputArea}

@@ -107,8 +107,11 @@ export default function ApplyInfo({navigation, route}) {
           userId === detail.initiatorId;
         break;
       case 'urging':
-        // 催办
-        visible = showBtns.includes(type);
+        // 催办显示规则：showBtns必须有催办且状态必须是待审批（审批中）且发起人必须是当前登录用户
+      const urgingStatus = ['1']
+      visible = showBtns.includes(type)
+        && urgingStatus.includes(detail.instanceStatus)
+        && userId === detail.initiatorId
         break;
       default:
         visible = false;
@@ -423,6 +426,30 @@ export default function ApplyInfo({navigation, route}) {
     });
   };
 
+    // 催办
+    const handleUrging = async () => {
+      console.log('flow/processInstance/urgentTask/'+id);
+      const res = await apiGet('flow/processInstance/urgentTask/'+id)
+      if (res.data.success) {
+        Alert.alert('提示', '操作成功！', [
+          {
+            text: '确定',
+            onPress: () => {},
+            style: 'default',
+          },
+        ]);
+        navigation.navigate(backPath);
+      } else {
+        Alert.alert('提示', '提交失败！', [
+          {
+            text: '确定',
+            onPress: () => {},
+            style: 'default',
+          },
+        ]);
+      }
+    };
+
   /**
    * 动态表单start
    */
@@ -689,6 +716,18 @@ export default function ApplyInfo({navigation, route}) {
             }}>
             <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
               再次发起
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+        {/* 催办 */}
+        {customBtnsVisible('urging') == true ? (
+          <TouchableOpacity
+            style={styleSubmitButton.button}
+            onPress={() => {
+              handleUrging();
+            }}>
+            <Text style={[styleSubmitButton.buttonText, ]}>
+              催办
             </Text>
           </TouchableOpacity>
         ) : null}
