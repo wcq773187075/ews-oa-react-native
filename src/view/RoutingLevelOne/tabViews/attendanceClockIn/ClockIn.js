@@ -70,6 +70,7 @@ const ClockLocation = ({
   currentLoaction,
   isInRange,
   isGetLocation,
+  clockTimeList
 }) => {
   let type = currentType;
 
@@ -119,11 +120,23 @@ const ClockLocation = ({
       currentStatus = status.positioning;
     }
   }
+
+
   // currentStatus = {
   //   //打卡完成
   //   prompt: '今日已打卡完成，好好休息',
   // };
   // inRange和outRange用一种dom结构，none和clockComplete用一种dom结构，现在用是否有color字段区分
+
+
+  // 当今日最后一次打卡已完成，且状态为正常时,展示clockComplete状态(可更新打卡)
+  if(clockTimeList.length){
+    if(clockTimeList[clockTimeList.length-1].type == 'normal'){
+      type = 'clockComplete'
+      currentStatus = status.clockComplete
+    }
+  }
+  
   return currentStatus.color ? (
     <View>
       <View style={styles.prompt}>
@@ -175,20 +188,17 @@ const addLeadingZero = number => {
   return number < 10 ? `0${number}` : number;
 };
 // 打卡按钮
-const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
+const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}) => {
   let currentType = type;
   const [currentTime, setCurrentTime] = useState('');
 
   // 监听时间变化
   useEffect(() => {
-    
-    
     const interval = setInterval(() => {
       const date = new Date();
       const formattedTime = formatDate(date);
       setCurrentTime(formattedTime);
     }, 1000);
-
     return () => clearInterval(interval);
   }, []);
 
@@ -227,45 +237,66 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation}) => {
       label: '加班打卡',
       type: 'overtime',
     },
-    none: null, //今日休息
-    clockComplete: null, //打卡完成
+    none: {
+      type: null,
+      showUpdate:false,
+    }, //今日休息
+    clockComplete: {
+      type: null,
+      showUpdate:true,//是否展示更新打卡
+    }, //打卡完成
     outside: {
       color: '#ff9126',
       label: '外勤打卡',
       type: 'outside',
     },
   };
+
+  // 当今日最后一次打卡已完成，且状态为正常时,展示clockComplete状态(可更新打卡)
+  if(clockTimeList.length){
+    if(clockTimeList[clockTimeList.length-1].type == 'normal'){
+      currentType = 'clockComplete'
+    }
+  }
+
+
   let currentStatus = status[currentType];
-  if (currentStatus) {
-    if (currentType == 'positioning') {
-      return null;
+  if(currentStatus){
+    if (currentStatus.type) {
+      if (currentType == 'positioning') {
+        return null;
+      } else {
+        return (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={[styles.clockIn, {backgroundColor: currentStatus.color}]}
+            onPress={() => {
+              handleClock(currentTime);
+            }}>
+            <Text style={styles.clockInText}>
+              {currentStatus.label || '数据异常'}
+            </Text>
+            <Text style={[styles.clockInText, {fontSize: 16}]}>
+              {currentTime}
+            </Text>
+          </TouchableOpacity>
+        );
+      }
     } else {
       return (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={[styles.clockIn, {backgroundColor: currentStatus.color}]}
-          onPress={() => {
-            handleClock(currentTime);
-          }}>
-          <Text style={styles.clockInText}>
-            {currentStatus.label || '数据异常'}
-          </Text>
-          <Text style={[styles.clockInText, {fontSize: 16}]}>
-            {currentTime}
-          </Text>
-        </TouchableOpacity>
+        <View style={[styles.clockCompleteImg,]}>
+          <Image
+            style={{width: 130, height: 130, resizeMode: 'contain'}}
+            source={require('../../../../assets/img/clockComplete.png')}
+          />
+          <View style={{display:'flex',flexDirection:'row'}}><Text>下班17:23</Text><TouchableOpacity onPress={() => {
+              handleClock(currentTime);
+            }}><Text style={{color:'#6db0f5',marginLeft:10}}>更新时间</Text></TouchableOpacity></View>
+        </View>
       );
     }
-  } else {
-    return (
-      <View style={[styles.clockCompleteImg]}>
-        <Image
-          style={{width: 130, height: 130, resizeMode: 'contain'}}
-          source={require('../../../../assets/img/clockComplete.png')}
-        />
-      </View>
-    );
   }
+  
 };
 
 // 点击打卡时的时间，存起来
@@ -798,12 +829,14 @@ export default function ClockIn({navigation}) {
           <View style={styles.middle}>
             {/* 当前位置 */}
             <ClockLocation
+              clockTimeList={clockInfo.clockTimeList}
               isGetLocation={isGetLocation}
               currentType={clockInfo.currentType}
               currentLoaction={currentLoaction}
               isInRange={isInRange}></ClockLocation>
             {/* 打卡按钮 */}
             <ClockButton
+              clockTimeList={clockInfo.clockTimeList}
               type={clockInfo.currentType}
               isInRange={isInRange}
               isGetLocation={isGetLocation}
