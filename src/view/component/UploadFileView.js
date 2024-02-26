@@ -238,7 +238,7 @@ setFormDatas([...resultFileList]);
                         );
                     })
                 }
-                 {type=='detail'&&formDatas.length>0&&formDatas.filter(e=>{return e!=null&&e!=''&&e!=undefined}).map(item =>{
+                 {type=='detail'&&Array.isArray(formDatas)&&formDatas.filter(e=>{return e!=null&&e!=''&&e!=undefined}).map(item =>{
                         return (
                             <TouchableOpacity style={stylesFile.fileItem} key={item} onPress={()=>{
                                 const extension = getUrlExtension(item);

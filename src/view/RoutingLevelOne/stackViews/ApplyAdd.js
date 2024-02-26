@@ -392,10 +392,9 @@ export default function ApplyAdd({navigation, route}) {
           {/* 说明附件 */}
 
           <UploadFileView onSuccess={(val)=>{
+let files =val.map(e=>{return e.file});
 
-let files =val.map(e=>{return e.file}).join(",");
-
-  setFormState({...formState,form:{...formState.form,files:files}})
+  setFormState({...formState,form:{...formState.form,files:JSON.stringify(files)}})
   }}></UploadFileView>
 
           {/* 审批流 */}

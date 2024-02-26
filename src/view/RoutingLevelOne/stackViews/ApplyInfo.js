@@ -264,7 +264,6 @@ export default function ApplyInfo({navigation, route}) {
   // 添加同意词汇
   const addRevokeOption = item => {
     let str = revokeOpinion + item;
-    console.log(str);
     setRevokeOpinion(str);
   };
 
@@ -494,6 +493,7 @@ export default function ApplyInfo({navigation, route}) {
     apiGet(url).then(res => {
       if (res.data.success) {
         let processDetail = res.data.data;
+        console.log('详情数据',JSON.stringify(processDetail));
         setProcessDetail({...processDetail});
 
         //   如果拿到了地址，则渲染并展示详情
@@ -617,7 +617,7 @@ export default function ApplyInfo({navigation, route}) {
               address={formComponentUrl}
             />
           ) : null}
-          {processDetail.processVars&&processDetail.processVars.files&&<View style={{backgroundColor:'white',paddingHorizontal:15}}><UploadFileView type='detail' data={processDetail.processVars.files.split(',')}></UploadFileView></View>}
+          {processDetail.processVars&&processDetail.processVars.files&&<View style={{backgroundColor:'white',paddingHorizontal:15}}><UploadFileView type='detail' data={JSON.parse(JSON.stringify(processDetail.processVars.files))}></UploadFileView></View>}
         </View>
         <View style={styles.applyFlow}>
           <Text style={styles.applyFlowTitle}>审批流程</Text>
