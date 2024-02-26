@@ -143,8 +143,9 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         id: item.id,
         taskId: item.taskId,
         category: 'hdqj',
-        title: '请假申请',
-        backPath: 'LeaveApplication',
+        title: item.itemTitle,
+        backPath: 'AttendanceManagementApproved',
+        showBtns: ['refuse', 'agree','revoke','urging']
       })
     }} >
       <Item title={item} />
