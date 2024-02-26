@@ -5,6 +5,7 @@ import MyHtml from './component/MyHtml';
 import { apiGet } from '../request/http';
 import Api from '../request/api/Api';
 import UploadFileView from './component/UploadFileView';
+import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 
 const CampusNewsInfo = ({ route }) => {
   let [infoData, setInfoData] = useState({})
@@ -24,6 +25,21 @@ const CampusNewsInfo = ({ route }) => {
   useEffect(() => {
     getNewNoticeDetail()
   }, [])
+  const renderersProps = {
+    img: {
+      enableExperimentalPercentWidth: true
+    }
+  };
+  const customHTMLElementModels = {
+    'img': HTMLElementModel.fromCustomModel({
+      tagName: 'img',
+      mixedUAStyles: {
+        width: Dimensions.get('window').width * 0.9,
+        alignSelf: 'center',
+      },
+      contentModel: HTMLContentModel.block
+    })
+  };
 
   return (
     <View>
@@ -40,9 +56,8 @@ const CampusNewsInfo = ({ route }) => {
       <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
       <ScrollView style={{ marginBottom: 80 }}>
         <View style={styles.detail}>
-          {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
           {
-            infoData.newsContent ? (<MyHtml data={infoData.newsContent}></MyHtml>) : ('')
+            infoData.newsContent ? (<View style={{ paddingHorizontal: 10 }}><HTML renderersProps={renderersProps} customHTMLElementModels={customHTMLElementModels} contentWidth={Dimensions.get('window').width} source={{ html: infoData.newsContent }} /></View>) : ('')
           }
           <View>
             {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}

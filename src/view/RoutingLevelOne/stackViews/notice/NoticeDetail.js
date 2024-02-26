@@ -26,21 +26,21 @@ const NoticeDetail = ({ route }) => {
     }, [])
     const renderersProps = {
         img: {
-          enableExperimentalPercentWidth: true
+            enableExperimentalPercentWidth: true
         }
-      };
-      const customHTMLElementModels = {
+    };
+    const customHTMLElementModels = {
         'img': HTMLElementModel.fromCustomModel({
-          tagName: 'img',
-          mixedUAStyles: {
-            width: Dimensions.get('window').width*0.9,
-            alignSelf: 'center',
-          },
-          contentModel: HTMLContentModel.block
+            tagName: 'img',
+            mixedUAStyles: {
+                width: Dimensions.get('window').width * 0.9,
+                alignSelf: 'center',
+            },
+            contentModel: HTMLContentModel.block
         })
-      };
+    };
     return (
-        <View style={{flex:1}}>
+        <View style={{ flex: 1 }}>
             <View style={styles.title}>
                 <Text style={styles.titleFont}>{infoData.title}</Text>
                 <View style={styles.autorInfo}>
@@ -52,11 +52,11 @@ const NoticeDetail = ({ route }) => {
                 </View>
             </View>
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
-            <ScrollView style={{ marginBottom: 0,backgroundColor:'white' }}>
+            <ScrollView style={{ marginBottom: 0, backgroundColor: 'white' }}>
                 <View style={styles.detail}>
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
                     {
-                        infoData.noticeContent ? (<View style={{paddingHorizontal:10}}><HTML renderersProps={renderersProps} customHTMLElementModels={customHTMLElementModels} contentWidth={Dimensions.get('window').width} source={{html:infoData.noticeContent}} /></View>) : ('')
+                        infoData.noticeContent ? (<View style={{ paddingHorizontal: 10 }}><HTML renderersProps={renderersProps} customHTMLElementModels={customHTMLElementModels} contentWidth={Dimensions.get('window').width} source={{ html: infoData.noticeContent }} /></View>) : ('')
                     }
                     <View>
                         {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}
