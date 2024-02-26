@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 import BottomLine from '../../../component/BottomLine';
-import { dictWithLabel, getDictName, getDictValueList} from '../../../../request/api/dict';
+import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
 import Api from '../../../../request/api/Api';
 import { apiGet, apiPost } from '../../../../request/http';
 import PickerItem from '../../../component/PickerItem';
@@ -31,23 +31,23 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
     }
 
     flowStatus = getDictName(dictList['flowStatus'], title.instanceStatus)
-    if(title.instanceStatus==='0'){
+    if (title.instanceStatus === '0') {
       // 已退回
-      flowStatusColor='#007FFF'
-    }else if(title.instanceStatus==='1'){
+      flowStatusColor = '#007FFF'
+    } else if (title.instanceStatus === '1') {
       // 审批中
-      flowStatusColor='#FF7E00'
-    }else if(title.instanceStatus==='2'){
+      flowStatusColor = '#FF7E00'
+    } else if (title.instanceStatus === '2') {
       // 已完成
-      flowStatusColor='#08B023'
-    }else if(title.instanceStatus==='3'){
+      flowStatusColor = '#08B023'
+    } else if (title.instanceStatus === '3') {
       // 已取消
-      flowStatusColor='#666666'
-    }else if(title.instanceStatus==='4'){
+      flowStatusColor = '#666666'
+    } else if (title.instanceStatus === '4') {
       // 已拒绝
-      flowStatusColor='#FF2525'
-    }else {
-      flowStatusColor='#FF7E00'
+      flowStatusColor = '#FF2525'
+    } else {
+      flowStatusColor = '#FF7E00'
     }
 
     return (
@@ -60,10 +60,10 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           </View>
         </View>
         <View style={styles.view}>
-          <Text numberOfLines={1} style={{color:"#888"}} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
+          <Text numberOfLines={1} style={{ color: "#888" }} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
 
           <View style={styles.content}>
-            <Text style={{color:"#888"}}>创建时间：{title.created}</Text>
+            <Text style={{ color: "#888" }}>创建时间：{title.created}</Text>
             <Text style={{ color: flowStatusColor, fontSize: 14 }}>{flowStatus}</Text>
           </View>
         </View>
@@ -84,12 +84,32 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
     itemTitle: '',//标题
     instanceStatus: '',//审批状态
     category: '',//事项类型
-    urgencyDegree: '',//紧急程度      
+    // urgencyDegree: '',//紧急程度      
   })
+  const [query, setQuery] = useState([{
+    fieldName: 'urgencyDegree',
+    operator: 'EQ',
+    value: null
+  }])
+  const updateQuery = (queryTitle) => {
+    console.log('传入参数：',queryTitle)
+    setQuery(prevItems =>
+      prevItems.map(item => {
+        return { ...item, value: queryTitle }
+      }
+      )
+    )     
+  }
+  useEffect(() => {    
+    // setQuery((old) => { old.query = query; return old })
+    console.log('query变化',query)
+    setParam((old) => { old.query = query; return old })
+    toSearch()
+  }, [query])
   const [param, setParam] = useState({
     page: page,
-    size: 5,
-    query: [],
+    size: 10,
+    query: query,
     sorters: [
       {
         property: 'created',
@@ -107,10 +127,10 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         // console.log('查询结果：', res.data.data.result)
         if (type) {
           const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 5) setHasMoreData(false)
+          if (finalData.length < 10) setHasMoreData(false)
           setResultData((old) => { return finalData; });
         } else {
-          if (res.data.data.total > 5) { setHasMoreData(true) } else { setHasMoreData(false) }
+          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
           setResultData((old) => { return res.data.data.result; });
         }
       } else {
@@ -146,7 +166,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         category: item.category,
         title: item.itemTitle,
         backPath: 'AttendanceManagementApproved',
-        showBtns: ['refuse', 'agree','revoke','urging']
+        showBtns: ['refuse', 'agree', 'revoke', 'urging']
       })
     }} >
       <Item title={item} />
@@ -164,7 +184,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   const toSearch = () => {
     setPage((old) => { return 1; });
     setParam((old) => { old.page = 1; return old; })
-    //  console.log('请求查询参数：params', param)
+    console.log('请求查询参数：params', param)
     listRequest(false);
   };
   // const toSearch = (title) => {
@@ -221,7 +241,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
 
   return (
-    <SafeAreaView  style={{ flex: 1 }} edges={['bottom']}>
+    <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       {/* 搜索 */}
       <View style={styles.search}>
         <TextInput
@@ -233,11 +253,11 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           onSubmitEditing={() => {
             toSearch();
           }}
-          onChangeText={(inputValue) => { setExample({...example,itemTitle:inputValue}) }}
-          ></TextInput>
+          onChangeText={(inputValue) => { setExample({ ...example, itemTitle: inputValue }) }}
+        ></TextInput>
       </View>
       {/* setParam((old) => { old.example = example; return old }) */}
-      <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
+      <View style={[styles.pickers, Platform.OS == 'ios' && { paddingVertical: 15 }]}>
         {/* setExample({ ...example, instanceStatus: text }); */}
         {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
@@ -247,7 +267,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-          setExample({ ...example, urgencyDegree: text }); toSearch()
+           updateQuery(text);
         }}></PickerItem>
       </View>
 

@@ -83,13 +83,33 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   const [example, setExample] = useState({
     itemTitle: '',//标题
     instanceStatus: '',//审批状态
-    category: '',//事项类型
-    urgencyDegree: '',//紧急程度      
+    category: 'bksq',//事项类型
+    // urgencyDegree: '',//紧急程度      
   })
+  const [query, setQuery] = useState([{
+    fieldName: 'urgencyDegree',
+    operator: 'EQ',
+    value: null
+  }])
+  const updateQuery = (queryTitle) => {
+    console.log('传入参数：',queryTitle)
+    setQuery(prevItems =>
+      prevItems.map(item => {
+        return { ...item, value: queryTitle }
+      }
+      )
+    )     
+  }
+  useEffect(() => {    
+    // setQuery((old) => { old.query = query; return old })
+    console.log('query变化',query)
+    setParam((old) => { old.query = query; return old })
+    toSearch()
+  }, [query])
   const [param, setParam] = useState({
     page: page,
-    size: 5,
-    query: [],
+    size: 10,
+    query: query,
     sorters: [
       {
         property: 'created',
@@ -102,15 +122,15 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   const listRequest = (type) => {
     // console.log('请求查询参数：params', param)
-    apiPost(Api.todo.listComplete, param).then((res) => {
+    apiPost(Api.todo.list, param).then((res) => {
       if (res.data.success) {
         // console.log('查询结果：', res.data.data.result)
         if (type) {
           const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 5) setHasMoreData(false)
+          if (finalData.length < 10) setHasMoreData(false)
           setResultData((old) => { return finalData; });
         } else {
-          if (res.data.data.total > 5) { setHasMoreData(true) } else { setHasMoreData(false) }
+          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
           setResultData((old) => { return res.data.data.result; });
         }
       } else {
@@ -246,7 +266,8 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-          setExample({ ...example, urgencyDegree: text }); toSearch()
+           updateQuery(text);
+          // setExample({ ...example, urgencyDegree: text }); toSearch()
         }}></PickerItem>
       </View>
 
