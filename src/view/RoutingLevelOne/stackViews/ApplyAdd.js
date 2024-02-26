@@ -221,7 +221,7 @@ export default function ApplyAdd({navigation, route}) {
         ...dynamicComponentForm,//动态组件数据
         category,
         urgencyDegree,
-        files:formState.form,
+        files:formState.form.files,
       },
       defRecord: processDefRecord,
       urgencyDegree,
