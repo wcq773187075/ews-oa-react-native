@@ -34,7 +34,7 @@ const MyInitiated =({navigation})=>{
   const [page, setPage]=useState(1)
   const [param,setParam]=useState({
     page:page,
-    size:5,
+    size:10,
     query:[],
     sorters:[{
       property:'endDate',
