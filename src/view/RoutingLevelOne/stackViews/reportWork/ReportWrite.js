@@ -158,19 +158,19 @@ export default function ReportWrite({ navigation, route }) {
                     text: '确认', onPress: () => {
                         console.log('确认')
                         console.log('提交的数据：', form)
-                        // apiPost(Api.report.reportSubmit, form).then(res => {
-                        //     if (res.data.success) {
-                        //         // 跳转详情页
-                        //         console.log('提交成功')
-                        //         navigation.navigate('ReportTag')
-                        //     } else {
-                        //         Alert.alert("提示", "提交失败?", [
-                        //             {
-                        //                 text: '确认', onPress: () => { }
-                        //             }
-                        //         ])
-                        //     }
-                        // })
+                        apiPost(Api.report.reportSubmit, form).then(res => {
+                            if (res.data.success) {
+                                // 跳转详情页
+                                console.log('提交成功')
+                                navigation.navigate('ReportTag')
+                            } else {
+                                Alert.alert("提示", "提交失败?", [
+                                    {
+                                        text: '确认', onPress: () => { }
+                                    }
+                                ])
+                            }
+                        })
                     }
                 },
                 { text: '取消', onPress: () => console.log('取消') },
@@ -325,7 +325,7 @@ export default function ReportWrite({ navigation, route }) {
                     console.log('接收到的val:',val)
                     let files = val.map(e => { return e.file });    
                     console.log('files数据：',files)
-                    setFormState({ ...form,attachments: files})
+                    setForm({ ...form,attachments: files})
                 }}></UploadFileView>
 
                 {/* <TouchableOpacity
