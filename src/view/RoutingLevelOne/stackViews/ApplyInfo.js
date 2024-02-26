@@ -41,7 +41,8 @@ export default function ApplyInfo({navigation, route}) {
   const [taskId, setTaskId] = useState('');
   // 完成递交后返回的路由名称
   const [backPath, setBackPath] = useState('');
-
+  let initName = ''
+  let initDept = ''
   /**
    * 控制按钮的显示隐藏
    * @param type 按钮种类
@@ -520,6 +521,8 @@ export default function ApplyInfo({navigation, route}) {
     apiGet(url).then(res => {
       if (res.data.success) {
         let processDetail = res.data.data;
+        processDetail.processVars.initName = initName;
+        processDetail.processVars.initDept = initDept;
         try {
         processDetail.processVars.files = JSON.parse(processDetail.processVars.files)
         } catch (error) {
@@ -584,6 +587,12 @@ export default function ApplyInfo({navigation, route}) {
       if (res.data.success) {
         console.log('详情数据', res.data.data);
         let detail = res.data.data;
+        if(detail.initiatorName) {
+          initName = detail.initiatorName;
+        }
+        if(detail.departmentName) {
+          initDept = detail.departmentName;
+        }
         setDetail(old => {
           return detail;
         });
@@ -594,9 +603,9 @@ export default function ApplyInfo({navigation, route}) {
           : 'detail';
         setCanEditSubmitForm(canEditSubmitForm);
       }
+      // 获取流程表单
+      getProcessForm(routeId, routeTaskId);
     });
-    // 获取流程表单
-    getProcessForm(routeId, routeTaskId);
     getFlowList(routeId);
   }, []);
 

@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef, forwardRef,useImperativeHandle } fr
 import { getDictValueList, dictWithLabel, getDictName } from '../../../request/api/dict';
 import FormSelectItem from '../FormSelectItem';
 import DetailItem from '../DetailItem';
-import Storage from '../../../Storage';
+
 
 const StudyReport = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
@@ -26,10 +26,6 @@ const StudyReport = forwardRef((props, ref) => {
     setPageType(pageType);
     formData.duration = formData.duration?formData.duration+'分钟':''
     formData.integral = formData.integral?formData.integral+'分':''
-    Storage.get('userInfo').then(userInfoDetail=>{
-        formData.submitor = userInfoDetail.name;
-        formData.department = userInfoDetail.departmentName
-       })
     const date = new Date(formData.createTime);
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
@@ -104,8 +100,8 @@ const StudyReport = forwardRef((props, ref) => {
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
           <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
           <DetailItem title='提交时间' detail={formValue.createTime}></DetailItem>
-          <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
-          <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
+          <DetailItem title='提交人' detail={formValue.initName}></DetailItem>
+          <DetailItem title='所在部门' detail={formValue.initDept}></DetailItem>
           <DetailItem title='学习类型' detail={getDictName(dictList['partyStudyType'], formValue.type)}></DetailItem>
           <DetailItem title='学习时长' detail={formValue.duration}></DetailItem>
           <DetailItem title='获得积分' detail={formValue.integral}></DetailItem>

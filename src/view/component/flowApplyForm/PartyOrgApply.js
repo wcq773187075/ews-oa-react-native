@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import FormSelectItem from '../FormSelectItem';
 import { dictWithLabel,getDictValueList, getDictName } from '../../../request/api/dict';
 import DetailItem from '../DetailItem';
-import Storage from '../../../Storage';
+
   const PartyOrgApply = forwardRef((props, ref) => {
     const navigation = useNavigation();
     const navigationGo=()=> {
@@ -43,10 +43,6 @@ import Storage from '../../../Storage';
       setPageType(pageType);
       formData.duration = formData.duration?formData.duration+'分钟':''
       formData.integral = formData.integral?formData.integral+'分':''
-      Storage.get('userInfo').then(userInfoDetail=>{
-        formData.submitor = userInfoDetail.name;
-        formData.department = userInfoDetail.departmentName
-       })
       const date = new Date(formData.createTime);
       const year = date.getFullYear();
       const month = date.getMonth() + 1;
@@ -109,8 +105,8 @@ import Storage from '../../../Storage';
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
           <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
           <DetailItem title='提交时间' detail={formValue.createTime}></DetailItem>
-          <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
-          <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
+          <DetailItem title='提交人' detail={formValue.initName}></DetailItem>
+          <DetailItem title='所在部门' detail={formValue.initDept}></DetailItem>
           <DetailItem title='活动类型' detail={getDictName(dictList['partyLeaveType'],formValue.type)}></DetailItem>
           <View style={{flex: 1,marginVertical: 10,}}>
             <Text style={{fontSize: 14,color: '#666',marginRight: 24,width:80}}>关联活动</Text>

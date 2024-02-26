@@ -6,7 +6,6 @@ import Api from '../../../request/api/Api';
 import { useNavigation } from '@react-navigation/native';
 
 import DetailItem from '../../component/DetailItem';
-import Storage from '../../../Storage';
 import SpliteLine from '../SpliteLine';
 const LaunchBreakApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
@@ -31,10 +30,6 @@ const LaunchBreakApply = forwardRef((props, ref) => {
     const initData =  (formData, pageType = 'add') => {
         console.log('动态组件接到数据',pageType);
         setPageType(pageType);
-        Storage.get('userInfo').then(userInfoDetail=>{
-            formData.submitor = userInfoDetail.name;
-            formData.department = userInfoDetail.departmentName
-        })
         setFormValue((old)=>{old = formData; return old;})
       };
     // const getDict = async () => {
@@ -181,8 +176,8 @@ const LaunchBreakApply = forwardRef((props, ref) => {
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
           <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
           <DetailItem title='提交时间' detail={formValue.itemNo}></DetailItem>
-          <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
-          <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
+          <DetailItem title='提交人' detail={formValue.initName}></DetailItem>
+          <DetailItem title='所在部门' detail={formValue.initDept}></DetailItem>
           <DetailItem title='申请班级' detail={formValue.className}></DetailItem>
           
           <View style={{flex: 1,flexDirection: 'row',justifyContent: 'flex-start',alignItems: 'flex-start',marginVertical: 10}}>

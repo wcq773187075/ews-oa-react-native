@@ -6,7 +6,7 @@ import Api from '../../../request/api/Api';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
 
 import DetailItem from '../../component/DetailItem';
-import Storage from '../../../Storage';
+
 const MemberApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
         fileList:[],
@@ -27,10 +27,6 @@ const MemberApply = forwardRef((props, ref) => {
     const initData =  (formData, pageType = 'add') => {
         console.log('动态组件接到数据',pageType);
         setPageType(pageType);
-        Storage.get('userInfo').then(userInfoDetail=>{
-            formData.submitor = userInfoDetail.name;
-            formData.department = userInfoDetail.departmentName
-           })
         const date = new Date(formData.createTime);
         const year = date.getFullYear();
         const month = date.getMonth() + 1;
@@ -171,8 +167,8 @@ const MemberApply = forwardRef((props, ref) => {
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
           <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
           <DetailItem title='提交时间' detail={formValue.createTime}></DetailItem>
-          <DetailItem title='提交人' detail={formValue.submitor}></DetailItem>
-          <DetailItem title='所在部门' detail={formValue.department}></DetailItem>
+          <DetailItem title='提交人' detail={formValue.initName}></DetailItem>
+          <DetailItem title='所在部门' detail={formValue.initDept}></DetailItem>
           <DetailItem title='申请班级' detail={formValue.className}></DetailItem>
           <DetailItem title='学生姓名' detail={formValue.studentName}></DetailItem>
           <DetailItem title='学生性别' detail={getDictName(dictList['sex'], formValue.studentSex)}></DetailItem>
