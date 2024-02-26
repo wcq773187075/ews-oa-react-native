@@ -60,7 +60,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           </View>
         </View>
         <View style={styles.view}>
-          <Text numberOfLines={1} style={{ color: "#888" }} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
+          <Text numberOfLines={1} style={{ color: "#888" }} ellipsizeMode='tail'>事项类型：{getDictName(dictList['clockInType'], title.category)}</Text>
 
           <View style={styles.content}>
             <Text style={{ color: "#888" }}>创建时间：{title.created}</Text>
@@ -142,7 +142,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   }
 
   const getDict = async () => {
-    const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
+    const dicts = await getDictValueList(["clockInType", "urgencyDegree", "flowStatus"])
     // console.log('字典查询',dicts)
     setDictList(dicts);
   }
@@ -263,7 +263,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
           setExample({ ...example, instanceStatus: text }); toSearch()
         }}></PickerItem>
-        <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+        <PickerItem list={dictWithLabel(dictList['clockInType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
           setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
