@@ -1,6 +1,5 @@
 import React, {useState, useEffect} from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
-import RNPickerSelect from 'react-native-picker-select';
+import { View, FlatList, StyleSheet, Text, StatusBar,Alert,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
 import { dictWithLabel, getDictName,getDictValueList } from '../../../request/api/dict';
 import BottomLine from '../../component/BottomLine';
 import { apiPost } from '../../../request/http';
@@ -247,7 +246,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    color:'#101010'
+    color:'#101010',
+    flex:1
   },
   view:{
     marginTop: 15,
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    textAlign: 'center'
+    textAlign: 'center',
   },
   titleBox: {
     display: 'flex',

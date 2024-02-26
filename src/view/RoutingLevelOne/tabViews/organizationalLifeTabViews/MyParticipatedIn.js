@@ -186,7 +186,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    color:'#101010'
+    color:'#101010',
+    flex:1
   },
   view:{
     marginTop: 15,
