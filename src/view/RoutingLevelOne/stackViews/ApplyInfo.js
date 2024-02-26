@@ -520,6 +520,11 @@ export default function ApplyInfo({navigation, route}) {
     apiGet(url).then(res => {
       if (res.data.success) {
         let processDetail = res.data.data;
+        try {
+        processDetail.processVars.files = JSON.parse(processDetail.processVars.files)
+        } catch (error) {
+          processDetail.processVars.files = []
+        }
         console.log('详情数据',JSON.stringify(processDetail));
         setProcessDetail({...processDetail});
 
@@ -644,7 +649,7 @@ export default function ApplyInfo({navigation, route}) {
               address={formComponentUrl}
             />
           ) : null}
-          {processDetail.processVars&&processDetail.processVars.files&&<View style={{backgroundColor:'white',paddingHorizontal:15}}><UploadFileView type='detail' data={JSON.parse(JSON.stringify(processDetail.processVars.files))}></UploadFileView></View>}
+          {processDetail.processVars&&processDetail.processVars.files&&<View style={{backgroundColor:'white',paddingHorizontal:15}}><UploadFileView type='detail' data={processDetail.processVars.files}></UploadFileView></View>}
         </View>
         <View style={styles.applyFlow}>
           <Text style={styles.applyFlowTitle}>审批流程</Text>
