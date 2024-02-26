@@ -168,7 +168,11 @@ export default Api = {
         twoList: apiPre + 'message/notice/top?size=2',
         status: '/flow/processInstance/judgeTaskNeedApproval/'
     },
+    // 教学
     edu:{
-        delayList:apiPre+'course/publish/list'
+        // 延时服务列表
+        delayList:apiPre+'course/publish/list',
+        // 发布延时服务
+        publish:apiPre+'course/publish/create'
     }
 }

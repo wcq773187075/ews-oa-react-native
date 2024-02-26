@@ -14,7 +14,7 @@ const NoticeList = ({ route, navigation }) => {
       <View style={styles.item}>
         <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
         <View style={styles.view}>
-          <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.updated}</Text>
+          <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.created}</Text>
         </View>
       </View>
     );

@@ -44,7 +44,7 @@ const NoticeDetail = ({ route }) => {
             <View style={styles.title}>
                 <Text style={styles.titleFont}>{infoData.title}</Text>
                 <View style={styles.autorInfo}>
-                    <Text style={[styles.titleName, { paddingLeft: 15 }]}>发布：{infoData.publishDept} {infoData.publishPerson}  {infoData.updated}</Text>
+                    <Text style={[styles.titleName, { paddingLeft: 15 }]}>发布：{infoData.publishDept} {infoData.publishPerson}  {infoData.created}</Text>
                     <View style={styles.reads}>
                         <Text style={styles.icon} >{'\ue66c'}</Text>
                         <Text style={[styles.titleName, { paddingLeft: 5 }]}>{infoData.clickNumber}</Text>

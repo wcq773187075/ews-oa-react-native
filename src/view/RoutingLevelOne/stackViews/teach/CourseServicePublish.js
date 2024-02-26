@@ -5,7 +5,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ClassWorkUploadSelectItem from '../../../moralEdu/component/ClassWorkUploadSelectItem';
 import DetailItem from '../../../component/DetailItem';
 
-export default function CourseServicePublish({navigation}) {
+export default function CourseServicePublish({ navigation }) {
+  const [form, setForm] = useState({
+    "startTime": "",//"2024-02-26 17:32",
+    "endTime": "",//"2024-02-27 17:32",
+    "workingHours": 0,//1440,
+    "courseId": "",//"0d902707-a5d3-4104-8214-5621951bf99f",
+    "courseName": "",//"作业辅导",
+    "address": "",//"2号楼",
+    "students": [
+      // {
+      //   "studentId": "293c2613-70ba-416a-9ea8-2f3263df80fc"
+      // },
+    ]
+  })
+
+
   const sex = [
     { label: '男', value: '男' },
     { label: '女', value: '女' },]
@@ -21,7 +36,7 @@ export default function CourseServicePublish({navigation}) {
     // console.log(formData);
     // 在这里处理表单提交逻辑，例如发送请求到服务器
   };
- 
+
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
@@ -38,12 +53,12 @@ export default function CourseServicePublish({navigation}) {
         <ClassWorkUploadSelectItem data={data.date} items={sex} label='结束时间' type='date' require={true} />
         <ClassWorkUploadSelectItem data={data} items={sex} label='课程工时' type='num' require={true} />
         <View style={styles.empty} />
-        
-        <TouchableOpacity  style={styles.studentBox} onPress={()=>{
-          navigation.navigate('SelectStudents',{id:''})
+
+        <TouchableOpacity style={styles.studentBox} onPress={() => {
+          navigation.navigate('SelectStudents', { id: '' })
         }}>
           <DetailItem title={student.title} detail={student.detail} titleSize={16} detailSize={16} titleColor={'#000'} detailColor={'#666'}></DetailItem>
-          <Text style={{ fontFamily: "iconfont"}} >{'\ue6ea'}</Text>
+          <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
         </TouchableOpacity>
 
 
@@ -110,13 +125,13 @@ const styles = StyleSheet.create({
     color: '#000000',
     fontSize: 15
   },
-  studentBox:{
-    backgroundColor:'#fff',
-    height:50,
-    display:'flex',
-    flexDirection:'row',
-    justifyContent:'flex-start',
-    alignItems:'center',
-    paddingHorizontal:20,
+  studentBox: {
+    backgroundColor: '#fff',
+    height: 50,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingHorizontal: 20,
   }
 })
