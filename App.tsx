@@ -124,7 +124,6 @@ import MyInitiatedFundApplyTab from './src/view/moralEdu/fundApply/MyInitiated';
 import FundApplyApproval from './src/view/moralEdu/fundApply/FundApplyApproval';
 import FundApply from './src/view/component/flowApplyForm/FundApply';
 //学籍申请
-import MyApprovalSchoolStatusApplyTab from './src/view/moralEdu/schoolStatus/MyApproval';
 import MyInitiatedSchoolStatusApplyTab from './src/view/moralEdu/schoolStatus/MyInitiated';
 import SchoolStatusMyApproval from './src/view/moralEdu/schoolStatus/SchoolStatusMyApproval';
 import SchoolStatusApply from './src/view/component/flowApplyForm/SchoolStatusApply';
@@ -143,6 +142,8 @@ import DeviceInfo from 'react-native-device-info';
 import RNFetchBlob from 'rn-fetch-blob';
 import { apiGet } from './src/request/http';
 import Api from './src/request/api/Api';
+import Toast from 'react-native-toast-hybrid';
+
 
 import FundMyApproval from './src/view/moralEdu/fundApply/FundMyApproval';
   // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
@@ -275,7 +276,8 @@ function App() {
                       apiGet(Api.message.readAll).then(res=>{
                         if(res.data.success){
                           setNoRead(0);
-                          Alert.alert('提示','操作成功');
+                          Toast.info('操作成功');
+                         // Alert.alert('提示','操作成功');
                         }else{
                           Alert.alert('提示',res.data.msg);
                         }

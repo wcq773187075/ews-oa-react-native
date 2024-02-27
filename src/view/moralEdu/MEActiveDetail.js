@@ -72,8 +72,9 @@ const MEActiveDetail = ({ route }) => {
                 </View>
 
                 {/* todo 附件预览 */}
-                <View style={{backgroundColor:'white',paddingBottom:100,paddingHorizontal:10}}>
-               <UploadFileView detailTitle='附件' type='detail' data={data.files.split(",")} ></UploadFileView>
+                <View style={{backgroundColor:'white',paddingBottom:10,paddingHorizontal:10,marginBottom:150}}>
+                    {/* <Text>{data.files}</Text> */}
+               {data.files&&<UploadFileView detailTitle='附件' type='detail' data={data.files.split(",")} ></UploadFileView>}
                </View>
             </ScrollView>
 

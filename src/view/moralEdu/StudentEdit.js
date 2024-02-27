@@ -1,4 +1,4 @@
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import StudentEditItem from './component/StudentEditItem'
@@ -37,18 +37,22 @@ const StudentEdit = ({ route,navigation}) => {
   };
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-      <ScrollView style={styles.container}>
+     
+      <KeyboardAvoidingView behavior="position"  style={{ flex: 1 }}>
+     <ScrollView style={styles.container}>
         {/* <Text>{JSON.stringify(form)}</Text> */}
         <StudentEditItem label="学生姓名" content={form.name} onChangeText={(text) => setForm({ ...form, name: text })} />
         <StudentEditItem label="学号" content={form.code} onChangeText={(text) => setForm({ ...form, code: text })} />
         <StudentEditItem label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
         {/* <StudentEditItem label="所属班级" content={form.className} onChangeText={(text) => setForm({ ...form,className: text })} /> */}
         <StudentEditItem label="职务" content={form.position} onChangeText={(text) => setForm({ ...form, position: text })} placeholder="请选择" list={position} />
-        <StudentEditItem label="家庭住址" content={form.address} onChangeText={(text) => setForm({ ...form, address: text })} />
-        <StudentEditItem label="身份证号" content={form.idCard} onChangeText={(text) => setForm({ ...form, idCard: text })} />
-        <StudentEditItem label="家长姓名" content={form.parent} onChangeText={(text) => setForm({ ...form, parent: text })} />
-        <StudentEditItem label="联系方式" content={form.phone} onChangeText={(text) => setForm({ ...form, phone: text })} />
-      </ScrollView>
+        <StudentEditItem label="家庭住址" placeholder={'请输入'} content={form.address} onChangeText={(text) => setForm({ ...form, address: text })} />
+        <StudentEditItem label="身份证号"  placeholder={'请输入'} content={form.idCard} onChangeText={(text) => setForm({ ...form, idCard: text })} />
+        <StudentEditItem label="家长姓名"  placeholder={'请输入'} content={form.parent} onChangeText={(text) => setForm({ ...form, parent: text })} />
+        <StudentEditItem label="联系方式"   placeholder={'请输入'}content={form.phone} onChangeText={(text) => setForm({ ...form, phone: text })} />
+         </ScrollView>
+        </KeyboardAvoidingView>
+     
 
       <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
         <View style={styles.editBtn}>
@@ -71,7 +75,7 @@ const styles = StyleSheet.create({
     color: '#909091'
   },
   container: {
-    flex: 1
+    flexGrow: 1,
   },
   editBtn: {
     height: 50,

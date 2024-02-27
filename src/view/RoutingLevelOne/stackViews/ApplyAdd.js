@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Alert,
   Dimensions,
+  KeyboardAvoidingView
 } from 'react-native';
 import {useState, useRef, useEffect, forwardRef, useImperativeHandle,lazy} from 'react';
 
@@ -27,7 +28,6 @@ import ApprovalProcess from '../../component/ApprovalProcess';
 import FormSelectItem from '../../component/FormSelectItem';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UploadFileView from '../../component/UploadFileView';
-
 
 
 // 页面主体
@@ -212,13 +212,7 @@ export default function ApplyAdd({navigation, route}) {
     let res = await initiateProcess(req);
 
     if (res.data.success) {
-      Alert.alert('提示', '操作成功！', [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
+      Toast.info('操作成功');
       navigation.navigate(backPath)
     } else {
       Alert.alert('提示', res.data.msg, [
@@ -355,6 +349,8 @@ export default function ApplyAdd({navigation, route}) {
     <View style={{flex:1}}>
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
+        <KeyboardAvoidingView behavior="position"  style={{ flex: 1 }}>
+
         <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height}}>
           {/* 紧急程度 */}
         <FormSelectItem
@@ -387,6 +383,8 @@ let files =val.map(e=>{return e.file});
             handleDeleteUser={handleDeleteUser}
             processDefRecord={processDefRecord}></ApprovalProcess>
         </View>
+        </KeyboardAvoidingView>
+
 
         {/* 表单end */}
       </ScrollView>
