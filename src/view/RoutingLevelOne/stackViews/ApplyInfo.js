@@ -22,7 +22,6 @@ import Storage from '../../../Storage';
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UploadFileView from '../../component/UploadFileView';
-import Toast from 'react-native-toast-hybrid';
 
 // 页面主体
 export default function ApplyInfo({navigation, route}) {
