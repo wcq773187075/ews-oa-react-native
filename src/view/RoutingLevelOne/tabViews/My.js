@@ -20,17 +20,17 @@ export default function My({ navigation }) {
   const [id, setId] = useState('')
 
   // 获取用户标签
-  const [subject,setSubject]=useState('')
-  const [position,setPosition] = useState('')
+  const [subject, setSubject] = useState('')
+  const [position, setPosition] = useState('')
 
-  const getTags = (userId)=>{
-    apiGet(Api.my.tagList+'?userId='+userId).then(res=>{
-      console.log('标签结果',res)
-      if(res.data.success){
-        console.log('标签结果',res.data.data)
+  const getTags = (userId) => {
+    apiGet(Api.my.tagList + '?userId=' + userId).then(res => {
+      console.log('标签结果', res)
+      if (res.data.success) {
+        console.log('标签结果', res.data.data)
         setSubject(res.data.data.subject)
         setPosition(res.data.data.position)
-      }else{
+      } else {
         Alert.alert('提示', '获取信息失败', [
           {
             text: '确定',
@@ -62,9 +62,9 @@ export default function My({ navigation }) {
       if (resData.result.length > 0) {
         //用户id  
         let userId = resData.result[0].id
-        
+
         setId(userId)
-        getTags(userId)  
+        getTags(userId)
         let userInfo = resData.result[0]
         let position = getDictName(dictValueList['position'], userInfo.position)
         let staffType = getDictName(dictValueList['staffType'], userInfo.staffType)
@@ -111,7 +111,7 @@ export default function My({ navigation }) {
   useFocusEffect(
     React.useCallback(() => {
       // 获取详情
-      getUserInfo()      
+      getUserInfo()
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
     }, [])
@@ -148,14 +148,14 @@ export default function My({ navigation }) {
         </View>
         <SpliteLine color='#eee'></SpliteLine>
         <View style={styles.flagBox}>
-          <View style={styles.flagItem}>
+          {subject && <View style={styles.flagItem}>
             <Text style={styles.flagIcon} >{'\ue855'}</Text>
             <Text style={styles.flagTitle}>{subject}</Text>
-          </View>
-          <View style={styles.flagItem}>
+          </View>}
+          {position&&<View style={styles.flagItem}>
             <Text style={styles.flagIcon} >{'\ue855'}</Text>
             <Text style={styles.flagTitle}>{position}</Text>
-          </View>
+          </View>}
         </View>
       </View>
       <View style={styles.detailBox}>
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom:20
+    marginBottom: 20
   },
   outLoginText: {
     height: 32,
