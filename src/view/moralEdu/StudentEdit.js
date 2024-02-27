@@ -5,6 +5,7 @@ import StudentEditItem from './component/StudentEditItem'
 import { dictWithLabel } from '../../request/api/dict'
 import Api from '../../request/api/Api'
 import { apiPost } from '../../request/http'
+import Toast from 'react-native-toast-hybrid';
 
 const StudentEdit = ({ route,navigation}) => {
   const [form, setForm] = useState({ name: "", sex: ""});
@@ -21,7 +22,8 @@ const StudentEdit = ({ route,navigation}) => {
         text: '确认', onPress: () => {
           apiPost(Api.moralEdu.updateStudent,form).then(res => {
             if (res.data.success) {
-              Alert.alert('提示', '保存成功！',[{text:'确认',onPress:()=>{navigation.goBack()}}]);
+              Toast.info('保存成功');
+              navigation.goBack()
             } else {
               Alert.alert('提示', res.data.msg);
             }

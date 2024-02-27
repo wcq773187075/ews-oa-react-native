@@ -22,6 +22,7 @@ import Storage from '../../../Storage';
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UploadFileView from '../../component/UploadFileView';
+import Toast from 'react-native-toast-hybrid';
 
 // 页面主体
 export default function ApplyInfo({navigation, route}) {
@@ -298,13 +299,7 @@ export default function ApplyInfo({navigation, route}) {
     apiPost(Api.applyFlow.complate, [params]).then(res => {
       if (res.data.success) {
         setModalPassVisible(false);
-        Alert.alert('提示', '操作成功！', [
-          {
-            text: '确定',
-            onPress: () => {},
-            style: 'default',
-          },
-        ]);
+        Toast.info('操作成功');
         navigation.navigate(backPath);
       } else {
         Alert.alert('提示', '提交失败！', [
@@ -343,13 +338,7 @@ export default function ApplyInfo({navigation, route}) {
       apiPost(Api.applyFlow.reject, [params]).then(res => {
         if (res.data.success) {
           setModalCancelVisible(false);
-          Alert.alert('提示', '操作成功！', [
-            {
-              text: '确定',
-              onPress: () => {},
-              style: 'default',
-            },
-          ]);
+          Toast.info('操作成功');
           navigation.navigate(backPath);
         } else {
           Alert.alert('提示', '提交失败！', [
@@ -391,13 +380,7 @@ export default function ApplyInfo({navigation, route}) {
       console.log('撤销参数', params);
       apiPost(Api.applyFlow.revoke, params).then(res => {
         if (res.data.success) {
-          Alert.alert('提示', '操作成功！', [
-            {
-              text: '确定',
-              onPress: () => {},
-              style: 'default',
-            },
-          ]);
+          Toast.info('操作成功');
           navigation.navigate(backPath);
         } else {
           Alert.alert('提示', '提交失败！', [
@@ -434,13 +417,7 @@ export default function ApplyInfo({navigation, route}) {
       console.log('flow/processInstance/urgentTask/'+id);
       const res = await apiGet('flow/processInstance/urgentTask/'+id)
       if (res.data.success) {
-        Alert.alert('提示', '操作成功！', [
-          {
-            text: '确定',
-            onPress: () => {},
-            style: 'default',
-          },
-        ]);
+        Toast.info('操作成功');
         navigation.navigate(backPath);
       } else {
         Alert.alert('提示', '提交失败！', [

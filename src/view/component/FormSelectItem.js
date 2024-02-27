@@ -110,7 +110,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                         type == 'navigate' && <View style={styles.picker}>
                             
                                 <TouchableOpacity style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15, color:'black'}}
-                                    onPress={()=>{Alert.alert('22222')}}>
+                                    onPress={()=>{}}>
                                     <Text style={{color:'#ccc'}}>请选择</Text>
                                 </TouchableOpacity>
                             <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
