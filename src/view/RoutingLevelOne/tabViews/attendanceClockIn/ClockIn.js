@@ -1,4 +1,5 @@
 // 考勤打卡-打卡
+import Toast from 'react-native-toast-hybrid';
 import {
   View,
   StyleSheet,
@@ -377,7 +378,7 @@ export default function ClockIn({navigation}) {
       toggleClockPage();
       getAttendanceInfo();
     } else {
-      Alert.alert(res.data.msg);
+      Toast.error(res.data.msg);
     }
   };
 
@@ -399,7 +400,7 @@ export default function ClockIn({navigation}) {
       const location = await getPosition();
       // 如果拿不到位置则不能打卡
       if (!location.longitude || !location.latitude) {
-        Alert.alert('提示', '获取位置失败，无法打卡');
+        Toast.error('获取位置失败，无法打卡');
         return false;
       }
       // 获取最新的打卡范围，是否在打卡范围内
@@ -420,7 +421,7 @@ export default function ClockIn({navigation}) {
     } else {
       // 用进入页面时存储的位置
       if (!lonLat.longitude || !lonLat.latitude) {
-        Alert.alert('提示', '获取位置失败，无法打卡');
+        Toast.error('获取位置失败，无法打卡');
         return false;
       }
 
@@ -514,7 +515,7 @@ export default function ClockIn({navigation}) {
       // 计算是否在打卡范围内
       setClockInfo(res.data.data);
     } else {
-      Alert.alert(res.data.msg);
+      Toast.error(res.data.msg);
     }
   };
 
@@ -554,7 +555,7 @@ export default function ClockIn({navigation}) {
             }
           }
         } else {
-          Alert.alert('获取高德计算距离数据失败了');
+          Toast.error('获取高德计算距离数据失败了');
         }
       }
 
@@ -730,9 +731,9 @@ export default function ClockIn({navigation}) {
     const repeatGetLoacation = async() => {
       const data = await getPosition()
       if(data.longitude&&data.latitude){
-        Alert.alert('重新定位成功')
+        Toast.info('重新定位成功')
       }else{
-        Alert.alert('获取定位失败')
+        Toast.error('获取定位失败')
       }
     };
 
