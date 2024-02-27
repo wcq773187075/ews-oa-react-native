@@ -29,16 +29,18 @@ const SchoolStatusApply = forwardRef((props, ref) => {
     const [dictList, setDictList] = useState([]);
     const [applyType,setApplyType]=useState('')
     const initData =  (formData, pageType = 'add') => {
-        console.log('动态组件接到数据',pageType);
         setPageType(pageType);
         setApplyType(formData.applyType)
         const date = new Date(formData.createTime);
         const year = date.getFullYear();
         const month = date.getMonth() + 1;
         const day = date.getDate();
-        const hour = date.getHours();
-        const minute = date.getMinutes();
-        const second = date.getSeconds();
+        let hour = date.getHours();
+        hour = hour<10?"0"+hour:hour
+        let minute = date.getMinutes();
+        minute = minute<10?"0"+minute:minute
+        let second = date.getSeconds();
+        second = second<10?"0"+second:second
         const newtime = year + '/' + month + '/' + day + " " + hour + ":" + minute + ":" + second 
         formData.createTime = newtime
         setFormValue((old)=>{old = formData; return old;})
