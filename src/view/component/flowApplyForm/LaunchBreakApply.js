@@ -30,6 +30,15 @@ const LaunchBreakApply = forwardRef((props, ref) => {
     const initData =  (formData, pageType = 'add') => {
         console.log('动态组件接到数据',pageType);
         setPageType(pageType);
+        const date = new Date(formData.createTime);
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        const hour = date.getHours();
+        const minute = date.getMinutes();
+        const second = date.getSeconds();
+        const newtime = year + '/' + month + '/' + day + " " + hour + ":" + minute + ":" + second 
+        formData.createTime = newtime
         setFormValue((old)=>{old = formData; return old;})
       };
     // const getDict = async () => {
@@ -175,7 +184,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
     return (
         <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
           <DetailItem title='事项编号' detail={formValue.itemNo}></DetailItem>
-          <DetailItem title='提交时间' detail={formValue.itemNo}></DetailItem>
+          <DetailItem title='提交时间' detail={formValue.createTime}></DetailItem>
           <DetailItem title='提交人' detail={formValue.initName}></DetailItem>
           <DetailItem title='所在部门' detail={formValue.initDept}></DetailItem>
           <DetailItem title='申请班级' detail={formValue.className}></DetailItem>
