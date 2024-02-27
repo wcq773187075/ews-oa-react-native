@@ -7,7 +7,7 @@ const Item = ({ title }) => {
         <View style={styles.name}><Text style={{ color: 'white' }}>{title.title.slice(-1)}</Text></View>
         <View style={{flexDirection:'row', justifyContent:'space-between', flex:1}}>
           <Text style={[styles.label]}>{title.title}</Text>
-          <Text style={{ paddingRight:10, fontSize: 16, color: '#DE7171' }}>已签到</Text>
+          <Text style={{ paddingRight:10, fontSize: 16, color: '#DE7171' }}>{title.status==='sign'?'已签到':(title.status==='leave'?'已请假':'')}</Text>
         </View>
       </View>
     </View>
@@ -16,6 +16,10 @@ const Item = ({ title }) => {
 
   const SignInPeople =(props)=>{
     const DATA = props.route.params.users
+    let leaves = DATA.filter(user => 'leave'===user.status)
+    let signs = DATA.filter(user => 'sign'===user.status) 
+    let nos = DATA.filter(user => 'no'===user.status) 
+    const resultData = signs.concat(leaves,nos)
     const signInfo = props.route.params.signInfo
     const renderItem = ({ item }) => (
       <Item title={item} />
@@ -24,8 +28,8 @@ const Item = ({ title }) => {
     return(
         <View>
             <Text style={{fontSize:14, marginLeft:10,marginTop:10,marginBottom:10}}>签到/邀请：{signInfo}</Text>
-            <FlatList style={{ marginBottom: 100, height: Dimensions.get('window').height * 0.7 }}
-                data={DATA}
+            <FlatList style={{ marginBottom: 50 }}
+                data={resultData}
                 renderItem={renderItem}
                 keyExtractor={item => item.id}
                 ItemSeparatorComponent={() => {

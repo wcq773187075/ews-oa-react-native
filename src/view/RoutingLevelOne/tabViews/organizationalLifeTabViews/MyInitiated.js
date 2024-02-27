@@ -5,6 +5,8 @@ import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
+import Storage from '../../../../Storage';
+import { useFocusEffect } from '@react-navigation/native';
 
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
@@ -33,6 +35,10 @@ const MyInitiated =({navigation})=>{
   const [resultData, setResultData] = useState([])
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
+  let userId=''
+  const [example, setExample] = useState({
+    creator: ''
+  })
   const [param,setParam]=useState({
     page:page,
     size:10,
@@ -40,9 +46,15 @@ const MyInitiated =({navigation})=>{
     sorters:[{
       property:'endDate',
       direction: 'DESC'
-    }]
+    }],
+    example:example
   })
-  const listRequest=(type)=>{
+  const listRequest= async(type)=>{
+    await getUserInfo();
+    setExample((old)=>{old.creator=userId;return old})
+    setParam((old)=>{old.example=example;
+      return old;
+    }); 
     apiPost(Api.party.orglifeList+"?status=", param).then((res)=>{
       if(res.data.success){
         if(type) {
@@ -58,9 +70,20 @@ const MyInitiated =({navigation})=>{
       }
     })  
   }
-  useEffect(()=>{
-    listRequest(true);
-  }, [])
+  const getUserInfo = async ()=>{
+    let userInfo = await Storage.get('userInfo')
+    userId = userInfo.username;
+  }
+  // useEffect(()=>{
+  //   listRequest(true);
+  // }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      listRequest(true);
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {

@@ -9,6 +9,8 @@ import HTML from 'react-native-render-html';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getPosition } from '../../../../request/api/position';
 import Toast from 'react-native-toast-hybrid';
+import Storage from '../../../../Storage';
+import { useFocusEffect } from '@react-navigation/native';
 
 const ActivityInfo =(props)=>{
   const [ifShow,setIfShow] = useState(false);
@@ -22,18 +24,22 @@ const ActivityInfo =(props)=>{
     const dicts = await getDictValueList(['partyLeaveType'])
     setDictList(dicts);
   }
+  let userId = '';
+  const getUserInfo = async ()=>{
+    let userInfo = await Storage.get('userInfo')
+    userId = userInfo.id;
+  }
   useEffect(()=>{
     getDict();
+    getUserInfo();
+    requestInfo();
+  }, [ifShow])
+  const requestInfo=()=>{
     const url = (type==='volunteer')?Api.party.volunteerDetail:Api.party.orglifeDetail;
     apiGet(url + activityId).then((res)=>{
         const obj = res.data.data;
         obj.htmlContent = {
             html:JSON.stringify(obj.detail)
-        }
-        const currentDate = new Date();
-        const signEndTime = new Date(obj.signEndTime)
-        if(currentDate<signEndTime){
-          setIfShow(true)
         }
         let users = [];
         users = obj.userIds;
@@ -43,15 +49,25 @@ const ActivityInfo =(props)=>{
         obj.signs = signs;
         setSignInfoList(signs)
         setLeaveInfoList(leaves)
+        const currentDate = new Date();
+        const signEndTime = new Date(obj.signEndTime)
+        if(currentDate<signEndTime){
+          let leaved = leaves.filter(user=> userId===user.userId);
+          let signed = signs.filter(user=> userId===user.userId);
+          if(leaved.length==0&&signed.length==0) {
+            setIfShow(true)
+          }
+        }
         obj.signInfo = signs.length+'/'+users.length+'人'
         obj.leaveInfo = leaves.length+'/'+users.length+'人'
         if(obj.signRange){
             obj.positionName = JSON.parse(obj.signRange).positionName
         }
         obj.type = type;
+        obj.allUsers = users
         setResultData(obj);
       })  
-  }, [])
+  }
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {
@@ -60,7 +76,7 @@ const ActivityInfo =(props)=>{
                 Toast.error("暂无签到人员")
                 return
             }
-            props.navigation.navigate(path, {users:resultData.signs, signInfo:resultData.signInfo});    
+            props.navigation.navigate(path, {users:resultData.allUsers, signInfo:resultData.signInfo});    
         }
         if(path==='LeavePeople') {
             if(resultData.leaves.length===0){
@@ -81,6 +97,7 @@ const ActivityInfo =(props)=>{
     }
     apiPost(Api.party.orgSign, param).then((res)=>{
       if(res.data.success){
+        setIfShow(false)
         Toast.info("完成签到")
       } else{
         Toast.error(res.data.msg)

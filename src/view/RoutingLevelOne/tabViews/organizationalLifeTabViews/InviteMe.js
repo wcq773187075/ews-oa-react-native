@@ -19,7 +19,7 @@ const Item = ({ title }) => {
         <Text style={styles.word}>活动地点：{title.address}</Text>
         <View style={styles.content}>
             <Text style={styles.word}>活动时间：{title.activeDate}</Text>
-            <Text style={{fontSize:14, color:stateColor}}>{title.organizeStatus}</Text>
+            <Text styl e={{fontSize:14, color:stateColor}}>{title.organizeStatus}</Text>
         </View>
       </View>
     </View>
