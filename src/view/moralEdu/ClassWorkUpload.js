@@ -1,4 +1,4 @@
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -57,6 +57,7 @@ const ClassWorkUpload = ({route,navigation}) => {
     
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
+                  <KeyboardAvoidingView behavior="position"  style={{ flex: 1 }}>
             <ScrollView style={styles.container}>
                 <View style={styles.empty} /> 
                 <View style={[styles.background]}>
@@ -87,6 +88,7 @@ const ClassWorkUpload = ({route,navigation}) => {
                 <View style={styles.empty} />
 
             </ScrollView>
+            </KeyboardAvoidingView>
 
             <TouchableOpacity  onPress={handleSubmit}>
                 <View style={styles.editBtn}>
@@ -130,7 +132,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'white'
     },
     container: {
-        flex: 1
+        flexGrow: 1
     },
       // 底部按钮
     editBtn: {

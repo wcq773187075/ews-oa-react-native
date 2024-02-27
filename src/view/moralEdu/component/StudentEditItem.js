@@ -62,7 +62,9 @@ const styles = StyleSheet.create({
     width: '35%'
   },
   content: {
-    fontSize: 16
+    fontSize: 16,
+    // backgroundColor:"red",
+    padding:10
   },
   picker: {
     flexDirection: "row", alignItems: 'center', flex: 1
