@@ -42,6 +42,7 @@ export default CardReplacementApplication = forwardRef((props, ref) => {
     abnormalTime: undefined, //补卡班次
     normalTime: '', //补卡时间
     reason: '', //请假事由
+    tempAbnormalTime:undefined,
   });
   const pickerRef = useRef();
 // 回显info/编辑edit
@@ -150,6 +151,7 @@ const [infoData, setInfoData] = useState({
       setFormValue({...formValue, abnormalTime: data.clockTime,
         normalTime: data.clockDate.substring(0, 10)+' '+data.clockTime,
         clockType:data.clockType,
+        tempAbnormalTime:item,
       });
     }
     
@@ -379,7 +381,7 @@ const [infoData, setInfoData] = useState({
         />
         {/* 补卡班次 */}
         <FormSelectItem
-          data={{}}
+          data={formValue.tempAbnormalTime}
           items={DictOptions.abnormalTimeOptions}
           label="补卡班次"
           type="select"
