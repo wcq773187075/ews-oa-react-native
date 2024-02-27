@@ -151,6 +151,7 @@ const [infoData, setInfoData] = useState({
       setFormValue({...formValue, abnormalTime: data.clockTime,
         normalTime: data.clockDate.substring(0, 10)+' '+data.clockTime,
         clockType:data.clockType,
+        replaceClockId:data.id,
         tempAbnormalTime:item,
       });
     }
