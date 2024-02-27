@@ -40,7 +40,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>申请类型：团员申请</Text>
+          <Text style={styles.word}>申请类型：午休午餐申请</Text>
           <View style={styles.content}>
               <Text style={styles.word}>申请时间：{title.created}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   },
   pickers: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent:'space-evenly',
     alignItems: 'center',
     backgroundColor: 'white',
     marginBottom: 5

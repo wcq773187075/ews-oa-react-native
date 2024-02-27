@@ -1,6 +1,5 @@
 import React, {useState, useEffect} from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
-import RNPickerSelect from 'react-native-picker-select';
 import { dictWithLabel, getDictName,getDictValueList } from '../../../request/api/dict';
 import BottomLine from '../../component/BottomLine';
 import { apiPost } from '../../../request/http';
@@ -39,7 +38,7 @@ const MyInitiated =({navigation})=>{
           <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>申请类型：团员申请</Text>
+          <Text style={styles.word}>申请类型：午休午餐申请</Text>
           <View style={styles.content}>
               <Text style={styles.word}>申请时间：{title.created}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
@@ -88,7 +87,7 @@ const MyInitiated =({navigation})=>{
     })  
   }
   const getDict = async () => {
-    const dicts = await getDictValueList(['partyLeaveType','flowStatus'])
+    const dicts = await getDictValueList(['partyLeaveType','flowStatus', 'urgencyDegree'])
     setDictList(dicts);
   }
   
@@ -277,7 +276,7 @@ const styles = StyleSheet.create({
   },
   pickers:{
     flexDirection:'row', 
-    justifyContent:'space-between',
+    justifyContent:'space-evenly',
     alignItems:'center', 
     backgroundColor:'white',
     marginBottom:5

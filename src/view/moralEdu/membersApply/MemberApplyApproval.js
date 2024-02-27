@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   },
   pickers: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent:'space-evenly',
     alignItems: 'center',
     backgroundColor: 'white',
     marginBottom: 5
