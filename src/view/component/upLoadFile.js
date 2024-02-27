@@ -126,15 +126,15 @@ export const getFile = async () => {
       // copyTo: 'cachesDirectory',
     });
     console.log(res)
-    const formData = new FormData();
-    formData.append('file', res[0]);
-    let fileInfo = {
-      name: res[0].name,
-      type: res[0].type,
-      size: res[0].size,
-    }
+    // const formData = new FormData();
+    // formData.append('file', res[0]);
+    // let fileInfo = {
+    //   name: res[0].name,
+    //   type: res[0].type,
+    //   size: res[0].size,
+    // }
 
-    return { status: 'success', result: { formData, fileInfo } };
+    return { status: 'success', result: { files:res  } };
   } catch (err) {
     if (DocumentPicker.isCancel(err)) {
       // 用户取消了选择
