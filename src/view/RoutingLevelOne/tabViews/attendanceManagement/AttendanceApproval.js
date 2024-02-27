@@ -87,10 +87,15 @@ const AttendanceApproval = ({ route, navigation }) => {
         console.log('example参数变化', example)
         toSearch()
     },[example])
+    const [query,setQuery] =  useState([{
+        fieldName: 'category',
+        operator: 'IN',
+        value: 'qjsq,xiaojiasq,bksq,jbsq,ccsq,wcsq'
+      }])
     const [param, setParam] = useState({
         page: page,
         size: 10,
-        query: [],
+        query: query,
         sorters: [
             {
                 property: 'urgencyDegree',
