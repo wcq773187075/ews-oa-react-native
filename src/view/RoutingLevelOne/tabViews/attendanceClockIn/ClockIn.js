@@ -261,6 +261,7 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
   }
 
 
+
   let currentStatus = status[currentType];
   if(currentStatus){
     if (currentStatus.type) {
@@ -285,15 +286,17 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
       }
     } else {
       return (
-        (clockTimeList&&clockTimeList.length>0)?<View style={[styles.clockCompleteImg,]}>
+        <View style={[styles.clockCompleteImg,]}>
           <Image
             style={{width: 130, height: 130, resizeMode: 'contain'}}
             source={require('../../../../assets/img/clockComplete.png')}
           />
-          <View style={{display:'flex',flexDirection:'row'}}><Text>下班{ç[clockTimeList.length-1].realTime}</Text><TouchableOpacity onPress={() => {
+
+          {(clockTimeList&&clockTimeList.length>0)?(<View style={{display:'flex',flexDirection:'row'}}><Text>下班{clockTimeList[clockTimeList.length-1].realTime}</Text><TouchableOpacity onPress={() => {
               handleClock(currentTime);
-            }}><Text style={{color:'#6db0f5',marginLeft:10}}>更新时间</Text></TouchableOpacity></View>
-        </View>:<View></View>
+            }}><Text style={{color:'#6db0f5',marginLeft:10}}>更新时间</Text></TouchableOpacity></View>):null}
+          
+        </View>
       );
     }
   }
