@@ -74,6 +74,7 @@ const MyInitiated =({navigation})=>{
     }]
   })
   const listRequest=(type)=>{
+    console.log("---------------"+JSON.stringify(param))
     apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {
