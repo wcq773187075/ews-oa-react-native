@@ -29,7 +29,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import UploadFileView from '../../component/UploadFileView';
 
 
-
 // 页面主体
 export default function ApplyAdd({navigation, route}) {
   // 完成递交后返回的路由名称
@@ -212,13 +211,7 @@ export default function ApplyAdd({navigation, route}) {
     let res = await initiateProcess(req);
 
     if (res.data.success) {
-      Alert.alert('提示', '操作成功！', [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
+      Toast.info('操作成功');
       navigation.navigate(backPath)
     } else {
       Alert.alert('提示', res.data.msg, [
