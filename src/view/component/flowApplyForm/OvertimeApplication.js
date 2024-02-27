@@ -1,4 +1,5 @@
 // 加班申请
+import Toast from 'react-native-toast-hybrid';
 
 import {
   Text,
@@ -160,25 +161,25 @@ export default OvertimeApplication = forwardRef((props, ref) => {
     let pass = true;
     // 加班事由
     if (!formValue.reason) {
-      Alert.alert('请填写加班事由');
+      Toast.error('请填写加班事由');
 
       return false;
     }
     // 开始时间
     if (!formValue.startTime) {
-      Alert.alert('请选择开始时间');
+      Toast.error('请选择开始时间');
 
       return false;
     }
     // 结束时间
     if (!formValue.endTime) {
-      Alert.alert('请选择结束时间');
+      Toast.error('请选择结束时间');
 
       return false;
     }
     // 加班时长
     if (!formValue.duration) {
-      Alert.alert('请填写加班时长');
+      Toast.error('请填写加班时长');
 
       return false;
     }

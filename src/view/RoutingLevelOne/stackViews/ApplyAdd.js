@@ -1,5 +1,5 @@
-// 请假申请
-
+// 流程申请通用
+import Toast from 'react-native-toast-hybrid';
 import {
   Text,
   View,
@@ -111,7 +111,7 @@ export default function ApplyAdd({navigation, route}) {
         if(res.data.success){
           setComponentUrl(res.data.data.mobileComponentPath)
         }else{
-          Alert.alert(res.data.msg)
+          Toast.error(res.data.msg)
         }
     })
 
@@ -120,13 +120,7 @@ export default function ApplyAdd({navigation, route}) {
         fetchProcessDefRecord(process.data.data.id);
       }
     } else {
-      Alert.alert('提示', process.data.msg, [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
+      Toast.error(process.data.msg)
     }
   };
 
@@ -159,13 +153,7 @@ export default function ApplyAdd({navigation, route}) {
       // 处理审批流程初始化数据
       handleProcess();
     } else {
-      Alert.alert('提示', res.data.msg, [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
+      Toast.error(res.data.msg)
     }
   };
 
@@ -198,13 +186,8 @@ export default function ApplyAdd({navigation, route}) {
     try {
       validateProcess();
     } catch (e) {
-      Alert.alert('提示', e.message || '请检查数据！', [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
+      Toast.error(e.message || '请检查数据！')
+
       pass = false;
     }
     // 校验审批流程

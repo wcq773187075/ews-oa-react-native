@@ -1,5 +1,5 @@
 // 补卡申请
-
+import Toast from 'react-native-toast-hybrid';
 import {
   Text,
   View,
@@ -186,7 +186,7 @@ const [infoData, setInfoData] = useState({
       console.log('处理后的字典',JSON.stringify(res.data.data));
 
     }else{
-      Alert.alert(res.data.msg)
+      Toast.error(res.data.msg)
     }
 
    
@@ -200,26 +200,26 @@ const [infoData, setInfoData] = useState({
     let pass = true;
     // 补卡事由
     if (!formValue.reason) {
-      Alert.alert('请填写补卡事由');
+      Toast.error('请填写补卡事由');
 
       return false;
     }
 
     // 补卡日期
     if (!formValue.replaceDate) {
-      Alert.alert('请选择补卡日期');
+      Toast.error('请选择补卡日期');
 
       return false;
     }
 
     // 补卡班次
     if (!formValue.abnormalTime) {
-      Alert.alert('请选择补卡班次');
+      Toast.error('请选择补卡班次');
       return false;
     }
     // 补卡时间
     if (!formValue.normalTime) {
-      Alert.alert('请选择补卡时间');
+      Toast.error('请选择补卡时间');
 
       return false;
     }

@@ -1,4 +1,6 @@
 // 通用流程申请详情
+import Toast from 'react-native-toast-hybrid';
+
 import {
   Text,
   View,
@@ -284,7 +286,7 @@ export default function ApplyInfo({navigation, route}) {
       }
     }
     if (!done) {
-      Alert.alert('请完成表单详情内的内容');
+      Toast.error('请完成表单详情内的内容');
       return false;
     }
 
@@ -330,7 +332,7 @@ export default function ApplyInfo({navigation, route}) {
         }
       }
       if (!done) {
-        Alert.alert('请完成表单详情内的内容');
+        Toast.error('请完成表单详情内的内容');
         return false;
       }
       let params = {
@@ -378,7 +380,7 @@ export default function ApplyInfo({navigation, route}) {
         }
       }
       if (!done) {
-        Alert.alert('请完成表单详情内的内容');
+        Toast.error('请完成表单详情内的内容');
         return false;
       }
       let params = {
@@ -543,7 +545,7 @@ export default function ApplyInfo({navigation, route}) {
           try {
             setComponentUrl(componentPath);
           } catch (error) {
-            Alert.alert('流程表单获取失败！请联系管理员');
+            Toast.error('流程表单获取失败！请联系管理员');
           }
         }
         // 如果拿到了，地址，则渲染并展示表单
@@ -558,11 +560,11 @@ export default function ApplyInfo({navigation, route}) {
           setFormComponentUrl(formComponentPath);
           try {
           } catch (error) {
-            Alert.alert('流程表单获取失败！请联系管理员');
+            Toast.error('流程表单获取失败！请联系管理员');
           }
         }
       } else {
-        Alert.alert(res.data.msg);
+        Toast.error(res.data.msg);
       }
     });
   };
@@ -753,7 +755,6 @@ export default function ApplyInfo({navigation, route}) {
         transparent={true}
         visible={modalCancelVisible}
         onRequestClose={() => {
-          Alert.alert('Modal has been closed.');
           setModalPassVisible(!modalCancelVisible);
         }}>
         <View style={styles.centeredView}>
@@ -808,7 +809,6 @@ export default function ApplyInfo({navigation, route}) {
         transparent={true}
         visible={modalPassVisible}
         onRequestClose={() => {
-          Alert.alert('Modal has been closed.');
           setModalPassVisible(!modalPassVisible);
         }}>
         <SafeAreaView style={styles.centeredView} edges={['bottom']}>
@@ -855,7 +855,6 @@ export default function ApplyInfo({navigation, route}) {
         transparent={true}
         visible={modalRevokeVisible}
         onRequestClose={() => {
-          Alert.alert('Modal has been closed.');
           setModalRevokeVisible(!modalRevokeVisible);
         }}>
         <View style={styles.centeredView}>
