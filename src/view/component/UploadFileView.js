@@ -20,43 +20,66 @@ const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitl
         const fileData = await getFile();
         
         if (fileData.status == 'success') {
-            fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
+              let forms = fileData.result.files.map(element => {
+
+                let fileInfo = {
+                    name: element.name,
+                    type: element.type,
+                    size: element.size,
+                };
+                let formData = new FormData();
+                // element.name=element.size
+                formData.append('file', element);
+               
+
+                return {formData:formData,file:fileInfo};
+            });
+            fileUploadHandle(forms);
+
+            // fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
             setIsPickerVisible(false)
         }
     };
 
     // 上传文件
-    const fileUploadHandle = async (formData, file) => {
-        console.log(file)
-        const data = await upLoadFile(formData);
-        if (data.status == 'success') {
-            //   setFormValue({
-            //     ...formValue,
-            //     fileList: [
-            //       ...formValue.fileList,
-            //       {
-            //         ...file,
-            //         path: data.result.path,
-            //         file: data.result.file,
-            //       },
-            //     ],
-            //   });
-            let forms= [...formDatas,
-                {...file,
-                     path: data.result.path,
-                     file: data.result.file,
-                    }]
-            setFormDatas(forms);
-            onSuccess(forms);
-        } else {
-            Alert.alert('提示', '上传失败', [
-                {
-                    text: '确定',
-                    onPress: () => { },
-                    style: 'default',
-                },
-            ]);
+    const fileUploadHandle = async (selectDatas) => {
+        let forms= [...formDatas]
+        for(var i=0;i<selectDatas.length;i++){
+
+             let item = selectDatas[i];
+            console.log(item)
+            const data = await upLoadFile(item.formData);
+            if (data.status == 'success') {
+                //   setFormValue({
+                //     ...formValue,
+                //     fileList: [
+                //       ...formValue.fileList,
+                //       {
+                //         ...file,
+                //         path: data.result.path,
+                //         file: data.result.file,
+                //       },
+                //     ],
+                //   });
+                 forms= [...forms,
+                    {...item.file,
+                         path: data.result.path,
+                         file: data.result.file,
+                        }]
+              
+            } else {
+                Alert.alert('提示', '上传失败', [
+                    {
+                        text: '确定',
+                        onPress: () => { },
+                        style: 'default',
+                    },
+                ]);
+            }
         }
+        setFormDatas(forms);
+        onSuccess(forms);
+
     };
     // 处理选择上传附件后的逻辑
     const handleSelectUploadFile = (value,setIsPickerVisible) => {
@@ -88,9 +111,11 @@ const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitl
                 let formData = new FormData();
                 element.name=element.fileName
                 formData.append('file', element);
-                fileUploadHandle(formData, fileInfo);
-                return fileInfo;
+               
+
+                return {formData:formData,file:fileInfo};
             });
+            fileUploadHandle(forms);
         }
     };
 
