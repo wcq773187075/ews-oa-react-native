@@ -1,4 +1,5 @@
 // 外出申请
+import Toast from 'react-native-toast-hybrid';
 
 import {
     Text,
@@ -160,24 +161,24 @@ import { format } from 'date-fns'
       let pass = true;
       // 外出事由
       if (!formValue.reason) {
-        Alert.alert('请填写外出事由');
+        Toast.error('请填写外出事由');
         return false;
       }
       // 开始时间
       if (!formValue.startTime) {
-        Alert.alert('请选择开始时间');
+        Toast.error('请选择开始时间');
   
         return false;
       }
       // 结束时间
       if (!formValue.endTime) {
-        Alert.alert('请选择结束时间');
+        Toast.error('请选择结束时间');
   
         return false;
       }
       // 外出时长
       if (!formValue.duration) {
-        Alert.alert('请填写外出时长');
+        Toast.error('请填写外出时长');
   
         return false;
       }

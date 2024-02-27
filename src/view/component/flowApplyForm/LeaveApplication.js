@@ -1,4 +1,5 @@
 // 请假申请
+import Toast from 'react-native-toast-hybrid';
 
 import {
   Text,
@@ -162,25 +163,25 @@ export default LeaveApplication = forwardRef((props, ref) => {
     let pass = true;
     // 请假类型
     if (!formValue.leaveType) {
-      Alert.alert('请选择请假类型');
+      Toast.error('请选择请假类型');
 
       return false;
     }
     // 开始时间
     if (!formValue.startTime) {
-      Alert.alert('请选择开始时间');
+      Toast.error('请选择开始时间');
 
       return false;
     }
     // 结束时间
     if (!formValue.endTime) {
-      Alert.alert('请选择结束时间');
+      Toast.error('请选择结束时间');
 
       return false;
     }
     // 请假时长
     if (!formValue.duration) {
-      Alert.alert('请填写请假时长');
+      Toast.error('请填写请假时长');
 
       return false;
     }
