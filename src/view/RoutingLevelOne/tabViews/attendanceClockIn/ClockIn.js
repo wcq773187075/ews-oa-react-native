@@ -130,7 +130,7 @@ const ClockLocation = ({
 
 
   // 当今日最后一次打卡已完成，且状态为正常时,展示clockComplete状态(可更新打卡)
-  if(clockTimeList.length){
+  if(clockTimeList&&clockTimeList.length){
     if(clockTimeList[clockTimeList.length-1].type == 'normal'){
       type = 'clockComplete'
       currentStatus = status.clockComplete
@@ -253,7 +253,7 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
   };
 
   // 当今日最后一次打卡已完成，且状态为正常时,展示clockComplete状态(可更新打卡)
-  if(clockTimeList.length){
+  if(clockTimeList&&clockTimeList.length){
     if(clockTimeList[clockTimeList.length-1].type == 'normal'){
       currentType = 'clockComplete'
     }
@@ -284,15 +284,15 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
       }
     } else {
       return (
-        <View style={[styles.clockCompleteImg,]}>
+        (clockTimeList&&clockTimeList.length>0)?<View style={[styles.clockCompleteImg,]}>
           <Image
             style={{width: 130, height: 130, resizeMode: 'contain'}}
             source={require('../../../../assets/img/clockComplete.png')}
           />
-          <View style={{display:'flex',flexDirection:'row'}}><Text>下班{clockTimeList[clockTimeList.length-1].realTime}</Text><TouchableOpacity onPress={() => {
+          <View style={{display:'flex',flexDirection:'row'}}><Text>下班{ç[clockTimeList.length-1].realTime}</Text><TouchableOpacity onPress={() => {
               handleClock(currentTime);
             }}><Text style={{color:'#6db0f5',marginLeft:10}}>更新时间</Text></TouchableOpacity></View>
-        </View>
+        </View>:<View></View>
       );
     }
   }

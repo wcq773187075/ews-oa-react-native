@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Api from '../../request/api/Api';
 import { apiPost } from '../../request/http';
 import MyHtml from '../component/MyHtml';
+import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
+import UploadFileView from '../component/UploadFileView';
 const htmlContent = {
 
     html: '<h1>Hello, world!</h1> <h1>Hello World</h1><p>This is a <strong>rich</strong> text example.</p>',
@@ -29,6 +31,23 @@ const MEActiveDetail = ({ route }) => {
 
     }, []);
 
+
+    const renderersProps = {
+        img: {
+            enableExperimentalPercentWidth: true
+        }
+    };
+    const customHTMLElementModels = {
+        'img': HTMLElementModel.fromCustomModel({
+            tagName: 'img',
+            mixedUAStyles: {
+                width: Dimensions.get('window').width * 0.9,
+                alignSelf: 'center',
+            },
+            contentModel: HTMLContentModel.block
+        })
+    };
+
     return (
 
         <SafeAreaView edges={['bottom']}>
@@ -47,15 +66,15 @@ const MEActiveDetail = ({ route }) => {
             <ScrollView>
                 <View style={styles.detail}>
 
-                    <MyHtml data={data.content} style={{}}></MyHtml>
+                    {/* <MyHtml data={data.content} style={{}}></MyHtml> */}
+                    <HTML renderersProps={renderersProps} customHTMLElementModels={customHTMLElementModels} contentWidth={Dimensions.get('window').width} source={{ html:data.content }} />
 
                 </View>
 
                 {/* todo 附件预览 */}
-                <View style={{ flexDirection: 'row', backgroundColor: 'white', padding: 10 }}>
-
-                    <Text>附件：</Text>
-                </View>
+                <View style={{backgroundColor:'white',paddingBottom:100,paddingHorizontal:10}}>
+               <UploadFileView detailTitle='附件' type='detail' data={data.files.split(",")} ></UploadFileView>
+               </View>
             </ScrollView>
 
         </SafeAreaView>
