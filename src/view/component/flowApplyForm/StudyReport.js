@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef, forwardRef,useImperativeHandle } fr
 import { getDictValueList, dictWithLabel, getDictName } from '../../../request/api/dict';
 import FormSelectItem from '../FormSelectItem';
 import DetailItem from '../DetailItem';
-
+import Toast from 'react-native-toast-hybrid';
 
 const StudyReport = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
@@ -74,17 +74,17 @@ const StudyReport = forwardRef((props, ref) => {
     let pass = true;
     // 请假类型
     if (!formValue.title) {
-      Alert.alert('请填写上报标题');
+      Toast.error('请填写上报标题');
       return false;
     }
     // 开始时间
     if (!formValue.type) {
-      Alert.alert('请选择学习类型');
+      Toast.error('请选择学习类型');
       return false;
     }
     //学习时长
     if (!formValue.duration) {
-      Alert.alert('请填写学习时长');
+      Toast.error('请填写学习时长');
       return false;
     }
     return pass;

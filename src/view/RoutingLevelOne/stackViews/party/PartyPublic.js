@@ -5,7 +5,7 @@ import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import { getDictName,getDictValueList } from '../../../../request/api/dict';
 import SearchInput from '../../../component/SearchInput';
-
+import Toast from 'react-native-toast-hybrid';
 
 const PartyPublic =(props)=>{
   const type = props.route.params.type;
@@ -60,7 +60,7 @@ const PartyPublic =(props)=>{
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{
-        Alert.alert("信息获取异常")
+        Toast.error("信息获取异常")
       }
     })  
   }

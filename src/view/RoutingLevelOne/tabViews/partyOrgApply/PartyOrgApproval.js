@@ -7,6 +7,7 @@ import PickerItem from '../../../component/PickerItem';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
 import { apiPost } from '../../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
+import Toast from 'react-native-toast-hybrid';
 
 const PartyOrgApproval = ({ route, navigation }) => {
 
@@ -101,10 +102,8 @@ const PartyOrgApproval = ({ route, navigation }) => {
           setResultData((old) => { return res.data.data.result; });
         }
       } else {
-        Alert.alert("信息获取异常")
+        Toast.error("信息获取异常")
       }
-      // console.log('查询参数：example', example)
-      // console.log('查询参数：param', param)
     })
   }
 

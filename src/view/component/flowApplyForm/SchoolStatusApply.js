@@ -5,7 +5,7 @@ import { apiGet, apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
 import DetailItem from '../DetailItem';
-
+import Toast from 'react-native-toast-hybrid';
 
 const SchoolStatusApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
@@ -61,7 +61,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                     });
                 setGradeList(datas.sort((a,b)=>b.gradeNum-a.gradeNum));
             } else{
-              Alert.alert("年级信息获取异常")
+              Toast.error("年级信息获取异常")
               
             }
           })  
@@ -81,7 +81,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                 
                 setClassList(datass.sort((a,b)=>a.className-b.className));
             } else{
-              Alert.alert("班级信息获取异常")
+              Toast.error("班级信息获取异常")
             }
           })  
     }
@@ -140,26 +140,26 @@ const SchoolStatusApply = forwardRef((props, ref) => {
   const validateForm = async () => {
     let pass = true;
     if (!formValue.applyType) {
-        Alert.alert('请填写申请类型');
+        Toast.error('请填写申请类型');
   
         return false;
       }
     if (!formValue.grade) {
-        Alert.alert('请选择申请年级');
+        Toast.error('请选择申请年级');
   
         return false;
       }
     if (!formValue.classId) {
-      Alert.alert('请选择申请班级');
+      Toast.error('请选择申请班级');
 
       return false;
     }
     if (!formValue.studentName) {
-      Alert.alert('请选择学生姓名');
+      Toast.error('请选择学生姓名');
       return false;
     }
     if (!formValue.reason) {
-        Alert.alert('请输入转入理由');
+        Toast.error('请输入转入理由');
         return false;
       }
     return pass;

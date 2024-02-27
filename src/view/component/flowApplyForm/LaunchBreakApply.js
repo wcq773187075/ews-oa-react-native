@@ -4,9 +4,9 @@ import FormSelectItem from '../FormSelectItem';
 import { apiGet, apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import { useNavigation } from '@react-navigation/native';
-
 import DetailItem from '../../component/DetailItem';
 import SpliteLine from '../SpliteLine';
+import Toast from 'react-native-toast-hybrid';
 const LaunchBreakApply = forwardRef((props, ref) => {
     const [formValue, setFormValue] = useState({
         fileList:[],
@@ -59,7 +59,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                     });
                 setGradeList(datas.sort((a,b)=>b.gradeNum-a.gradeNum));
             } else{
-              Alert.alert("年级信息获取异常")
+              Toast.error("年级信息获取异常")
               
             }
           })  
@@ -79,7 +79,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                 
                 setClassList(datass.sort((a,b)=>a.className-b.className));
             } else{
-              Alert.alert("班级信息获取异常")
+              Toast.error("班级信息获取异常")
             }
           })  
     }
@@ -152,17 +152,17 @@ const LaunchBreakApply = forwardRef((props, ref) => {
   const validateForm = async () => {
     let pass = true;
     if (!formValue.grade) {
-        Alert.alert('请选择申请年级');
+        Toast.error('请选择申请年级');
   
         return false;
       }
     if (!formValue.classId) {
-      Alert.alert('请选择申请班级');
+      Toast.error('请选择申请班级');
 
       return false;
     }
     if (!formValue.studentIds) {
-      Alert.alert('请选择学生姓名');
+      Toast.error('请选择学生姓名');
 
       return false;
     }

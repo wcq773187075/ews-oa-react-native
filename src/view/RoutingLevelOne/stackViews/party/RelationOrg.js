@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from 'react-native-paper';
 import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
+import Toast from 'react-native-toast-hybrid';
 
 function BottomButton(props) {
   return (
@@ -34,7 +35,7 @@ export default function RelationOrg({navigation,route}) {
         })
         setDataArray(datas);
       } else{
-        Alert.alert("信息获取异常")
+        Toast.error("信息获取异常")
       }
     })  
   }
@@ -76,7 +77,7 @@ const toSubmit = ()=>{
   })
   selectedOrg.type = type;
   if(!selectedOrg){
-    Alert.alert('请选择活动');
+    Toast.error('请选择活动');
     return false
   }
   navigation.navigate('ApplyAdd', {

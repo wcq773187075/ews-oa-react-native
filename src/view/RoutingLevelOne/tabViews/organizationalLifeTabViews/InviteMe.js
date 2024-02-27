@@ -4,7 +4,7 @@ import BottomLine from '../../../component/BottomLine';
 import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import SearchInput from '../../../component/SearchInput';
-
+import Toast from 'react-native-toast-hybrid';
 
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
@@ -53,13 +53,8 @@ const InviteMe =({navigation})=>{
           if(res.data.data.total>10) {setHasMoreData(true)}else{setHasMoreData(false)}
           setResultData((old)=>{return res.data.data.result;});
         }
-        
-        // setParam((old)=>{
-        //   old.query=[];
-        //   return old;
-        // })
       } else{
-        Alert.alert("信息获取异常")
+        Toast.error("信息获取异常")
       }
     })  
   }

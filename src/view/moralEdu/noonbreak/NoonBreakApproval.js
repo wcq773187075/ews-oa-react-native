@@ -7,7 +7,7 @@ import BottomLine from '../../component/BottomLine';
 import PickerItem from '../../component/PickerItem';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
 import { apiPost } from '../../../request/http';
-
+import Toast from 'react-native-toast-hybrid';
 
 const NoonBreakApproval = ({ route, navigation }) => {
 
@@ -101,10 +101,8 @@ const NoonBreakApproval = ({ route, navigation }) => {
           setResultData((old) => { return res.data.data.result; });
         }
       } else {
-        Alert.alert("信息获取异常")
+        Toast.error("信息获取异常")
       }
-      // console.log('查询参数：example', example)
-      // console.log('查询参数：param', param)
     })
   }
 

@@ -2,9 +2,7 @@ import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert 
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from 'react-native-paper';
-
-import Api from '../../../request/api/Api';
-import { apiGet, apiPost } from '../../../request/http';
+import Toast from 'react-native-toast-hybrid';
 
 
 function BottomButton(props) {
@@ -63,7 +61,7 @@ const toSubmit = ()=>{
     return item.selected == true
   })
   if(!selectedStudent){
-    Alert.alert('请选择学生');
+    Toast.error('请选择学生');
     return false
   }
   navigation.navigate('ApplyAdd', {

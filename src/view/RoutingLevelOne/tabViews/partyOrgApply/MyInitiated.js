@@ -7,6 +7,7 @@ import { dictWithLabel, getDictName,getDictValueList, transLabel } from '../../.
 import Api from '../../../../request/api/Api';
 import PickerItem from '../../../component/PickerItem';
 import SearchInput from '../../../component/SearchInput';
+import Toast from 'react-native-toast-hybrid';
 
 const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
@@ -83,7 +84,7 @@ const MyInitiated =({navigation})=>{
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{
-        Alert.alert("信息获取异常")
+        Toast.error("信息获取异常")
       }
     })  
   }

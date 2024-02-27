@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import FormSelectItem from '../FormSelectItem';
 import { dictWithLabel,getDictValueList, getDictName } from '../../../request/api/dict';
 import DetailItem from '../DetailItem';
+import Toast from 'react-native-toast-hybrid';
 
   const PartyOrgApply = forwardRef((props, ref) => {
     const navigation = useNavigation();
@@ -84,12 +85,12 @@ import DetailItem from '../DetailItem';
     let pass = true;
     // 请假类型
     if (!formValue.type) {
-      Alert.alert('请选择活动类型');
+      Toast.error('请选择活动类型');
       return false;
     }
     // 开始时间
     if (!formValue.activityId) {
-      Alert.alert('请关联活动');
+      Toast.error('请关联活动');
       return false;
     }
     return pass;

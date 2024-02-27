@@ -8,6 +8,7 @@ import { getDictName,getDictValueList } from '../../../../request/api/dict';
 import HTML from 'react-native-render-html';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getPosition } from '../../../../request/api/position';
+import Toast from 'react-native-toast-hybrid';
 
 const ActivityInfo =(props)=>{
   const [ifShow,setIfShow] = useState(false);
@@ -56,14 +57,14 @@ const ActivityInfo =(props)=>{
     if (path) {
         if(path==='SignInPeople') {
             if(resultData.signs.length===0){
-                Alert.alert("暂无签到人员")
+                Toast.error("暂无签到人员")
                 return
             }
             props.navigation.navigate(path, {users:resultData.signs, signInfo:resultData.signInfo});    
         }
         if(path==='LeavePeople') {
             if(resultData.leaves.length===0){
-                Alert.alert("暂无请假人员")
+                Toast.error("暂无请假人员")
                 return
             }
             props.navigation.navigate(path, {users:resultData.leaves, leaveInfo:resultData.leaveInfo});    
@@ -78,12 +79,11 @@ const ActivityInfo =(props)=>{
       latitude:position.latitude,
       longitude:position.longitude
     }
-    console.log('00000000000000000000'+JSON.stringify(param))
     apiPost(Api.party.orgSign, param).then((res)=>{
       if(res.data.success){
-        Alert.alert("完成签到")
+        Toast.info("完成签到")
       } else{
-        Alert.alert(res.data.msg)
+        Toast.error(res.data.msg)
       }
     })  
   }

@@ -4,6 +4,7 @@ import BottomLine from '../../../component/BottomLine';
 import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import SearchInput from '../../../component/SearchInput';
+import Toast from 'react-native-toast-hybrid';
 
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
@@ -53,7 +54,7 @@ const MyParticipatedIn =({navigation})=>{
           setResultData((old)=>{return res.data.data.result;});
         }
       } else{
-        Alert.alert("信息获取异常")
+        Toast.error("信息获取异常")
       }
     })  
   }
