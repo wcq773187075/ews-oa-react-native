@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Alert,
   Dimensions,
+  KeyboardAvoidingView
 } from 'react-native';
 import {useState, useRef, useEffect, forwardRef, useImperativeHandle,lazy} from 'react';
 
@@ -348,6 +349,8 @@ export default function ApplyAdd({navigation, route}) {
     <View style={{flex:1}}>
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
+        <KeyboardAvoidingView behavior="position"  style={{ flex: 1 }}>
+
         <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height}}>
           {/* 紧急程度 */}
         <FormSelectItem
@@ -380,6 +383,8 @@ let files =val.map(e=>{return e.file});
             handleDeleteUser={handleDeleteUser}
             processDefRecord={processDefRecord}></ApprovalProcess>
         </View>
+        </KeyboardAvoidingView>
+
 
         {/* 表单end */}
       </ScrollView>

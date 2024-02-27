@@ -11,6 +11,7 @@ import {
   Modal,
   TextInput,
   Button,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {useState, useRef, useEffect} from 'react';
 import {getDictName, getDictValueList} from '../../../request/api/dict';
@@ -599,6 +600,8 @@ export default function ApplyInfo({navigation, route}) {
   return (
     <View style={{flex:1}}>
       <ScrollView  style={(flex = 1)}>
+      <KeyboardAvoidingView behavior="position"  style={{ flex: 1 }}>
+
         <View style={styles.topBox}>
           <View style={styles.surname}><Text style={{    color: '#fff',}} >{nameOne}</Text></View>
           <View style={styles.tipBox}>
@@ -645,6 +648,7 @@ export default function ApplyInfo({navigation, route}) {
             data={applyFlowData}
             dictList={dictList}></ApplyFlowDetail>
         </View>
+        </KeyboardAvoidingView>
       </ScrollView>
      <SafeAreaView  style={styleSubmitButton.container} edges={['bottom']}>
       {/* <View style={styleSubmitButton.container}> */}
