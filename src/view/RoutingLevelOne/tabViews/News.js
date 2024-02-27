@@ -1,13 +1,13 @@
 // 消息
-import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
 import Button from '../../component/Button';
 import { useContext, useEffect, useState } from 'react';
 import BottomLine from '../../component/BottomLine';
 import SpliteLine from '../../component/SpliteLine';
-import MyDatePicker from '../../component/MyDatePicker';
 import Api from '../../../request/api/Api';
 import { apiGet, apiPost } from '../../../request/http';
 import { format } from 'date-fns';
+import Toast from 'react-native-toast-hybrid';
 export default function News({ navigation,route }) {
 
   const [loading, setLoading] = useState(false);
@@ -106,6 +106,9 @@ export default function News({ navigation,route }) {
           backPath: 'News',
           showBtns:res.data.data?['refuse','agree']:[]
         })
+      }else{
+        // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
+        Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
       }
      
     })

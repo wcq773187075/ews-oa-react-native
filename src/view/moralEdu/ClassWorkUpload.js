@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import { da } from 'date-fns/locale';
 import { apiPost } from '../../request/http';
 import Api from '../../request/api/Api';
-
+import Toast from 'react-native-toast-hybrid';
 const ClassWorkUpload = ({route,navigation}) => {
     const [data, setData] = useState({checkTitle:'',checkContent:'',checkType: '' ,checkDate:format(new Date(),'yyyy-MM-dd HH:mm'),classIds:[]});
 
@@ -39,7 +39,9 @@ const ClassWorkUpload = ({route,navigation}) => {
                 console.log(formData)
                 apiPost(Api.moralEdu.classCheckAdd,formData).then(res=>{
                     if(res.data.success){
-                        Alert.alert('提示','提交成功');
+                        // Alert.alert('提示','提交成功');
+                        Toast.info('提交成功');
+                        // Toast.loading("xx");
                         navigation.navigate('ClassCheckList');
     
                     }else{
@@ -65,7 +67,7 @@ const ClassWorkUpload = ({route,navigation}) => {
                
                <ClassWorkUploadSelectItem data={data.checkType} items={dictWithLabel(dictList['classCheckType'])} label='检查类型' type='select' require={true}  onChange={(value)=>{setData({...data,checkType:value})}} />
                <View style={styles.empty} />
-               <ClassWorkUploadSelectItem data={data.checkDate}  label='检查时间' type='date' require={true}  onChange={(value)=>{setData({...data,checkDate:value})}} />
+               <ClassWorkUploadSelectItem data={data.checkDate}  label='检查时间' type='date' require={true}  onChange={(value)=>{setData({...data,checkDate:format(value,'yyyy-MM-dd HH:mm')})}} />
                <View style={styles.empty} />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>检查内容</Text><Text style={{ color: "red" }}>*</Text></View>
