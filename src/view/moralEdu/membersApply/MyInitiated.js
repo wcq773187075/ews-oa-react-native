@@ -67,8 +67,8 @@ const MyInitiated =({navigation})=>{
     query:[],
     example:example,
     sorters:[{
-      property:'urgencyDegree',
-      direction: 'ASC'
+      property:'created',
+      direction: 'DESC'
     }]
   })
   const listRequest=(type)=>{
@@ -90,7 +90,7 @@ const MyInitiated =({navigation})=>{
     })  
   }
   const getDict = async () => {
-    const dicts = await getDictValueList(['partyLeaveType','flowStatus','urgencyDegree'])
+    const dicts = await getDictValueList(['partyLeaveType','flowStatus','urgencyDegree','membersType'])
     setDictList(dicts);
   }
   useFocusEffect(
@@ -204,6 +204,11 @@ const renderLoadMoreView = () => {
               setParam((old)=>{old.example=example;
                 return old;
               });
+              toSearch()
+            }
+          }}></PickerItem>
+          <PickerItem list={dictWithLabel(dictList['membersType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+            if(text){
               toSearch()
             }
           }}></PickerItem>

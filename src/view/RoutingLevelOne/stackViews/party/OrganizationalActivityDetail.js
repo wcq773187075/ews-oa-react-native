@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { getPosition } from '../../../../request/api/position';
 
 const ActivityInfo =(props)=>{
+  const [ifShow,setIfShow] = useState(false);
   const [resultData, setResultData] = useState({})
   const [dictList, setDictList] = useState([]);
   const [signInfoList, setSignInfoList] = useState([])
@@ -27,6 +28,11 @@ const ActivityInfo =(props)=>{
         const obj = res.data.data;
         obj.htmlContent = {
             html:JSON.stringify(obj.detail)
+        }
+        const currentDate = new Date();
+        const signEndTime = new Date(obj.signEndTime)
+        if(currentDate<signEndTime){
+          setIfShow(true)
         }
         let users = [];
         users = obj.userIds;
@@ -136,7 +142,7 @@ const ActivityInfo =(props)=>{
 
 
             </ScrollView>
-            <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
+            {ifShow&&(<SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
                 <TouchableOpacity style={styleSubmitButton.button} onPress={() => {
                     props.navigation.navigate('ApplyAdd', {
                       category: 'hdqj',
@@ -152,7 +158,7 @@ const ActivityInfo =(props)=>{
                 <TouchableOpacity style={styleSubmitButton.button} onPress={() => {executeSign();}}>
                     <Text style={styleSubmitButton.buttonText}>签到</Text>
                 </TouchableOpacity>
-            </SafeAreaView>
+            </SafeAreaView>)}
         </View>
   )
 }

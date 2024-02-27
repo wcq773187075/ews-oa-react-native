@@ -73,7 +73,7 @@ const MyInitiated =({navigation})=>{
     query:[],
     example:example,
     sorters:[{
-      property:'urgencyDegree',
+      property:'created',
       direction: 'DESC'
     }]
   })
@@ -128,7 +128,6 @@ const MyInitiated =({navigation})=>{
     setHasMoreData(true)
   }
   const toSearch = (title)=>{
-    console.log('--------------------------'+eventType)
     setParam((old)=>{
       if(eventType) {
         old.query.push({

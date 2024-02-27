@@ -68,12 +68,6 @@ const PartyStudyApproval = ({ route, navigation }) => {
     page: page,
     size: 10,
     query: [],
-    sorters: [
-      {
-        property: 'urgencyDegree',
-        direction: 'DESC'
-      }
-    ],
     example: example
   })
 

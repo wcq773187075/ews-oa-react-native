@@ -67,7 +67,7 @@ const MyInitiated =({navigation})=>{
     query:[],
     example:example,
     sorters:[{
-      property:'urgencyDegree',
+      property:'created',
       direction: 'ASC'
     }]
   })

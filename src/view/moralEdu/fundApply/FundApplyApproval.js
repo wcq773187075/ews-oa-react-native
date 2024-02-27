@@ -68,12 +68,6 @@ const FundApplyApproval = ({ route, navigation }) => {
     page: page,
     size: 10,
     query: [],
-    sorters: [
-      {
-        property: 'urgencyDegree',
-        direction: 'DESC'
-      }
-    ],
     example: example
   })
 
@@ -115,8 +109,7 @@ const FundApplyApproval = ({ route, navigation }) => {
   }
 
   const getDict = async () => {
-    
-    const dicts = await getDictValueList(["partyStudyType", "urgencyDegree", "flowStatus"])
+    const dicts = await getDictValueList(["partyStudyType", "urgencyDegree", "flowStatus","fundType"])
     setDictList(dicts);
   }
 
@@ -252,6 +245,11 @@ const FundApplyApproval = ({ route, navigation }) => {
               return old;
             });
             toSearch()
+          }}></PickerItem>
+          <PickerItem list={dictWithLabel(dictList['fundType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+            if(text){
+              toSearch()
+            }
           }}></PickerItem>
       </View>
 

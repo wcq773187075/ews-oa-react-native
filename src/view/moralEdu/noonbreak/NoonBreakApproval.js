@@ -68,12 +68,6 @@ const NoonBreakApproval = ({ route, navigation }) => {
     page: page,
     size: 10,
     query: [],
-    sorters: [
-      {
-        property: 'urgencyDegree',
-        direction: 'DESC'
-      }
-    ],
     example: example
   })
 
@@ -116,7 +110,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
 
   const getDict = async () => {
     
-    const dicts = await getDictValueList(["partyStudyType", "urgencyDegree", "flowStatus"])
+    const dicts = await getDictValueList(["partyStudyType", "urgencyDegree", "flowStatus","noonBreakType"])
     setDictList(dicts);
   }
 
@@ -243,6 +237,11 @@ const NoonBreakApproval = ({ route, navigation }) => {
               return old;
             });
             toSearch()
+          }}></PickerItem>
+          <PickerItem list={dictWithLabel(dictList['noonBreakType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+            if(text){
+              toSearch()
+            }
           }}></PickerItem>
       </View>
 

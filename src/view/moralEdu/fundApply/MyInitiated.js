@@ -66,8 +66,8 @@ const MyInitiated =({navigation})=>{
     query:[],
     example:example,
     sorters:[{
-      property:'urgencyDegree',
-      direction: 'ASC'
+      property:'created',
+      direction: 'DESC'
     }]
   })
   const listRequest=(type)=>{
@@ -87,7 +87,7 @@ const MyInitiated =({navigation})=>{
     })  
   }
   const getDict = async () => {
-    const dicts = await getDictValueList(['partyLeaveType','flowStatus','urgencyDegree'])
+    const dicts = await getDictValueList(['partyLeaveType','flowStatus','urgencyDegree','fundType'])
     setDictList(dicts);
   }
   
@@ -203,6 +203,11 @@ const renderLoadMoreView = () => {
                 return old;
               });
               console.log('bbbbb')
+              toSearch()
+            }
+          }}></PickerItem>
+          <PickerItem list={dictWithLabel(dictList['fundType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+            if(text){
               toSearch()
             }
           }}></PickerItem>
