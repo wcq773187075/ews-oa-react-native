@@ -8,6 +8,7 @@ import SpliteLine from '../../component/SpliteLine'
 
 import Api from '../../../request/api/Api'
 import { apiGet, apiPost } from '../../../request/http'
+import Toast from 'react-native-toast-hybrid'
 
 export default function Staging({ navigation }) {
   // 获取所有的应用
@@ -48,6 +49,7 @@ export default function Staging({ navigation }) {
     apiPost(Api.application.saveAllApps, commonList).then(res => {
       console.log('保存结果：', res)
       if (res.data.success) {
+        Toast.info('保存成功！')
         // Alert.alert('提示', '保存成功', [
         //   {
         //     text: '确定',

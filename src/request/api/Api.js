@@ -173,6 +173,8 @@ export default Api = {
         // 延时服务列表
         delayList:apiPre+'course/publish/list',
         // 发布延时服务
-        publish:apiPre+'course/publish/create'
+        publish:apiPre+'course/publish/create',
+        // 获取课程名称
+        comboList:apiPre+'course/publish/combo',
     }
 }

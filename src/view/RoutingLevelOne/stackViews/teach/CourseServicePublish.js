@@ -1,9 +1,11 @@
 // 课程服务发布
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ClassWorkUploadSelectItem from '../../../moralEdu/component/ClassWorkUploadSelectItem';
 import DetailItem from '../../../component/DetailItem';
+import { apiGet } from '../../../../request/http';
+import Api from '../../../../request/api/Api';
 
 export default function CourseServicePublish({ navigation }) {
   const [form, setForm] = useState({
@@ -19,6 +21,28 @@ export default function CourseServicePublish({ navigation }) {
       // },
     ]
   })
+  const [combo,setCombo] = useState()
+  const getComboList = () => {
+    apiGet(Api.edu.comboList).then(res => {
+      if (res.data.success) {
+        console.log('获取课程名称列表：',res.data.data)
+        
+        setCombo([...res.data.data])
+      } else {
+        Alert.alert('提示', '获取数据异常', [
+          {
+            text: '确定',
+            onPress: () => { },
+            style: 'default',
+          },
+        ]);
+
+      }
+    })
+  }
+  useEffect(()=>{
+    getComboList()
+  },[])
 
 
   const sex = [
@@ -41,7 +65,7 @@ export default function CourseServicePublish({ navigation }) {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       <ScrollView style={styles.container}>
-        <ClassWorkUploadSelectItem data={data} items={sex} label='课程名称' type='select' require={true} />
+        {/* <ClassWorkUploadSelectItem data={form.combo} items={combo} label='课程名称' type='select' require={true}  onChange={(value) => { console.log('课程名称：',value)}} /> */}
         <View style={[styles.background]}>
           <View style={[styles.label]}>
             <Text style={styles.lableFont}>上课地点</Text>

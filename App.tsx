@@ -64,6 +64,7 @@ import ClockDetails from './src/view/RoutingLevelOne/stackViews/attendanceClockI
 // 考勤管理
 import AttendanceManagementApproved from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementApproved'; //考勤管理-我审批的
 import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
+import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
 // 组织生活
 import MyInitiatedOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyInitiated';
 import InviteMeOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/InviteMe';
@@ -919,8 +920,8 @@ function App() {
           }}
         />
         <Tab.Screen
-          name="AttendanceManagementApproved"
-          component={AttendanceManagementApproved}
+          name="AuditAttendance"
+          component={AuditAttendance}
           options={{
             title: '我审批的',
             headerShown: false,

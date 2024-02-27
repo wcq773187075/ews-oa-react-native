@@ -23,7 +23,7 @@ export default function NoonBreakMyApproval({ navigation }) {
     setInputStr(inputStr)
     console.log('父页面结果：', inputStr)
   }
-
+ 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       <SearchInput  onSubmitEditing={() => {
