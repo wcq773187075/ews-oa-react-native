@@ -1,4 +1,5 @@
 // 考勤管理-我发起的
+import Toast from 'react-native-toast-hybrid';
 import React, { useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
@@ -134,7 +135,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           setResultData((old) => { return res.data.data.result; });
         }
       } else {
-        Alert.alert("信息获取异常")
+        Toast.error("信息获取异常")
       }
       // console.log('查询参数：example', example)
       // console.log('查询参数：param', param)

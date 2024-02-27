@@ -1,4 +1,5 @@
 // 考勤打卡-申请
+import Toast from 'react-native-toast-hybrid';
 import {
   SafeAreaView,
   View,
@@ -38,13 +39,7 @@ export default function ClockIn({navigation}) {
       }
       setWorkCard(res.data.data)
     } else {
-      Alert.alert('提示', res.data.msg, [
-        {
-          text: '确定',
-          onPress: () => {},
-          style: 'default',
-        },
-      ]);
+      Toast.error(res.data.msg)
     }
   };
 

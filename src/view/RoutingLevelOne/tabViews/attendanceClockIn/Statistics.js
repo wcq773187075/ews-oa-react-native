@@ -9,6 +9,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
+import Toast from 'react-native-toast-hybrid';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import {
   Calendar,
@@ -447,7 +448,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
         setWorkHours('')
       }
     } else {
-      Alert.alert(res.data.msg);
+      Toast.error(res.data.msg);
     }
   };
 
@@ -635,7 +636,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible,route}) {
         JSON.stringify(res.data.data),
       );
     } else {
-      Alert.alert(res.data.msg);
+      Toast.error(res.data.msg);
     }
   };
 
