@@ -122,10 +122,10 @@ export default function Login({ navigation }) {
     }
     return (
         <TouchableWithoutFeedback style={styles.bodyBox} onPress={()=>{Keyboard.dismiss();}} >
-            <ImageBackground source={require('../../../assets/img/loginBg.png')} style={{ flex: 1, padding: 20, justifyContent: "center" }}>
+            <ImageBackground source={require('../../../assets/img/beijing1.jpg')} style={{ flex: 1, padding: 20, justifyContent: "center" }}>
 
                 <View style={styles.titleBox}>
-                    <Text style={styles.title}>你好，</Text>
+                    <Text style={styles.title}></Text>
                     <Text style={styles.title}>欢迎使用智慧校园综合服务平台！</Text>
                 </View>
 
@@ -173,11 +173,12 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     titleBox: {
-        marginBottom: 50
+        marginBottom: 30,
+        alignItems:'center'
     },
     title: {
         fontSize: 18,
-        color: '#000',
+        color: '#666',
         fontWeight: 'bold',
         marginBottom: 10
     },
