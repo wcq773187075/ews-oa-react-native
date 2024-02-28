@@ -138,7 +138,7 @@ export default function Login({ navigation }) {
                 </View>
                 {/* <Text style={styles.tipTitle}>密码</Text> */}
                 <View style={[styles.cellItem]}>
-                    <TextInput style={[styles.inputBox]}
+                    <TextInput style={[styles.inputBox]} placeholderTextColor={'#ccc'}
                         secureTextEntry={_secureTextEntry}
                         placeholder="请输入密码"
                         onChangeText={_password => setPassword(_password)}
