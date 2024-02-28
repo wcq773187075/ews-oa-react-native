@@ -38,10 +38,6 @@ export function getColor(title, dictList){
       } else {
         stateColor = '#FF7E00'
       }
-      let obj = {degreeTip:'',degreeColor:'',degreeBgColor:'',stateColor:''}
-      obj.degreeTip = degreeTip
-      obj.degreeColor = degreeColor
-      obj.degreeBgColor = degreeBgColor
-      obj.stateColor = stateColor
+      let obj = {degreeTip:degreeTip,degreeColor:degreeColor,degreeBgColor:degreeBgColor,stateColor:stateColor}
       return obj;
 };
