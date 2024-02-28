@@ -19,7 +19,7 @@ const FundApply = forwardRef((props, ref) => {
         studentPosition:'',//职务
         studentDesc:''//介绍
     });
-    const [pageType, setPageType] = useState('add');
+    const [pageType, setPageType] = useState('');
     const [gradeList,setGradeList] = useState([])
     const [classList,setClassList] = useState([])
     const [studentList,setStudentList] = useState([])
@@ -183,7 +183,8 @@ const FundApply = forwardRef((props, ref) => {
           <DetailItem title='学生介绍' detail={formValue.studentDesc}></DetailItem>
         </ScrollView>
         )
-  } else{
+  } 
+  if(pageType=='add'){
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />

@@ -28,6 +28,7 @@ import ApprovalProcess from '../../component/ApprovalProcess';
 import FormSelectItem from '../../component/FormSelectItem';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UploadFileView from '../../component/UploadFileView';
+import { format } from 'date-fns';
 
 
 // 页面主体
@@ -329,6 +330,29 @@ export default function ApplyAdd({navigation, route}) {
       initDict()
     }
   };
+
+
+  useEffect(() => {
+    const timerId = setInterval(() => {
+      let result;
+      if (
+        DynamicComponentRef.current &&
+        DynamicComponentRef.current.toInitData
+      ) {
+        result = DynamicComponentRef.current.toInitData(
+          processDetail.processVars?processDetail.processVars:{createTime:new Date().getTime()},
+          'add',
+        );
+
+        if (result) {
+          clearInterval(timerId);
+        }
+      }
+    }, 10);
+    return () => {
+      clearInterval(timerId);
+    };
+  }, [componentUrl]);
 
   /**
    * 选择人员返回页面时，获取人员数据

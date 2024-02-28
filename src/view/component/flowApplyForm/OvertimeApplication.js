@@ -34,7 +34,7 @@ import { format } from 'date-fns'
 
 
 export default OvertimeApplication = forwardRef((props, ref) => {
-  const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
+  const [pageType, setPageType] = useState('');// add edit detail 也可自定义
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
@@ -286,7 +286,8 @@ export default OvertimeApplication = forwardRef((props, ref) => {
         <DetailItem title='加班时长' detail={infoData.duration + '天'}></DetailItem>
       </ScrollView>
       )
-  }else{
+  }
+  if(pageType=='add'){
     return (
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}

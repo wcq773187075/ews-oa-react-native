@@ -32,7 +32,7 @@ import DetailItem from '../DetailItem';
 
 
 export default CardReplacementApplication = forwardRef((props, ref) => {
-  const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
+  const [pageType, setPageType] = useState('');// add edit detail 也可自定义
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
@@ -344,7 +344,7 @@ const [infoData, setInfoData] = useState({
       <DetailItem title='补卡时间' detail={infoData.normalTime }></DetailItem>
     </ScrollView>
     )
-  }else{
+  }if(pageType=='add'){
   return (
     <ScrollView style={(flex = 1)}>
       {/* 表单start */}

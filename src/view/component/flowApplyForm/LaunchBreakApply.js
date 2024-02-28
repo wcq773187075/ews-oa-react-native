@@ -18,7 +18,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
         applyDate:undefined,
     });
     const [gradeList,setGradeList] = useState([])
-    const [pageType, setPageType] = useState('add');
+    const [pageType, setPageType] = useState('');
     const [classList,setClassList] = useState([])
     const [studentList,setStudentList] = useState([])
     const [selectedStudent, setSelectedStudent] = useState([])
@@ -201,7 +201,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
           </View>
         </ScrollView>
         )
-  } else{
+  } if(pageType=='add'){
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />

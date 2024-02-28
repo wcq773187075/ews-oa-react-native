@@ -34,7 +34,7 @@ import SpliteLine from '../SpliteLine';
 import { format } from 'date-fns'
   
   export default LeaveCancellationApplication = forwardRef((props, ref) => {
-    const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
+    const [pageType, setPageType] = useState('');// add edit detail 也可自定义
     const [selectedValue, setSelectedValue] = useState(null);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
     const [selecteOption, setSelecteOption] = useState([]);
@@ -335,7 +335,8 @@ import { format } from 'date-fns'
         <DetailItem title='销假事由' detail={infoData.reason}></DetailItem>
       </ScrollView>
       )
-    }else{
+    }
+    if(pageType=='add'){
       return (
         <ScrollView style={(flex = 1)}>
           {/* 表单start */}

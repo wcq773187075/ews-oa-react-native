@@ -33,7 +33,7 @@ import { format } from 'date-fns'
 
 export default LeaveApplication = forwardRef((props, ref) => {
 
-  const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
+  const [pageType, setPageType] = useState('');// add edit detail 也可自定义
   const [selectedValue, setSelectedValue] = useState(null);
   const [currentSelectKey, setSurrentSelectKey] = useState('');
   const [selecteOption, setSelecteOption] = useState([]);
@@ -67,94 +67,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
     leaveType: undefined, //请假类型
     reason: '', //请假事由
   })
-  // 移除文件
-  const removeFile = file => {
-    let resultFileList = formValue.fileList.filter(item => {
-      return item.file != file.file;
-    });
-    setFormValue({
-      ...formValue,
-      fileList: [...resultFileList],
-    });
-  };
 
-  // 选择文件
-  const pickDocument = async () => {
-    const fileData = await getFile();
-    if (fileData.status == 'success') {
-      fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
-    }
-  };
-
-  // 上传文件
-  const fileUploadHandle = async (formData, file) => {
-    const data = await upLoadFile(formData);
-    if (data.status == 'success') {
-      setFormValue({
-        ...formValue,
-        fileList: [
-          ...formValue.fileList,
-          {
-            ...file,
-            path: data.result.path,
-            file: data.result.file,
-          },
-        ],
-      });
-    } else {
-      Alert.alert('提示', '上传失败', [
-        {
-          text: '确定',
-          onPress: () => { },
-          style: 'default',
-        },
-      ]);
-    }
-  };
-
-  // 点击进行选择时，改变展示的可选数据
-  const onClickSelectButton = currentSelectKey => {
-    // 设置当先进行选择的字段
-    setSurrentSelectKey(currentSelectKey);
-    // 上传附件
-    if (currentSelectKey == 'upLoad') {
-      setSelecteOption([
-        { label: '选择图库', value: 'imageLibrary' },
-        { label: '选择相机', value: 'camera' },
-        { label: '选择文件', value: 'file' },
-      ]);
-    }
-
-    pickerRef.current.focus();
-  };
-
-  // 完成选择时，根据不同的结果做不同的处理
-  const handleClickSelect = value => {
-    setSelectedValue(value);
-    // 上传附件
-    if (currentSelectKey == 'upLoad') {
-      handleSelectUploadFile(value);
-    }
-  };
-
-  // 处理选择上传附件后的逻辑
-  const handleSelectUploadFile = value => {
-    if (value == 'camera') {
-      handleImagePicker('camera');
-    } else if (value == 'imageLibrary') {
-      handleImagePicker('imageLibrary');
-    } else if (value == 'file') {
-      pickDocument();
-    }
-  };
-
-  // 相机\选择照片
-  const handleImagePicker = async type => {
-    const fileData = await getCameraOrImage(type);
-    if (fileData.status == 'success') {
-      fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
-    }
-  };
 
   /**
    * 表单校验
@@ -303,7 +216,8 @@ export default LeaveApplication = forwardRef((props, ref) => {
       {/* {infoData.files!=null&&<UploadFileView type='detail' data={infoData.files.split(',')}></UploadFileView>} */}
     </ScrollView>
     )
-  } else {
+  } 
+  if(pageType=='add') {
     return (
       <ScrollView style={(flex = 1)}>
         <View>
@@ -411,7 +325,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
         <View style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}>
           <Picker
             ref={pickerRef}
-            onValueChange={itemValue => handleClickSelect(itemValue)}>
+            onValueChange={itemValue =>{}}>
             <Picker.Item
               label=""
               value=""

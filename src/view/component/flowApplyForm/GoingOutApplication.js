@@ -34,7 +34,7 @@ import { format } from 'date-fns'
 
   
   export default GoingOutApplication = forwardRef((props, ref) => {
-  const [pageType, setPageType] = useState('add');// add edit detail 也可自定义
+  const [pageType, setPageType] = useState('');// add edit detail 也可自定义
     const [selectedValue, setSelectedValue] = useState(null);
     const [currentSelectKey, setSurrentSelectKey] = useState('');
     const [selecteOption, setSelecteOption] = useState([]);
@@ -285,7 +285,7 @@ import { format } from 'date-fns'
         <DetailItem title='外出时长' detail={infoData.duration + '天'}></DetailItem>
       </ScrollView>
         )
-    }else{
+    }if(pageType=='add'){
        return (
         <ScrollView style={(flex = 1)}>
           {/* 表单start */}

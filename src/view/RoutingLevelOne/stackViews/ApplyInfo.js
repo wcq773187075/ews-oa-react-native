@@ -438,7 +438,7 @@ export default function ApplyInfo({navigation, route}) {
   const [componentUrl, setComponentUrl] = useState(null); //第一个动态表单名称
   const [canEditSubmitForm, setCanEditSubmitForm] = useState('detail'); //设置第一个动态表单是展示新增还是详情
   const [formComponentUrl, setFormComponentUrl] = useState(null); //第二个动态表单名称
-  const [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
+  const [pageType, setPageType] = useState('detail'); //设置第二个动态表单是展示新增还是详情
 
   useEffect(() => {
     // 创建定时器

@@ -14,7 +14,7 @@ const StudyReport = forwardRef((props, ref) => {
         integral: '',//获得积分
         note: '', //备注说明
       });
-    const [pageType, setPageType] = useState('add');
+    const [pageType, setPageType] = useState('');
     const [dictList, setDictList] = useState([]);
     /**
      * 该方法是必须暴露出来
@@ -108,7 +108,7 @@ const StudyReport = forwardRef((props, ref) => {
           <DetailItem title='获得积分' detail={formValue.integral}></DetailItem>
         </ScrollView>
         )
-  } else{
+  } if(pageType=='add'){
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />

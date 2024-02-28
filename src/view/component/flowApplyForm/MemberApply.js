@@ -20,7 +20,7 @@ const MemberApply = forwardRef((props, ref) => {
         studentDesc:'',//介绍
     });
     const [gradeList,setGradeList] = useState([])
-    const [pageType, setPageType] = useState('add');
+    const [pageType, setPageType] = useState('');
     const [classList,setClassList] = useState([])
     const [studentList,setStudentList] = useState([])
     const [dictList, setDictList] = useState([]);
@@ -176,7 +176,7 @@ const MemberApply = forwardRef((props, ref) => {
           <DetailItem title='班级职务' detail={getDictName(dictList['studentPosition'],formValue.studentPosition)}></DetailItem>
         </ScrollView>
         )
-  } else{
+  } if(pageType=='add'){
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />

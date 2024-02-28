@@ -22,7 +22,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
         outClass:'',//转出班级
         reason:''
     });
-    const [pageType, setPageType] = useState('add');
+    const [pageType, setPageType] = useState('');
     const [gradeList,setGradeList] = useState([])
     const [classList,setClassList] = useState([])
     const [studentList,setStudentList] = useState([])
@@ -290,7 +290,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
           
         </ScrollView>
         )
-  } else{
+  } if(pageType=='add'){
     return (
         <ScrollView style={styles.container}>
             <View style={styles.empty} />

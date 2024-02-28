@@ -23,7 +23,7 @@ import Toast from 'react-native-toast-hybrid';
       const dicts = await getDictValueList(['partyLeaveType'])
       setDictList(dicts);
     }
-    const [pageType, setPageType] = useState('add');
+    const [pageType, setPageType] = useState('');
     const [orgInfo, setOrgInfo] = useState({id:'',title:'',time:''})
     const [dictList, setDictList] = useState([]);
 
@@ -120,7 +120,7 @@ import Toast from 'react-native-toast-hybrid';
           <DetailItem title='请假事由' detail={formValue.reason}></DetailItem>
         </ScrollView>
         )
-  } else{
+  } if(pageType=='add'){
     return (
         <ScrollView style={styles.container}>
             <View>
