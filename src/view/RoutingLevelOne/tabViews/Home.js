@@ -147,11 +147,12 @@ export default function Home({ navigation, route }) {
       connectStatus = false;
       console.log("连接已断开！")
       setTimeout(() => {
+        connection=null;
         initWebsocket(userInfo);
       }, 5000);
     }
     connection.onerror = (event) => {
-      // console.log(event);
+       console.log(event);
       connectStatus = false;
       console.log("服务连接异常")
       // setTimeout(()=>{

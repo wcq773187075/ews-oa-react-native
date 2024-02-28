@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     marginBottom: 20
   },
   outLoginText: {
-    height: 32,
+    height: 40,
     lineHeight: 32,
     width: '80%',
     color: '#fff',
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     textAlign: 'center',
-    borderRadius: 3,
+    borderRadius: 8,
   }
 
 

@@ -19,7 +19,7 @@ import { BASE_URL, apiGet } from '../../../request/http'
 import CryptoJS from "crypto-js"
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StackActions, NavigationActions } from '@react-navigation/native'; 
 // import Ionicons from 'react-native-vector-icons/Ionicons'
 
 export default function Login({ navigation }) {
@@ -37,8 +37,8 @@ export default function Login({ navigation }) {
     const headersConfig = {
         'Content-Type': 'application/json;charset=UTF-8',
     };
-    const [_username, setUsername] = useState('dev');
-    const [_password, setPassword] = useState('Sdews@8309899');
+    const [_username, setUsername] = useState('');
+    const [_password, setPassword] = useState('');
     const [_secureTextEntry, setSecureTextEntry] = useState(true)
 
     const onSecureTextEntryChang = () => {
@@ -95,15 +95,19 @@ export default function Login({ navigation }) {
             // let token = await Storage.get('EWS_Token_RN');
 
             const userRes = await apiGet(Api.my.myUserInfo, {})
-            
+
             if (userRes.data.success) {
                 let resData = userRes.data.data
                 console.log('结果：', resData.userInfo);
                 await Storage.set('userInfo', resData.userInfo)
-                navigation.navigate('RoutingLevelOneTabs')
+                // navigation.navigate('RoutingLevelOneTabs')
+                // navigation.navigate('RoutingLevelOneTabs', { screen: 'Home' })
+                // 在你的组件中  
+                const resetAction = StackActions.replace('RoutingLevelOneTabs', { screen: 'Home' });
+                navigation.dispatch(resetAction);
             }
         } else {
-            Alert.alert(
+            Alert.alert( 
                 '提示',
                 resData.msg,
                 [
@@ -148,11 +152,11 @@ export default function Login({ navigation }) {
                 </View>
                 <TouchableOpacity style={styles.loginButtonBox} onPress={handleLogin} >
                     <View style={styles.loginButton}>
-                    <Text style={{color:'white',fontSize:16}}>
-                        登录
-                    </Text>
+                        <Text style={{ color: 'white', fontSize: 16 }}>
+                            登录
+                        </Text>
                     </View>
-                   
+
                 </TouchableOpacity>
 
                 <View style={styles.copyRight}>
