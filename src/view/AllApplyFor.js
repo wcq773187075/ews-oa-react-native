@@ -83,6 +83,9 @@ const styles = StyleSheet.create({
         marginBottom: 10,
         flex: 1,
     },
+    content:{
+        paddingVertical:20
+    },
     commonUseContent: {
         paddingLeft: 10,
         paddingRight: 10,
