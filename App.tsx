@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import {
   Alert,
   Button,
+  Keyboard,
   Platform,
   StatusBar,
   StyleSheet,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View
 } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
@@ -991,6 +993,7 @@ function App() {
     );
   }
   return (
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
     <SafeAreaView style={[styles.box]}>
       {Platform.OS != 'ios' && (
         <StatusBar
@@ -999,6 +1002,7 @@ function App() {
           backgroundColor={'white'}
         />
       )}
+
       <NavigationContainer>
         {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
 
@@ -1490,6 +1494,7 @@ function App() {
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>
+    </TouchableWithoutFeedback>
   );
 }
 
