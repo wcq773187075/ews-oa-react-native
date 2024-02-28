@@ -375,7 +375,7 @@ export default function ApplyAdd({navigation, route}) {
         {/* 表单start */}
         {/* <KeyboardAvoidingView behavior='padding'  style={{ flex: 1 }}> */}
 
-        <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height}}>
+        <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height*0.8}}>
           {/* 紧急程度 */}
         <FormSelectItem
           data={formState.form.urgencyDegree}
