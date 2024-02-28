@@ -8,18 +8,18 @@ import Api from '../../../request/api/Api';
 import { apiPost } from '../../../request/http';
 
 // Api.notice.noticeList
+
+  let connection;
 import notifee, {
   AndroidImportance,
   EventType
 } from '@notifee/react-native';
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
-import { el } from 'date-fns/locale';
 import { format } from 'date-fns'
 export default function Home({ navigation, route }) {
 
 
-  let connection;
   let connectStatus = false;
 
   const { setNoRead } = useContext(route.params.AppContext)
@@ -202,16 +202,16 @@ export default function Home({ navigation, route }) {
       url: require('../../../assets/img/wImage.png')
     },
     {
-      url: require('../../../assets/img/kqdk.png')
+      url: require('../../../assets/img/kaoqin.png')
     },
     {
-      url: require('../../../assets/img/fqsq.png')
+      url: require('../../../assets/img/shenqing.png')
     },
     {
-      url: require('../../../assets/img/dbsx.png')
+      url: require('../../../assets/img/shenpi.png')
     },
     {
-      url: require('../../../assets/img/gzhb.png')
+      url: require('../../../assets/img/huibao.png')
     }
   ]
   // 获取消息通知两条
@@ -296,7 +296,7 @@ export default function Home({ navigation, route }) {
 
         {/* 公告 */}
         <View style={styles.noticeBox}>
-          <Text style={styles.noticeTag}>公告</Text>
+          <View style={styles.noticeTag}><Text style={{ textAlign: 'center', color: ' rgba(238,48,48,1)',fontWeight:'bold'}}>公告</Text></View>
           <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => {
             if (newNotice.id) {
               navigation.navigate('NoticeDetail', { id: newNotice.id })
@@ -403,7 +403,7 @@ export default function Home({ navigation, route }) {
           </View>
           <View style={styles.commonUseContent}>
             {
-              commonList ? commonList.map((item) => {
+              commonList && commonList.map((item) => {
                 return (
                   <TouchableOpacity key={item.menuId} onPress={() => navigation.navigate(item.routerPath)} style={styles.commonUseItem}>
                     <View style={[styles.appModuleLogo, { backgroundColor: item.menuColor }]}>
@@ -412,7 +412,7 @@ export default function Home({ navigation, route }) {
                     <Text style={styles.appModuleTitle}>{item.name}</Text>
                   </TouchableOpacity>
                 )
-              }) : ''
+              })
             }
           </View>
         </View>
@@ -455,10 +455,11 @@ const styles = StyleSheet.create({
   noticeTag: {
     width: 40,
     height: 19,
-    textAlign: 'center',
-    color: ' rgba(238,48,48,1)',
+   
     backgroundColor: 'rgba(255,227,227,1)',
     fontSize: 12,
+    justifyContent:'center',
+    alignItems:'center',
     lineHeight: 19,
     borderRadius: 3
   },
@@ -499,18 +500,18 @@ const styles = StyleSheet.create({
   tabImgBox: {
     width: 55,
     height: 55,
-    backgroundColor: '#EEF1F6',
     borderRadius: 50,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center'
   },
   tabImg: {
-    width: 28,
-    height: 28,
+    width: 45,
+    height: 45,
   },
   tabTiitle: {
-    fontSize: 13,
+    fontSize: 14,
+    fontWeight:'500',
     color: '#000000',
     marginTop: 7,
   },
@@ -549,11 +550,13 @@ const styles = StyleSheet.create({
     marginRight: 10
   },
   msgTitle: {
-    color: '#000000',
+    color: '#666',
+    lineHeight:22,
     flex: 1
   },
   msgDate: {
-    fontSize: 13
+    fontSize: 13,
+    color:'#666'
   },
   // 常用
   commonUseTitleBox: {
