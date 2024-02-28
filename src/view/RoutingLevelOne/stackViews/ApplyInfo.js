@@ -12,6 +12,7 @@ import {
   TextInput,
   Button,
   KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import {useState, useRef, useEffect} from 'react';
 import {getDictName, getDictValueList} from '../../../request/api/dict';
@@ -161,7 +162,7 @@ export default function ApplyInfo({navigation, route}) {
   const [modalPassVisible, setModalPassVisible] = useState(false);
   const [modalCancelVisible, setModalCancelVisible] = useState(false);
   const MaskBox = () => {
-    return modalPassVisible || modalCancelVisible ? (
+    return modalPassVisible || modalCancelVisible ||modalRevokeVisible? (
       <View style={styles.mask}></View>
     ) : (
       ''
@@ -418,7 +419,7 @@ export default function ApplyInfo({navigation, route}) {
       const res = await apiGet('flow/processInstance/urgentTask/'+id)
       if (res.data.success) {
         Toast.info('操作成功');
-        navigation.navigate(backPath);
+        // navigation.navigate(backPath);
       } else {
         Alert.alert('提示', '提交失败！', [
           {
@@ -752,7 +753,13 @@ export default function ApplyInfo({navigation, route}) {
           setModalPassVisible(!modalCancelVisible);
         }}>
         <View style={styles.centeredView}>
-          <View style={styles.modalView}>
+        <TouchableOpacity  onPress={()=>{
+            Keyboard.dismiss();
+          }} style={{flex:1}}>
+          <View style={{flex:1}}></View>
+          </TouchableOpacity>
+         
+          <KeyboardAvoidingView behavior='padding' style={styles.modalView}>
             <View style={styles.modalTitleBox}>
               <TouchableOpacity
                 onPress={() => closeModal()}
@@ -794,7 +801,7 @@ export default function ApplyInfo({navigation, route}) {
                   }}></Button>
               </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
       {/* 同意 */}
@@ -805,8 +812,15 @@ export default function ApplyInfo({navigation, route}) {
         onRequestClose={() => {
           setModalPassVisible(!modalPassVisible);
         }}>
-        <SafeAreaView style={styles.centeredView} edges={['bottom']}>
-          <View style={styles.modalView}>
+        <SafeAreaView style={{flex:1}}  edges={['bottom']}>
+          <TouchableOpacity  onPress={()=>{
+            Keyboard.dismiss();
+          }} style={{flex:1}}>
+          <View style={{flex:1}}></View>
+          </TouchableOpacity>
+         
+          <KeyboardAvoidingView behavior='padding' style={styles.modalView}>
+           
             <View style={styles.modalTitleBox}>
               <TouchableOpacity
                 onPress={() => closeModal()}
@@ -839,7 +853,7 @@ export default function ApplyInfo({navigation, route}) {
                   }}></Button>
               </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
 
@@ -852,7 +866,13 @@ export default function ApplyInfo({navigation, route}) {
           setModalRevokeVisible(!modalRevokeVisible);
         }}>
         <View style={styles.centeredView}>
-          <View style={styles.modalView}>
+        <TouchableOpacity  onPress={()=>{
+            Keyboard.dismiss();
+          }} style={{flex:1}}>
+          <View style={{flex:1}}></View>
+          </TouchableOpacity>
+         
+          <KeyboardAvoidingView behavior='padding' style={styles.modalView}>
             <View style={styles.modalTitleBox}>
               <TouchableOpacity
                 onPress={() => closeModal()}
@@ -885,7 +905,7 @@ export default function ApplyInfo({navigation, route}) {
                   }}></Button>
               </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
 
@@ -1012,17 +1032,17 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   centeredView: {
-    position: 'absolute',
-    bottom: 0,
-    left: 2,
-    right: 2,
-    zIndex: 2,
+    // position: 'absolute',
+    // bottom: 0,
+    // left: 2,
+    // right: 2,
+    // zIndex: 2,
     flex: 1,
   },
   modalView: {
+    flex:0.3,
     position: 'relative',
     minHeight: 200,
-    flex: 1,
     backgroundColor: '#ffffff',
     borderWidth: 1,
     borderColor: '#eeeeee',
@@ -1066,12 +1086,11 @@ const styles = StyleSheet.create({
   },
   // 推荐回复
   opinionTextBox: {
-    flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingVertical: 15,
+    paddingTop: 15,
     paddingHorizontal: 23,
   },
   opinionItem: {
@@ -1087,7 +1106,6 @@ const styles = StyleSheet.create({
     borderColor: '#AED5FD',
   },
   controlBox: {
-    flex: 1,
     padding: 10,
   },
 });

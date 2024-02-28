@@ -166,7 +166,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         taskId: item.taskId,
         category: item.category,
         title: item.itemTitle,
-        backPath: 'AttendanceManagementApproved',
+        backPath: 'AttendanceManagementTabs',
         showBtns: ['refuse', 'agree', 'revoke', 'urging']
       })
     }} >

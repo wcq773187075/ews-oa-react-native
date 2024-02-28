@@ -62,7 +62,6 @@ import Statistics from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/St
 import ApplyAdd from './src/view/RoutingLevelOne/stackViews/ApplyAdd'; //请假申请
 import ClockDetails from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetails';//明细详情
 // 考勤管理
-import AttendanceManagementApproved from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementApproved'; //考勤管理-我审批的
 import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
 import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
 // 组织生活
