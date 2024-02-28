@@ -118,6 +118,7 @@ export default function Home({ navigation, route }) {
   //初始化websocket
   const initWebsocket = (userInfo) => {
     console.log('userID:', userInfo.id);
+    connection=null;
     connection = new WebSocket('wss://oadev.ewsoftware.cn/message/mobile/' + userInfo.id)
     connection.onopen = function (event) {
       console.log(event)
@@ -147,7 +148,7 @@ export default function Home({ navigation, route }) {
       connectStatus = false;
       console.log("连接已断开！")
       setTimeout(() => {
-        connection=null;
+        
         initWebsocket(userInfo);
       }, 5000);
     }

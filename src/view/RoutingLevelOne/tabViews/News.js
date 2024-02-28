@@ -7,7 +7,7 @@ import SpliteLine from '../../component/SpliteLine';
 import Api from '../../../request/api/Api';
 import { apiGet, apiPost } from '../../../request/http';
 import { format } from 'date-fns';
-import Toast from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 export default function News({ navigation,route }) {
 
   const [loading, setLoading] = useState(false);
@@ -24,6 +24,7 @@ export default function News({ navigation,route }) {
 
   const {setNoRead} =useContext(route.params.AppContext);
   const [data,setData] =useState([]);
+  const toast = useToast()
 
   useEffect(()=>{
       fetchData(true)
@@ -35,8 +36,9 @@ export default function News({ navigation,route }) {
       //   return;
       // }
       console.log(Api.message.list+'?page='+param.page+"&size="+param.size);
+      if(isFirst){toast.loading('努力加载中');}
       apiGet(Api.message.list+'?page='+param.page+"&size="+param.size).then((res)=>{
-        
+       toast.hide();
         console.log(res.data)
         if(res.data.success){
           if(!isFirst) {
@@ -50,7 +52,10 @@ export default function News({ navigation,route }) {
         } else{
           Alert.alert("信息获取异常")
         }
-      })  
+      }).catch(()=>{
+        toast.hide();
+        Alert.alert("信息获取异常")
+      });
     }
   
 
@@ -81,19 +86,21 @@ export default function News({ navigation,route }) {
     console.log('item',item)
 
     //setNoRead((old)=>{return old+1;})
-    
-    apiGet(Api.message.readOne+item.id).then(res=>{
+    if(!item.readStatus){
+      apiGet(Api.message.readOne+item.id).then(res=>{
 
-      if(res.data.success){
-        apiGet(Api.message.unreadCount).then(res=>{
-          if(res.data.success){
-            setNoRead(res.data.data);
-          }
-        });
+        if(res.data.success){
+          apiGet(Api.message.unreadCount).then(res=>{
+            if(res.data.success){
+              setNoRead(res.data.data);
+            }
+          })
+  
+        }
+  
+      });
+    }
 
-      }
-
-    });
     console.log("id:"+item.data.processInstanceId+",taskId:"+item.data.taskId)
     apiGet(Api.message.status+item.data.taskId).then(res=>{
       console.log('===========================',res.data)

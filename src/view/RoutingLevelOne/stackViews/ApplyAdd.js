@@ -340,7 +340,7 @@ export default function ApplyAdd({navigation, route}) {
         DynamicComponentRef.current.toInitData
       ) {
         result = DynamicComponentRef.current.toInitData(
-          processDetail.processVars?processDetail.processVars:{createTime:new Date().getTime()},
+          processDetail.processVars?processDetail.processVars:{createTime:new Date().getTime(),duration:0},
           'add',
         );
 

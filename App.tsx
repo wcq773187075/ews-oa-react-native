@@ -184,9 +184,9 @@ function App() {
     if (Platform.OS === 'android') {
       updateApp();
     }
-    apiGet(Api.message.unreadCount).then(res=>{
+    apiGet(Api.message.unreadCount).then((res)=>{
     
-      console.log(res.data.data)
+      console.log("首页的未读消息",res.data.data)
       if(res.data.success){
         setNoRead(res.data.data);
       }

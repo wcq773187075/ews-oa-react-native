@@ -261,7 +261,7 @@ const MyToDoList = ({ route, navigation }) => {
         style={styles.flatListBox}
         data={resultData}
         renderItem={renderItem}
-        keyExtractor={item => item.id + '++' + item.taskId}
+        keyExtractor={(item,index) => item.id + '++' + item.taskId+"--"+index}
         ItemSeparatorComponent={() => {
           return <View style={styles.separator}></View>
         }}
