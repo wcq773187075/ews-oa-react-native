@@ -5,6 +5,7 @@ import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
+import { useFocusEffect } from '@react-navigation/native';
 
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
@@ -15,7 +16,7 @@ const Item = ({ title }) => {
     <View style={styles.item}>
       <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
       <View style={styles.view}>
-        <Text style={styles.word}>活动地点：{title.address}</Text>
+        <Text style={styles.word} numberOfLines={1} ellipsizeMode='tail'>活动地点：{title.address}</Text>
         <View style={styles.content}>
             <Text style={styles.word}>活动时间：{title.activeDate}</Text>
             <Text style={[styles.word,{color:stateColor}]}>{title.volunteerStatus}</Text>
@@ -37,10 +38,6 @@ const MyParticipatedIn =({navigation})=>{
     page:page,
     size:10,
     query:[],
-    sorters:[{
-      property:'endDate',
-      direction: 'DESC'
-    }]
   })
   const listRequest=(type)=>{
     apiPost(Api.party.volunteerList+"?status=sign", param).then((res)=>{
@@ -58,9 +55,13 @@ const MyParticipatedIn =({navigation})=>{
       }
     })  
   }
-  useEffect(()=>{
-    listRequest(true);
-  }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      listRequest(true);
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {

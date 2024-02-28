@@ -18,7 +18,7 @@ const Item = ({ title }) => {
       <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.topic}</Text>
       
       <View style={styles.view}>
-        <Text style={styles.word}>活动地点：{title.address}</Text>
+        <Text style={styles.word} numberOfLines={1} ellipsizeMode='tail'>活动地点：{title.address}</Text>
         <View style={styles.content}>
             <Text style={styles.word}>活动时间：{title.activeDate}</Text>
             <Text style={{fontSize:14, color:stateColor}}>{title.organizeStatus}</Text>
@@ -43,10 +43,6 @@ const MyInitiated =({navigation})=>{
     page:page,
     size:10,
     query:[],
-    sorters:[{
-      property:'endDate',
-      direction: 'DESC'
-    }],
     example:example
   })
   const listRequest= async(type)=>{
