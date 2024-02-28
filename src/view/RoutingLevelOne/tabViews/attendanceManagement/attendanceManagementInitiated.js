@@ -64,7 +64,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           <Text numberOfLines={1} style={{ color: "#888" }} ellipsizeMode='tail'>事项类型：{getDictName(dictList['clockInType'], title.category)}</Text>
 
           <View style={styles.content}>
-            <Text style={{ color: "#888" }}>创建时间：{title.created}</Text>
+            <Text style={{ color: "#888" }}>申请时间：{title.created}</Text>
             <Text style={{ color: flowStatusColor, fontSize: 14 }}>{flowStatus}</Text>
           </View>
         </View>

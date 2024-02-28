@@ -47,11 +47,11 @@ const MyInitiated =({navigation})=>{
         <View style={styles.view}>
           <Text style={styles.word}>申请类型：{getDictName(dictList['applyType'], title.processVars.applyType)}</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>创建时间：{title.created}</Text>
+              <Text style={styles.word}>申请时间：{title.created}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
-  
+
       </View>
     );
   }
@@ -65,7 +65,7 @@ const MyInitiated =({navigation})=>{
   let eventType = ''
   const [example,setExample]=useState({
     instanceStatus: '',//审批状态
-    urgencyDegree: '',//紧急程度      
+    urgencyDegree: '',//紧急程度
     category:'xjsq'
   })
   const [param,setParam]=useState({
@@ -92,13 +92,13 @@ const MyInitiated =({navigation})=>{
       } else{
         Toast.error("信息获取异常")
       }
-    })  
+    })
   }
   const getDict = async () => {
     const dicts = await getDictValueList(['partyLeaveType','flowStatus','applyType','urgencyDegree'])
     setDictList(dicts);
   }
-  
+
   useFocusEffect(
     React.useCallback(() => {
       getDict();
@@ -158,7 +158,7 @@ const MyInitiated =({navigation})=>{
     listRequest(false);
   };
 
-  
+
 const renderLoadMoreView = () => {
     return (
       <View>
@@ -204,7 +204,7 @@ const renderLoadMoreView = () => {
               setExample((old)=>{old.instanceStatus=text;return old;});
               setParam((old)=>{old.example=example;
                 return old;
-              }); 
+              });
               toSearch()
             // }
             }}></PickerItem>
@@ -224,7 +224,7 @@ const renderLoadMoreView = () => {
             }
           }}></PickerItem>
         </View>
-        
+
           <FlatList style={{marginBottom:150}}
               data={resultData}
               renderItem={renderItem}
@@ -241,7 +241,7 @@ const renderLoadMoreView = () => {
               ListFooterComponent={() => renderLoadMoreView()}
               onEndReached={() => loadMoreData()}
           />
-        
+
       </View>
   )
 }
@@ -281,8 +281,8 @@ const styles = StyleSheet.create({
     color: 'red'
   },
   input:{
-    height: 45, 
-    borderColor: '#F0F0F0', 
+    height: 45,
+    borderColor: '#F0F0F0',
     borderWidth: 2,
     padding: 5,
     margin: 16,
@@ -298,9 +298,9 @@ const styles = StyleSheet.create({
     fontSize:1
   },
   pickers:{
-    flexDirection:'row', 
+    flexDirection:'row',
     justifyContent:'space-between',
-    alignItems:'center', 
+    alignItems:'center',
     backgroundColor:'white',
     marginBottom:5
   },

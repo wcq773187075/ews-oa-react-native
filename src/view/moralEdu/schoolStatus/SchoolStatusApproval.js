@@ -42,11 +42,11 @@ const SchoolStatusApproval = ({ route, navigation }) => {
         <View style={styles.view}>
           <Text style={styles.word}>申请类型：{getDictName(dictList['applyType'], title.processVars.applyType)}</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>创建时间：{title.created}</Text>
+              <Text style={styles.word}>申请时间：{title.created}</Text>
               <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
-  
+
       </View>
     );
   }
@@ -63,7 +63,7 @@ const SchoolStatusApproval = ({ route, navigation }) => {
   const [example, setExample] = useState({
     instanceStatus: '',//审批状态
     category: 'xjsq',//事项类型
-    urgencyDegree: '',//紧急程度      
+    urgencyDegree: '',//紧急程度
   })
   const [param, setParam] = useState({
     page: page,
@@ -79,7 +79,7 @@ const SchoolStatusApproval = ({ route, navigation }) => {
         // const inputStr  = route.params.inputStr;
         console.log('子页面收到的：', inputStr)
         toSearch()
-    }    
+    }
   },[inputStr])
 
   const listRequest = (type) => {
@@ -108,7 +108,7 @@ const SchoolStatusApproval = ({ route, navigation }) => {
   }
 
   const getDict = async () => {
-    
+
     const dicts = await getDictValueList(["applyType", "urgencyDegree", "flowStatus"])
     setDictList(dicts);
   }
@@ -245,7 +245,7 @@ const SchoolStatusApproval = ({ route, navigation }) => {
               setExample((old)=>{old.instanceStatus=text;return old;});
               setParam((old)=>{old.example=example;
                 return old;
-              }); 
+              });
               toSearch()
             }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {

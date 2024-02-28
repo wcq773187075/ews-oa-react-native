@@ -64,7 +64,7 @@ const SendMe = ({ route, navigation }) => {
           <Text numberOfLines={1} style={{color:"#888"}} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
 
           <View style={styles.content}>
-            <Text style={{color:"#888"}}>创建时间：{title.created}</Text>
+            <Text style={{color:"#888"}}>申请时间：{title.created}</Text>
             <Text style={{ color: flowStatusColor, fontSize: 14 }}>{flowStatus}</Text>
           </View>
         </View>
@@ -87,7 +87,7 @@ const SendMe = ({ route, navigation }) => {
     itemTitle: '',//标题
     instanceStatus: '',//审批状态
     category: '',//事项类型
-    urgencyDegree: '',//紧急程度      
+    urgencyDegree: '',//紧急程度
   })
   const [param, setParam] = useState({
     page: page,
@@ -161,7 +161,7 @@ const SendMe = ({ route, navigation }) => {
     getDict();
     listRequest();
   }, [])
-  
+
   useFocusEffect(
     React.useCallback(() => {
         getDict();
@@ -172,7 +172,7 @@ const SendMe = ({ route, navigation }) => {
   useEffect(()=>{
     setParam((old) => { old.example = example; return old })
   },[example])
-  
+
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
@@ -262,8 +262,8 @@ const SendMe = ({ route, navigation }) => {
     // flowType事项类型（流程类型）
 
     <View>
-      
-      
+
+
       {/* setParam((old) => { old.example = example; return old }) */}
       <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
       {/* setExample({ ...example, instanceStatus: text }); */}

@@ -11,12 +11,15 @@ import { apiGet, apiPost } from '../../../request/http'
 import Toast from 'react-native-toast-hybrid'
 
 export default function Staging({ navigation }) {
-  // 获取所有的应用
+  // 所有应用不可修改
+  const [noEditAllList, setNoEditAllList] = useState([])
+  // 获取所有的应用  
   const [allList, setAllList] = useState([]);
   const getAllApplication = async () => {
     await apiGet(Api.application.allApp).then((res) => {
       if (res.data.success) {
-        setAllList(res.data.data)
+        setNoEditAllList(res.data.data)
+        // setAllList(res.data.data)
         console.log('全部', JSON.stringify(res.data.data))
       } else {
         Alert.alert(res.data.msg)
@@ -108,6 +111,27 @@ export default function Staging({ navigation }) {
     getAllApplication()
     getCommonApplication()
   }, [])
+
+  // 监听常用应用变化，修改所有应用
+  useEffect(() => {
+    // // 设置allList
+    // let data = []
+    // let newCommonList = [...commonList]
+    // // 常用应用的id数组
+    let newAllList = []
+    let commonListIds = commonList.map(obj=>obj.menuId)
+    console.log('commonListIds:',commonListIds)
+   
+    JSON.parse(JSON.stringify(noEditAllList)).forEach(item=>{
+      let res = item.children.filter(obj=>{ return !commonListIds.includes(obj.menuId)})
+      // console.log('筛选的结果：',res)      
+      item.children=res
+      newAllList.push(item)
+    })
+    // console.log('始终不变：',JSON.stringify(noEditAllList))
+    // console.log('最新的AllList：',JSON.stringify(newAllList))
+    setAllList(newAllList)
+  }, [commonList])
 
   const [isEditMange, setIsEditMange] = useState(false)
   const changeManageToggle = () => {

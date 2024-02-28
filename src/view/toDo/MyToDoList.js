@@ -74,7 +74,7 @@ const MyToDoList = ({ route, navigation }) => {
           <Text numberOfLines={1} style={{ color: "#888" }} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
 
           <View style={styles.content}>
-            <Text style={{ color: "#888" }}>创建时间：{title.created}</Text>
+            <Text style={{ color: "#888" }}>申请时间：{title.created}</Text>
             <Text style={{ color: flowStatusColor, fontSize: 14 }}>{flowStatus}</Text>
           </View>
         </View>
@@ -94,7 +94,7 @@ const MyToDoList = ({ route, navigation }) => {
     itemTitle: '',//标题
     instanceStatus: '',//审批状态
     category: '',//事项类型
-    urgencyDegree: '',//紧急程度      
+    urgencyDegree: '',//紧急程度
   })
   const [param, setParam] = useState({
     page: page,

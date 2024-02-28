@@ -8,6 +8,7 @@ import Api from '../../../request/api/Api';
 import { apiGet, apiPost } from '../../../request/http';
 import { getDictName, getDictValueList } from '../../../request/api/dict';
 import { useFocusEffect } from '@react-navigation/native';
+import { Image } from 'react-native-animatable';
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -22,7 +23,7 @@ export default function My({ navigation }) {
   // 获取用户标签
   const [subject, setSubject] = useState('')
   const [position, setPosition] = useState('')
-
+  const [avatar, setAvatar] = useState('')
   const getTags = (userId) => {
     apiGet(Api.my.tagList + '?userId=' + userId).then(res => {
       console.log('标签结果', res)
@@ -70,6 +71,11 @@ export default function My({ navigation }) {
         let staffType = getDictName(dictValueList['staffType'], userInfo.staffType)
         let politicalStatus = getDictName(dictValueList['politicalStatus'], userInfo.politicalStatus)
         let phone = userInfo['user'].phone
+        // 头像
+        let userAvatar = userInfo.user.avatar
+        if (userAvatar) {
+          setAvatar(userAvatar)
+        }
         // ---------
         let birthPlace = userInfo.birthPlace
         let sex = getDictName(dictValueList['sex'], userInfo.sex)
@@ -138,8 +144,11 @@ export default function My({ navigation }) {
     <ScrollView style={styles.contentBody}>
       <View style={styles.descTopBox}>
         <View style={styles.nameBox}>
-          <View style={styles.leftNameBox}>
-            <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>
+          <View style={styles.leftNameBox}>    
+          {/* <Text>{avatar}</Text> */}
+            {avatar ? 
+            <View style={{borderRadius:10,overflow:'hidden'}}><Image style={{ width: 45, height: 45,borderColor:'#000' }} source={{uri:avatar}} /></View>
+            : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>}
             <Text style={styles.name}>{userName}</Text>
           </View>
           <TouchableOpacity onPress={() => { toEditContact(id) }}>
@@ -152,7 +161,7 @@ export default function My({ navigation }) {
             <Text style={styles.flagIcon} >{'\ue855'}</Text>
             <Text style={styles.flagTitle}>{subject}</Text>
           </View>}
-          {position&&<View style={styles.flagItem}>
+          {position && <View style={styles.flagItem}>
             <Text style={styles.flagIcon} >{'\ue855'}</Text>
             <Text style={styles.flagTitle}>{position}</Text>
           </View>}

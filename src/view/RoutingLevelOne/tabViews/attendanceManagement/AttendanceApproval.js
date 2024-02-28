@@ -28,7 +28,7 @@ const AttendanceApproval = ({ route, navigation }) => {
             degreeColor = '#48ADFD'
             degreeBgColor = '#E0E8FC'
           }
-      
+
           flowStatus = getDictName(dictList['flowStatus'], title.instanceStatus)
           if(title.instanceStatus==='0'){
             // 已退回
@@ -61,7 +61,7 @@ const AttendanceApproval = ({ route, navigation }) => {
           <Text numberOfLines={1} style={{color:"#888"}} ellipsizeMode='tail'>事项类型：{getDictName(dictList['clockInType'], title.category)}</Text>
 
           <View style={styles.content}>
-            <Text style={{color:"#888"}}>创建时间：{title.created}</Text>
+            <Text style={{color:"#888"}}>申请时间：{title.created}</Text>
             <Text style={{ color: flowStatusColor, fontSize: 14 }}>{flowStatus}</Text>
           </View>
         </View>
@@ -81,7 +81,7 @@ const AttendanceApproval = ({ route, navigation }) => {
     const [example, setExample] = useState({
         instanceStatus: '',//审批状态
         category: 'qjsq',//事项类型
-        urgencyDegree: '',//紧急程度      
+        urgencyDegree: '',//紧急程度
     })
     useEffect(()=>{
         console.log('example参数变化', example)
@@ -145,7 +145,7 @@ const AttendanceApproval = ({ route, navigation }) => {
             // console.log('查询参数：param', param)
         })
     }
- 
+
     const getDict = async () => {
 
         const dicts = await getDictValueList(["clockInType", "urgencyDegree", "flowStatus"])
@@ -246,7 +246,7 @@ const AttendanceApproval = ({ route, navigation }) => {
 
             </View>
         )
- 
+
     };
 
     const loadMoreData = () => {
@@ -278,7 +278,7 @@ const AttendanceApproval = ({ route, navigation }) => {
                         old.example = example;
                         return old;
                     });
-                    toSearch() 
+                    toSearch()
                 }}></PickerItem>
                 <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
                     setExample((old) => { old.urgencyDegree = text; return old; });
@@ -367,13 +367,13 @@ const styles = StyleSheet.create({
         color: 'red'
       },
       urgency: {
-    
+
       },
       priority: {
-    
+
       },
-    
-    
+
+
       separator: {
         borderBottomWidth: 1,
         borderBottomColor: '#EAEAEA'
