@@ -119,13 +119,13 @@ export default function Staging({ navigation }) {
     // let newCommonList = [...commonList]
     // // 常用应用的id数组
     let newAllList = []
-    let commonListIds = commonList.map(obj=>obj.menuId)
-    console.log('commonListIds:',commonListIds)
-   
-    JSON.parse(JSON.stringify(noEditAllList)).forEach(item=>{
-      let res = item.children.filter(obj=>{ return !commonListIds.includes(obj.menuId)})
+    let commonListIds = commonList.map(obj => obj.menuId)
+    console.log('commonListIds:', commonListIds)
+
+    JSON.parse(JSON.stringify(noEditAllList)).forEach(item => {
+      let res = item.children.filter(obj => { return !commonListIds.includes(obj.menuId) })
       // console.log('筛选的结果：',res)      
-      item.children=res
+      item.children = res
       newAllList.push(item)
     })
     // console.log('始终不变：',JSON.stringify(noEditAllList))
@@ -171,7 +171,7 @@ export default function Staging({ navigation }) {
 
                     </StagItemEdit>
                   )
-                }) : ''
+                }) : <Text>暂无数据</Text>
               }
             </View>
           </View>
@@ -196,10 +196,11 @@ export default function Staging({ navigation }) {
             allList ? allList.map((item, index) => {
               return <View key={index}>
                 <Text style={styles.stagTitle}>{item.title}</Text>
+                {item.children.length>0 ?
                 <View style={styles.content} >
                   <View style={styles.commonUseContent}>
                     {
-                      item.children ? item.children.map((subItem, subIndex) => {
+                      item.children.length>0 ? item.children.map((subItem, subIndex) => {
                         return (
                           <StagItemEdit
                             key={subItem.menuId}
@@ -219,10 +220,10 @@ export default function Staging({ navigation }) {
                           // <StagItemEdit key={subIndex} img={subItem.img} title={subItem.title} bgcolor={subItem.bgcolor} isEdit={isEditMange} editType={editType.add} id={item.id}></StagItemEdit>
                         )
                       }) : ''
-                    }
-
+                    }                    
                   </View>
                 </View>
+                :<View style={{height:50,flex:1,justifyContent:'center',paddingLeft:20}}><Text style={{color:'#999'}}>暂无数据</Text></View>}
 
               </View>
             }) : ''
