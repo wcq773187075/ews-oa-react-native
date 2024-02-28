@@ -784,6 +784,7 @@ export default function ApplyInfo({navigation, route}) {
                 style={{
                   flex: 1,
                   minHeight: 150,
+                  marginHorizontal:10,
                   borderBottomWidth: 1,
                   borderBottomColor: '#eeeeee',
                 }}
@@ -837,7 +838,8 @@ export default function ApplyInfo({navigation, route}) {
                 placeholder="请输入意见"
                 style={{
                   flex: 1,
-                  minHeight: 150,
+                  minHeight: 120,
+                  marginHorizontal:10,
                   borderBottomWidth: 1,
                   borderBottomColor: '#eeeeee',
                 }}
