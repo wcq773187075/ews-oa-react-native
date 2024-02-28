@@ -6,6 +6,7 @@ import Api from '../../../../request/api/Api';
 import { getDictName,getDictValueList } from '../../../../request/api/dict';
 import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
+import { useFocusEffect } from '@react-navigation/native';
 
 const PartyPublic =(props)=>{
   const type = props.route.params.type;
@@ -64,10 +65,18 @@ const PartyPublic =(props)=>{
       }
     })  
   }
-  useEffect(()=>{
-    getDict();
-    listRequest(true);
-  }, [])
+  // useEffect(()=>{
+  //   getDict();
+  //   listRequest(true);
+  // }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      getDict();
+      listRequest(true);
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
+    }, [])
+  )
   // 传入路由名称，跳转
   const navigationGo = (path, item) => {
     if (path) {

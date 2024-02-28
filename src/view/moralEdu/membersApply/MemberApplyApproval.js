@@ -8,43 +8,25 @@ import PickerItem from '../../component/PickerItem';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
 import { apiPost } from '../../../request/http';
 import Toast from 'react-native-toast-hybrid';
-
+import { getColor } from '../../../request/api/colorSet';
 
 const MemberApplyApproval = ({ route, navigation }) => {
 
   const Item = ({ title }) => {
-    let degreeTip = ''
-    let degreeColor = ''
-    let degreeBgColor = ''
-    let stateColor = '#FF7E00'
-    const degree = getDictName(dictList['urgencyDegree'], title.urgencyDegree)
-    if (degree === '紧急') {
-      degreeTip = '紧急'
-      degreeColor = ' rgba(255,32,32,1)'
-      degreeBgColor = 'rgba(255,234,234,1)'
-    } else if (degree === '优先') {
-      degreeTip = '优先'
-      degreeColor = 'rgba(255,126,0,1)'
-      degreeBgColor = 'rgba(255,244,224,1)'
-    } else {
-      degreeTip = '正常'
-      degreeColor = '#48ADFD'
-      degreeBgColor = '#E0E8FC'
-    }
-    if(title.status=='已通过'||title.status=='已拒绝') {
-      stateColor = '#7B7B7B'
-  }
+    const color = getColor(title,dictList)
     return (
       <View style={styles.item}>
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
-          <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text>
+          <View style={[{ backgroundColor: color.degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
+            <Text style={[{ color: color.degreeColor, fontSize: 12, textAlign: 'center' }]} >{color.degreeTip}</Text>
+          </View>
         </View>
         <View style={styles.view}>
           <Text style={styles.word}>申请类型：团员申请</Text>
           <View style={styles.content}>
               <Text style={styles.word}>申请时间：{title.created}</Text>
-              <Text style={{fontSize:14, color:stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
+              <Text style={{fontSize:14, color:color.stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
           </View>
         </View>
   
