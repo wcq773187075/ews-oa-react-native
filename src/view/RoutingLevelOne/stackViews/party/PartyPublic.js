@@ -7,6 +7,7 @@ import { getDictName,getDictValueList } from '../../../../request/api/dict';
 import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
 import { useFocusEffect } from '@react-navigation/native';
+import Storage from '../../../../Storage';
 
 const PartyPublic =(props)=>{
   const type = props.route.params.type;
@@ -17,9 +18,13 @@ const PartyPublic =(props)=>{
   const [resultData, setResultData] = useState([])
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
+  const [example, setExample] = useState({
+    creator: ''
+  })
   const [param,setParam]=useState({
     page:page,
     size:10,
+    example:example,
     query:[
       {
         fieldName:'type',
@@ -27,11 +32,15 @@ const PartyPublic =(props)=>{
         value: type
       }
     ],
-    sorters:[{
-      property:'created',
-      direction: 'DESC'
-    }]
+    // sorters:[{
+    //   property:'created',
+    //   direction: 'DESC'
+    // }]
   })
+  const getUserInfo = async ()=>{
+    let userInfo = await Storage.get('userInfo')
+    userId = userInfo.username;
+  }
   const getDict = async () => {
     const dicts = await getDictValueList(['partyPublicType'])
     setDictList(dicts);
@@ -49,7 +58,12 @@ const PartyPublic =(props)=>{
       </View>
     );
   }
-  const listRequest=(type)=>{
+  const listRequest=async(type)=>{
+    await getUserInfo();
+    setExample((old)=>{old.creator=userId;return old})
+    setParam((old)=>{old.example=example;
+      return old;
+    }); 
     apiPost(Api.party.publicList, param).then((res)=>{
       if(res.data.success){
         if(type) {
