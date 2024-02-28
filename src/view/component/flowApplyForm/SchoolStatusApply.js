@@ -170,14 +170,62 @@ const SchoolStatusApply = forwardRef((props, ref) => {
   const handleFormData = () => {
     const classInfo = JSON.parse(formValue.className)
     formValue.className = classInfo.className
-    const studentInfo = JSON.parse(formValue.studentName)
-    formValue.studentName = studentInfo.name
+    if(applyType==='out'){
+      const studentInfo = JSON.parse(formValue.studentName)
+      formValue.studentName = studentInfo.name
+    }
     let params = {...formValue};
+    console.log('2222222222222222222222222222'+JSON.stringify(formValue))
     return params;
   };
   function OutForm(){
     return (
         <View>
+          <FormSelectItem
+                      data={formValue.grade}
+                      items={gradeList}
+                      label="选择年级"
+                      type="select"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={(text) => {
+                        if(text!=null&&(text!='null')){
+                            const obj = JSON.parse(text)
+                            setFormValue({...formValue, classId: '', grade:text, studentId:'',className:null,studentName:null});
+                            gradeClass(obj.id);
+                        }
+                      }}
+                    />
+                    <FormSelectItem
+                      data={formValue.className}
+                      items={classList}
+                      label="选择班级"
+                      type="select"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                        if(text!=null&&(text!='null')){
+                            const classInfo = JSON.parse(text);
+                            setFormValue({...formValue, classId: classInfo.id, className:text, studentId:'',studentName:null});
+                            classStudent(classInfo.id);
+                        }
+                      }}
+                    />
+                <FormSelectItem
+                      data={formValue.studentName}
+                      items={studentList}
+                      label="学生姓名"
+                      type="select"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                        if(text!=null&&(text!='null')){
+                            const obj = JSON.parse(text)
+                            setFormValue({...formValue, studentId: obj.id, studentName:text});
+                        }
+                      }}
+                    />
+                
         <FormSelectItem
                       data={formValue.inSchool}
                       label="转入学校"
@@ -216,6 +264,48 @@ const SchoolStatusApply = forwardRef((props, ref) => {
   function InForm(){
     return (
         <View>
+<FormSelectItem
+                      data={formValue.studentName}
+                      label="学生姓名"
+                      type="text"
+                      require={false}
+                      spliteLine={true}
+                      onChangeText={text => {
+                        if(text!=null&&(text!='null')){
+                            setFormValue({...formValue, studentName: text});
+                        }
+                      }}
+                    />
+<FormSelectItem
+                      data={formValue.grade}
+                      items={gradeList}
+                      label="转入年级"
+                      type="select"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={(text) => {
+                        if(text!=null&&(text!='null')){
+                            const obj = JSON.parse(text)
+                            setFormValue({...formValue, classId: '', grade:text, className:null});
+                            gradeClass(obj.id);
+                        }
+                      }}
+                    />
+                    <FormSelectItem
+                      data={formValue.className}
+                      items={classList}
+                      label="转入班级"
+                      type="select"
+                      require={true}
+                      spliteLine={true}
+                      onChangeText={text => {
+                        if(text!=null&&(text!='null')){
+                            const classInfo = JSON.parse(text);
+                            setFormValue({...formValue, classId: classInfo.id, className:text, });
+                            // classStudent(classInfo.id);
+                        }
+                      }}
+                    />
             <FormSelectItem
                       data={formValue.outSchool}
                       label="转出学校"
@@ -295,70 +385,20 @@ const SchoolStatusApply = forwardRef((props, ref) => {
         <ScrollView style={styles.container}>
             <View style={styles.empty} />
             <View>
-            <FormSelectItem
-                      data={formValue.applyType}
-                      items={dictWithLabel(dictList['applyType'])}
-                      label="申请类型"
-                      type="select"
-                      require={true}
-                      onChangeText={(text) => {
-                          setFormValue({...formValue, applyType:text});
-                          setApplyType(text)
-                      }}
-                    />
-                    <View style={styles.empty} />
-                    <FormSelectItem
-                      data={formValue.grade}
-                      items={gradeList}
-                      label="选择年级"
-                      type="select"
-                      require={true}
-                      spliteLine={true}
-                      onChangeText={(text) => {
-                        if(text!=null&&(text!='null')){
-                            const obj = JSON.parse(text)
-                            setFormValue({...formValue, classId: '', grade:text, studentId:'',className:null,studentName:null});
-                            gradeClass(obj.id);
-                        }
-                      }}
-                    />
-                    <FormSelectItem
-                      data={formValue.className}
-                      items={classList}
-                      label="选择班级"
-                      type="select"
-                      require={true}
-                      spliteLine={true}
-                      onChangeText={text => {
-                        if(text!=null&&(text!='null')){
-                            const classInfo = JSON.parse(text);
-                            setFormValue({...formValue, classId: classInfo.id, className:text, studentId:'',studentName:null});
-                            classStudent(classInfo.id);
-                        }
-                      }}
-                    />
-                <FormSelectItem
-                      data={formValue.studentName}
-                      items={studentList}
-                      label="学生姓名"
-                      type="select"
-                      require={true}
-                      spliteLine={true}
-                      onChangeText={text => {
-                        if(text!=null&&(text!='null')){
-                            const obj = JSON.parse(text)
-                            setFormValue({...formValue, studentId: obj.id, studentName:text});
-                        }
-                      }}
-                    />
-                
-                {/* -------------------------转出 */}
+              <FormSelectItem
+                data={formValue.applyType}
+                items={dictWithLabel(dictList['applyType'])}
+                label="申请类型"
+                type="select"
+                require={true}
+                spliteLine={true}
+                onChangeText={(text) => {
+                    setFormValue({...formValue, applyType:text});
+                    setApplyType(text)
+                }}
+              />
                 {applyType==='out'&&<OutForm></OutForm>}
                 {applyType==='in'&&<InForm></InForm>}
-
-                                
-                {/* ---------------------转入 */}
-                
             </View>
             {/* -----------------------------------转出结束 */}
             <View style={styles.empty} />
