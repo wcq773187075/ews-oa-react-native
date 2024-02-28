@@ -765,7 +765,8 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible,route}) {
   // },[route])
 
   return (
-    <ScrollView>
+    
+    <ScrollView >
       {/* 顶部月份切换 */}
       <View style={stylesMonthlyStatistics.top}>
         <TouchableOpacity
@@ -948,7 +949,7 @@ export default function Statistics({navigation,route}) {
 const styles = StyleSheet.create({
   topControl: {
     // height: 195,
-    minHeight: screenHeight - 84,
+    minHeight: screenHeight - 64,
     backgroundColor: '#fff',
     borderRadius: 5,
     marginBottom: 10,
@@ -1125,6 +1126,7 @@ const stylesMonthlyStatistics = StyleSheet.create({
     backgroundColor: 'white',
     marginLeft: 10,
     marginRight: 10,
+    marginBottom:50
   },
   beOnDutyTop: {
     height: 58,
