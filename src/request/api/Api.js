@@ -25,7 +25,7 @@ export default Api = {
         // 所有应用        
         allApp: apiPre + 'mobile/menu/getMenus',
         // 保存常用应用
-        saveAllApps: apiPre + 'person/app/saveAllApps',
+        saveAllApps: apiPre + 'person/app/saveAllApps?mobile=true',
         // 常用应用
         commonApps: apiPre + 'person/app/list'
     },
