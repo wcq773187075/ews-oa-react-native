@@ -47,7 +47,12 @@ const MEActiveDetail = ({ route }) => {
             contentModel: HTMLContentModel.block
         })
     };
-
+    const tagsStyles = {
+        body: {
+          whiteSpace: 'pre-wrap',
+          color: 'gray'
+        },
+      };
     return (
 
         <SafeAreaView edges={['bottom']}>
@@ -66,8 +71,9 @@ const MEActiveDetail = ({ route }) => {
             <ScrollView>
                 <View style={styles.detail}>
 
-                    {/* <MyHtml data={data.content} style={{}}></MyHtml> */}
-                    <HTML renderersProps={renderersProps} customHTMLElementModels={customHTMLElementModels} contentWidth={Dimensions.get('window').width} source={{ html:data.content }} />
+                    <MyHtml data={data.content} height={0}></MyHtml>
+                    {/* <HTML renderersProps={renderersProps}  enableExperimentalHtmlParser={true}
+                    tagsStyles={tagsStyles} customHTMLElementModels={customHTMLElementModels} contentWidth={Dimensions.get('window').width} source={{ html:data.content }} /> */}
 
                 </View>
 

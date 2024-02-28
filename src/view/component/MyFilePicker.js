@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect} from 'react';
-import { View, TouchableOpacity, Text } from 'react-native';
+import { View, TouchableOpacity, Text, Dimensions } from 'react-native';
 import Modal from 'react-native-modal';
+import SpliteLine from './SpliteLine';
 const MyFilePicker = ({value,placeholder,onConfirm,style,fontStyle,items=[]}) => {
     const [isPickerVisible, setIsPickerVisible] = useState(false);
     const [selectValue, setSelectValue] = useState(value);
@@ -27,17 +28,19 @@ const MyFilePicker = ({value,placeholder,onConfirm,style,fontStyle,items=[]}) =>
             {/* 使用Modal包裹日期选择器 */}
             <Modal isVisible={isPickerVisible} onBackdropPress={hideDatePicker} style={{ margin: 0 }}>
                 <View style={{ backgroundColor: '#fff', padding: 0, position: 'absolute', bottom: 0, right: 0, left: 0 }}>
-                    <View style={{height:300,alignItems:"center",justifyContent:'center'}} >
+                    <View style={{height:220,alignItems:"center",justifyContent:'center',paddingBottom:20}} >
                     {
                         items.length>0&&items.map(item=>{
-                            return<TouchableOpacity key={item.value} style={{padding:10,margin:10}} onPress={()=>{
+                            return<TouchableOpacity style={{width:Dimensions.get('window').width,alignItems:'center',justifyContent:'center',borderBottomColor:"#eee",borderBottomWidth:1,padding:20}} key={item.value} onPress={()=>{
                                 // setIsDatePickerVisible(false)
                                 onConfirm(item.value,setIsPickerVisible)}
                                 } >
 
-                              <Text style={{fontSize:18}}>{item.label}</Text>
+                              <Text style={{fontSize:18,textAlign:'center'}}>{item.label}</Text>
+                             
 
                             </TouchableOpacity>
+                            
                         }
                         )
 

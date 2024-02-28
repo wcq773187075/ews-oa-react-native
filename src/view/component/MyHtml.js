@@ -8,11 +8,11 @@ import { WebView } from 'react-native-webview';
 const MyHtml = ({data,height=Dimensions.get('window').height*0.63}) => {
 
 // 使用StyleSheet.create创建最终样式
-const [webViewHeight, setWebViewHeight] = useState(0);
+const [webViewHeight, setWebViewHeight] = useState(height);
 
   const onMessage = (event) => {
     if (event.nativeEvent.data && !isNaN(event.nativeEvent.data)) {
-      setWebViewHeight(Number(event.nativeEvent.data)*0.4);
+      setWebViewHeight(Number(event.nativeEvent.data));
     }
   };
 
@@ -30,9 +30,9 @@ const [webViewHeight, setWebViewHeight] = useState(0);
       // style={{height:Dimensions.get('window').height*0.6}}
       originWhitelist={['*']}
       javaScriptEnabled={true}
-      style={{ minHeight: height}}
-      // injectedJavaScript={injectedScript}
-      // onMessage={onMessage}
+      style={{ height: webViewHeight}}
+      injectedJavaScript={injectedScript}
+      onMessage={onMessage}
       source={{ html: '<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>'+
       '<link href="https://oadev.ewsoftware.cn/app/css/quill.bubble.css" rel="stylesheet">'+
       '<link href="https://oadev.ewsoftware.cn/app/css/quill.core.css" rel="stylesheet">'+
