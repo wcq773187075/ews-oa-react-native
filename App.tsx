@@ -10,7 +10,7 @@ import {
   TouchableWithoutFeedback,
   View
 } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, useFocusEffect } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 // 路由引入start
@@ -204,6 +204,7 @@ function App() {
 
 
   }, []);
+
 
   // 一级路由配置tabs页面
   function RoutingLevelOneTabs() {
@@ -993,7 +994,7 @@ function App() {
     );
   }
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+
     <SafeAreaView style={[styles.box]}>
       {Platform.OS != 'ios' && (
         <StatusBar
@@ -1494,7 +1495,7 @@ function App() {
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>
-    </TouchableWithoutFeedback>
+  
   );
 }
 
