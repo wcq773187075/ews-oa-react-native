@@ -349,7 +349,7 @@ export default function ApplyAdd({navigation, route}) {
     <View style={{flex:1}}>
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
-        <KeyboardAvoidingView behavior="position"  style={{ flex: 1 }}>
+        {/* <KeyboardAvoidingView behavior='padding'  style={{ flex: 1 }}> */}
 
         <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height}}>
           {/* 紧急程度 */}
@@ -383,7 +383,7 @@ let files =val.map(e=>{return e.file});
             handleDeleteUser={handleDeleteUser}
             processDefRecord={processDefRecord}></ApprovalProcess>
         </View>
-        </KeyboardAvoidingView>
+        {/* </KeyboardAvoidingView> */}
 
 
         {/* 表单end */}
