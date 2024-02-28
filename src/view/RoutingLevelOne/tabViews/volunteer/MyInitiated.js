@@ -6,6 +6,8 @@ import Api from '../../../../request/api/Api';
 import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
 import { useFocusEffect } from '@react-navigation/native';
+import Storage from '../../../../Storage';
+
 
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
@@ -34,12 +36,25 @@ const MyInitiated =({navigation})=>{
   const [resultData, setResultData] = useState([])
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
+  const [example, setExample] = useState({
+    creator: ''
+  })
   const [param,setParam]=useState({
     page:page,
     size:10,
     query:[],
+    example:example
   })
-  const listRequest=(type)=>{
+  const getUserInfo = async ()=>{
+    let userInfo = await Storage.get('userInfo')
+    userId = userInfo.username;
+  }
+  const listRequest=async(type)=>{
+    await getUserInfo();
+    setExample((old)=>{old.creator=userId;return old})
+    setParam((old)=>{old.example=example;
+      return old;
+    }); 
     apiPost(Api.party.volunteerList+"?status=", param).then((res)=>{
       if(res.data.success){
         if(type) {
