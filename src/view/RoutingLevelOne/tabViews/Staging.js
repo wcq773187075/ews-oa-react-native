@@ -34,7 +34,13 @@ export default function Staging({ navigation }) {
     size: 200,
     example: {
       mobileApp: true
-    }
+    },
+    sorters:[
+      {
+        "property": "sort",
+        "direction": "ASC"
+      }
+    ]
   })
   const getCommonApplication = async () => {
     await apiPost(Api.application.commonApps, param).then(res => {

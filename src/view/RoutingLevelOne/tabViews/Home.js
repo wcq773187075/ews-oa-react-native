@@ -239,7 +239,13 @@ export default function Home({ navigation, route }) {
     size: 200,
     example: {
       mobileApp: true
-    }
+    },
+    sorters:[
+      {
+        "property": "sort",
+        "direction": "ASC"
+      }
+    ]
   })
   const getCommonApplication = async () => {
     await apiPost(Api.application.commonApps, param).then(res => {
