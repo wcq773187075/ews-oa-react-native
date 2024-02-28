@@ -13,7 +13,7 @@
 // import RoutingLevelOneTabs from
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image } from 'react-native';
+import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image, TouchableWithoutFeedback, Keyboard } from 'react-native';
 import axios from 'react-native-axios';
 import { BASE_URL, apiGet } from '../../../request/http'
 import CryptoJS from "crypto-js"
@@ -121,7 +121,7 @@ export default function Login({ navigation }) {
         }
     }
     return (
-        <View style={styles.bodyBox} >
+        <TouchableWithoutFeedback style={styles.bodyBox} onPress={()=>{Keyboard.dismiss();}} >
             <ImageBackground source={require('../../../assets/img/loginBg.png')} style={{ flex: 1, padding: 20, justifyContent: "center" }}>
 
                 <View style={styles.titleBox}>
@@ -164,7 +164,7 @@ export default function Login({ navigation }) {
                     <Text style={styles.copyRightName}>东营市胜利第一初级中学</Text>
                 </View>
             </ImageBackground>
-        </View>
+        </TouchableWithoutFeedback>
     );
 };
 
