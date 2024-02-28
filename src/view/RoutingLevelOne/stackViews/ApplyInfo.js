@@ -647,7 +647,21 @@ export default function ApplyInfo({navigation, route}) {
           <ApplyFlowDetail
             data={applyFlowData}
             dictList={dictList}></ApplyFlowDetail>
+            
         </View>
+
+        {/* 撤销时，给个撤销意见 */}
+            {detail.cancelTime?(<View style={{padding:10,marginTop:10,marginBottom:50,backgroundColor:'white'}}>
+              <View style={{display:'flex',flexDirection:'row',justifyContent:'space-between'}}>
+              <Text style={{color:'red'}}>取消意见：</Text>
+
+              <Text style={{color:'red',flex:1}}>{detail.cancelReason}</Text>
+
+
+              </View>
+              <Text style={{marginTop:5}}>取消时间：{detail.cancelTime}</Text>
+            </View>):null}
+            
         </KeyboardAvoidingView>
       </ScrollView>
      <SafeAreaView  style={styleSubmitButton.container} edges={['bottom']}>
