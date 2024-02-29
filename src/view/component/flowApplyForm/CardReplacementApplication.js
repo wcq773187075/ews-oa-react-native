@@ -163,7 +163,13 @@ const [infoData, setInfoData] = useState({
    * 当补卡日期改变，调用接口获取补卡班次列表
    */
   const onReplaceDateChange = async (text)=>{
-    setFormValue({...formValue, replaceDate: text});
+    // 并且要把补卡班次删了
+    setFormValue({...formValue, replaceDate: text,
+      abnormalTime:undefined,
+      normalTime:undefined,
+      replaceClockId:undefined,
+      tempAbnormalTime:null,
+    });
     let date = format(text, 'yyyy-MM-dd')
     const res = await getReplaceClock(date)
     if(res.data.success){
@@ -175,7 +181,7 @@ const [infoData, setInfoData] = useState({
       }
 
       res.data.data.forEach(item=>{
-        item.label = item.realClockTime?(item.realClockTime + clockTypes[item.clockType] + item.replaceClockType):clockTypes[item.clockType] + item.replaceClockType
+        item.label = item.realClockTime?(item.realClockTime + clockTypes[item.clockType] + item.replaceClockType+'(应'+item.clockTime+clockTypes[item.clockType]+')'):clockTypes[item.clockType] + item.replaceClockType+'(应'+item.clockTime+clockTypes[item.clockType]+')'
         item.value = JSON.stringify(item)
       })
 

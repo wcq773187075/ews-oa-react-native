@@ -90,7 +90,7 @@ const SendMe = ({ route, navigation }) => {
   })
   const [param, setParam] = useState({
     page: page,
-    size: 5,
+    size: 10,
     query: [],
     sorters: [
       {
@@ -120,10 +120,10 @@ const SendMe = ({ route, navigation }) => {
         // console.log('已处理查询结果：', res.data.data.result)
         if (type) {
           const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 5) setHasMoreData(false)
+          if (finalData.length < 10) setHasMoreData(false)
           setResultData((old) => { return finalData; });
         } else {
-          if (res.data.data.total > 5) { setHasMoreData(true) } else { setHasMoreData(false) }
+          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
           setResultData((old) => { return res.data.data.result; });
         }
       } else {
