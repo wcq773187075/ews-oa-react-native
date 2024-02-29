@@ -9,7 +9,7 @@ import { apiPost } from '../../../request/http';
 
 // Api.notice.noticeList
 
-  let connection;
+let connection;
 import notifee, {
   AndroidImportance,
   EventType
@@ -118,7 +118,7 @@ export default function Home({ navigation, route }) {
   //初始化websocket
   const initWebsocket = (userInfo) => {
     console.log('userID:', userInfo.id);
-    connection=null;
+    connection = null;
     connection = new WebSocket('wss://oadev.ewsoftware.cn/message/mobile/' + userInfo.id)
     connection.onopen = function (event) {
       console.log(event)
@@ -148,12 +148,12 @@ export default function Home({ navigation, route }) {
       connectStatus = false;
       console.log("连接已断开！")
       setTimeout(() => {
-        
+
         initWebsocket(userInfo);
       }, 5000);
     }
     connection.onerror = (event) => {
-       console.log(event);
+      console.log(event);
       connectStatus = false;
       console.log("服务连接异常")
       // setTimeout(()=>{
@@ -241,7 +241,7 @@ export default function Home({ navigation, route }) {
     example: {
       mobileApp: true
     },
-    sorters:[
+    sorters: [
       {
         "property": "sort",
         "direction": "ASC"
@@ -303,7 +303,7 @@ export default function Home({ navigation, route }) {
 
         {/* 公告 */}
         <View style={styles.noticeBox}>
-          <View style={styles.noticeTag}><Text style={{ textAlign: 'center', color: ' rgba(238,48,48,1)',fontWeight:'bold'}}>公告</Text></View>
+          <View style={styles.noticeTag}><Text style={{ textAlign: 'center', color: ' rgba(238,48,48,1)', fontWeight: 'bold' }}>公告</Text></View>
           <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => {
             if (newNotice.id) {
               navigation.navigate('NoticeDetail', { id: newNotice.id })
@@ -362,7 +362,7 @@ export default function Home({ navigation, route }) {
           <View style={styles.msgBox}>
             {
               messageList && messageList.map(item => {
-                return <TouchableOpacity key={item.data.processInstanceId+"-"+item.data.taskId} onPress={() => navigation.navigate('ApplyInfo', {
+                return <TouchableOpacity key={item.data.processInstanceId + "-" + item.data.taskId} onPress={() => navigation.navigate('ApplyInfo', {
                   id: item.data.processInstanceId,
                   taskId: item.data.taskId,
                   category: 'hdqj',
@@ -425,7 +425,7 @@ export default function Home({ navigation, route }) {
         </View>
         {/* 党务、德育、教学、教师、安全、总务。。。 */}
         <View style={[styles.bottomBox]}>
-          <HomeMaterialTabs></HomeMaterialTabs>
+          <HomeMaterialTabs navigation={navigation}></HomeMaterialTabs>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -462,11 +462,11 @@ const styles = StyleSheet.create({
   noticeTag: {
     width: 40,
     height: 19,
-   
+
     backgroundColor: 'rgba(255,227,227,1)',
     fontSize: 12,
-    justifyContent:'center',
-    alignItems:'center',
+    justifyContent: 'center',
+    alignItems: 'center',
     lineHeight: 19,
     borderRadius: 3
   },
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
   },
   tabTiitle: {
     fontSize: 14,
-    fontWeight:'500',
+    fontWeight: '500',
     color: '#000000',
     marginTop: 7,
   },
@@ -558,12 +558,12 @@ const styles = StyleSheet.create({
   },
   msgTitle: {
     color: '#666',
-    lineHeight:22,
+    lineHeight: 22,
     flex: 1
   },
   msgDate: {
     fontSize: 13,
-    color:'#666'
+    color: '#666'
   },
   // 常用
   commonUseTitleBox: {
@@ -616,8 +616,6 @@ const styles = StyleSheet.create({
     marginTop: 7
   },
   bottomBox: {
-    minHeight: 360,
-    marginBottom: 20,
     borderRadius: 5,
   }
 
