@@ -127,7 +127,7 @@ const TopTab = createMaterialTopTabNavigator();
 
 // 日统计流程图
 function FlowProcess({clockInfoList}) {
-  // none 未打卡   beLate 迟到 early 早退 normal 正常 notYet 未到
+  // missing 未打卡   beLate 迟到 early 早退 normal 正常 notYet 未到
   const navigation = useNavigation();
 
   const handleError = data => {
@@ -154,7 +154,7 @@ function FlowProcess({clockInfoList}) {
 			"realClockTime": "",
 			"type": "in",
 			"clockTime": "13:30",
-			"status": "none"
+			"status": "missing"
 		}, {//早退
 			"realClockTime": "16:00",
 			"type": "out",
@@ -255,7 +255,7 @@ function FlowProcess({clockInfoList}) {
           </View>
         </View>
       ),
-      none: (
+      missing: (
         <View>
           <View style={stylesFlowProcess.title}>
             <Text style={stylesFlowProcess.titleLeft}>{clockInfo.clockTime}</Text>
@@ -544,23 +544,23 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible,route}) {
   // 页面详情信息
   const [pageInfo, setPageInfo] = useState({
     countByDay: {
-      normal: 5,
-      abnormal: 2,
+      normal: 1,
+      abnormal: 1,
     },
     countByTimes: {
-      normal: 25,
-      beLate: 2,
-      none: 5,
-      early: 2,
+      normal: 0,
+      beLate: 0,
+      missing: 0,
+      early: 0,
     },
     applyCount: {
-      businessTrip: 5,
-      leave: 2,
-      outside: 2,
-      replace: 2,
+      businessTrip: 0,
+      leave: 0,
+      outside: 0,
+      replace: 0,
     },
     onDutyCount: {
-      count: '11/12',
+      count: '0/0',
     },
   });
 
@@ -658,12 +658,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible,route}) {
     // toggleLoadingVisible(false)
 
     if (res.data.success) {
-      console.log(
-        '请求数据成功',
-        types[type],
-        dateArea,
-        JSON.stringify(res.data.data),
-      );
+      setPageInfo(res.data.data)
     } else {
       Toast.error(res.data.msg);
     }
@@ -855,7 +850,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible,route}) {
             <Text style={{color: '#888888'}}>早退/次</Text>
           </View>
           <View style={stylesMonthlyStatistics.clockStaticItem}>
-            <Text style={{color: '#FF6D6D'}}>{pageInfo.countByTimes.none}</Text>
+            <Text style={{color: '#FF6D6D'}}>{pageInfo.countByTimes.missing}</Text>
             <Text style={{color: '#888888'}}>缺卡/次</Text>
           </View>
         </View>
