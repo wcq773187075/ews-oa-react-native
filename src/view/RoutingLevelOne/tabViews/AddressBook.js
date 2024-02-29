@@ -47,7 +47,7 @@ export default function AddressBook({navigation}) {
 
   const [callData, setCallData] = useState([])
   const [crumbs, setCrumbs] = useState([
-    { name: '总览', dept: true, num: 0, id: '', }
+    { name: '通讯录', dept: true, num: 0, id: '', }
   ])
   //点击树节点后，面包屑更改 
   const toSetCrumb = (item) => {
@@ -94,17 +94,16 @@ export default function AddressBook({navigation}) {
             crumbs ? crumbs.map((item, index) => {
               return <TouchableOpacity key={item.id} onPress={() => { changeDataByCrumb(item) }} style={styles.curmbItem}>
                 <Text style={styles.crumb}>{item.name}</Text>
-                <Text style={styles.crumbIcon}>{'>'}</Text>
+                {index!==crumbs.length-1&&<Text style={styles.crumbIcon}>{'>'}</Text>}
               </TouchableOpacity>
             }) : ''
           }
-          <Text>通讯录</Text>
         </View>
 
       </View>
       <ScrollView style={[styles.contentBox]}>
         {
-          callData ? callData.map((item, index) => {
+          callData.length>0 ? callData.map((item, index) => {
             if (item.dept) {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toSetCrumb(item) }}>
@@ -121,7 +120,7 @@ export default function AddressBook({navigation}) {
               </View>
             }
 
-          }) : ''
+          }) : <View style={{marginTop:20}}><Text style={{textAlign:'center'}}>暂无数据</Text></View>
         }
       </ScrollView>
     </SafeAreaView>
