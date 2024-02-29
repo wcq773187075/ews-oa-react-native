@@ -16,10 +16,18 @@ import {Dimensions, StatusBar} from 'react-native';
 import {getDictValueList} from '../../../../request/api/dict';
 import { getAbnormalClockDetail,getApplyDetail,getOnDutyDetail } from '../../../../request/api/attendanceManagement';
 import Toast from 'react-native-toast-hybrid';
+import { parse, format } from 'date-fns';
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
 const TopTab = createMaterialTopTabNavigator();
+
+// 格式化展示日期
+const formatListDate = (date)=>{
+  const parsedDate = parse(date, 'yyyy-MM-dd', new Date());
+const formattedDate = format(parsedDate, 'M月d日');
+return formattedDate
+}
 
 // 上下班打卡
 function DailyStatistics(props) {
@@ -138,7 +146,7 @@ function DailyStatistics(props) {
             {list.length?list.map(item=>{
               return (<View style={stylesDaily.listItem} key={item.date}>
                 <Text style={{color: '#101010',flex:1}} numberOfLines={1} ellipsizeMode='tail'>
-                  {item.date}
+                  {formatListDate(item.date)}
                   <Text numberOfLines={1} ellipsizeMode='tail' style={{color: item.type == 'abnormal'?'#ff1313':'black'}}>-{item.info}</Text>
 
                 </Text>
@@ -262,7 +270,7 @@ function WeeklyStatistics(props) {
             <View style={stylesDaily.listItem}>
             
               {list.length?(list.map(item=>{
-              return (<Text key={item.date} style={{color: '#101010'}}>{item.date}-{item.info}</Text>)
+              return (<Text key={item.date} style={{color: '#101010'}}>{formatListDate(item.date)}-{item.info}</Text>)
             })):null}
               
             </View>
@@ -318,7 +326,7 @@ function MonthlyStatistics(props) {
           <View>
             {list.length?(list.map((item)=>{
               return <View key={item.date} style={stylesDaily.listItem}>
-              <Text style={{color: '#101010'}}>{item.date}-{item.info}</Text>
+              <Text style={{color: '#101010'}}>{formatListDate(item.date)}-{item.info}</Text>
             </View>
             })):null}
             
