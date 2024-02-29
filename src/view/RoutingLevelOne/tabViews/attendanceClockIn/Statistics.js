@@ -134,7 +134,7 @@ function FlowProcess({clockInfoList}) {
     navigation.navigate('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
-      backPath: '日统计',
+      backPath: 'Home',
     });
   };
 
