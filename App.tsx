@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   Alert,
   Button,
+  Dimensions,
   Keyboard,
   Platform,
   StatusBar,
@@ -418,24 +419,6 @@ function App() {
     return (
       <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
         <Tab.Screen
-          name="MyInitiatedOrganizationalLifeTab"
-          component={MyInitiatedOrganizationalLifeTab}
-          options={{
-            title: '我发起的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
           name="InviteMeOrganizationalLifeTab"
           component={InviteMeOrganizationalLifeTab}
           options={{
@@ -471,17 +454,9 @@ function App() {
             ),
           }}
         />
-      </Tab.Navigator>
-    );
-  }
-
-  // 志愿服务tabs页面
-  function VolunteerTabs() {
-    return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
         <Tab.Screen
-          name="MyInitiatedVolunteerTab"
-          component={MyInitiatedVolunteerTab}
+          name="MyInitiatedOrganizationalLifeTab"
+          component={MyInitiatedOrganizationalLifeTab}
           options={{
             title: '我发起的',
             headerShown: false,
@@ -497,6 +472,14 @@ function App() {
             ),
           }}
         />
+      </Tab.Navigator>
+    );
+  }
+
+  // 志愿服务tabs页面
+  function VolunteerTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
         <Tab.Screen
           name="InviteMeVolunteerTab"
           component={InviteMeVolunteerTab}
@@ -529,6 +512,24 @@ function App() {
                   color: focused ? '#007EFF' : '#ccc',
                 }}>
                 {'\ue736'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MyInitiatedVolunteerTab"
+          component={MyInitiatedVolunteerTab}
+          options={{
+            title: '我发起的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
               </Text>
             ),
           }}
@@ -799,10 +800,13 @@ function App() {
   function PartyPublicTabs() {
     return (
       <TopTab.Navigator
+        
         screenOptions={{
-          tabBarLabelStyle: { fontSize: 10 },
+          tabBarLabelStyle: { fontSize: 15 },
           tabBarActiveTintColor: '#007EFF',
           tabBarInactiveTintColor: '#999',
+          tabBarScrollEnabled:true,
+          tabBarItemStyle:{width:Dimensions.get('window').width*0.28}
         }}>
         <TopTab.Screen
           name="党员发展"
