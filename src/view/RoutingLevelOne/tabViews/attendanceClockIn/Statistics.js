@@ -59,6 +59,23 @@ const RingChart = ({normal, abnormal}) => {
       arc: {cornerRadius: 5},
     },
   ]);
+
+  useEffect(()=>{
+    setData([
+      {
+        key: 2,
+        value: normal,
+        svg: {fill: '#007af6'},
+        arc: {cornerRadius: 5},
+      },
+      {
+        key: 1,
+        value: abnormal,
+        svg: {fill: '#ff6d6d'},
+        arc: {cornerRadius: 5},
+      },
+    ])
+  },[normal,abnormal])
   return (
     <View style={{position: 'relative', height: 240, with: 240}}>
       <PieChart
@@ -544,8 +561,8 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible,route}) {
   // 页面详情信息
   const [pageInfo, setPageInfo] = useState({
     countByDay: {
-      normal: 1,
-      abnormal: 1,
+      normal: 0,
+      abnormal: 0,
     },
     countByTimes: {
       normal: 0,
