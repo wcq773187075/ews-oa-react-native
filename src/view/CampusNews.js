@@ -6,6 +6,7 @@ import { apiPost } from '../request/http';
 import SpliteLine from './component/SpliteLine';
 import BottomLine from './component/BottomLine';
 import Api from '../request/api/Api';
+import SearchInput from './component/SearchInput';
 
 const CampusNews = ({ route, navigation }) => {
 
@@ -159,22 +160,12 @@ const CampusNews = ({ route, navigation }) => {
   }
 
   return (
-    <View>
-      <View style={styles.search}>
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          // autoFocus={true}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          // placeholderTextColor="#6435c9"// = hint color
-          underlineColorAndroid='transparent'// 下划线透明
-          onSubmitEditing={() => {
+    <View style={{flex:1}}>
+      <SearchInput  onSubmitEditing={() => {
             toSearch();
           }}
           // setQuery({...query,value:inputValue})
-          onChangeText={(inputValue) => {console.log(inputValue);updateQuery(inputValue)} }
-        ></TextInput>
-      </View>
+          onChangeText={(inputValue) => {console.log(inputValue);updateQuery(inputValue)} }></SearchInput>
 
       <FlatList
         style={styles.flatListBox}
@@ -221,7 +212,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   flatListBox: {
-    height: Dimensions.get('window').height - 200
+    flex:1,
+    marginBottom:10
   },
   item: {
     backgroundColor: 'white',

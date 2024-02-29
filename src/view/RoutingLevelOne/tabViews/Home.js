@@ -9,7 +9,7 @@ import { apiPost } from '../../../request/http';
 
 // Api.notice.noticeList
 
-let connection;
+
 import notifee, {
   AndroidImportance,
   EventType
@@ -17,10 +17,12 @@ import notifee, {
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns'
+import { tr } from 'date-fns/locale';
+let connection=null;
+let connectStatus =false;
 export default function Home({ navigation, route }) {
 
 
-  let connectStatus = false;
 
   const { setNoRead } = useContext(route.params.AppContext)
   const appState = useRef(AppState.currentState);
@@ -117,17 +119,21 @@ export default function Home({ navigation, route }) {
 
   //初始化websocket
   const initWebsocket = (userInfo) => {
-    console.log('userID:', userInfo.id);
-    connection = null;
+    console.log('userID:', userInfo.id+"=="+connectStatus);
+    connection=null;
+    if(connectStatus){
+      return;
+    }
     connection = new WebSocket('wss://oadev.ewsoftware.cn/message/mobile/' + userInfo.id)
-    connection.onopen = function (event) {
-      console.log(event)
-      connectStatus = true;
+    connection.onopen =  (event)=> {
+      // console.log(event)
+      // setConnectStatus(true)
+      connectStatus=true;
       console.log("服务器已连接");
 
     }
     connection.onmessage = function (event) {
-      // console.log(event.data)
+       console.log(event.data)
       let data = JSON.parse(event.data)
       if (data.type == 'Message') {
         displayLocalNotification(data.title, data.content, { path: data.routerPath });
@@ -144,17 +150,19 @@ export default function Home({ navigation, route }) {
     }
     //连接断开
     connection.onclose = (event) => {
-      // console.log(event)
-      connectStatus = false;
+       console.log('onClose:',event)
+      // setConnectStatus(false);
+      connectStatus=false;
       console.log("连接已断开！")
       setTimeout(() => {
 
         initWebsocket(userInfo);
-      }, 5000);
+      }, 100);
     }
     connection.onerror = (event) => {
-      console.log(event);
-      connectStatus = false;
+       console.log(event);
+      //  setConnectStatus(false);
+      //  connectStatus=false
       console.log("服务连接异常")
       // setTimeout(()=>{
       //     initWebsocket();
@@ -220,7 +228,7 @@ export default function Home({ navigation, route }) {
   const getTwoMessageList = () => {
     apiGet(Api.message.twoList).then(res => {
       if (res.data.success) {
-        console.log('消息通知结果：', res.data.data)
+        // console.log('消息通知结果：', res.data.data)
         setMessageList(res.data.data)
       } else {
         Alert.alert('提示', '更新失败', [
@@ -233,7 +241,7 @@ export default function Home({ navigation, route }) {
       }
     })
   }
-  // 获取常用应用  
+  // 获取常用应用
   const [commonList, setCommonList] = useState([])
   const [param, setParam] = useState({
     page: 1,
@@ -241,7 +249,7 @@ export default function Home({ navigation, route }) {
     example: {
       mobileApp: true
     },
-    sorters: [
+    sorters:[
       {
         "property": "sort",
         "direction": "ASC"
@@ -252,7 +260,7 @@ export default function Home({ navigation, route }) {
     await apiPost(Api.application.commonApps, param).then(res => {
       if (res.data.success) {
         setCommonList(res.data.data.result)
-        console.log('常用', res.data.data.result)
+        // console.log('常用', res.data.data.result)
       } else {
         Alert.alert(res.data.msg)
       }

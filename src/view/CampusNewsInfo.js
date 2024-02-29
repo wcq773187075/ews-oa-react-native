@@ -8,7 +8,7 @@ import UploadFileView from './component/UploadFileView';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 
 const CampusNewsInfo = ({ route }) => {
-  let [infoData, setInfoData] = useState({})
+  let [infoData, setInfoData] = useState({newsContent:''})
   let id = route.params.id
   console.log('结果', id)
   const getNewNoticeDetail = () => {
@@ -56,9 +56,8 @@ const CampusNewsInfo = ({ route }) => {
       <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
       <ScrollView style={{ marginBottom: 80 }}>
         <View style={styles.detail}>
-          {
-            infoData.newsContent ? (<View style={{ paddingHorizontal: 10 }}><HTML renderersProps={renderersProps} customHTMLElementModels={customHTMLElementModels} contentWidth={Dimensions.get('window').width} source={{ html: infoData.newsContent }} /></View>) : ('')
-          }
+        <MyHtml data={infoData.newsContent} height={100}></MyHtml>
+           
           <View>
             {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}
           </View>
