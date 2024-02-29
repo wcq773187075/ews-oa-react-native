@@ -1,5 +1,5 @@
 // 消息
-import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
+import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, Dimensions } from 'react-native';
 import Button from '../../component/Button';
 import { useContext, useEffect, useState } from 'react';
 import BottomLine from '../../component/BottomLine';
@@ -8,6 +8,7 @@ import Api from '../../../request/api/Api';
 import { apiGet, apiPost } from '../../../request/http';
 import { format } from 'date-fns';
 import Toast, { useToast } from 'react-native-toast-hybrid';
+import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 export default function News({ navigation,route }) {
 
   const [loading, setLoading] = useState(false);
@@ -31,7 +32,7 @@ export default function News({ navigation,route }) {
   },[]);
 
   const fetchData=(isFirst)=>{
- 
+
       // if(isFirst&&param.page!=1){
       //   return;
       // }
@@ -54,10 +55,10 @@ export default function News({ navigation,route }) {
         }
       }).catch(()=>{
         toast.hide();
-        Alert.alert("信息获取异常")
+        //Alert.alert("信息获取异常")
       });
     }
-  
+
 
 
     const loadMoreData = () => {
@@ -86,21 +87,19 @@ export default function News({ navigation,route }) {
     console.log('item',item)
 
     //setNoRead((old)=>{return old+1;})
-    if(!item.readStatus){
-      apiGet(Api.message.readOne+item.id).then(res=>{
 
-        if(res.data.success){
-          apiGet(Api.message.unreadCount).then(res=>{
-            if(res.data.success){
-              setNoRead(res.data.data);
-            }
-          })
-  
-        }
-  
-      });
-    }
+    apiGet(Api.message.readOne+item.id).then(res=>{
 
+      if(res.data.success){
+        apiGet(Api.message.unreadCount).then(res=>{
+          if(res.data.success){
+            setNoRead(res.data.data);
+          }
+        });
+
+      }
+
+    });
     console.log("id:"+item.data.processInstanceId+",taskId:"+item.data.taskId)
     apiGet(Api.message.status+item.data.taskId).then(res=>{
       console.log('===========================',res.data)
@@ -117,15 +116,15 @@ export default function News({ navigation,route }) {
         // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
         Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
       }
-     
+
     })
-    
+
 
 
     // console.log('You clicked:', item);
     // navigation.navigate('ClassWorkDetail')
 
-    // 在这里处理点击事件  
+    // 在这里处理点击事件
 
   };
   const renderLoadMoreView = () => {
@@ -145,6 +144,11 @@ export default function News({ navigation,route }) {
 
     </View>
   };
+  const tagsStyles = {
+    div: {
+      fontSize:15,color:'#000',paddingLeft:8,lineHeight:22
+    },
+  }
   const renderItem = ({ item }) => (
     <View key={item.date} style={{backgroundColor:'white'}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:20,paddingVertical:15}} >
@@ -164,16 +168,17 @@ export default function News({ navigation,route }) {
       <View   style={{paddingHorizontal:20,paddingVertical:15}}>
         <View style={styles.itemTitle}>
           <Text style={{ fontSize: 16, color: it.readStatus ? '#ccc' : '#d92d45' }}>●</Text>
-          <Text style={{fontSize:15,color:'#000',paddingLeft:8,lineHeight:22}}>{it.content}</Text>
+          {/* <Text style={{fontSize:15,color:'#000',paddingLeft:8,lineHeight:22}}>{it.content}</Text> */}
+          <HTML  tagsStyles={tagsStyles} contentWidth={Dimensions.get('window').width} source={{html:`<div>${it.content}</div>`}}></HTML>
         </View>
-        <View><Text style={{fontSize:14,color:'#777',paddingLeft:22,paddingTop:5}}>{format(it.created,'MM-dd HH:mm')}    {it.creatorName}/{it.title}</Text></View>
+        <View><Text style={{fontSize:14,color:'#999',paddingLeft:22,paddingTop:5}}>{format(it.created,'MM-dd HH:mm')}    {it.creatorName}/{it.title}</Text></View>
       </View>
       <SpliteLine></SpliteLine>
     </TouchableOpacity>
       })
     }
-   
-    
+
+
 
     </View>
 
@@ -193,7 +198,7 @@ export default function News({ navigation,route }) {
         onRefresh={() => {
           loadData();
         }}
-       // onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
+       // onPress={(item) => onItemPress(item)} // 设置 onPress 属性
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}

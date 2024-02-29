@@ -125,7 +125,7 @@ const ActivityInfo =(props)=>{
                     <ScrollView>
                     <View style={styles.detail}>
                         {/* <MyHtml data={resultData.detail}></MyHtml> */}
-                        <HTML contentWidth={Dimensions.get('window').width} source={{html:resultData.detail}} />
+                        {resultData.detail&&<HTML contentWidth={Dimensions.get('window').width} source={{html:resultData.detail}} />}
                     </View>
                     </ScrollView>
                 </View>

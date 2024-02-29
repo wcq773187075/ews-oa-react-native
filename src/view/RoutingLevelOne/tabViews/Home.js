@@ -96,6 +96,7 @@ export default function Home({ navigation, route }) {
         }
       }
     });
+    
     return notifee.onForegroundEvent(({ type, detail }) => {
       switch (type) {
         case EventType.DISMISSED:
@@ -109,6 +110,7 @@ export default function Home({ navigation, route }) {
           break;
       }
     });
+    
 
   }, []);
 
