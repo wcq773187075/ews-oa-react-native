@@ -40,7 +40,7 @@ import {
   subWeeks,
   addWeeks,
 } from 'date-fns';
-import {getDateAreaClockStatistics} from '../../../../request/api/attendanceClockIn';
+import {getDateAreaClockStatistics,getDayClockRecord} from '../../../../request/api/attendanceClockIn';
 import {ActivityIndicator} from 'react-native-paper';
 
 
@@ -308,7 +308,6 @@ function FlowProcess({clockInfoList}) {
 
     return status[clockInfo.status] || null;
   }
-
   return (
     <View style={stylesFlowProcess.container}>
       {clockInfoList.map((item, index) => {
@@ -367,6 +366,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
    * 点击日
    */
   const handleDayPress = day => {
+    console.log('点击了日',day.dateString);
     setSelected(day.dateString);
     fetchDayStatic(day.dateString)
 
@@ -380,6 +380,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
     // 切换月后，会自动选中当前这个月的第一天
     let monthFirstDay =
       date.dateString.substring(0, date.dateString.length - 2) + '01';
+      console.log('点击了月',monthFirstDay);
     fetchDayStatic(monthFirstDay);
     setSelected(monthFirstDay);
   };
@@ -403,13 +404,13 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
    * 请求日统计数据
    */
   const fetchDayStatic = async date => {
-    // toggleLoadingVisible(true);
     setLoading(true)
     const res = await getDateAreaClockStatistics('day', date);
-    // toggleLoadingVisible(false);
+    fetchDayClockRecord(date)
     setLoading(false)
 
     if (res.data.success) {
+      console.log('日统计日历',JSON.stringify(res.data.data));
       // 1、处理顶部日期正常和异常的展示数据
       const currentDate = new Date();
       // 拿到当前日期之前的那些日期数据
@@ -432,7 +433,34 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
       });
       setMarkedDates({...dates});
 
-      // 2、处理底部的时间轴数据
+      // // 2、处理底部的时间轴数据
+      // const clockInfoList = res.data.data.clockInfoList
+      // setClockInfoList(clockInfoList)
+
+      // // 3、处理上下班打卡工时
+      // const timestamp = res.data.data.workHours;
+      // if(timestamp){
+      //   const days = Math.floor(timestamp / (24 * 60 * 60 * 1000)); // 计算天数
+      //   const hours = Math.floor((timestamp % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000)); // 计算小时数
+      //   const minutes = Math.floor((timestamp % (60 * 60 * 1000)) / (60 * 1000)); // 计算分钟数
+      //   const formattedTime = `${days ? days + '天' : ''}${hours ? hours + '小时' : ''}${minutes}分钟`;
+      //   setWorkHours(formattedTime)
+      // }else{
+      //   setWorkHours('')
+      // }
+    } else {
+      Toast.error(res.data.msg);
+    }
+  };
+
+    /**
+   * 请求日统计底部数据
+   */
+  const fetchDayClockRecord = async date => {
+    const res = await getDayClockRecord( date);
+    if (res.data.success) {
+      console.log('当天的底部数据',date,JSON.stringify(res.data.data));
+          // 2、处理底部的时间轴数据
       const clockInfoList = res.data.data.clockInfoList
       setClockInfoList(clockInfoList)
 
@@ -447,10 +475,10 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
       }else{
         setWorkHours('')
       }
-    } else {
-      Toast.error(res.data.msg);
-    }
-  };
+  } else {
+    Toast.error(res.data.msg);
+  }
+  }
 
   /**
    * 初始化日统计
@@ -458,6 +486,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
   const initPage = async () => {
     const currentDate = new Date();
     const formattedCurrentDate = format(currentDate, 'yyyy-MM-dd');
+    console.log('当前的初始化请求参数',formattedCurrentDate);
     fetchDayStatic(formattedCurrentDate);
     setSelected(formattedCurrentDate);
   };
@@ -744,10 +773,12 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible,route}) {
     if (type == 'monthly') {
       formattedDate = format(currentDate, 'yyyy.MM');
       setShowMonth(formattedDate);
+      console.log('月统计传参',getMonthDateArea(formattedDate));
       fetchDateAreaStatic(getMonthDateArea(formattedDate));
     } else if (type == 'weekly') {
       setShowMonth(getWeekDateArea(new Date()));
-      fetchDateAreaStatic(getWeekDateArea(new Date()).replace('.', '-'));
+      console.log('周统计传参',getWeekDateArea(new Date()).replace(/\./g, "-"));
+      fetchDateAreaStatic(getWeekDateArea(new Date()).replace(/\./g, "-"));
     }
   };
 
