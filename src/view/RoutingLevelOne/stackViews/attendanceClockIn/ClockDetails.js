@@ -17,6 +17,8 @@ import {getDictValueList} from '../../../../request/api/dict';
 import { getAbnormalClockDetail,getApplyDetail,getOnDutyDetail } from '../../../../request/api/attendanceManagement';
 import Toast from 'react-native-toast-hybrid';
 import { parse, format } from 'date-fns';
+import {ActivityIndicator} from 'react-native-paper';
+
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
@@ -33,6 +35,8 @@ return formattedDate
 function DailyStatistics(props) {
   const navigation = useNavigation();
   const [filterArea, setFilterArea] = useState('all');
+  const [loading,setLoading] = useState(false)
+
   useEffect(()=>{
     fetchList()
   },[filterArea])
@@ -45,6 +49,8 @@ function DailyStatistics(props) {
   *列表数据
   */
   const fetchList = async () => {
+    setList([])
+    setLoading(true)
     let type = filterArea
     if(!type){
       type = 'all'
@@ -59,6 +65,8 @@ function DailyStatistics(props) {
     }else{
       Toast.error(res.data.msg);
     }
+    setLoading(false)
+
   };
 
   // 字典
@@ -140,8 +148,7 @@ function DailyStatistics(props) {
           </View>
         </View>
         {/* 底部列表 */}
-        <View>
-          {/* 每一项 */}
+        {loading?(<ActivityIndicator style={{marginTop:100}} animating={true} size="large" />):(<View>
           <View>
             {list.length?list.map(item=>{
               return (<View style={stylesDaily.listItem} key={item.date}>
@@ -158,7 +165,8 @@ function DailyStatistics(props) {
             }):null}
             
           </View>
-        </View>
+        </View>)}
+        
       </View>
     </ScrollView>
   );
@@ -411,9 +419,9 @@ const styles = StyleSheet.create({
 
 const stylesDaily = StyleSheet.create({
   container: {
+    minHeight:500,
     marginTop: 10,
     backgroundColor: 'white',
-    minHeight: 500,
   },
   top: {
     height: 48,
