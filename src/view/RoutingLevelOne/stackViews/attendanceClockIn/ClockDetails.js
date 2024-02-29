@@ -267,13 +267,9 @@ function WeeklyStatistics(props) {
         <View>
           {/* 每一项 */}
           <View>
-            <View style={stylesDaily.listItem}>
-            
               {list.length?(list.map(item=>{
-              return (<Text key={item.date} style={{color: '#101010'}}>{formatListDate(item.date)}-{item.info}</Text>)
+              return (<View style={stylesDaily.listItem} key={item.date} ><Text numberOfLines={1} ellipsizeMode='tail' style={{color: '#101010'}}>{formatListDate(item.date)}-{item.info}</Text></View>)
             })):null}
-              
-            </View>
           </View>
         </View>
       </View>
