@@ -24,7 +24,7 @@ export default function ReportTag({ navigation }) {
                             <Text style={styles.title}>日报</Text>
                             <Text style={styles.otherTip}>今日工作小结</Text>
                             <Text style={styles.otherTip}>明日工作计划</Text>
-                            <Text style={styles.otherTip}>其他事项</Text>
+                            <Text style={styles.otherTip}>其它事项</Text>
                         </View>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.typeBtnTouch} onPress={() => { navigation.navigate('ReportWrite', { reportTemplate: '1', from: 'ReportTag' }) }}>
@@ -32,7 +32,7 @@ export default function ReportTag({ navigation }) {
                             <Text style={styles.title}>周报</Text>
                             <Text style={styles.otherTip}>本周工作小结</Text>
                             <Text style={styles.otherTip}>下周工作计划</Text>
-                            <Text style={styles.otherTip}>其他事项</Text>
+                            <Text style={styles.otherTip}>其它事项</Text>
                         </View>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.typeBtnTouch} onPress={() => { navigation.navigate('ReportWrite', { reportTemplate: '2', from: 'ReportTag' }) }}>
@@ -40,7 +40,7 @@ export default function ReportTag({ navigation }) {
                             <Text style={styles.title}>月报</Text>
                             <Text style={styles.otherTip}>本月工作小结</Text>
                             <Text style={styles.otherTip}>下月工作计划</Text>
-                            <Text style={styles.otherTip}>其他事项</Text>
+                            <Text style={styles.otherTip}>其它事项</Text>
                         </View>
                     </TouchableOpacity>
 

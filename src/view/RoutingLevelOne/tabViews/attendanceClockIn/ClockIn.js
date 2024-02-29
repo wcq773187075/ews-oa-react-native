@@ -260,7 +260,17 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
     }
   }
 
-
+  // 如果还在定位中，直接拦住，返回休息茶杯
+  if(currentType == 'positioning'){
+    return (
+      <View style={[styles.clockCompleteImg,]}>
+        <Image
+          style={{width: 130, height: 130, resizeMode: 'contain'}}
+          source={require('../../../../assets/img/clockComplete.png')}
+        />
+      </View>
+    );
+  }
 
   let currentStatus = status[currentType];
   if(currentStatus){
@@ -300,6 +310,8 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
       );
     }
   }
+
+
   
 };
 
@@ -528,7 +540,7 @@ export default function ClockIn({navigation}) {
     var canClock = false;
 
     if (
-      clockInfo.attendanceClockInList &&
+      clockInfo.attendanceClockInList.length &&
       lonLat.longitude &&
       lonLat.latitude
     ) {
@@ -552,9 +564,7 @@ export default function ClockIn({navigation}) {
               distance.data.results[0].distance <=
               clockInfo.attendanceClockInList[i].distance
             ) {
-              // setIsInRange(true);
               canClock = true;
-              // return true;
             }
           }
         } else {
@@ -707,10 +717,12 @@ export default function ClockIn({navigation}) {
     var now =new Date();
     // 更新进入页面的时间
     setPageEntryTime(now)
-    // 获取详情
+    
+    // // 获取详情
     getAttendanceInfo();
-    // 获取完成打卡规则后，才能获取当前位置信息，计算是否在打卡范围内
-    getPosition();
+    //  // 获取完成打卡规则后，才能获取当前位置信息，计算是否在打卡范围内
+     getPosition();
+   
   };
 
   /**

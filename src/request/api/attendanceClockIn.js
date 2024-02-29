@@ -7,6 +7,7 @@ const Api =  {
     ClockCheck :'oa/mobile/clock/check/',
     ReplaceClock :'oa/mobile/replaceClock/abnormalRecord/',
     ClockStatistics :'oa/mobile/clock/statistics/',
+    DayClockRecord :'oa/mobile/clock/dayClockRecord/',
 }
 
 // 获取应用列表
@@ -39,5 +40,13 @@ export function getReplaceClock(date) {
 export function getDateAreaClockStatistics(type,date) {
     return apiGet(Api.ClockStatistics+`${type}/${date}`)
 }
+
+// 获取某一日
+// day,2024-01-01
+// week,month 2024-01-01~2024-01-02
+export function getDayClockRecord(date) {
+    return apiPost(Api.DayClockRecord+`${date}`)
+}
+
 
 
