@@ -137,7 +137,7 @@ export default function Staging({ navigation }) {
     // console.log('始终不变：',JSON.stringify(noEditAllList))
     // console.log('最新的AllList：',JSON.stringify(newAllList))
     setAllList(newAllList)
-  }, [commonList])
+  }, [commonList,noEditAllList])
 
   const [isEditMange, setIsEditMange] = useState(false)
   const changeManageToggle = () => {
