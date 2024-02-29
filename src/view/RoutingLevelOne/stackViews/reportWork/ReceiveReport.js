@@ -195,7 +195,10 @@ const ReceiveReport = ({ route, navigation }) => {
 
     useEffect(() => {
         toSearch()
-    }, [reportTemplate, reportWay])
+    }, [reportTemplate])
+    useEffect(() => {
+        toSearch()
+    }, [reportWay])
     return (
         <View>
             <View style={[styles.pickers, Platform.OS == 'ios' && { paddingVertical: 15 }]}>

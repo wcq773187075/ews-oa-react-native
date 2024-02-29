@@ -76,6 +76,13 @@ export default function ReportDetail({ route }) {
           </Text>
         </View>
         <View style={styles.descItemBox}>
+          <Text style={styles.title}>其它事项：</Text>
+          <Text style={styles.detail}>
+            {data.otherItem}
+          </Text>
+        </View>
+        
+        <View style={styles.descItemBox}>
           <Text style={[styles.title,{marginBottom:0}]}>说明附件：</Text>
           {data.attachments && <UploadFileView type='detail' data={data.attachments} detailTitle=''></UploadFileView>}
         </View>
