@@ -40,20 +40,28 @@ const PartyOrgApproval = ({ route, navigation }) => {
   const [hasMoreData, setHasMoreData] = useState(true)
   const [resultData, setResultData] = useState([])
   const [inputValue, setInputValue] = useState('')
-  const [page, setPage] = useState(1)
+  let page=1;
   let eventType = '';
   let tabType = ''
-  const [example, setExample] = useState({
+  const [example,setExample] = useState({
     instanceStatus: '',//审批状态
-    category: 'hdqj',//事项类型
     urgencyDegree: '',//紧急程度      
+    category:'hdqj'
   })
-  const [param, setParam] = useState({
-    page: page,
-    size: 10,
-    query: [],
-    example: example
-  })
+  let param = {
+    page:page,
+    size:10,
+    query:[{
+      fieldName:'type',
+      value:null,
+      operator:'LIKE'
+    },{
+      fieldName:'itemTitle',
+      value:null,
+      operator:'LIKE'
+    }],
+    example:example
+  }
 
   const { inputStr } = useContext(route.params.SearchContext);
   useEffect(()=>{
@@ -66,6 +74,7 @@ const PartyOrgApproval = ({ route, navigation }) => {
   },[inputStr])
 
   const listRequest = (type) => {
+    tabType = route.params.title;
     let url = '';
     if(tabType=='待处理'){
       url = Api.todo.list;
@@ -96,23 +105,15 @@ const PartyOrgApproval = ({ route, navigation }) => {
     setDictList(dicts);
   }
 
-  // useEffect(() => {
-  //   tabType = route.params.title;
-  //   getDict();
-  //   listRequest();
-  // }, [])
   useFocusEffect(
     React.useCallback(() => {
       tabType = route.params.title;
       getDict();
-      listRequest();
+      listRequest(false);
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => {};
     }, [])
   )
-  useEffect(() => {
-    setParam((old) => { old.example = example; return old })
-  }, [example])
 
 
   const renderItem = ({ item }) => (
@@ -143,43 +144,28 @@ const PartyOrgApproval = ({ route, navigation }) => {
   );
   const loadData = () => {
     setLoading(true);
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
+    page=1
     listRequest(false);
     setLoading(false)
     setHasMoreData(true)
   }
 
   const toSearch = () => {
-    // console.log('000000000000'+eventType)
-    setParam((old)=>{
-      if(eventType) {
-        old.query.push({
-          fieldName:'type',
-          value:eventType,
-          operator:'LIKE'
-        })
-      }else{old.query = []}
-      return old;
-    })
+    if(eventType) {
+      param.query.map(pa=>{
+        if(pa.fieldName==='type'){
+          pa.value=eventType
+        }})
+    }
+    
     if(inputStr){
-      setParam((old)=>{
-        old.query.push({
-          fieldName:'itemTitle',
-          value:inputStr,
-          operator:'LIKE'
-        })
-        old.page=1;
-        return old;
-      })
-    } else{
-      setParam((old)=>{
-        // old.query = []
-        old.page=1;
-        return old;
-      })
-
-  };
+      param.query.map(pa=>{
+        if(pa.fieldName==='itemTitle'){
+          pa.value=inputStr
+        }})
+    } 
+      param.page=1
+    listRequest(false);
 }
   const renderLoadMoreView = () => {
     return (
@@ -214,33 +200,21 @@ const PartyOrgApproval = ({ route, navigation }) => {
 
 
   return (
-
-    // // 会签类型、审批状态、流程评语
-    // const dicts = await getDictValueList(["flowType","urgencyDegree","flowStatus"])
-    // flowType事项类型（流程类型）
-
     <View>
-
-
-      {/* setParam((old) => { old.example = example; return old }) */}
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
               setExample((old)=>{old.instanceStatus=text;return old;});
-              setParam((old)=>{old.example=example;
-                return old;
-              }); 
-              toSearch()
+              param.example=example
+              toSearch(inputValue)
             }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
             setExample((old)=>{old.urgencyDegree=text;return old;});
-            setParam((old)=>{old.example=example;
-              return old;
-            });
-            toSearch()
+            param.example=example
+            toSearch(inputValue)
           }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['partyLeaveType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
             eventType = text;
-            toSearch()
+            toSearch(inputValue)
           }}></PickerItem>
       </View>
 

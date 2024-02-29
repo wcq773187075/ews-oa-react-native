@@ -37,24 +37,32 @@ const MyInitiated =({navigation})=>{
   const [hasMoreData,setHasMoreData] = useState(true)
   const [resultData, setResultData] = useState([])
   const [inputValue,setInputValue]=useState('')
-  const [page, setPage]=useState(1)
+  let page=1;
   // const [studyType, setStudyType] = useState('')
   let studyType = '';
-  const [example,setExample]=useState({
-    instanceStatus: '',//审批状态
-    urgencyDegree: '',//紧急程度      
+  const [example,setExample] = useState({
+    instanceStatus: null,//审批状态
+    urgencyDegree: null,//紧急程度      
     category:'xxsb'
   })
-  const [param,setParam]=useState({
+  let param = {
     page:page,
     size:10,
-    query:[],
+    query:[{
+      fieldName:'type',
+      value:null,
+      operator:'LIKE'
+    },{
+      fieldName:'itemTitle',
+      value:null,
+      operator:'LIKE'
+    }],
     example:example,
     sorters:[{
       property:'created',
       direction: 'DESC'
     }]
-  })
+  }
   const listRequest=(type)=>{
     apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
@@ -99,38 +107,25 @@ const MyInitiated =({navigation})=>{
   );
   const loadData=()=> {
     setLoading(true);
-    setPage((old)=>{return 1;});
-    setParam((old)=>{old.page=1;return old;})
+    page=1;
     listRequest(false);
     setLoading(false)
   }
   const toSearch = (title)=>{
-    setParam((old)=>{
-      if(studyType) {
-        old.query.push({
-          fieldName:'type',
-          value:studyType,
-          operator:'LIKE'
-        })
-      }else{old.query = []}
-      return old;
-    })
-    if(title){
-      setParam((old)=>{
-        old.query.push({
-          fieldName:'itemTitle',
-          value:title,
-          operator:'LIKE'
-        })
-        old.page=1;
-        return old;
-      })
-    } else{
-      setParam((old)=>{
-        old.page=1;
-        return old;
-      })
+    if(studyType) {
+      param.query.map(pa=>{
+        if(pa.fieldName==='type'){
+          pa.value=studyType
+        }})
     }
+    
+    if(title){
+      param.query.map(pa=>{
+        if(pa.fieldName==='itemTitle'){
+          pa.value=title
+        }})
+    } 
+      param.page=1
     listRequest(false);
   };
 
@@ -181,21 +176,17 @@ const renderLoadMoreView = () => {
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
           <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
               setExample((old)=>{old.instanceStatus=text;return old;});
-              setParam((old)=>{old.example=example;
-                return old;
-              }); 
-              toSearch()
+              param.example=example;
+              toSearch(inputValue)
             }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
             setExample((old)=>{old.urgencyDegree=text;return old;});
-            setParam((old)=>{old.example=example;
-              return old;
-            });
-            toSearch()
+            param.example=example
+            toSearch(inputValue)
           }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['partyStudyType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
             studyType = text;
-            toSearch()
+            toSearch(inputValue)
           }}></PickerItem>
         </View>
         
