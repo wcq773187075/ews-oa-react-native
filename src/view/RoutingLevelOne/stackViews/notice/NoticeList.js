@@ -13,7 +13,12 @@ const NoticeList = ({ route, navigation }) => {
   const Item = ({ title }) => {
     return (
       <View style={styles.item}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start',overflow:'hidden' }}>
+      {title.ifTop && <View style={{backgroundColor: "#bf030e", paddingHorizontal: 6, paddingVertical: 3, marginRight: 10, borderRadius: 3, overflow: 'hidden' }}>
+        <Text style={{ color: '#fff',fontStyle:'italic' }}>置顶</Text>
+        </View>}        
         <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+        </View>
         <View style={styles.view}>
           <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.created}</Text>
         </View>
@@ -226,6 +231,7 @@ const styles = StyleSheet.create({
     height: 90
   },
   title: {
+    flex:1,
     fontSize: 16,
     color: '#101010'
   },

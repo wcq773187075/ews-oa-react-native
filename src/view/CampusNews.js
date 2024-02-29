@@ -13,7 +13,12 @@ const CampusNews = ({ route, navigation }) => {
   const Item = ({ title }) => {
     return (
       <View style={styles.item}>
-        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', overflow: 'hidden' }}>
+          {title.ifTop && <View style={{ backgroundColor: "#bf030e", paddingHorizontal: 6, paddingVertical: 3, marginRight: 10, borderRadius: 3, overflow: 'hidden' }}>
+            <Text style={{ color: '#fff', fontStyle: 'italic' }}>置顶</Text>
+          </View>}
+          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+        </View>
         <View style={styles.view}>
           <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.created}</Text>
         </View>
@@ -33,25 +38,25 @@ const CampusNews = ({ route, navigation }) => {
     "value": ''
   }])
   const updateQuery = (queryTitle) => {
-    console.log('传入参数：',queryTitle)
+    console.log('传入参数：', queryTitle)
     setQuery(prevItems =>
       prevItems.map(item => {
         return { ...item, value: queryTitle }
       }
       )
-    )     
+    )
   }
 
-  useEffect(() => {    
+  useEffect(() => {
     setQuery((old) => { old.query = query; return old })
-    console.log('query变化',query)
+    console.log('query变化', query)
   }, [query])
-  useEffect(()=>{
-    setParam((old)=>{
+  useEffect(() => {
+    setParam((old) => {
       old.query = query;
       return old
     })
-  },[query])
+  }, [query])
 
 
   const [param, setParam] = useState({
@@ -59,6 +64,10 @@ const CampusNews = ({ route, navigation }) => {
     size: 10,
     query: query,
     sorters: [
+      {
+        "property": "ifTop",
+        "direction": "DESC"
+      },
       {
         "property": "created",
         "direction": "DESC"
@@ -77,10 +86,10 @@ const CampusNews = ({ route, navigation }) => {
     apiPost(Api.campusNews.list, param).then((res) => {
       console.log(res)
       if (res.data.success) {
-        // console.log('查询结果：', res.data.data.result)
+        console.log('查询结果：', res.data.data.result)
         if (type) {
           const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length <10) setHasMoreData(false)
+          if (finalData.length < 10) setHasMoreData(false)
           setResultData((old) => { return finalData; });
         } else {
           if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
@@ -180,7 +189,7 @@ const CampusNews = ({ route, navigation }) => {
         onRefresh={() => {
           loadData();
         }}
-        // onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
+        // onPress={(item) => onItemPress(item)} // 设置 onPress 属性
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
@@ -221,6 +230,7 @@ const styles = StyleSheet.create({
     height: 90
   },
   title: {
+    flex: 1,
     fontSize: 16,
     color: '#101010'
   },
