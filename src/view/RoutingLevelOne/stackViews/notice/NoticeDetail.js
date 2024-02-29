@@ -6,8 +6,9 @@ import { apiGet } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import UploadFileView from '../../../component/UploadFileView';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
+import { SafeAreaView } from 'react-native-safe-area-context';
 const NoticeDetail = ({ route }) => {
-    let [infoData, setInfoData] = useState({})
+    let [infoData, setInfoData] = useState({noticeContent:''})
     let id = route.params.id
     console.log('结果', id)
     const getNewNoticeDetail = () => {
@@ -40,7 +41,7 @@ const NoticeDetail = ({ route }) => {
         })
     };
     return (
-        <View style={{ flex: 1 }}>
+        <SafeAreaView edges={['bottom']}>
             <View style={styles.title}>
                 <Text style={styles.titleFont}>{infoData.title}</Text>
                 <View style={styles.autorInfo}>
@@ -52,18 +53,19 @@ const NoticeDetail = ({ route }) => {
                 </View>
             </View>
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
-            <ScrollView style={{ marginBottom: 0, backgroundColor: 'white' }}>
+            <ScrollView style={{marginBottom:80}}>
                 <View style={styles.detail}>
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
-                    {
-                        infoData.noticeContent ? (<View style={{ paddingHorizontal: 10 }}><HTML renderersProps={renderersProps} customHTMLElementModels={customHTMLElementModels} contentWidth={Dimensions.get('window').width} source={{ html: infoData.noticeContent }} /></View>) : ('')
-                    }
+                    
+                       
+                        <MyHtml data={infoData.noticeContent} height={100}></MyHtml>
+                    
                     <View>
                         {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}
                     </View>
                 </View>
             </ScrollView>
-        </View>
+        </SafeAreaView>
     )
 }
 
