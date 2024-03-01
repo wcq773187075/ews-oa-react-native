@@ -144,11 +144,6 @@ export default function News({ navigation,route }) {
 
     </View>
   };
-  const tagsStyles = {
-    div: {
-      fontSize:15,color:'#000',paddingLeft:8,lineHeight:22
-    },
-  }
   const renderItem = ({ item }) => (
     <View key={item.date} style={{backgroundColor:'white'}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:20,paddingVertical:15}} >
@@ -169,7 +164,11 @@ export default function News({ navigation,route }) {
         <View style={styles.itemTitle}>
           <Text style={{ fontSize: 16, color: it.readStatus ? '#ccc' : '#d92d45' }}>●</Text>
           {/* <Text style={{fontSize:15,color:'#000',paddingLeft:8,lineHeight:22}}>{it.content}</Text> */}
-          <HTML  tagsStyles={tagsStyles} contentWidth={Dimensions.get('window').width} source={{html:`<div>${it.content}</div>`}}></HTML>
+          <HTML  tagsStyles={{
+    div: {
+      fontSize:15,color:'#000',paddingLeft:8,lineHeight:22
+    },
+  }} contentWidth={Dimensions.get('window').width} source={{html:`<div>${it.content}</div>`}}></HTML>
         </View>
         <View><Text style={{fontSize:14,color:'#999',paddingLeft:22,paddingTop:5}}>{format(it.created,'MM-dd HH:mm')}    {it.creatorName}/{it.title}</Text></View>
       </View>

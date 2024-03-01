@@ -10,7 +10,7 @@ export default function HomeMaterialTabs({ navigation }) {
         await apiGet(Api.application.allApp).then((res) => {
             if (res.data.success) {
                 setAllList(res.data.data)
-                console.log('全部', JSON.stringify(res.data.data))
+               // console.log('全部', JSON.stringify(res.data.data))
                 // 获取所有标题
                 // let data = [...res.data.data]
 

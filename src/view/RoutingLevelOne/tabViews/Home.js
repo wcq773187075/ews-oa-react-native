@@ -1,11 +1,12 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform, Dimension, AppState, BackHandler, Alert } from 'react-native';
+import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform, Dimension, AppState, BackHandler, Alert, Dimensions } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
 import { apiPost } from '../../../request/http';
+import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 
 // Api.notice.noticeList
 
@@ -382,9 +383,16 @@ export default function Home({ navigation, route }) {
                 })} style={styles.msgItem}>
                   <View style={styles.msgLeft}>
                     <View style={styles.msgDot}></View>
-                    <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
+                    {/* <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
                       {item.content}
-                    </Text>
+                    </Text> */}
+
+                    <HTML  tagsStyles={{
+    div: {
+      fontSize:14,    color: '#666',paddingLeft:1,paddingRight:10,height:15
+    },
+  }} contentWidth={Dimensions.get('window').width}     source={{html:`<div>${item.content}</div>`}}></HTML>
+
                   </View>
                   <Text style={styles.msgDate}>{format(item.created, 'MM-dd HH:mm')}</Text>
                 </TouchableOpacity>
