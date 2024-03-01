@@ -1204,7 +1204,7 @@ const stylesFlowProcess = StyleSheet.create({
   },
   titleLeft: {
     color: '#101010',
-    width: 36,
+    width: 40,
     marginRight: 20,
     fontSize: 14,
   },
@@ -1220,7 +1220,7 @@ const stylesFlowProcess = StyleSheet.create({
     justifyContent: 'space-between',
     borderLeftWidth: 1,
     borderColor: '#E0E0E0',
-    paddingLeft: 36,
+    paddingLeft: 40,
     paddingTop: 4,
     paddingRight: 56,
   },
