@@ -83,6 +83,7 @@ function DailyStatistics(props) {
     dictValueList['clockType'].forEach(item=>{
       item.label = item.name
     })
+    console.log('请求的字典',dictValueList['clockType']);
 
     setDictOptions({
       ...DictOptions,
@@ -113,8 +114,10 @@ function DailyStatistics(props) {
           <View style={{display: 'flex', flexDirection: 'row'}}>
             <View
               style={{
-                display: 'relative',
-                width:100,
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
               }}>
               <RNPickerSelect
                 placeholder={{
@@ -138,9 +141,6 @@ function DailyStatistics(props) {
                   fontFamily: 'iconfont',
                   fontSize: 18,
                   color: '#888888',
-                  position:'absolute',
-                  right:20,
-                  top:12
                 }}>
                 {'\ue6e8'}
               </Text>
@@ -246,8 +246,10 @@ function WeeklyStatistics(props) {
           <View style={{display: 'flex', flexDirection: 'row'}}>
             <View
               style={{
-                display: 'relative',
-                width:100,
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
               }}>
               <RNPickerSelect
                 placeholder={{
@@ -271,9 +273,6 @@ function WeeklyStatistics(props) {
                   fontFamily: 'iconfont',
                   fontSize: 18,
                   color: '#888888',
-                  position:'absolute',
-                  right:20,
-                  top:12
                 }}>
                 {'\ue6e8'}
               </Text>
@@ -488,9 +487,5 @@ const pickerSelectStyles = {
     color: '#888888', // 设置选中后文本颜色为黑色
     fontSize: 15,
     padding: 10,
-    height: 40,
-    width:100,
-    paddingLeft:30,
-    // textAlign:'right'    
   },
 };
