@@ -14,19 +14,20 @@ import {
   KeyboardAvoidingView,
   Keyboard,
 } from 'react-native';
-import {useState, useRef, useEffect} from 'react';
-import {getDictName, getDictValueList} from '../../../request/api/dict';
+import { useState, useRef, useEffect } from 'react';
+import { getDictName, getDictValueList } from '../../../request/api/dict';
 import ApplyFlowDetail from '../../component/ApplyFlowDetail';
 import Api from '../../../request/api/Api';
-import {apiGet, apiPost} from '../../../request/http';
+import { apiGet, apiPost } from '../../../request/http';
 import Storage from '../../../Storage';
 // 动态表单
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UploadFileView from '../../component/UploadFileView';
+import { Image } from 'react-native-animatable';
 
 // 页面主体
-export default function ApplyInfo({navigation, route}) {
+export default function ApplyInfo({ navigation, route }) {
   // 展示的按钮
   // 打印print 拒绝refuse 同意agree 再次发起initiateAgain 撤销revoke 催办urging
   const [showBtns, setShowBtns] = useState([]);
@@ -113,10 +114,10 @@ export default function ApplyInfo({navigation, route}) {
         break;
       case 'urging':
         // 催办显示规则：showBtns必须有催办且状态必须是待审批（审批中）且发起人必须是当前登录用户
-      const urgingStatus = ['1']
-      visible = showBtns.includes(type)
-        && urgingStatus.includes(detail.instanceStatus)
-        && userId === detail.initiatorId
+        const urgingStatus = ['1']
+        visible = showBtns.includes(type)
+          && urgingStatus.includes(detail.instanceStatus)
+          && userId === detail.initiatorId
         break;
       default:
         visible = false;
@@ -162,7 +163,7 @@ export default function ApplyInfo({navigation, route}) {
   const [modalPassVisible, setModalPassVisible] = useState(false);
   const [modalCancelVisible, setModalCancelVisible] = useState(false);
   const MaskBox = () => {
-    return modalPassVisible || modalCancelVisible ||modalRevokeVisible? (
+    return modalPassVisible || modalCancelVisible || modalRevokeVisible ? (
       <View style={styles.mask}></View>
     ) : (
       ''
@@ -192,17 +193,17 @@ export default function ApplyInfo({navigation, route}) {
     let listData = dictList['rejectComment'];
     let optionListViews = listData
       ? listData.map((item, index) => {
-          // let str = JSON.stringify(item).split('"').join("");
-          return (
-            <TouchableOpacity
-              key={index}
-              onPress={() => {
-                addCancelOption(item.name);
-              }}>
-              <Text style={styles.opinionItem}>{item.name}</Text>
-            </TouchableOpacity>
-          );
-        })
+        // let str = JSON.stringify(item).split('"').join("");
+        return (
+          <TouchableOpacity
+            key={index}
+            onPress={() => {
+              addCancelOption(item.name);
+            }}>
+            <Text style={styles.opinionItem}>{item.name}</Text>
+          </TouchableOpacity>
+        );
+      })
       : '';
     return optionListViews;
   };
@@ -217,7 +218,7 @@ export default function ApplyInfo({navigation, route}) {
   //拒绝意见提示
   const CancelTipView = () => {
     return cancelOpinionTip ? (
-      <Text style={{color: 'red'}}>请输入拒绝意见！</Text>
+      <Text style={{ color: 'red' }}>请输入拒绝意见！</Text>
     ) : (
       ''
     );
@@ -232,16 +233,16 @@ export default function ApplyInfo({navigation, route}) {
     let listData = dictList['agreeComment'];
     let optionListViews = listData
       ? listData.map((item, index) => {
-          return (
-            <TouchableOpacity
-              key={index}
-              onPress={() => {
-                addPassOption(item.name);
-              }}>
-              <Text style={styles.opinionItem}>{item.name}</Text>
-            </TouchableOpacity>
-          );
-        })
+        return (
+          <TouchableOpacity
+            key={index}
+            onPress={() => {
+              addPassOption(item.name);
+            }}>
+            <Text style={styles.opinionItem}>{item.name}</Text>
+          </TouchableOpacity>
+        );
+      })
       : '';
     return optionListViews;
   };
@@ -256,16 +257,16 @@ export default function ApplyInfo({navigation, route}) {
     let listData = dictList['cancelComment'];
     let optionListViews = listData
       ? listData.map((item, index) => {
-          return (
-            <TouchableOpacity
-              key={index}
-              onPress={() => {
-                addRevokeOption(item.name);
-              }}>
-              <Text style={styles.opinionItem}>{item.name}</Text>
-            </TouchableOpacity>
-          );
-        })
+        return (
+          <TouchableOpacity
+            key={index}
+            onPress={() => {
+              addRevokeOption(item.name);
+            }}>
+            <Text style={styles.opinionItem}>{item.name}</Text>
+          </TouchableOpacity>
+        );
+      })
       : '';
     return optionListViews;
   };
@@ -306,7 +307,7 @@ export default function ApplyInfo({navigation, route}) {
         Alert.alert('提示', '提交失败！', [
           {
             text: '确定',
-            onPress: () => {},
+            onPress: () => { },
             style: 'default',
           },
         ]);
@@ -345,7 +346,7 @@ export default function ApplyInfo({navigation, route}) {
           Alert.alert('提示', '提交失败！', [
             {
               text: '确定',
-              onPress: () => {},
+              onPress: () => { },
               style: 'default',
             },
           ]);
@@ -387,7 +388,7 @@ export default function ApplyInfo({navigation, route}) {
           Alert.alert('提示', '提交失败！', [
             {
               text: '确定',
-              onPress: () => {},
+              onPress: () => { },
               style: 'default',
             },
           ]);
@@ -401,8 +402,8 @@ export default function ApplyInfo({navigation, route}) {
   // 再次发起
 
   const handleInitiateAgain = async () => {
-    const {id, category} = detail;
-    const {backPath, pageTitle} = processDetail.processVars;
+    const { id, category } = detail;
+    const { backPath, pageTitle } = processDetail.processVars;
 
     // 打开发起申请页面
     navigation.navigate('ApplyAdd', {
@@ -413,23 +414,23 @@ export default function ApplyInfo({navigation, route}) {
     });
   };
 
-    // 催办
-    const handleUrging = async () => {
-      console.log('flow/processInstance/urgentTask/'+id);
-      const res = await apiGet('flow/processInstance/urgentTask/'+id)
-      if (res.data.success) {
-        Toast.info('操作成功');
-        navigation.navigate(backPath);
-      } else {
-        Alert.alert('提示', '提交失败！', [
-          {
-            text: '确定',
-            onPress: () => {},
-            style: 'default',
-          },
-        ]);
-      }
-    };
+  // 催办
+  const handleUrging = async () => {
+    console.log('flow/processInstance/urgentTask/' + id);
+    const res = await apiGet('flow/processInstance/urgentTask/' + id)
+    if (res.data.success) {
+      Toast.info('操作成功');
+      navigation.navigate(backPath);
+    } else {
+      Alert.alert('提示', '提交失败！', [
+        {
+          text: '确定',
+          onPress: () => { },
+          style: 'default',
+        },
+      ]);
+    }
+  };
 
   /**
    * 动态表单start
@@ -504,12 +505,12 @@ export default function ApplyInfo({navigation, route}) {
         processDetail.processVars.initName = initName;
         processDetail.processVars.initDept = initDept;
         try {
-        processDetail.processVars.files = JSON.parse(processDetail.processVars.files)
+          processDetail.processVars.files = JSON.parse(processDetail.processVars.files)
         } catch (error) {
           processDetail.processVars.files = []
         }
-        console.log('详情数据',JSON.stringify(processDetail));
-        setProcessDetail({...processDetail});
+        console.log('详情数据', JSON.stringify(processDetail));
+        setProcessDetail({ ...processDetail });
 
         //   如果拿到了地址，则渲染并展示详情
         let componentPath = undefined;
@@ -563,21 +564,21 @@ export default function ApplyInfo({navigation, route}) {
 
     getDict();
     let url = Api.todo.detail + routeId;
-    apiGet(url, {taskId: routeTaskId || undefined}).then(res => {
+    apiGet(url, { taskId: routeTaskId || undefined }).then(res => {
       if (res.data.success) {
-        console.log('详情数据', res.data.data);
+        console.log('详情数据-----', res.data.data);
         let detail = res.data.data;
-        if(detail.initiatorName) {
+        if (detail.initiatorName) {
           initName = detail.initiatorName;
         }
-        if(detail.departmentName) {
+        if (detail.departmentName) {
           initDept = detail.departmentName;
         }
         setDetail(old => {
           return detail;
         });
         setNameOne(getSurname(detail.initiatorName));
-       // navigation.setOptions({title: res.data.data.itemTitle});
+        // navigation.setOptions({title: res.data.data.itemTitle});
         let canEditSubmitForm = res.data.data.canEditSubmitForm
           ? 'add'
           : 'detail';
@@ -599,78 +600,80 @@ export default function ApplyInfo({navigation, route}) {
   // }, [route.params]);
 
   return (
-    <View style={{flex:1}}>
-      <ScrollView  style={(flex = 1)}>
-      <KeyboardAvoidingView behavior="position"  style={{ flex: 1 }}>
-
-        <View style={styles.topBox}>
-          <View style={styles.surname}><Text style={{    color: '#fff',}} >{nameOne}</Text></View>
-          <View style={styles.tipBox}>
-            <Text style={styles.applyTitle}>{detail.itemTitle}</Text>
-            <Text style={styles.progessState}>
-              {getDictName(dictList['flowStatus'], detail.instanceStatus)}
-            </Text>
+    <View style={{ flex: 1 }}>
+      <ScrollView style={(flex = 1)}>
+        <KeyboardAvoidingView behavior="position" style={{ flex: 1 }}>
+          <View style={styles.topBox}>
+            {detail.initiatorAvatar ?
+              <Image source={{ uri: detail.initiatorAvatar }} style={{ width: 30, height: 30, borderRadius: 3 }} /> :
+              <View style={styles.surname}> <Text style={{ color: '#fff' }} >{getSurname(detail.initiatorName)}</Text></View>
+            }
+            <View style={styles.tipBox}>
+              <Text style={styles.applyTitle}>{detail.itemTitle}</Text>
+              <Text style={styles.progessState}>
+                {getDictName(dictList['flowStatus'], detail.instanceStatus)}
+              </Text>
+            </View>
           </View>
-        </View>
-        <View style={styles.detailBox}>
-          {/* 动态组件 */}
-          <View
-            style={{
-              height: componentUrl ? 10 : 0,
-              backgroundColor: '#f2f2f2',
-            }}></View>
+          <View style={styles.detailBox}>
+            {/* 动态组件 */}
+            <View
+              style={{
+                height: componentUrl ? 10 : 0,
+                backgroundColor: '#f2f2f2',
+              }}></View>
 
-          {componentUrl ? (
-            <DynamicComponentLoader
-              ref={DynamicComponentRef}
-              route={route}
-              address={componentUrl}
-            />
-          ) : null}
-          <View
-            style={{
-              height: formComponentUrl ? 10 : 0,
-              backgroundColor: '#f2f2f2',
-            }}></View>
+            {componentUrl ? (
+              <DynamicComponentLoader
+                ref={DynamicComponentRef}
+                route={route}
+                address={componentUrl}
+              />
+            ) : null}
+            <View
+              style={{
+                height: formComponentUrl ? 10 : 0,
+                backgroundColor: '#f2f2f2',
+              }}></View>
 
-          {formComponentUrl ? (
-            <DynamicComponentLoader
-              ref={DynamicFormComponentRef}
-              route={route}
-              address={formComponentUrl}
-            />
-          ) : null}
-          {processDetail.processVars&&processDetail.processVars.files&&<View style={{backgroundColor:'white',paddingHorizontal:15}}><UploadFileView type='detail' data={processDetail.processVars.files}></UploadFileView></View>}
-        </View>
-        <View style={styles.applyFlow}>
-          <Text style={styles.applyFlowTitle}>审批流程</Text>
+            {formComponentUrl ? (
+              <DynamicComponentLoader
+                ref={DynamicFormComponentRef}
+                route={route}
+                address={formComponentUrl}
+              />
+            ) : null}
+            {processDetail.processVars && processDetail.processVars.files && <View style={{ backgroundColor: 'white', paddingHorizontal: 15 }}><UploadFileView type='detail' data={processDetail.processVars.files}></UploadFileView></View>}
+          </View>
+          <View style={styles.applyFlow}>
+            <Text style={styles.applyFlowTitle}>审批流程</Text>
 
-          <ApplyFlowDetail
-            data={applyFlowData}
-            dictList={dictList}></ApplyFlowDetail>
-            
-        </View>
+            <ApplyFlowDetail
+              data={applyFlowData}
+              dictList={dictList}></ApplyFlowDetail>
 
-        {/* 撤销时，给个撤销意见 */}
-            {detail.cancelTime?(<View style={{padding:10,marginTop:10,marginBottom:50,backgroundColor:'white'}}>
-              <View style={{display:'flex',flexDirection:'row',justifyContent:'space-between'}}>
-              <Text style={{color:'red'}}>取消意见：</Text>
+          </View>
 
-              <Text style={{color:'red',flex:1}}>{detail.cancelReason}</Text>
+          {/* 撤销时，给个撤销意见 */}
+          {detail.cancelTime ? (<View style={{ padding: 10, marginTop: 10, marginBottom: 50, backgroundColor: 'white' }}>
+            <View style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={{ color: 'red' }}>取消意见：</Text>
+
+              <Text style={{ color: 'red', flex: 1 }}>{detail.cancelReason}</Text>
 
 
-              </View>
-              <Text style={{marginTop:5}}>取消时间：{detail.cancelTime}</Text>
-            </View>):null}
-            
+            </View>
+            <Text style={{ marginTop: 5 }}>取消时间：{detail.cancelTime}</Text>
+          </View>) : null}
+
         </KeyboardAvoidingView>
       </ScrollView>
-     <SafeAreaView  style={styleSubmitButton.container} edges={['bottom']}>
-      {/* <View style={styleSubmitButton.container}> */}
+      <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
+        {/* <View style={styleSubmitButton.container}> */}
         {/* 同意 */}
         {customBtnsVisible('agree') == true ? (
           <TouchableOpacity
-            style={ [styleSubmitButton.button]}
+            style={[styleSubmitButton.button]}
             onPress={() => {
               setModalRevokeVisible(false);
               setModalCancelVisible(false);
@@ -689,7 +692,7 @@ export default function ApplyInfo({navigation, route}) {
               setModalRevokeVisible(false);
               setModalCancelVisible(true);
             }}>
-            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
+            <Text style={[styleSubmitButton.buttonText, { color: '#FF7E00' }]}>
               拒绝
             </Text>
           </TouchableOpacity>
@@ -698,7 +701,7 @@ export default function ApplyInfo({navigation, route}) {
         {/* 打印 */}
         {customBtnsVisible('print') == true ? (
           <TouchableOpacity style={styleSubmitButton.button}>
-            <Text style={[styleSubmitButton.buttonText, {color: '#929292'}]}>
+            <Text style={[styleSubmitButton.buttonText, { color: '#929292' }]}>
               打印
             </Text>
           </TouchableOpacity>
@@ -713,7 +716,7 @@ export default function ApplyInfo({navigation, route}) {
               setModalRevokeVisible(true);
               setModalCancelVisible(false);
             }}>
-            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
+            <Text style={[styleSubmitButton.buttonText, { color: '#FF7E00' }]}>
               撤销
             </Text>
           </TouchableOpacity>
@@ -725,7 +728,7 @@ export default function ApplyInfo({navigation, route}) {
             onPress={() => {
               handleInitiateAgain();
             }}>
-            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
+            <Text style={[styleSubmitButton.buttonText, { color: '#FF7E00' }]}>
               再次发起
             </Text>
           </TouchableOpacity>
@@ -737,7 +740,7 @@ export default function ApplyInfo({navigation, route}) {
             onPress={() => {
               handleUrging();
             }}>
-            <Text style={[styleSubmitButton.buttonText, ]}>
+            <Text style={[styleSubmitButton.buttonText,]}>
               催办
             </Text>
           </TouchableOpacity>
@@ -753,12 +756,12 @@ export default function ApplyInfo({navigation, route}) {
           setModalPassVisible(!modalCancelVisible);
         }}>
         <View style={styles.centeredView}>
-        <TouchableOpacity  onPress={()=>{
+          <TouchableOpacity onPress={() => {
             Keyboard.dismiss();
-          }} style={{flex:1}}>
-          <View style={{flex:1}}></View>
+          }} style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}></View>
           </TouchableOpacity>
-         
+
           <KeyboardAvoidingView behavior='padding' style={styles.modalView}>
             <View style={styles.modalTitleBox}>
               <TouchableOpacity
@@ -768,7 +771,7 @@ export default function ApplyInfo({navigation, route}) {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认拒绝</Text>
             </View>
-            <View style={{width: '100%', padding: 5}}>
+            <View style={{ width: '100%', padding: 5 }}>
               <TextInput
                 multiline={true}
                 onChangeText={text => {
@@ -784,7 +787,7 @@ export default function ApplyInfo({navigation, route}) {
                 style={{
                   flex: 1,
                   minHeight: 150,
-                  marginHorizontal:10,
+                  marginHorizontal: 10,
                   borderBottomWidth: 1,
                   borderBottomColor: '#eeeeee',
                 }}
@@ -813,15 +816,15 @@ export default function ApplyInfo({navigation, route}) {
         onRequestClose={() => {
           setModalPassVisible(!modalPassVisible);
         }}>
-        <SafeAreaView style={{flex:1}}  edges={['bottom']}>
-          <TouchableOpacity  onPress={()=>{
+        <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
+          <TouchableOpacity onPress={() => {
             Keyboard.dismiss();
-          }} style={{flex:1}}>
-          <View style={{flex:1}}></View>
+          }} style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}></View>
           </TouchableOpacity>
-         
+
           <KeyboardAvoidingView behavior='padding' style={styles.modalView}>
-           
+
             <View style={styles.modalTitleBox}>
               <TouchableOpacity
                 onPress={() => closeModal()}
@@ -830,7 +833,7 @@ export default function ApplyInfo({navigation, route}) {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认同意</Text>
             </View>
-            <View style={{width: '100%', padding: 5}}>
+            <View style={{ width: '100%', padding: 5 }}>
               <TextInput
                 multiline={true}
                 onChangeText={text => setPassOpinion(text)}
@@ -839,7 +842,7 @@ export default function ApplyInfo({navigation, route}) {
                 style={{
                   flex: 1,
                   minHeight: 120,
-                  marginHorizontal:10,
+                  marginHorizontal: 10,
                   borderBottomWidth: 1,
                   borderBottomColor: '#eeeeee',
                 }}
@@ -868,12 +871,12 @@ export default function ApplyInfo({navigation, route}) {
           setModalRevokeVisible(!modalRevokeVisible);
         }}>
         <View style={styles.centeredView}>
-        <TouchableOpacity  onPress={()=>{
+          <TouchableOpacity onPress={() => {
             Keyboard.dismiss();
-          }} style={{flex:1}}>
-          <View style={{flex:1}}></View>
+          }} style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}></View>
           </TouchableOpacity>
-         
+
           <KeyboardAvoidingView behavior='padding' style={styles.modalView}>
             <View style={styles.modalTitleBox}>
               <TouchableOpacity
@@ -883,7 +886,7 @@ export default function ApplyInfo({navigation, route}) {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认撤销</Text>
             </View>
-            <View style={{width: '100%', padding: 5}}>
+            <View style={{ width: '100%', padding: 5 }}>
               <TextInput
                 multiline={true}
                 onChangeText={text => setRevokeOpinion(text)}
@@ -939,12 +942,12 @@ const styles = StyleSheet.create({
     height: 30,
     lineHeight: 30,
     backgroundColor: '#007BF6',
-
     borderRadius: 4,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     textAlign: 'center',
+    overflow: 'hidden'
   },
   tipBox: {
     marginLeft: 10,
@@ -955,7 +958,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: '#000000',
     fontSize: 16,
-    fontWeight:'bold'
+    fontWeight: 'bold'
   },
   progessState: {
     fontSize: 14,
@@ -997,7 +1000,7 @@ const styles = StyleSheet.create({
   applyFlowTitle: {
     fontSize: 14,
     color: '#666',
-    fontWeight:'bold',
+    fontWeight: 'bold',
     marginBottom: 24,
   },
   // 底部按钮
@@ -1042,7 +1045,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   modalView: {
-    flex:0.3,
+    flex: 0.3,
     position: 'relative',
     minHeight: 200,
     backgroundColor: '#ffffff',
@@ -1140,6 +1143,6 @@ const styleSubmitButton = StyleSheet.create({
     color: '#007BF6',
     fontWeight: 'bold',
     textAlign: 'center',
-    fontSize:16
+    fontSize: 16
   },
 });

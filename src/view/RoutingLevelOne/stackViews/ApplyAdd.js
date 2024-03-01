@@ -10,7 +10,7 @@ import {
   Dimensions,
   KeyboardAvoidingView
 } from 'react-native';
-import {useState, useRef, useEffect, forwardRef, useImperativeHandle,lazy} from 'react';
+import { useState, useRef, useEffect, forwardRef, useImperativeHandle, lazy } from 'react';
 
 import {
   getProcessDefRecord,
@@ -18,7 +18,7 @@ import {
   initiateProcess,
   getStartForm,
 } from '../../../request/api/approvalProcess';
-import {getDictValueList} from '../../../request/api/dict'
+import { getDictValueList } from '../../../request/api/dict'
 // 动态表单
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
 // 审批流程
@@ -32,9 +32,9 @@ import { format } from 'date-fns';
 
 
 // 页面主体
-export default function ApplyAdd({navigation, route}) {
+export default function ApplyAdd({ navigation, route }) {
   // 完成递交后返回的路由名称
-  const [backPath, setBackPath] = useState(''); 
+  const [backPath, setBackPath] = useState('');
 
   /**
    * 动态表单start
@@ -66,7 +66,7 @@ export default function ApplyAdd({navigation, route}) {
       urgencyDegree: undefined,
       processDefId: '',
       processVars: {},
-      files:'',//附件
+      files: '',//附件
     },
     defRecord: [],
   });
@@ -92,7 +92,7 @@ export default function ApplyAdd({navigation, route}) {
     const process = await getProcess(category);
     if (process.data.success) {
       setProcessDetail(process.data.data);
-      const {id, processDefKey, deployId, category, processDefId} =
+      const { id, processDefKey, deployId, category, processDefId } =
         process.data.data;
       let formStateForm = {
         ...formState.form,
@@ -104,17 +104,17 @@ export default function ApplyAdd({navigation, route}) {
       };
       setFormState({
         ...formState,
-        form: {...formStateForm},
+        form: { ...formStateForm },
       });
 
       // 获取异步组件名称
       getStartForm(process.data.data.id).then(res => {
-        if(res.data.success){
+        if (res.data.success) {
           setComponentUrl(res.data.data.mobileComponentPath)
-        }else{
+        } else {
           Toast.error(res.data.msg)
         }
-    })
+      })
 
       // 获取审批流
       if (process.data.data.id) {
@@ -150,6 +150,7 @@ export default function ApplyAdd({navigation, route}) {
   const fetchProcessDefRecord = async id => {
     const processDefRecordRes = await getProcessDefRecord(id);
     if (processDefRecordRes.data.success) {
+      console.log('流程数据：',JSON.stringify([...processDefRecordRes.data.data]))
       setProcessDefRecord([...processDefRecordRes.data.data]);
       // 处理审批流程初始化数据
       handleProcess();
@@ -178,10 +179,10 @@ export default function ApplyAdd({navigation, route}) {
     // 处理异步数据
     let dynamicComponentForm = await DynamicComponentRef.current.getRuturnData()
     // 如果返回的是false
-    if(dynamicComponentForm == false){
+    if (dynamicComponentForm == false) {
       return false
     }
-    
+
     // 校验审批流程
     let pass = true;
     try {
@@ -197,7 +198,7 @@ export default function ApplyAdd({navigation, route}) {
       return;
     }
 
-    const {category, urgencyDegree} = formState.form;
+    const { category, urgencyDegree } = formState.form;
     const req = {
       ...formState.form,
       processVars: {
@@ -205,7 +206,7 @@ export default function ApplyAdd({navigation, route}) {
         ...dynamicComponentForm,//动态组件数据
         category,
         urgencyDegree,
-        files:formState.form.files,
+        files: formState.form.files,
       },
       defRecord: processDefRecord,
       urgencyDegree,
@@ -219,7 +220,7 @@ export default function ApplyAdd({navigation, route}) {
       Alert.alert('提示', res.data.msg, [
         {
           text: '确定',
-          onPress: () => {},
+          onPress: () => { },
           style: 'default',
         },
       ]);
@@ -244,7 +245,7 @@ export default function ApplyAdd({navigation, route}) {
     const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey);
     userList.forEach(user => {
       // 可能不是数组
-      if(!defRecord.selectUsers){
+      if (!defRecord.selectUsers) {
         defRecord.selectUsers = []
       }
       // 去重
@@ -258,6 +259,7 @@ export default function ApplyAdd({navigation, route}) {
           user: {
             name: user.title,
             id: user.id,
+            avatar: user.avatar
           },
         });
       }
@@ -294,17 +296,17 @@ export default function ApplyAdd({navigation, route}) {
     ],
   });
 
-   /**
- * 初始化页面，根据路由参数请求处理数据
- */
-  const initDict = async()=>{
-    const dictValueList = await getDictValueList([ 'urgencyDegree'])
-    dictValueList['urgencyDegree'].forEach(item=>{
+  /**
+* 初始化页面，根据路由参数请求处理数据
+*/
+  const initDict = async () => {
+    const dictValueList = await getDictValueList(['urgencyDegree'])
+    dictValueList['urgencyDegree'].forEach(item => {
       item.label = item.name
     })
     setDictOptions({
       ...DictOptions,
-      urgencyDegreeDict:dictValueList['urgencyDegree']
+      urgencyDegreeDict: dictValueList['urgencyDegree']
     })
   }
 
@@ -322,7 +324,7 @@ export default function ApplyAdd({navigation, route}) {
       backPath,
     });
     // 动态的设置一下title的展示
-    navigation.setOptions({title});
+    navigation.setOptions({ title });
     if (route.params.category) {
       // 获取详情
       await fetchProcess(route.params.category);
@@ -340,7 +342,7 @@ export default function ApplyAdd({navigation, route}) {
         DynamicComponentRef.current.toInitData
       ) {
         result = DynamicComponentRef.current.toInitData(
-          processDetail.processVars?processDetail.processVars:{createTime:new Date().getTime(),duration:0},
+          processDetail.processVars ? processDetail.processVars : { createTime: new Date().getTime(), duration: 0 },
           'add',
         );
 
@@ -361,32 +363,32 @@ export default function ApplyAdd({navigation, route}) {
     // 如果是从选择人员页面返回
     if (route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch') {
       handleSelectUser(route.params.data.userList);
-    } 
+    }
   }, [route.params]);
 
   useEffect(() => {
-      // 页面初始化
-      init();
+    // 页面初始化
+    init();
   }, []);
 
   return (
-    <View style={{flex:1}}>
+    <View style={{ flex: 1 }}>
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
         {/* <KeyboardAvoidingView behavior='padding'  style={{ flex: 1 }}> */}
 
-        <View style={{paddingBottom: 100,minHeight:Dimensions.get('window').height*0.8}}>
+        <View style={{ paddingBottom: 100, minHeight: Dimensions.get('window').height * 0.8 }}>
           {/* 紧急程度 */}
-        <FormSelectItem
-          data={formState.form.urgencyDegree}
-          items={DictOptions.urgencyDegreeDict}
-          label="紧急程度"
-          type="select"
-          require={true}
-          spliteLine={true}
-          onChangeText={(text) => {setFormState({...formState,form:{...formState.form,urgencyDegree:text}})}}
+          <FormSelectItem
+            data={formState.form.urgencyDegree}
+            items={DictOptions.urgencyDegreeDict}
+            label="紧急程度"
+            type="select"
+            require={true}
+            spliteLine={true}
+            onChangeText={(text) => { setFormState({ ...formState, form: { ...formState.form, urgencyDegree: text } }) }}
 
-        />
+          />
           {/* 动态组件 */}
           {/* <LeaveApplication/> */}
           <DynamicComponentLoader ref={DynamicComponentRef} route={route} address={componentUrl} />
@@ -394,11 +396,11 @@ export default function ApplyAdd({navigation, route}) {
 
           {/* 说明附件 */}
 
-          <UploadFileView onSuccess={(val)=>{
-let files =val.map(e=>{return e.file});
+          <UploadFileView onSuccess={(val) => {
+            let files = val.map(e => { return e.file });
 
-  setFormState({...formState,form:{...formState.form,files:JSON.stringify(files)}})
-  }}></UploadFileView>
+            setFormState({ ...formState, form: { ...formState.form, files: JSON.stringify(files) } })
+          }}></UploadFileView>
 
           {/* 审批流 */}
           <ApprovalProcess
@@ -413,16 +415,16 @@ let files =val.map(e=>{return e.file});
         {/* 表单end */}
       </ScrollView>
       {/* 提交按钮 */}
-      <SafeAreaView style={{backgroundColor:'white'}} edges={['bottom']}>
+      <SafeAreaView style={{ backgroundColor: 'white' }} edges={['bottom']}>
 
-     
-      <View style={styleSubmitButton.container}>
-        <TouchableOpacity
-          style={styleSubmitButton.button}
-          onPress={() => handleSubmit()}>
-          <Text style={styleSubmitButton.buttonText}>提交</Text>
-        </TouchableOpacity>
-      </View>
+
+        <View style={styleSubmitButton.container}>
+          <TouchableOpacity
+            style={styleSubmitButton.button}
+            onPress={() => handleSubmit()}>
+            <Text style={styleSubmitButton.buttonText}>提交</Text>
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
     </View>
   );

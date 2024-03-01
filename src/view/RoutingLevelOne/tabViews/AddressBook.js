@@ -2,48 +2,49 @@
 import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { apiPost,apiGet } from '../../../request/http'
+import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
+import { useNavigation } from '@react-navigation/native';
+import { Image } from 'react-native-animatable'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
   return surname
 }
-export default function AddressBook({navigation}) {
-  const [parentId,setParentId]=useState('')
-  const [name,setName] = useState('')
-  const getAlllist=()=>{
-    apiGet(Api.addressTel.list+'?parentId='+parentId).then(res=>{
-      if(res.data.success){
-        console.log('通讯录：',JSON.stringify(res.data.data))
+export default function AddressBook({ navigation }) {
+  const [parentId, setParentId] = useState('')
+  const [name, setName] = useState('')
+  const getAlllist = () => {
+    apiGet(Api.addressTel.list + '?parentId=' + parentId).then(res => {
+      if (res.data.success) {
+        console.log('通讯录：', JSON.stringify(res.data.data))
         setCallData(res.data.data)
-      }else{
+      } else {
         Alert.alert(res.data.msg)
       }
     })
   }
-  useEffect(()=>{
+  useEffect(() => {
     getAlllist()
-  },[parentId])
+  }, [parentId])
 
-  // // 输入框查询
-  // const getListByName=()=>{
-  //   apiGet(Api.addressTel.list+'?name='+name).then(res=>{
-  //     if(res.data.success){
-  //       console.log('通讯录：',JSON.stringify(res.data.data))
-  //       setCallData(res.data.data)
-  //     }else{
-  //       Alert.alert(res.data.msg)
-  //     }
-  //   })
-  // }
-  // const [inputStr, setInputStr] = useState('')
-  // const toNavSearch = (inputStr) => {
-  //   setInputStr(inputStr)
-  // }
-  // useEffect(()=>{
-  //   getListByName()
-  // },[inputStr])
+  // const linstenNavigation = useNavigation();  
+  // useEffect(() => {  
+  //   const willBlurSubscription = navigation.addListener('willBlur', (payload) => {  
+  //     // 检查是否需要拦截返回  
+  //     // if (/* 你的条件 */) {  
+  //     //   // 阻止返回  
+  //     //   navigation.goBack(null);  
+  //     // }  
+  //     console.log('payload:',payload)
+  //     navigation.goBack(); 
+  //   });  
+
+  //   // 清理监听器  
+  //   return () => {  
+  //     willBlurSubscription.remove();  
+  //   };  
+  // }, [navigation]);  
 
   const [callData, setCallData] = useState([])
   const [crumbs, setCrumbs] = useState([
@@ -58,27 +59,27 @@ export default function AddressBook({navigation}) {
       setCrumbs(newCrumbs)
       // 请求接口，获取最新的通讯录数据
       setParentId(item.id)
-    } 
+    }
   }
   // 点击面包屑导航后，获取数据
   const changeDataByCrumb = (item) => {
     const index = crumbs.findIndex(obj => obj.id === item.id);
-    if(index!==-1){
-      let newCrumbs = crumbs.slice(0,index+1)
+    if (index !== -1) {
+      let newCrumbs = crumbs.slice(0, index + 1)
       setCrumbs(newCrumbs)
       // 请求接口，获取最新的通讯录数据
       setParentId(item.id)
     }
   }
   // 跳转联系人详情页面
-  const toContactInfo = (item)=>{
-    navigation.navigate('ContactInfo',{id:item.id})
+  const toContactInfo = (item) => {
+    navigation.navigate('ContactInfo', { id: item.id })
   }
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={styles.searchBox}>
-        
+
         <TextInput placeholder='搜索'
           style={styles.input}
           autoFocus={false}
@@ -86,15 +87,15 @@ export default function AddressBook({navigation}) {
           returnKeyType='search'
           placeholderTextColor="#999999"
           underlineColorAndroid='transparent'// 下划线透明       
-          onFocus={()=>{navigation.navigate('AddressBookSearch')}}
+          onFocus={() => { navigation.navigate('AddressBookSearch') }}
         />
-       
+
         <View style={styles.crumbBox}>
           {
             crumbs ? crumbs.map((item, index) => {
               return <TouchableOpacity key={item.id} onPress={() => { changeDataByCrumb(item) }} style={styles.curmbItem}>
                 <Text style={styles.crumb}>{item.name}</Text>
-                {index!==crumbs.length-1&&<Text style={styles.crumbIcon}>{'>'}</Text>}
+                {index !== crumbs.length - 1 && <Text style={styles.crumbIcon}>{'>'}</Text>}
               </TouchableOpacity>
             }) : ''
           }
@@ -103,7 +104,7 @@ export default function AddressBook({navigation}) {
       </View>
       <ScrollView style={[styles.contentBox]}>
         {
-          callData.length>0 ? callData.map((item, index) => {
+          callData.length > 0 ? callData.map((item, index) => {
             if (item.dept) {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toSetCrumb(item) }}>
@@ -113,14 +114,18 @@ export default function AddressBook({navigation}) {
               </View>
             } else {
               return <View style={styles.itemBox} key={item.id}>
-                <TouchableOpacity style={styles.cellItem} onPress={()=>{toContactInfo(item)}}>
-                 <View  style={styles.surname}><Text style={{color:'white'}}>{getSurname(item.name)}</Text></View> 
+                <TouchableOpacity style={styles.cellItem} onPress={() => { toContactInfo(item) }}>
+                  {
+                    item.avatar ?
+                      <View style={{ width: 30, height: 30, borderRadius: 3 }}><Image source={{ uri: item.avatar }} style={{ width: 30, height: 30, borderRadius: 3 }}></Image></View> :
+                      <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(item.name)}</Text></View>
+                  }
                   <Text style={styles.nameBox}>{item.name}</Text>
                 </TouchableOpacity>
               </View>
             }
 
-          }) : <View style={{marginTop:20}}><Text style={{textAlign:'center'}}>暂无数据</Text></View>
+          }) : <View style={{ marginTop: 20 }}><Text style={{ textAlign: 'center' }}>暂无数据</Text></View>
         }
       </ScrollView>
     </SafeAreaView>

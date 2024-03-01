@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
+import { Image } from 'react-native-animatable'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -61,7 +62,10 @@ export default function AddressBookSearch({ navigation }) {
           callData ? callData.map((item, index) => {
             return <View style={styles.itemBox} key={item.id}>
               <TouchableOpacity style={styles.cellItem} onPress={() => { toContactInfo(item) }}>
+                {item.avatar?
+                <View style={{ width: 30, height: 30, borderRadius: 3 }}><Image source={{ uri: item.avatar }} style={{ width: 30, height: 30, borderRadius: 3}}></Image></View> :
                 <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(item.name)}</Text></View>
+              }
                 <Text style={styles.nameBox}>{item.name}</Text>
               </TouchableOpacity>
             </View>

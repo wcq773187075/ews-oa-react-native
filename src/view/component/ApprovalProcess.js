@@ -8,44 +8,48 @@ import {
   Image,
   Alert,
 } from 'react-native';
-import {Badge, Icon} from 'react-native-paper';
-import {useState, useRef,useEffect} from 'react';
-import {getDictValueList ,getDictLabel} from "../../request/api/dict"
+import { Badge, Icon } from 'react-native-paper';
+import { useState, useRef, useEffect } from 'react';
+import { getDictValueList, getDictLabel } from "../../request/api/dict"
 import { useNavigation } from '@react-navigation/native';
 
 function AddButton(props) {
   const navigation = useNavigation();
-  const toSelectPersonnel = ()=>{
+  const toSelectPersonnel = () => {
     props.handleAddUser(props.nodeKey)
-    navigation.navigate('SelectPersonnelCommon',{
-      from:props.from,
+    navigation.navigate('SelectPersonnelCommon', {
+      from: props.from,
     });
   }
   return (
-    <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={()=>{toSelectPersonnel()}}>
+    <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => { toSelectPersonnel() }}>
       {/* <Icon source="plus" color="#0079F6" size={20} /> */}
-      <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20,textAlign:'center',justifyContent:'center',alignItems:'center'}} >{'\ue664'}</Text>
+      <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
     </TouchableOpacity>
   );
 }
 
 function PeopleItem(props) {
-  const {processDefRecord} = props
+  const { processDefRecord } = props
 
   /**
  * 判断是否展示删除
  */
-const deleteUserVisible = (nodeKey) => {
-  const defRecord = processDefRecord.find(item => item.nodeKey === nodeKey);
-  if (!defRecord) {
+  const deleteUserVisible = (nodeKey) => {
+    const defRecord = processDefRecord.find(item => item.nodeKey === nodeKey);
+    if (!defRecord) {
       return false; // 如果未找到对应的defRecord，直接返回false
+    }
+    return defRecord.needChange;
   }
-  return defRecord.needChange;
-}
   return (
     <View style={stylesPeopleItem.container}>
       <View style={stylesPeopleItem.icon}>
-        <Text style={stylesPeopleItem.iconContent}>{props.name.substring(0, 1)}</Text>
+        {
+          props.avatar ? (<Image source={{ uri: props.avatar }} style={{ width: 24, height: 24, borderRadius: 3 }} />) : (
+            <Text style={stylesPeopleItem.iconContent}>{props.name.substring(0, 1)}</Text>
+          )
+        }
       </View>
       <Text
         style={stylesPeopleItem.name}
@@ -54,74 +58,74 @@ const deleteUserVisible = (nodeKey) => {
         {props.name}
       </Text>
       {/* 关闭按钮 */}
-      {deleteUserVisible(props.nodeKey)?(<TouchableOpacity style={stylesPeopleItem.close} onPress={()=>props.handleDeleteUser(props.nodeKey, props.id)}> 
+      {deleteUserVisible(props.nodeKey) ? (<TouchableOpacity style={stylesPeopleItem.close} onPress={() => props.handleDeleteUser(props.nodeKey, props.id)}>
         {/* <Icon source="close" color="#666666" size={16} /> */}
-        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 20,textAlign:'center',justifyContent:'center',alignItems:'center'}} >{'\ue678'}</Text>
+        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue678'}</Text>
 
-      </TouchableOpacity>):''}
-      
+      </TouchableOpacity>) : ''}
+
     </View>
   );
 }
 
 export default function ApprovalProcess(props) {
-  const {processDefRecord} = props
+  const { processDefRecord } = props
   // 审批流程的数据
   // const [processDefRecord, setProcessDefRecord] = useState();
 
   const [dictData, setDictData] = useState(
     {
-      flowMultiTypeDict:[],
+      flowMultiTypeDict: [],
     }
   );
 
   const getselectUsers = (nodeKey) => {
     const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey)
     return defRecord.selectUsers
-}
-
-/**
- * 判断是否可以添加用户（是否展示加号）
- * @param nodeKey 流程节点的唯一标识
- */
-const addUserVisible = (nodeKey) => {
-  const defRecord = processDefRecord.find(item => item.nodeKey === nodeKey);
-  if (!defRecord) {
-      return false; // 如果未找到对应的defRecord，直接返回false
   }
 
-  if (defRecord.needChange) {
+  /**
+   * 判断是否可以添加用户（是否展示加号）
+   * @param nodeKey 流程节点的唯一标识
+   */
+  const addUserVisible = (nodeKey) => {
+    const defRecord = processDefRecord.find(item => item.nodeKey === nodeKey);
+    if (!defRecord) {
+      return false; // 如果未找到对应的defRecord，直接返回false
+    }
+
+    if (defRecord.needChange) {
       // 可以自定义
       if (defRecord.multiApprovals) {
-          // 需要多个审批用户
-          return true;
+        // 需要多个审批用户
+        return true;
       } else {
-          // 不需要多个审批用户
-          if (defRecord.selectUsers && defRecord.selectUsers.length === 0) {
-              return true;
-          } else {
-              return false;
-          }
+        // 不需要多个审批用户
+        if (defRecord.selectUsers && defRecord.selectUsers.length === 0) {
+          return true;
+        } else {
+          return false;
+        }
       }
-  } else {
+    } else {
       // 不可以自定义，返回的assigneeList则全部选择
       return false;
+    }
   }
-  }
 
 
 
-  const init = async()=>{
-    const dictValueList = await getDictValueList([ 'flowMultiType'])
+  const init = async () => {
+    const dictValueList = await getDictValueList(['flowMultiType'])
     setDictData({
       ...dictData,
-      flowMultiTypeDict:dictValueList['flowMultiType']
+      flowMultiTypeDict: dictValueList['flowMultiType']
     })
 
-  
+
   }
 
-  
+
   useEffect(() => {
     init();
   }, []);
@@ -134,7 +138,7 @@ const addUserVisible = (nodeKey) => {
         已由管理员预设的不可更改删除
       </Text>
       <View style={stylesApprovalProcess.processContain}>
-        {processDefRecord?processDefRecord.map((item,index) => {
+        {processDefRecord ? processDefRecord.map((item, index) => {
           return (
             <View style={stylesApprovalProcess.processItem} key={item.level}>
               {/* 顶部 */}
@@ -143,26 +147,26 @@ const addUserVisible = (nodeKey) => {
                   {'\ue72d'}
                 </Text>
                 <Text style={stylesApprovalProcess.itemTopName}>{item.name}</Text>
-                {item.multiType?(<Text style={stylesApprovalProcess.itemTopApprove}>{getDictLabel(
-                                            item.multiType,
-                                            dictData.flowMultiTypeDict,
-                                            "name"
-                                        )}</Text>):''}
-                
+                {item.multiType ? (<Text style={stylesApprovalProcess.itemTopApprove}>{getDictLabel(
+                  item.multiType,
+                  dictData.flowMultiTypeDict,
+                  "name"
+                )}</Text>) : ''}
+
               </View>
               {/* 底部 */}
-              <View style={[stylesApprovalProcess.itemButtom,{borderLeftWidth:(index==processDefRecord.length-1?0:1)}]}>
-                {getselectUsers(item.nodeKey)? getselectUsers(item.nodeKey).map(element=>{
+              <View style={[stylesApprovalProcess.itemButtom, { borderLeftWidth: (index == processDefRecord.length - 1 ? 0 : 1) }]}>
+                {getselectUsers(item.nodeKey) ? getselectUsers(item.nodeKey).map(element => {
                   return (
-                    <PeopleItem key={element.id} handleDeleteUser={props.handleDeleteUser} processDefRecord={processDefRecord} name={element.user.name}  nodeKey={item.nodeKey} id={element.id}/>
+                    <PeopleItem key={element.id} handleDeleteUser={props.handleDeleteUser} processDefRecord={processDefRecord} name={element.user.name} avatar={element.user.avatar} nodeKey={item.nodeKey} id={element.id} />
                   )
-                }):''}
-                {addUserVisible(item.nodeKey)?(<AddButton from={props.from} nodeKey={item.nodeKey} handleAddUser={()=>{props.handleAddUser(item.nodeKey)}}  />):''}
-                
+                }) : ''}
+                {addUserVisible(item.nodeKey) ? (<AddButton from={props.from} nodeKey={item.nodeKey} handleAddUser={() => { props.handleAddUser(item.nodeKey) }} />) : ''}
+
               </View>
             </View>
           );
-        }):''}
+        }) : ''}
       </View>
     </View>
   );
@@ -179,13 +183,13 @@ const stylesAddButton = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    textAlign:'center'
+    textAlign: 'center'
   },
 });
 
 const stylesPeopleItem = StyleSheet.create({
   container: {
-    maxWidth:200,
+    maxWidth: 200,
     backgroundColor: '#f0f0f0',
     height: 34,
     lineHeight: 34,
@@ -196,16 +200,16 @@ const stylesPeopleItem = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    overflow:'hidden'
+    overflow: 'hidden'
   },
   icon: {
-    marginLeft:4,
+    marginLeft: 4,
     height: 24,
     lineHeight: 24,
     width: 24,
     backgroundColor: '#0079f6',
     borderRadius: 3,
-    flexShrink:0,
+    flexShrink: 0,
   },
   iconContent: {
     fontFamily: 'iconfont',
@@ -224,14 +228,14 @@ const stylesPeopleItem = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    maxWidth:120,
+    maxWidth: 120,
   },
   close: {
     height: 30,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    flexShrink:0,
+    flexShrink: 0,
 
   },
 });
@@ -240,8 +244,8 @@ const stylesApprovalProcess = StyleSheet.create({
     backgroundColor: 'white',
     paddingLeft: 20,
     paddingRight: 20,
-    paddingTop:20,
-    paddingBottom:20,
+    paddingTop: 20,
+    paddingBottom: 20,
   },
   processTitle: {
     color: '#101010',
@@ -292,7 +296,7 @@ const stylesApprovalProcess = StyleSheet.create({
     lineHeight: 20,
   },
   itemButtom: {
-    paddingTop:10,
+    paddingTop: 10,
     marginLeft: 8,
     minHeight: 60,
     borderLeftColor: '#EDEEF0',

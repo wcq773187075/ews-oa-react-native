@@ -2,6 +2,7 @@ import { Text, StyleSheet, View, ScrollView } from 'react-native'
 import React, { Component, useEffect } from 'react'
 import { getDictValueList, getDictName } from '../../request/api/dict'
 import { format } from 'date-fns'
+import { Image } from 'react-native-animatable'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -9,34 +10,34 @@ export const getSurname = (str) => {
 }
 
 
-  // 获取审批状态及颜色
-  const getApprovalStatus = (label,value)=>{
-    // 审批中和取消都不展示
-    if(value == '10' ||value == '0'){
-      return null
-    }
-    let color
-    switch (value) {
-      case "1":
-        color = "#40a30a";//绿色
-        break;
-      case "-1"://待审批-正在审批
-        color = "#ffa145";//黄色
-        break;
-      case "8":
-        color = "#40a30a";//绿色
-        break;
-      case "0"://待审批-未审批
-        color = "#c4c4c4";//灰色
-        break;
-      default:
-        color = "red";//红色
-        break;
-    }
-    return (
-      <Text style={{color:color}}>{label}</Text>
-    );
-    }
+// 获取审批状态及颜色
+const getApprovalStatus = (label, value) => {
+  // 审批中和取消都不展示
+  if (value == '10' || value == '0') {
+    return null
+  }
+  let color
+  switch (value) {
+    case "1":
+      color = "#40a30a";//绿色
+      break;
+    case "-1"://待审批-正在审批
+      color = "#ffa145";//黄色
+      break;
+    case "8":
+      color = "#40a30a";//绿色
+      break;
+    case "0"://待审批-未审批
+      color = "#c4c4c4";//灰色
+      break;
+    default:
+      color = "red";//红色
+      break;
+  }
+  return (
+    <Text style={{ color: color }}>{label}</Text>
+  );
+}
 
 
 export default class ApplyFlowDetail extends Component {
@@ -83,25 +84,26 @@ export default class ApplyFlowDetail extends Component {
                   {/*转字典 flowMultiType */}
                   <Text style={styles.applyItemDept}>{item.name} {getDictName(this.props.dictList['flowMultiType'], item.multiType)}</Text>
                   {/* 审批中status == '0' 时，不展示 */}
-                  <Text style={styles.applyItemResult}> {item.status == '0'?null:getDictName(this.props.dictList['flowTaskStatus'], item.status)}</Text>
+                  <Text style={styles.applyItemResult}> {item.status == '0' ? null : getDictName(this.props.dictList['flowTaskStatus'], item.status)}</Text>
                 </View>
               </View>
 
               {
                 item.approvalList ? item.approvalList.map((subItem, subIndex) => {
                   {/* 动态修改左边框颜色 到谁'#99BBDE' ，未到谁'#C4C4C4',或者'#fff'(最后一个时设置) */ }
-                  return <View View key={subIndex} style={[styles.applyFlowItem, { borderLeftColor: index == data.length - 1 ? '#fff' : item.status==-1?'#C4C4C4':'#99BBDE' }]}>
+                  return <View View key={subIndex} style={[styles.applyFlowItem, { borderLeftColor: index == data.length - 1 ? '#fff' : item.status == -1 ? '#C4C4C4' : '#99BBDE' }]}>
                     <View style={styles.applySignBox}>
                       <View style={styles.applySignTopBox}>
                         <View style={styles.applySurnameBox}>
-                          <View style={styles.applySurname}><Text style={{   color:'white'}}>{getSurname(subItem.assigneeName)}</Text></View>
-                          {/* 动态修改背景颜色：通过'#17B441'，待审'#C4C4C4', 拒绝'#FF0000',到谁审批'#FF7E00 '*/}                        
+                          {subItem.avatar ? (<Image source={{ uri: subItem.avatar }} style={{ width: 24, height: 24, borderRadius: 3 }} />) : (<View style={styles.applySurname}><Text style={{ color: 'white' }}>{getSurname(subItem.assigneeName)}</Text></View>)}
+
+                          {/* 动态修改背景颜色：通过'#17B441'，待审'#C4C4C4', 拒绝'#FF0000',到谁审批'#FF7E00 '*/}
                           {
                             (subItem.status == -1) &&
-                            <View style={[styles.alppyTipIcon, { backgroundColor: '#FF7E00'}]} ></View>                            
+                            <View style={[styles.alppyTipIcon, { backgroundColor: '#FF7E00' }]} ></View>
                           }
                           {
-                            (subItem.status == 0 ||subItem.status == 4 ||subItem.status == 5 ||subItem.status == 6||subItem.status == 7||subItem.status == 9||subItem.status == 10) &&
+                            (subItem.status == 0 || subItem.status == 4 || subItem.status == 5 || subItem.status == 6 || subItem.status == 7 || subItem.status == 9 || subItem.status == 10) &&
                             <View style={[styles.alppyTipIcon, { backgroundColor: '#C4C4C4' }]} ></View>
                           }
                           {
@@ -112,14 +114,14 @@ export default class ApplyFlowDetail extends Component {
                             (subItem.status == 2 || subItem.status == 3) &&
                             <View style={[styles.alppyTipIcon, { backgroundColor: '#FF0000' }]} ></View>
                           }
-                        
+
                         </View>
                         <Text style={styles.signUser}>{subItem.assigneeName}</Text>
                       </View>
 
                       <View style={styles.applySignResultBox}>
-                        <Text style={styles.applySignResult}>{getApprovalStatus(getDictName(this.props.dictList['flowTaskStatus'], subItem.status),subItem.status)}</Text>
-                        {subItem.approvalTime&&<Text style={styles.applySignTime}>{format(subItem.approvalTime,'MM-dd HH:mm')}</Text>}
+                        <Text style={styles.applySignResult}>{getApprovalStatus(getDictName(this.props.dictList['flowTaskStatus'], subItem.status), subItem.status)}</Text>
+                        {subItem.approvalTime && <Text style={styles.applySignTime}>{format(subItem.approvalTime, 'MM-dd HH:mm')}</Text>}
                       </View>
                     </View>
                     {
@@ -175,14 +177,14 @@ const styles = StyleSheet.create({
   },
   applyItemDept: {
     fontSize: 16,
-    fontWeight:'bold',
+    fontWeight: 'bold',
     color: '#000',
 
   },
   applyItemResult: {
     marginLeft: 17,
     fontSize: 16,
-    fontWeight:'bold',
+    fontWeight: 'bold',
     color: '#000'
   },
   applyFlowItem: {
@@ -208,7 +210,8 @@ const styles = StyleSheet.create({
   applySurnameBox: {
     width: 24,
     height: 24,
-    position: 'relative'
+    position: 'relative',
+    borderRadius:3
   },
   applySurname: {
     width: 24,
@@ -226,8 +229,8 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 10,
-    borderColor:'white',
-    borderWidth:1,
+    borderColor: 'white',
+    borderWidth: 1,
     position: 'absolute',
     bottom: -2,
     right: -2
@@ -261,7 +264,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     marginLeft: 30,
     marginVertical: 10,
-    color:'#666'
+    color: '#666'
   }
 
 

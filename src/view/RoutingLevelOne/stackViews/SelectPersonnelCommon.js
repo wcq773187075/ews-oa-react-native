@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from 'react-native-paper';
 import {oaUserTreeCombo} from '../../../request/api/selectPersonnelCommon'
 import {  CommonActions  } from '@react-navigation/native';
+import { Image } from 'react-native-animatable';
 
 
 function BottomButton(props) {
@@ -245,10 +246,12 @@ export default function AddressBook({navigation,route}) {
                 </TouchableOpacity>
               </View>
             } else {
-              return <View style={styles.itemBox} key={item.id}>
+              return <View style={styles.itemBox} key={item.id}>                
                 <TouchableOpacity style={styles.cellItem} onPress={()=>{changeSelectStatus(item)}}>
                   {item.selected?(<View style={styles.radioOnActive}><Text style={{fontFamily: "iconfont", fontSize: 20, paddingRight: 10, paddingLeft: 2,color:'white'}} >{'\ue6cc'}</Text></View>):(<View style={styles.radioNoActive}></View>)}
-                  <View style={styles.surname}><Text style={{color:'white'}} >{getSurname(item.title)}</Text></View>
+                  <View style={{width: 30, height: 30, borderRadius: 4}}>
+                  {item.avatar?<Image source={{ uri: item.avatar }} style={{ width: 30, height: 30, borderRadius: 4 }} />:<View style={styles.surname}><Text style={{color:'white'}} >{getSurname(item.title)}</Text></View>}
+                  </View>
                   <Text style={styles.nameBox}>{item.title}</Text>
                 </TouchableOpacity>
               </View>
