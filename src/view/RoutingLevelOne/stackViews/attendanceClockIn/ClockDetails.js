@@ -388,11 +388,11 @@ function HomeMaterialTabs({navigation, route, dateArea}) {
         name="假勤"
         component={WeeklyStatistics}
       />
-      <TopTab.Screen
+      {/* <TopTab.Screen
         initialParams={{dateArea: dateArea, route}}
         name="值班"
         component={MonthlyStatistics}
-      />
+      /> */}
     </TopTab.Navigator>
   );
 }
