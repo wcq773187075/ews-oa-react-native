@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
 import { apiPost } from '../../../request/http';
-import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 
 // Api.notice.noticeList
 
@@ -18,7 +17,7 @@ import notifee, {
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns'
-import { tr } from 'date-fns/locale';
+import { it, tr } from 'date-fns/locale';
 let connection=null;
 let connectStatus =false;
 export default function Home({ navigation, route }) {
@@ -383,15 +382,9 @@ export default function Home({ navigation, route }) {
                 })} style={styles.msgItem}>
                   <View style={styles.msgLeft}>
                     <View style={styles.msgDot}></View>
-                    {/* <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
-                      {item.content}
-                    </Text> */}
-
-                    <HTML  tagsStyles={{
-    div: {
-      fontSize:14,    color: '#666',paddingLeft:1,paddingRight:10,height:15
-    },
-  }} contentWidth={Dimensions.get('window').width}     source={{html:`<div>${item.content}</div>`}}></HTML>
+                    {item.content&&<Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
+                      {item.content.replace(/<[^>]*>/g, '')}
+                    </Text>}
 
                   </View>
                   <Text style={styles.msgDate}>{format(item.created, 'MM-dd HH:mm')}</Text>
