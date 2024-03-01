@@ -930,6 +930,8 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible,route}) {
           </View>
         </TouchableOpacity>
       </View>
+
+      <View style={{height:50}}></View>
     </ScrollView>
   );
 }
