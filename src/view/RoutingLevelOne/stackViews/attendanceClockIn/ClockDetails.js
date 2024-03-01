@@ -162,7 +162,15 @@ function DailyStatistics(props) {
                   
                 </TouchableOpacity>
               </View>)
-            }):null}
+            }):<View
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginTop: 20,
+            }}>
+            <Text style={{fontSize: 16}}>暂无数据</Text>
+          </View>}
             
           </View>
         </View>)}
@@ -274,10 +282,19 @@ function WeeklyStatistics(props) {
         {/* 底部列表 */}
         <View>
           {/* 每一项 */}
+          
           <View>
               {list.length?(list.map(item=>{
               return (<View style={stylesDaily.listItem} key={item.date} ><Text numberOfLines={1} ellipsizeMode='tail' style={{color: '#101010'}}>{formatListDate(item.date)}-{item.info}</Text></View>)
-            })):null}
+            })):<View
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginTop: 20,
+            }}>
+            <Text style={{fontSize: 16}}>暂无数据</Text>
+          </View>}
           </View>
         </View>
       </View>
@@ -332,7 +349,15 @@ function MonthlyStatistics(props) {
               return <View key={item.date} style={stylesDaily.listItem}>
               <Text style={{color: '#101010'}}>{formatListDate(item.date)}-{item.info}</Text>
             </View>
-            })):null}
+            })):<View
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginTop: 20,
+            }}>
+            <Text style={{fontSize: 16}}>暂无数据</Text>
+          </View>}
             
           </View>
         </View>
