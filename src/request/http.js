@@ -41,7 +41,7 @@ export const apiGet = async function (url, params) {
 export const apiPost = async function (url, data) {
   try {
     //  console.log('dopost:',url)
-     console.log(data);
+    //  console.log(data);
     setAuthHeader(await Storage.get('EWS_Token_RN'))
     return await axios({
       method: 'post',

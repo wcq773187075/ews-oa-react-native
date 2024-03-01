@@ -25,7 +25,13 @@ import DynamicComponentLoader from '../../component/flowApplyForm/index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UploadFileView from '../../component/UploadFileView';
 import { Image } from 'react-native-animatable';
-
+// 姓
+export const getSurname = (str) => {
+  console.log('str:', str)
+  let surname = str.substring(0, 1)
+  console.log('surname------', surname)
+  return surname
+}
 // 页面主体
 export default function ApplyInfo({ navigation, route }) {
   // 展示的按钮
@@ -39,7 +45,7 @@ export default function ApplyInfo({ navigation, route }) {
   const [userId, setUserId] = useState('');
   //顶部模块信息
   const [dictList, setDictList] = useState([]);
-  const [detail, setDetail] = useState({});
+  const [detail, setDetail] = useState({ initiatorName: '' });
   const [nameOne, setNameOne] = useState('');
   const [applyFlowData, setApplyFlowData] = useState([]);
   const [id, setId] = useState('');
@@ -126,11 +132,7 @@ export default function ApplyInfo({ navigation, route }) {
     return visible;
   };
 
-  // 姓
-  const getSurname = str => {
-    let surname = str.substring(0, 1);
-    return surname;
-  };
+
   // 获取字典
   const getDict = async () => {
     const dicts = await getDictValueList([
@@ -567,17 +569,17 @@ export default function ApplyInfo({ navigation, route }) {
     apiGet(url, { taskId: routeTaskId || undefined }).then(res => {
       if (res.data.success) {
         console.log('详情数据-----', res.data.data);
-        let detail = res.data.data;
-        if (detail.initiatorName) {
-          initName = detail.initiatorName;
+        let info = res.data.data;
+        if (info.initiatorName) {
+          initName = info.initiatorName;
         }
-        if (detail.departmentName) {
-          initDept = detail.departmentName;
+        if (info.departmentName) {
+          initDept = info.departmentName;
         }
         setDetail(old => {
-          return detail;
+          return info;
         });
-        setNameOne(getSurname(detail.initiatorName));
+
         // navigation.setOptions({title: res.data.data.itemTitle});
         let canEditSubmitForm = res.data.data.canEditSubmitForm
           ? 'add'
@@ -589,6 +591,9 @@ export default function ApplyInfo({ navigation, route }) {
     });
     getFlowList(routeId);
   }, []);
+  useEffect(() => {
+    setNameOne(getSurname(detail.initiatorName));
+  }, [detail])
 
   /**
    * 选择人员返回页面时，获取人员数据
@@ -602,11 +607,13 @@ export default function ApplyInfo({ navigation, route }) {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView style={(flex = 1)}>
+        {/* <Text>{getSurname(detail.initiatorName)}</Text> */}
         <KeyboardAvoidingView behavior="position" style={{ flex: 1 }}>
           <View style={styles.topBox}>
-            {detail.initiatorAvatar ?
-              <Image source={{ uri: detail.initiatorAvatar }} style={{ width: 30, height: 30, borderRadius: 3 }} /> :
-              <View style={styles.surname}> <Text style={{ color: '#fff' }} >{getSurname(detail.initiatorName)}</Text></View>
+            {
+              detail.initiatorAvatar ?
+                (<Image source={{ uri: detail.initiatorAvatar }} style={{ width: 30, height: 30, borderRadius: 3 }} />) :
+                (<View style={styles.surname}><Text style={{ color: '#fff' }}>{getSurname(detail.initiatorName)}</Text></View>)
             }
             <View style={styles.tipBox}>
               <Text style={styles.applyTitle}>{detail.itemTitle}</Text>
