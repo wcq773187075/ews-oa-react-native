@@ -752,7 +752,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
       weekly: 'week',
     };
     // toggleLoadingVisible(true)
-    const res = await getDateAreaClockStatistics(types[type], dateArea);
+    const res = await getDateAreaClockStatistics(types[type], dateArea.replace(/\./g, '-'));
     // toggleLoadingVisible(false)
 
     if (res.data.success) {
@@ -891,6 +891,39 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
   //   }
   // },[route])
 
+  // 右侧箭头
+  const getRightArrow = ()=>{
+    let isShow = true
+
+    if(type == 'monthly'){
+      const currentYearMonth = new Date().toISOString().slice(0, 7);
+      if(showMonth.replace('.', '-') === currentYearMonth){
+        isShow = false
+
+      }
+    }else{
+      if(getWeekDateArea(new Date()) == showMonth){
+        isShow = false
+
+      }
+    }
+
+    if(isShow){
+      return <TouchableOpacity
+      onPress={() => {
+        onPressRight();
+      }}>
+      <Text style={{fontFamily: 'iconfont',}}>{'\ue6ea'}</Text>
+    </TouchableOpacity>
+    }else {
+      return <View
+    >
+    <Text style={{fontFamily: 'iconfont',color:'transparent'}}>{'\ue6ea'}</Text>
+  </View>
+    }
+    
+  }
+
   return (
     <ScrollView>
       {/* 顶部月份切换 */}
@@ -903,12 +936,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
         </TouchableOpacity>
 
         <Text style={{color: '#101010'}}>{showMonth}</Text>
-        <TouchableOpacity
-          onPress={() => {
-            onPressRight();
-          }}>
-          <Text style={{fontFamily: 'iconfont'}}>{'\ue6ea'}</Text>
-        </TouchableOpacity>
+        {getRightArrow()}
       </View>
 
       {/* 上下班打卡 */}
