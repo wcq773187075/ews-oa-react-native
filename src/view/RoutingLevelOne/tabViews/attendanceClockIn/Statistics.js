@@ -641,6 +641,8 @@ function WeeklyStatistics({route}) {
 }
 
 function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
+  const [loading, setLoading] = useState(false);
+
   // 页面详情信息
   const [pageInfo, setPageInfo] = useState({
     countByDay: {
@@ -752,7 +754,9 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
       weekly: 'week',
     };
     // toggleLoadingVisible(true)
+    setLoading(true)
     const res = await getDateAreaClockStatistics(types[type], dateArea.replace(/\./g, '-'));
+    setLoading(false)
     // toggleLoadingVisible(false)
 
     if (res.data.success) {
@@ -924,8 +928,10 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
     
   }
 
+ 
+
   return (
-    <ScrollView>
+<ScrollView>
       {/* 顶部月份切换 */}
       <View style={stylesMonthlyStatistics.top}>
         <TouchableOpacity
@@ -939,113 +945,123 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
         {getRightArrow()}
       </View>
 
-      {/* 上下班打卡 */}
-      <View style={stylesMonthlyStatistics.clockContain}>
-        <TouchableOpacity
-          style={stylesMonthlyStatistics.clockTop}
-          onPress={() => {
-            goClockDetails('上下班打卡');
-          }}>
-          <Text style={{color: '#101010'}}>上下班打卡</Text>
-          <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
-        </TouchableOpacity>
-        {/* 中间的环形图 */}
-        <View style={stylesMonthlyStatistics.clockCircle}>
-          <View style={{width: 240, height: 240}}>
-            <RingChart
-              normal={pageInfo.countByDay.normal}
-              abnormal={pageInfo.countByDay.abnormal}></RingChart>
-          </View>
-        </View>
-        {/* 底部统计 */}
-        <View style={stylesMonthlyStatistics.clockStatic}>
-          <View style={stylesMonthlyStatistics.clockStaticItem}>
-            <Text style={{color: '#007AF6'}}>
-              {pageInfo.countByTimes.normal}
-            </Text>
-            <Text style={{color: '#888888'}}>正常/次</Text>
-          </View>
-          <View style={stylesMonthlyStatistics.clockStaticItem}>
-            <Text style={{color: '#FF6D6D'}}>
-              {pageInfo.countByTimes.beLate}
-            </Text>
-            <Text style={{color: '#888888'}}>迟到/次</Text>
-          </View>
-          <View style={stylesMonthlyStatistics.clockStaticItem}>
-            <Text style={{color: '#FF6D6D'}}>
-              {pageInfo.countByTimes.early}
-            </Text>
-            <Text style={{color: '#888888'}}>早退/次</Text>
-          </View>
-          <View style={stylesMonthlyStatistics.clockStaticItem}>
-            <Text style={{color: '#FF6D6D'}}>
-              {pageInfo.countByTimes.missing}
-            </Text>
-            <Text style={{color: '#888888'}}>缺卡/次</Text>
-          </View>
-        </View>
+      {loading?<ActivityIndicator
+    animating={true}
+    style={{marginTop: 80}}
+    color="#337df4"
+    size="large"
+  />:<View>
+  {/* 上下班打卡 */}
+  <View style={stylesMonthlyStatistics.clockContain}>
+    <TouchableOpacity
+      style={stylesMonthlyStatistics.clockTop}
+      onPress={() => {
+        goClockDetails('上下班打卡');
+      }}>
+      <Text style={{color: '#101010'}}>上下班打卡</Text>
+      <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
+    </TouchableOpacity>
+    {/* 中间的环形图 */}
+    <View style={stylesMonthlyStatistics.clockCircle}>
+      <View style={{width: 240, height: 240}}>
+        <RingChart
+          normal={pageInfo.countByDay.normal}
+          abnormal={pageInfo.countByDay.abnormal}></RingChart>
       </View>
+    </View>
+    {/* 底部统计 */}
+    <View style={stylesMonthlyStatistics.clockStatic}>
+      <View style={stylesMonthlyStatistics.clockStaticItem}>
+        <Text style={{color: '#007AF6'}}>
+          {pageInfo.countByTimes.normal}
+        </Text>
+        <Text style={{color: '#888888'}}>正常/次</Text>
+      </View>
+      <View style={stylesMonthlyStatistics.clockStaticItem}>
+        <Text style={{color: '#FF6D6D'}}>
+          {pageInfo.countByTimes.beLate}
+        </Text>
+        <Text style={{color: '#888888'}}>迟到/次</Text>
+      </View>
+      <View style={stylesMonthlyStatistics.clockStaticItem}>
+        <Text style={{color: '#FF6D6D'}}>
+          {pageInfo.countByTimes.early}
+        </Text>
+        <Text style={{color: '#888888'}}>早退/次</Text>
+      </View>
+      <View style={stylesMonthlyStatistics.clockStaticItem}>
+        <Text style={{color: '#FF6D6D'}}>
+          {pageInfo.countByTimes.missing}
+        </Text>
+        <Text style={{color: '#888888'}}>缺卡/次</Text>
+      </View>
+    </View>
+  </View>
 
-      {/* 假勤/次 */}
-      <View style={stylesMonthlyStatistics.rest}>
-        {/* 标题 */}
-        <TouchableOpacity
-          style={stylesMonthlyStatistics.restTop}
-          onPress={() => {
-            goClockDetails('假勤');
-          }}>
-          <Text style={{color: '#101010'}}>假勤/次</Text>
-          <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
-        </TouchableOpacity>
-        {/* 内容 */}
-        <View style={stylesMonthlyStatistics.restContent}>
-          <View style={stylesMonthlyStatistics.restContentItem}>
-            <Text style={{color: '#101010'}}>{pageInfo.applyCount.leave}</Text>
-            <Text style={{color: '#888888'}}>请假</Text>
-          </View>
-          <View style={stylesMonthlyStatistics.restContentItem}>
-            <Text style={{color: '#101010'}}>
-              {pageInfo.applyCount.replace}
-            </Text>
-            <Text style={{color: '#888888'}}>补卡</Text>
-          </View>
-          <View style={stylesMonthlyStatistics.restContentItem}>
-            <Text style={{color: '#101010'}}>
-              {pageInfo.applyCount.businessTrip}
-            </Text>
-            <Text style={{color: '#888888'}}>出差</Text>
-          </View>
-          <View style={stylesMonthlyStatistics.restContentItem}>
-            <Text style={{color: '#101010'}}>
-              {pageInfo.applyCount.outside}
-            </Text>
-            <Text style={{color: '#888888'}}>外勤</Text>
-          </View>
-        </View>
+  {/* 假勤/次 */}
+  <View style={stylesMonthlyStatistics.rest}>
+    {/* 标题 */}
+    <TouchableOpacity
+      style={stylesMonthlyStatistics.restTop}
+      onPress={() => {
+        goClockDetails('假勤');
+      }}>
+      <Text style={{color: '#101010'}}>假勤/次</Text>
+      <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
+    </TouchableOpacity>
+    {/* 内容 */}
+    <View style={stylesMonthlyStatistics.restContent}>
+      <View style={stylesMonthlyStatistics.restContentItem}>
+        <Text style={{color: '#101010'}}>{pageInfo.applyCount.leave}</Text>
+        <Text style={{color: '#888888'}}>请假</Text>
       </View>
+      <View style={stylesMonthlyStatistics.restContentItem}>
+        <Text style={{color: '#101010'}}>
+          {pageInfo.applyCount.replace}
+        </Text>
+        <Text style={{color: '#888888'}}>补卡</Text>
+      </View>
+      <View style={stylesMonthlyStatistics.restContentItem}>
+        <Text style={{color: '#101010'}}>
+          {pageInfo.applyCount.businessTrip}
+        </Text>
+        <Text style={{color: '#888888'}}>出差</Text>
+      </View>
+      <View style={stylesMonthlyStatistics.restContentItem}>
+        <Text style={{color: '#101010'}}>
+          {pageInfo.applyCount.outside}
+        </Text>
+        <Text style={{color: '#888888'}}>外勤</Text>
+      </View>
+    </View>
+  </View>
 
-      {/* 值班/次 */}
-      <View style={stylesMonthlyStatistics.beOnDuty}>
-        {/* 标题 */}
-        <TouchableOpacity
-          style={stylesMonthlyStatistics.beOnDutyTop}
-          onPress={() => {
-            goClockDetails('值班');
-          }}>
-          <Text style={{color: '#101010'}}>值班/次</Text>
-          <View style={{display: 'flex', flexDirection: 'row'}}>
-            <Text style={{color: '#101010', marginRight: 10}}>
-              {pageInfo.onDutyCount.count}
-            </Text>
-            <Text style={{fontFamily: 'iconfont', fontSize: 18}}>
-              {'\ue6ea'}
-            </Text>
-          </View>
-        </TouchableOpacity>
+  {/* 值班/次 */}
+  <View style={stylesMonthlyStatistics.beOnDuty}>
+    {/* 标题 */}
+    <TouchableOpacity
+      style={stylesMonthlyStatistics.beOnDutyTop}
+      onPress={() => {
+        goClockDetails('值班');
+      }}>
+      <Text style={{color: '#101010'}}>值班/次</Text>
+      <View style={{display: 'flex', flexDirection: 'row'}}>
+        <Text style={{color: '#101010', marginRight: 10}}>
+          {pageInfo.onDutyCount.count}
+        </Text>
+        <Text style={{fontFamily: 'iconfont', fontSize: 18}}>
+          {'\ue6ea'}
+        </Text>
       </View>
+    </TouchableOpacity>
+  </View>
+  </View>}
+
+      
 
       <View style={{height: 50}}></View>
     </ScrollView>
+    
   );
 }
 // 月统计
