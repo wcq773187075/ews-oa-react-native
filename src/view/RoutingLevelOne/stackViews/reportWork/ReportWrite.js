@@ -181,109 +181,6 @@ export default function ReportWrite({ navigation, route }) {
 
     };
 
-
-
-    // // 附件上传-----------
-    // const [formValue, setFormValue] = useState({
-    //     day: '',
-    //     remark: '',
-    //     fileList: [],
-    // });
-    // const [selectedValue, setSelectedValue] = useState(null);
-    // const [selecteOption, setSelecteOption] = useState([]);
-    // const [currentSelectKey, setSurrentSelectKey] = useState('');
-    // const pickerRef = useRef();
-    // // 点击进行选择时，改变展示的可选数据
-    // const onClickSelectButton = currentSelectKey => {
-    //     // 设置当先进行选择的字段
-    //     setSurrentSelectKey(currentSelectKey);
-    //     // 上传附件
-    //     if (currentSelectKey == 'upLoad') {
-    //         setSelecteOption([
-    //             { label: '选择图库', value: 'imageLibrary' },
-    //             { label: '选择相机', value: 'camera' },
-    //             { label: '选择文件', value: 'file' },
-    //         ]);
-    //     }
-
-    //     pickerRef.current.focus();
-    // };
-    // // 完成选择时，根据不同的结果做不同的处理
-    // const handleClickSelect = value => {
-    //     setSelectedValue(value);
-    //     // 上传附件
-    //     if (currentSelectKey == 'upLoad') {
-    //         handleSelectUploadFile(value);
-    //     }
-    // };
-
-    // // 处理选择上传附件后的逻辑
-    // const handleSelectUploadFile = value => {
-    //     if (value == 'camera') {
-    //         handleImagePicker('camera');
-    //     } else if (value == 'imageLibrary') {
-    //         handleImagePicker('imageLibrary');
-    //     } else if (value == 'file') {
-    //         pickDocument();
-    //     }
-    // };
-
-    // // 相机\选择照片
-    // const handleImagePicker = async type => {
-    //     const fileData = await getCameraOrImage(type);
-    //     if (fileData.status == 'success') {
-    //         fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
-    //     }
-    // };
-    // // 移除文件
-    // const removeFile = file => {
-    //     let resultFileList = formValue.fileList.filter(item => {
-    //         return item.file != file.file;
-    //     });
-    //     setFormValue({
-    //         ...formValue,
-    //         fileList: [...resultFileList],
-    //     });
-    // };
-    // // 选择文件
-    // const pickDocument = async () => {
-    //     const fileData = await getFile();
-    //     if (fileData.status == 'success') {
-    //         fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
-    //     }
-    // };
-
-    // // 上传文件
-    // const fileUploadHandle = async (formData, file) => {
-    //     const data = await upLoadFile(formData);
-    //     if (data.status == 'success') {
-    //         setFormValue({
-    //             ...formValue,
-    //             fileList: [
-    //                 ...formValue.fileList,
-    //                 {
-    //                     ...file,
-    //                     path: data.result.path,
-    //                     file: data.result.file,
-    //                 },
-    //             ],
-    //         });
-    //     } else {
-    //         Alert.alert('提示', '上传失败', [
-    //             {
-    //                 text: '确定',
-    //                 onPress: () => { },
-    //                 style: 'default',
-    //             },
-    //         ]);
-    //     }
-    // };
-    // // 将ref绑定到组件的某个属性上
-    // // useImperativeHandle(ref, () => ({
-    // //     returnData,
-    // // }));
-
-
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             <ScrollView style={styles.container}>
@@ -328,44 +225,6 @@ export default function ReportWrite({ navigation, route }) {
                     setForm({ ...form,attachments: files})
                 }}></UploadFileView>
 
-                {/* <TouchableOpacity
-                    style={[styles.formItem]}
-                    onPress={() => onClickSelectButton('upLoad')}>
-                    <Text style={styles.formItemTitleText}>说明附件</Text>
-                    <Text style={styles.formItemValueTextNotHave}>请选择</Text>
-                </TouchableOpacity> */}
-                {/* 附件预览 start*/}
-                {/* <View style={[{ backgroundColor: 'white', marginBottom: 10 }]}>
-                    {formValue.fileList.length
-                        ? formValue.fileList.map(item => {
-                            return (
-                                <View style={stylesFile.fileItem} key={item.path}>
-                                    <View style={stylesFile.fileItemLeft}>
-                                        <Icon source="file" size={60} />
-                                    </View>
-                                    <View style={stylesFile.fileItemMiddle}>
-                                        <Text
-                                            style={stylesFile.fileItemMiddleTop}
-                                            numberOfLines={1}
-                                            ellipsizeMode="tail">
-                                            {item.name}
-                                        </Text>
-                                        <Text style={stylesFile.fileItemMiddleBottom}>
-                                            {item.size}
-                                        </Text>
-                                    </View>
-                                    <TouchableOpacity
-                                        style={stylesFile.fileItemRight}
-                                        onPress={() => removeFile(item)}>
-                                        <Icon source="close" size={30} />
-                                    </TouchableOpacity>
-                                </View>
-                            );
-                        })
-                        : ''}
-                </View> */}
-                {/* 附件预览 end*/}
-
                 {/* 汇报给 */}
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>汇报给</Text><Text style={{ color: "red" }}>*</Text></View>
@@ -383,8 +242,8 @@ export default function ReportWrite({ navigation, route }) {
                                         {item.title}
                                     </Text>
                                     {/* 关闭按钮 */}
-                                    <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>
-                                        <Icon source="close" color="#666666" size={16} />
+                                    <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>                                        
+                                        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue678'}</Text>
                                     </TouchableOpacity>
                                 </View>
                             })
@@ -395,50 +254,18 @@ export default function ReportWrite({ navigation, route }) {
                                 from: 'ReportWrite',
                             });
                         }}>
-                            <Icon source="plus" color="#0079F6" size={20} />
+                             <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
                 {isUserList && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报指定人</Text>}
             </ScrollView>
 
-
-
             <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
                 <View style={styles.editBtn}>
                     <Text style={styles.editBtnFont}>提交</Text>
                 </View>
-            </TouchableOpacity>
-
-            {/* 选择框，不用管 */}
-            {/* <View style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}>
-                <Picker
-                    ref={pickerRef}
-                    onValueChange={itemValue => handleClickSelect(itemValue)}>
-                    <Picker.Item
-                        label=""
-                        value=""
-                        enabled={false}
-                        style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}
-                    />
-
-                    {selecteOption.map(item => {
-                        return (
-                            <Picker.Item
-                                label={item.label}
-                                value={item.value}
-                                key={item.value}
-                            />
-                        );
-                    })}
-                    <Picker.Item
-                        label=""
-                        value=""
-                        enabled={false}
-                        style={{ opacity: 0, height: 0, position: 'fixed', bottom: 0 }}
-                    />
-                </Picker>
-            </View> */}
+            </TouchableOpacity>            
 
         </SafeAreaView>
     )
