@@ -202,17 +202,17 @@ function App() {
       setIsLoggedIn(isLoggedIn);
       setIsLoading(false);
     });
-
-
   }, []);
 
 
   // 一级路由配置tabs页面
   function RoutingLevelOneTabs() {
+    
     return (
       <AppContext.Provider value={{noRead,setNoRead}}>
-      <Tab.Navigator
-        initialRouteName="Home"
+      <Tab.Navigator 
+        initialRouteName="Home"  
+        backBehavior='initialRoute'      
         screenOptions={{
           headerStyle: {
             // 设置所有屏幕的头部样式
@@ -227,7 +227,9 @@ function App() {
             fontWeight: 'bold',
           },
           tabBarLabelStyle: styles.tabFont,
-        }}>
+                    
+        }}
+        >
         <Tab.Screen
           name="News"
           component={News}
@@ -333,7 +335,7 @@ function App() {
         />
         <Tab.Screen
           name="AddressBook"
-          component={AddressBook}
+          component={AddressBook}          
           options={{
             title: '通讯录',
             tabBarIcon: ({ focused }) => (
