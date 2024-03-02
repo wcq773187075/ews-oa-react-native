@@ -1082,10 +1082,12 @@ function MonthlyStatistics() {
 function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
   return (
     <TopTab.Navigator
+      lazy={true}
       screenOptions={{
         tabBarScrollEnabled: false,
         tabBarActiveTintColor: '#007EFF',
         tabBarInactiveTintColor: '#999',
+        lazyPreloadDistance:0
       }}>
       <TopTab.Screen name="日统计">
         {() => (
