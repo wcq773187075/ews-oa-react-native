@@ -9,6 +9,7 @@ import PickerItem from '../../../component/PickerItem';
 import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../../request/api/colorSet';
+import OaPicker from '../../../component/OaPicker';
 
 const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
@@ -175,7 +176,7 @@ const renderLoadMoreView = () => {
           ></SearchInput>
         </View>
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
-          <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
+          {/* <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
               setExample((old)=>{old.instanceStatus=text;return old;});
               param.example=example;
               toSearch(inputValue)
@@ -188,7 +189,22 @@ const renderLoadMoreView = () => {
           <PickerItem list={dictWithLabel(dictList['partyLeaveType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
             eventType = text;
             toSearch(inputValue)
-          }}></PickerItem>
+          }}></PickerItem> */}
+          <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text=>{
+            setExample((old)=>{old.instanceStatus=text;return old;});
+            param.example=example;
+            toSearch(inputValue)
+          }}></OaPicker>
+          <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text=>{
+            setExample((old)=>{old.urgencyDegree=text;return old;});
+            param.example=example
+            toSearch(inputValue)
+          }}></OaPicker>
+          <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['partyLeaveType'])} onChangeText={text=>{
+            eventType = text;
+            toSearch(inputValue)
+          }}></OaPicker>
+
         </View>
         
           <FlatList style={{marginBottom:150}}
