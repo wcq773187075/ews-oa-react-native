@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform, Dimension, AppState, BackHandler, Alert, Dimensions } from 'react-native';
+import { Text, ScrollView, Button, StyleSheet, View, Image, TouchableOpacity, StatusBar, Platform, Dimension, AppState, BackHandler, Alert, Dimensions, AppRegistry } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,11 +17,9 @@ import notifee, {
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns'
-import { it, tr } from 'date-fns/locale';
 let connection=null;
 let connectStatus =false;
 export default function Home({ navigation, route }) {
-
 
 
   const { setNoRead } = useContext(route.params.AppContext)
@@ -48,8 +46,8 @@ export default function Home({ navigation, route }) {
 
     await createNotificationChannel();
     const notification = {
-      title: title,
-      body: content,
+      title: title.replace(/<[^>]*>/g, ''),
+      body: content.replace(/<[^>]*>/g, ''),
       android: {
         channelId: 'default',
         pressAction: {
@@ -75,7 +73,9 @@ export default function Home({ navigation, route }) {
     // });
   }
 
+
   useEffect(() => {
+
     notifee.onBackgroundEvent(async ({ type, detail }) => {
       const { notification, pressAction } = detail;
 
@@ -175,7 +175,7 @@ export default function Home({ navigation, route }) {
   // 获取用户信息
   const getUserInfo = async () => {
     let userInfo = await Storage.get('userInfo')
-    console.log('userInfo:', userInfo)
+    // console.log('userInfo:', userInfo)
     setUserInfo(userInfo)
     initWebsocket(userInfo);
   }

@@ -175,7 +175,7 @@ const renderLoadMoreView = () => {
             
           ></SearchInput>
         </View>
-        <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
+        <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:0}]}>
           {/* <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
               setExample((old)=>{old.instanceStatus=text;return old;});
               param.example=example;

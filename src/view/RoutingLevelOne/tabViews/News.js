@@ -87,7 +87,8 @@ export default function News({ navigation,route }) {
     console.log('item',item)
 
     //setNoRead((old)=>{return old+1;})
-
+       
+    if(!item.readStatus){
     apiGet(Api.message.readOne+item.id).then(res=>{
 
       if(res.data.success){
@@ -100,6 +101,7 @@ export default function News({ navigation,route }) {
       }
 
     });
+  }
     console.log("id:"+item.data.processInstanceId+",taskId:"+item.data.taskId)
     apiGet(Api.message.status+item.data.taskId).then(res=>{
       console.log('===========================',res.data)

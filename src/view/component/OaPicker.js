@@ -5,23 +5,26 @@ const OaPicker = ({placeholder,items, onChangeText=()=>{}}) =>{
     const [pickerShow,setPickerShow]=useState(false)
     const [pickerContent,setPickerContent]=useState(placeholder)
     const [pickerColor,setPickerColor] = useState('#9EA0A4')
-    const renderItemPicker = ({ item }) => (
+    const renderItemPicker = ({ item,index }) => (
         <TouchableOpacity onPress={()=>{
             onChangeText(item.value)
             setPickerShow(false)
             setPickerContent(item.name)
             setPickerColor('#101010')}}>
-            <View>
-                <Text style={{fontSize:16,marginTop:20,color:'#101010',width:width*0.7}}>{item.name}</Text>
+            <View style={{justifyContent:'center',alignItems:'left',paddingLeft:10,borderBottomWidth:(items.length>0&&index==items.length-1)?0:1,marginHorizontal:20,borderBottomColor:'#EAEAEA'}}>
+                <Text style={{fontSize:16,paddingVertical:15,color:'#101010'}}>{item.name}</Text>
             </View>
         </TouchableOpacity>
   );
     return (
         <View style={{flexDirection:'column',flex:1}}>
-            <TouchableOpacity onPress={()=>{setPickerShow(!pickerShow)}}>
-                <View style={{flexDirection:'row'}}>
-                    <TextInput editable={false} style={{color:pickerColor,fontSize:16,textAlign:'right',width:width/4}} value={pickerContent}></TextInput>
-                    <Text style={{fontFamily: "iconfont",color:'#999',paddingTop:17}}>&#xe669;</Text>
+            <TouchableOpacity style={{paddingVertical:10,}} onPress={()=>{
+                console.log('11111111')
+                setPickerShow(!pickerShow)
+                }}>
+                <View style={{flexDirection:'row',justifyContent:'center',alignItems:'center'}}>
+                    <Text style={{color:pickerColor,fontSize:16,textAlign:'right'}} >{pickerContent}</Text>
+                    <Text style={{fontFamily: "iconfont",color:'#999',fontSize:17}}>&#xe669;</Text>
                 </View>
             </TouchableOpacity>
             <Modal
@@ -37,13 +40,13 @@ const OaPicker = ({placeholder,items, onChangeText=()=>{}}) =>{
                     </TouchableWithoutFeedback>
                     <View style={[pickerStyles.centeredView]}>
                     <View style={pickerStyles.modalView}>
-                        <View style={{ borderBottomWidth:1,borderBottomColor:'#EAEAEA',width:width*0.6}}>
+                        <View style={{ borderBottomWidth:1,borderBottomColor:'#EAEAEA',paddingLeft:30}}>
                             <TouchableOpacity onPress={()=>{
                                 onChangeText(null)
                                 setPickerContent(placeholder)
                                 setPickerShow(false)
                                 setPickerColor('#9EA0A4')}}>
-                                <Text style={{fontSize:18,marginBottom:10}}>{placeholder}</Text>
+                                <Text style={{fontSize:18,marginBottom:10,color:'#9EA0A4'}}>{placeholder}</Text>
                             </TouchableOpacity>
                         </View>
                         <FlatList 
@@ -72,7 +75,6 @@ const pickerStyles = StyleSheet.create({
       backgroundColor: "white",
       borderRadius: 20,
       paddingTop:20,
-      paddingLeft:28,
       paddingBottom:20,
     //   alignItems: 'flex-start',
     //   shadowColor: "#000",

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
   Alert,
+  AppRegistry,
+  AppState,
   Button,
   Dimensions,
   Keyboard,
@@ -153,11 +155,8 @@ import FundMyApproval from './src/view/moralEdu/fundApply/FundMyApproval';
   const Stack = createNativeStackNavigator();
   const TopTab = createMaterialTopTabNavigator();
   const AppContext = React.createContext({});
-
   // 第一层级路由
 function App() {
-
-
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   //未读条数
@@ -174,6 +173,9 @@ function App() {
   };
 
   useEffect(() => {
+
+
+
     (async () => {
       await requestUserPermission();
     })();
