@@ -540,6 +540,7 @@ export default function ClockIn({navigation}) {
     var canClock = false;
 
     if (
+    clockInfo.attendanceClockInList &&
       clockInfo.attendanceClockInList.length &&
       lonLat.longitude &&
       lonLat.latitude
