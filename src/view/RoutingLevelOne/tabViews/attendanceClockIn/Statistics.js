@@ -611,7 +611,17 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
                     上下班打卡（工时{workHours}）
                   </Text>
                 </View>
-                <FlowProcess clockInfoList={clockInfoList} />
+                
+            
+                {clockInfoList&&clockInfoList.length?<FlowProcess clockInfoList={clockInfoList} />:<View
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginTop: 20,
+            }}>
+            <Text style={{fontSize: 16}}>暂无数据</Text>
+          </View>}
               </View>
             ) : (
               <View
