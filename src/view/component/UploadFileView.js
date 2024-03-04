@@ -10,6 +10,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import FileViewer from "react-native-file-viewer";
 import RNFS from "react-native-fs";
 import DetailItem from './DetailItem';
+import { tr } from 'date-fns/locale';
 const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitle='附件说明'}) => {
 
     const [selectValue, setSelectedValue] = useState('');
@@ -128,7 +129,19 @@ setFormDatas([...resultFileList]);
   };
 
 
-
+  const mimeTypeMap = {
+    'pdf': 'application/pdf',
+    'txt': 'text/plain',
+    'doc': 'application/msword',
+    'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'xls': 'application/vnd.ms-excel',
+    'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    // 添加更多...
+  };
+  
+  function getMimeTypeFromExtension(fileExtension) {
+    return mimeTypeMap[fileExtension.toLowerCase()] || 'application/octet-stream';
+  }
   const downloadFile = async (url, destPath,type) => {  
      try {  
 
@@ -158,6 +171,17 @@ setFormDatas([...resultFileList]);
           
       }).fetch('GET', url)  
       .then((resp) => {
+       
+        if(Platform.OS=='ios'){
+            destPath='file://'+destPath;
+        }
+        if(Platform.OS=='android'){
+            // destPath='content://'+destPath;
+        }
+
+        
+        console.log(destPath)
+        let minitype= getMimeTypeFromExtension(type);
         FileViewer.open(destPath).then(() => {
             // success
             console.log("ccc")
@@ -228,14 +252,17 @@ setFormDatas([...resultFileList]);
                         return (
                             <TouchableOpacity style={stylesFile.fileItem} key={item.path} onPress={()=>{
                                 const extension = getUrlExtension(item.file);
+
+                                console.log(item.file);
+                               
                         
                                 // Feel free to change main path according to your requirements.
-                                // const localFile = `${RNFetchBlob.fs.dirs.DownloadDir}/temp.${extension}`;
-                                // downloadFile(  
-                                //     item.file,  
-                                //     localFile,
-                                //     extension
-                                //   );
+                                const localFile = `${Platform.OS=='ios'?RNFetchBlob.fs.dirs.CacheDir:RNFetchBlob.fs.dirs.DownloadDir}/文件预览.${extension}`;
+                                downloadFile(  
+                                    item.file,  
+                                    localFile,
+                                    extension
+                                  );
 
                             }}>
                                 <View style={stylesFile.fileItemLeft}>
