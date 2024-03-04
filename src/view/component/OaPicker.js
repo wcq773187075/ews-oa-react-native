@@ -4,7 +4,7 @@ const { width, height } = Dimensions.get('window')
 const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center',value='',showIcon=true,style={},showRightIcon=false,isFlex=true}) => {
     const [pickerShow, setPickerShow] = useState(false)
     const [pickerContent, setPickerContent] = useState(placeholder)
-    const [pickerColor, setPickerColor] = useState('#9EA0A4')
+    const [pickerColor, setPickerColor] = useState('#ccc')
 
     useEffect(()=>{
         if(value){
@@ -63,9 +63,9 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
                                         onChangeText(null)
                                         setPickerContent(placeholder)
                                         setPickerShow(false)
-                                        setPickerColor('#9EA0A4')
+                                        setPickerColor('#ccc')
                                     }}>
-                                        <Text style={{ fontSize: 18, marginBottom: 10, color: '#9EA0A4' }}>{placeholder}</Text>
+                                        <Text style={{ fontSize: 18, marginBottom: 10, color: '#ccc' }}>{placeholder}</Text>
                                     </TouchableOpacity>
                                 </View>
                                 <FlatList
