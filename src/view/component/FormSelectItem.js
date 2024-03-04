@@ -44,7 +44,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                         
                             </View>
 
-                            <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
+                            {/* <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text> */}
 
                         </View>
 
