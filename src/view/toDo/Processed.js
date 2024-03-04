@@ -245,7 +245,7 @@ const SendMe = ({ route, navigation }) => {
         style={styles.flatListBox}
         data={resultData}
         renderItem={renderItem}
-        keyExtractor={item => item.id}
+        keyExtractor={(item,index) => item.id+'--'+index}
         ItemSeparatorComponent={() => {
           return <View style={styles.separator}></View>
         }}
