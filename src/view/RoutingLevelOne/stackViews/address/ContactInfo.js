@@ -5,6 +5,7 @@ import DetailItem from '../../../component/DetailItem'
 import { apiGet } from '../../../../request/http'
 import Api from '../../../../request/api/Api'
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict'
+import { Image } from 'react-native-animatable'
 
 export const getSurname = (str) => {
     let surname = str.substring(0, 1)
@@ -14,6 +15,7 @@ export const getSurname = (str) => {
 
 export default function ContactInfo({ navigation, route }) {
     const [userName, setUserName] = useState('')
+    const [info, setInfo] = useState({ user: {} })
     // 获取用户标签
     const [subject, setSubject] = useState('')
     const [position, setPosition] = useState('')
@@ -104,7 +106,8 @@ export default function ContactInfo({ navigation, route }) {
         apiGet(Api.my.myInfo + id).then(res => {
             if (res.data.success) {
                 // console.log('获取到的个人信息id：',id)
-                // console.log('获取到的个人信息：', res.data.data)
+                console.log('获取到的个人信息：', res.data.data)
+                setInfo(res.data.data)
                 const data = res.data.data
                 setUserName(data.user.name)
                 updateValue(data)
@@ -136,17 +139,21 @@ export default function ContactInfo({ navigation, route }) {
             <View style={styles.descTopBox}>
                 <View style={styles.nameBox}>
                     <View style={styles.leftNameBox}>
-                       <View style={styles.surname}><Text style={{color:'white'}}>{getSurname(userName)}</Text></View>
+                        {info.user.avatar ?
+                            <View style={{ width: 30, height: 30, borderRadius: 3 }}>
+                                <Image style={{ width: 30, height: 30, borderRadius: 3 }} source={{ uri: info.user.avatar }}></Image>
+                            </View> : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>
+                        }
                         <Text style={styles.name}>{userName}</Text>
                     </View>
                 </View>
                 <SpliteLine color='#eee'></SpliteLine>
                 <View style={styles.flagBox}>
-                    {subject&&<View style={styles.flagItem}>
+                    {subject && <View style={styles.flagItem}>
                         <Text style={styles.flagIcon} >{'\ue855'}</Text>
                         <Text style={styles.flagTitle}>{subject}</Text>
                     </View>}
-                    {position&&<View style={styles.flagItem}>
+                    {position && <View style={styles.flagItem}>
                         <Text style={styles.flagIcon} >{'\ue855'}</Text>
                         <Text style={styles.flagTitle}>{position}</Text>
                     </View>}
