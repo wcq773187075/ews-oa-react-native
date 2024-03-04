@@ -66,11 +66,12 @@ export function getDictName(list,value){
 //   获取字典列表，转换数组[{label:'',value:''}]
 
 export function dictWithLabel(dictList){
-    if(!dictList) {
-        return []
-    };
-    return dictList.map((item)=>{
-        item.label=item.name;
-        return item;
-    });
+    // if(!dictList) {
+    //     return []
+    // };
+    // return dictList.map((item)=>{
+    //     item.label=item.name;
+    //     return item;
+    // });
+    return dictList
 }

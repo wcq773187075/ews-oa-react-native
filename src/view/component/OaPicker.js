@@ -14,7 +14,7 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
          let data= items.filter(e=>{return e.value==value});
         //  console.log('data:::',data)
          if(data.length>0){
-            value=data[0].label
+            value=data[0].name
          }
           setPickerContent(value);
 
