@@ -18,7 +18,7 @@ import { getAbnormalClockDetail,getApplyDetail,getOnDutyDetail } from '../../../
 import Toast from 'react-native-toast-hybrid';
 import { parse, format } from 'date-fns';
 import {ActivityIndicator} from 'react-native-paper';
-
+import OaPicker from '../../../component/OaPicker';
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
@@ -116,7 +116,10 @@ function DailyStatistics(props) {
         <View style={stylesDaily.top}>
           <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
           <View style={{display: 'flex', flexDirection: 'row'}}>
-            <View
+          <OaPicker placeholder='请选择' items={DictOptions.clockTypeDict} onChangeText={text=>{
+           setFilterArea(text);
+          }}></OaPicker>
+            {/* <View
               style={{
                 display: 'flex',
                 flexDirection: 'row',
@@ -148,11 +151,11 @@ function DailyStatistics(props) {
                 }}>
                 {'\ue6e8'}
               </Text>
-            </View>
+            </View> */}
           </View>
         </View>
         {/* 底部列表 */}
-        {loading?(<ActivityIndicator style={{marginTop:100}} animating={true} size="large" />):(<View>
+        {loading?(<ActivityIndicator color="#337df4" style={{marginTop:100}} animating={true} size="large" />):(<View>
           <View>
             {list.length?list.map(item=>{
               return (<View style={stylesDaily.listItem} key={item.date}>
@@ -188,6 +191,7 @@ function DailyStatistics(props) {
 function WeeklyStatistics(props) {
   const navigation = useNavigation();
   const [filterArea, setFilterArea] = useState('all');
+  const [loading,setLoading] = useState(false)
   useEffect(()=>{
     fetchList()
   },[filterArea])
@@ -200,6 +204,9 @@ function WeeklyStatistics(props) {
   *列表数据
   */
   const fetchList = async () => {
+    setLoading(true)
+    setList([])
+
     let type = filterArea
     if(!type){
       type = 'all'
@@ -212,6 +219,8 @@ function WeeklyStatistics(props) {
     }else{
       Toast.error(res.data.msg);
     }
+    setLoading(false)
+
   };
 
   // 字典
@@ -248,7 +257,10 @@ function WeeklyStatistics(props) {
         <View style={stylesDaily.top}>
           <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
           <View style={{display: 'flex', flexDirection: 'row'}}>
-            <View
+          <OaPicker placeholder='请选择' items={DictOptions.personalApplyTypeict} onChangeText={text=>{
+           setFilterArea(text);
+          }}></OaPicker>
+            {/* <View
               style={{
                 display: 'flex',
                 flexDirection: 'row',
@@ -280,11 +292,11 @@ function WeeklyStatistics(props) {
                 }}>
                 {'\ue6e8'}
               </Text>
-            </View>
+            </View> */}
           </View>
         </View>
         {/* 底部列表 */}
-        <View>
+        {loading?(<ActivityIndicator color="#337df4" style={{marginTop:100}} animating={true} size="large" />):(<View>
           {/* 每一项 */}
           
           <View>
@@ -300,7 +312,8 @@ function WeeklyStatistics(props) {
             <Text style={{fontSize: 16}}>暂无数据</Text>
           </View>}
           </View>
-        </View>
+        </View>)}
+        
       </View>
     </ScrollView>
   );
