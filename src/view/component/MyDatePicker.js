@@ -47,7 +47,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,
                {!showDate&& <Text style={{...fontStyle,...style,color:'#ccc',flex:1}}>{placeholder}</Text>}
                {showDate&& <Text style={{...fontStyle,color:'#101010',flex:1}}>{mode=='date'?showDate.slice(0,10):showDate}</Text>}
 
-               <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
+               {showRightIcon&&<Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>}
             </TouchableOpacity>
 
             {/* 使用Modal包裹日期选择器 */}
