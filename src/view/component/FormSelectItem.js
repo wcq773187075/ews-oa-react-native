@@ -5,6 +5,8 @@ import MyDatePicker from './MyDatePicker';
 import MyDateHalfPicker from './MyDateHalfPicker'
 import SpliteLine from './SpliteLine';
 import MyFilePicker from './MyFilePicker';
+import OaPicker from './OaPicker';
+
 const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText=()=>{},placeholder,format,dateMode,routePath,onConfirm=(v)=>{} }) => {
     
     const FormRef = useRef(null);
