@@ -194,7 +194,7 @@ const FundApplyApproval = ({ route, navigation }) => {
   return (
 
     <View>
-        <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
+        <View style={[styles.pickers]}>
         <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text=>{
             setExample((old)=>{old.instanceStatus=text;return old;});
             param.example=example;

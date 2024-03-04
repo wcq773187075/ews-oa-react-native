@@ -3,6 +3,7 @@ import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from '../../component/MyDatePicker';
+import OaPicker from '../../component/OaPicker';
 const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onChange, navigation }) => {
     return (
         <View>
@@ -14,9 +15,21 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onChange
                     {
 
                         type == 'select' &&
+
                         <View style={styles.picker}>
-                            <View style={{ flex: 1 }}>
-                                <RNPickerSelect placeholder={{
+
+
+                            <View style={{ flex: 1,flexDirection:1 }}>
+                                <OaPicker
+                                    data={data}
+                                    items={items}
+                                    onChangeText={onChange}
+                                    placeholder={'请选择'}
+                                    position='left'
+                                    showIcon={false}
+                                    showRightIcon={true}
+                                    style={{ paddingLeft: 15, paddingVertical: 5,flex:1 }}></OaPicker>
+                                {/* <RNPickerSelect placeholder={{
                                     label: '请选择',
                                     value: null,
                                     color: '#ccc',
@@ -33,27 +46,23 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onChange
                                     textInputProps={Platform.OS === 'ios'
                                         ? styles.inputIOS
                                         : styles.inputAndroid}
-                                />
+                                /> */}
                             </View>
-
-                            <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
 
                         </View>
 
                     }
                     {
                         type == 'date' && <View style={styles.picker}>
-                            <MyDatePicker placeholder="请选择" value={data} onConfirm={onChange} style={{ flex: 1 }} fontStyle={{ fontSize: 15, padding: 15 }} />
-
-                            <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
+                            <MyDatePicker placeholder="请选择" value={data} onConfirm={onChange} style={{ flex: 1 }} showRightIcon={true} fontStyle={{ fontSize: 15, padding: 15 }} />
                         </View>
                     }
                     {
                         type == 'classSelect' &&
-                        <TouchableOpacity style={styles.picker} onPress={() => { navigation.navigate('ClassSelecter',{from:'ClassWorkUpload',data:items}) }} >
+                        <TouchableOpacity style={styles.picker} onPress={() => { navigation.navigate('ClassSelecter', { from: 'ClassWorkUpload', data: items }) }} >
                             {/* <View > */}
-                                <Text style={{ padding:15, flex: 1, fontSize: 15,color:items.length>0?'#000':'#ccc'}} placeholder='请填写'>{items.length>0?items.length+'个':'请选择'}</Text>
-                                <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
+                            <Text style={{ padding: 15, flex: 1, fontSize: 15, color: items.length > 0 ? '#000' : '#ccc' }} placeholder='请填写'>{items.length > 0 ? items.length + '个' : '请选择'}</Text>
+                            <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
                             {/* </View> */}
                         </TouchableOpacity>
 

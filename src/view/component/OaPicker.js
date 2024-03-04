@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import { TouchableWithoutFeedback, View, Modal, FlatList, StyleSheet, Text, TextInput, Dimensions, TouchableOpacity } from 'react-native';
+import { View, Modal, FlatList, StyleSheet, Text, TextInput, Dimensions, TouchableOpacity } from 'react-native';
 const { width, height } = Dimensions.get('window')
-const OaPicker = ({ placeholder, items, onChangeText = () => { } }) => {
+const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center',showIcon=true,style={},showRightIcon=false,isFlex=true}) => {
     const [pickerShow, setPickerShow] = useState(false)
     const [pickerContent, setPickerContent] = useState(placeholder)
     const [pickerColor, setPickerColor] = useState('#9EA0A4')
@@ -18,14 +18,15 @@ const OaPicker = ({ placeholder, items, onChangeText = () => { } }) => {
         </TouchableOpacity>
     );
     return (
-        <View style={{ flexDirection: 'column', flex: 1 }}>
-            <TouchableOpacity style={{ paddingVertical: 10, }} onPress={() => {
+        <View style={{flexDirection: 'column',flex:isFlex?1:undefined}}>
+            <TouchableOpacity style={{ paddingVertical: 10,flexDirection:showRightIcon?'row':undefined }} onPress={() => {
                 setPickerShow(!pickerShow)
             }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
+                <View style={[style,{ flexDirection: 'row', justifyContent: position, alignItems: position }]}>
                     <Text style={{ color: pickerColor, fontSize: 16, textAlign: 'right' }} >{pickerContent}</Text>
-                    <Text style={{ fontFamily: "iconfont", color: '#999', fontSize: 17 }}>&#xe669;</Text>
+                   {showIcon&&<Text style={{ fontFamily: "iconfont", color: '#999', fontSize: 17 }}>&#xe669;</Text>}
                 </View>
+                {showRightIcon&& <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>}
             </TouchableOpacity>
             <Modal
                 animationType="none"
@@ -77,7 +78,7 @@ const pickerStyles = StyleSheet.create({
         maxHeight: height * 0.8,
         margin: 1,
         backgroundColor: "white",
-        borderRadius: 20,
+        borderRadius: 15,
         paddingTop: 20,
         paddingBottom: 20,
         //   alignItems: 'flex-start',

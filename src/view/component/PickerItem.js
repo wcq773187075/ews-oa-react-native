@@ -1,6 +1,7 @@
 import { Text, StyleSheet, View, TextInput, Dimensions } from 'react-native'
 import React from 'react'
 import RNPickerSelect from 'react-native-picker-select';
+import OaPicker from './OaPicker';
 
 const PickerItem = ({ label, content, onChangeText, list, placeholder,fontSize }) => {
     let pickerFontSize = 16
@@ -9,7 +10,9 @@ const PickerItem = ({ label, content, onChangeText, list, placeholder,fontSize }
     }
     return (
         <View style={styles.pick}>
-            <RNPickerSelect
+
+            <OaPicker placeholder={placeholder} items={list} value={content} onChangeText={onChangeText} isFlex={false} ></OaPicker>
+            {/* <RNPickerSelect
                 placeholder={{
                     label: placeholder,
                     value: null,
@@ -35,7 +38,7 @@ const PickerItem = ({ label, content, onChangeText, list, placeholder,fontSize }
                         fontSize: pickerFontSize,
                     }
                 }
-            />
+            /> */}
         </View>
     )
 
@@ -43,25 +46,7 @@ const PickerItem = ({ label, content, onChangeText, list, placeholder,fontSize }
 export default PickerItem
 
 const styles = StyleSheet.create({
-    // line: {
-    //     paddingLeft: 20,
-    //     paddingRight: 20
-    // },
-    // label: {
-    //     paddingLeft: 20,
-    //     color: '#666666',
-    //     fontSize: 16,
-    //     width: 100
-    // },
-    // content: {
-    //     fontSize: 16
-    // },
-    // picker: {
-    //     flexDirection: "row", alignItems: 'center', flex: 1
-    // },
-    // select: {
-    //     flex: 1
-    // },
+
     pick: {
         width: Dimensions.get('window').width / 3,
         fontSize: 1,

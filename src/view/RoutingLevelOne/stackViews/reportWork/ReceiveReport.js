@@ -201,7 +201,7 @@ const ReceiveReport = ({ route, navigation }) => {
     }, [reportWay])
     return (
         <View>
-            <View style={[styles.pickers, Platform.OS == 'ios' && { paddingVertical: 15 }]}>
+            <View style={[styles.pickers]}>
                 <PickerItem list={dictWithLabel(dictList['reportTemplate'])} label='汇报模板' placeholder='汇报模板' fontSize={14} onChangeText={text => {
                     setReportTemplate(text);
                 }}></PickerItem>
