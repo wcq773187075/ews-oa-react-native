@@ -1,6 +1,5 @@
 import { Alert, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View,Button } from 'react-native'
 import React, { useEffect, useState,useRef } from 'react'
-import RNPickerSelect from 'react-native-picker-select';
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from './MyDatePicker';
 import MyDateHalfPicker from './MyDateHalfPicker'
@@ -30,27 +29,17 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     {
                         type == 'select' &&
                         <View style={styles.picker}>
-                            <View style={{ flex: 1 }}>
-                                <RNPickerSelect placeholder={{
-                                    label: placeholder||'请选择',
-                                    value: null,
-                                     color: '#ccc',
-                                }}
-                                    ref={FormRef}
-                                    value={data}
-                                    showPicker={true}
-                                    placeholderTextColor={ '#9EA0A4'}
-                                    onValueChange={onChangeText}
+                            <View style={{ flex: 1,flexDirection:1  }}>
+                            <OaPicker
+                                    data={data}
                                     items={items}
-                                    useNativeAndroidPickerStyle={false}
-                                    // pickerProps={{mode:'dropdown'}}
-                                    style={pickerSelectStyles}
-                                    onDonePress={onConfirm}
-                                    doneText="确认"
-                                    // textInputProps={Platform.OS === 'ios'
-                                    //     ? styles.inputIOS
-                                    //     : styles.inputAndroid}
-                                />
+                                    onChangeText={onChange}
+                                    placeholder={'请选择'}
+                                    position='left'
+                                    showIcon={false}
+                                    showRightIcon={true}
+                                    style={{ paddingLeft: 15, paddingVertical: 5,flex:1 }}></OaPicker>
+                        
                             </View>
 
                             <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>

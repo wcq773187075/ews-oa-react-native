@@ -2,7 +2,6 @@
 import Toast from 'react-native-toast-hybrid';
 import React, { useEffect, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
-import RNPickerSelect from 'react-native-picker-select';
 import BottomLine from '../../../component/BottomLine';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
 import Api from '../../../../request/api/Api';

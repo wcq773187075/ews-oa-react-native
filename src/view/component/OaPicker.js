@@ -1,10 +1,25 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { View, Modal, FlatList, StyleSheet, Text, TextInput, Dimensions, TouchableOpacity } from 'react-native';
 const { width, height } = Dimensions.get('window')
-const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center',showIcon=true,style={},showRightIcon=false,isFlex=true}) => {
+const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center',value='',showIcon=true,style={},showRightIcon=false,isFlex=true}) => {
     const [pickerShow, setPickerShow] = useState(false)
     const [pickerContent, setPickerContent] = useState(placeholder)
     const [pickerColor, setPickerColor] = useState('#9EA0A4')
+
+    useEffect(()=>{
+        if(value){
+          setPickerColor('#101010');
+        //   console.log('value',value);
+          console.log(items)
+         let data= items.filter(e=>{return e.value==value});
+        //  console.log('data:::',data)
+         if(data.length>0){
+            value=data[0].label
+         }
+          setPickerContent(value);
+
+        }
+    },[value]);
     const renderItemPicker = ({ item, index }) => (
         <TouchableOpacity onPress={() => {
             onChangeText(item.value)

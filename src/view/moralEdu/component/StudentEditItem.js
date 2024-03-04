@@ -1,12 +1,12 @@
 import { Text, StyleSheet, View, TextInput } from 'react-native'
 import React from 'react'
 import SpliteLine from '../../component/SpliteLine'
-import RNPickerSelect from 'react-native-picker-select';
+import OaPicker from '../../component/OaPicker';
 
 const SdutentEditItem = ({ label, content, onChangeText, list, placeholder }) => {
   return (
     <View style={{ backgroundColor: 'white' }}>
-      <View style={{ flexDirection: "row", alignItems: 'center', height: 55 }}>
+      <View style={{ flexDirection: "row", alignItems: 'center', height: 55}}>
         <Text style={[styles.label]}>{label}</Text>
 
         {/* <Text style={[styles.content]}>{this.props.content}</Text> */}
@@ -20,27 +20,8 @@ const SdutentEditItem = ({ label, content, onChangeText, list, placeholder }) =>
               onChangeText={onChangeText}
               value={content}
             /> : <View style={styles.picker}>
-              <View style={styles.select}>
-                <RNPickerSelect
-                 placeholder={{
-                  label: placeholder,
-                  value: null,
-                  color: '#9EA0A4',
-                }}
-                doneText="确认"
-                style={pickerSelectStyles}
-                useNativeAndroidPickerStyle={false}
-                  value={content}
-                  onValueChange={onChangeText}
-                  items={list}
-                  // pickerProps={{mode:'dropdown'}}
-                  textInputProps={{fontSize:16}}
-
-                />
+                <OaPicker value={content} style={{flex:1,justifyContent:'center' }} placeholder={placeholder} onChangeText={onChangeText} items={list} showIcon={false} position='left' showRightIcon={true} ></OaPicker>
               </View>
-
-              <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
-            </View>
         }
       </View>
       <SpliteLine style={styles.line} />
@@ -70,7 +51,8 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: 'center', flex: 1
   },
   select: {
-    flex: 1
+    flex: 1,
+    justifyContent:'center',alignItems:'center'
   }
 })
 const pickerSelectStyles = {

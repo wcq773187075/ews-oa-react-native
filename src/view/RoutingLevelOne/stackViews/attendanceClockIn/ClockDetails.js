@@ -9,7 +9,6 @@ import {
   Platform,
 } from 'react-native';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
-import RNPickerSelect from 'react-native-picker-select';
 import React, {useState, useEffect} from 'react';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {Dimensions, StatusBar} from 'react-native';
