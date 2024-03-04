@@ -150,7 +150,7 @@ export default function ApplyAdd({ navigation, route }) {
   const fetchProcessDefRecord = async id => {
     const processDefRecordRes = await getProcessDefRecord(id);
     if (processDefRecordRes.data.success) {
-      console.log('流程数据：',JSON.stringify([...processDefRecordRes.data.data]))
+      // console.log('流程数据：',JSON.stringify([...processDefRecordRes.data.data]))
       setProcessDefRecord([...processDefRecordRes.data.data]);
       // 处理审批流程初始化数据
       handleProcess();
@@ -192,13 +192,20 @@ export default function ApplyAdd({ navigation, route }) {
 
       pass = false;
     }
-    // 校验审批流程
+
+    // 紧急程度必填
+    const { category, urgencyDegree } = formState.form;
+    if(!urgencyDegree){
+      Toast.error('请选择紧急程度！')
+
+      pass = false;
+    }
+
     if (!pass) {
       pageState.loading = false;
       return;
     }
 
-    const { category, urgencyDegree } = formState.form;
     const req = {
       ...formState.form,
       processVars: {
