@@ -20,7 +20,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onChange
 
                             <View style={{ flex: 1,flexDirection:1 }}>
                                 <OaPicker
-                                    data={data}
+                                    value={data}
                                     items={items}
                                     onChangeText={onChange}
                                     placeholder={'请选择'}
