@@ -35,7 +35,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                             <OaPicker
                                     data={data}
                                     items={items}
-                                    onChangeText={onChange}
+                                    onChangeText={onChangeText}
                                     placeholder={'请选择'}
                                     position='left'
                                     showIcon={false}
