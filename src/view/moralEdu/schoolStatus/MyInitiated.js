@@ -1,15 +1,14 @@
 import React, {useState, useEffect} from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity, Platform } from 'react-native';
+import { View, FlatList, StyleSheet, Text, StatusBar,Dimensions,ActivityIndicator,TouchableOpacity, Platform } from 'react-native';
 import { dictWithLabel, getDictName,getDictValueList } from '../../../request/api/dict';
 import BottomLine from '../../component/BottomLine';
 import { apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import { useFocusEffect } from '@react-navigation/native';
-import PickerItem from '../../component/PickerItem';
 import SearchInput from '../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../request/api/colorSet';
-
+import OaPicker from '../../component/OaPicker';
 
 const MyInitiated =({navigation})=>{
   const Item = ({ title }) => {
@@ -172,20 +171,20 @@ const renderLoadMoreView = () => {
                 toSearch(inputValue);
               }}></SearchInput>
         <View style={[styles.pickers,Platform.OS=='ios'&&{paddingVertical:15}]}>
-        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
-              setExample((old)=>{old.instanceStatus=text;return old;});
-              param.example=example;
-              toSearch(inputValue)
-            }}></PickerItem>
-          <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
+          <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text=>{
+            setExample((old)=>{old.instanceStatus=text;return old;});
+            param.example=example;
+            toSearch(inputValue)
+          }}></OaPicker>
+          <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text=>{
             setExample((old)=>{old.urgencyDegree=text;return old;});
             param.example=example
             toSearch(inputValue)
-          }}></PickerItem>
-          <PickerItem list={dictWithLabel(dictList['applyType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
+          }}></OaPicker>
+          <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['applyType'])} onChangeText={text=>{
             eventType = text;
             toSearch(inputValue)
-          }}></PickerItem>
+          }}></OaPicker>
         </View>
 
           <FlatList style={{marginBottom:150}}

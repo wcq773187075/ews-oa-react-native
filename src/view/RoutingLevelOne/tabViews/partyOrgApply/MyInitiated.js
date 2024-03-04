@@ -1,11 +1,10 @@
 import React, {useState, useEffect} from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar,Alert, TextInput,Dimensions,ActivityIndicator,TouchableOpacity } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import {apiGet, apiPost} from '../../../../request/http';
+import {apiPost} from '../../../../request/http';
 import BottomLine from '../../../component/BottomLine';
 import { dictWithLabel, getDictName,getDictValueList, transLabel } from '../../../../request/api/dict';
 import Api from '../../../../request/api/Api';
-import PickerItem from '../../../component/PickerItem';
 import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../../request/api/colorSet';
@@ -66,7 +65,6 @@ const MyInitiated =({navigation})=>{
     }]
   }
   const listRequest=(type)=>{
-    console.log('333333333333333333'+JSON.stringify(param))
     apiPost(Api.flow.myProcess, param).then((res)=>{
       if(res.data.success){
         if(type) {

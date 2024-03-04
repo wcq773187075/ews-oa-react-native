@@ -20,7 +20,6 @@ const OaPicker = ({ placeholder, items, onChangeText = () => { } }) => {
     return (
         <View style={{ flexDirection: 'column', flex: 1 }}>
             <TouchableOpacity style={{ paddingVertical: 10, }} onPress={() => {
-                console.log('11111111')
                 setPickerShow(!pickerShow)
             }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
@@ -36,7 +35,6 @@ const OaPicker = ({ placeholder, items, onChangeText = () => { } }) => {
                     setPickerShow(!pickerShow);
                 }}>
                 <TouchableOpacity onPress={() => {
-                    console.log(1111122222)
                     setPickerShow(false)
                 }}>
                     <View style={{ width, height, position: 'relative' }}>
@@ -72,11 +70,10 @@ const pickerStyles = StyleSheet.create({
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        //   backgroundColor: 'rgba(0,0,0,0.5)',
     },
     modalView: {
         width: width * 0.8,
-        minHeight: height * 0.2,
+        minHeight: height * 0.15,
         maxHeight: height * 0.8,
         margin: 1,
         backgroundColor: "white",
