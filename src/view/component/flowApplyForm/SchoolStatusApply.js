@@ -55,7 +55,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                 let datas = [];
                 datas = res.data.data;
                     datas.map((item)=>{
-                        item.label=item.gradeName;
+                        item.name=item.gradeName;
                         item.value = JSON.stringify(item)
                         return item;
                     });
@@ -74,7 +74,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                 let datass = [];
                 datass = res.data.data;
                     datass.map((item)=>{
-                        item.label=item.className;
+                        item.name=item.className;
                         item.value = JSON.stringify(item)
                         return item;
                     });
@@ -101,7 +101,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                 let datasss = [];
                 datasss = res.data.data.result;
                     datasss.map((item)=>{
-                        item.label=item.name;
+                        item.name=item.name;
                         item.value = JSON.stringify(item)
                         return item;
                     });
@@ -286,6 +286,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                       onChangeText={(text) => {
                         if(text!=null&&(text!='null')){
                             const obj = JSON.parse(text)
+                            console.log('333333333333333333333'+text)
                             setFormValue({...formValue, classId: '', grade:text, className:null});
                             gradeClass(obj.id);
                         }

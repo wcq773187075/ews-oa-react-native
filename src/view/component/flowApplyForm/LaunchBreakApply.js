@@ -53,7 +53,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                 let datas = [];
                 datas = res.data.data;
                     datas.map((item)=>{
-                        item.label=item.gradeName;
+                        item.name=item.gradeName;
                         item.value = JSON.stringify(item)
                         return item;
                     });
@@ -72,7 +72,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                 let datass = [];
                 datass = res.data.data;
                     datass.map((item)=>{
-                        item.label=item.className;
+                        item.name=item.className;
                         item.value = JSON.stringify(item)
                         return item;
                     });
@@ -99,7 +99,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                 let datasss = [];
                 datasss = res.data.data.result;
                     datasss.map((item)=>{
-                        item.label=item.name;
+                        item.name=item.name;
                         item.value = JSON.stringify(item)
                         return item;
                     });
@@ -265,9 +265,9 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                     require={true}
                     spliteLine={true}
                     onChangeText={text => {
-                    let date = new Date();
-                    date = text;
-                    setFormValue({...formValue, applyDate: date.toLocaleDateString()});
+                      let date = new Date();
+                      date = text;
+                      setFormValue({...formValue, applyDate: date.toLocaleDateString()});
                     }}
                 />
                 <View style={styles.empty} />
