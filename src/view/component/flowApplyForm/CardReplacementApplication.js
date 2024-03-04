@@ -193,6 +193,8 @@ const [infoData, setInfoData] = useState({
       res.data.data.forEach(item=>{
         item.label = item.realClockTime?(item.realClockTime + clockTypes[item.clockType] + item.replaceClockType+'(应'+item.clockTime+clockTypes[item.clockType]+')'):clockTypes[item.clockType] + item.replaceClockType+'(应'+item.clockTime+clockTypes[item.clockType]+')'
         item.value = JSON.stringify(item)
+        item.id = item.label
+        item.name = item.label
       })
 
       setDictOptions({
@@ -228,6 +230,8 @@ const [infoData, setInfoData] = useState({
       res.data.data.forEach(item=>{
         item.label = item.realClockTime?(item.realClockTime + clockTypes[item.clockType] + item.replaceClockType+'(应'+item.clockTime+clockTypes[item.clockType]+')'):clockTypes[item.clockType] + item.replaceClockType+'(应'+item.clockTime+clockTypes[item.clockType]+')'
         item.value = JSON.stringify(item)
+        item.id = item.label
+        item.name = item.label
       })
 
       setDictOptions({
