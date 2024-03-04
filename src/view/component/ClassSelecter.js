@@ -142,7 +142,7 @@ const ClassSelecter = ({ route, navigation }) => {
 
             <View style={styles.container}>
 
-                <View style={{ backgroundColor: 'white', flex: 1 }}>
+                <ScrollView style={{ backgroundColor: 'white', flex: 1 }}>
 
                     {
                         grades.map((item) => {
@@ -158,7 +158,7 @@ const ClassSelecter = ({ route, navigation }) => {
                     }
 
 
-                </View>
+                </ScrollView>
                 <View style={{ backgroundColor: '#f0f0f0', width: 1 }}></View>
                 <View style={{ flex: 2 }}>
                     <ScrollView>
