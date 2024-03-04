@@ -145,15 +145,25 @@ const [infoData, setInfoData] = useState({
   /**
    * 当补卡班次改变，赋值补卡时间
    */
-  const onAbnormalTimeChange = async (item)=>{
+  const onAbnormalTimeChange = async (item,replaceDate = undefined)=>{
     let data = JSON.parse(item)
     if(data){
-      setFormValue({...formValue, abnormalTime: data.clockTime,
-        normalTime: data.clockDate.substring(0, 10)+' '+data.clockTime,
-        clockType:data.clockType,
-        replaceClockId:data.id,
-        tempAbnormalTime:item,
-      });
+      if(replaceDate){
+        setFormValue({...formValue, abnormalTime: data.clockTime,
+          normalTime: data.clockDate.substring(0, 10)+' '+data.clockTime,
+          clockType:data.clockType,
+          replaceClockId:data.id,
+          tempAbnormalTime:item,
+          replaceDate:replaceDate
+        });
+      }else{
+        setFormValue({...formValue, abnormalTime: data.clockTime,
+          normalTime: data.clockDate.substring(0, 10)+' '+data.clockTime,
+          clockType:data.clockType,
+          replaceClockId:data.id,
+          tempAbnormalTime:item,
+        });
+      }
     }
     
 
@@ -189,7 +199,6 @@ const [infoData, setInfoData] = useState({
         ...DictOptions,
         abnormalTimeOptions:[... res.data.data]
       })
-      console.log('处理后的字典',JSON.stringify(res.data.data));
 
     }else{
       Toast.error(res.data.msg)
@@ -199,10 +208,64 @@ const [infoData, setInfoData] = useState({
     
   }
 
+  useEffect(()=>{
+    console.log('补卡日期变化了',formValue.replaceDate);
+  },[formValue.replaceDate])
+
+  /**
+   * 来异常处理，根据补卡日期和补卡班次时间，处理补卡班次和补卡时间数据
+   */
+  const handleException = async (text,time)=>{
+    let date = format(text, 'yyyy-MM-dd')
+    const res = await getReplaceClock(date)
+    if(res.data.success){
+      const clockTypes = {
+        in:'上班',
+        out:'下班',
+        overtime: '加班',
+      }
+
+      res.data.data.forEach(item=>{
+        item.label = item.realClockTime?(item.realClockTime + clockTypes[item.clockType] + item.replaceClockType+'(应'+item.clockTime+clockTypes[item.clockType]+')'):clockTypes[item.clockType] + item.replaceClockType+'(应'+item.clockTime+clockTypes[item.clockType]+')'
+        item.value = JSON.stringify(item)
+      })
+
+      setDictOptions({
+        ...DictOptions,
+        abnormalTimeOptions:[... res.data.data]
+      })
+
+      // 根据筛选出来符合的当前日期的补卡班次，自动做选择
+      const item = res.data.data.find(item=>{
+        return item.clockTime == time
+      })
+      if(item){
+        onAbnormalTimeChange(item.value,text)
+      }else{
+        setFormValue({...formValue, replaceDate: text,
+          abnormalTime:undefined,
+          normalTime:undefined,
+          replaceClockId:undefined,
+          tempAbnormalTime:null,
+        });
+      }
+
+
+
+    }else{
+      Toast.error(res.data.msg)
+    }
+
+   
+    
+  }
+
+
   /**
    * 表单校验
    */
   const validateForm = async () => {
+    console.log(JSON.stringify(formValue));
     let pass = true;
     // 补卡事由
     if (!formValue.reason) {
@@ -214,7 +277,7 @@ const [infoData, setInfoData] = useState({
     // 补卡日期
     if (!formValue.replaceDate) {
       Toast.error('请选择补卡日期');
-
+      console.log(JSON.stringify(formValue));
       return false;
     }
 
@@ -332,6 +395,21 @@ const [infoData, setInfoData] = useState({
     returnData,
     initData
   }));
+
+  /**
+  * 处理异常，携带信息过来
+  */
+      useEffect(() => {
+        // 如果是来处理异常的
+        if (props.route.params.type == 'handleExceptions') {
+          const data = props.route.params.exceptionData
+          console.log('携带的数据',JSON.stringify(data));
+          handleException(data.selected,data.clockTime)
+
+        } 
+      }, [props.route.params]);
+
+
   if (pageType == 'detail') {
     return (
     <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
@@ -374,7 +452,7 @@ const [infoData, setInfoData] = useState({
 
         {/* 补卡日期 */}
         <FormSelectItem
-          data={undefined}
+          data={formValue.replaceDate}
           items={{}}
           label="补卡日期"
           type="date"
@@ -382,6 +460,7 @@ const [infoData, setInfoData] = useState({
           require={true}
           spliteLine={true}
           onChangeText={text => {
+            console.log('补卡日期表单改变了',text);
             onReplaceDateChange(text)
           }}
         />

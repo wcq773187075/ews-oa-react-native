@@ -92,11 +92,15 @@ function DailyStatistics(props) {
   };
 
   // 跳转到补卡
-  const goReplaceCard = ()=>{
+  const goReplaceCard = (data)=>{
     navigation.navigate('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
-      backPath: 'Home'
+      backPath: 'Home',
+      type:'handleExceptions',
+      exceptionData:{
+        selected:data.date,//当前选中的日期
+      },
     });
   }
 
@@ -157,7 +161,7 @@ function DailyStatistics(props) {
                   <Text numberOfLines={1} ellipsizeMode='tail' style={{color: item.type == 'abnormal'?'#ff1313':'black'}}>-{item.info}</Text>
 
                 </Text>
-                <TouchableOpacity onPress={goReplaceCard}>
+                <TouchableOpacity onPress={()=>goReplaceCard(item)}>
                   {item.type == 'abnormal'?(<Text style={stylesDaily.button}>处理</Text>):null}
                   
                 </TouchableOpacity>

@@ -148,7 +148,7 @@ console.log(screenHeight);
 const TopTab = createMaterialTopTabNavigator();
 
 // 日统计流程图
-function FlowProcess({clockInfoList}) {
+function FlowProcess({clockInfoList,selected}) {
   // missing 未打卡   beLate 迟到 early 早退 normal 正常 notYet 未到
   const navigation = useNavigation();
 
@@ -157,6 +157,11 @@ function FlowProcess({clockInfoList}) {
       category: 'bksq',
       title: '补卡申请',
       backPath: 'Home',
+      type:'handleExceptions',
+      exceptionData:{
+        selected:selected,//当前选中的日期
+        clockTime:data.clockTime,
+      },
     });
   };
 
@@ -257,7 +262,7 @@ function FlowProcess({clockInfoList}) {
             </Text>
             <TouchableOpacity
               onPress={() => {
-                handleError(999);
+                handleError(clockInfo);
               }}>
               <Text style={[stylesFlowProcess.titleRight, {color: '#007AF6'}]}>
                 处理异常
@@ -286,7 +291,7 @@ function FlowProcess({clockInfoList}) {
             </Text>
             <TouchableOpacity
               onPress={() => {
-                handleError(999);
+                handleError(clockInfo);
               }}>
               <Text style={[stylesFlowProcess.titleRight, {color: '#007AF6'}]}>
                 处理异常
@@ -315,7 +320,7 @@ function FlowProcess({clockInfoList}) {
             </Text>
             <TouchableOpacity
               onPress={() => {
-                handleError(999);
+                handleError(clockInfo);
               }}>
               <Text style={[stylesFlowProcess.titleRight, {color: '#007AF6'}]}>
                 处理异常
@@ -613,7 +618,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
                 </View>
                 
             
-                {clockInfoList&&clockInfoList.length?<FlowProcess clockInfoList={clockInfoList} />:<View
+                {clockInfoList&&clockInfoList.length?<FlowProcess selected={selected} clockInfoList={clockInfoList} />:<View
             style={{
               display: 'flex',
               justifyContent: 'center',
