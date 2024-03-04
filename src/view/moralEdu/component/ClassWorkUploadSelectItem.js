@@ -17,9 +17,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onChange
                         type == 'select' &&
 
                         <View style={styles.picker}>
-
-
-                            <View style={{ flex: 1,flexDirection:1 }}>
+                            <View style={{ flex: 1 }}>
                                 <OaPicker
                                     value={data}
                                     items={items}

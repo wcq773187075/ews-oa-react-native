@@ -39,8 +39,9 @@ export default function CourseServicePublish({ navigation }) {
         //   console.log('obj数据：',obj)
         //   newArr.push(obj)  
         // })
-        // console.log('获取到的新数据格式',newArr)
+         console.log('获取到的新数据格式',data)
         setCombo([...data])
+        console.log(combo)
       } else {
         Alert.alert('提示', '获取数据异常', [
           {
