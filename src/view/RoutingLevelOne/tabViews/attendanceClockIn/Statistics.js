@@ -1073,8 +1073,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
   </View>
 
   {/* 值班/次 */}
-  <View style={stylesMonthlyStatistics.beOnDuty}>
-    {/* 标题 */}
+  {/* <View style={stylesMonthlyStatistics.beOnDuty}>
     <TouchableOpacity
       style={stylesMonthlyStatistics.beOnDutyTop}
       onPress={() => {
@@ -1090,7 +1089,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
         </Text>
       </View>
     </TouchableOpacity>
-  </View>
+  </View> */}
   </View>}
 
       
