@@ -61,7 +61,12 @@ const AttendanceApproval = ({ route, navigation }) => {
           <Text numberOfLines={1} style={{color:"#888"}} ellipsizeMode='tail'>事项类型：{getDictName(dictList['clockInType'], title.category)}</Text>
 
           <View style={styles.content}>
-            <Text style={{color:"#888"}}>申请时间：{title.created}</Text>
+            {
+                applyType==='已处理'&&<Text style={{color:"#888"}}>办理时间：{title.handleTaskTime}</Text>
+            }
+            {
+                (applyType==='待处理'||applyType==='抄送我')&&<Text style={{color:"#888"}}>申请时间：{title.created}</Text>
+            }
             <Text style={{ color: flowStatusColor, fontSize: 14 }}>{flowStatus}</Text>
           </View>
         </View>
@@ -114,17 +119,20 @@ const AttendanceApproval = ({ route, navigation }) => {
             toSearch()
         }
     }, [inputStr])
-
+    const [applyType,setApplyType] = useState()
     const listRequest = (type) => {
          console.log('接收到的类型参数：',route.params.title)
          let tabType = route.params.title
         let url = '';
         if (tabType == '待处理') {
             url = Api.todo.list;
+            setApplyType('待处理')
         } else if (tabType == '已处理') {
             url = Api.todo.listComplete;
+            setApplyType('已处理')
         } else if (tabType == '抄送我') {
             url = Api.todo.listCopy;
+            setApplyType('抄送我')
         }
         console.log('url:',url)
         console.log('上拉params条件:',param)

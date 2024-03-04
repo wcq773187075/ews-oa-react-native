@@ -60,7 +60,7 @@ function PeopleItem(props) {
       {/* 关闭按钮 */}
       {deleteUserVisible(props.nodeKey) ? (<TouchableOpacity style={stylesPeopleItem.close} onPress={() => props.handleDeleteUser(props.nodeKey, props.id)}>
         {/* <Icon source="close" color="#666666" size={16} /> */}
-        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue678'}</Text>
+        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center',padding:5 }} >{'\ue678'}</Text>
 
       </TouchableOpacity>) : ''}
 
