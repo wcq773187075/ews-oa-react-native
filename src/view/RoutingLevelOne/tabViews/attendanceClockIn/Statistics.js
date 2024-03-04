@@ -772,6 +772,27 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
     if (res.data.success) {
       setPageInfo(res.data.data);
     } else {
+      setPageInfo({
+        countByDay: {
+          normal: 0,
+          abnormal: 0,
+        },
+        countByTimes: {
+          normal: 0,
+          beLate: 0,
+          missing: 0,
+          early: 0,
+        },
+        applyCount: {
+          businessTrip: 0,
+          leave: 0,
+          outside: 0,
+          replace: 0,
+        },
+        onDutyCount: {
+          count: '0/0',
+        },
+      })
       Toast.error(res.data.msg);
     }
   };
@@ -1082,12 +1103,12 @@ function MonthlyStatistics() {
 function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
   return (
     <TopTab.Navigator
-      lazy={true}
       screenOptions={{
         tabBarScrollEnabled: false,
         tabBarActiveTintColor: '#007EFF',
         tabBarInactiveTintColor: '#999',
-        lazyPreloadDistance:0
+        lazyPreloadDistance:0,
+        lazy:true
       }}>
       <TopTab.Screen name="日统计">
         {() => (
