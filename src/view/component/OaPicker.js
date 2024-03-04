@@ -33,7 +33,7 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
         </TouchableOpacity>
     );
     return (
-        <View style={{flexDirection: 'column',flex:isFlex?1:undefined}}>
+        <View style={{flexDirection: 'column',flex:isFlex?1:0}}>
             <TouchableOpacity style={{ paddingVertical: 10,flexDirection:showRightIcon?'row':undefined }} onPress={() => {
                 setPickerShow(!pickerShow)
             }}>

@@ -31,7 +31,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     {
                         type == 'select' &&
                         <View style={styles.picker}>
-                            <View style={{ flex: 1,flexDirection:1  }}>
+                            <View style={{ flex: 1}}>
                             <OaPicker
                                     data={data}
                                     items={items}
