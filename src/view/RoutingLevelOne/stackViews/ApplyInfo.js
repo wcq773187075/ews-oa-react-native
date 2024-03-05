@@ -385,7 +385,9 @@ export default function ApplyInfo({ navigation, route }) {
       apiPost(Api.applyFlow.revoke, params).then(res => {
         if (res.data.success) {
           Toast.info('操作成功');
-          navigation.navigate(backPath);
+          // navigation.navigate(backPath);
+          setModalRevokeVisible(false)
+          initPage()
         } else {
           Alert.alert('提示', '提交失败！', [
             {
@@ -550,46 +552,51 @@ export default function ApplyInfo({ navigation, route }) {
     });
   };
 
+  // 初始化页面
+  const initPage = ()=>{
+// 请求详情接口
+let routeId = route.params.id;
+let routeTaskId = route.params.taskId;
+let routeBackPath = route.params.backPath;
+
+setId(routeId);
+setTaskId(routeTaskId);
+setBackPath(routeBackPath);
+if (route.params.showBtns) {
+  setShowBtns(route.params.showBtns);
+}
+
+getDict();
+let url = Api.todo.detail + routeId;
+apiGet(url, { taskId: routeTaskId || undefined }).then(res => {
+  if (res.data.success) {
+    console.log('详情数据-----', res.data.data);
+    let info = res.data.data;
+    if (info.initiatorName) {
+      initName = info.initiatorName;
+    }
+    if (info.departmentName) {
+      initDept = info.departmentName;
+    }
+    setDetail(old => {
+      return info;
+    });
+
+    // navigation.setOptions({title: res.data.data.itemTitle});
+    let canEditSubmitForm = res.data.data.canEditSubmitForm
+      ? 'add'
+      : 'detail';
+    setCanEditSubmitForm(canEditSubmitForm);
+  }
+  // 获取流程表单
+  getProcessForm(routeId, routeTaskId);
+});
+getFlowList(routeId);
+  }
+
   //回显详情 -----------------------------------------------------------------
   useEffect(() => {
-    // 请求详情接口
-    let routeId = route.params.id;
-    let routeTaskId = route.params.taskId;
-    let routeBackPath = route.params.backPath;
-
-    setId(routeId);
-    setTaskId(routeTaskId);
-    setBackPath(routeBackPath);
-    if (route.params.showBtns) {
-      setShowBtns(route.params.showBtns);
-    }
-
-    getDict();
-    let url = Api.todo.detail + routeId;
-    apiGet(url, { taskId: routeTaskId || undefined }).then(res => {
-      if (res.data.success) {
-        console.log('详情数据-----', res.data.data);
-        let info = res.data.data;
-        if (info.initiatorName) {
-          initName = info.initiatorName;
-        }
-        if (info.departmentName) {
-          initDept = info.departmentName;
-        }
-        setDetail(old => {
-          return info;
-        });
-
-        // navigation.setOptions({title: res.data.data.itemTitle});
-        let canEditSubmitForm = res.data.data.canEditSubmitForm
-          ? 'add'
-          : 'detail';
-        setCanEditSubmitForm(canEditSubmitForm);
-      }
-      // 获取流程表单
-      getProcessForm(routeId, routeTaskId);
-    });
-    getFlowList(routeId);
+    initPage()
   }, []);
   useEffect(() => {
     setNameOne(getSurname(detail.initiatorName));
