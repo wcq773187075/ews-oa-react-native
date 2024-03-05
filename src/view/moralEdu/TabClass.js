@@ -25,9 +25,9 @@ const TabClass = ({route}) => {
             <Text style={[styles.title]}>基本信息</Text>
             <ClassFormItem label="班级号" content={dataObj.className} />
             <ClassFormItem label="班级人数" content={dataObj.stuCount+"人"} />
-            <ClassFormItem label="联系电话" content={dataObj.mainTeacher.phone} />
+            <ClassFormItem label="联系电话" content={dataObj.mainTeacher.phone} type={'phone'} />
             <ClassFormItem label="班主任助理" content={dataObj.assistantName} />
-            <ClassFormItem label="联系电话" content={dataObj.assistant.phone} />
+            <ClassFormItem label="联系电话" content={dataObj.assistant.phone} type={'phone'} />
 
             <Text style={[styles.title]}>任课教师</Text>
             {

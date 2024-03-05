@@ -80,7 +80,7 @@ const StudentDetail = ({ navigation, route }) => {
         <ClassFormItem label="家庭住址" content={data.address} />
         <ClassFormItem label="身份证号" content={data.idCard} />
         <ClassFormItem label="家长姓名" content={data.parent} />
-        <ClassFormItem label="联系方式" content={data.phone} />
+        <ClassFormItem label="联系方式" content={data.phone} type={'phone'}/>
         {rewardList.length > 0 && <Text style={[styles.title]}>奖励表彰</Text>}
         {
           rewardList.map((reward, index) => {
