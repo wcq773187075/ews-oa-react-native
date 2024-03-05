@@ -8,7 +8,8 @@ import {
   StyleSheet,
   Alert,
   Dimensions,
-  KeyboardAvoidingView
+  KeyboardAvoidingView,
+  Keyboard 
 } from 'react-native';
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle, lazy } from 'react';
 
@@ -174,6 +175,8 @@ export default function ApplyAdd({ navigation, route }) {
    * 提交整个表单
    */
   const handleSubmit = async () => {
+    // 隐藏键盘
+    Keyboard.dismiss(); 
     // 如果不需要填写itemTitle且有returnTitle方法
     handleProcess();
     // 处理异步数据
@@ -222,7 +225,6 @@ export default function ApplyAdd({ navigation, route }) {
 
     if (res.data.success) {
       Toast.info('操作成功');
-      console.log('返回的id跳到详情去',res.data.data);
       navigation.navigate('ApplyInfo', {
         id: res.data.data.id,
         taskId: res.data.data.taskId,
