@@ -1321,7 +1321,7 @@ function App() {
             name="ClassWork"
             component={ClassWorkTabs}
             options={({ navigation }) => ({
-              title: '班主任工作'
+              title: '班级工作'
             })}></Stack.Screen>
           <Stack.Screen
             name="StudentDetail"
