@@ -22,10 +22,9 @@ const LaunchBreakApply = forwardRef((props, ref) => {
     const [classList,setClassList] = useState([])
     const [studentList,setStudentList] = useState([])
     const [selectedStudent, setSelectedStudent] = useState([])
-    const [selectedName, setSelectedName] = useState('')
     const navigation = useNavigation();
     const studentNavigationGo=()=> {
-        navigation.navigate("NoonBreakStudent",{students:studentList})
+        navigation.navigate("SelectStudents",{students:studentList})
       }
     const initData =  (formData, pageType = 'add') => {
         setPageType(pageType);
@@ -112,17 +111,11 @@ const LaunchBreakApply = forwardRef((props, ref) => {
             const students = props.route.params.data.selectedStudent;
             if(students) {
               setSelectedStudent(students);  
-              setSelectedName((old)=>{
-                  old = students.map((obj)=>{return obj.name}).join(",");
-                  const name = old+""
-                  return name;
-              })
               setFormValue({...formValue, studentNames:students.map((obj)=>{return obj.name}).join(","), 
                   studentIds:students.map(obj=>{return obj.id}).join(",")
               });
             }
         }
-        //getDict();
         allGrade();
     }, [props.route])
   // 将ref绑定到组件的某个属性上
@@ -216,7 +209,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                       onChangeText={(text) => {
                         if(text!=null&&text!='null'){
                             const obj = JSON.parse(text)
-                            setFormValue({...formValue, classId: '', grade:text, studentId:'',className:null,studentNames:'',selectedName:null});
+                            setFormValue({...formValue, classId: '', grade:text, studentId:'',className:null,studentNames:''});
                             gradeClass(obj.id);
                             setSelectedStudent([]);
                         }
@@ -232,7 +225,7 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                       onChangeText={text => {
                         if(text!=null&&text!='null'){
                             const classInfo = JSON.parse(text);
-                            setFormValue({...formValue, classId: classInfo.id, className:text, studentId:'',studentNames:'',selectedName:null});
+                            setFormValue({...formValue, classId: classInfo.id, className:text, studentId:'',studentNames:''});
                             classStudent(classInfo.id);
                             setSelectedStudent([]);
                         }
@@ -247,12 +240,14 @@ const LaunchBreakApply = forwardRef((props, ref) => {
                                 onPress={()=>{studentNavigationGo()}}>
                                 <Text style={{color:'#ccc',paddingLeft:4}}>请选择</Text>
                             </TouchableOpacity>
-                        {/* <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text> */}
                     </View>)}
                     {selectedStudent.length>0&&(<View style={{flexDirection: "row", alignItems: 'center', flex: 1,minHeight:30}}>
-                        <TextInput editable={false} style={{color:'black',paddingLeft:15}} value={selectedName}></TextInput>
+                      <TouchableOpacity style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15, color:'black'}}
+                                onPress={()=>{studentNavigationGo()}}>
+                        <Text editable={false} style={{color:'#007FFF',paddingLeft:10}} >{selectedStudent.length}人</Text>
+                      </TouchableOpacity>
                     </View>)}
-                    
+                    <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
                 </View>
                 <SpliteLine style={{paddingLeft: 16,paddingRight: 16}}></SpliteLine>
                 <FormSelectItem

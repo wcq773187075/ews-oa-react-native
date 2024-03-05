@@ -21,7 +21,7 @@ const Item = ({ title }) => {
       
     return(
         <View>
-            <Text style={{fontSize:14, marginLeft:10,marginTop:10,marginBottom:10}}>学生名单：{DATA.length+'人'}</Text>
+            <Text style={{fontSize:14, marginLeft:10,marginTop:10,marginBottom:10,color:'#101010'}}>学生名单：{DATA.length+'人'}</Text>
             <FlatList style={{ marginBottom: 100, height: Dimensions.get('window').height * 0.7 }}
                 data={DATA}
                 renderItem={renderItem}

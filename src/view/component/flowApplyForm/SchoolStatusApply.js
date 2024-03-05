@@ -168,6 +168,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
    * 获取表单处理后的数据
    */
   const handleFormData = () => {
+    console.log('2222222222222222222222222222'+JSON.stringify(formValue))
     const classInfo = JSON.parse(formValue.className)
     formValue.className = classInfo.className
     if(applyType==='out'){
@@ -175,7 +176,6 @@ const SchoolStatusApply = forwardRef((props, ref) => {
       formValue.studentName = studentInfo.name
     }
     let params = {...formValue};
-    console.log('2222222222222222222222222222'+JSON.stringify(formValue))
     return params;
   };
   function OutForm(){
@@ -394,7 +394,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                 require={true}
                 spliteLine={true}
                 onChangeText={(text) => {
-                    setFormValue({...formValue, applyType:text});
+                    setFormValue({...formValue, applyType:text,grade:null,className:null,studentName:null});
                     setApplyType(text)
                 }}
               />

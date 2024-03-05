@@ -1,20 +1,11 @@
-// 选择学生
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Dimensions } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import StudentCheckbox from '../../../component/StudentCheckbox'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SpliteLine from '../../../component/SpliteLine';
 
-export default function SelectStudents() {
-  const [data, setData] = useState([
-    { name: '赵一', id: '1', isChecked: false },
-    { name: '钱二', id: '2', isChecked: false },
-    { name: '孙三', id: '3', isChecked: false },
-    { name: '李四', id: '4', isChecked: false },
-
-
-  ])
-
+export default function SelectStudents(props) {
+  const [data,setData] = useState(props.route.params.students)
   const [selectedItems, setSelectedItems] = useState([]); // 用于存储多选结果的状态变量
   //全选状态
   const [allCheck, setAllCheck] = useState(false)
@@ -91,7 +82,22 @@ export default function SelectStudents() {
   }
 
   const confirm = () => {
-
+    //校验是否存在选中
+    let selectedStudent = data.filter(item=>{
+      return item.isChecked == true
+    })
+    if(!selectedStudent){
+      Toast.error('请选择学生');
+      return false
+    }
+    props.navigation.navigate('ApplyAdd', {
+      category: 'wxwc',
+      title: '午休午餐申请',
+      backPath: 'NoonBreak',
+      data:{
+        selectedStudent
+      },
+    });
   }
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
