@@ -82,9 +82,9 @@ const RingChart = ({normal, abnormal}) => {
     ]);
   }, [normal, abnormal]);
   return (
-    <View style={{position: 'relative', height: 240, with: 240}}>
+    <View style={{position: 'relative', height: 240, width: 240}}>
       <PieChart
-        style={{height: 240, with: 240}}
+        style={{height: 240, width: 240}}
         outerRadius={'70%'}
         innerRadius={'54%'}
         data={data}></PieChart>

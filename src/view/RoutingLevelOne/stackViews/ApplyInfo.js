@@ -422,7 +422,7 @@ export default function ApplyInfo({ navigation, route }) {
     const res = await apiGet('flow/processInstance/urgentTask/' + id)
     if (res.data.success) {
       Toast.info('操作成功');
-      navigation.navigate(backPath);
+      // navigation.navigate(backPath);
     } else {
       Alert.alert('提示', '提交失败！', [
         {

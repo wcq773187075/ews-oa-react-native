@@ -1,10 +1,9 @@
 import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Dimensions } from 'react-native'
 import React, { useState } from 'react'
-import SpliteLine from '../../../component/SpliteLine'
 import DetailItem from '../../../component/DetailItem'
-import RNPickerSelect from 'react-native-picker-select';
 import MyDatePicker from '../../../component/MyDatePicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import OaPicker from '../../../component/OaPicker';
 const PickerItem = (list) => {
   const placeholder = {
     label: list.title,
@@ -13,11 +12,7 @@ const PickerItem = (list) => {
   };
   return (
     <View style={styles.pick}>
-      <RNPickerSelect placeholder={placeholder}
-        onValueChange={(value) => console.log(value)}
-        items={list.name}
-        doneText="确认"
-      />
+      <OaPicker placeholder={placeholder} onChangeText={()=>{}} items={list} showIcon={false}></OaPicker>
     </View>
   )
 }
@@ -214,7 +209,7 @@ const styles = StyleSheet.create({
     // width: '100%',
     fontSize: 16,
     flex: 1,
-    with: Dimensions.get('window').width - 80
+    width: Dimensions.get('window').width - 80
   },
   // 操作按钮
   controlBox: {

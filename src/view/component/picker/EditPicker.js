@@ -1,7 +1,7 @@
 import { Text, StyleSheet, View, TextInput } from 'react-native'
 import React from 'react'
 import SpliteLine from '../../component/SpliteLine'
-import RNPickerSelect from 'react-native-picker-select';
+import OaPicker from '../OaPicker';
 
 const EditPicker = ({ label, content, onChangeText, list, placeholder }) => {
     return (
@@ -9,26 +9,7 @@ const EditPicker = ({ label, content, onChangeText, list, placeholder }) => {
             <View style={{ flexDirection: "row", alignItems: 'center', height: 55 }}>
                 <Text style={[styles.label]}>{label}</Text>
                 <View style={styles.picker}>
-                    <View style={styles.select}>
-                        <RNPickerSelect
-                            placeholder={{
-                                label: placeholder,
-                                value: null,
-                                color: '#9EA0A4',
-                            }}
-                            style={pickerSelectStyles}
-                            useNativeAndroidPickerStyle={false}
-                            value={content}
-                            onValueChange={onChangeText}
-                            items={list}
-                            doneText="确认"
-                            // pickerProps={{mode:'dropdown'}}
-                            textInputProps={{ fontSize: 16 }}
-
-                        />
-                    </View>
-
-                    <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
+                        <OaPicker items={list} placeholder={placeholder} style={{flex:1}} value={content} onChangeText={onChangeText} showIcon={false} position='left' showRightIcon={true}></OaPicker>
                 </View>
 
             </View>
@@ -56,9 +37,6 @@ const styles = StyleSheet.create({
     picker: {
         flexDirection: "row", alignItems: 'center', flex: 1
     },
-    select: {
-        flex: 1
-    }
 })
 const pickerSelectStyles = {
     inputAndroid: {

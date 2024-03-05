@@ -1,8 +1,5 @@
 import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Dimensions, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import SpliteLine from '../../component/SpliteLine'
-import DetailItem from '../../component/DetailItem'
-import RNPickerSelect from 'react-native-picker-select';
 import MyDatePicker from '../../component/MyDatePicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiGet, apiPost } from '../../../request/http';
@@ -13,22 +10,6 @@ import EditInput from '../../component/picker/EditInput';
 import EditPicker from '../../component/picker/EditPicker';
 import NoEditLine from '../../component/picker/NoEditLine';
 
-const PickerItem = (list) => {
-  const placeholder = {
-    label: list.title,
-    value: null,
-    color: '#9EA0A4',
-  };
-  return (
-    <View style={styles.pick}>
-      <RNPickerSelect placeholder={placeholder}
-        onValueChange={(value) => console.log(value)}
-        items={list.name}
-        doneText="确认"
-      />
-    </View>
-  )
-}
 
 export default function MyEdit({ navigation, route }) {
   const [form, setForm] = useState({ sex: "", user: {} });
@@ -270,7 +251,7 @@ const styles = StyleSheet.create({
     // width: '100%',
     fontSize: 16,
     flex: 1,
-    with: Dimensions.get('window').width - 80
+    width: Dimensions.get('window').width - 80
   },
   // 操作按钮
   controlBox: {
