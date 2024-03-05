@@ -128,7 +128,9 @@ const styles = StyleSheet.create({
     marginRight: 10,
     flexDirection:'row',
     justifyContent:'space-between',
-    alignItems:'center'
+    alignItems:'center',
+    borderRadius:3,
+    overflow:'hidden'
   },
   container: {
     paddingTop: 20,
@@ -139,6 +141,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
     marginLeft: 10,
     marginRight: 10,
+    borderRadius:3,
   },
   groupTitle: {
     color: '#888888',
