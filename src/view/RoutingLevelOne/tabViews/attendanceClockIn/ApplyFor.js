@@ -134,9 +134,9 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingTop: 20,
-    paddingBottom: 30,
-    paddingLeft: 16,
-    paddingRight: 16,
+    paddingBottom: 20,
+    paddingLeft: 10,
+    paddingRight: 10,
     backgroundColor: 'white',
     marginTop: 15,
     marginLeft: 10,
@@ -167,11 +167,12 @@ const styles = StyleSheet.create({
   workCardIconText: {
     fontFamily: 'iconfont',
     color: 'white',
+    fontSize:18,
   },
   workCardTitleText: {
     color: '#101010',
     marginTop: 4,
-    fontSize: 13,
+    fontSize: 14,
   },
   workCardItem: {
     width: '25%',
