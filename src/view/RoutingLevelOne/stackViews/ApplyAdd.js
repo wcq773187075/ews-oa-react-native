@@ -222,7 +222,14 @@ export default function ApplyAdd({ navigation, route }) {
 
     if (res.data.success) {
       Toast.info('操作成功');
-      navigation.navigate(backPath)
+      console.log('返回的id跳到详情去',res.data.data);
+      navigation.navigate('ApplyInfo', {
+        id: res.data.data.id,
+        taskId: res.data.data.taskId,
+        backPath: 'Home',
+        showBtns: ['refuse', 'agree','revoke','urging']
+      })
+      // navigation.navigate(backPath)
     } else {
       Alert.alert('提示', res.data.msg, [
         {
