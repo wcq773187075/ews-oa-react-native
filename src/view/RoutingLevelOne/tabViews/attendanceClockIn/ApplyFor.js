@@ -16,24 +16,24 @@ import {
   Platform,
   TouchableOpacity,
 } from 'react-native';
-import {useState, useEffect} from 'react';
-import {getApplyList} from '../../../../request/api/attendanceClockIn';
-import {getDictValueList } from "../../../../request/api/dict"
+import { useState, useEffect } from 'react';
+import { getApplyList } from '../../../../request/api/attendanceClockIn';
+import { getDictValueList } from "../../../../request/api/dict"
 
 
-export default function ClockIn({navigation}) {
+export default function ClockIn({ navigation }) {
   const [workCard, setWorkCard] = useState([
   ]);
   const getList = async () => {
-    const dictValueList = await getDictValueList([ 'jxglCollection'])
-    let requestList = dictValueList.jxglCollection.map(item=>{
+    const dictValueList = await getDictValueList(['jxglCollection'])
+    let requestList = dictValueList.jxglCollection.map(item => {
       return item.value
     })
     const res = await getApplyList(requestList);
     if (res.data.success) {
       const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
-      if(res.data.data &&res.data.data[0]){
-        res.data.data[0].process.forEach((item,index) => {
+      if (res.data.data && res.data.data[0]) {
+        res.data.data[0].process.forEach((item, index) => {
           item.backgroundColor = colors[index % colors.length];
         });
       }
@@ -44,12 +44,12 @@ export default function ClockIn({navigation}) {
   };
 
   // 传入路由名称，跳转
-  const navigationGo = (path,appInfo) => () => {
+  const navigationGo = (path, appInfo) => () => {
     if (path) {
-      navigation.navigate(path,{
+      navigation.navigate(path, {
         category: appInfo.category,
-        title:appInfo.name,
-        backPath:'ApplyFor'
+        title: appInfo.name,
+        backPath: 'ApplyFor'
       });
     }
   };
@@ -76,50 +76,69 @@ export default function ClockIn({navigation}) {
                 {/* 每一项 */}
                 {item.process.length
                   ? item.process.map(apply => {
-                      return (
-                        <TouchableOpacity
-                          onPress={navigationGo('ApplyAdd',apply)}
-                          style={[styles.workCardItem]}
-                          key={apply.name}>
-                          <View
-                            style={[
-                              styles.workCardIcon,
-                              {backgroundColor: apply.backgroundColor},
-                            ]}>
-                            <Text style={styles.workCardIconText}>
-                              {String.fromCharCode(parseInt(apply.mobileIcon, 16))}
-                            </Text>
-                            {/* {getIcon(apply.mobileIcon)?(<Text style={styles.workCardIconText}>{getIcon(apply.mobileIcon)}</Text>):null} */}
-                          </View>
-                          <Text
-                            style={styles.workCardTitleText}
-                            numberOfLines={1}
-                            ellipsizeMode="tail">
-                            {apply.name}
+                    return (
+                      <TouchableOpacity
+                        onPress={navigationGo('ApplyAdd', apply)}
+                        style={[styles.workCardItem]}
+                        key={apply.name}>
+                        <View
+                          style={[
+                            styles.workCardIcon,
+                            { backgroundColor: apply.backgroundColor },
+                          ]}>
+                          <Text style={styles.workCardIconText}>
+                            {String.fromCharCode(parseInt(apply.mobileIcon, 16))}
                           </Text>
-                        </TouchableOpacity>
-                      );
-                    })
+                          {/* {getIcon(apply.mobileIcon)?(<Text style={styles.workCardIconText}>{getIcon(apply.mobileIcon)}</Text>):null} */}
+                        </View>
+                        <Text
+                          style={styles.workCardTitleText}
+                          numberOfLines={1}
+                          ellipsizeMode="tail">
+                          {apply.name}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })
                   : ''}
               </View>
             </View>
           );
         })}
       </View>
+      <TouchableOpacity onPress={() => {
+        navigation.navigate('AttendanceManagementTabs',{screen:'AttendanceManagementInitiated'})
+      }}>
+        <View style={styles.history}>
+          <Text style={{color:"#333",fontSize:16}}>申请历史</Text>
+          <Text style={{fontFamily: 'iconfont',color:'#333',fontSize:16}}>{'\ue66b'}</Text>
+        </View>
+      </TouchableOpacity>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  history:{
+    paddingHorizontal:20,
+    paddingVertical:16,
+    backgroundColor: 'white',
+    marginTop: 15,
+    marginLeft: 10,
+    marginRight: 10,
+    flexDirection:'row',
+    justifyContent:'space-between',
+    alignItems:'center'
+  },
   container: {
     paddingTop: 20,
     paddingBottom: 30,
     paddingLeft: 16,
     paddingRight: 16,
     backgroundColor: 'white',
-    marginTop:15,
-    marginLeft:10,
-    marginRight:10,
+    marginTop: 15,
+    marginLeft: 10,
+    marginRight: 10,
   },
   groupTitle: {
     color: '#888888',
@@ -149,13 +168,13 @@ const styles = StyleSheet.create({
   workCardTitleText: {
     color: '#101010',
     marginTop: 4,
-    fontSize:13,
+    fontSize: 13,
   },
   workCardItem: {
     width: '25%',
     display: 'flex',
     alignItems: 'center',
-    marginTop:25,
+    marginTop: 25,
 
   },
 });
