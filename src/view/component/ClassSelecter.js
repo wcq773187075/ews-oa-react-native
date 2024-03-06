@@ -1,7 +1,6 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Checkbox } from 'react-native-paper'
 import StudentCheckbox from './StudentCheckbox'
 import Button from './Button'
 import { apiGet } from '../../request/http'
