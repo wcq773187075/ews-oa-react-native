@@ -75,13 +75,17 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.ewsoarn"
+    namespace "com.ewsoarn.ewsOaRN"
     defaultConfig {
-        applicationId "com.ewsoarn"
+        applicationId "com.ewsoarn.ewsOaRN"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        manifestPlaceholders = [
+                JPUSH_APPKEY: "1b30e727e223a9375f76373c",         //在此替换你的APPKey
+                JPUSH_CHANNEL: "dev"        //在此替换你的channel
+        ]
     }
     signingConfigs {
         debug {
@@ -117,6 +121,8 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation("com.facebook.react:flipper-integration")
+    implementation project(':jpush-react-native')  // 添加 jpush 依赖
+    implementation project(':jcore-react-native')  // 添加 jcore 依赖
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

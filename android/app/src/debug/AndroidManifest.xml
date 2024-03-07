@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ewsoarn"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ewsoarn.ewsOaRN"
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:usesCleartextTraffic="true"
         tools:targetApi="28"
-        tools:ignore="GoogleAppIndexingWarning"/>
+        tools:ignore="GoogleAppIndexingWarning">
+        <meta-data
+        android:name="JPUSH_CHANNEL"
+        android:value="${JPUSH_CHANNEL}" />
+    <meta-data
+        android:name="JPUSH_APPKEY"
+        android:value="${JPUSH_APPKEY}" /></application>
+    
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />

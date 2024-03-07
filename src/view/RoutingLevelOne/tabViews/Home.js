@@ -9,7 +9,7 @@ import { apiPost } from '../../../request/http';
 
 // Api.notice.noticeList
 
-
+import JPush from 'jpush-react-native';
 import notifee, {
   AndroidImportance,
   EventType
@@ -17,9 +17,74 @@ import notifee, {
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns'
-let connection=null;
-let connectStatus =false;
+let connection = null;
+let connectStatus = false;
 export default function Home({ navigation, route }) {
+
+  useEffect(() => {
+    initJpush();
+  }, []);
+
+  const initJpush = () => {
+    console.log("init", 1)
+    JPush.init({ "appKey": "1b30e727e223a9375f76373c", "channel": "dev", "production": false });
+    console.log("init", 2)
+
+    JPush.getRegistrationID((regId) => {
+      console.log('regId', regId)
+    });
+    JPush.setBadge({appBadge:0,badge:0});
+
+    //连接状态
+    const connectListener = result => {
+
+      console.log("connectListener:" + JSON.stringify(result))
+    };
+    JPush.addConnectEventListener(connectListener);
+    //通知回调
+    const notificationListener = result => {
+
+      let resultData = JSON.stringify(result);
+      switch (resultData.notificationEventType) {
+        //打开通知
+        case 'notificationOpened':
+          // JPush.setBadge(parseInt(resultData.badge)-1);
+          break;
+        //通知到达
+        case 'notificationArrived':
+          break;
+       default:
+        break;
+      }
+
+      console.log("notificationListener:" + JSON.stringify(result))
+    };
+    JPush.addNotificationListener(notificationListener);
+    //本地通知回调
+    const localNotificationListener = result => {
+      console.log("localNotificationListener:" + JSON.stringify(result))
+    };
+    JPush.addLocalNotificationListener(localNotificationListener);
+    //自定义消息回调
+    // this.customMessageListener = result => {
+    //     console.log("customMessageListener:" + JSON.stringify(result))
+    // };
+    // JPush.addCustomMessagegListener(this.customMessageListener);
+    //tag alias事件回调
+    const tagAliasListener = result => {
+      console.log("tagAliasListener:" + JSON.stringify(result))
+    };
+    JPush.addTagAliasListener(tagAliasListener);
+    //手机号码事件回调
+    const mobileNumberListener = result => {
+      console.log("mobileNumberListener:" + JSON.stringify(result))
+    };
+    JPush.addMobileNumberListener(mobileNumberListener);
+  }
+
+
+
+
 
 
   const { setNoRead } = useContext(route.params.AppContext)
@@ -96,7 +161,7 @@ export default function Home({ navigation, route }) {
         }
       }
     });
-    
+
     return notifee.onForegroundEvent(({ type, detail }) => {
       switch (type) {
         case EventType.DISMISSED:
@@ -106,11 +171,28 @@ export default function Home({ navigation, route }) {
         case EventType.PRESS:
           navigation.navigate('ToDoList');
           // Linking.openURL('/MyWork').catch(err => console.error('An error occurred', err));
+
+          let resultData = JSON.stringify( detail.notification);
+          if(resultData.notificationEventType){
+            switch (resultData.notificationEventType) {
+              //打开通知
+              case 'notificationOpened':
+                // JPush.setBadge(parseInt(resultData.badge)-1);
+                break;
+              //通知到达
+              case 'notificationArrived':
+                break;
+             default:
+              break;
+            }
+          }
+     
+
           console.log('User pressed notification', detail.notification);
           break;
       }
     });
-    
+
 
   }, []);
 
@@ -121,21 +203,21 @@ export default function Home({ navigation, route }) {
 
   //初始化websocket
   const initWebsocket = (userInfo) => {
-    console.log('userID:', userInfo.id+"=="+connectStatus);
-    connection=null;
-    if(connectStatus){
+    console.log('userID:', userInfo.id + "==" + connectStatus);
+    connection = null;
+    if (connectStatus) {
       return;
     }
     connection = new WebSocket('wss://oadev.ewsoftware.cn/message/mobile/' + userInfo.id)
-    connection.onopen =  (event)=> {
+    connection.onopen = (event) => {
       // console.log(event)
       // setConnectStatus(true)
-      connectStatus=true;
+      connectStatus = true;
       console.log("服务器已连接");
 
     }
     connection.onmessage = function (event) {
-       console.log(event.data)
+      console.log(event.data)
       let data = JSON.parse(event.data)
       if (data.type == 'Message') {
         displayLocalNotification(data.title, data.content, { path: data.routerPath });
@@ -152,9 +234,9 @@ export default function Home({ navigation, route }) {
     }
     //连接断开
     connection.onclose = (event) => {
-       console.log('onClose:',event)
+      console.log('onClose:', event)
       // setConnectStatus(false);
-      connectStatus=false;
+      connectStatus = false;
       console.log("连接已断开！")
       setTimeout(() => {
 
@@ -162,7 +244,7 @@ export default function Home({ navigation, route }) {
       }, 100);
     }
     connection.onerror = (event) => {
-       console.log(event);
+      console.log(event);
       //  setConnectStatus(false);
       //  connectStatus=false
       console.log("服务连接异常")
@@ -177,7 +259,7 @@ export default function Home({ navigation, route }) {
     let userInfo = await Storage.get('userInfo')
     // console.log('userInfo:', userInfo)
     setUserInfo(userInfo)
-    initWebsocket(userInfo);
+    // initWebsocket(userInfo);
   }
 
   // 通知公告
@@ -251,7 +333,7 @@ export default function Home({ navigation, route }) {
     example: {
       mobileApp: true
     },
-    sorters:[
+    sorters: [
       {
         "property": "sort",
         "direction": "ASC"
@@ -382,7 +464,7 @@ export default function Home({ navigation, route }) {
                 })} style={styles.msgItem}>
                   <View style={styles.msgLeft}>
                     <View style={styles.msgDot}></View>
-                    {item.content&&<Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
+                    {item.content && <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
                       {item.content.replace(/<[^>]*>/g, '')}
                     </Text>}
 
