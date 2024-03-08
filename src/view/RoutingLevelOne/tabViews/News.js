@@ -1,5 +1,5 @@
 // 消息
-import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, Dimensions } from 'react-native';
+import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, Dimensions, Image } from 'react-native';
 import Button from '../../component/Button';
 import { useContext, useEffect, useState } from 'react';
 import BottomLine from '../../component/BottomLine';
@@ -186,7 +186,7 @@ export default function News({ navigation,route }) {
   );
   return (
     <View style={{flex:1 }}>
-     { data?<FlatList
+     { data&&data.length>0?<FlatList
         style={{ marginBottom: 10, marginTop: 10,flex:1 }}
         data={data}
         renderItem={renderItem}
@@ -203,7 +203,7 @@ export default function News({ navigation,route }) {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />:<Text style={{textAlign:'center',paddingVertical:20}}>暂无数据</Text>
+      />:<View style={{justifyContent:'center',alignItems:'center',marginTop:100}}><Image source={require('../../../assets/img/nodata.png')} style={{width:150,height:150}}></Image></View>
     }
     </View>
   );
