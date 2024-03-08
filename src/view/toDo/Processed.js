@@ -7,6 +7,7 @@ import Api from '../../request/api/Api';
 import { apiGet, apiPost } from '../../request/http';
 import PickerItem from '../component/PickerItem';
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
+import NoData from '../component/NoData';
 
 const SendMe = ({ route, navigation }) => {
 
@@ -238,7 +239,7 @@ const SendMe = ({ route, navigation }) => {
           setExample({ ...example, urgencyDegree: text }); toSearch()
         }}></PickerItem>
       </View>
-
+      {resultData&&resultData.length>0?
       <FlatList
         style={styles.flatListBox}
         data={resultData}
@@ -255,7 +256,7 @@ const SendMe = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      />:<NoData></NoData>}
 
     </View>
   )

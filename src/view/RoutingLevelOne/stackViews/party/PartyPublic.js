@@ -8,6 +8,7 @@ import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
 import { useFocusEffect } from '@react-navigation/native';
 import Storage from '../../../../Storage';
+import NoData from '../../../component/NoData';
 
 const PartyPublic =(props)=>{
   const type = props.route.params.type;
@@ -184,7 +185,7 @@ const renderLoadMoreView = () => {
           }}
           ></SearchInput>
       </View>
-      
+      {resultData&&resultData.length>0?
       <FlatList style={{marginBottom:90}}
         data={resultData}
         renderItem={renderItem}
@@ -200,7 +201,7 @@ const renderLoadMoreView = () => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      />:<NoData></NoData>}
     </View>
   )
 }

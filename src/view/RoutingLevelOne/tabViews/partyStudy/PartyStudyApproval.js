@@ -8,6 +8,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../../request/api/colorSet';
 import OaPicker from '../../../component/OaPicker';
+import NoData from '../../../component/NoData';
 
 const PartyStudyApproval = ({ route, navigation }) => {
 
@@ -220,7 +221,7 @@ const PartyStudyApproval = ({ route, navigation }) => {
             toSearch(inputValue)
           }}></OaPicker>
       </View>
-
+      {resultData&&resultData.length>0?
       <FlatList
         style={styles.flatListBox}
         data={resultData}
@@ -237,7 +238,7 @@ const PartyStudyApproval = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      />:<NoData></NoData>}
 
     </View>
   )

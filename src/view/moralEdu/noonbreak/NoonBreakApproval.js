@@ -8,6 +8,7 @@ import { apiPost } from '../../../request/http';
 import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../request/api/colorSet';
 import OaPicker from '../../component/OaPicker';
+import NoData from '../../component/NoData';
 
 const NoonBreakApproval = ({ route, navigation }) => {
 
@@ -210,7 +211,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
             }
           }}></OaPicker>
       </View>
-
+      {resultData&&resultData.length>0?
       <FlatList
         style={styles.flatListBox}
         data={resultData}
@@ -227,7 +228,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      />:<NoData></NoData>}
 
     </View>
   )

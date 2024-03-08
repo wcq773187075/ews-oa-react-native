@@ -7,6 +7,7 @@ import SpliteLine from './component/SpliteLine';
 import BottomLine from './component/BottomLine';
 import Api from '../request/api/Api';
 import SearchInput from './component/SearchInput';
+import NoData from './component/NoData';
 
 const CampusNews = ({ route, navigation }) => {
 
@@ -169,14 +170,14 @@ const CampusNews = ({ route, navigation }) => {
   }
 
   return (
-    <View style={{flex:1}}>
-      <SearchInput  onSubmitEditing={() => {
-            toSearch();
-          }}
-          // setQuery({...query,value:inputValue})
-          onChangeText={(inputValue) => {console.log(inputValue);updateQuery(inputValue)} }></SearchInput>
+    <View style={{ flex: 1 }}>
+      <SearchInput onSubmitEditing={() => {
+        toSearch();
+      }}
+        // setQuery({...query,value:inputValue})
+        onChangeText={(inputValue) => { console.log(inputValue); updateQuery(inputValue) }}></SearchInput>
 
-      <FlatList
+      {resultData && resultData.l > 0 ? <FlatList
         style={styles.flatListBox}
         data={resultData}
         renderItem={renderItem}
@@ -193,7 +194,7 @@ const CampusNews = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      /> : <NoData></NoData>}
     </View>
   )
 }
@@ -221,8 +222,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   flatListBox: {
-    flex:1,
-    marginBottom:10
+    flex: 1,
+    marginBottom: 10
   },
   item: {
     backgroundColor: 'white',

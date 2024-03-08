@@ -10,6 +10,7 @@ import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
 import { getDictName, getDictValueList } from '../../request/api/dict';
 import SearchInput from '../component/SearchInput';
+import NoData from '../component/NoData';
 
 const ClassCheckList = ({navigation}) => {
   const [loadingMore, setLoadingMore] = useState(false)
@@ -168,7 +169,7 @@ const ClassCheckList = ({navigation}) => {
             toSearch(val)
           }}></SearchInput>
 
-
+      {listData&&listData.length>0?
       <FlatList
         style={{ marginBottom: 100  }}
         data={listData}
@@ -186,7 +187,7 @@ const ClassCheckList = ({navigation}) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      />:<NoData></NoData>}
     </View>
   )
 }

@@ -6,6 +6,7 @@ import Api from '../../../../request/api/Api';
 import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
 import { useFocusEffect } from '@react-navigation/native';
+import NoData from '../../../component/NoData';
 
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
@@ -150,7 +151,7 @@ const renderLoadMoreView = () => {
           }}
           ></SearchInput>
       </View>
-      
+      {resultData&&resultData.length>0?
       <FlatList style={{marginBottom:90}}
         data={resultData}
         renderItem={renderItem}
@@ -166,7 +167,7 @@ const renderLoadMoreView = () => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      />:<NoData></NoData>}
     </View>
   )
 }

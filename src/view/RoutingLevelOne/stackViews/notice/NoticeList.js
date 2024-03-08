@@ -7,6 +7,7 @@ import SpliteLine from '../../../component/SpliteLine';
 import BottomLine from '../../../component/BottomLine';
 import Api from '../../../../request/api/Api';
 import SearchInput from '../../../component/SearchInput';
+import NoData from '../../../component/NoData';
 
 const NoticeList = ({ route, navigation }) => {
 
@@ -177,7 +178,7 @@ const NoticeList = ({ route, navigation }) => {
           // setQuery({...query,value:inputValue})
           onChangeText={(inputValue) => {console.log(inputValue);updateQuery(inputValue)} }></SearchInput>
 
-      <FlatList
+      {resultData&&resultData.length>0?<FlatList
         style={styles.flatListBox}
         data={resultData}
         renderItem={renderItem}
@@ -194,7 +195,7 @@ const NoticeList = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      />:<NoData></NoData>}
     </View>
   )
 }

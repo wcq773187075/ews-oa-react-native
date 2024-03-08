@@ -9,6 +9,7 @@ import { apiGet, apiPost } from '../../../request/http';
 import { format } from 'date-fns';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
+import NoData from '../../component/NoData';
 export default function News({ navigation,route }) {
 
   const [loading, setLoading] = useState(false);
@@ -203,7 +204,7 @@ export default function News({ navigation,route }) {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />:<View style={{justifyContent:'center',alignItems:'center',marginTop:100}}><Image source={require('../../../assets/img/nodata.png')} style={{width:150,height:150}}></Image></View>
+      />:<NoData></NoData>
     }
     </View>
   );

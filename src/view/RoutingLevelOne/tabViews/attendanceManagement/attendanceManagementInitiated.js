@@ -9,6 +9,7 @@ import { apiGet, apiPost } from '../../../../request/http';
 import PickerItem from '../../../component/PickerItem';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SearchInput from '../../../component/SearchInput';
+import NoData from '../../../component/NoData';
 
 const AttendanceManagementApproved = ({ route, navigation }) => {
 
@@ -93,17 +94,17 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
     value: null
   }])
   const updateQuery = (queryTitle) => {
-    console.log('传入参数：',queryTitle)
+    console.log('传入参数：', queryTitle)
     setQuery(prevItems =>
       prevItems.map(item => {
         return { ...item, value: queryTitle }
       }
       )
-    )     
+    )
   }
-  useEffect(() => {    
+  useEffect(() => {
     // setQuery((old) => { old.query = query; return old })
-    console.log('query变化',query)
+    console.log('query变化', query)
     setParam((old) => { old.query = query; return old })
     toSearch()
   }, [query])
@@ -160,7 +161,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-    console.log('item数据',item);
+      console.log('item数据', item);
       navigation.navigate('ApplyInfo', {
         id: item.id,
         taskId: item.taskId,
@@ -244,10 +245,10 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       {/* 搜索 */}
-      <SearchInput  onSubmitEditing={() => {
-            toSearch();
-          }}
-          onChangeText={(inputValue) => { setExample({ ...example, itemTitle: inputValue }) }}></SearchInput>
+      <SearchInput onSubmitEditing={() => {
+        toSearch();
+      }}
+        onChangeText={(inputValue) => { setExample({ ...example, itemTitle: inputValue }) }}></SearchInput>
       {/* setParam((old) => { old.example = example; return old }) */}
       <View style={[styles.pickers]}>
         {/* setExample({ ...example, instanceStatus: text }); */}
@@ -259,11 +260,10 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-           updateQuery(text);
+          updateQuery(text);
         }}></PickerItem>
       </View>
-
-      <FlatList
+      {resultData && resultData.length > 0 ? <FlatList
         style={styles.flatListBox}
         data={resultData}
         renderItem={renderItem}
@@ -279,7 +279,8 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      /> : <NoData></NoData>
+      }
     </SafeAreaView>
 
   )

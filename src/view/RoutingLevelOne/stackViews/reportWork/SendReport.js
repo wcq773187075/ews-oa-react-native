@@ -10,6 +10,7 @@ import { apiPost, apiGet } from '../../../../request/http';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
 import { useFocusEffect } from '@react-navigation/native';
 import PickerItem from '../../../component/PickerItem';
+import NoData from '../../../component/NoData';
 
 
 const Item = ({ title }) => {
@@ -201,7 +202,7 @@ const SendReport = ({ route, navigation }) => {
                     setReportWay(text);
                 }}></PickerItem>
             </View>
-
+            {listData&&listData.length>0?
             <FlatList
                 style={styles.flatListBox}
                 data={listData}
@@ -218,7 +219,7 @@ const SendReport = ({ route, navigation }) => {
                 //上拉加载
                 ListFooterComponent={() => renderLoadMoreView()}
                 onEndReached={() => loadMoreData()}
-            />
+            />:<NoData></NoData>}
 
         </View>
     )

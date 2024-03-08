@@ -11,6 +11,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 import SearchInput from '../component/SearchInput';
+import NoData from '../component/NoData';
 
 const StudentOrgList = ({navigation}) => {
   const [loadingMore, setLoadingMore] = useState(false)
@@ -162,6 +163,7 @@ const StudentOrgList = ({navigation}) => {
   return (
     <SafeAreaView edges={['bottom']}>
       <SearchInput       onChangeText={(val)=>{toSearch(val)}}></SearchInput>
+      {listData&&listData.length>0?
       <FlatList
         style={{ marginBottom: 100  }}
         data={listData}
@@ -179,7 +181,7 @@ const StudentOrgList = ({navigation}) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      />:<NoData></NoData>}
     </SafeAreaView>
   )
 }

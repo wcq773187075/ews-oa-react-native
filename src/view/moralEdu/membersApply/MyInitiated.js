@@ -9,6 +9,7 @@ import SearchInput from '../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../request/api/colorSet';
 import OaPicker from '../../component/OaPicker';
+import NoData from '../../component/NoData';
 
 
 const MyInitiated =({navigation})=>{
@@ -181,7 +182,7 @@ const renderLoadMoreView = () => {
             }
           }}></OaPicker>
         </View>
-        
+        {resultData&&resultData.length>0?
           <FlatList style={{marginBottom:150}}
               data={resultData}
               renderItem={renderItem}
@@ -197,7 +198,7 @@ const renderLoadMoreView = () => {
               //上拉加载
               ListFooterComponent={() => renderLoadMoreView()}
               onEndReached={() => loadMoreData()}
-          />
+          />:<NoData></NoData>}
         
       </View>
   )

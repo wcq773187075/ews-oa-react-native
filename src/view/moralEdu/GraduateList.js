@@ -5,6 +5,7 @@ import { da, tr } from 'date-fns/locale'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
+import NoData from '../component/NoData'
 const GraduateList = ({navigation}) => {
 
     // const data =[{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'},{name:'优秀毕业生',grade:'2021级'}]
@@ -48,7 +49,7 @@ const GraduateList = ({navigation}) => {
         <ScrollView>
             <View style={styles.container}>
                 {
-                    data.map((item,index)=>{
+                    data&&data.length>0?data.map((item,index)=>{
 
                       return  <View key={index}>
                         <Card onPress={()=>navigation.navigate('GraduateDetail',{id:item.id})} style={{ margin:10,backgroundColor:'white',width:Dimensions.get('screen').width/2.3 ,borderRadius:8 }}>
@@ -63,7 +64,7 @@ const GraduateList = ({navigation}) => {
                            
                         </Card.Content>
                     </Card></View>
-                    })
+                    }):<NoData></NoData>
                     
                 }
            

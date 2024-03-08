@@ -6,6 +6,7 @@ import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
 import { useNavigation } from '@react-navigation/native';
 import { Image } from 'react-native-animatable'
+import NoData from '../../component/NoData'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -125,7 +126,7 @@ export default function AddressBook({ navigation }) {
               </View>
             }
 
-          }) : <View style={{ marginTop: 20 }}><Text style={{ textAlign: 'center' }}>暂无数据</Text></View>
+          }) : <NoData></NoData>
         }
       </ScrollView>
     </SafeAreaView>
