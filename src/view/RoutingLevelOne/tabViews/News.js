@@ -186,7 +186,7 @@ export default function News({ navigation,route }) {
   );
   return (
     <View style={{flex:1 }}>
-      <FlatList
+     { data?<FlatList
         style={{ marginBottom: 10, marginTop: 10,flex:1 }}
         data={data}
         renderItem={renderItem}
@@ -203,8 +203,8 @@ export default function News({ navigation,route }) {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
-
+      />:<Text style={{textAlign:'center',paddingVertical:20}}>暂无数据</Text>
+    }
     </View>
   );
 }
