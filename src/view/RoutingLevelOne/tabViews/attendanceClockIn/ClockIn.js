@@ -817,50 +817,6 @@ export default function ClockIn({navigation}) {
           {/* 如果currentType是none，则不展示底部 */}
           {(isGetLocation || clockInfo.currentType=='none') ? (
             <TouchableOpacity onPress={goDayStatic} style={styles.bottom}>
-              {/* 统计 */}
-              {/* 分为休息日和出勤日两种样式 */}
-              {clockInfo.currentType == 'none' ? (
-                <View
-                  style={[styles.bottomStatistics, {justifyContent: 'center'}]}>
-                  <Text style={{color: '#929292'}}>今日无打卡记录</Text>
-                </View>
-              ) : (
-                <View style={styles.bottomStatistics}>
-                  <View style={styles.statisticsItem}>
-                    <Text
-                      style={{
-                        fontFamily: 'iconfont',
-                        marginRight: 4,
-                        textAlign: 'center',
-                        color: '#929292',
-                      }}>
-                      {'\ue67f'}
-                    </Text>
-                    <Text style={{color: '#929292'}}>已打卡：</Text>
-                    <Text style={styleColors.blackText}>
-                      {clockInfo.todayClockInfo.alreadyClock}
-                    </Text>
-                  </View>
-                  <View style={styles.statisticsItem}>
-                    <Text style={{color: '#929292'}}>迟到：</Text>
-                    <Text style={styleColors.warnText}>
-                      {clockInfo.todayClockInfo.beLate}
-                    </Text>
-                  </View>
-                  <View style={styles.statisticsItem}>
-                    <Text style={{color: '#929292'}}>缺卡：</Text>
-                    <Text style={styleColors.warnText}>
-                      {clockInfo.todayClockInfo.missing}
-                    </Text>
-                  </View>
-                  <View style={styles.statisticsItem}>
-                    <Text style={{color: '#929292'}}>早退：</Text>
-                    <Text style={styleColors.warnText}>
-                      {clockInfo.todayClockInfo.early}
-                    </Text>
-                  </View>
-                </View>
-              )}
 
               {/* 详情 */}
               {clockInfo.currentType == 'none' ? null : (
@@ -1090,7 +1046,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingLeft: '16%',
+    justifyContent:'center',
     marginTop: 10,
     paddingBottom: 10,
   },
@@ -1101,6 +1057,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent:'center',
   },
   bottomDetailItemIcon: {
     fontFamily: 'iconfont',
