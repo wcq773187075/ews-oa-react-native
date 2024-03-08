@@ -25,7 +25,7 @@ import {getDictValueList} from '../../../../request/api/dict';
 import Geolocation from '@react-native-community/geolocation';
 import axios from 'react-native-axios';
 import {debounce} from '../../../../utils';
-import {isBefore, isAfter, set} from 'date-fns';
+import {isBefore, isAfter, set,format, parse, isWithinInterval} from 'date-fns';
 import {useNavigationState} from '@react-navigation/native';
 
 const currentTypeOptions = {
@@ -253,14 +253,14 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
     },
   };
 
-  // 当今日最后一次打卡已完成，且状态为正常时,展示clockComplete状态(可更新打卡)
+  //1、 当今日最后一次打卡已完成，且状态为正常时,展示clockComplete状态(可更新打卡)
   if(clockTimeList&&clockTimeList.length){
     if(clockTimeList[clockTimeList.length-1].type == 'normal'){
       currentType = 'clockComplete'
     }
   }
 
-  // 如果还在定位中，直接拦住，返回休息茶杯
+  //2、 如果还在定位中，直接拦住，返回休息茶杯
   if(currentType == 'positioning'){
     return (
       <View style={[styles.clockCompleteImg,]}>
@@ -271,6 +271,47 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
       </View>
     );
   }
+
+  // 3、如果当前时间不在任何一个打卡区间内，则展示不可打卡
+//   const time = '15:43:20';
+//    const range = '06:00-09:00';
+// 判断time是否在range时间范围内
+      const getIsWithinRange = (time,range)=>{
+        // 将字符串拆分为开始时间和结束时间，并转换为Date对象
+        const [start, end] = range.split('-');
+        const startTime = parse(start, 'HH:mm', new Date());
+        const endTime = parse(end, 'HH:mm', new Date());
+
+        // 将时间字符串转换为Date对象
+        const currentTime = parse(time, 'HH:mm:ss', new Date());
+
+        // 创建时间范围的区间对象
+        const interval = { start: startTime, end: endTime };
+
+        // 判断当前时间是否在时间范围内
+        const isWithinRange = isWithinInterval(currentTime, interval);
+        return isWithinRange
+      }
+      let isWithinRange = true;//默认是不在区间范围里的,展示不可打卡
+      if(clockTimeList &&clockTimeList.length&&currentTime){
+        // 只要当前时间在任何一个时间区间内，则设为true
+        isWithinRange = clockTimeList.some(item=>{
+          return getIsWithinRange(currentTime,item.time)
+        })
+      }
+      
+      if(!isWithinRange){
+        return (
+          <View style={[styles.clockCompleteImg,]}>
+            <Image
+              style={{width: 200, height: 200, resizeMode: 'contain'}}
+              source={require('../../../../assets/img/noToClock.png')}
+            />
+          </View>
+        );
+      }
+
+
 
   let currentStatus = status[currentType];
   if(currentStatus){
