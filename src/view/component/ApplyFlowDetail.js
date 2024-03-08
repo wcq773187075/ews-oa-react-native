@@ -126,7 +126,7 @@ export default class ApplyFlowDetail extends Component {
                     </View>
                     {
                       subItem.comment && <Text style={styles.applyOpinion}>
-                        意见：{subItem.comment}
+                        {subItem.comment}
                       </Text>
                     }
                   </View>
