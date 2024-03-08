@@ -165,8 +165,12 @@ export default function ApplyAdd({ navigation, route }) {
    */
   const validateProcess = () => {
     processDefRecord.forEach(item => {
+
+      if (!item.needChange && formState.assignNull) {
+        return
+      }
       if (!item.selectUsers || item.selectUsers.length === 0) {
-        throw new Error(`请选择${item.name}的审批用户`);
+          throw new Error(`请选择${item.name}的审批用户`);
       }
     });
   };
