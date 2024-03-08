@@ -27,11 +27,14 @@ export default function Home({ navigation, route }) {
 
   const initJpush = () => {
     console.log("init", 1)
-    JPush.init({ "appKey": "1b30e727e223a9375f76373c", "channel": "dev", "production": false });
+    JPush.init({ "appKey": "1b30e727e223a9375f76373c", "channel": "dev", "production": !__DEV__ });
     console.log("init", 2)
 
     JPush.getRegistrationID((regId) => {
       console.log('regId', regId)
+      apiGet(Api.message.bind+regId.registerID).then(reg=>{
+        console.log(reg)
+      });
     });
     JPush.setBadge({appBadge:0,badge:0});
 
@@ -259,7 +262,7 @@ export default function Home({ navigation, route }) {
     let userInfo = await Storage.get('userInfo')
     // console.log('userInfo:', userInfo)
     setUserInfo(userInfo)
-    // initWebsocket(userInfo);
+    initWebsocket(userInfo);
   }
 
   // 通知公告
@@ -312,7 +315,7 @@ export default function Home({ navigation, route }) {
   const getTwoMessageList = () => {
     apiGet(Api.message.twoList).then(res => {
       if (res.data.success) {
-        // console.log('消息通知结果：', res.data.data)
+         console.log('消息通知结果：', res.data.data)
         setMessageList(res.data.data)
       } else {
         Alert.alert('提示', '更新失败', [
@@ -453,15 +456,21 @@ export default function Home({ navigation, route }) {
           {/* 消息 */}
           <View style={styles.msgBox}>
             {
-              messageList && messageList.map(item => {
-                return <TouchableOpacity key={item.data.processInstanceId + "-" + item.data.taskId} onPress={() => navigation.navigate('ApplyInfo', {
-                  id: item.data.processInstanceId,
-                  taskId: item.data.taskId,
-                  category: 'hdqj',
-                  title: '待办详情',
-                  backPath: 'News',
-                  showBtns: ['refuse', 'agree']
-                })} style={styles.msgItem}>
+              messageList && messageList.map((item,index) => {
+                return <TouchableOpacity key={index} onPress={() => {
+                  if(item.data){
+                    navigation.navigate('ApplyInfo', {
+                      id: item.data.processInstanceId,
+                      taskId: item.data.taskId,
+                      category: 'hdqj',
+                      title: '待办详情',
+                      backPath: 'News',
+                      showBtns: ['refuse', 'agree']
+                    })
+                  }
+                 
+              }
+              } style={styles.msgItem}>
                   <View style={styles.msgLeft}>
                     <View style={styles.msgDot}></View>
                     {item.content && <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">

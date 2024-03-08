@@ -183,7 +183,7 @@ function App() {
 
 
   useEffect(() => {
-    console.log('deviceInfo:',"~"+DeviceInfo.getUniqueIdSync()+"=>"+DeviceInfo.getBrand()+"=>"+DeviceInfo.getDeviceNameSync()+"=>"+DeviceInfo.getDeviceSync()+"=>"+DeviceInfo.getPhoneNumberSync());
+    console.log('deviceInfo:',"~"+DeviceInfo.getUniqueIdSync()+"=>"+DeviceInfo.getBrand()+"=>"+DeviceInfo.getDeviceNameSync());
     if (Platform.OS === 'android') {
       updateApp();
     }
