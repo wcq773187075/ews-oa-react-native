@@ -577,7 +577,7 @@ export default function ClockIn({navigation}) {
             let locations = distanceLocation.data.locations.split(',');
             
             if (locations.length == 2) {
-              console.log('获取到了经纬度');
+              console.log('获取到了经纬度22');
               setLonLat({
                 longitude: locations[0],
                 latitude: locations[1],
@@ -682,16 +682,19 @@ export default function ClockIn({navigation}) {
   /**
    * 返回应用时，刷新页面
    */
-  const handleAppStateChange = nextAppState => {
+  const handleAppStateChange = async nextAppState => {
     if (nextAppState === 'active') {
       // 用户从其他应用切换到当前应用时
       // 执行刷新页面的操作
+      let userInfo = await Storage.get('userInfo')
+    if(userInfo){
       var now =new Date();
       if(now.getTime()-countInit>1000*5){
       initPage();
       }
       setCountInit(now.getTime());
     }
+  }
   };
 
   /**

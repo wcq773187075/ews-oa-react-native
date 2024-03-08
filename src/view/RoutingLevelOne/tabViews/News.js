@@ -15,9 +15,8 @@ export default function News({ navigation,route }) {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData, setHasMoreData] = useState(true)
-  const [page, setPage]=useState(1)
   const [param,setParam]=useState({
-    page:page,
+    page:1,
     size:2,
     query:[
 
@@ -65,7 +64,7 @@ export default function News({ navigation,route }) {
     const loadMoreData = () => {
       if(hasMoreData){
         setLoadingMore(true)
-        param.page=page+1;
+        param.page=param.page+1;
        // setParam({...param,page:param.page+1})
         console.log("=====");
         fetchData(false);
@@ -75,10 +74,11 @@ export default function News({ navigation,route }) {
     }
   const loadData=()=> {
     setLoading(true);
-    setPage(1);
     // setParam({...param,page:1})
     param.page=1;
     console.log("=====load====",param);
+
+    setParam({...param,page:1});
     fetchData(true);
     setLoading(false)
     setHasMoreData(true)
@@ -162,7 +162,7 @@ export default function News({ navigation,route }) {
     {
       item.list.map((it,index)=>{
 
-      return <TouchableOpacity key={it.id} onPress={() => onItemPress(it)}>
+      return <TouchableOpacity key={it.id+index} onPress={() => onItemPress(it)}>
       <View   style={{paddingHorizontal:20,paddingVertical:15}}>
         <View style={styles.itemTitle}>
           <Text style={{ fontSize: 16, color: it.readStatus ? '#ccc' : '#d92d45' }}>●</Text>

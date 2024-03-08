@@ -33,7 +33,7 @@ export async function getPosition(){
             let locations = distanceLocation.data.locations.split(',');
             
             if (locations.length == 2) {
-              console.log('获取到了经纬度');
+              console.log('获取到了经纬度111');
               location.longitude = locations[0];
               location.latitude = locations[1];
               // Alert.alert('提示',location.latitude+','+location.longitude)
