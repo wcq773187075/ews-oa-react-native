@@ -27,17 +27,17 @@ const styles = StyleSheet.create({
     display: 'flex',
     flex: 1,
     flexDirection: 'row',
-    justifyContent: 'flex-start',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     paddingHorizontal: 18
   },
   checkImg: {
     width: 22,
     height: 22,
-    marginRight: 18
+    marginRight: 5
   },
   checkTitle: {
-    marginLeft: 10,
+    marginLeft: 5,
     fontSize: 16,
     color: '#000'
   },

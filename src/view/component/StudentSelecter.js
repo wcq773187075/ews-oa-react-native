@@ -204,7 +204,7 @@ const StudentSelecter = ({ route, navigation }) => {
                                 return <View key={item.id} style={styles.classContainer}>
                                     <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-start' }}>
                                         <Text style={[styles.className, { color: selectKeyMap[item.id] ? '#007EFF' : '#000' }]}>{item.name}</Text>
-                                        <Text style={[{ paddingHorizontal: 10, color: selectKeyMap[item.id] ? '#007EFF' : '#666' }]}>{item.code}</Text>
+                                        <Text style={[{ paddingHorizontal: 5, color: selectKeyMap[item.id] ? '#007EFF' : '#666' }]}>{item.code}</Text>
                                     </View>
 
                                     <TouchableOpacity onPress={() => {
@@ -253,8 +253,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginRight: 14,
-
+        // marginRight: 14, 
     },
     gradeNameContaner: {
         flexDirection: 'row'
@@ -286,6 +285,8 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         backgroundColor: 'white',
         alignItems: 'center',
-        padding: 15
+        paddingVertical:15,
+        paddingLeft:15,
+        paddingRight:0
     }
 })

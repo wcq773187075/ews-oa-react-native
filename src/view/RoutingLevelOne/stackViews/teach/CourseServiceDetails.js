@@ -124,7 +124,9 @@ const styles = StyleSheet.create({
   },
   gardTitle:{
     fontSize:15,
-    color:'#000'
+    color:'#000',
+    marginLeft:10,
+    marginVertical:5
   },
   studentItemBox:{
     flex:1,
@@ -132,16 +134,17 @@ const styles = StyleSheet.create({
     flexWrap:'wrap'
   },
   studentItem:{
-    borderWidth:1,
-    borderColor:'#aaa',
+    // borderWidth:1,
+    // borderColor:'#ccc',
     paddingVertical:5,
     paddingHorizontal:10,
-    margin:5,
+    margin:7,
+    // backgroundColor:'#fafafa',
     backgroundColor:'#e6f3ff',
     borderRadius:5
   },
   studentName:{
-    color:'#000',
+    color:'#333',
     fontSize:14
   }
 
