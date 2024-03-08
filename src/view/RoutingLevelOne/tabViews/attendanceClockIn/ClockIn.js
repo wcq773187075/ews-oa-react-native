@@ -453,63 +453,16 @@ export default function ClockIn({navigation}) {
       }
     }
 
-    // TODO，早退和迟到打卡提示，currentType和currentClockTime判断
-    const now = new Date(); // 当前时间
-    const eventTime1 = set(now, {
-      hours: currentTime.substring(0, 5).split(':')[0],
-      minutes: currentTime.substring(0, 5).split(':')[1],
-    }); // 当前时间
-    const eventTime2 = set(now, {
-      hours: clockInfo.currentClockTime.split(':')[0],
-      minutes: clockInfo.currentClockTime.split(':')[1],
-    }); // 理应打卡时间
-    let clockState = 'normal';
-    // 上班打卡
-    if (clockInfo.currentType == 'in') {
-      // 迟到打卡先不提示
-      if (isAfter(eventTime1, eventTime2)) {
-        console.log('迟到打卡');
-        // 打前弹窗提示
-        // toggleModal();
-        // setModalDetail({...modalDetail,state:'beLate'})
-        // 打卡完成页面提示
-        setPreClockStatus({
-          clockTime: pressClockTime,
-          clockPrompt: '上班打卡迟到',
-          clockState: 'beLate',
-        });
-        clockState = 'beLate';
-        // return false
-      }
-    } else if (clockInfo.currentType == 'out') {
-      if (isBefore(eventTime1, eventTime2)) {
-        console.log('早退打卡');
-        toggleModal();
-        setModalDetail({...modalDetail, state: 'leaveEarly'});
-        setModalDetails(prevParam => {
-          prevParam.leaveEarly.contentText =
-            '是否进行早退打卡 ' + pressClockTime.substring(0, 5);
-          return prevParam;
-        });
-        setPreClockStatus({
-          clockTime: pressClockTime,
-          clockPrompt: '下班打卡早退',
-          clockState: 'leaveEarly',
-        });
-        clockState = 'leaveEarly';
-        return false;
-      }
-    }
+
+
 
     // 如果之前都没有迟到或早退,则为正常打卡
-    if (clockState == 'normal') {
       let clockName = clockInfo.currentType == 'in'?'上班':'下班'
       setPreClockStatus({
         clockTime: pressClockTime,
         clockPrompt: clockName+'打卡正常',
         clockState: 'normal',
       });
-    }
 
     // 打卡接口调用
     fetchClock();
