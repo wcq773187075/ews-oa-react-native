@@ -152,12 +152,12 @@ import Toast from 'react-native-toast-hybrid';
 
 
 import FundMyApproval from './src/view/moralEdu/fundApply/FundMyApproval';
-  // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
-  const Tab = createBottomTabNavigator();
-  const Stack = createNativeStackNavigator();
-  const TopTab = createMaterialTopTabNavigator();
-  const AppContext = React.createContext({});
-  // 第一层级路由
+// 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
+const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
+const TopTab = createMaterialTopTabNavigator();
+const AppContext = React.createContext({});
+// 第一层级路由
 function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -185,14 +185,14 @@ function App() {
 
 
   useEffect(() => {
-    console.log('deviceInfo:',"~"+DeviceInfo.getUniqueIdSync()+"=>"+DeviceInfo.getBrand()+"=>"+DeviceInfo.getDeviceNameSync());
+    console.log('deviceInfo:', "~" + DeviceInfo.getUniqueIdSync() + "=>" + DeviceInfo.getBrand() + "=>" + DeviceInfo.getDeviceNameSync());
     if (Platform.OS === 'android') {
       updateApp();
     }
-    apiGet(Api.message.unreadCount).then((res)=>{
-    
-      console.log("首页的未读消息",res.data.data)
-      if(res.data.success){
+    apiGet(Api.message.unreadCount).then((res) => {
+
+      console.log("首页的未读消息", res.data.data)
+      if (res.data.success) {
         setNoRead(res.data.data);
       }
 
@@ -202,176 +202,186 @@ function App() {
   useEffect(() => {
     Storage.get('EWS_Token_RN').then(tokenValue => {
       let isLoggedIn = tokenValue ? true : false;
-      // 在异步操作完成后设置相应的状态变量
-      setIsLoggedIn(isLoggedIn);
-      setIsLoading(false);
+      Storage.get('userInfo').then(userInfo => {
+        if (userInfo) {
+          // 在异步操作完成后设置相应的状态变量
+          setIsLoggedIn(isLoggedIn);
+          setIsLoading(false);
+        }else{
+          setIsLoading(false);
+          setIsLoggedIn(false);
+        }
+      });
+
     });
   }, []);
 
 
   // 一级路由配置tabs页面
   function RoutingLevelOneTabs() {
-    
+
     return (
-      <AppContext.Provider value={{noRead,setNoRead}}>
-      <Tab.Navigator 
-        initialRouteName="Home"  
-        backBehavior='initialRoute'      
-        screenOptions={{
-          headerStyle: {
-            // 设置所有屏幕的头部样式
-            backgroundColor: 'white',
-          },
-          headerTitleAlign: 'center',
-          headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
-          headerTitleStyle: {
-            // 设置所有屏幕的头部标题样式
-            fontSize: 18,
-            color: '#000',
-            fontWeight: 'bold',
-          },
-          tabBarLabelStyle: styles.tabFont,
-                    
-        }}
+      <AppContext.Provider value={{ noRead, setNoRead }}>
+        <Tab.Navigator
+          initialRouteName="Home"
+          backBehavior='initialRoute'
+          screenOptions={{
+            headerStyle: {
+              // 设置所有屏幕的头部样式
+              backgroundColor: 'white',
+            },
+            headerTitleAlign: 'center',
+            headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
+            headerTitleStyle: {
+              // 设置所有屏幕的头部标题样式
+              fontSize: 18,
+              color: '#000',
+              fontWeight: 'bold',
+            },
+            tabBarLabelStyle: styles.tabFont,
+
+          }}
         >
-        <Tab.Screen
-          name="News"
-          component={News}
-          initialParams={{AppContext}}
-          options={({ navigation }) => ({
-            title: '消息',
-            tabBarIcon: ({ focused }) => (
-              <View style={noRead>0?{ flex: 1 }:{}}>
-                <View
-                  style={noRead>0?{
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    position: 'absolute',
-                  }:{}}>
-                  <Text
-                    style={noRead>0?{
-                      fontFamily: 'iconfont',
-                      fontSize: 23,
-                      color: focused ? '#007EFF' : '#ccc',
-                      zIndex: 1,
-                      right: 4,
-                      bottom: -10,
-                    }:{
-                      fontFamily: 'iconfont',
-                      fontSize: 23,
-                      color: focused ? '#007EFF' : '#ccc',
+          <Tab.Screen
+            name="News"
+            component={News}
+            initialParams={{ AppContext }}
+            options={({ navigation }) => ({
+              title: '消息',
+              tabBarIcon: ({ focused }) => (
+                <View style={noRead > 0 ? { flex: 1 } : {}}>
+                  <View
+                    style={noRead > 0 ? {
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      position: 'absolute',
+                    } : {}}>
+                    <Text
+                      style={noRead > 0 ? {
+                        fontFamily: 'iconfont',
+                        fontSize: 23,
+                        color: focused ? '#007EFF' : '#ccc',
+                        zIndex: 1,
+                        right: 4,
+                        bottom: -10,
+                      } : {
+                        fontFamily: 'iconfont',
+                        fontSize: 23,
+                        color: focused ? '#007EFF' : '#ccc',
+                      }}>
+                      {'\ue6b4'}
+                    </Text>
+                  </View>
+                  {noRead > 0 && <Badge
+                    size={17}
+                    style={{
+                      zIndex: 4,
+                      backgroundColor: '#c70909',
+                      top: 3,
+                      right: -8,
                     }}>
-                    {'\ue6b4'}
-                  </Text>
+                    {noRead < 100 ? noRead : '...'}
+                  </Badge>}
                 </View>
-                { noRead>0&&<Badge
-                  size={17}
-                  style={{
-                    zIndex: 4,
-                    backgroundColor: '#c70909',
-                    top: 3,
-                    right: -8,
-                  }}>
-                {noRead<100?noRead:'...'}
-                </Badge>}
-              </View>
-            ),
-            headerRight: () => (
-              <TouchableOpacity
-                onPress={() =>{
-                 
-                  Alert.alert("提示", "确认全部已读?", [
-                    { text: '确认', onPress: () => {
-                      apiGet(Api.message.readAll).then(res=>{
-                        if(res.data.success){
-                          setNoRead(0);
-                          Toast.info('操作成功');
-                         // Alert.alert('提示','操作成功');
-                        }else{
-                          Alert.alert('提示',res.data.msg);
+              ),
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+
+                    Alert.alert("提示", "确认全部已读?", [
+                      {
+                        text: '确认', onPress: () => {
+                          apiGet(Api.message.readAll).then(res => {
+                            if (res.data.success) {
+                              setNoRead(0);
+                              Toast.info('操作成功');
+                              // Alert.alert('提示','操作成功');
+                            } else {
+                              Alert.alert('提示', res.data.msg);
+                            }
+                          });
                         }
-                      });
-                    } },
-                    { text: '取消', onPress: () => console.log('取消') },
-                ])
-                } }
-                style={{ marginRight: 15 }}>
-                <Text style={{ color: '#007EFF', fontSize: 18 }}>全部已读</Text>
-              </TouchableOpacity>
-            ),
-          })}
-        />
-        <Tab.Screen
-          name="Document"
-          component={Document}
-          options={{
-            title: '文档',
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue703'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="Home"
-          component={Home}
-          initialParams={{AppContext}}
-          options={{
-            title: '工作',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 28,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue84c'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="AddressBook"
-          component={AddressBook}          
-          options={{
-            title: '通讯录',
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue78c'}
-              </Text>
-            ),
-          }}
-        />           
-        <Tab.Screen
-          name="My"
-          component={My}
-          options={{
-            title: '我的',
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72d'}
-              </Text>
-            ),
-          }}
-        />
-      </Tab.Navigator>
+                      },
+                      { text: '取消', onPress: () => console.log('取消') },
+                    ])
+                  }}
+                  style={{ marginRight: 15 }}>
+                  <Text style={{ color: '#007EFF', fontSize: 18 }}>全部已读</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
+          <Tab.Screen
+            name="Document"
+            component={Document}
+            options={{
+              title: '文档',
+              tabBarIcon: ({ focused }) => (
+                <Text
+                  style={{
+                    fontFamily: 'iconfont',
+                    fontSize: 23,
+                    color: focused ? '#007EFF' : '#ccc',
+                  }}>
+                  {'\ue703'}
+                </Text>
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="Home"
+            component={Home}
+            initialParams={{ AppContext }}
+            options={{
+              title: '工作',
+              headerShown: false,
+              tabBarIcon: ({ focused }) => (
+                <Text
+                  style={{
+                    fontFamily: 'iconfont',
+                    fontSize: 28,
+                    color: focused ? '#007EFF' : '#ccc',
+                  }}>
+                  {'\ue84c'}
+                </Text>
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="AddressBook"
+            component={AddressBook}
+            options={{
+              title: '通讯录',
+              tabBarIcon: ({ focused }) => (
+                <Text
+                  style={{
+                    fontFamily: 'iconfont',
+                    fontSize: 23,
+                    color: focused ? '#007EFF' : '#ccc',
+                  }}>
+                  {'\ue78c'}
+                </Text>
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="My"
+            component={My}
+            options={{
+              title: '我的',
+              tabBarIcon: ({ focused }) => (
+                <Text
+                  style={{
+                    fontFamily: 'iconfont',
+                    fontSize: 23,
+                    color: focused ? '#007EFF' : '#ccc',
+                  }}>
+                  {'\ue72d'}
+                </Text>
+              ),
+            }}
+          />
+        </Tab.Navigator>
       </AppContext.Provider>
     );
   }
@@ -806,13 +816,13 @@ function App() {
   function PartyPublicTabs() {
     return (
       <TopTab.Navigator
-        
+
         screenOptions={{
           tabBarLabelStyle: { fontSize: 15 },
           tabBarActiveTintColor: '#007EFF',
           tabBarInactiveTintColor: '#999',
-          tabBarScrollEnabled:true,
-          tabBarItemStyle:{width:Dimensions.get('window').width*0.28}
+          tabBarScrollEnabled: true,
+          tabBarItemStyle: { width: Dimensions.get('window').width * 0.28 }
         }}>
         <TopTab.Screen
           name="党员发展"
@@ -957,15 +967,15 @@ function App() {
 
 
   const updateApp = async () => {
-    
+
     var versionInfo = await apiGet(Api.appVersion)
     console.log(versionInfo.data)
     if (versionInfo.data.success && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
       const android = RNFetchBlob.android;
       //配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
       RNFetchBlob.config({
-        fileCache : true,
-        appendExt : 'apk',
+        fileCache: true,
+        appendExt: 'apk',
         path: `${RNFetchBlob.fs.dirs.DownloadDir}/update.apk`,
         addAndroidDownloads: {
           useDownloadManager: true,
@@ -1382,7 +1392,7 @@ function App() {
             name="StudentOrgDetail"
             component={StudentOrgDetail}
             options={{ title: '社团详情' }}></Stack.Screen>
-            
+
           <Stack.Screen
             name="NoonBreakStudent"
             component={NoonBreakStudent}
@@ -1403,7 +1413,7 @@ function App() {
                     });
                   }}
                   style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF',fontSize:18  }}>申请</Text>
+                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1497,12 +1507,12 @@ function App() {
             name="SelectPersonnelCommon"
             component={SelectPersonnelCommon}
             options={{ title: '选择人员' }}></Stack.Screen>
-            {/* 选择人员通用搜索 */}
+          {/* 选择人员通用搜索 */}
           <Stack.Screen
             name="SelectPersonnelCommonSearch"
             component={SelectPersonnelCommonSearch}
             options={{ title: '选择人员' }}></Stack.Screen>
-             {/* 关联申请 */}
+          {/* 关联申请 */}
           <Stack.Screen
             name="RelationApplyFor"
             component={RelationApplyFor}
@@ -1510,7 +1520,7 @@ function App() {
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>
-  
+
   );
 }
 
