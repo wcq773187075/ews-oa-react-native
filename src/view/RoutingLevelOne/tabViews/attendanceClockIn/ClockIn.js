@@ -27,6 +27,7 @@ import axios from 'react-native-axios';
 import {debounce} from '../../../../utils';
 import {isBefore, isAfter, set,format, parse, isWithinInterval} from 'date-fns';
 import {useNavigationState} from '@react-navigation/native';
+import Storage from '../../../../Storage';
 
 const currentTypeOptions = {
   in: '上班打卡',
@@ -252,6 +253,11 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
       type: 'outside',
     },
   };
+
+  // 如果没有currentTime，则返回Null
+  if(!currentTime){
+    return null
+  }
 
   //1、 当今日最后一次打卡已完成，且状态为正常时,展示clockComplete状态(可更新打卡)
   if(clockTimeList&&clockTimeList.length){
@@ -544,28 +550,51 @@ export default function ClockIn({navigation}) {
         let punchLon = clockInfo.attendanceClockInList[i].longi;
         let punchLat = clockInfo.attendanceClockInList[i].lati;
 
-        let url = `https://restapi.amap.com/v3/distance?type=0&origins=${lonLat.longitude},${lonLat.latitude}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
-        const distance = await axios.get(url);
-        // 如果获取到的距离在打卡范围内，则可以打卡
-        console.log(distance);
-        if (distance.data.status == 1) {
-          // 只要一个可以打卡，就跳出循环
-          if (distance.data.results.length) {
-            // Alert.alert('提示','当前经纬度'+JSON.stringify(lonLat)+'规定经纬度'+JSON.stringify(clockInfo.attendanceClockInList[i].longi)+JSON.stringify(clockInfo.attendanceClockInList[i].lati)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
-            // Alert.alert('提示','当前距离'+JSON.stringify(distance.data.results[0].distance)+'规定距离'+JSON.stringify(clockInfo.attendanceClockInList[i].distance)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
-            // 如果在范围内，则设置为true
+  
+        const distanceLocal = (distanceInKilometers(lonLat.latitude, lonLat.longitude, punchLat,punchLon)*1000).toFixed(0);
+        
+        console.log(`两地之间的距离大约为 ${distanceLocal} m`);
+
+
+        if(distanceLocal<5000){
+
+          if (
+            distanceLocal<=
+             clockInfo.attendanceClockInList[i].distance
+           ) {
+             canClock = true;
+           }
+       
+        // let url = `https://restapi.amap.com/v3/distance?type=0&origins=${lonLat.longitude},${lonLat.latitude}&destination=${punchLon},${punchLat}&output=json&key=2cfb9a097e52ba614947b6e1aefd5d6a`;
+        // const distance = await axios.get(url);
+        // // 如果获取到的距离在打卡范围内，则可以打卡
+        //  console.log(distance.data.results[0].distance);
+        // if (distance.data.status == 1) {
+        //   // 只要一个可以打卡，就跳出循环
+        //   if (distance.data.results.length) {
+        //     // Alert.alert('提示','当前经纬度'+JSON.stringify(lonLat)+'规定经纬度'+JSON.stringify(clockInfo.attendanceClockInList[i].longi)+JSON.stringify(clockInfo.attendanceClockInList[i].lati)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
+        //     // Alert.alert('提示','当前距离'+JSON.stringify(distance.data.results[0].distance)+'规定距离'+JSON.stringify(clockInfo.attendanceClockInList[i].distance)+JSON.stringify(clockInfo.attendanceClockInList[i].address))
+        //     // 如果在范围内，则设置为true
            
-            if (
-              distance.data.results[0].distance <=
-              clockInfo.attendanceClockInList[i].distance
-            ) {
-              canClock = true;
-            }
-          }
-        } else {
-          Toast.error('获取高德计算距离数据失败了');
-        }
+        //     if (
+        //       distance.data.results[0].distance <=
+        //       clockInfo.attendanceClockInList[i].distance
+        //     ) {
+        //       canClock = true;
+        //     }
+        //   }
+        // } else {
+          
+        //   if (
+        //    distanceLocal<=
+        //     clockInfo.attendanceClockInList[i].distance
+        //   ) {
+        //     canClock = true;
+        //   }
+
+        // }
       }
+    }
 
       // 是否在范围内
       setIsInRange(canClock);
@@ -574,6 +603,32 @@ export default function ClockIn({navigation}) {
 
     return canClock;
   };
+
+  const toRadians=(degrees)=> {
+    return degrees * Math.PI / 180;
+  }
+  
+  const  distanceInKilometers=(lat1, lon1, lat2, lon2)=>{
+    const earthRadiusKm = 6371; // 地球半径平均值，单位为公里
+  
+    lat1 = toRadians(lat1);
+    lon1 = toRadians(lon1);
+    lat2 = toRadians(lat2);
+    lon2 = toRadians(lon2);
+  
+    const dLat = lat2 - lat1;
+    const dLon = lon2 - lon1;
+  
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1) * Math.cos(lat2) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2)
+    ;
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  
+    return earthRadiusKm * c;
+  }
+
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
     if (lonLat.longitude && lonLat.latitude) {
