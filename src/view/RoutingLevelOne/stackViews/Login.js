@@ -120,7 +120,7 @@ export default function Login({ navigation }) {
 
                     // navigation.navigate('RoutingLevelOneTabs')
                     // navigation.navigate('RoutingLevelOneTabs', { screen: 'Home' })
-                    // 在你的组件中  
+                    // 在你的组件中
                     const resetAction = StackActions.replace('RoutingLevelOneTabs', { screen: 'Home' });
                     navigation.dispatch(resetAction);
                 }
@@ -151,18 +151,18 @@ export default function Login({ navigation }) {
 
                 <View style={[styles.cellItem]}>
                     <TextInput style={[styles.inputBox]} placeholderTextColor={'#ccc'}
-                        placeholder="请输入用户名"
-                        onChangeText={_username => setUsername(_username)}
-                        value={_username}
+                               placeholder="请输入用户名"
+                               onChangeText={_username => setUsername(_username)}
+                               value={_username}
                     />
                 </View>
                 {/* <Text style={styles.tipTitle}>密码</Text> */}
                 <View style={[styles.cellItem]}>
                     <TextInput style={[styles.inputBox]} placeholderTextColor={'#ccc'}
-                        secureTextEntry={_secureTextEntry}
-                        placeholder="请输入密码"
-                        onChangeText={_password => setPassword(_password)}
-                        value={_password}
+                               secureTextEntry={_secureTextEntry}
+                               placeholder="请输入密码"
+                               onChangeText={_password => setPassword(_password)}
+                               value={_password}
                     />
                     <TouchableOpacity style={styles.passwordEyes} onPress={onSecureTextEntryChang}>
                         {_secureTextEntry ? (

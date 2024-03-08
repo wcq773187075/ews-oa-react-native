@@ -1,5 +1,5 @@
 // 我的
-import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Dimensions } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Dimensions, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import SpliteLine from '../../component/SpliteLine'
 import DetailItem from '../../component/DetailItem'
@@ -140,20 +140,44 @@ export default function My({ navigation }) {
     Storage.clear()
     navigation.navigate('Login')
   }
+  // 设备解绑
+  const phoneUntie = ()=>{
+    Alert.alert('设备解绑','确定解绑当前设备吗？',[
+      {
+        text: '确定',
+        onPress: () => { 
+          apiPost(Api.message.unbindDevice).then((res)=>{
+            if(res.data.success){
+              outLogin()
+            }
+          })
+        },
+      },
+      {
+        text: '取消',
+        onPress: () => { },
+      },
+    ])
+  }
   return (
     <ScrollView style={styles.contentBody}>
       <View style={styles.descTopBox}>
         <View style={styles.nameBox}>
-          <View style={styles.leftNameBox}>    
-          {/* <Text>{avatar}</Text> */}
-            {avatar ? 
-            <View style={{borderRadius:10,overflow:'hidden'}}><Image style={{ width: 45, height: 45,borderColor:'#000' }} source={{uri:avatar}} /></View>
-            : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>}
+          <View style={styles.leftNameBox}>
+            {/* <Text>{avatar}</Text> */}
+            {avatar ?
+              <View style={{ borderRadius: 10, overflow: 'hidden' }}><Image style={{ width: 45, height: 45, borderColor: '#000' }} source={{ uri: avatar }} /></View>
+              : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>}
             <Text style={styles.name}>{userName}</Text>
           </View>
-          <TouchableOpacity onPress={() => { toEditContact(id) }}>
-            <Text style={styles.editButton}>编辑资料</Text>
-          </TouchableOpacity>
+          <View style={{display:'flex',flexDirection:'row'}}>
+            <TouchableOpacity onPress={() => { phoneUntie()}}>
+              <Text style={[styles.editButton,{borderColor:'#ff0000',color:'#ff0000',marginRight:15}]}>设备解绑</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => { toEditContact(id) }}>
+              <Text style={styles.editButton}>编辑资料</Text>
+            </TouchableOpacity>
+          </View>
         </View>
         <SpliteLine color='#eee'></SpliteLine>
         <View style={styles.flagBox}>
