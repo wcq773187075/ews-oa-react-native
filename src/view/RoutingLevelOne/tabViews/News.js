@@ -17,7 +17,7 @@ export default function News({ navigation,route }) {
   const [page, setPage]=useState(1)
   const [param,setParam]=useState({
     page:page,
-    size:10,
+    size:2,
     query:[
 
     ]
