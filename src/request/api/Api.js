@@ -168,7 +168,9 @@ export default Api = {
         twoList: apiPre + 'message/notice/top?size=2',
         status: '/flow/processInstance/judgeTaskNeedApproval/',
         bind: apiPre+'user/mobile/bind/jpush/',
-        bindDevice: apiPre+'user/mobile/bind/device'
+        bindDevice: apiPre+'user/mobile/bind/device',
+        //设备解绑
+        unbindDevice: apiPre+'user/mobile/unbind/device'
     },
     // 教学
     edu:{
