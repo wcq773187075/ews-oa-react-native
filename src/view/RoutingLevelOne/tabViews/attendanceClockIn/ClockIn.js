@@ -453,63 +453,16 @@ export default function ClockIn({navigation}) {
       }
     }
 
-    // TODO，早退和迟到打卡提示，currentType和currentClockTime判断
-    const now = new Date(); // 当前时间
-    const eventTime1 = set(now, {
-      hours: currentTime.substring(0, 5).split(':')[0],
-      minutes: currentTime.substring(0, 5).split(':')[1],
-    }); // 当前时间
-    const eventTime2 = set(now, {
-      hours: clockInfo.currentClockTime.split(':')[0],
-      minutes: clockInfo.currentClockTime.split(':')[1],
-    }); // 理应打卡时间
-    let clockState = 'normal';
-    // 上班打卡
-    if (clockInfo.currentType == 'in') {
-      // 迟到打卡先不提示
-      if (isAfter(eventTime1, eventTime2)) {
-        console.log('迟到打卡');
-        // 打前弹窗提示
-        // toggleModal();
-        // setModalDetail({...modalDetail,state:'beLate'})
-        // 打卡完成页面提示
-        setPreClockStatus({
-          clockTime: pressClockTime,
-          clockPrompt: '上班打卡迟到',
-          clockState: 'beLate',
-        });
-        clockState = 'beLate';
-        // return false
-      }
-    } else if (clockInfo.currentType == 'out') {
-      if (isBefore(eventTime1, eventTime2)) {
-        console.log('早退打卡');
-        toggleModal();
-        setModalDetail({...modalDetail, state: 'leaveEarly'});
-        setModalDetails(prevParam => {
-          prevParam.leaveEarly.contentText =
-            '是否进行早退打卡 ' + pressClockTime.substring(0, 5);
-          return prevParam;
-        });
-        setPreClockStatus({
-          clockTime: pressClockTime,
-          clockPrompt: '下班打卡早退',
-          clockState: 'leaveEarly',
-        });
-        clockState = 'leaveEarly';
-        return false;
-      }
-    }
+
+
 
     // 如果之前都没有迟到或早退,则为正常打卡
-    if (clockState == 'normal') {
       let clockName = clockInfo.currentType == 'in'?'上班':'下班'
       setPreClockStatus({
         clockTime: pressClockTime,
         clockPrompt: clockName+'打卡正常',
         clockState: 'normal',
       });
-    }
 
     // 打卡接口调用
     fetchClock();
@@ -864,50 +817,6 @@ export default function ClockIn({navigation}) {
           {/* 如果currentType是none，则不展示底部 */}
           {(isGetLocation || clockInfo.currentType=='none') ? (
             <TouchableOpacity onPress={goDayStatic} style={styles.bottom}>
-              {/* 统计 */}
-              {/* 分为休息日和出勤日两种样式 */}
-              {clockInfo.currentType == 'none' ? (
-                <View
-                  style={[styles.bottomStatistics, {justifyContent: 'center'}]}>
-                  <Text style={{color: '#929292'}}>今日无打卡记录</Text>
-                </View>
-              ) : (
-                <View style={styles.bottomStatistics}>
-                  <View style={styles.statisticsItem}>
-                    <Text
-                      style={{
-                        fontFamily: 'iconfont',
-                        marginRight: 4,
-                        textAlign: 'center',
-                        color: '#929292',
-                      }}>
-                      {'\ue67f'}
-                    </Text>
-                    <Text style={{color: '#929292'}}>已打卡：</Text>
-                    <Text style={styleColors.blackText}>
-                      {clockInfo.todayClockInfo.alreadyClock}
-                    </Text>
-                  </View>
-                  <View style={styles.statisticsItem}>
-                    <Text style={{color: '#929292'}}>迟到：</Text>
-                    <Text style={styleColors.warnText}>
-                      {clockInfo.todayClockInfo.beLate}
-                    </Text>
-                  </View>
-                  <View style={styles.statisticsItem}>
-                    <Text style={{color: '#929292'}}>缺卡：</Text>
-                    <Text style={styleColors.warnText}>
-                      {clockInfo.todayClockInfo.missing}
-                    </Text>
-                  </View>
-                  <View style={styles.statisticsItem}>
-                    <Text style={{color: '#929292'}}>早退：</Text>
-                    <Text style={styleColors.warnText}>
-                      {clockInfo.todayClockInfo.early}
-                    </Text>
-                  </View>
-                </View>
-              )}
 
               {/* 详情 */}
               {clockInfo.currentType == 'none' ? null : (
@@ -1137,7 +1046,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingLeft: '16%',
+    justifyContent:'center',
     marginTop: 10,
     paddingBottom: 10,
   },
@@ -1148,6 +1057,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent:'center',
   },
   bottomDetailItemIcon: {
     fontFamily: 'iconfont',
