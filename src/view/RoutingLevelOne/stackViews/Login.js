@@ -15,11 +15,12 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image, TouchableWithoutFeedback, Keyboard } from 'react-native';
 import axios from 'react-native-axios';
-import { BASE_URL, apiGet } from '../../../request/http'
+import { BASE_URL, apiGet, apiPost } from '../../../request/http'
 import CryptoJS from "crypto-js"
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
-import { StackActions, NavigationActions } from '@react-navigation/native'; 
+import { StackActions, NavigationActions } from '@react-navigation/native';
+import DeviceInfo from 'react-native-device-info';
 // import Ionicons from 'react-native-vector-icons/Ionicons'
 
 export default function Login({ navigation }) {
@@ -99,15 +100,34 @@ export default function Login({ navigation }) {
             if (userRes.data.success) {
                 let resData = userRes.data.data
                 console.log('结果：', resData.userInfo);
-                await Storage.set('userInfo', resData.userInfo)
-                // navigation.navigate('RoutingLevelOneTabs')
-                // navigation.navigate('RoutingLevelOneTabs', { screen: 'Home' })
-                // 在你的组件中  
-                const resetAction = StackActions.replace('RoutingLevelOneTabs', { screen: 'Home' });
-                navigation.dispatch(resetAction);
+                let toHome = true;
+                const deviceCode = DeviceInfo.getUniqueIdSync();
+                if (resData.userInfo.deviceCode) {
+                    if (resData.userInfo.deviceCode != deviceCode) {
+                        Alert.alert("注意","您的账号已在"+resData.userInfo.deviceName+"设备上绑定，请在原设备上进行解绑或联系管理员解绑！");
+                        toHome=false;
+                    } else {
+                        await Storage.set('userInfo', resData.userInfo)
+                    }
+                } else {
+                    await Storage.set('userInfo', resData.userInfo)
+                    //bind
+                    const bindResult = await apiPost(Api.message.bindDevice, { code: deviceCode, name: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync() });
+                }
+
+
+                if (toHome) {
+
+                    // navigation.navigate('RoutingLevelOneTabs')
+                    // navigation.navigate('RoutingLevelOneTabs', { screen: 'Home' })
+                    // 在你的组件中  
+                    const resetAction = StackActions.replace('RoutingLevelOneTabs', { screen: 'Home' });
+                    navigation.dispatch(resetAction);
+                }
+
             }
         } else {
-            Alert.alert( 
+            Alert.alert(
                 '提示',
                 resData.msg,
                 [
@@ -121,7 +141,7 @@ export default function Login({ navigation }) {
         }
     }
     return (
-        <TouchableWithoutFeedback style={styles.bodyBox} onPress={()=>{Keyboard.dismiss();}} >
+        <TouchableWithoutFeedback style={styles.bodyBox} onPress={() => { Keyboard.dismiss(); }} >
             <ImageBackground source={require('../../../assets/img/beijing1.jpg')} style={{ flex: 1, padding: 20, justifyContent: "center" }}>
 
                 <View style={styles.titleBox}>
@@ -174,7 +194,7 @@ const styles = StyleSheet.create({
     },
     titleBox: {
         marginBottom: 30,
-        alignItems:'center'
+        alignItems: 'center'
     },
     title: {
         fontSize: 18,

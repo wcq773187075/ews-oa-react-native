@@ -167,7 +167,8 @@ export default Api = {
         // 首页展示前两条
         twoList: apiPre + 'message/notice/top?size=2',
         status: '/flow/processInstance/judgeTaskNeedApproval/',
-        bind: apiPre+'user/mobile/bind/jpush/'
+        bind: apiPre+'user/mobile/bind/jpush/',
+        bindDevice: apiPre+'user/mobile/bind/device'
     },
     // 教学
     edu:{
