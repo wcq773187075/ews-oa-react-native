@@ -261,8 +261,14 @@ export default function Home({ navigation, route }) {
   const getUserInfo = async () => {
     let userInfo = await Storage.get('userInfo')
     // console.log('userInfo:', userInfo)
-    setUserInfo(userInfo)
-    initWebsocket(userInfo);
+    if(userInfo){
+      setUserInfo(userInfo)
+      initWebsocket(userInfo);
+    }else{
+      Storage.clear().then(()=>{
+        navigation.navigate('Login')
+      })
+    }    
   }
 
   // 通知公告
