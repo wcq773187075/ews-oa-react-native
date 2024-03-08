@@ -297,7 +297,7 @@ setFormDatas([...resultFileList]);
                                 const fileName = getFileName(item);
                                 
                                 // Feel free to change main path according to your requirements.
-                                const localFile = `${Platform.OS=='ios'?RNFetchBlob.fs.dirs.CacheDir:RNFetchBlob.fs.dirs.DownloadDir}/${fileName}`;
+                                const localFile = `${Platform.OS=='ios'?RNFetchBlob.fs.dirs.CacheDir:RNFetchBlob.fs.dirs.DownloadDir}/${decodeURIComponent(fileName)}`;
                                 // const localFile = `${RNFetchBlob.fs.dirs.DownloadDir}/${fileName}`;
                                 downloadFile(  
                                     item,  
