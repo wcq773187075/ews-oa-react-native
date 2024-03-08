@@ -31,7 +31,7 @@ const ClassCheckList = ({navigation}) => {
   })
 
   const fetchData=(isFirst)=>{
-   
+
     if(isFirst&&param.page!=1){
       return;
     }
@@ -47,7 +47,7 @@ const ClassCheckList = ({navigation}) => {
             return res.data.data.result;
           });
         }
-        
+
         // setParam((old)=>{
         //   old.query=[];
         //   return old;
@@ -55,7 +55,7 @@ const ClassCheckList = ({navigation}) => {
       } else{
         Alert.alert("信息获取异常")
       }
-    })  
+    })
   }
 
 
@@ -155,10 +155,10 @@ const ClassCheckList = ({navigation}) => {
   const onItemPress = (item) => {
 
 
-    console.log({item:item,dictList:dictList['classCheckType']})
+    // console.log({item:item,dictList:dictList['classCheckType']})
    navigation.navigate('ClassWorkDetail',{item:item,dictList:dictList['classCheckType']})
-    
-    // 在这里处理点击事件  
+
+    // 在这里处理点击事件
 
   };
   return (
@@ -182,7 +182,7 @@ const ClassCheckList = ({navigation}) => {
         onRefresh={() => {
           loadData();
         }}
-        onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
+        onPress={(item) => onItemPress(item)} // 设置 onPress 属性
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}

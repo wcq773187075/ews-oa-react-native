@@ -18,17 +18,17 @@ export default function DelayService({ route, navigation }) {
         page:page,
         size:10,
         query:[
-    
+
         ]
       })
-    
+
       const fetchData=(isFirst)=>{
-       
+
         if(isFirst&&param.page!=1){
           return;
         }
         apiPost(Api.edu.delayList, param).then((res)=>{
-           
+
           if(res.data.success){
             if(!isFirst) {
               const finalData = data.concat(res.data.data.result)
@@ -36,7 +36,7 @@ export default function DelayService({ route, navigation }) {
             } else{
                 setData([...res.data.data.result]);
             }
-            console.log(data)
+            // console.log(data)
             // setParam((old)=>{
             //   old.query=[];
             //   return old;
@@ -44,10 +44,10 @@ export default function DelayService({ route, navigation }) {
           } else{
             Alert.alert("信息获取异常")
           }
-        })  
+        })
       }
-    
-    
+
+
       useFocusEffect(
         React.useCallback(() => {
           // setPage(1);
@@ -60,9 +60,9 @@ export default function DelayService({ route, navigation }) {
 
 
     const Item = ({ title }) => {
-        console.log("iteem ",title)
+        // console.log("iteem ",title)
         let degreeColor = 'rgba(255,126,0,1)'
-        console.log(JSON.stringify(title))
+        // console.log(JSON.stringify(title))
         return (
             <View style={styles.item} >
                 <View style={styles.titleBox}>
@@ -152,10 +152,10 @@ export default function DelayService({ route, navigation }) {
         </View>
         {/* 没有更多了 */}
        <BottomLine hasMoreData={hasMoreData} />
-    
+
       </View>
       }
-    
+
       const loadMoreData = () => {
         if(hasMoreData){
           setLoadingMore(true)
@@ -168,10 +168,10 @@ export default function DelayService({ route, navigation }) {
       }
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-           
-            <SearchInput 
+
+            <SearchInput
                     onChangeText={(inputStr) => { toSearch(inputStr) }}></SearchInput>
-                   
+
         <FlatList
          style={styles.flatListBox}
         renderItem={renderItem}
@@ -185,7 +185,7 @@ export default function DelayService({ route, navigation }) {
         onRefresh={() => {
           loadData();
         }}
-        onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
+        onPress={(item) => onItemPress(item)} // 设置 onPress 属性
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}

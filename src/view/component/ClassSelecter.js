@@ -34,14 +34,14 @@ const ClassSelecter = ({ route, navigation }) => {
         if (route.params.from) {
             setPageFrom(route.params.from)
         }
-        
+
     }, []);
     useEffect(() => {
         if (route.params.from) {
             setPageFrom(route.params.from)
         }
-        if (route.params.data) { setSelectKeys(route.params.data); }
-       
+        if (route.params.data) { setSelectKeys(route.params.data);console.log('获取的回显数据：',route.params.data) }
+
         console.log('路由传参');
     }, [route.params]);
 
@@ -52,13 +52,13 @@ const ClassSelecter = ({ route, navigation }) => {
                 setCurrentTab(res.data.data[0]);
             }
         })
-        
+
     }, []);
     useEffect(() => {
         if (grades.length>0) {
             initKeys(false,true)
         }
-        
+
     }, [grades.length]);
 
     const initKeys = (status,isInit) => {

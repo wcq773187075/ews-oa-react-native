@@ -60,6 +60,8 @@ import CourseServiceDetails from './src/view/RoutingLevelOne/stackViews/teach/Co
 import CourseServiceStudent from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceStudent';
 import CourseServicePublish from './src/view/RoutingLevelOne/stackViews/teach/CourseServicePublish';
 import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectStudents';
+// 年级+班级=》学生
+import StudentSelecter from './src/view/component/StudentSelecter';
 // 考勤打卡
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn'; //打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor'; //申请
@@ -1144,9 +1146,14 @@ function App() {
             component={CourseServicePublish}
             options={{ title: '课程发布' }}
           />
-          <Stack.Screen
+          {/* <Stack.Screen
             name="SelectStudents"
             component={SelectStudents}
+            options={{ title: '选择学生' }}
+          /> */}
+          <Stack.Screen
+            name="StudentSelecter"
+            component={StudentSelecter}
             options={{ title: '选择学生' }}
           />
 

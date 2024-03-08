@@ -22,7 +22,7 @@ export default Api = {
         search: apiPre + 'mobile/address/book/queryByName'
     },
     application: {//应用管理
-        // 所有应用        
+        // 所有应用
         allApp: apiPre + 'mobile/menu/getMenus',
         // 保存常用应用
         saveAllApps: apiPre + 'person/app/saveAllApps?mobile=true',
@@ -156,7 +156,7 @@ export default Api = {
     },
     //消息
     message: {
-        //全部已读 
+        //全部已读
         readAll: apiPre + 'message/notice/readAll',
         //未读条数
         unreadCount: apiPre + 'message/notice/unreadCount',
@@ -177,5 +177,11 @@ export default Api = {
         publish:apiPre+'course/publish/create',
         // 获取课程名称
         comboList:apiPre+'course/publish/combo',
+        // 获取所有年级和班级 GET
+        allGradeClass:apiPre+'mobile/class/queryAllClass',
+        // 获取班级下的所有学生GET(classId=xx&gradeId=xx)
+        allStudentsByClass:apiPre+'mobile/class/queryStudentByClass?',
+        // 获取延时服务详情{id}
+        publishDetail:apiPre+'course/publish/info/'
     }
 }
