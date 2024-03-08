@@ -9,15 +9,13 @@ import { apiGet, apiPost } from '../../../request/http';
 import { format } from 'date-fns';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
-import NoData from '../../component/NoData';
 export default function News({ navigation, route }) {
 
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMoreData, setHasMoreData] = useState(true)
-  const [page, setPage] = useState(1)
   const [param, setParam] = useState({
-    page: page,
+    page: 1,
     size: 2,
     query: [
 
@@ -38,13 +36,17 @@ export default function News({ navigation, route }) {
     //   return;
     // }
     console.log(Api.message.list + '?page=' + param.page + "&size=" + param.size);
-    if (isFirst) { toast.loading('努力加载中'); }
+    if (isFirst) { 
+      toast.loading('努力加载中'); 
+      setData([]);
+    }
     apiGet(Api.message.list + '?page=' + param.page + "&size=" + param.size).then((res) => {
       toast.hide();
       console.log(res.data)
       if (res.data.success) {
         if (!isFirst) {
           const finalData = data.concat(res.data.data)
+          console.log(finalData)
           setData([...finalData]);
         } else {
           setData(res.data.data);
@@ -64,8 +66,8 @@ export default function News({ navigation, route }) {
   const loadMoreData = () => {
     if (hasMoreData) {
       setLoadingMore(true)
-      param.page = page + 1;
-      // setParam({...param,page:param.page+1})
+      // param.page = page + 1;
+      setParam({...param,page:param.page+1})
       console.log("=====");
       fetchData(false);
       setLoadingMore(false)
@@ -74,9 +76,8 @@ export default function News({ navigation, route }) {
   }
   const loadData = () => {
     setLoading(true);
-    setPage(1);
     // setParam({...param,page:1})
-    param.page = 1;
+    setParam({...param,page:1})
     console.log("=====load====", param);
     fetchData(true);
     setLoading(false)
@@ -202,7 +203,7 @@ export default function News({ navigation, route }) {
         // onPress={(item) => onItemPress(item)} // 设置 onPress 属性
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
+        onEndReached={() => {loadMoreData()}}
       />
     </View>
   );

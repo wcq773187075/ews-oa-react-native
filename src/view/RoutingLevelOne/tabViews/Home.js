@@ -321,7 +321,7 @@ export default function Home({ navigation, route }) {
   const getTwoMessageList = () => {
     apiGet(Api.message.twoList).then(res => {
       if (res.data.success) {
-        //  console.log('消息通知结果：', res.data.data)
+         console.log('消息通知结果：', res.data.data)
         setMessageList(res.data.data)
       } else {
         Alert.alert('提示', '更新失败', [

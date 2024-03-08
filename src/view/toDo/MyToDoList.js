@@ -85,7 +85,7 @@ const MyToDoList = ({ route, navigation }) => {
   const [dictList, setDictList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
+  const [hasMoreData, setHasMoreData] = useState(false)
   const [resultData, setResultData] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [page, setPage] = useState(1)
@@ -190,7 +190,7 @@ const MyToDoList = ({ route, navigation }) => {
     setParam((old) => { old.page = 1; return old; })
     listRequest(false);
     setLoading(false)
-    setHasMoreData(true)
+    setHasMoreData(false)
   }
 
   const toSearch = () => {

@@ -124,16 +124,20 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   const listRequest = (type) => {
     // console.log('请求查询参数：params', param)
+    if(type){
+setResultData([]);
+    }
+    console.log(param)
     apiPost(Api.flow.myProcess, param).then((res) => {
       if (res.data.success) {
         // console.log('查询结果：', res.data.data.result)
         if (type) {
           const finalData = resultData.concat(res.data.data.result)
           if (finalData.length < 10) setHasMoreData(false)
-          setResultData((old) => { return finalData; });
+          setResultData([...finalData]);
         } else {
           if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
-          setResultData((old) => { return res.data.data.result; });
+          setResultData(res.data.data.result);
         }
       } else {
         Toast.error("信息获取异常")
@@ -151,7 +155,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   useEffect(() => {
     getDict();
-    listRequest();
+     listRequest();
   }, [])
 
   useEffect(() => {
@@ -180,7 +184,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
     setParam((old) => { old.page = 1; return old; })
     listRequest(false);
     setLoading(false)
-    setHasMoreData(true)
+    // setHasMoreData(true)
   }
 
   const toSearch = () => {
