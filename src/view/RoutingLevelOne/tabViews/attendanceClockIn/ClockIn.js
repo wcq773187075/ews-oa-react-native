@@ -254,6 +254,11 @@ const ClockButton = ({type, handleClock, isInRange, isGetLocation,clockTimeList}
     },
   };
 
+  // 如果没有currentTime，则返回Null
+  if(!currentTime){
+    return null
+  }
+
   //1、 当今日最后一次打卡已完成，且状态为正常时,展示clockComplete状态(可更新打卡)
   if(clockTimeList&&clockTimeList.length){
     if(clockTimeList[clockTimeList.length-1].type == 'normal'){
