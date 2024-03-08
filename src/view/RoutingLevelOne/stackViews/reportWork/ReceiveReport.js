@@ -177,7 +177,7 @@ const ReceiveReport = ({ route, navigation }) => {
                 <Text>加载更多...</Text>
             </View>
             {/* 没有更多了 */}
-            <BottomLine hasMoreData={hasMoreData} />
+            <BottomLine hasMoreData={hasMoreData} dataLength={listData.length}/>
         </View>
     };
 
@@ -208,7 +208,6 @@ const ReceiveReport = ({ route, navigation }) => {
                     setReportWay(text);
                 }}></PickerItem>
             </View>
-            {listData&&listData.length>0?
             <FlatList
                 style={styles.flatListBox}
                 data={listData}
@@ -225,7 +224,7 @@ const ReceiveReport = ({ route, navigation }) => {
                 //上拉加载
                 ListFooterComponent={() => renderLoadMoreView()}
                 onEndReached={() => loadMoreData()}
-            />:<NoData></NoData>}
+            />
 
         </View>
     )

@@ -152,7 +152,7 @@ export default function DelayService({ route, navigation }) {
         <Text>加载更多...</Text>
       </View>
       {/* 没有更多了 */}
-      <BottomLine hasMoreData={hasMoreData} />
+      <BottomLine hasMoreData={hasMoreData} dataLength={data.length}/>
 
     </View>
   }
@@ -172,7 +172,7 @@ export default function DelayService({ route, navigation }) {
 
       <SearchInput
         onChangeText={(inputStr) => { toSearch(inputStr) }}></SearchInput>
-      {data && data.length > 0 ?
+     
         <FlatList
           style={styles.flatListBox}
           renderItem={renderItem}
@@ -190,7 +190,7 @@ export default function DelayService({ route, navigation }) {
           //上拉加载
           ListFooterComponent={() => renderLoadMoreView()}
           onEndReached={() => loadMoreData()}
-        /> : <NoData></NoData>}
+        /> 
     </SafeAreaView>
 
 

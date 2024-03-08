@@ -221,7 +221,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} />
+        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
 
       </View>
     )

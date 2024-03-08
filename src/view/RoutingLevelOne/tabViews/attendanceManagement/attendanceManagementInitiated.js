@@ -224,7 +224,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} />
+        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
 
       </View>
     )
@@ -263,7 +263,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           updateQuery(text);
         }}></PickerItem>
       </View>
-      {resultData && resultData.length > 0 ? <FlatList
+      <FlatList
         style={styles.flatListBox}
         data={resultData}
         renderItem={renderItem}
@@ -279,8 +279,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      /> : <NoData></NoData>
-      }
+      /> 
     </SafeAreaView>
 
   )

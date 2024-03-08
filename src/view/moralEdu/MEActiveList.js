@@ -136,7 +136,7 @@ const MEActiveList = ({navigation}) => {
       <Text>加载更多...</Text>
     </View>
     {/* 没有更多了 */}
-   <BottomLine hasMoreData={hasMoreData} />
+   <BottomLine hasMoreData={hasMoreData} dataLength={listData.length}/>
 
   </View>
   }
@@ -167,7 +167,7 @@ const MEActiveList = ({navigation}) => {
             toSearch(val)
           }
         } ></SearchInput>
-      {listData&&listData.length>0?
+      
       <FlatList
         style={{ marginBottom: 100  }}
         data={listData}
@@ -185,7 +185,7 @@ const MEActiveList = ({navigation}) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />:<NoData></NoData>}
+      />
     </SafeAreaView>
   )
 }

@@ -173,7 +173,7 @@ const MemberApplyApproval = ({ route, navigation }) => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} />
+        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
 
       </View>
     )
@@ -210,7 +210,7 @@ const MemberApplyApproval = ({ route, navigation }) => {
             }
           }}></OaPicker>
       </View>
-      {resultData&&resultData.length>0?
+   
       <FlatList
         style={styles.flatListBox}
         data={resultData}
@@ -227,7 +227,7 @@ const MemberApplyApproval = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />:<NoData></NoData>}
+      />
 
     </View>
   )

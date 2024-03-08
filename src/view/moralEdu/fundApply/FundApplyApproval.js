@@ -174,7 +174,7 @@ const FundApplyApproval = ({ route, navigation }) => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} />
+        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
 
       </View>
     )
@@ -213,7 +213,7 @@ const FundApplyApproval = ({ route, navigation }) => {
             }
           }}></OaPicker>
       </View>
-      {resultData&&resultData.length>0?
+      
       <FlatList
         style={styles.flatListBox}
         data={resultData}
@@ -230,7 +230,7 @@ const FundApplyApproval = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />:<NoData></NoData>}
+      />
 
     </View>
   )

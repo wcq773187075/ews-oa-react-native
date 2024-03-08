@@ -138,7 +138,7 @@ const ClassCheckList = ({navigation}) => {
       <Text>加载更多...</Text>
     </View>
     {/* 没有更多了 */}
-   <BottomLine hasMoreData={hasMoreData} />
+   <BottomLine hasMoreData={hasMoreData} dataLength={listData.length}/>
 
   </View>
   }
@@ -169,7 +169,6 @@ const ClassCheckList = ({navigation}) => {
             toSearch(val)
           }}></SearchInput>
 
-      {listData&&listData.length>0?
       <FlatList
         style={{ marginBottom: 100  }}
         data={listData}
@@ -187,7 +186,7 @@ const ClassCheckList = ({navigation}) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />:<NoData></NoData>}
+      />
     </View>
   )
 }

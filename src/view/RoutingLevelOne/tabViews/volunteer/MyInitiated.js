@@ -136,7 +136,7 @@ const renderLoadMoreView = () => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} />
+        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
       </View>
     )
 
@@ -166,7 +166,7 @@ const renderLoadMoreView = () => {
           }}
           ></SearchInput>
       </View>
-      {resultData&&resultData.length>0?
+
       <FlatList style={{marginBottom:90}}
         data={resultData}
         renderItem={renderItem}
@@ -182,7 +182,7 @@ const renderLoadMoreView = () => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />:<NoData></NoData>}
+      />
     </View>
   )
 }

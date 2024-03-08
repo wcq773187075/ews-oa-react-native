@@ -251,8 +251,7 @@ const AttendanceApproval = ({ route, navigation }) => {
                     <Text>加载更多...</Text>
                 </View>
                 {/* 没有更多了 */}
-                <BottomLine hasMoreData={hasMoreData} />
-
+                <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
             </View>
         )
 
@@ -298,7 +297,7 @@ const AttendanceApproval = ({ route, navigation }) => {
                     toSearch()
                 }}></PickerItem>
             </View>
-            {resultData && resultData.length > 0 ? <FlatList
+            <FlatList
                 style={styles.flatListBox}
                 data={resultData}
                 renderItem={renderItem}
@@ -314,8 +313,7 @@ const AttendanceApproval = ({ route, navigation }) => {
                 //上拉加载
                 ListFooterComponent={() => renderLoadMoreView()}
                 onEndReached={() => loadMoreData()}
-            /> : <NoData></NoData>
-            }
+            /> 
         </View>
     )
     // -----------

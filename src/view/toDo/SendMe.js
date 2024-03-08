@@ -236,7 +236,7 @@ const SendMe = ({ route, navigation }) => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} />
+        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
 
       </View>
     )
@@ -277,7 +277,7 @@ const SendMe = ({ route, navigation }) => {
           setExample({ ...example, urgencyDegree: text });toSearch()
         }}></PickerItem>
       </View>
-      {resultData&&resultData.length>0?
+      
       <FlatList
         style={styles.flatListBox}
         data={resultData}
@@ -294,7 +294,7 @@ const SendMe = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />:<NoData></NoData>}
+      />
 
     </View>
   )

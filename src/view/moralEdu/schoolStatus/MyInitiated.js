@@ -1,6 +1,6 @@
-import React, {useState, useEffect} from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar,Dimensions,ActivityIndicator,TouchableOpacity, Platform } from 'react-native';
-import { dictWithLabel, getDictName,getDictValueList } from '../../../request/api/dict';
+import React, { useState, useEffect } from 'react'
+import { View, FlatList, StyleSheet, Text, StatusBar, Dimensions, ActivityIndicator, TouchableOpacity, Platform } from 'react-native';
+import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
 import BottomLine from '../../component/BottomLine';
 import { apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
@@ -11,9 +11,9 @@ import { getColor } from '../../../request/api/colorSet';
 import OaPicker from '../../component/OaPicker';
 import NoData from '../../component/NoData';
 
-const MyInitiated =({navigation})=>{
+const MyInitiated = ({ navigation }) => {
   const Item = ({ title }) => {
-    const color = getColor(title,dictList)
+    const color = getColor(title, dictList)
     return (
       <View style={styles.item}>
         <View style={styles.titleBox}>
@@ -25,8 +25,8 @@ const MyInitiated =({navigation})=>{
         <View style={styles.view}>
           <Text style={styles.word}>申请类型：{getDictName(dictList['applyType'], title.processVars.applyType)}</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>申请时间：{title.created}</Text>
-              <Text style={{fontSize:14, color:color.stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
+            <Text style={styles.word}>申请时间：{title.created}</Text>
+            <Text style={{ fontSize: 14, color: color.stateColor }}>{getDictName(dictList['flowStatus'], title.processVars.flowStatus)}</Text>
           </View>
         </View>
 
@@ -36,52 +36,52 @@ const MyInitiated =({navigation})=>{
   const [dictList, setDictList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData,setHasMoreData] = useState(true)
+  const [hasMoreData, setHasMoreData] = useState(true)
   const [resultData, setResultData] = useState([])
-  const [inputValue,setInputValue]=useState('')
-  let page=1
+  const [inputValue, setInputValue] = useState('')
+  let page = 1
   let eventType = ''
-  const [example,setExample] = useState({
+  const [example, setExample] = useState({
     instanceStatus: '',//审批状态
     urgencyDegree: '',//紧急程度
-    category:'xjsq'
+    category: 'xjsq'
   })
   let param = {
-    page:page,
-    size:10,
-    query:[{
-      fieldName:'applyType',
-      value:null,
-      operator:'LIKE'
-    },{
-      fieldName:'itemTitle',
-      value:null,
-      operator:'LIKE'
+    page: page,
+    size: 10,
+    query: [{
+      fieldName: 'applyType',
+      value: null,
+      operator: 'LIKE'
+    }, {
+      fieldName: 'itemTitle',
+      value: null,
+      operator: 'LIKE'
     }],
-    example:example,
-    sorters:[{
-      property:'created',
+    example: example,
+    sorters: [{
+      property: 'created',
       direction: 'DESC'
     }]
   }
-  const listRequest=(type)=>{
-    apiPost(Api.flow.myProcess, param).then((res)=>{
-      if(res.data.success){
-        if(type) {
+  const listRequest = (type) => {
+    apiPost(Api.flow.myProcess, param).then((res) => {
+      if (res.data.success) {
+        if (type) {
           const finalData = resultData.concat(res.data.data.result)
-          if(finalData.length<10) setHasMoreData(false)
-          setResultData((old)=>{return finalData;});
-        } else{
-          if(res.data.data.total>10) {setHasMoreData(true)}else{setHasMoreData(false)}
-          setResultData((old)=>{return res.data.data.result;});
+          if (finalData.length < 10) setHasMoreData(false)
+          setResultData((old) => { return finalData; });
+        } else {
+          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
+          setResultData((old) => { return res.data.data.result; });
         }
-      } else{
+      } else {
         Toast.error("信息获取异常")
       }
     })
   }
   const getDict = async () => {
-    const dicts = await getDictValueList(['partyLeaveType','flowStatus','applyType','urgencyDegree'])
+    const dicts = await getDictValueList(['partyLeaveType', 'flowStatus', 'applyType', 'urgencyDegree'])
     setDictList(dicts);
   }
 
@@ -90,53 +90,55 @@ const MyInitiated =({navigation})=>{
       getDict();
       listRequest();
       // 返回一个清理函数，这里不需要所以返回空函数
-      return () => {};
+      return () => { };
     }, [])
   )
   // 传入路由名称，跳转
-  const navigationGo = (id,taskId) => {
+  const navigationGo = (id, taskId) => {
     navigation.navigate('ApplyInfo', {
       id: id,
-      taskId: taskId==null?'':taskId,
+      taskId: taskId == null ? '' : taskId,
       category: 'xjsq',
       title: '学籍申请',
       backPath: 'SchoolStatusApply',
     })
   };
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={()=>{navigationGo(item.id, item.taskId)}}><Item title={item} /></TouchableOpacity>
+    <TouchableOpacity onPress={() => { navigationGo(item.id, item.taskId) }}><Item title={item} /></TouchableOpacity>
   );
-  const loadData=()=> {
+  const loadData = () => {
     setLoading(true);
-    page=1;
+    page = 1;
     listRequest(false);
     setLoading(false)
     setHasMoreData(true)
   }
-  const toSearch = (title)=>{
-    if(eventType) {
-      param.query.map(pa=>{
-        if(pa.fieldName==='applyType'){
-          pa.value=eventType
-        }})
+  const toSearch = (title) => {
+    if (eventType) {
+      param.query.map(pa => {
+        if (pa.fieldName === 'applyType') {
+          pa.value = eventType
+        }
+      })
     }
-    
-    if(title){
-      param.query.map(pa=>{
-        if(pa.fieldName==='itemTitle'){
-          pa.value=title
-        }})
-    } 
-      param.page=1
+
+    if (title) {
+      param.query.map(pa => {
+        if (pa.fieldName === 'itemTitle') {
+          pa.value = title
+        }
+      })
+    }
+    param.page = 1
     listRequest(false);
   };
 
 
-const renderLoadMoreView = () => {
+  const renderLoadMoreView = () => {
     return (
       <View>
         {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
+        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
           <ActivityIndicator
             style={styles.indicator}
             size={"small"}
@@ -146,66 +148,66 @@ const renderLoadMoreView = () => {
           <Text>加载更多...</Text>
         </View>
         {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} />
+        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length} />
       </View>
     )
 
   };
 
   const loadMoreData = () => {
-    if(hasMoreData){
+    if (hasMoreData) {
       setLoadingMore(true)
-      param.page=page+1;
+      param.page = page + 1;
       listRequest(true);
       setLoadingMore(false)
       setHasMoreData(false)
     }
   }
   return (
-      <View>
-         <SearchInput  onChangeText={(val) => {
-                setInputValue(val);
-                toSearch(val)
-              }
-              }
-              onSubmitEditing={() => {
-                toSearch(inputValue);
-              }}></SearchInput>
-        <View style={[styles.pickers]}>
-          <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text=>{
-            setExample((old)=>{old.instanceStatus=text;return old;});
-            param.example=example;
-            toSearch(inputValue)
-          }}></OaPicker>
-          <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text=>{
-            setExample((old)=>{old.urgencyDegree=text;return old;});
-            param.example=example
-            toSearch(inputValue)
-          }}></OaPicker>
-          <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['applyType'])} onChangeText={text=>{
-            eventType = text;
-            toSearch(inputValue)
-          }}></OaPicker>
-        </View>
-        {resultData&&resultData.length>0?
-          <FlatList style={{marginBottom:150}}
-              data={resultData}
-              renderItem={renderItem}
-              keyExtractor={item => item.id}
-              ItemSeparatorComponent={() => {
-                return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
-              }}
-              //下拉刷新
-              refreshing={loading}
-              onRefresh={() => {
-                  loadData();
-              }}
-              //上拉加载
-              ListFooterComponent={() => renderLoadMoreView()}
-              onEndReached={() => loadMoreData()}
-          />:<NoData></NoData>}
-
+    <View>
+      <SearchInput onChangeText={(val) => {
+        setInputValue(val);
+        toSearch(val)
+      }
+      }
+        onSubmitEditing={() => {
+          toSearch(inputValue);
+        }}></SearchInput>
+      <View style={[styles.pickers]}>
+        <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text => {
+          setExample((old) => { old.instanceStatus = text; return old; });
+          param.example = example;
+          toSearch(inputValue)
+        }}></OaPicker>
+        <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text => {
+          setExample((old) => { old.urgencyDegree = text; return old; });
+          param.example = example
+          toSearch(inputValue)
+        }}></OaPicker>
+        <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['applyType'])} onChangeText={text => {
+          eventType = text;
+          toSearch(inputValue)
+        }}></OaPicker>
       </View>
+
+      <FlatList style={{ marginBottom: 150 }}
+        data={resultData}
+        renderItem={renderItem}
+        keyExtractor={item => item.id}
+        ItemSeparatorComponent={() => {
+          return <View style={{ backgroundColor: 'white' }}><View style={styles.separator}></View></View>
+        }}
+        //下拉刷新
+        refreshing={loading}
+        onRefresh={() => {
+          loadData();
+        }}
+        //上拉加载
+        ListFooterComponent={() => renderLoadMoreView()}
+        onEndReached={() => loadMoreData()}
+      />
+
+    </View>
   )
 }
 
@@ -225,10 +227,10 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    color:'#101010',
-    flex:1
+    color: '#101010',
+    flex: 1
   },
-  view:{
+  view: {
     marginTop: 15,
   },
   content: {
@@ -236,40 +238,40 @@ const styles = StyleSheet.create({
     fontSize: 15,
     width: '100%',
     display: 'flex',
-    flexDirection:'row',
-    justifyContent:'space-between'
+    flexDirection: 'row',
+    justifyContent: 'space-between'
   },
-  state:{
+  state: {
     textAlign: 'right',
     color: 'red'
   },
-  input:{
+  input: {
     height: 45,
     borderColor: '#F0F0F0',
     borderWidth: 2,
     padding: 5,
     margin: 16,
   },
-  separator:{
-    borderBottomWidth:1,
-    borderBottomColor:'#EAEAEA',
-    marginLeft:20,
-    marginRight:20
+  separator: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#EAEAEA',
+    marginLeft: 20,
+    marginRight: 20
   },
-  pick:{
-    width: Dimensions.get('window').width/4,
-    fontSize:1
+  pick: {
+    width: Dimensions.get('window').width / 4,
+    fontSize: 1
   },
-  pickers:{
-    flexDirection:'row',
-    justifyContent:'space-between',
-    alignItems:'center',
-    backgroundColor:'white',
-    marginBottom:5
+  pickers: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    marginBottom: 5
   },
-  word:{
-    fontSize:14,
-    color:'#7B7B7B'
+  word: {
+    fontSize: 14,
+    color: '#7B7B7B'
   },
   degree: {
     width: 38,

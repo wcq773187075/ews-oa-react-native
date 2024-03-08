@@ -1,11 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
+import NoData from './NoData'
 
-const BottomLine = ({hasMoreData}) => {
-  // console.log(hasMoreData)
-    return (
-    <View style={[{ alignItems: 'center',marginTop:5 }, { display: hasMoreData ? 'none' : 'flex' }]} >
-      <Text style={{color:"#ccc",marginTop:10}}> ———  我是有底线的  ——— </Text>
+const BottomLine = ({ hasMoreData, dataLength=0 }) => {
+  console.log('dataLength',dataLength)
+  return (
+    <View>
+      {dataLength === 0 && <NoData></NoData>}
+      <View style={[{ alignItems: 'center', marginTop: 5 }, { display: hasMoreData? 'none' : 'flex' }]} >
+        {dataLength > 0&&<Text style={{ color: "#ccc", marginTop: 10 }}> ———  我是有底线的  ——— </Text> }        
+      </View>
     </View>
   )
 }
