@@ -1,4 +1,4 @@
-import { Alert, StyleSheet, Text, View } from 'react-native'
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import StudentItem from './component/StudentItem'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
@@ -39,7 +39,7 @@ const TabStudent = ({}) => {
     return (
         <View>
 
-            <View style={{marginTop:10}}>
+            <ScrollView style={{marginTop:10}}>
                 {
                 
                     dataList.map((item, index) => {
@@ -47,7 +47,7 @@ const TabStudent = ({}) => {
                         // return (<View key={index}><StudentItem no={item.code} id={item.id} name={item.name} job={item.position} navigation={navigation} /></View>)
                     })
                 }
-            </View>
+            </ScrollView>
         </View>
     )
 }

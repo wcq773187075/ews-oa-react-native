@@ -11,6 +11,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
     const [loading, setLoading] = useState(false);
     const toast = useToast()
       useEffect(() => {
+        setParam({...param,page:1})
         fetchData(true)
         console.log('load search')
       }, [param.example,param.query]);
