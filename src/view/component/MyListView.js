@@ -37,11 +37,11 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
       }
 
     const fetchData =async (isFirst) => {
-        if (isFirst) { 
-          toast.loading('努力加载中'); 
+        if (isFirst) {
+          toast.loading('努力加载中');
           setData([]);
         }
-        console.log('222222222222222222222'+JSON.stringify(param))
+        console.log('param:',param)
        const res= await apiPost(requsetUrl,param);
           toast.hide();
           console.log(res.data)
@@ -60,7 +60,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
           } else {
             Alert.alert("信息获取异常")
           }
-       
+
       }
 
     const renderLoadMoreView = () => {
@@ -77,7 +77,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
           </View>
           {/* 没有更多了 */}
           <BottomLine hasMoreData={hasMoreData} dataLength={data.length} />
-    
+
         </View>
       };
 

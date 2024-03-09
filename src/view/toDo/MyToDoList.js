@@ -9,8 +9,6 @@ import MyListView from '../component/MyListView';
 
 const MyToDoList = ({ route, navigation }) => {
 
-
-
   const Item = ({ title }) => {
     let degreeTip = ''
     let degreeColor = ''
@@ -102,7 +100,7 @@ const MyToDoList = ({ route, navigation }) => {
         // setExample({ ...example, itemTitle: inputStr })
         setParam({...param,example:{...param.example,itemTitle: inputStr}})
         // setParam((old) => { old.page = 1; return old; })
-        toSearch()
+        // toSearch()
       // }
     }
   }, [inputStr])
@@ -126,11 +124,6 @@ const MyToDoList = ({ route, navigation }) => {
     }, [])
   );
 
-  useEffect(() => {
-    setParam((old) => { old.example = example; return old })
-  }, [example])
-
-
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
       // console.log("id:"+item.id+",taskId:"+item.taskId)
@@ -148,10 +141,6 @@ const MyToDoList = ({ route, navigation }) => {
   );
 
 
-  const toSearch = () => {
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-  };
 
 
 

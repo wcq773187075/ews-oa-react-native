@@ -11,49 +11,39 @@ import { da, it } from 'date-fns/locale';
 import SpliteLine from '../../../component/SpliteLine';
 import { format } from 'date-fns';
 import NoData from '../../../component/NoData';
+import MyListView from '../../../component/MyListView';
 
 export default function DelayService({ route, navigation }) {
-  const [data, setData] = useState([])
   const [page, setPage] = useState(1)
   const [param, setParam] = useState({
     page: page,
     size: 10,
     query: [
-
+      {
+        fieldName: 'courseName',
+        value: '',
+        operator: 'LIKE'
+      }
     ]
   })
-
-  const fetchData = (isFirst) => {
-
-    if (isFirst && param.page != 1) {
-      return;
-    }
-    apiPost(Api.edu.delayList, param).then((res) => {
-
-      if (res.data.success) {
-        if (!isFirst) {
-          const finalData = data.concat(res.data.data.result)
-          setData([...finalData]);
-        } else {
-          setData([...res.data.data.result]);
-        }
-        // console.log(data)
-        // setParam((old)=>{
-        //   old.query=[];
-        //   return old;
-        // })
-      } else {
-        Alert.alert("信息获取异常")
-      }
-    })
-  }
-
 
   useFocusEffect(
     React.useCallback(() => {
       // setPage(1);
       console.log('-----')
-      fetchData(true);
+      // fetchData(true);
+      
+      setParam({
+        page: 1,
+        size: 10,
+        query: [
+          {
+            fieldName: 'courseName',
+            value: '',
+            operator: 'LIKE'
+          }
+        ]
+      })
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
     }, []), // 依赖项数组为空，表示只在聚焦时执行一次
@@ -84,19 +74,8 @@ export default function DelayService({ route, navigation }) {
     );
   }
 
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
 
-  const [pagenation, setPagenation] = useState({
-    current: 1,
-    pageSize: 5,
-    total: 100,
-  });
 
-  const getData = () => {
-
-  };
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => { navigation.navigate('CourseServiceDetails', { id: item.id }) }} >
@@ -104,93 +83,26 @@ export default function DelayService({ route, navigation }) {
     </TouchableOpacity>
   );
 
-  const loadData = () => {
-    setLoading(true);
-    setPage((old) => {
-      return 1;
-    });
-    setParam((old) => {
-      old.page = 1;
-      return old;
-    })
-    console.log("=====load====");
-    fetchData(true);
-    setLoading(false)
-    setHasMoreData(true)
-  }
-  const toSearch = (title) => {
-    if (title != '') {
-      setParam((old) => {
-        old.query = []
-        old.query.push({
-          fieldName: 'courseName',
-          value: title,
-          operator: 'LIKE'
-        })
-        old.page = 1;
-        return old;
-      })
-    } else {
-      setParam((old) => {
-        old.query = []
-        old.page = 1;
-        return old;
-      })
-    }
-    fetchData(true);
-  };
-  renderLoadMoreView = () => {
-    return <View>
-      {/* 加载更多 */}
-      <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-        <ActivityIndicator
-          style={styles.indicator}
-          size={"small"}
-          color={"#999"}
-          animating={true}
-        />
-        <Text>加载更多...</Text>
-      </View>
-      {/* 没有更多了 */}
-      <BottomLine hasMoreData={hasMoreData} dataLength={data.length}/>
 
-    </View>
-  }
 
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      param.page = page + 1;
-      console.log("=====");
-      fetchData(false);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
 
       <SearchInput
-        onChangeText={(inputStr) => { toSearch(inputStr) }}></SearchInput>
-     
-        <FlatList
-          style={styles.flatListBox}
-          renderItem={renderItem}
-          keyExtractor={item => item.id}
-          ItemSeparatorComponent={() => {
-            return <View style={{ backgroundColor: 'white' }}><SpliteLine style={styles.separator}></SpliteLine></View>
-          }}
-          data={data}
-          //下拉刷新
-          refreshing={loading}
-          onRefresh={() => {
-            loadData();
-          }}
-          onPress={(item) => onItemPress(item)} // 设置 onPress 属性
-          //上拉加载
-          ListFooterComponent={() => renderLoadMoreView()}
-          onEndReached={() => loadMoreData()}
-        /> 
+        onChangeText={(text) => {
+          let query = [...param.query]
+          query[0].value = text
+          setParam({...param,query:query})
+        }} ></SearchInput>
+
+      <MyListView
+        requsetUrl={Api.edu.delayList}
+        renderItem={renderItem}
+        style={styles.flatListBox}
+        separatorStyle={styles.separator}
+        param={param}
+        setParam={setParam}
+      ></MyListView>
     </SafeAreaView>
 
 

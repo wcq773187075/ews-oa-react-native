@@ -11,6 +11,7 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../../../reques
 import { useFocusEffect } from '@react-navigation/native';
 import PickerItem from '../../../component/PickerItem';
 import NoData from '../../../component/NoData';
+import MyListView from '../../../component/MyListView';
 
 
 const Item = ({ title }) => {
@@ -36,12 +37,12 @@ const Item = ({ title }) => {
             <View style={styles.view}>
                 <View style={styles.content}>
                     <Text numberOfLines={1} ellipsizeMode='tail'> {nowTemplateName}工作总结：{
-                    title.workSummary?title.workSummary:'--'
+                        title.workSummary ? title.workSummary : '--'
                     }</Text>
                 </View>
                 <View style={styles.content}>
                     <Text numberOfLines={1} ellipsizeMode='tail'> {nextTemplateName}工作总结：{
-                    title.workPlan?title.workPlan:'--'
+                        title.workPlan ? title.workPlan : '--'
                     }</Text>
                 </View>
 
@@ -51,15 +52,8 @@ const Item = ({ title }) => {
 }
 
 const SendReport = ({ route, navigation }) => {
-    const [loadingMore, setLoadingMore] = useState(false)
-    const [hasMoreData, setHasMoreData] = useState(true)
-    const [listData, setListData] = useState([])
-    const [loading, setLoading] = useState(false);
     const [page, setPage] = useState(1)
     const [dictList, setDictList] = useState([]);
-    // 工作模板类型（今日/明日、本周/下周、本月/下月）
-    const [nowTemplateName, setNowTemplateName] = useState('')
-    const [nextTemplateName, setNextTemplateName] = useState('')
     // 查询条件传值
     const [reportTemplate, setReportTemplate] = useState(null)
     const [reportWay, setReportWay] = useState(null)
@@ -76,79 +70,20 @@ const SendReport = ({ route, navigation }) => {
         page: page,
         size: 10,
         query: [
-
+            {
+                "operator": "LIKE",
+                "fieldName": "reportTemplate",
+                "value": reportTemplate
+            },
+            {
+                "operator": "EQ",
+                "fieldName": "reportWay",
+                "value": reportWay
+            }
         ]
     })
 
-    const fetchData = (isFirst) => {
-        console.log('查询条件:', JSON.stringify(param))
-        if (isFirst && param.page != 1) {
-            return;
-        }
-        apiPost(Api.report.reportInitiate, param).then((res) => {
-            if (res.data.success) {
-                if (!isFirst) {
-                    const finalData = listData.concat(res.data.data.result)
-                    setListData((old) => {
-                        return finalData;
-                    });
-                } else {
-                    setListData((old) => {
-                        return res.data.data.result;
-                    });
-                }
-                console.log('结果：', res.data.data.result)
-            } else {
-                Alert.alert("信息获取异常")
-            }
-        })
-    }
-
-    // useFocusEffect(
-    //     React.useCallback(() => {
-    //         // setPage(1);
-    //         getDict();
-    //         console.log('-----')
-    //         fetchData(true);
-    //         // 返回一个清理函数，这里不需要所以返回空函数
-    //         return () => { };
-    //     }, []), // 依赖项数组为空，表示只在聚焦时执行一次
-    // );
-
-    const loadData = () => {
-        setLoading(true);
-        setPage((old) => {
-            return 1;
-        });
-        setParam((old) => {
-            old.page = 1;
-            return old;
-        })
-        console.log("=====load====");
-        fetchData(true);
-        setLoading(false)
-        setHasMoreData(true)
-    }
-    const toSearch = () => {
-        setParam((old) => {
-            old.query = []
-            old.query.push(
-                {
-                    "operator": "LIKE",
-                    "fieldName": "reportTemplate",
-                    "value": reportTemplate
-                },
-                {
-                    "operator": "EQ",
-                    "fieldName": "reportWay",
-                    "value": reportWay
-                }
-            )
-            old.page = 1;
-            return old;
-        })
-        fetchData(true);
-    };
+    
 
     const renderItem = ({ item }) => (
         <View style={{ marginBottom: 10 }}>
@@ -161,65 +96,30 @@ const SendReport = ({ route, navigation }) => {
         </View>
     );
 
-    const renderLoadMoreView = () => {
-        return <View>
-            {/* 加载更多 */}
-            <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-                <ActivityIndicator
-                    style={styles.indicator}
-                    size={"small"}
-                    color={"#999"}
-                    animating={true}
-                />
-                <Text>加载更多...</Text>
-            </View>
-            {/* 没有更多了 */}
-            <BottomLine hasMoreData={hasMoreData} dataLength={listData.length}/>
-        </View>
-    };
-
-    const loadMoreData = () => {
-        if (hasMoreData) {
-            setLoadingMore(true)
-            param.page = page + 1;
-            console.log("=====");
-            fetchData(false);
-            setLoadingMore(false)
-            setHasMoreData(false)
-        }
-    }
-
-    useEffect(() => {
-        toSearch()
-    }, [reportTemplate, reportWay])
     return (
         <View>
             <View style={[styles.pickers]}>
                 <PickerItem list={dictWithLabel(dictList['reportTemplate'])} label='汇报模板' placeholder='汇报模板' fontSize={14} onChangeText={text => {
-                    setReportTemplate(text);
+                    let query=[...param.query]
+                    query[0].value=text
+                    setParam({...param,query:query})
                 }}></PickerItem>
-                <PickerItem list={dictWithLabel(dictList['reportWay'])} label='汇报形式' placeholder='汇报形式'  fontSize={14} onChangeText={text => {
-                    setReportWay(text);
+                <PickerItem list={dictWithLabel(dictList['reportWay'])} label='汇报形式' placeholder='汇报形式' fontSize={14} onChangeText={text => {
+                   let query=[...param.query]
+                   query[1].value=text
+                   setParam({...param,query:query})
                 }}></PickerItem>
             </View>
-     
-            <FlatList
-                style={styles.flatListBox}
-                data={listData}
+
+
+            <MyListView
+                requsetUrl={Api.report.reportInitiate}
                 renderItem={renderItem}
-                keyExtractor={item => item.id}
-                ItemSeparatorComponent={() => {
-                    return <View style={{ backgroundColor: 'white' }}><SpliteLine style={styles.separator}></SpliteLine></View>
-                }}
-                下拉刷新
-                refreshing={loading}
-                onRefresh={() => {
-                    loadData();
-                }}
-                //上拉加载
-                ListFooterComponent={() => renderLoadMoreView()}
-                onEndReached={() => loadMoreData()}
-            />
+                style={styles.flatListBox}
+                separatorStyle={styles.separator}
+                param={param}
+                setParam={setParam}
+            ></MyListView>
 
         </View>
     )

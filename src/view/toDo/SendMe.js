@@ -8,6 +8,7 @@ import { apiGet, apiPost } from '../../request/http';
 import PickerItem from '../component/PickerItem';
 import { useFocusEffect } from '@react-navigation/native';
 import NoData from '../component/NoData';
+import MyListView from '../component/MyListView';
 
 const SendMe = ({ route, navigation }) => {
 
@@ -76,11 +77,6 @@ const SendMe = ({ route, navigation }) => {
 
 
   const [dictList, setDictList] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
-  const [resultData, setResultData] = useState([])
-  const [inputValue, setInputValue] = useState('')
   const [page, setPage] = useState(1)
   const [example, setExample] = useState({
     itemTitle: '',//标题
@@ -112,44 +108,10 @@ const SendMe = ({ route, navigation }) => {
   const { inputStr } = useContext(route.params.SearchContext);
   useEffect(() => {
     if (route.params) {
-      // console.log('子页面结果', inputStr)
-      if (example.itemTitle != inputStr) {
-        setExample({ ...example, itemTitle: inputStr })
-        setParam((old) => { old.example = example; return old })
-        // setParam((old) => { old.page = 1; return old; })
-        toSearch()
-      }
+      console.log('子页面结果', inputStr)
+      setParam({...param,example:{...param.example,itemTitle: inputStr}})
     }
-    navigation.addListener('tabPress', (e) => {
-
-      // console.log('监听tabs:', e);
-      // 禁止默认行为
-      // e.preventDefault();
-    });
   },[inputStr]);
-
-
-  // setExample({...example,category:''})
-  const listRequest = (type) => {
-    // console.log('请求查询参数：params', param)
-    apiPost(Api.todo.listCopy, param).then((res) => {
-      if (res.data.success) {
-        // console.log('查询结果：', res.data.data.result)
-        if (type) {
-          const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 10) setHasMoreData(false)
-          setResultData((old) => { return finalData; });
-        } else {
-          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
-          setResultData((old) => { return res.data.data.result; });
-        }
-      } else {
-        Alert.alert("信息获取异常")
-      }
-      // console.log('查询参数：example', example)
-      // console.log('查询参数：param', param)
-    })
-  }
 
   const getDict = async () => {
     const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
@@ -158,19 +120,13 @@ const SendMe = ({ route, navigation }) => {
 
   useEffect(() => {
     getDict();
-    listRequest();
   }, [])
 
   useFocusEffect(
     React.useCallback(() => {
         getDict();
-        listRequest();
     }, [])
   );
-
-  useEffect(()=>{
-    setParam((old) => { old.example = example; return old })
-  },[example])
 
 
   const renderItem = ({ item }) => (
@@ -186,74 +142,7 @@ const SendMe = ({ route, navigation }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-  const loadData = () => {
-    setLoading(true);
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-    listRequest(false);
-    setLoading(false)
-    setHasMoreData(true)
-  }
-
-  const toSearch = () => {
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-    listRequest(false);
-
-  };
-  // const toSearch = (title) => {
-  //   if (title != '') {
-  //     setParam((old) => {
-  //       old.query = []
-  //       old.query.push({
-  //         fieldName: 'title',
-  //         value: title,
-  //         operator: 'LIKE'
-  //       })
-  //       old.page = 1;
-  //       return old;
-  //     })
-  //   } else {
-  //     setParam((old) => {
-  //       old.query = []
-  //       old.page = 1;
-  //       return old;
-  //     })
-  //   }
-  //   listRequest(false);
-  // };
-  const renderLoadMoreView = () => {
-    return (
-      <View>
-        {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-          <ActivityIndicator
-            style={styles.indicator}
-            size={"small"}
-            color={"#999"}
-            animating={true}
-          />
-          <Text>加载更多...</Text>
-        </View>
-        {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
-
-      </View>
-    )
-
-  };
-
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      param.page = page + 1;
-      listRequest(true);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
-
-
+ 
   return (
 
     // // 会签类型、审批状态、流程评语
@@ -278,24 +167,14 @@ const SendMe = ({ route, navigation }) => {
         }}></PickerItem>
       </View>
       
-      <FlatList
-        style={styles.flatListBox}
-        data={resultData}
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      />
-
+      <MyListView
+      requsetUrl={Api.todo.listCopy}
+      renderItem={renderItem}
+      style={styles.flatListBox}
+      separatorStyle={styles.separator}
+      param={param}
+      setParam={setParam}
+      ></MyListView>
     </View>
   )
   // -----------

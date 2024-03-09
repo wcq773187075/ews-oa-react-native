@@ -7,7 +7,7 @@ import Api from '../../request/api/Api';
 import { apiGet, apiPost } from '../../request/http';
 import PickerItem from '../component/PickerItem';
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
-import NoData from '../component/NoData';
+import MyListView from '../component/MyListView';
 
 const SendMe = ({ route, navigation }) => {
 
@@ -75,11 +75,6 @@ const SendMe = ({ route, navigation }) => {
   }
 
   const [dictList, setDictList] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
-  const [resultData, setResultData] = useState([])
-  const [inputValue, setInputValue] = useState('')
   const [page, setPage] = useState(1)
   const [example, setExample] = useState({
     itemTitle: '',//标题
@@ -103,35 +98,9 @@ const SendMe = ({ route, navigation }) => {
   const { inputStr } = useContext(route.params.SearchContext);
   useEffect(()=>{
       // console.log('子页面收到的：', inputStr)
-      if (example.itemTitle != inputStr) {
-        setExample({ ...example, itemTitle: inputStr })
-        setParam((old) => { old.example = example; return old })
-        // setParam((old) => { old.page = 1; return old; })
-        toSearch()
-      }
-
+        setParam({...param,example:{...param.example,itemTitle: inputStr}})
+        // toSearch()
   },[inputStr])
-
-  const listRequest = (type) => {
-    // console.log('请求查询参数：params', param)
-    apiPost(Api.todo.listComplete, param).then((res) => {
-      if (res.data.success) {
-        // console.log('已处理查询结果：', res.data.data.result)
-        if (type) {
-          const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 10) setHasMoreData(false)
-          setResultData((old) => { return finalData; });
-        } else {
-          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
-          setResultData((old) => { return res.data.data.result; });
-        }
-      } else {
-        Alert.alert("信息获取异常")
-      }
-      // console.log('查询参数：example', example)
-      // console.log('查询参数：param', param)
-    })
-  }
 
   const getDict = async () => {
     const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
@@ -140,19 +109,13 @@ const SendMe = ({ route, navigation }) => {
 
   useEffect(() => {
     getDict();
-    listRequest();
   }, [])
 
   useFocusEffect(
     React.useCallback(() => {
         getDict();
-        listRequest();
     }, [])
   );
-
-  useEffect(() => {
-    setParam((old) => { old.example = example; return old })
-  }, [example])
 
 
   const renderItem = ({ item }) => (
@@ -168,53 +131,6 @@ const SendMe = ({ route, navigation }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-  const loadData = () => {
-    setLoading(true);
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-    listRequest(false);
-    setLoading(false)
-    setHasMoreData(true)
-  }
-
-  const toSearch = () => {
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-    listRequest(false);
-
-  };
-
-  const renderLoadMoreView = () => {
-    return (
-      <View>
-        {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-          <ActivityIndicator
-            style={styles.indicator}
-            size={"small"}
-            color={"#999"}
-            animating={true}
-          />
-          <Text>加载更多...</Text>
-        </View>
-        {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
-
-      </View>
-    )
-
-  };
-
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      param.page = page + 1;
-      listRequest(true);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
-
 
   return (
 
@@ -224,52 +140,35 @@ const SendMe = ({ route, navigation }) => {
 
     <View>
 
-
-      {/* setParam((old) => { old.example = example; return old }) */}
       <View style={[styles.pickers]}>
         {/* setExample({ ...example, instanceStatus: text }); */}
         {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态'  fontSize={14} placeholder='审批状态' onChangeText={text => {
-          setExample({ ...example, instanceStatus: text }); toSearch()
+          setParam({...param,example:{...param.example,instanceStatus: text}})
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型'  fontSize={14} placeholder='事项类型' onChangeText={text => {
-          setExample({ ...example, category: text }); toSearch()
+          setParam({...param,example:{...param.example, category: text}})
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'  fontSize={14} placeholder='紧急程度' onChangeText={text => {
-          setExample({ ...example, urgencyDegree: text }); toSearch()
+          setParam({...param,example:{...param.example, urgencyDegree: text}})
         }}></PickerItem>
       </View>
       
-      <FlatList
-        style={styles.flatListBox}
-        data={resultData}
-        renderItem={renderItem}
-        keyExtractor={(item,index) => item.id+'--'+index}
-        ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      />
-
+      <MyListView
+      requsetUrl={Api.todo.listComplete}
+      renderItem={renderItem}
+      style={styles.flatListBox}
+      separatorStyle={styles.separator}
+      param={param}
+      setParam={setParam}
+      ></MyListView>
     </View>
   )
   // -----------
 
-
-
-
 }
 
-
 export default SendMe;
-
 
 const styles = StyleSheet.create({
   flatListBox: {

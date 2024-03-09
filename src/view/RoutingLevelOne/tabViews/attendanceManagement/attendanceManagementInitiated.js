@@ -10,6 +10,7 @@ import PickerItem from '../../../component/PickerItem';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SearchInput from '../../../component/SearchInput';
 import NoData from '../../../component/NoData';
+import MyListView from '../../../component/MyListView';
 
 const AttendanceManagementApproved = ({ route, navigation }) => {
 
@@ -75,39 +76,23 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   }
 
   const [dictList, setDictList] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
-  const [resultData, setResultData] = useState([])
-  const [inputValue, setInputValue] = useState('')
-
   const [page, setPage] = useState(1)
   const [example, setExample] = useState({
-    itemTitle: '',//标题
     instanceStatus: '',//审批状态
     category: '',//事项类型
     // urgencyDegree: '',//紧急程度      
   })
   const [query, setQuery] = useState([{
-    fieldName: 'urgencyDegree',
+    fieldName: 'urgencyDegree',//紧急程度
     operator: 'EQ',
     value: null
+  }, {
+    fieldName: 'itemTitle',
+    operator: 'LIKE',
+    value: null
   }])
-  const updateQuery = (queryTitle) => {
-    console.log('传入参数：', queryTitle)
-    setQuery(prevItems =>
-      prevItems.map(item => {
-        return { ...item, value: queryTitle }
-      }
-      )
-    )
-  }
-  useEffect(() => {
-    // setQuery((old) => { old.query = query; return old })
-    console.log('query变化', query)
-    setParam((old) => { old.query = query; return old })
-    toSearch()
-  }, [query])
+
+
   const [param, setParam] = useState({
     page: page,
     size: 10,
@@ -122,30 +107,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   })
 
 
-  const listRequest = (type) => {
-    // console.log('请求查询参数：params', param)
-    if(type){
-setResultData([]);
-    }
-    console.log(param)
-    apiPost(Api.flow.myProcess, param).then((res) => {
-      if (res.data.success) {
-        // console.log('查询结果：', res.data.data.result)
-        if (type) {
-          const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 10) setHasMoreData(false)
-          setResultData([...finalData]);
-        } else {
-          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
-          setResultData(res.data.data.result);
-        }
-      } else {
-        Toast.error("信息获取异常")
-      }
-      // console.log('查询参数：example', example)
-      // console.log('查询参数：param', param)
-    })
-  }
+
 
   const getDict = async () => {
     const dicts = await getDictValueList(["clockInType", "urgencyDegree", "flowStatus"])
@@ -155,12 +117,8 @@ setResultData([]);
 
   useEffect(() => {
     getDict();
-     listRequest();
   }, [])
 
-  useEffect(() => {
-    setParam((old) => { old.example = example; return old })
-  }, [example])
 
 
   const renderItem = ({ item }) => (
@@ -178,121 +136,57 @@ setResultData([]);
       <Item title={item} />
     </TouchableOpacity>
   );
-  const loadData = () => {
-    setLoading(true);
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-    listRequest(false);
-    setLoading(false)
-    // setHasMoreData(true)
-  }
 
-  const toSearch = () => {
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-    console.log('请求查询参数：params', param)
-    listRequest(false);
-  };
-  // const toSearch = (title) => {
-  //   if (title != '') {
-  //     setParam((old) => {
-  //       old.query = []
-  //       old.query.push({
-  //         fieldName: 'title',
-  //         value: title,
-  //         operator: 'LIKE'
-  //       })
-  //       old.page = 1;
-  //       return old;
-  //     })
-  //   } else {
-  //     setParam((old) => {
-  //       old.query = []
-  //       old.page = 1;
-  //       return old;
-  //     })
-  //   }
-  //   listRequest(false);
-  // };
-  const renderLoadMoreView = () => {
-    return (
-      <View>
-        {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-          <ActivityIndicator
-            style={styles.indicator}
-            size={"small"}
-            color={"#999"}
-            animating={true}
-          />
-          <Text>加载更多...</Text>
-        </View>
-        {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
-
-      </View>
-    )
-
-  };
-
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      param.page = page + 1;
-      listRequest(true);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
 
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       {/* 搜索 */}
-      <SearchInput onSubmitEditing={() => {
-        toSearch();
-      }}
-        onChangeText={(inputValue) => { setExample({ ...example, itemTitle: inputValue }) }}></SearchInput>
+      <SearchInput
+        onChangeText={(text) => {
+          let newQuery = [...query]
+          newQuery[1].value = text
+          setParam({ ...param, query: newQuery })
+        }}></SearchInput>
       {/* setParam((old) => { old.example = example; return old }) */}
       <View style={[styles.pickers]}>
-        {/* setExample({ ...example, instanceStatus: text }); */}
-        {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
-          setExample({ ...example, instanceStatus: text }); toSearch()
+          // setExample({ ...example, instanceStatus: text }); toSearch()
+          let newExample = param.example
+          newExample.instanceStatus = text
+          setParam({ ...param, example:{...newExample} })
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['clockInType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
-          setExample({ ...example, category: text }); toSearch()
+          // setExample({ ...example, category: text }); toSearch()
+          let newExample = param.example
+          newExample.category = text
+          setParam({ ...param, example:{...newExample} })
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-          updateQuery(text);
+          // updateQuery(text);
+          let newQuery = [...query]
+          newQuery[0].value = text
+          setParam({ ...param, query: newQuery })
         }}></PickerItem>
       </View>
-      <FlatList
-        style={styles.flatListBox}
-        data={resultData}
+
+      <MyListView
+        requsetUrl={Api.flow.myProcess}
         renderItem={renderItem}
-        keyExtractor={item => item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      /> 
+        style={styles.flatListBox}
+        separatorStyle={styles.separator}
+        param={param}
+        setParam={setParam}
+      ></MyListView>
     </SafeAreaView>
 
   )
   // -----------
 
-
-
-
 }
+
+
+
 
 
 export default AttendanceManagementApproved;
