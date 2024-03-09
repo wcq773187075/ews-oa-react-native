@@ -114,7 +114,7 @@ const MyInitiated = ({ navigation }) => {
     // listRequest(false);
   };
   return (
-    <View>
+    <View style={{flex:1}}>
       <SearchInput
         onChangeText={(val) => {
           toSearch(val)
@@ -138,7 +138,7 @@ const MyInitiated = ({ navigation }) => {
 
      <MyListView
        renderItem={renderItem}
-       style={{ marginBottom: 80 }}
+       style={{ marginBottom: 80,flex:1 }}
        separatorStyle={styles.separator}
        setParam={setParam}
        param={param}

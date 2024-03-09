@@ -57,7 +57,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
 
   const { inputStr } = useContext(route.params.SearchContext);
   useEffect(() => {
-
+    getDict();
     tabType = route.params.title;
     let url = '';
     if (tabType == '待处理') {
@@ -69,11 +69,11 @@ const NoonBreakApproval = ({ route, navigation }) => {
     }
     setUrl(url);
     console.log(11111, route.params);
-    if (route.params) {
+    // if (route.params) {
       // const inputStr  = route.params.inputStr;
       console.log('子页面收到的：', inputStr)
       toSearch(inputStr)
-    }
+    // }
   }, [inputStr])
   const getDict = async () => {
 
@@ -86,41 +86,41 @@ const NoonBreakApproval = ({ route, navigation }) => {
   //   getDict();
   //   listRequest();
   // }, [])
-  useFocusEffect(
-    React.useCallback(() => {
-      tabType = route.params.title;
-      let url = '';
-      if (tabType == '待处理') {
-        url = Api.todo.list;
-      } else if (tabType == '已处理') {
-        url = Api.todo.listComplete;
-      } else if (tabType == '抄送我') {
-        url = Api.todo.listCopy;
-      }
-      setUrl(url);
-      getDict();
-      setParam({
-        page: 1,
-        size: 10,
-        query: [{
-          fieldName: 'itemTitle',
-          value: null,
-          operator: 'LIKE'
-        }],
-        example: {
-          instanceStatus: '',//审批状态
-          urgencyDegree: '',//紧急程度      
-          category: 'wxwc'
-        },
-        sorters: [{
-          property: 'created',
-          direction: 'DESC'
-        }]
-      })
-      // 返回一个清理函数，这里不需要所以返回空函数
-      return () => { };
-    }, [])
-  )
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     tabType = route.params.title;
+  //     let url = '';
+  //     if (tabType == '待处理') {
+  //       url = Api.todo.list;
+  //     } else if (tabType == '已处理') {
+  //       url = Api.todo.listComplete;
+  //     } else if (tabType == '抄送我') {
+  //       url = Api.todo.listCopy;
+  //     }
+  //     setUrl(url);
+  //     getDict();
+  //     setParam({
+  //       page: 1,
+  //       size: 10,
+  //       query: [{
+  //         fieldName: 'itemTitle',
+  //         value: null,
+  //         operator: 'LIKE'
+  //       }],
+  //       example: {
+  //         instanceStatus: '',//审批状态
+  //         urgencyDegree: '',//紧急程度      
+  //         category: 'wxwc'
+  //       },
+  //       sorters: [{
+  //         property: 'created',
+  //         direction: 'DESC'
+  //       }]
+  //     })
+  //     // 返回一个清理函数，这里不需要所以返回空函数
+  //     return () => { };
+  //   }, [])
+  // )
 
   const toSearch = (title) => {
     let query = [];
