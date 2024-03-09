@@ -113,8 +113,9 @@ const MyInitiated = ({ navigation }) => {
     setLoading(false)
   }
   const toSearch = (title) => {
+    let query=[];
     if (studyType) {
-      param.query.map(pa => {
+      query=param.query.map(pa => {
         if (pa.fieldName === 'type') {
           pa.value = studyType
         }
@@ -122,14 +123,15 @@ const MyInitiated = ({ navigation }) => {
     }
 
     if (title) {
-      param.query.map(pa => {
+      query= param.query.map(pa => {
         if (pa.fieldName === 'itemTitle') {
           pa.value = title
         }
       })
     }
     param.page = 1
-    listRequest(false);
+    // listRequest(false);
+    setParam({...param,example:{...param.query,query}})
   };
 
 
