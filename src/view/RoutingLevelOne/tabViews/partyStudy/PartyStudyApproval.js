@@ -1,14 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, FlatList, StyleSheet, Text, Dimensions, TouchableOpacity } from 'react-native';
 import Api from '../../../../request/api/Api';
-import BottomLine from '../../../component/BottomLine';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
-import { apiPost } from '../../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
-import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../../request/api/colorSet';
 import OaPicker from '../../../component/OaPicker';
-import NoData from '../../../component/NoData';
+import MyListView from '../../../component/MyListView';
 
 const PartyStudyApproval = ({ route, navigation }) => {
 
@@ -35,21 +32,12 @@ const PartyStudyApproval = ({ route, navigation }) => {
   }
 
   const [dictList, setDictList] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
-  const [resultData, setResultData] = useState([])
   const [inputValue, setInputValue] = useState('')
-  let page=1
+  const [url,setUrl] = useState('')
   let studyType = '';
   let tabType = ''
-  const[example, setExample]=useState({
-    instanceStatus: '',//审批状态
-    category: 'xxsb',//事项类型
-    urgencyDegree: '',//紧急程度      
-  })
-  let param={
-    page: page,
+  const [param,setParam] =useState({
+    page: 1,
     size: 10,
     query: [{
       fieldName:'type',
@@ -60,61 +48,68 @@ const PartyStudyApproval = ({ route, navigation }) => {
       value:null,
       operator:'LIKE'
     }],
-    example: example
-  }
+    example: {
+      instanceStatus: '',//审批状态
+      category: 'xxsb',//事项类型
+      urgencyDegree: '',//紧急程度      
+    }
+  })
 
   const { inputStr } = useContext(route.params.SearchContext);
   useEffect(()=>{
+    tabType = route.params.title;
+    let url = '';
+    if (tabType == '待处理') {
+      url = Api.todo.list;
+    } else if (tabType == '已处理') {
+      url = Api.todo.listComplete;
+    } else if (tabType == '抄送我') {
+      url = Api.todo.listCopy;
+    }
+    setUrl(url);
     if(route.params){
         // const inputStr  = route.params.inputStr;
         console.log('子页面收到的：', inputStr)
-        toSearch()
+        toSearch(inputStr)
     }    
   },[inputStr])
-
-  const listRequest = (type) => {
-    tabType = route.params.title;
-    let url = '';
-    if(tabType=='待处理'){
-      url = Api.todo.list;
-    } else if(tabType=='已处理'){
-      url = Api.todo.listComplete;
-    } else if(tabType=='抄送我'){
-      url = Api.todo.listCopy;
-    }
-    apiPost(url, param).then((res) => {
-      if (res.data.success) {
-        // console.log('查询结果：', res.data.data.result)
-        if (type) {
-          const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 10) setHasMoreData(false)
-          setResultData((old) => { return finalData; });
-        } else {
-          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
-          setResultData((old) => { return res.data.data.result; });
-        }
-      } else {
-        Toast.error("信息获取异常")
-      }
-    })
-  }
 
   const getDict = async () => {
     
     const dicts = await getDictValueList(["partyStudyType", "urgencyDegree", "flowStatus"])
     setDictList(dicts);
   }
-
-  // useEffect(() => {
-  //   tabType = route.params.title;
-  //   getDict();
-  //   listRequest();
-  // }, [])
   useFocusEffect(
     React.useCallback(() => {
       tabType = route.params.title;
+      let url = '';
+      if (tabType == '待处理') {
+        url = Api.todo.list;
+      } else if (tabType == '已处理') {
+        url = Api.todo.listComplete;
+      } else if (tabType == '抄送我') {
+        url = Api.todo.listCopy;
+      }
+      setUrl(url);
       getDict();
-      listRequest();
+      setParam({
+        page: 1,
+        size: 10,
+        query: [{
+          fieldName:'type',
+          value:null,
+          operator:'LIKE'
+        },{
+          fieldName:'itemTitle',
+          value:null,
+          operator:'LIKE'
+        }],
+        example: {
+          instanceStatus: '',//审批状态
+          category: 'xxsb',//事项类型
+          urgencyDegree: '',//紧急程度      
+        }
+      })
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => {};
     }, [])
@@ -146,106 +141,55 @@ const PartyStudyApproval = ({ route, navigation }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-  const loadData = () => {
-    setLoading(true);
-    page=1;
-    listRequest(false);
-    setLoading(false)
-    setHasMoreData(true)
-  }
-
-  const toSearch = () => {
+  const toSearch = (title) => {
+    let query=[];
     if(studyType) {
-      param.query.map(pa=>{
-        if(pa.fieldName==='type'){
-          pa.value=studyType
-        }})
+      query.push({
+        fieldName: 'type',
+        value: studyType,
+        operator: 'LIKE'
+      })
     }
-    
-    if(inputStr){
-      param.query.map(pa=>{
-        if(pa.fieldName==='itemTitle'){
-          pa.value=inputStr
-        }})
-    } 
-      param.page=1
-    listRequest(false);
+    if (inputStr) {
+      query.push({
+        fieldName: 'itemTitle',
+        value: inputStr,
+        operator: 'LIKE'
+      })
+    }
+    setParam({...param,query:query})
 }
-  const renderLoadMoreView = () => {
-    return (
-      <View>
-        {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-          <ActivityIndicator
-            style={styles.indicator}
-            size={"small"}
-            color={"#999"}
-            animating={true}
-          />
-          <Text>加载更多...</Text>
-        </View>
-        {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
-
-      </View>
-    )
-
-  };
-
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      param.page = page + 1;
-      listRequest(true);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
-
-
   return (
     <View>
         <View style={[styles.pickers]}>
           <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text=>{
-            setExample((old)=>{old.instanceStatus=text;return old;});
-            param.example=example;
-            toSearch(inputValue)
+            setParam({ ...param, example: { ...param.example, instanceStatus: text } })
           }}></OaPicker>
           <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text=>{
-            setExample((old)=>{old.urgencyDegree=text;return old;});
-            param.example=example
-            toSearch(inputValue)
+            setParam({ ...param, example: { ...param.example, urgencyDegree: text } })
           }}></OaPicker>
           <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['partyStudyType'])} onChangeText={text=>{
             studyType = text;
-            toSearch(inputValue)
+            let query = []
+            query.push({
+              fieldName:'type',
+              value:text,
+              operator:'EQ'
+            })
+            setParam({...param,query:query})
           }}></OaPicker>
       </View>
-
-      <FlatList
+      {url != '' && <MyListView
         style={styles.flatListBox}
-        data={resultData}
         renderItem={renderItem}
-        keyExtractor={item => item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      />
+        separatorStyle={styles.separator}
+        param={param}
+        setParam={setParam}
+        requsetUrl={url}
 
+      ></MyListView>}
     </View>
   )
-  // -----------
-
-
-
 
 }
 

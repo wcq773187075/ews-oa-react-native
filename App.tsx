@@ -816,7 +816,6 @@ function App() {
   function PartyPublicTabs() {
     return (
       <TopTab.Navigator
-
         screenOptions={{
           tabBarLabelStyle: { fontSize: 15 },
           tabBarActiveTintColor: '#007EFF',

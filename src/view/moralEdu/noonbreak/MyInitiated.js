@@ -111,7 +111,6 @@ const MyInitiated = ({ navigation }) => {
       })
     }
     setParam({...param,query:query})
-    // listRequest(false);
   };
   return (
     <View style={{flex:1}}>

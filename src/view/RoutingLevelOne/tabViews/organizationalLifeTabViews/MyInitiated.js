@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity, Dimensions} from 'react-native';
-import BottomLine from '../../../component/BottomLine';
-import { apiGet, apiPost } from '../../../../request/http';
+import { View, StyleSheet, Text, StatusBar, TouchableOpacity} from 'react-native';
 import Api from '../../../../request/api/Api';
 import SearchInput from '../../../component/SearchInput';
-import Toast from 'react-native-toast-hybrid';
 import Storage from '../../../../Storage';
 import { useFocusEffect } from '@react-navigation/native';
-import NoData from '../../../component/NoData';
+import MyListView from '../../../component/MyListView';
 
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
@@ -30,10 +27,6 @@ const Item = ({ title }) => {
 }
 
 const MyInitiated =({navigation})=>{
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData,setHasMoreData] = useState(true)
-  const [resultData, setResultData] = useState([])
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
   let userId=''
@@ -46,38 +39,19 @@ const MyInitiated =({navigation})=>{
     query:[],
     example:example
   })
-  const listRequest= async(type)=>{
-    await getUserInfo();
-    setExample((old)=>{old.creator=userId;return old})
-    setParam((old)=>{old.example=example;
-      return old;
-    }); 
-    apiPost(Api.party.orglifeList+"?status=", param).then((res)=>{
-      if(res.data.success){
-        if(type) {
-          const finalData = resultData.concat(res.data.data.result)
-          if(finalData.length<10) setHasMoreData(false)
-          setResultData((old)=>{return finalData;});
-        } else{
-          if(res.data.data.total>10) {setHasMoreData(true)}else{setHasMoreData(false)}
-          setResultData((old)=>{return res.data.data.result;});
-        }
-      } else{
-        Toast.error("信息获取异常")
-      }
-    })  
-  }
   const getUserInfo = async ()=>{
     let userInfo = await Storage.get('userInfo')
     userId = userInfo.username;
   }
-  // useEffect(()=>{
-  //   listRequest(true);
-  // }, [])
   useFocusEffect(
     React.useCallback(() => {
-      listRequest(true);
       // 返回一个清理函数，这里不需要所以返回空函数
+      async function fetchData(){
+        await getUserInfo();
+      }  
+      fetchData();
+      setExample((old)=>{old.creator=userId;return old})
+        setParam({...param,example:example})
       return () => {};
     }, [])
   )
@@ -90,64 +64,20 @@ const MyInitiated =({navigation})=>{
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={()=>{navigationGo('OrganizationalActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
-  const loadData=()=> {
-    setLoading(true);
-    setPage((old)=>{return 1;});
-    setParam((old)=>{old.page=1;return old;})
-    listRequest(false);
-    setLoading(false)
-  }
+  
   const toSearch = (title)=>{
+    let query=[]
     if(title!=''){
-      setParam((old)=>{
-        old.query = []
-        old.query.push({
-          fieldName:'topic',
-          value:title,
-          operator:'LIKE'
-        })
-        old.page=1;
-        return old;
+      query.push({
+        fieldName:'topic',
+        value:title,
+        operator:'LIKE'
       })
+      setParam({...param,query:query})
     } else{
-      setParam((old)=>{
-        old.query = []
-        old.page=1;
-        return old;
-      })
+      setParam({...param,query:[]})
     }
-    listRequest(false);
   };
-const renderLoadMoreView = () => {
-    return (
-      <View>
-        {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
-          <ActivityIndicator
-            style={styles.indicator}
-            size={"small"}
-            color={"#999"}
-            animating={true}
-          />
-          <Text>加载更多...</Text>
-        </View>
-        {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
-      </View>
-    )
-
-  };
-
-  const loadMoreData = () => {
-    if(hasMoreData){
-      setLoadingMore(true)
-      param.page=page+1;
-      listRequest(true);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
-
   return (
     <View>
       <View>
@@ -163,22 +93,14 @@ const renderLoadMoreView = () => {
           ></SearchInput>
       </View>
 
-      <FlatList style={{marginBottom:90}}
-        data={resultData}
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={{backgroundColor:'white'}}><View style={styles.separator}></View></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-            loadData();
-        }}
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      />
+      <MyListView
+      requsetUrl={Api.party.orglifeList+"?status="}
+      renderItem={renderItem}
+      style={{marginBottom:90}}
+      separatorStyle={styles.separator}
+      param={param}
+      setParam={setParam}
+      ></MyListView>
     </View>
   )
 }

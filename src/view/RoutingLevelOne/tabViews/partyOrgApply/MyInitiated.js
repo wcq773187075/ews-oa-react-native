@@ -9,7 +9,7 @@ import SearchInput from '../../../component/SearchInput';
 import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../../request/api/colorSet';
 import OaPicker from '../../../component/OaPicker';
-import NoData from '../../../component/NoData';
+import MyListView from '../../../component/MyListView';
 
 const MyInitiated = ({ navigation }) => {
   const Item = ({ title }) => {
@@ -34,10 +34,6 @@ const MyInitiated = ({ navigation }) => {
     );
   }
   const [dictList, setDictList] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
-  const [resultData, setResultData] = useState([])
   const [inputValue, setInputValue] = useState('')
   // const [page, setPage]=useState(1)
   let page = 1;
@@ -47,7 +43,7 @@ const MyInitiated = ({ navigation }) => {
     urgencyDegree: '',//紧急程度      
     category: 'hdqj'
   })
-  let param = {
+  const [param,setParam] = useState({
     page: page,
     size: 10,
     query: [{
@@ -64,24 +60,7 @@ const MyInitiated = ({ navigation }) => {
       property: 'created',
       direction: 'ASC'
     }]
-  }
-  const listRequest = (type) => {
-    apiPost(Api.flow.myProcess, param).then((res) => {
-      if (res.data.success) {
-        if (type) {
-          const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 10) setHasMoreData(false)
-          setResultData((old) => { return finalData; });
-        } else {
-          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
-          setResultData((old) => { return res.data.data.result; });
-          console.log('dddddddddddddddddddd' + JSON.stringify(param))
-        }
-      } else {
-        Toast.error("信息获取异常")
-      }
-    })
-  }
+  })
   const getDict = async () => {
     const dicts = await getDictValueList(['partyLeaveType', 'flowStatus', 'urgencyDegree'])
     setDictList(dicts);
@@ -90,7 +69,7 @@ const MyInitiated = ({ navigation }) => {
   useFocusEffect(
     React.useCallback(() => {
       getDict();
-      listRequest();
+      setParam({...param})
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
     }, [])
@@ -108,62 +87,26 @@ const MyInitiated = ({ navigation }) => {
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => { navigationGo(item.id, item.taskId) }}><Item title={item} /></TouchableOpacity>
   );
-  const loadData = () => {
-    setLoading(true);
-    page = 1;
-    listRequest(false);
-    setLoading(false)
-  }
   const toSearch = (title) => {
+    let query=[];
     if (eventType) {
-      param.query.map(pa => {
-        if (pa.fieldName === 'type') {
-          pa.value = eventType
-        }
+      query.push({
+        fieldName:'type',
+        value:eventType,
+        operator:'LIKE'
       })
     }
 
     if (title) {
-      param.query.map(pa => {
-        if (pa.fieldName === 'itemTitle') {
-          pa.value = title
-        }
+      query.push({
+        fieldName:'itemTitle',
+        value:title,
+        operator:'LIKE'
       })
     }
-    param.page = 1
-    listRequest(false);
+    setParam({...param,query:query})
   };
 
-
-  const renderLoadMoreView = () => {
-    return (
-      <View>
-        {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-          <ActivityIndicator
-            style={styles.indicator}
-            size={"small"}
-            color={"#999"}
-            animating={true}
-          />
-          <Text>加载更多...</Text>
-        </View>
-        {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length} />
-      </View>
-    )
-
-  };
-
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      param.page = page + 1;
-      listRequest(true);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
   return (
     <View>
       <View>
@@ -177,53 +120,32 @@ const MyInitiated = ({ navigation }) => {
         ></SearchInput>
       </View>
       <View style={[styles.pickers, Platform.OS == 'ios' && { paddingVertical: 0 }]}>
-        {/* <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
-              setExample((old)=>{old.instanceStatus=text;return old;});
-              param.example=example;
-              toSearch(inputValue)
-            }}></PickerItem>
-          <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
-            setExample((old)=>{old.urgencyDegree=text;return old;});
-            param.example=example
-            toSearch(inputValue)
-          }}></PickerItem>
-          <PickerItem list={dictWithLabel(dictList['partyLeaveType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
-            eventType = text;
-            toSearch(inputValue)
-          }}></PickerItem> */}
         <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text => {
-          setExample((old) => { old.instanceStatus = text; return old; });
-          param.example = example;
-          toSearch(inputValue)
+          setParam({...param,example:{...param.example,instanceStatus: text}})
         }}></OaPicker>
         <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text => {
-          setExample((old) => { old.urgencyDegree = text; return old; });
-          param.example = example
-          toSearch(inputValue)
+          setParam({...param,example:{...param.example,urgencyDegree: text}})
         }}></OaPicker>
         <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['partyLeaveType'])} onChangeText={text => {
           eventType = text;
-          toSearch(inputValue)
+          let query = []
+          query.push({
+            fieldName:'type',
+            value:text,
+            operator:'EQ'
+          })
+          setParam({...param,query:query})
         }}></OaPicker>
-
       </View>
 
-      <FlatList style={{ marginBottom: 150 }}
-        data={resultData}
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={{ backgroundColor: 'white' }}><View style={styles.separator}></View></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      />
+      <MyListView
+      requsetUrl={Api.flow.myProcess}
+      renderItem={renderItem}
+      style={{marginBottom:125}}
+      separatorStyle={styles.separator}
+      param={param}
+      setParam={setParam}
+      ></MyListView>
 
     </View>
   )

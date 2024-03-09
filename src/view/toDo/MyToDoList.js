@@ -122,6 +122,7 @@ const MyToDoList = ({ route, navigation }) => {
   useFocusEffect(
     React.useCallback(() => {
       getDict();
+      setParam({...param, page:1})
     }, [])
   );
 
