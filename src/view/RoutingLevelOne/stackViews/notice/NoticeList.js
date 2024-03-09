@@ -1,69 +1,50 @@
-
+// 校园新闻
 import React, { useState, useEffect } from 'react'
-import { Dimensions, View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { Dimensions, View, FlatList, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
-import { apiPost } from '../../../../request/http';
-import SpliteLine from '../../../component/SpliteLine';
-import BottomLine from '../../../component/BottomLine';
-import Api from '../../../../request/api/Api';
+import MyListView from '../../../component/MyListView';
 import SearchInput from '../../../component/SearchInput';
-import NoData from '../../../component/NoData';
+import Api from '../../../../request/api/Api';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const NoticeList = ({ route, navigation }) => {
 
   const Item = ({ title }) => {
     return (
-      <View style={styles.item}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start',overflow:'hidden' }}>
-      {title.ifTop && <View style={{backgroundColor: "#bf030e", paddingHorizontal: 6, paddingVertical: 3, marginRight: 10, borderRadius: 3, overflow: 'hidden' }}>
-        <Text style={{ color: '#fff',fontStyle:'italic' }}>置顶</Text>
-        </View>}        
-        <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+        <View style={styles.item}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start',overflow:'hidden' }}>
+            {title.ifTop && <View style={{backgroundColor: "#bf030e", paddingHorizontal: 6, paddingVertical: 3, marginRight: 10, borderRadius: 3, overflow: 'hidden' }}>
+              <Text style={{ color: '#fff',fontStyle:'italic' }}>置顶</Text>
+            </View>}
+            <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+          </View>
+          <View style={styles.view}>
+            <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.created}</Text>
+          </View>
         </View>
-        <View style={styles.view}>
-          <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.created}</Text>
-        </View>
-      </View>
     );
   }
-
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
-  const [resultData, setResultData] = useState([])
-  // const [inputValue, setInputValue] = useState('')
-  const [page, setPage] = useState(1)
-  const [query, setQuery] = useState([{
-    "operator": "LIKE",
-    "fieldName": "title",
-    "value": ''
-  }])
-  const updateQuery = (queryTitle) => {
-    console.log('传入参数：',queryTitle)
-    setQuery(prevItems =>
-      prevItems.map(item => {
+  const toSearch = (queryTitle) => {
+    console.log('传入参数：', queryTitle)
+    console.log('传入参数：', param.query)
+   let prevItems =param.query.map(item => {
         return { ...item, value: queryTitle }
       }
       )
-    )     
+      console.log(prevItems)
+    setParam({...param,query:prevItems}
+    )
   }
-
-  useEffect(() => {    
-    setQuery((old) => { old.query = query; return old })
-    console.log('query变化',query)
-  }, [query])
-  useEffect(()=>{
-    setParam((old)=>{
-      old.query = query;
-      return old
-    })
-  },[query])
 
 
   const [param, setParam] = useState({
-    page: page,
+    page: 1,
     size: 10,
-    query: query,
+    query:[{
+      "operator": "LIKE",
+      "fieldName": "title",
+      "value": ''
+    }],
     sorters: [
       {
         "property": "ifTop",
@@ -75,135 +56,40 @@ const NoticeList = ({ route, navigation }) => {
       }
     ],
   })
-
-
-  useEffect(() => {
-    toSearch()
-  }, [])
-
-  const listRequest = (type) => {
-    console.log('请求查询接口：url', Api.notice.noticeList)
-    console.log('请求查询参数：params', param)
-    apiPost(Api.notice.noticeList, param).then((res) => {
-      console.log(res)
-      if (res.data.success) {
-        // console.log('查询结果：', res.data.data.result)
-        if (type) {
-          const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 10) setHasMoreData(false)
-          setResultData((old) => { return finalData; });
-        } else {
-          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
-          setResultData((old) => { return res.data.data.result; });
-        }
-      } else {
-        Alert.alert("信息获取异常")
-      }
-      // console.log('查询参数：example', example)
-      console.log('查询参数：param', param)
-    })
-  }
-
-  useEffect(() => {
-    listRequest();
-  }, [])
-
-  // useEffect(() => {
-  //   setParam((old) => { old.example = example; return old })
-  // }, [example])
-
   const renderItem = ({ item }) => (
-    // <TouchableOpacity onPress={() => onItemPress(item)}>
-    //   <Item title={item} />
-    // </TouchableOpacity>
+      // <TouchableOpacity onPress={() => onItemPress(item)}>
+      //   <Item title={item} />
+      // </TouchableOpacity>
 
-    <TouchableOpacity onPress={() => {
-      navigation.navigate('NoticeDetail', {
-        id: item.id,
-      })
-    }} >
-      <Item title={item} />
-    </TouchableOpacity>
+      <TouchableOpacity onPress={() => {
+        navigation.navigate('NoticeDetail', {
+          id: item.id,
+        })
+      }} >
+        <Item title={item} />
+      </TouchableOpacity>
 
   );
-  const loadData = () => {
-    setLoading(true);
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-    listRequest(false);
-    setLoading(false)
-    setHasMoreData(true)
-  }
-
-  const toSearch = () => {
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-    listRequest(false);
-
-  };
-  const renderLoadMoreView = () => {
-    return <View>
-      {/* 加载更多 */}
-      <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-        <ActivityIndicator
-          style={styles.indicator}
-          size={"small"}
-          color={"#999"}
-          animating={true}
-        />
-        <Text>加载更多...</Text>
-      </View>
-      {/* 没有更多了 */}
-      <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
-
-    </View>
-  }
-
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      param.page = page + 1;
-      listRequest(true);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
-
   return (
-    <View style={{flex:1}}>
-
+    <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <SearchInput onSubmitEditing={() => {
-            toSearch();
-          }}
-          // setQuery({...query,value:inputValue})
-          onChangeText={(inputValue) => {console.log(inputValue);updateQuery(inputValue)} }></SearchInput>
+        // toSearch();
+      }}
+        // setQuery({...query,value:inputValue})
+        onChangeText={(inputValue) => { console.log(inputValue); toSearch(inputValue) }}></SearchInput>
 
-      <FlatList
-        style={styles.flatListBox}
-        data={resultData}
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={{ backgroundColor: 'white' }}><SpliteLine style={styles.separator}></SpliteLine></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        // onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      />
-    </View>
+<MyListView
+style={styles.flatListBox}
+separatorStyle={styles.separator}
+renderItem={renderItem}
+setParam={setParam}
+param={param}
+requsetUrl={Api.notice.noticeList}
+>
+</MyListView>
+    </SafeAreaView>
   )
 }
-
-
-
-
-
 
 const styles = StyleSheet.create({
   search: {
@@ -223,8 +109,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   flatListBox: {
-    flex:1,
-    marginBottom:10
+    flex: 1,
+    marginBottom: 10
   },
   item: {
     backgroundColor: 'white',
@@ -232,7 +118,7 @@ const styles = StyleSheet.create({
     height: 90
   },
   title: {
-    flex:1,
+    flex: 1,
     fontSize: 16,
     color: '#101010'
   },

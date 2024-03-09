@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { apiPost } from '../../request/http';
 import { useToast } from 'react-native-toast-hybrid';
 import BottomLine from './BottomLine';
+import { debounce } from '../../utils';
 
 const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle}) => {
     const [data, setData] = useState([]);
@@ -12,6 +13,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
     const toast = useToast()
       useEffect(() => {
         setParam({...param,page:1})
+        param.page=1
         fetchData(true)
         console.log('load search')
       }, [param.example,param.query]);
@@ -19,29 +21,33 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
     const loadMoreData = () => {
         if (hasMoreData) {
           setLoadingMore(true)
-          setParam({...param,page:param.page+1})
+          console.log("===",param.page)
+         setParam({...param,page:param.page+1})
+         param.page=param.page+1
+        console.log("===",param.page)
           console.log("===more data==");
           fetchData(false);
           setLoadingMore(false)
-          setHasMoreData(false)
+        //   setHasMoreData(false)
         }
       }
 
       const refreshData = () => {
         setLoading(true);
         setParam({...param,page:1})
+        param.page=1;
         console.log("=====load====", param);
         fetchData(true);
         setLoading(false)
-        setHasMoreData(false)
+        // setHasMoreData(false)
       }
 
     const fetchData =async (isFirst) => {
         if (isFirst) {
-          toast.loading('努力加载中');
+          toast.loading('努力加载中'); 
           setData([]);
         }
-        console.log('param:',param)
+        console.log('param',param)
        const res= await apiPost(requsetUrl,param);
           toast.hide();
           console.log(res.data)
@@ -54,13 +60,14 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
             } else {
             finalData=res.data.data.result;
             }
-            finalData.length<total?setHasMoreData(true):setHasMoreData(false)
-            setData([...finalData]);
-           console.log('ddddd',res.data.data.length)
+            console.log("length:",finalData.length+"---"+total+"---"+data.length)
+            res.data.data.result<param.size?setHasMoreData(true):setHasMoreData(false)
+            setData(finalData);
+           console.log('ddddd',res.data.data.result.length)
           } else {
             Alert.alert("信息获取异常")
           }
-
+       
       }
 
     const renderLoadMoreView = () => {
@@ -77,7 +84,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
           </View>
           {/* 没有更多了 */}
           <BottomLine hasMoreData={hasMoreData} dataLength={data.length} />
-
+    
         </View>
       };
 
@@ -92,9 +99,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
       }}
     //下拉刷新
     refreshing={loading}
-    onRefresh={() => {
-        refreshData();
-    }}
+    onRefresh={() => {debounce(refreshData(),1000);}}
     // onPress={(item) => onItemPress(item)} // 设置 onPress 属性
     //上拉加载
     ListFooterComponent={() => renderLoadMoreView()}

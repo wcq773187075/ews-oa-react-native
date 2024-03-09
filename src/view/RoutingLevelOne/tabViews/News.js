@@ -8,24 +8,16 @@ import { apiGet, apiPost } from '../../../request/http';
 import { format } from 'date-fns';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
+import MyListView from '../../component/MyListView';
 export default function News({ navigation, route }) {
 
   const [param, setParam] = useState({
     page: 1,
     size: 2,
-    query: [
-
-    ]
+    query: []
   })
 
   const { setNoRead } = useContext(route.params.AppContext);
-
-
-  useEffect(() => {
-    fetchData(true)
-  }, []);
-
-
 
   const onItemPress = (item) => {
 
@@ -105,32 +97,19 @@ export default function News({ navigation, route }) {
           </TouchableOpacity>
         })
       }
-
-
-
     </View>
 
   );
   return (
     <View style={{ flex: 1 }}>
-      {/* <FlatList
-        style={{ marginBottom: 10, marginTop: 10, flex: 1 }}
-        data={data}
-        renderItem={renderItem}
-        keyExtractor={item => item.date}
-        ItemSeparatorComponent={() => {
-          return <View style={{ height: 10, backgroundColor: '#f0f0f0' }}></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        // onPress={(item) => onItemPress(item)} // 设置 onPress 属性
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => {loadMoreData()}}
-      /> */}
+      <MyListView
+       style={{ marginBottom: 10, marginTop: 10, flex: 1 }}
+       renderItem={renderItem}
+       separatorStyle={{ height: 10, backgroundColor: '#f0f0f0' }}
+       param={param}
+       setParam={setParam}
+       requsetUrl={Api.message.list}
+      ></MyListView>
     </View>
   );
 }

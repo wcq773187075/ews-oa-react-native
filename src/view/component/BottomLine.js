@@ -3,7 +3,7 @@ import React from 'react'
 import NoData from './NoData'
 
 const BottomLine = ({ hasMoreData, dataLength }) => {
-  console.log('dataLength',dataLength)
+  // console.log('dataLength',dataLength)
   return (
     <View>
       {(dataLength!=undefined&&dataLength===0)&&<NoData></NoData>}
