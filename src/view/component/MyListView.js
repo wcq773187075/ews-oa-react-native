@@ -41,6 +41,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
           toast.loading('努力加载中'); 
           setData([]);
         }
+        console.log('222222222222222222222'+JSON.stringify(param))
        const res= await apiPost(requsetUrl,param);
           toast.hide();
           console.log(res.data)

@@ -46,7 +46,8 @@ const MyInitiated =({navigation})=>{
     React.useCallback(() => {
       // 返回一个清理函数，这里不需要所以返回空函数
       async function fetchData(){
-        await getUserInfo();
+        let userInfo = await Storage.get('userInfo')
+        userId = userInfo.username;
       }  
       fetchData();
       setExample((old)=>{old.creator=userId;return old})
