@@ -2,7 +2,6 @@
 import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, Dimensions, Image } from 'react-native';
 import Button from '../../component/Button';
 import { useContext, useEffect, useState } from 'react';
-import BottomLine from '../../component/BottomLine';
 import SpliteLine from '../../component/SpliteLine';
 import Api from '../../../request/api/Api';
 import { apiGet, apiPost } from '../../../request/http';
@@ -11,9 +10,6 @@ import Toast, { useToast } from 'react-native-toast-hybrid';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 export default function News({ navigation, route }) {
 
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
   const [param, setParam] = useState({
     page: 1,
     size: 2,
@@ -23,66 +19,14 @@ export default function News({ navigation, route }) {
   })
 
   const { setNoRead } = useContext(route.params.AppContext);
-  const [data, setData] = useState([]);
-  const toast = useToast()
+
 
   useEffect(() => {
     fetchData(true)
   }, []);
 
-  const fetchData = (isFirst) => {
-
-    // if(isFirst&&param.page!=1){
-    //   return;
-    // }
-    console.log(Api.message.list + '?page=' + param.page + "&size=" + param.size);
-    if (isFirst) { 
-      toast.loading('努力加载中'); 
-      setData([]);
-    }
-    apiGet(Api.message.list + '?page=' + param.page + "&size=" + param.size).then((res) => {
-      toast.hide();
-      console.log(res.data)
-      if (res.data.success) {
-        if (!isFirst) {
-          const finalData = data.concat(res.data.data)
-          console.log(finalData)
-          setData([...finalData]);
-        } else {
-          setData(res.data.data);
-        }
-       console.log('ddddd',res.data.data.length)
-      } else {
-        Alert.alert("信息获取异常")
-      }
-    }).catch(() => {
-      toast.hide();
-      //Alert.alert("信息获取异常")
-    });
-  }
 
 
-
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      // param.page = page + 1;
-      setParam({...param,page:param.page+1})
-      console.log("=====");
-      fetchData(false);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
-  const loadData = () => {
-    setLoading(true);
-    // setParam({...param,page:1})
-    setParam({...param,page:1})
-    console.log("=====load====", param);
-    fetchData(true);
-    setLoading(false)
-    setHasMoreData(true)
-  }
   const onItemPress = (item) => {
 
     console.log('item', item)
@@ -98,9 +42,7 @@ export default function News({ navigation, route }) {
               setNoRead(res.data.data);
             }
           });
-
         }
-
       });
     }
     console.log("id:" + item.data.processInstanceId + ",taskId:" + item.data.taskId)
@@ -130,23 +72,7 @@ export default function News({ navigation, route }) {
     // 在这里处理点击事件
 
   };
-  const renderLoadMoreView = () => {
-    return <View>
-      {/* 加载更多 */}
-      <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-        <ActivityIndicator
-          style={styles.indicator}
-          size={"small"}
-          color={"#999"}
-          animating={true}
-        />
-        <Text>加载更多...</Text>
-      </View>
-      {/* 没有更多了 */}
-      <BottomLine hasMoreData={hasMoreData} dataLength={data.length} />
 
-    </View>
-  };
   const renderItem = ({ item }) => (
     <View key={item.date} style={{ backgroundColor: 'white' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 15 }} >
@@ -187,7 +113,7 @@ export default function News({ navigation, route }) {
   );
   return (
     <View style={{ flex: 1 }}>
-      <FlatList
+      {/* <FlatList
         style={{ marginBottom: 10, marginTop: 10, flex: 1 }}
         data={data}
         renderItem={renderItem}
@@ -204,7 +130,7 @@ export default function News({ navigation, route }) {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => {loadMoreData()}}
-      />
+      /> */}
     </View>
   );
 }

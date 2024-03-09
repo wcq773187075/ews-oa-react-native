@@ -1,25 +1,14 @@
 // 代办事项-列表
 import React, { useContext, useEffect, useState } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
-import BottomLine from '../component/BottomLine';
+import { View, StyleSheet, Text, Dimensions, TouchableOpacity } from 'react-native';
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict';
 import Api from '../../request/api/Api';
-import { apiGet, apiPost } from '../../request/http';
 import PickerItem from '../component/PickerItem';
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
-import NoData from '../component/NoData';
+import MyListView from '../component/MyListView';
 
 const MyToDoList = ({ route, navigation }) => {
 
-  const [isNeedRefresh, setIsNeedRefresh] = useState(false)
-
-  // console.log('返回的参数----：',route.params.isControlBack)
-  // setIsNeedRefresh(route.params.isControlBack)
-
-  // useFocusEffect(()=>{
-  //   getDict();
-  //   listRequest();
-  // },[route.params.isControlBack])
 
 
   const Item = ({ title }) => {
@@ -83,11 +72,6 @@ const MyToDoList = ({ route, navigation }) => {
   }
 
   const [dictList, setDictList] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(false)
-  const [resultData, setResultData] = useState([])
-  const [inputValue, setInputValue] = useState('')
   const [page, setPage] = useState(1)
   const [example, setExample] = useState({
     itemTitle: '',//标题
@@ -113,37 +97,17 @@ const MyToDoList = ({ route, navigation }) => {
     // console.log(11111,route.params);
     if (route.params) {
       // const inputStr  = route.params.inputStr;
-      // console.log('子页面收到的：', inputStr)
-      if (example.itemTitle != inputStr) {
-        setExample({ ...example, itemTitle: inputStr })
-        setParam((old) => { old.example = example; return old })
+      console.log('子页面收到的：', inputStr+"=="+example.itemTitle)
+      // if (example.itemTitle != inputStr) {
+        // setExample({ ...example, itemTitle: inputStr })
+        setParam({...param,example:{...param.example,itemTitle: inputStr}})
         // setParam((old) => { old.page = 1; return old; })
         toSearch()
-      }
+      // }
     }
   }, [inputStr])
 
-  // setExample({...example,category:''})
-  const listRequest = (type) => {
-    // console.log('请求查询参数：params', param)
-    apiPost(Api.todo.list, param).then((res) => {
-      if (res.data.success) {
-        // console.log('查询结果：', res.data.data.result)
-        if (type) {
-          const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 10) setHasMoreData(false)
-          setResultData((old) => { return finalData; });
-        } else {
-          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
-          setResultData((old) => { return res.data.data.result; });
-        }
-      } else {
-        Alert.alert("信息获取异常")
-      }
-      // console.log('查询参数：example', example)
-      // console.log('查询参数：param', param)
-    })
-  }
+
 
   const getDict = async () => {
     const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
@@ -152,15 +116,12 @@ const MyToDoList = ({ route, navigation }) => {
 
   useEffect(() => {
     getDict();
-    listRequest();
+
   }, [])
-
-
 
   useFocusEffect(
     React.useCallback(() => {
       getDict();
-      listRequest();
     }, [])
   );
 
@@ -184,52 +145,14 @@ const MyToDoList = ({ route, navigation }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-  const loadData = () => {
-    setLoading(true);
-    setPage((old) => { return 1; });
-    setParam((old) => { old.page = 1; return old; })
-    listRequest(false);
-    setLoading(false)
-    setHasMoreData(false)
-  }
+
 
   const toSearch = () => {
     setPage((old) => { return 1; });
     setParam((old) => { old.page = 1; return old; })
-    listRequest(false);
-
   };
 
-  const renderLoadMoreView = () => {
-    return (
-      <View>
-        {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-          <ActivityIndicator
-            style={styles.indicator}
-            size={"small"}
-            color={"#999"}
-            animating={true}
-          />
-          <Text>加载更多...</Text>
-        </View>
-        {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
 
-      </View>
-    )
-
-  };
-
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      param.page = page + 1;
-      listRequest(true);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
 
 
   return (
@@ -245,18 +168,28 @@ const MyToDoList = ({ route, navigation }) => {
       <View style={[styles.pickers]}>
         {/* setExample({ ...example, instanceStatus: text }); */}
         {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
-        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态'  fontSize={14}  placeholder='审批状态' onChangeText={text => {
-          setExample({ ...example, instanceStatus: text }); toSearch()
+        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态'  content={param.example.instanceStatus}  fontSize={14}  placeholder='审批状态' onChangeText={text => {
+           setParam({...param,example:{...param.example,instanceStatus: text}})
+          // toSearch()
         }}></PickerItem>
-        <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型'  fontSize={14} placeholder='事项类型' onChangeText={text => {
-          setExample({ ...example, category: text }); toSearch()
+        <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型'  content={param.example.category}  fontSize={14} placeholder='事项类型' onChangeText={text => {
+           setParam({...param,example:{...param.example, category: text}})
+          // setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
-        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'  fontSize={14}  placeholder='紧急程度' onChangeText={text => {
-          setExample({ ...example, urgencyDegree: text }); toSearch()
+        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'   content={param.example.urgencyDegree} fontSize={14}  placeholder='紧急程度' onChangeText={text => {
+           setParam({...param,example:{...param.example, urgencyDegree: text}})
         }}></PickerItem>
       </View>
       
-      <FlatList
+      <MyListView
+      requsetUrl={Api.todo.list}
+      renderItem={renderItem}
+      style={styles.flatListBox}
+      separatorStyle={styles.separator}
+      param={param}
+      setParam={setParam}
+      ></MyListView>
+      {/* <FlatList
         style={styles.flatListBox}
         data={resultData}
         renderItem={renderItem}
@@ -272,7 +205,7 @@ const MyToDoList = ({ route, navigation }) => {
         //上拉加载
         ListFooterComponent={() => renderLoadMoreView()}
         onEndReached={() => loadMoreData()}
-      />
+      /> */}
 
     </View>
   )

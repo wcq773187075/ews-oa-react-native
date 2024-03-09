@@ -58,12 +58,13 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
                         <View style={{ position: 'absolute', width, height, backgroundColor: 'rgba(0,0,0,.5)' }} />
                         <View style={[pickerStyles.centeredView]}>
                             <View style={pickerStyles.modalView}>
-                                <View style={{ borderBottomWidth: 1, borderBottomColor: '#EAEAEA', paddingLeft: 30 }}>
-                                    <TouchableOpacity onPress={() => {
-                                        onChangeText(null)
+                                <View style={{ borderBottomWidth: 1, borderBottomColor: '#EAEAEA'}}>
+                                    <TouchableOpacity style={{paddingTop:20,paddingLeft:30,borderTopLeftRadius:15,borderTopRightRadius:15 }} onPress={() => {
+                                       
                                         setPickerContent(placeholder)
                                         setPickerShow(false)
                                         setPickerColor('#ccc')
+                                        onChangeText(null)
                                     }}>
                                         <Text style={{ fontSize: 18, marginBottom: 10, color: '#ccc' }}>{placeholder}</Text>
                                     </TouchableOpacity>
@@ -94,7 +95,7 @@ const pickerStyles = StyleSheet.create({
         margin: 1,
         backgroundColor: "white",
         borderRadius: 15,
-        paddingTop: 20,
+        paddingTop: 0,
         paddingBottom: 20,
         //   alignItems: 'flex-start',
         //   shadowColor: "#000",
