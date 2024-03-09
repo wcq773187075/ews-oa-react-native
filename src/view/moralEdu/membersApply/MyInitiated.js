@@ -1,15 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
-import BottomLine from '../../component/BottomLine';
-import { apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import { useFocusEffect } from '@react-navigation/native';
 import SearchInput from '../../component/SearchInput';
-import Toast from 'react-native-toast-hybrid';
+
 import { getColor } from '../../../request/api/colorSet';
 import OaPicker from '../../component/OaPicker';
-import NoData from '../../component/NoData';
 import MyListView from '../../component/MyListView';
 
 

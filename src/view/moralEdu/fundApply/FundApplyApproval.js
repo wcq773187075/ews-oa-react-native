@@ -9,12 +9,13 @@ import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../request/api/colorSet';
 import OaPicker from '../../component/OaPicker';
 import NoData from '../../component/NoData';
+import MyListView from '../../component/MyListView';
 
 
 const FundApplyApproval = ({ route, navigation }) => {
 
   const Item = ({ title }) => {
-  const color = getColor(title,dictList)
+    const color = getColor(title, dictList)
     return (
       <View style={styles.item}>
         <View style={styles.titleBox}>
@@ -26,77 +27,59 @@ const FundApplyApproval = ({ route, navigation }) => {
         <View style={styles.view}>
           <Text style={styles.word}>申请类型：资助申请</Text>
           <View style={styles.content}>
-              <Text style={styles.word}>申请时间：{title.created}</Text>
-              <Text style={{fontSize:14, color:color.stateColor}}>{getDictName(dictList['flowStatus'],title.processVars.flowStatus)}</Text>
+            <Text style={styles.word}>申请时间：{title.created}</Text>
+            <Text style={{ fontSize: 14, color: color.stateColor }}>{getDictName(dictList['flowStatus'], title.processVars.flowStatus)}</Text>
           </View>
         </View>
-  
+
       </View>
     );
   }
 
   const [dictList, setDictList] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData, setHasMoreData] = useState(true)
-  const [resultData, setResultData] = useState([])
-  const [inputValue, setInputValue] = useState('')
-  let page=1;
-  let tabType = ''
-  const [example,setExample]=useState({
-    instanceStatus: '',//审批状态
-    category: 'zjzz',//事项类型
-    urgencyDegree: '',//紧急程度      
-  })
-  let param={
-    page: page,
+  const [url, setUrl] = useState('')
+  const [param, setParam] = useState({
+    page: 1,
     size: 10,
     query: [{
-      fieldName:'itemTitle',
-      value:null,
-      operator:'LIKE'
+      fieldName: 'itemTitle',
+      value: null,
+      operator: 'LIKE'
     }],
-    example: example
-  }
+    example: {
+      instanceStatus: '',//审批状态
+      urgencyDegree: '',//紧急程度
+      category: 'zjzz'
+    },
+    sorters: [{
+      property: 'created',
+      direction: 'DESC'
+    }]
+  })
 
   const { inputStr } = useContext(route.params.SearchContext);
-  useEffect(()=>{
-    console.log(11111,route.params);
-    if(route.params){
-        // const inputStr  = route.params.inputStr;
-        console.log('子页面收到的：', inputStr)
-        toSearch()
-    }    
-  },[inputStr])
-
-  const listRequest = (type) => {
+  useEffect(() => {
+    getDict();
     tabType = route.params.title;
     let url = '';
-    if(tabType=='待处理'){
+    if (tabType == '待处理') {
       url = Api.todo.list;
-    } else if(tabType=='已处理'){
+    } else if (tabType == '已处理') {
       url = Api.todo.listComplete;
-    } else if(tabType=='抄送我'){
+    } else if (tabType == '抄送我') {
       url = Api.todo.listCopy;
     }
-    apiPost(url, param).then((res) => {
-      if (res.data.success) {
-        if (type) {
-          const finalData = resultData.concat(res.data.data.result)
-          if (finalData.length < 10) setHasMoreData(false)
-          setResultData((old) => { return finalData; });
-        } else {
-          if (res.data.data.total > 10) { setHasMoreData(true) } else { setHasMoreData(false) }
-          setResultData((old) => { return res.data.data.result; });
-        }
-      } else {
-        Toast.error("信息获取异常")
-      }
-    })
-  }
-
+    setUrl(url);
+    console.log(11111, route.params);
+    // if (route.params) {
+      // const inputStr  = route.params.inputStr;
+      console.log('子页面收到的：', inputStr)
+      toSearch(inputStr)
+    // }
+  }, [inputStr])
   const getDict = async () => {
-    const dicts = await getDictValueList(["partyStudyType", "urgencyDegree", "flowStatus","fundType"])
+
+    const dicts = await getDictValueList(["partyStudyType", "urgencyDegree", "flowStatus", "fundType"])
     setDictList(dicts);
   }
 
@@ -105,17 +88,54 @@ const FundApplyApproval = ({ route, navigation }) => {
   //   getDict();
   //   listRequest();
   // }, [])
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     tabType = route.params.title;
+  //     let url = '';
+  //     if (tabType == '待处理') {
+  //       url = Api.todo.list;
+  //     } else if (tabType == '已处理') {
+  //       url = Api.todo.listComplete;
+  //     } else if (tabType == '抄送我') {
+  //       url = Api.todo.listCopy;
+  //     }
+  //     setUrl(url);
+  //     getDict();
+  //     setParam({
+  //       page: 1,
+  //       size: 10,
+  //       query: [{
+  //         fieldName: 'itemTitle',
+  //         value: null,
+  //         operator: 'LIKE'
+  //       }],
+  //       example: {
+  //         instanceStatus: '',//审批状态
+  //         urgencyDegree: '',//紧急程度
+  //         category: 'wxwc'
+  //       },
+  //       sorters: [{
+  //         property: 'created',
+  //         direction: 'DESC'
+  //       }]
+  //     })
+  //     // 返回一个清理函数，这里不需要所以返回空函数
+  //     return () => { };
+  //   }, [])
+  // )
 
-  useFocusEffect(
-    React.useCallback(() => {
-      tabType = route.params.title;
-      getDict();
-      listRequest();
-      // 返回一个清理函数，这里不需要所以返回空函数
-      return () => {};
-    }, [])
-  )
+  const toSearch = (title) => {
+    let query = [];
+    if (title) {
+      query.push({
+        fieldName: 'itemTitle',
+        value: title,
+        operator: 'LIKE'
+      })
+    }
+    setParam({ ...param, query: query })
 
+  }
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
@@ -142,102 +162,36 @@ const FundApplyApproval = ({ route, navigation }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-  const loadData = () => {
-    setLoading(true);
-    page=1;
-    listRequest(false);
-    setLoading(false)
-    setHasMoreData(true)
-  }
-
-  const toSearch = () => {
-    if(inputStr){
-      param.query.map(pa=>{
-        if(pa.fieldName==='itemTitle'){
-          pa.value=inputStr
-        }})
-    } 
-      param.page=1
-    listRequest(false);
-}
-  const renderLoadMoreView = () => {
-    return (
-      <View>
-        {/* 加载更多 */}
-        <View style={[{ alignItems: 'center' }, { display: hasMoreData && loadingMore ? 'flex' : 'none' }]} >
-          <ActivityIndicator
-            style={styles.indicator}
-            size={"small"}
-            color={"#999"}
-            animating={true}
-          />
-          <Text>加载更多...</Text>
-        </View>
-        {/* 没有更多了 */}
-        <BottomLine hasMoreData={hasMoreData} dataLength={resultData.length}/>
-
-      </View>
-    )
-
-  };
-
-  const loadMoreData = () => {
-    if (hasMoreData) {
-      setLoadingMore(true)
-      param.page = page + 1;
-      listRequest(true);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
-
 
   return (
-
     <View>
-        <View style={[styles.pickers]}>
-        <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text=>{
-            setExample((old)=>{old.instanceStatus=text;return old;});
-            param.example=example;
-            toSearch(inputValue)
-          }}></OaPicker>
-          <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text=>{
-            setExample((old)=>{old.urgencyDegree=text;return old;});
-            param.example=example
-            toSearch(inputValue)
-          }}></OaPicker>
-          <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['fundType'])} onChangeText={text=>{
-            setExample((old)=>{old.urgencyDegree=text;return old;});
-            if(text){
-              toSearch(inputValue)
-            }
-          }}></OaPicker>
-      </View>
-      
-      <FlatList
-        style={styles.flatListBox}
-        data={resultData}
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      />
+      <View style={[styles.pickers]}>
+        <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text => {
 
+          setParam({ ...param, example: { ...param.example, instanceStatus: text } })
+          // param.example = example;
+          // toSearch(inputValue)
+        }}></OaPicker>
+        <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text => {
+          setParam({ ...param, example: { ...param.example, urgencyDegree: text } })
+        }}></OaPicker>
+        <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['noonBreakType'])} onChangeText={text => {
+          setParam({ ...param, example: { ...param.example, category: text } })
+        }}></OaPicker>
+      </View>
+
+
+      {url != '' && <MyListView
+        style={styles.flatListBox}
+        renderItem={renderItem}
+        separatorStyle={styles.separator}
+        param={param}
+        setParam={setParam}
+        requsetUrl={url}
+
+      ></MyListView>}
     </View>
   )
-  // -----------
-
-
-
 
 }
 
