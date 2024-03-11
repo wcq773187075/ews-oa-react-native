@@ -65,7 +65,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
             setData(finalData);
            console.log('ddddd',res.data.data.result.length)
           } else {
-            Alert.alert("信息获取异常")
+            Alert.alert('提示',"信息获取异常")
           }
        
       }

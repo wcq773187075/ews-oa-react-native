@@ -21,7 +21,7 @@ export default function AddressBook({ navigation }) {
         console.log('通讯录：', JSON.stringify(res.data.data))
         setCallData(res.data.data)
       } else {
-        Alert.alert(res.data.msg)
+        Alert.alert('提示',res.data.msg)
       }
     })
   }

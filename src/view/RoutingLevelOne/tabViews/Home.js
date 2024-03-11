@@ -355,7 +355,7 @@ export default function Home({ navigation, route }) {
         setCommonList(res.data.data.result)
         // console.log('常用', res.data.data.result)
       } else {
-        Alert.alert(res.data.msg)
+        Alert.alert('提示',res.data.msg)
       }
     })
   }

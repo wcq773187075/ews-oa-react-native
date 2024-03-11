@@ -41,7 +41,7 @@ export default function RelationApplyFor({navigation,route}) {
         })
         setDataArray(datas);
       } else{
-        Alert.alert(res.data.msg)
+        Alert.alert('提示',res.data.msg)
       }
   }
   // 初始化页面

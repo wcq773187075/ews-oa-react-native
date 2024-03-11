@@ -35,7 +35,7 @@ export default class DetailItem extends Component {
         if (await Linking.canOpenURL(url)) {  
           await Linking.openURL(url);  
         } else {  
-          Alert.alert('无法拨打电话，请检查电话号码或设备支持');  
+          Alert.alert('提示','无法拨打电话，请检查电话号码或设备支持');  
         }  
       }
 

@@ -55,7 +55,7 @@ const MEActiveList = ({navigation}) => {
         //   return old;
         // })
       } else{
-        Alert.alert("信息获取异常")
+        Alert.alert('提示',"信息获取异常")
       }
     })  
   }

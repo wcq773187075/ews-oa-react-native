@@ -160,7 +160,7 @@ export default function NoonBreakDetail({ navigation }) {
         transparent={true}
         visible={modalCancelVisible}
         onRequestClose={() => {
-          Alert.alert("Modal has been closed.");
+          // Alert.alert("Modal has been closed.");
           setModalPassVisible(!modalCancelVisible);
         }}
       >
@@ -203,7 +203,7 @@ export default function NoonBreakDetail({ navigation }) {
         transparent={true}
         visible={modalPassVisible}
         onRequestClose={() => {
-          Alert.alert("Modal has been closed.");
+          // Alert.alert("Modal has been closed.");
           setModalPassVisible(!modalPassVisible);
         }}
       >

@@ -104,7 +104,7 @@ export default function AddressBook({navigation,route}) {
       return item.selected == true
     })
     if(!selectedUser){
-      Alert.alert('请选择人员');
+      Alert.alert('提示','请选择人员');
       return false
     }
     

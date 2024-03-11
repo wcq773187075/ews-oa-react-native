@@ -21,7 +21,7 @@ export default function SelectPersonnelCommonSearch({ navigation,route }) {
         console.log('通讯录查询结果：', JSON.stringify(res.data.data))
         setCallData(res.data.data)
       } else {
-        Alert.alert(res.data.msg)
+        Alert.alert('提示',res.data.msg)
       }
     })
   }

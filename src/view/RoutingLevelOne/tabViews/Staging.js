@@ -22,7 +22,7 @@ export default function Staging({ navigation }) {
         // setAllList(res.data.data)
         console.log('全部', JSON.stringify(res.data.data))
       } else {
-        Alert.alert(res.data.msg)
+        Alert.alert('提示',res.data.msg)
       }
     })
   }
@@ -48,7 +48,7 @@ export default function Staging({ navigation }) {
         setCommonList(res.data.data.result)
         console.log('常用', res.data.data.result)
       } else {
-        Alert.alert(res.data.msg)
+        Alert.alert('提示',res.data.msg)
       }
     })
   }
@@ -67,7 +67,7 @@ export default function Staging({ navigation }) {
         //   },
         // ]);
       } else {
-        Alert.alert(res.data.msg)
+        Alert.alert('提示',res.data.msg)
       }
     })
   }

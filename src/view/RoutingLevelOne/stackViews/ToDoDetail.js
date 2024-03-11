@@ -215,7 +215,7 @@ export default function ToDoDetail({ navigation, route }) {
         transparent={true}
         visible={modalCancelVisible}
         onRequestClose={() => {
-          Alert.alert("Modal has been closed.");
+          // Alert.alert("Modal has been closed.");
           setModalPassVisible(!modalCancelVisible);
         }}
       >
@@ -258,7 +258,7 @@ export default function ToDoDetail({ navigation, route }) {
         transparent={true}
         visible={modalPassVisible}
         onRequestClose={() => {
-          Alert.alert("Modal has been closed.");
+          // Alert.alert("Modal has been closed.");
           setModalPassVisible(!modalPassVisible);
         }}
       >

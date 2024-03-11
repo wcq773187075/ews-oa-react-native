@@ -21,7 +21,7 @@ const GraduateDetail = ({ route }) => {
             if (res.data.success) {
                 setData(res.data.data);
             } else {
-                Alert.alert("信息获取异常")
+                Alert.alert('提示',"信息获取异常")
             }
         })
 

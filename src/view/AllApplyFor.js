@@ -22,7 +22,7 @@ const AllApplyFor = ({navigation}) => {
                 setAllList(res.data.data)
                 console.log('全部申请应用：', JSON.stringify(res.data.data))
             } else {
-                Alert.alert(res.data.msg)
+                Alert.alert('提示',res.data.msg)
             }
         })
     }
