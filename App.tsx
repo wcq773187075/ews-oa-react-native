@@ -207,7 +207,7 @@ function App() {
           // 在异步操作完成后设置相应的状态变量
           setIsLoggedIn(isLoggedIn);
           setIsLoading(false);
-        }else{
+        } else {
           setIsLoading(false);
           setIsLoggedIn(false);
         }
@@ -970,38 +970,45 @@ function App() {
     var versionInfo = await apiGet(Api.appVersion)
     console.log(versionInfo.data)
     if (versionInfo.data.success && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
-      const android = RNFetchBlob.android;
-      //配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
-      RNFetchBlob.config({
-        fileCache: true,
-        appendExt: 'apk',
-        path: `${RNFetchBlob.fs.dirs.DownloadDir}/update.apk`,
-        addAndroidDownloads: {
-          useDownloadManager: true,
-          title: '智慧校园版本更新',
-          description: '请及时更新到最新版本！',
-          mime: 'application/vnd.android.package-archive',
-          path: `${RNFetchBlob.fs.dirs.DownloadDir}/app_update.apk`,
-          mediaScannable: true,
-          notification: true
-        }
-      }).fetch(
-        'GET',
-        "https://oadev.ewsoftware.cn/app/app-release.apk", //apk下载地址
-      ).progress({ interval: 250 }, (received, total) => {
-        // setpercent(received / total)// 下载进度
-      }).then(res => {
-        // setpercent(100)
-        //下载成功后自动打开安装已下载apk文件
-        console.log('安装包准备就绪');
-        android.actionViewIntent(
-          res.path(),
-          'application/vnd.android.package-archive'
-        );
-      }).catch((err) => {
-        console.log('err', err);
-
-      })
+      Alert.alert('版本更新', versionInfo.data.description, [
+        {
+          text: '确定',
+          onPress: () => {
+            const android = RNFetchBlob.android;
+            //配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
+            RNFetchBlob.config({
+              fileCache: true,
+              appendExt: 'apk',
+              path: `${RNFetchBlob.fs.dirs.DownloadDir}/update.apk`,
+              addAndroidDownloads: {
+                useDownloadManager: true,
+                title: '智慧校园版本更新',
+                description: '请及时更新到最新版本！',
+                mime: 'application/vnd.android.package-archive',
+                path: `${RNFetchBlob.fs.dirs.DownloadDir}/app_update.apk`,
+                mediaScannable: true,
+                notification: true
+              }
+            }).fetch(
+              'GET',
+              "https://oadev.ewsoftware.cn/app/app-release.apk", //apk下载地址
+            ).progress({ interval: 250 }, (received, total) => {
+              // setpercent(received / total)// 下载进度
+            }).then(res => {
+              // setpercent(100)
+              //下载成功后自动打开安装已下载apk文件
+              console.log('安装包准备就绪');
+              android.actionViewIntent(
+                res.path(),
+                'application/vnd.android.package-archive'
+              );
+            }).catch((err) => {
+              console.log('err', err);
+            })
+          },
+          style: 'default',
+        },
+      ])
     }
   }
 
