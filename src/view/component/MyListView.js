@@ -60,8 +60,9 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
             } else {
             finalData=res.data.data.result;
             }
-            console.log("length:",finalData.length+"---"+total+"---"+data.length)
-            res.data.data.result<param.size?setHasMoreData(true):setHasMoreData(false)
+            // console.log("length:",finalData.length+"---"+total+"---"+data.length)
+            // console.log("length===:",res.data.data.result.length+"---"+param.size+"---"+(res.data.data.result.length<param.size))
+            res.data.data.result.length<param.size?setHasMoreData(false):setHasMoreData(true)
             setData(finalData);
            console.log('ddddd',res.data.data.result.length)
           } else {
