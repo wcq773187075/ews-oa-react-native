@@ -3,6 +3,7 @@ import Storage from '../Storage';
 
 // 将此处修改为真正的API服务器地址
 // export const BASE_URL = 'http://192.168.3.56:8089'
+// export const BASE_URL = 'http://192.168.3.57:8089'
 export const BASE_URL = 'https://oadev.ewsoftware.cn'
 
 // 设置公共的请求头信息
@@ -33,8 +34,14 @@ export const apiGet = async function (url, params) {
     });
   } catch (error) {
     console.log('doget:',url)
+    return {
+      data:{
+        success:false,
+        msg:'服务器异常'
+      }
+    }
     // console.log('Error in GET request: ', error);
-    throw new Error(error);
+    // throw new Error(error);
   }
 };
 
@@ -51,7 +58,13 @@ export const apiPost = async function (url, data) {
     });
   } catch (error) {
     console.log('Error in POST request: ', error);
-    throw new Error(error);
+    return {
+      data:{
+        success:false,
+        msg:'服务器异常'
+      }
+    }
+    // throw new Error(error);
   }
 };
 
@@ -70,7 +83,13 @@ export const apiUpLoad = async function(formData) {
     });
   } catch (error) {
     console.log('Error in POST request: ', error);
-    throw new Error(error);
+    return {
+      data:{
+        success:false,
+        msg:'服务器异常'
+      }
+    }
+    // throw new Error(error);
   }
 };
 

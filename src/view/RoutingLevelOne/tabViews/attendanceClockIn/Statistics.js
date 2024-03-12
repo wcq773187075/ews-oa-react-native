@@ -143,7 +143,6 @@ LocaleConfig.defaultLocale = 'zh';
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
-console.log(screenHeight);
 
 const TopTab = createMaterialTopTabNavigator();
 
@@ -422,7 +421,6 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
    * 点击日
    */
   const handleDayPress = day => {
-    console.log('点击了日', day.dateString);
     setSelected(day.dateString);
     fetchDayStatic(day.dateString);
 
@@ -439,14 +437,12 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
       // 上个月的日期
       const lastMonthDate = subMonths(givenDate, 1);
       const formattedLastMonthDate = format(lastMonthDate, 'yyyy-MM-01');
-      console.log('上个月的日期:', formattedLastMonthDate);
       setSelected(formattedLastMonthDate);
       fetchDayStatic(formattedLastMonthDate);
     } else {
       // 下个月的日期
       const nextMonthDate = addMonths(givenDate, 1);
       const formattedNextMonthDate = format(nextMonthDate, 'yyyy-MM-01');
-      console.log('下个月的日期:', formattedNextMonthDate);
       setSelected(formattedNextMonthDate);
       fetchDayStatic(formattedNextMonthDate);
     }
@@ -477,7 +473,6 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
     setLoading(false);
 
     if (res.data.success) {
-      console.log('日统计日历', JSON.stringify(res.data.data));
       // 1、处理顶部日期正常和异常的展示数据
       const currentDate = new Date();
       // 拿到当前日期之前的那些日期数据
@@ -526,10 +521,9 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
   const fetchDayClockRecord = async date => {
     setClockInfoList([]);
     setWorkHours('');
-
     const res = await getDayClockRecord(date);
+
     if (res.data.success) {
-      console.log('当天的底部数据', date, JSON.stringify(res.data.data));
       // 2、处理底部的时间轴数据
       const clockInfoList = res.data.data.clockInfoList;
       setClockInfoList(clockInfoList);
@@ -562,7 +556,6 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
   const initPage = async () => {
     const currentDate = new Date();
     const formattedCurrentDate = format(currentDate, 'yyyy-MM-dd');
-    console.log('当前的初始化请求参数', formattedCurrentDate);
     fetchDayStatic(formattedCurrentDate);
     setSelected(formattedCurrentDate);
   };
@@ -683,9 +676,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
 
   // 展示在顶部的月或周
   const [showMonth, setShowMonth] = useState('');
-  useEffect(() => {
-    console.log('请求底部数据');
-  }, [showMonth]);
+
 
   // 点击左侧按钮
   const onPressLeft = () => {
@@ -838,7 +829,6 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
     const formattedEndOfWeek = format(endOfWeekDate, 'yyyy.MM.dd');
 
     const formattedWeekRange = `${formattedStartOfWeek}~${formattedEndOfWeek}`;
-    console.log(formattedWeekRange);
     return formattedWeekRange;
   };
 
@@ -847,8 +837,6 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
    * date  yyyy.MM.dd
    */
   const getPreWeekDateArea = date => {
-    console.log(date);
-    console.log(date.replace(/\./g, '-'));
     const currentDate = new Date(date.replace(/\./g, '-')); // 当前日期，可以根据实际情况使用
     // 获取当前日期所在周的上一个周的开始日期和结束日期
     const previousWeekStartDate = startOfWeek(subWeeks(currentDate, 1), {
@@ -864,9 +852,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
       'yyyy.MM.dd',
     )}~${format(previousWeekEndDate, 'yyyy.MM.dd')}`;
 
-    console.log(
-      `当前日期所在周的上一个周的时间范围：${formattedPreviousWeekRange}`,
-    );
+
     return formattedPreviousWeekRange;
   };
 
@@ -891,9 +877,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
       'yyyy.MM.dd',
     )}~${format(nextWeekEndDate, 'yyyy.MM.dd')}`;
 
-    console.log(
-      `当前日期所在周的下一个周的时间范围：${formattedNextWeekRange}`,
-    );
+    
     return formattedNextWeekRange;
   };
 
@@ -906,14 +890,10 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
     if (type == 'monthly') {
       formattedDate = format(currentDate, 'yyyy.MM');
       setShowMonth(formattedDate);
-      console.log('月统计传参', getMonthDateArea(formattedDate));
       fetchDateAreaStatic(getMonthDateArea(formattedDate));
     } else if (type == 'weekly') {
       setShowMonth(getWeekDateArea(new Date()));
-      console.log(
-        '周统计传参',
-        getWeekDateArea(new Date()).replace(/\./g, '-'),
-      );
+     
       fetchDateAreaStatic(getWeekDateArea(new Date()).replace(/\./g, '-'));
     }
   };
@@ -924,7 +904,6 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
 
   // 跳转到日统计
   // useEffect(()=>{
-  //   console.log('组组件',JSON.stringify(route));
   //   if(route&&route.params&&route.params.route.params&&route.params.route.params.tabName){
   //   navigation.navigate(route.params.route.params.tabName)
 
