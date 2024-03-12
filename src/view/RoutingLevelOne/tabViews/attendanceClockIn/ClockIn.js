@@ -333,10 +333,10 @@ const ClockButton = ({
             onPress={() => {
               handleClock(currentTime);
             }}>
-            <Text style={styles.clockInText}>
+            <Text style={[styles.clockInText,{paddingBottom:10,fontWeight:'bold',fontSize:24}]}>
               {currentStatus.label || '数据异常'}
             </Text>
-            <Text style={[styles.clockInText, {fontSize: 16}]}>
+            <Text style={[styles.clockInText, {fontSize: 18}]}>
               {currentTime}
             </Text>
           </TouchableOpacity>
@@ -1092,11 +1092,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   clockIn: {
-    marginTop: 44,
-    height: 130,
-    width: 130,
+    marginTop: 54,
+    height: 170,
+    width: 170,
     backgroundColor: '#007AF6',
-    borderRadius: 65,
+    borderRadius: 95,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1122,7 +1122,6 @@ const styles = StyleSheet.create({
   },
   clockInText: {
     fontSize: 20,
-    fontWeight: 'bold',
     color: 'white',
   },
   // 底部
