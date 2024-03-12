@@ -936,7 +936,7 @@ export default function ClockIn({navigation}) {
                         return (
                           <View key={index} style={styles.bottomDetailItem}>
                             <ClockStatusItem type={item.type}></ClockStatusItem>
-                            <Text style={[{color: '#929292'}]}>
+                            <Text style={[{color: '#929292',width:125,paddingLeft:5}]}>
                               {item.clockName}
                               {item.time}
                             </Text>
