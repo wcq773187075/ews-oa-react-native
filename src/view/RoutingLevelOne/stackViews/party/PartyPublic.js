@@ -8,6 +8,7 @@ import Storage from '../../../../Storage';
 import MyListView from '../../../component/MyListView';
 
 const PartyPublic =(props)=>{
+  let userId='';
   const type = props.route.params.type;
   const [dictList, setDictList] = useState([]);
   const [inputValue,setInputValue]=useState('')

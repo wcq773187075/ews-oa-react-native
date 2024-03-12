@@ -27,6 +27,7 @@ const Item = ({ title }) => {
 }
 
 const MyInitiated =({navigation})=>{
+  let userId=''
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
   const [example, setExample] = useState({
