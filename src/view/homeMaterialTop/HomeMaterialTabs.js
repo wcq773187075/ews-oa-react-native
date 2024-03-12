@@ -27,7 +27,7 @@ export default function HomeMaterialTabs({ navigation }) {
             <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} style={{ backgroundColor: '#fff', height: 44, borderBottomWidth: 1, borderBottomColor: '#eeeeee' }}>
                 {allList && allList.map((item, index) => {
                     return <TouchableOpacity onPress={() => { setSelectedIndex(index) }}>
-                        <View style={[{ height: 43, width: 80, justifyContent: "center" }, selectedIndex == index ? { borderBottomWidth: 2, borderBottomColor: '#007BF6' } : {}]}>
+                        <View style={[{ height: 43, width: 65, justifyContent: "center" }, selectedIndex == index ? { borderBottomWidth: 2, borderBottomColor: '#007BF6' } : {}]}>
                             <Text style={{ textAlign: 'center', color: '#333' }}>{item.title}</Text>
                         </View>
                     </TouchableOpacity>
