@@ -1358,7 +1358,33 @@ function App() {
           <Stack.Screen
             name="ApplyAdd"
             component={ApplyAdd}
-            options={{ title: '请假申请' }}
+            options={({navigation,route})=>({ title: '请假申请',
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    let title = route.params.title;
+                    if(title==='学习上报'){
+                      navigation.navigate('MyInitiatedPartyStudyTab')
+                    }else if(title==='党务活动请假申请') {
+                      navigation.navigate('MyInitiatedPartyOrgApplyTab')
+                    }else if(title==='午休午餐申请'){
+                      navigation.navigate('NoonBreak')
+                    }else if(title==='团员申请'){
+                      navigation.navigate('MyInitiatedMembersApplyTab')
+                    }else if(title==='资助申请'){
+                      navigation.navigate('MyInitiatedFundApplyTab')
+                    }else if(title==='学籍申请'){
+                      navigation.navigate('MyInitiatedSchoolStatusApplyTab')
+                    }else{
+                      
+                    }
+                  }}
+                  style={{ marginRight: 15 }}>
+                  <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 25 }} >&#xe796;</Text>
+                </TouchableOpacity>
+              ),
+            })}
+
           />
           <Stack.Screen
             name="ClockDetails"
