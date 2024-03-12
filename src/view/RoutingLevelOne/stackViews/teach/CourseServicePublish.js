@@ -208,7 +208,7 @@ export default function CourseServicePublish({ route, navigation }) {
         <View style={[styles.background]}>
           <View style={[styles.label]}>
             <Text style={styles.lableFont}>上课地点</Text>
-            <TextInput style={styles.input} value={form.address} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true} onChangeText={(val) => {
+            <TextInput style={styles.input} value={form.address} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
               setForm({ ...form, address: val })
             }} ></TextInput>
           </View>
@@ -253,7 +253,8 @@ const styles = StyleSheet.create({
     marginLeft: 15,
     marginRight: 15,
     padding: 0,
-    flex: 1
+    flex: 1,
+    fontSize:16
 
   },
   inputArea: {

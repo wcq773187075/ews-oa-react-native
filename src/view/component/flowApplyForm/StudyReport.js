@@ -115,7 +115,7 @@ const StudyReport = forwardRef((props, ref) => {
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>上报标题</Text><Text style={{ color: "red" }}>*</Text></View>
                 <TextInput style={styles.input} 
-                    placeholder='请填写' placeholderTextColor={"#9EA0A4"}
+                    placeholder='请填写' placeholderTextColor={"#ccc"}
                     onChangeText={text => {
                         setFormValue({...formValue, title: text});
                     }}
@@ -161,7 +161,7 @@ const StudyReport = forwardRef((props, ref) => {
             <View style={styles.empty} />
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>备注说明</Text></View>
-                <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} 
+                <TextInput style={styles.inputArea} placeholderTextColor={"#ccc"} 
                     placeholder='请填写' multiline={true}  
                     onChangeText={text => {
                         setFormValue({...formValue, note: text});
@@ -185,7 +185,8 @@ const styles = StyleSheet.create({
         marginLeft: 15,
         marginBottom: 15,
         marginRight: 15,
-        padding: 0
+        padding: 0,
+        fontSize:16
 
     },
     inputArea: {
@@ -194,6 +195,7 @@ const styles = StyleSheet.create({
         marginRight: 15,
         minHeight: 100,
         padding: 0,
+        fontSize:16,
         textAlignVertical: 'top',
 
     },

@@ -12,7 +12,7 @@ const EditInput = ({ label, content, onChangeText, placeholder }) => {
           style={[styles.content]}
           onChangeText={onChangeText}
           value={content}
-          placeholderTextColor={'#9EA0A4'}
+          placeholderTextColor={'#ccc'}
         />
       </View>
       <SpliteLine style={styles.line} />
@@ -35,7 +35,8 @@ const styles = StyleSheet.create({
   },
   content: {
     fontSize: 16,
-    flex: 1
+    flex: 1,
+    marginRight:15,
   },
   picker: {
     flexDirection: "row", alignItems: 'center', flex: 1

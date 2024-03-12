@@ -192,7 +192,7 @@ const FundApply = forwardRef((props, ref) => {
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>申请项目</Text><Text style={{ color: "red" }}>*</Text></View>
                 <TextInput style={styles.input} 
-                    placeholder='请填写' placeholderTextColor={"#9EA0A4"}
+                    placeholder='请填写' placeholderTextColor={"#ccc"}
                     onChangeText={text => {
                         setFormValue({...formValue, project: text});
                     }}
@@ -270,7 +270,7 @@ const FundApply = forwardRef((props, ref) => {
             <View style={styles.empty} />
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>学生介绍</Text></View>
-                <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
+                <TextInput style={styles.inputArea} placeholderTextColor={"#ccc"} placeholder='请填写' multiline={true}
                     onChangeText={text => {
                         setFormValue({...formValue, studentDesc: text});
                     }}
@@ -291,7 +291,8 @@ const styles = StyleSheet.create({
         marginLeft: 15,
         marginBottom: 15,
         marginRight: 15,
-        padding: 0
+        padding: 0,
+        fontSize:16
 
     },
     inputText: {
@@ -305,6 +306,7 @@ const styles = StyleSheet.create({
         marginRight: 15,
         minHeight: 100,
         padding: 0,
+        fontSize:16,
         textAlignVertical: 'top',
 
     },

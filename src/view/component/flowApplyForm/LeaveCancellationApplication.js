@@ -421,7 +421,7 @@ import { format } from 'date-fns'
               </View>
               <TextInput
                 style={formItemStyles.inputArea}
-                placeholderTextColor={'#9EA0A4'}
+                placeholderTextColor={'#ccc'}
                 placeholder="请填写"
                 onChangeText={text => {
                   setFormValue({...formValue, reason: text});
@@ -554,6 +554,7 @@ import { format } from 'date-fns'
       minHeight: 100,
       padding: 0,
       textAlignVertical: 'top',
+      fontSize:16
     },
     line: {
       paddingLeft: 16,

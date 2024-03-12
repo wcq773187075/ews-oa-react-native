@@ -89,7 +89,7 @@ const StudyReport = () => {
             <View style={styles.empty} />
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>上报标题</Text><Text style={{ color: "red" }}>*</Text></View>
-                <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"}></TextInput>
+                <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#ccc"}></TextInput>
             </View>
             <View style={styles.empty} />
             <View>
@@ -102,7 +102,7 @@ const StudyReport = () => {
             <View style={styles.empty} />
             <View style={[styles.background]}>
                 <View style={[styles.label]}><Text style={styles.lableFont}>备注说明</Text><Text style={{ color: "red" }}>*</Text></View>
-                <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}  ></TextInput>
+                <TextInput style={styles.inputArea} placeholderTextColor={"#ccc"} placeholder='请填写' multiline={true}  ></TextInput>
             </View>
             <View style={styles.empty} />
             <ClassWorkUploadSelectItem data={testData} items={sex} label='紧急程度' type='select' require={true} />

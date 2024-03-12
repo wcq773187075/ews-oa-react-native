@@ -299,7 +299,7 @@ export default OvertimeApplication = forwardRef((props, ref) => {
               </View>
               <TextInput
                 style={formItemStyles.inputArea}
-                placeholderTextColor={'#9EA0A4'}
+                placeholderTextColor={'#ccc'}
                 placeholder="请填写加班事由"
                 onChangeText={text => {
                   setFormValue({...formValue, reason: text});
@@ -474,6 +474,7 @@ const formItemStyles = StyleSheet.create({
     minHeight: 100,
     padding: 0,
     textAlignVertical: 'top',
+    fontSize:16
   },
 });
 // 文件上传

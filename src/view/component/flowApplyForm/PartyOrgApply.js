@@ -165,7 +165,7 @@ import Toast from 'react-native-toast-hybrid';
                 <View style={styles.empty} />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>请假事由</Text></View>
-                    <TextInput style={styles.inputArea} placeholderTextColor={"#9EA0A4"} placeholder='请填写' 
+                    <TextInput style={styles.inputArea} placeholderTextColor={"#ccc"} placeholder='请填写' 
                       multiline={true}  onChangeText={text => {
                         setFormValue({...formValue, reason: text});
                     }}
@@ -197,6 +197,7 @@ const styles = StyleSheet.create({
         minHeight: 100,
         padding: 0,
         textAlignVertical: 'top',
+        fontSize:16
 
     },
     label: {

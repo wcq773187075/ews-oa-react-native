@@ -445,7 +445,7 @@ const [infoData, setInfoData] = useState({
           </View>
           <TextInput
             style={formItemStyles.inputArea}
-            placeholderTextColor={'#9EA0A4'}
+            placeholderTextColor={'#ccc'}
             placeholder="请填写补卡事由"
             onChangeText={text => {
               setFormValue({...formValue, reason: text});
@@ -613,6 +613,7 @@ const formItemStyles = StyleSheet.create({
     marginRight: 15,
     minHeight: 100,
     padding: 0,
+    fontSize:16,
     textAlignVertical: 'top',
   },
 });

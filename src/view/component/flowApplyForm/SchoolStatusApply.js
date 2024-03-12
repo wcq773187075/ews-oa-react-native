@@ -252,7 +252,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
         
         <View style={[styles.background]}>
             <View style={[styles.label]}><Text style={styles.lableFont}>转出理由</Text><Text style={{ color: "red" }}>*</Text></View>
-            <TextInput style={styles.inputArea} value={formValue.reason} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
+            <TextInput style={styles.inputArea} value={formValue.reason} placeholderTextColor={"#ccc"} placeholder='请填写' multiline={true}
                 onChangeText={text => {
                     setFormValue({...formValue, reason: text});
                 }}
@@ -333,7 +333,7 @@ const SchoolStatusApply = forwardRef((props, ref) => {
                     />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>转入理由</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={styles.inputArea} value={formValue.reason} placeholderTextColor={"#9EA0A4"} placeholder='请填写' multiline={true}
+                    <TextInput style={styles.inputArea} value={formValue.reason} placeholderTextColor={"#ccc"} placeholder='请填写' multiline={true}
                         onChangeText={text => {
                             setFormValue({...formValue, reason: text});
                         }}
@@ -433,6 +433,7 @@ const styles = StyleSheet.create({
         minHeight: 100,
         padding: 0,
         textAlignVertical: 'top',
+        fontSize:16
 
     },
     label: {

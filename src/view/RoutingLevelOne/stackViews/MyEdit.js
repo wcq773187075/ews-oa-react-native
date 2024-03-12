@@ -9,6 +9,7 @@ import Api from '../../../request/api/Api';
 import EditInput from '../../component/picker/EditInput';
 import EditPicker from '../../component/picker/EditPicker';
 import NoEditLine from '../../component/picker/NoEditLine';
+import SpliteLine from '../../component/SpliteLine';
 
 
 export default function MyEdit({ navigation, route }) {
@@ -90,14 +91,15 @@ export default function MyEdit({ navigation, route }) {
         <EditPicker label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={dictWithLabel(dictList['sex'])} />
         <View style={styles.pickItemBox}>
           <Text style={styles.pickTitle}>出生日期</Text>
-          <MyDatePicker mode='date' formatt='yyyy-MM-dd' placeholder="请选择" value={form.birthDate} onConfirm={(date) => {
+          <MyDatePicker mode='date'  formatt='yyyy-MM-dd' placeholder="请选择" value={form.birthDate} onConfirm={(date) => {
             console.log("选中ss：" + date)
             setForm((old) => {
               old.birthDate = date
               return old
             })
-          }} style={styles.pick} fontStyle={{ fontSize: 17, padding: 15 }} />
+          }} style={styles.pick} fontStyle={{ fontSize: 16, padding: 15,paddingLeft:20 }} />
         </View>
+        <View style={{paddingHorizontal:20,backgroundColor:"white"}}><SpliteLine ></SpliteLine></View>
         <EditInput label="身份证号" content={form.idCard} onChangeText={(text) => setForm({ ...form, idCard: text })} placeholder="请输入" />
         <EditPicker label="民族" content={form.nation} onChangeText={(text) => setForm({ ...form, nation: text })} placeholder="请选择" list={dictWithLabel(dictList['nation'])} />
         <EditInput label="毕业院校" content={form.graduationSchool} onChangeText={(text) => setForm({ ...form, graduationSchool: text })} placeholder="请输入" />
@@ -238,14 +240,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingHorizontal: 15,
-    minHeight: 50,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee'
+    paddingHorizontal: 20,
+    minHeight: 50
   },
   pickTitle: {
     width: 80,
-    fontSize: 16
+    fontSize: 16,
+    color: '#666666',
   },
   pick: {
     // width: '100%',

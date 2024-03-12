@@ -311,7 +311,7 @@ import { format } from 'date-fns'
             </View>
             <TextInput
               style={formItemStyles.inputArea}
-              placeholderTextColor={'#9EA0A4'}
+              placeholderTextColor={'#ccc'}
               placeholder="请填写出差事由"
               onChangeText={text => {
                 setFormValue({...formValue, reason: text});
@@ -394,7 +394,7 @@ import { format } from 'date-fns'
             </View>
             <TextInput
               style={formItemStyles.inputArea}
-              placeholderTextColor={'#9EA0A4'}
+              placeholderTextColor={'#ccc'}
               placeholder="航班或列车、客车班次、自驾里程等"
               onChangeText={text => {
                 setFormValue({...formValue, transportation: text});
@@ -524,6 +524,7 @@ import { format } from 'date-fns'
       marginRight: 15,
       minHeight: 100,
       padding: 0,
+      fontSize:16,
       textAlignVertical: 'top',
     },
   });

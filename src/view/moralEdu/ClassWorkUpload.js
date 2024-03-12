@@ -62,7 +62,7 @@ const ClassWorkUpload = ({route,navigation}) => {
                 <View style={styles.empty} /> 
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>检查标题</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={styles.input} placeholder='请填写' value={data.checkTitle} onChangeText={(val)=>setData({...data,checkTitle:val})} placeholderTextColor={"#9EA0A4"}></TextInput>
+                    <TextInput style={styles.input} placeholder='请填写' value={data.checkTitle} onChangeText={(val)=>setData({...data,checkTitle:val})} placeholderTextColor={"#ccc"}></TextInput>
                 </View>
                 <View style={styles.empty} />
                
@@ -72,12 +72,12 @@ const ClassWorkUpload = ({route,navigation}) => {
                <View style={styles.empty} />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>检查内容</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={styles.inputArea}  placeholderTextColor={"#9EA0A4"} value={data.checkContent} onChangeText={(val)=>{setData({...data,checkContent:val})}} placeholder='请填写'  multiline={true}  ></TextInput>
+                    <TextInput style={styles.inputArea}  placeholderTextColor={"#ccc"} value={data.checkContent} onChangeText={(val)=>{setData({...data,checkContent:val})}} placeholder='请填写'  multiline={true}  ></TextInput>
                 </View>
                 <View style={styles.empty} />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>检查结果</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={styles.inputArea}  placeholderTextColor={"#9EA0A4"} value={data.checkResult} onChangeText={(val)=>{setData({...data,checkResult:val})}} placeholder='请填写'  multiline={true}  ></TextInput>
+                    <TextInput style={styles.inputArea}  placeholderTextColor={"#ccc"} value={data.checkResult} onChangeText={(val)=>{setData({...data,checkResult:val})}} placeholder='请填写'  multiline={true}  ></TextInput>
                 </View>
                 <View style={styles.empty} />
                <ClassWorkUploadSelectItem data={data.points}  label='获取积分' type='num' require={true}  onChange={(value)=>{setData({...data,points:value})}}/>
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
         marginLeft: 15,
         marginBottom: 15,
         marginRight: 15,
-        padding:0
+        padding:0,fontSize:16
 
     },
     inputArea: {
@@ -119,6 +119,7 @@ const styles = StyleSheet.create({
         minHeight:100,
         padding:0,
         textAlignVertical: 'top',
+        fontSize:16
 
     },
     label: {
