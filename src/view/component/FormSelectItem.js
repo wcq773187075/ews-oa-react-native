@@ -53,7 +53,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                         type == 'date' && <View style={styles.picker}>
                             <MyDatePicker placeholder={placeholder||'请选择'} value={data} showRightIcon={true} mode={dateMode} formatt={format} onConfirm={(date)=>{
                                     onChangeText(date)
-                            }} style={{flex:1}} fontStyle={{fontSize:15,padding:15,paddingLeft:10}} />
+                            }} style={{flex:1}} fontStyle={{fontSize:16,padding:15,paddingLeft:15}} />
                     
                             {/* <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text> */}
                         </View>
@@ -62,7 +62,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                         type == 'file' && <View style={styles.picker}>
                             <MyFilePicker placeholder={placeholder||'请选择'} value={data} items={items} onConfirm={(value,setIsPickerVisible)=>{
                                     onChangeText(value,setIsPickerVisible)
-                            }} style={{flex:1}} fontStyle={{fontSize:15,padding:15,paddingLeft:10}} />
+                            }} style={{flex:1}} fontStyle={{fontSize:16,padding:15,paddingLeft:20}} />
                     
                             <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
                         </View>
