@@ -25,6 +25,9 @@ import DynamicComponentLoader from '../../component/flowApplyForm/index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UploadFileView from '../../component/UploadFileView';
 import { Image } from 'react-native-animatable';
+import { debounce } from '../../../utils';
+
+
 // 姓
 export const getSurname = (str) => {
   console.log('str:', str)
@@ -316,6 +319,8 @@ export default function ApplyInfo({ navigation, route }) {
       }
     });
   };
+  const debounceToAgree = debounce(toAgree, 500);
+
   // 确认拒绝
   const toReject = async () => {
     if (cancelOpinion) {
@@ -358,6 +363,7 @@ export default function ApplyInfo({ navigation, route }) {
       setCancelOpinionTip(true);
     }
   };
+  const debounceToReject = debounce(toReject, 500);
 
   // 确认撤销
   const toRevoke = async () => {
@@ -402,6 +408,7 @@ export default function ApplyInfo({ navigation, route }) {
       setCancelOpinionTip(true);
     }
   };
+  const debounceToRevoke = debounce(toRevoke, 500);
 
   // 再次发起
 
@@ -417,6 +424,7 @@ export default function ApplyInfo({ navigation, route }) {
       backPath: backPath,
     });
   };
+  const debounceHandleInitiateAgain = debounce(handleInitiateAgain, 500);
 
   // 催办
   const handleUrging = async () => {
@@ -435,6 +443,8 @@ export default function ApplyInfo({ navigation, route }) {
       ]);
     }
   };
+  const debounceHandleUrging = debounce(handleUrging, 500);
+  
 
   /**
    * 动态表单start
@@ -713,13 +723,13 @@ getFlowList(routeId);
         ) : null}
 
         {/* 打印 */}
-        {customBtnsVisible('print') == true ? (
+        {/* {customBtnsVisible('print') == true ? (
           <TouchableOpacity style={styleSubmitButton.button}>
             <Text style={[styleSubmitButton.buttonText, { color: '#929292' }]}>
               打印
             </Text>
           </TouchableOpacity>
-        ) : null}
+        ) : null} */}
 
         {/* 撤销 */}
         {customBtnsVisible('revoke') == true ? (
@@ -740,7 +750,7 @@ getFlowList(routeId);
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
-              handleInitiateAgain();
+              debounceHandleInitiateAgain();
             }}>
             <Text style={[styleSubmitButton.buttonText, { color: '#FF7E00' }]}>
               再次发起
@@ -752,7 +762,7 @@ getFlowList(routeId);
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
-              handleUrging();
+              debounceHandleUrging();
             }}>
             <Text style={[styleSubmitButton.buttonText,]}>
               催办
@@ -815,7 +825,7 @@ getFlowList(routeId);
                 <Button
                   title="确认拒绝"
                   onPress={() => {
-                    toReject();
+                    debounceToReject();
                   }}></Button>
               </View>
             </View>
@@ -868,7 +878,7 @@ getFlowList(routeId);
                 <Button
                   title="确认同意"
                   onPress={() => {
-                    toAgree();
+                    debounceToAgree();
                   }}></Button>
               </View>
             </View>
@@ -920,7 +930,7 @@ getFlowList(routeId);
                 <Button
                   title="确认撤销"
                   onPress={() => {
-                    toRevoke();
+                    debounceToRevoke();
                   }}></Button>
               </View>
             </View>
