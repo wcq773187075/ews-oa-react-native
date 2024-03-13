@@ -11,13 +11,14 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
           setPickerColor('#101010');
         //  console.log('value',value);
           console.log(items)
-         let data= items.filter(e=>{return e.value==value});
-         console.log('data:::',data)
-         if(data.length>0){
-            value=data[0].name
-         }
-          setPickerContent(value);
-
+          if(items&&items.length>0){
+            let data= items.filter(e=>{return e.value==value});
+            console.log('data:::',data)
+            if(data.length>0){
+               value=data[0].name
+            }
+             setPickerContent(value);
+          }
         }
     },[value]);
     const renderItemPicker = ({ item, index }) => (

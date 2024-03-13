@@ -45,7 +45,7 @@ const TabTeacherTrainingRecords = () => {
         style={{ marginBottom: 80, flex: 1 }}
         data={data}
         renderItem={renderItem}
-        keyExtractor={(item) => { JSON.stringify(item) }}
+        keyExtractor={item =>item.id}
         ItemSeparatorComponent={() => {
           return <View style={styles.separator}></View>
         }}

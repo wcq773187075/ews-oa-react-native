@@ -155,6 +155,8 @@ import FundMyApproval from './src/view/moralEdu/fundApply/FundMyApproval';
 import TeacherInfo from './src/view/teacher/TeacherInfo';
 import TeacherWorkExperience from './src/view/teacher/TeacherWorkExperience';
 import AppContext from './src/view/component/AppContext';
+import TeacherResultDetail from './src/view/teacher/TeacherResultDetail';
+import TearcherWork from './src/view/teacher/TeacherWork';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -887,7 +889,7 @@ function App() {
         />
         <Tab.Screen
           name="TeacherWork"
-          component={MyWork}
+          component={TearcherWork}
           options={{
             title: '课程工作',
             headerShown: false,
@@ -1613,6 +1615,12 @@ function App() {
             name="TeacherWorkExperience"
             component={TeacherWorkExperience}
             options={{ title: '工作经历' }}></Stack.Screen>
+            {/* 成果内容 */}
+          <Stack.Screen
+            name="TeacherResultDetail"
+            component={TeacherResultDetail}
+            options={{ title: '成果内容' }}></Stack.Screen>
+            
 
 
         </Stack.Navigator>

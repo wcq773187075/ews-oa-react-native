@@ -8,6 +8,7 @@ import TabTeacher from './TabTeacher';
 import Storage from '../../Storage';
 import TabTeacherIntegral from './TabTeacherIntegral';
 import TabTeacherTrainingRecords from './TabTeacherTrainingRecords';
+import TabTeacherResult from './TabTeacherResult';
 const TabTop = createMaterialTopTabNavigator();
 
 const TeacherInfo = () => {
@@ -48,9 +49,9 @@ const TeacherInfo = () => {
                             <TabTop.Screen name="基本信息" component={TabTeacher} options={{ title: '基本信息' }} initialParams={dataObj} />
                             <TabTop.Screen name="积分信息" component={TabTeacherIntegral} options={{ title: '积分信息' }} initialParams={dataObj} />
                             <TabTop.Screen name="培训记录" component={TabTeacherTrainingRecords} options={{ title: '培训记录' }} initialParams={dataObj}/>
-                            <TabTop.Screen name="成果记录" component={TabTeacher} options={{ title: '成果记录' }} initialParams={dataObj}/>
-                            <TabTop.Screen name="职称评定" component={TabTeacher} options={{ title: '职称评定' }} initialParams={dataObj}/>
-                            <TabTop.Screen name="年度先进" component={TabTeacher} options={{ title: '年度先进' }} initialParams={dataObj}/>
+                            <TabTop.Screen name="成果记录" component={TabTeacherResult} options={{ title: '成果记录' }} initialParams={dataObj}/>
+                            {/* <TabTop.Screen name="职称评定" component={TabTeacher} options={{ title: '职称评定' }} initialParams={dataObj}/>
+                            <TabTop.Screen name="年度先进" component={TabTeacher} options={{ title: '年度先进' }} initialParams={dataObj}/> */}
                         </TabTop.Navigator>
                     </View>
                 </View>
