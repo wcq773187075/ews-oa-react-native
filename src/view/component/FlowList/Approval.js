@@ -1,19 +1,23 @@
 import React, { useContext, useEffect, useState } from 'react'
-import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { View, FlatList, StyleSheet, Text, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import Api from '../../../request/api/Api';
-import BottomLine from '../../component/BottomLine';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
-import { apiPost } from '../../../request/http';
-import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../request/api/colorSet';
-import OaPicker from '../../component/OaPicker';
-import NoData from '../../component/NoData';
-import MyListView from '../../component/MyListView';
-import { FundMyApprovalSearchContext } from './FundMyApproval';
+import OaPicker from '../OaPicker';
+import MyListView from '../MyListView';
+import { MyApprovalSearchContext } from './MyApproval';
 
-
-const FundApplyApproval = ({ route, navigation }) => {
+/**
+ * 审批列表 
+ * 
+ * @param route 路由
+ *  @param navigation 导航
+ *  @param typeName 申请名称
+ *  @param dictName 字典项
+ *  @param route 路由
+ * 
+ */
+const Approval = ({ route, navigation,typeCode,typeName,dictName,seachFiled}) => {
 
   const Item = ({ title }) => {
     const color = getColor(title, dictList)
@@ -26,7 +30,7 @@ const FundApplyApproval = ({ route, navigation }) => {
           </View>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>申请类型：资助申请</Text>
+          <Text style={styles.word}>申请类型：{typeName}</Text>
           <View style={styles.content}>
             <Text style={styles.word}>申请时间：{title.created}</Text>
             <Text style={{ fontSize: 14, color: color.stateColor }}>{getDictName(dictList['flowStatus'], title.processVars.flowStatus)}</Text>
@@ -43,14 +47,14 @@ const FundApplyApproval = ({ route, navigation }) => {
     page: 1,
     size: 10,
     query: [{
-      fieldName: 'itemTitle',
+      fieldName: seachFiled,
       value: null,
       operator: 'LIKE'
     }],
     example: {
       instanceStatus: '',//审批状态
-      urgencyDegree: '',//紧急程度
-      category: 'zjzz'
+      urgencyDegree: '',//紧急程度      
+      category: typeCode
     },
     sorters: [{
       property: 'created',
@@ -58,7 +62,7 @@ const FundApplyApproval = ({ route, navigation }) => {
     }]
   })
 
-  const { inputStr } = useContext(FundMyApprovalSearchContext);
+  const { inputStr } = useContext(MyApprovalSearchContext);
   useEffect(() => {
     getDict();
     tabType = route.params.title;
@@ -71,65 +75,18 @@ const FundApplyApproval = ({ route, navigation }) => {
       url = Api.todo.listCopy;
     }
     setUrl(url);
-    console.log(11111, route.params);
-    // if (route.params) {
-      // const inputStr  = route.params.inputStr;
-      console.log('子页面收到的：', inputStr)
       toSearch(inputStr)
-    // }
   }, [inputStr])
   const getDict = async () => {
 
-    const dicts = await getDictValueList(["partyStudyType", "urgencyDegree", "flowStatus", "fundType"])
+    const dicts = await getDictValueList(["urgencyDegree", "flowStatus", dictName])
     setDictList(dicts);
   }
-
-  // useEffect(() => {
-  //   tabType = route.params.title;
-  //   getDict();
-  //   listRequest();
-  // }, [])
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     tabType = route.params.title;
-  //     let url = '';
-  //     if (tabType == '待处理') {
-  //       url = Api.todo.list;
-  //     } else if (tabType == '已处理') {
-  //       url = Api.todo.listComplete;
-  //     } else if (tabType == '抄送我') {
-  //       url = Api.todo.listCopy;
-  //     }
-  //     setUrl(url);
-  //     getDict();
-  //     setParam({
-  //       page: 1,
-  //       size: 10,
-  //       query: [{
-  //         fieldName: 'itemTitle',
-  //         value: null,
-  //         operator: 'LIKE'
-  //       }],
-  //       example: {
-  //         instanceStatus: '',//审批状态
-  //         urgencyDegree: '',//紧急程度
-  //         category: 'wxwc'
-  //       },
-  //       sorters: [{
-  //         property: 'created',
-  //         direction: 'DESC'
-  //       }]
-  //     })
-  //     // 返回一个清理函数，这里不需要所以返回空函数
-  //     return () => { };
-  //   }, [])
-  // )
-
   const toSearch = (title) => {
     let query = [];
     if (title) {
       query.push({
-        fieldName: 'itemTitle',
+        fieldName: seachFiled,
         value: title,
         operator: 'LIKE'
       })
@@ -138,25 +95,26 @@ const FundApplyApproval = ({ route, navigation }) => {
 
   }
 
+
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
       tabType = route.params.title;
-      if(tabType==='待处理'){
+      if (tabType == '待处理') {
         navigation.navigate('ApplyInfo', {
           id: item.id,
           taskId: item.taskId,
-          category: 'zjzz',
-          title: '学生资助',
-          backPath: 'FundMyApproval',
-          showBtns:['refuse','agree']
+          category: typeCode,
+          title: typeName,
+          backPath: 'NoonBreakMyApproval',
+          showBtns: ['refuse', 'agree']
         })
-      }else{
+      } else {
         navigation.navigate('ApplyInfo', {
           id: item.id,
           taskId: item.taskId,
-          category: 'zjzz',
-          title: '学生资助',
-          backPath: 'FundMyApproval',
+          category: typeCode,
+          title: typeName,
+          backPath: 'NoonBreakMyApproval',
         })
       }
     }} >
@@ -176,12 +134,10 @@ const FundApplyApproval = ({ route, navigation }) => {
         <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text => {
           setParam({ ...param, example: { ...param.example, urgencyDegree: text } })
         }}></OaPicker>
-        <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['noonBreakType'])} onChangeText={text => {
+        <OaPicker placeholder='事项类型' items={dictWithLabel(dictList[dictName])} onChangeText={text => {
           setParam({ ...param, example: { ...param.example, category: text } })
         }}></OaPicker>
       </View>
-
-
       {url != '' && <MyListView
         style={styles.flatListBox}
         renderItem={renderItem}
@@ -189,16 +145,12 @@ const FundApplyApproval = ({ route, navigation }) => {
         param={param}
         setParam={setParam}
         requsetUrl={url}
-
       ></MyListView>}
     </View>
   )
 
 }
-
-
-export default FundApplyApproval;
-
+export default Approval;
 
 const styles = StyleSheet.create({
   flatListBox: {
@@ -266,10 +218,11 @@ const styles = StyleSheet.create({
   },
   pickers: {
     flexDirection: 'row',
-    justifyContent:'space-evenly',
+    justifyContent: 'space-evenly',
     alignItems: 'center',
     backgroundColor: 'white',
-    marginBottom: 5
+    marginBottom: 5,
+    marginTop: 10
   },
   word: {
     fontSize: 14,

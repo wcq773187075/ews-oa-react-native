@@ -7,13 +7,16 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 
 
 import { SafeAreaView } from 'react-native-safe-area-context';
-import FundApplyApproval from './FundApplyApproval';
-import SearchInput from '../../component/SearchInput';
+import NoonBreakApproval from './Approval';
+import SearchInput from '../SearchInput';
+import Approval from './Approval';
 
 const TopTab = createMaterialTopTabNavigator();
 
-export const FundMyApprovalSearchContext = React.createContext();
-export default function FundMyApproval({ navigation }) {
+export const MyApprovalSearchContext = React.createContext();
+
+
+export default function MyApproval(typeCode,typeName,dictName,seachFiled) {
   const [currentRoute, setCurrentRoute] = useState('待处理')
 
   const [inputStr, setInputStr] = useState('')
@@ -21,24 +24,24 @@ export default function FundMyApproval({ navigation }) {
     setInputStr(inputStr)
     console.log('父页面结果：', inputStr)
   }
-
+ 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-      <SearchInput onSubmitEditing={() => {
+      <SearchInput  onSubmitEditing={() => {
             toNavSearch(inputStr);
           }}
-          onChangeText={(inputStr) => { setInputStr(inputStr) }} ></SearchInput>
-      <FundMyApprovalSearchContext.Provider value={{ inputStr, setInputStr }}>
+          onChangeText={(inputStr) => { setInputStr(inputStr) }}></SearchInput>
+      <MyApprovalSearchContext.Provider value={{ inputStr, setInputStr }}>
         <TopTab.Navigator screenOptions={{
           tabBarScrollEnabled: false,
           tabBarActiveTintColor: '#007EFF',
           tabBarInactiveTintColor: "#999",
         }}>
-          <TopTab.Screen initialParams={{"title":"待处理" }} name="待处理" options={{ title: '待处理' }} component={FundApplyApproval} />
-          <TopTab.Screen initialParams={{ "title":"已处理" }} name="已处理" options={{ title: '已处理' }} component={FundApplyApproval} />
-          <TopTab.Screen initialParams={{ "title":"抄送我"}} name="抄送我" options={{ title: '抄送我' }} component={FundApplyApproval} />
+          <TopTab.Screen initialParams={{"title":"待处理",typeCode,typeName,dictName,seachFiled}} name="待处理" options={{ title: '待处理' }} component={Approval} />
+          <TopTab.Screen initialParams={{ "title":"已处理",typeCode,typeName,dictName,seachFiled}} name="已处理" options={{ title: '已处理' }} component={Approval} />
+          <TopTab.Screen initialParams={{ "title":"抄送我",typeCode,typeName,dictName,seachFiled}} name="抄送我" options={{ title: '抄送我' }} component={Approval} />
         </TopTab.Navigator>
-      </FundMyApprovalSearchContext.Provider>
+      </MyApprovalSearchContext.Provider>
     </SafeAreaView>
   )
 }

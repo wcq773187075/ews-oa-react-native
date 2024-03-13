@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
-import BottomLine from '../../component/BottomLine';
-import { apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import { useFocusEffect } from '@react-navigation/native';
 import SearchInput from '../../component/SearchInput';
-import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../request/api/colorSet';
 import OaPicker from '../../component/OaPicker';
-import NoData from '../../component/NoData';
 import MyListView from '../../component/MyListView';
 
-const MyInitiated = ({ navigation }) => {
+const MyInitiated = ({ navigation ,route}) => {
+  
+  const [typeCode,setTypeCode]=useState(route.params.typeCode)
+  const [typeName,setTypeName]=useState(route.params.typeName)
+  const [dictName,setDictName]=useState(route.params.dictName)
+  const [seachFiled,setSearchFiled]=useState(route.params.seachFiled)
+   
   const Item = ({ title }) => {
     const color = getColor(title, dictList)
     return (
@@ -24,7 +26,7 @@ const MyInitiated = ({ navigation }) => {
           </View>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>申请类型：资助申请</Text>
+          <Text style={styles.word}>申请类型：{getDictName(dictList[dictName], title.processVars.applyType)?getDictName(dictList[dictName], title.processVars.applyType):typeName}</Text>
           <View style={styles.content}>
             <Text style={styles.word}>申请时间：{title.created}</Text>
             <Text style={{ fontSize: 14, color: color.stateColor }}>{getDictName(dictList['flowStatus'], title.processVars.flowStatus)}</Text>
@@ -35,19 +37,18 @@ const MyInitiated = ({ navigation }) => {
     );
   }
   const [dictList, setDictList] = useState([]);
-  const [inputValue, setInputValue] = useState('')
   const [param,setParam]=useState( {
     page: 1,
     size: 10,
     query: [{
-      fieldName: 'itemTitle',
+      fieldName: seachFiled,
       value: null,
       operator: 'LIKE'
     }],
     example: {
          instanceStatus: '',//审批状态
-         urgencyDegree: '',//紧急程度
-         category: 'zjzz'
+         urgencyDegree: '',//紧急程度      
+         category: typeCode
        },
     sorters: [{
       property: 'created',
@@ -55,7 +56,7 @@ const MyInitiated = ({ navigation }) => {
     }]
   })
   const getDict = async () => {
-    const dicts = await getDictValueList(['partyLeaveType', 'flowStatus', 'urgencyDegree', 'fundType'])
+    const dicts = await getDictValueList(['flowStatus', 'urgencyDegree', dictName])
     setDictList(dicts);
   }
 
@@ -66,14 +67,14 @@ const MyInitiated = ({ navigation }) => {
         page: 1,
         size: 10,
         query: [{
-          fieldName: 'itemTitle',
+          fieldName: seachFiled,
           value: null,
           operator: 'LIKE'
         }],
         example:  {
           instanceStatus: '',//审批状态
-          urgencyDegree: '',//紧急程度
-          category: 'zjzz'
+          urgencyDegree: '',//紧急程度      
+          category: typeCode
         },
         sorters: [{
           property: 'created',
@@ -89,9 +90,9 @@ const MyInitiated = ({ navigation }) => {
     navigation.navigate('ApplyInfo', {
       id: id,
       taskId: taskId == null ? '' : taskId,
-      category: 'zjzz',
-      title: '资助申请',
-      backPath: 'StudentFundingApply',
+      category: typeCode,
+      title: typeName,
+      backPath: 'MyInitiated',
     })
   };
   const renderItem = ({ item }) => (
@@ -101,13 +102,12 @@ const MyInitiated = ({ navigation }) => {
     let query=[];
     if (title) {
       query.push({
-        fieldName:'itemTitle',
+        fieldName:seachFiled,
         value:title,
         operator:'LIKE'
       })
     }
     setParam({...param,query:query})
-    // listRequest(false);
   };
   return (
     <View style={{flex:1}}>
@@ -127,12 +127,12 @@ const MyInitiated = ({ navigation }) => {
         <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text => {
           setParam({...param,example:{...param.example,urgencyDegree:text}})
         }}></OaPicker>
-        <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['fundType'])} onChangeText={text => {
+        <OaPicker placeholder='事项类型' items={dictWithLabel(dictList[dictName])} onChangeText={text => {
           setParam({...param,example:{...param.example,category:text}})
         }}></OaPicker>
       </View>
 
-     <MyListView
+     {typeCode&&<MyListView
        renderItem={renderItem}
        style={{ marginBottom: 80,flex:1 }}
        separatorStyle={styles.separator}
@@ -140,16 +140,10 @@ const MyInitiated = ({ navigation }) => {
        param={param}
        requsetUrl={Api.flow.myProcess}
        >
-     </MyListView>
+     </MyListView>}
     </View>
   )
 }
-
-
-
-
-
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,

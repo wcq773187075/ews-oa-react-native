@@ -1,19 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import {
   Alert,
-  AppRegistry,
-  AppState,
-  Button,
   Dimensions,
-  Keyboard,
   Platform,
   StatusBar,
   StyleSheet,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View
 } from 'react-native';
-import { NavigationContainer, useFocusEffect } from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 // 路由引入start
@@ -30,9 +25,6 @@ import RelationApplyFor from './src/view/RoutingLevelOne/stackViews/RelationAppl
 import Document from './src/view/RoutingLevelOne/tabViews/Document';
 import My from './src/view/RoutingLevelOne/tabViews/My';
 import ToDoList from './src/view/RoutingLevelOne/stackViews/ToDoList';
-import MyToDoList from './src/view/toDo/MyToDoList';
-import Processed from './src/view/toDo/Processed';
-import SendMe from './src/view/toDo/SendMe';
 import ToDoDetail from './src/view/RoutingLevelOne/stackViews/ToDoDetail';
 import ApplyInfo from './src/view/RoutingLevelOne/stackViews/ApplyInfo';
 import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail';
@@ -59,7 +51,6 @@ import DelayService from './src/view/RoutingLevelOne/stackViews/teach/DelayServi
 import CourseServiceDetails from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceDetails';
 import CourseServiceStudent from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceStudent';
 import CourseServicePublish from './src/view/RoutingLevelOne/stackViews/teach/CourseServicePublish';
-import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectStudents';
 // 年级+班级=》学生
 import StudentSelecter from './src/view/component/StudentSelecter';
 // 考勤打卡
@@ -89,14 +80,10 @@ import MyParticipatedInVolunteerTab from './src/view/RoutingLevelOne/tabViews/vo
 import PartyPublicTab from './src/view/RoutingLevelOne/stackViews/party/PartyPublic';
 import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/party/PartyPublicDetail';
 //党务学习
-import MyInitiatedPartyStudyTab from './src/view/RoutingLevelOne/tabViews/partyStudy/MyInitiated';
-import PartyStudyMyApproval from './src/view/RoutingLevelOne/tabViews/partyStudy/PartyStudyMyApproval';
 import StudyReport from './src/view/component/flowApplyForm/StudyReport';
 //党务活动请假申请
-import MyInitiatedPartyOrgApplyTab from './src/view/RoutingLevelOne/tabViews/partyOrgApply/MyInitiated';
 import PartyOrgApply from './src/view/component/flowApplyForm/PartyOrgApply';
 import RelationOrg from './src/view/RoutingLevelOne/stackViews/party/RelationOrg';
-import PartyOrgMyApproval from './src/view/RoutingLevelOne/tabViews/partyOrgApply/PartyOrgMyApproval';
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonSearch';
@@ -122,22 +109,15 @@ import { Badge } from 'react-native-paper';
 import MyClass from './src/view/moralEdu/MyClass';
 import MyWork from './src/view/moralEdu/MyWork';
 //团员申请
-import MyInitiatedMembersApplyTab from './src/view/moralEdu/membersApply/MyInitiated';
+
 import MemberApply from './src/view/component/flowApplyForm/MemberApply';
-import MemberMyApproval from './src/view/moralEdu/membersApply/MemberMyApproval';
-//资助申请
-import MyInitiatedFundApplyTab from './src/view/moralEdu/fundApply/MyInitiated';
-import FundApplyApproval from './src/view/moralEdu/fundApply/FundApplyApproval';
-import FundApply from './src/view/component/flowApplyForm/FundApply';
+
 //学籍申请
-import MyInitiatedSchoolStatusApplyTab from './src/view/moralEdu/schoolStatus/MyInitiated';
-import SchoolStatusMyApproval from './src/view/moralEdu/schoolStatus/SchoolStatusMyApproval';
+
 import SchoolStatusApply from './src/view/component/flowApplyForm/SchoolStatusApply';
 //午休午餐
-import NoonBreak from './src/view/moralEdu/noonbreak/MyInitiated';
 import NoonBreakStudent from './src/view/moralEdu/noonbreak/NoonBreakStudent';
 import NoonBreakPeople from './src/view/RoutingLevelOne/stackViews/party/NoonBreakPeople';
-import NoonBreakMyApproval from './src/view/moralEdu/noonbreak/NoonBreakMyApproval';
 import LaunchBreakApply from './src/view/component/flowApplyForm/LaunchBreakApply';
 import notifee, {
   EventType,
@@ -149,14 +129,12 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { apiGet } from './src/request/http';
 import Api from './src/request/api/Api';
 import Toast from 'react-native-toast-hybrid';
-
-
-import FundMyApproval from './src/view/moralEdu/fundApply/FundMyApproval';
 import TeacherInfo from './src/view/teacher/TeacherInfo';
 import TeacherWorkExperience from './src/view/teacher/TeacherWorkExperience';
 import AppContext from './src/view/component/AppContext';
 import TeacherResultDetail from './src/view/teacher/TeacherResultDetail';
 import TearcherWork from './src/view/teacher/TeacherWork';
+import FlowList from './src/view/component/FlowList/FlowList';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -179,9 +157,6 @@ function App() {
   };
 
   useEffect(() => {
-
-
-
     (async () => {
       await requestUserPermission();
     })();
@@ -559,211 +534,39 @@ function App() {
   // 党务学习tabs页面
   function PartyStudyTabs() {
     return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-        <Tab.Screen
-          name="MyInitiatedPartyStudyTab"
-          component={MyInitiatedPartyStudyTab}
-          options={{
-            title: '我发起的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="PartyStudyMyApproval"
-          component={PartyStudyMyApproval}
-          options={{
-            title: '我的审批',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            ),
-          }}
-        />
-      </Tab.Navigator>
+      <FlowList typeCode={'xxsb'} typeName={'党务学习'} dictName={'partyStudyType'} seachFiled={'itemTitle'}></FlowList>
     );
   }
   //党务活动请假申请
   function PartyOrgApplyTabs() {
     return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-        <Tab.Screen
-          name="MyInitiatedPartyOrgApplyTab"
-          component={MyInitiatedPartyOrgApplyTab}
-          options={{
-            title: '我发起的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="PartyOrgMyApproval"
-          component={PartyOrgMyApproval}
-          options={{
-            title: '我的审批',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            ),
-          }}
-        />
-      </Tab.Navigator>
+      <FlowList typeCode={'hdqj'} typeName={'党务活动请假申请'} dictName={'partyLeaveType'} seachFiled={'itemTitle'}></FlowList>
     );
   }
-
-
   //团员申请
   function MembersApplyTabs() {
     return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-        <Tab.Screen name="MyInitiatedMembersApplyTab" component={MyInitiatedMembersApplyTab}
-          options={{
-            title: '我发起的', headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }} />
-        <Tab.Screen name="MemberMyApproval" component={MemberMyApproval}
-          options={{
-            title: '我的审批', headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            )
-          }} />
-      </Tab.Navigator>
+      <FlowList typeCode={'tysq'} typeName={'团员申请'} dictName={'membersType'} seachFiled={'itemTitle'}></FlowList>
     );
   }
   //资助申请
   function FundApplyTabs() {
     return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-        <Tab.Screen name="MyInitiatedFundApplyTab" component={MyInitiatedFundApplyTab}
-          options={{
-            title: '我发起的', headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }} />
-        <Tab.Screen name="FundMyApproval" component={FundMyApproval}
-          options={{
-            title: '我的审批', headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            )
-          }} />
-      </Tab.Navigator>
+      <FlowList typeCode={'zjzz'} typeName={'资助申请'} dictName={'fundType'} seachFiled={'itemTitle'}></FlowList>
     );
   }
   //学籍申请
   function SchoolStatusApplyTabs() {
     return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-        <Tab.Screen name="MyInitiatedSchoolStatusApplyTab" component={MyInitiatedSchoolStatusApplyTab}
-          options={{
-            title: '我发起的', headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }} />
-        <Tab.Screen name="SchoolStatusMyApproval" component={SchoolStatusMyApproval}
-          options={{
-            title: '我审批的', headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            )
-          }} />
-      </Tab.Navigator>
+      <FlowList typeCode={'xjsq'} typeName={'学籍申请'} dictName={'applyType'} seachFiled={'itemTitle'}></FlowList>
     );
   }
 
+// 午休午餐
   function NoonBreakTabs() {
     return (
-      <View style={{ flex: 1 }}>
-        <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#007EFF', tabBarInactiveTintColor: '#999', tabBarLabelStyle: styles.tabFont }}>
-          <Tab.Screen name="NoonBreak" component={NoonBreak} options={{
-            title: '我发起的', headerShown: false,
-            tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue6f5'}</Text>
-          }} />
-          <Tab.Screen name="NoonBreakMyApproval" component={NoonBreakMyApproval} options={{
-            title: '我审批的', headerShown: false,
-            tabBarIcon: ({ focused }) => <Text style={{ fontFamily: 'iconfont', fontSize: 23, color: focused ? "#007EFF" : "#ccc" }} >{'\ue72e'}</Text>
-          }} />
-        </Tab.Navigator>
-      </View>)
+      <FlowList typeCode={'wxwc'} typeName={'午休午餐申请'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
+      )
   }
   //德育 班主任工作
   function ClassWorkTabs() {
