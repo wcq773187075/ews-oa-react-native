@@ -6,6 +6,7 @@ import Api from '../../request/api/Api';
 import PickerItem from '../component/PickerItem';
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import MyListView from '../component/MyListView';
+import { ToDoListSearchContext } from '../RoutingLevelOne/stackViews/ToDoList';
 
 const MyToDoList = ({ route, navigation }) => {
 
@@ -68,17 +69,9 @@ const MyToDoList = ({ route, navigation }) => {
       </View>
     );
   }
-
   const [dictList, setDictList] = useState([]);
-  const [page, setPage] = useState(1)
-  const [example, setExample] = useState({
-    itemTitle: '',//标题
-    instanceStatus: '',//审批状态
-    category: '',//事项类型
-    urgencyDegree: '',//紧急程度
-  })
   const [param, setParam] = useState({
-    page: page,
+    page: 1,
     size: 10,
     query: [],
     sorters: [
@@ -87,22 +80,17 @@ const MyToDoList = ({ route, navigation }) => {
         direction: 'DESC'
       }
     ],
-    example: example
+    example: {
+      itemTitle: '',//标题
+      instanceStatus: '',//审批状态
+      category: '',//事项类型
+      urgencyDegree: '',//紧急程度
+    }
   })
 
-  const { inputStr } = useContext(route.params.SearchContext);
+  const { inputStr } = useContext(ToDoListSearchContext);
   useEffect(() => {
-    // console.log(11111,route.params);
-    if (route.params) {
-      // const inputStr  = route.params.inputStr;
-      console.log('子页面收到的：', inputStr+"=="+example.itemTitle)
-      // if (example.itemTitle != inputStr) {
-        // setExample({ ...example, itemTitle: inputStr })
         setParam({...param,example:{...param.example,itemTitle: inputStr}})
-        // setParam((old) => { old.page = 1; return old; })
-        // toSearch()
-      // }
-    }
   }, [inputStr])
 
 
@@ -119,8 +107,8 @@ const MyToDoList = ({ route, navigation }) => {
 
   useFocusEffect(
     React.useCallback(() => {
-      getDict();
       setParam({...param, page:1})
+      console.log("useFocusEffect")
     }, [])
   );
 
@@ -158,7 +146,7 @@ const MyToDoList = ({ route, navigation }) => {
       <View style={[styles.pickers]}>
         {/* setExample({ ...example, instanceStatus: text }); */}
         {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
-        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态'  content={param.example.instanceStatus}  fontSize={14}  placeholder='审批状态' onChangeText={text => {
+        <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态'   content={param.example.instanceStatus}  fontSize={14}  placeholder='审批状态' onChangeText={text => {
            setParam({...param,example:{...param.example,instanceStatus: text}})
           // toSearch()
         }}></PickerItem>

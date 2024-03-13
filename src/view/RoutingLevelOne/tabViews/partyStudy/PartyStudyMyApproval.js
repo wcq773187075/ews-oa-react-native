@@ -10,7 +10,7 @@ import SearchInput from '../../../component/SearchInput';
 
 const TopTab = createMaterialTopTabNavigator();
 
-const SearchContext = React.createContext();
+export const PartyStudyMyApprovalSearchContext = React.createContext();
 
 
 export default function PartyStudyMyApproval({ navigation }) {
@@ -33,17 +33,17 @@ export default function PartyStudyMyApproval({ navigation }) {
         ></SearchInput>
         
       </View>
-      <SearchContext.Provider value={{ inputStr, setInputStr }}>
+      <PartyStudyMyApprovalSearchContext.Provider value={{ inputStr, setInputStr }}>
         <TopTab.Navigator screenOptions={{
           tabBarScrollEnabled: false,
           tabBarActiveTintColor: '#007EFF',
           tabBarInactiveTintColor: "#999",
         }}>
-          <TopTab.Screen initialParams={{"SearchContext":SearchContext,"title":"待处理" }} name="待处理" options={{ title: '待处理' }} component={PartyStudyApproval} />
-          <TopTab.Screen initialParams={{ "SearchContext":SearchContext,"title":"已处理" }} name="已处理" options={{ title: '已处理' }} component={PartyStudyApproval} />
-          <TopTab.Screen initialParams={{ "SearchContext":SearchContext,"title":"抄送我"}} name="抄送我" options={{ title: '抄送我' }} component={PartyStudyApproval} />
+          <TopTab.Screen initialParams={{"title":"待处理" }} name="待处理" options={{ title: '待处理' }} component={PartyStudyApproval} />
+          <TopTab.Screen initialParams={{"title":"已处理" }} name="已处理" options={{ title: '已处理' }} component={PartyStudyApproval} />
+          <TopTab.Screen initialParams={{"title":"抄送我"}} name="抄送我" options={{ title: '抄送我' }} component={PartyStudyApproval} />
         </TopTab.Navigator>
-      </SearchContext.Provider>
+      </PartyStudyMyApprovalSearchContext.Provider>
     </SafeAreaView>
   )
 }

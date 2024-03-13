@@ -10,6 +10,7 @@ import { getColor } from '../../../request/api/colorSet';
 import OaPicker from '../../component/OaPicker';
 import NoData from '../../component/NoData';
 import MyListView from '../../component/MyListView';
+import { MemberMyApprovalSearchContext } from './MemberMyApproval';
 
 const MemberApplyApproval = ({ route, navigation }) => {
   const Item = ({ title }) => {
@@ -55,7 +56,7 @@ const MemberApplyApproval = ({ route, navigation }) => {
     }]
   })
 
-  const { inputStr } = useContext(route.params.SearchContext);
+  const { inputStr } = useContext(MemberMyApprovalSearchContext);
   useEffect(() => {
     getDict();
     tabType = route.params.title;

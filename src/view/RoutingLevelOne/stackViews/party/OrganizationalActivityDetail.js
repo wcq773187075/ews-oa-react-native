@@ -20,6 +20,9 @@ const ActivityInfo =(props)=>{
   const [leaveInfoList, setLeaveInfoList] = useState([])
   const activityId = props.route.params.id
   const type = props.route.params.classify;
+  const navigation =props.navigation;
+
+    
   const getDict = async () => {
     const dicts = await getDictValueList(['partyLeaveType'])
     setDictList(dicts);
@@ -30,6 +33,7 @@ const ActivityInfo =(props)=>{
     userId = userInfo.id;
   }
   useEffect(()=>{
+    navigation.setOptions({title: props.route.params.classify === 'volunteer' ? '志愿服务详情' : '组织活动详情'});
     getDict();
     getUserInfo();
     requestInfo();

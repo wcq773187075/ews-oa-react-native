@@ -14,7 +14,7 @@ import SearchInput from '../../component/SearchInput';
 
 const TopTab = createMaterialTopTabNavigator();
 
-const SearchContext = React.createContext();
+export const ToDoListSearchContext = React.createContext();
 
 // export function MyTabs() {
 //   return (
@@ -49,19 +49,19 @@ export default function ToDoList({ navigation }) {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       <SearchInput  onSubmitEditing={() => {
-            toNavSearch(inputStr);
+           
           }}  onChangeText={(inputStr) => { setInputStr(inputStr) }}></SearchInput>
-      <SearchContext.Provider value={{ inputStr, setInputStr }}>
+      <ToDoListSearchContext.Provider value={{ inputStr, setInputStr }}>
         <TopTab.Navigator screenOptions={{
           tabBarScrollEnabled: false,
           tabBarActiveTintColor: '#007EFF',
           tabBarInactiveTintColor: "#999",
         }}>
-          <TopTab.Screen initialParams={{SearchContext }} name="待处理" options={{ title: '待处理' }} component={MyToDoList} />
-          <TopTab.Screen initialParams={{ SearchContext }} name="已处理" options={{ title: '已处理' }} component={Processed} />
-          <TopTab.Screen initialParams={{ SearchContext}} name="抄送我" options={{ title: '抄送我' }} component={SendMe} />
+          <TopTab.Screen  name="待处理" options={{ title: '待处理' }} component={MyToDoList} />
+          <TopTab.Screen  name="已处理" options={{ title: '已处理' }} component={Processed} />
+          <TopTab.Screen  name="抄送我" options={{ title: '抄送我' }} component={SendMe} />
         </TopTab.Navigator>
-      </SearchContext.Provider>
+      </ToDoListSearchContext.Provider>
     </SafeAreaView>
   )
 }

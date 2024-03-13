@@ -1148,9 +1148,7 @@ function App() {
           <Stack.Screen
             name="OrganizationalActivityDetail"
             component={OrganizationalActivityDetail}
-            options={({ route }) => ({
-              title: route.params.classify === 'volunteer' ? '志愿服务详情' : '组织活动详情',
-            })}
+            options={{title:""}}
           />
           <Stack.Screen
             name="SignInPeople"
@@ -1356,24 +1354,25 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    let title = route.params.title;
-                    if(title==='学习上报'){
-                      navigation.navigate('MyInitiatedPartyStudyTab')
-                    }else if(title==='党务活动请假申请') {
-                      navigation.navigate('MyInitiatedPartyOrgApplyTab')
-                    }else if(title==='午休午餐申请'){
-                      navigation.navigate('NoonBreak')
-                    }else if(title==='团员申请'){
-                      navigation.navigate('MyInitiatedMembersApplyTab')
-                    }else if(title==='资助申请'){
-                      navigation.navigate('MyInitiatedFundApplyTab')
-                    }else if(title==='学籍申请'){
-                      navigation.navigate('MyInitiatedSchoolStatusApplyTab')
-                    }else if(['请假申请','销假申请','补卡申请','出差申请','外出申请','加班申请'].includes(title)){
-                      navigation.navigate('AttendanceManagementTabs')
-                    }else {
+                    // let title = route.params.title;
+                    // if(title==='学习上报'){
+                    //   navigation.navigate('MyInitiatedPartyStudyTab')
+                    // }else if(title==='党务活动请假申请') {
+                    //   navigation.navigate('MyInitiatedPartyOrgApplyTab')
+                    // }else if(title==='午休午餐申请'){
+                    //   navigation.navigate('NoonBreak')
+                    // }else if(title==='团员申请'){
+                    //   navigation.navigate('MyInitiatedMembersApplyTab')
+                    // }else if(title==='资助申请'){
+                    //   navigation.navigate('MyInitiatedFundApplyTab')
+                    // }else if(title==='学籍申请'){
+                    //   navigation.navigate('MyInitiatedSchoolStatusApplyTab')
+                    // }else if(['请假申请','销假申请','补卡申请','出差申请','外出申请','加班申请'].includes(title)){
+                    //   navigation.navigate('AttendanceManagementTabs')
+                    // }else {
 
-                    }
+                    // }
+                    navigation.goBack()
                   }}
                   style={{ marginRight: 15 }}>
                   <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 25 }} >&#xe796;</Text>

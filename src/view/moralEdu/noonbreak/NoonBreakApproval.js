@@ -9,6 +9,7 @@ import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../request/api/colorSet';
 import OaPicker from '../../component/OaPicker';
 import MyListView from '../../component/MyListView';
+import { NoonBreakMyApprovalSearchContext } from './NoonBreakMyApproval';
 
 const NoonBreakApproval = ({ route, navigation }) => {
 
@@ -55,7 +56,7 @@ const NoonBreakApproval = ({ route, navigation }) => {
     }]
   })
 
-  const { inputStr } = useContext(route.params.SearchContext);
+  const { inputStr } = useContext(NoonBreakMyApprovalSearchContext);
   useEffect(() => {
     getDict();
     tabType = route.params.title;

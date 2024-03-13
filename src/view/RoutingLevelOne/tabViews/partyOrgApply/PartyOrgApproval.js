@@ -9,6 +9,7 @@ import Toast from 'react-native-toast-hybrid';
 import { getColor } from '../../../../request/api/colorSet';
 import OaPicker from '../../../component/OaPicker';
 import MyListView from '../../../component/MyListView';
+import { PartyOrgMyApprovalSearchContext } from './PartyOrgMyApproval';
 
 const PartyOrgApproval = ({ route, navigation }) => {
 
@@ -59,7 +60,7 @@ const PartyOrgApproval = ({ route, navigation }) => {
     }
   })
 
-  const { inputStr } = useContext(route.params.SearchContext);
+  const { inputStr } = useContext(PartyOrgMyApprovalSearchContext);
   useEffect(()=>{
     tabType = route.params.title;
     let url = '';

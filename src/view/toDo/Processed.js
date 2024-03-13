@@ -8,6 +8,7 @@ import { apiGet, apiPost } from '../../request/http';
 import PickerItem from '../component/PickerItem';
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import MyListView from '../component/MyListView';
+import { ToDoListSearchContext } from '../RoutingLevelOne/stackViews/ToDoList';
 
 const SendMe = ({ route, navigation }) => {
 
@@ -95,10 +96,11 @@ const SendMe = ({ route, navigation }) => {
     example: example
   })
 
-  const { inputStr } = useContext(route.params.SearchContext);
+  const { inputStr } = useContext(ToDoListSearchContext);
   useEffect(()=>{
       // console.log('子页面收到的：', inputStr)
         setParam({...param,example:{...param.example,itemTitle: inputStr}})
+        console.log("------------------------------")
         // toSearch()
   },[inputStr])
 
@@ -111,11 +113,11 @@ const SendMe = ({ route, navigation }) => {
     getDict();
   }, [])
 
-  useFocusEffect(
-    React.useCallback(() => {
-        getDict();
-    }, [])
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //       getDict();
+  //   }, [])
+  // );
 
 
   const renderItem = ({ item }) => (

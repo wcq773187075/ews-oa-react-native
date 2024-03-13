@@ -35,11 +35,6 @@ const MyInitiated = ({ navigation }) => {
   const [inputValue, setInputValue] = useState('')
   let page = 1;
   let studyType = '';
-  const [example, setExample] = useState({
-    instanceStatus: null,//审批状态
-    urgencyDegree: null,//紧急程度      
-    category: 'xxsb'
-  })
   const [param,setParam] = useState({
     page: page,
     size: 10,
@@ -52,7 +47,12 @@ const MyInitiated = ({ navigation }) => {
       value: null,
       operator: 'LIKE'
     }],
-    example: example,
+    example: {
+
+    instanceStatus: null,//审批状态
+    urgencyDegree: null,//紧急程度      
+    category: 'xxsb'
+  },
     sorters: [{
       property: 'created',
       direction: 'DESC'
@@ -66,6 +66,7 @@ const MyInitiated = ({ navigation }) => {
   useFocusEffect(
     React.useCallback(() => {
       getDict();
+      console.log(param)
       setParam({...param})
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
@@ -119,13 +120,13 @@ const MyInitiated = ({ navigation }) => {
         ></SearchInput>
       </View>
       <View style={[styles.pickers]}>
-        <OaPicker placeholder='审批状态' items={dictWithLabel(dictList['flowStatus'])} onChangeText={text => {
+        <OaPicker placeholder='审批状态' value={param.example.instanceStatus} items={dictWithLabel(dictList['flowStatus'])} onChangeText={text => {
           setParam({...param,example:{...param.example,instanceStatus: text}})
         }}></OaPicker>
-        <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text => {
+        <OaPicker placeholder='紧急程度' value={param.example.urgencyDegree} items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text => {
           setParam({...param,example:{...param.example,urgencyDegree: text}})
         }}></OaPicker>
-        <OaPicker placeholder='事项类型' items={dictWithLabel(dictList['partyStudyType'])} onChangeText={text => {
+        <OaPicker placeholder='事项类型' value={param.example.partyStudyType} items={dictWithLabel(dictList['partyStudyType'])} onChangeText={text => {
           studyType = text;
           let query = []
           query.push({

@@ -6,6 +6,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { getColor } from '../../../../request/api/colorSet';
 import OaPicker from '../../../component/OaPicker';
 import MyListView from '../../../component/MyListView';
+import { PartyStudyMyApprovalSearchContext } from './PartyStudyMyApproval';
 
 const PartyStudyApproval = ({ route, navigation }) => {
 
@@ -55,7 +56,7 @@ const PartyStudyApproval = ({ route, navigation }) => {
     }
   })
 
-  const { inputStr } = useContext(route.params.SearchContext);
+  const { inputStr } = useContext(PartyStudyMyApprovalSearchContext);
   useEffect(()=>{
     tabType = route.params.title;
     let url = '';

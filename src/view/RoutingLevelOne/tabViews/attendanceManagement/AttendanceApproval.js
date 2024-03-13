@@ -9,6 +9,7 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../../../reques
 import { apiPost } from '../../../../request/http';
 import NoData from '../../../component/NoData';
 import MyListView from '../../../component/MyListView';
+import { AuditAttendanceSearchContext } from './AuditAttendance';
 
 
 const AttendanceApproval = ({ route, navigation }) => {
@@ -110,7 +111,7 @@ const AttendanceApproval = ({ route, navigation }) => {
         example: example
     })
 
-    const { inputStr } = useContext(route.params.SearchContext);
+    const { inputStr } = useContext(AuditAttendanceSearchContext);
     useEffect(() => {
         console.log(11111, route.params);
         if (route.params) {

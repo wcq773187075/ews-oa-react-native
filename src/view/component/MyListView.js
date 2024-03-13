@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { apiPost } from '../../request/http';
 import { useToast } from 'react-native-toast-hybrid';
@@ -62,8 +62,14 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
             }
             // console.log("length:",finalData.length+"---"+total+"---"+data.length)
             // console.log("length===:",res.data.data.result.length+"---"+param.size+"---"+(res.data.data.result.length<param.size))
-            res.data.data.result.length<param.size?setHasMoreData(false):setHasMoreData(true)
-            setData(finalData);
+            console.log(total)
+            if(total>0){
+              res.data.data.result.length<param.size?setHasMoreData(false):setHasMoreData(true)
+              setData(finalData);
+            }else{
+              setHasMoreData(false)
+              setData([]);
+            }
            console.log('ddddd',res.data.data.result.length)
           } else {
             Alert.alert('提示',"信息获取异常")
@@ -94,7 +100,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
     style={style}
     data={data}
     renderItem={renderItem}
-    keyExtractor={(item)=>{JSON.stringify(item)}}
+    keyExtractor={item=>JSON.stringify(item)}
     ItemSeparatorComponent={() => {
         return <View style={separatorStyle}></View>
       }}

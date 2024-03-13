@@ -9,6 +9,7 @@ import PickerItem from '../component/PickerItem';
 import { useFocusEffect } from '@react-navigation/native';
 import NoData from '../component/NoData';
 import MyListView from '../component/MyListView';
+import { ToDoListSearchContext } from '../RoutingLevelOne/stackViews/ToDoList';
 
 const SendMe = ({ route, navigation }) => {
 
@@ -105,12 +106,11 @@ const SendMe = ({ route, navigation }) => {
   //   console.log('子页面结果',inputStr)
   //   setExample({ ...example, itemTitle: inputStr })
   // }
-  const { inputStr } = useContext(route.params.SearchContext);
+  const { inputStr } = useContext(ToDoListSearchContext);
   useEffect(() => {
-    if (route.params) {
       console.log('子页面结果', inputStr)
       setParam({...param,example:{...param.example,itemTitle: inputStr}})
-    }
+
   },[inputStr]);
 
   const getDict = async () => {
