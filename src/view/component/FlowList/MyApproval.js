@@ -16,9 +16,11 @@ const TopTab = createMaterialTopTabNavigator();
 export const MyApprovalSearchContext = React.createContext();
 
 
-export default function MyApproval(typeCode,typeName,dictName,seachFiled) {
-  const [currentRoute, setCurrentRoute] = useState('待处理')
-
+export default function MyApproval({route}) {
+  const [typeCode,setTypeCode]=useState(route.params.typeCode)
+  const [typeName,setTypeName]=useState(route.params.typeName)
+  const [dictName,setDictName]=useState(route.params.dictName)
+  const [seachFiled,setSearchFiled]=useState(route.params.seachFiled)
   const [inputStr, setInputStr] = useState('')
   const toNavSearch = (inputStr) => {
     setInputStr(inputStr)

@@ -100,7 +100,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
     style={style}
     data={data}
     renderItem={renderItem}
-    keyExtractor={item=>JSON.stringify(item)}
+    keyExtractor={(item,index)=>JSON.stringify(item)+'-'+index}
     ItemSeparatorComponent={() => {
         return <View style={separatorStyle}></View>
       }}

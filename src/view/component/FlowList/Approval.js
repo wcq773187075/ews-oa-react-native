@@ -17,8 +17,11 @@ import { MyApprovalSearchContext } from './MyApproval';
  *  @param route 路由
  * 
  */
-const Approval = ({ route, navigation,typeCode,typeName,dictName,seachFiled}) => {
-
+const Approval = ({ route, navigation}) => {
+  const [typeCode,setTypeCode]=useState(route.params.typeCode)
+  const [typeName,setTypeName]=useState(route.params.typeName)
+  const [dictName,setDictName]=useState(route.params.dictName)
+  const [seachFiled,setSearchFiled]=useState(route.params.seachFiled)
   const Item = ({ title }) => {
     const color = getColor(title, dictList)
     return (
