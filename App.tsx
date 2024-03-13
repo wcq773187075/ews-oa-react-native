@@ -153,11 +153,12 @@ import Toast from 'react-native-toast-hybrid';
 
 import FundMyApproval from './src/view/moralEdu/fundApply/FundMyApproval';
 import TeacherInfo from './src/view/teacher/TeacherInfo';
+import TeacherWorkExperience from './src/view/teacher/TeacherWorkExperience';
+import AppContext from './src/view/component/AppContext';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 const TopTab = createMaterialTopTabNavigator();
-const AppContext = React.createContext({});
 // 第一层级路由
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -246,7 +247,6 @@ function App() {
           <Tab.Screen
             name="News"
             component={News}
-            initialParams={{ AppContext }}
             options={({ navigation }) => ({
               title: '消息',
               tabBarIcon: ({ focused }) => (
@@ -332,7 +332,6 @@ function App() {
           <Tab.Screen
             name="Home"
             component={Home}
-            initialParams={{ AppContext }}
             options={{
               title: '工作',
               headerShown: false,
@@ -859,54 +858,54 @@ function App() {
   }
 
   //教师模块
-    //教师档案
-    function TeacherInfoTab() {
-      return (
-        <Tab.Navigator
-          screenOptions={{
-            tabBarActiveTintColor: '#007EFF',
-            tabBarInactiveTintColor: '#999',
-            tabBarLabelStyle: styles.tabFont,
-          }}>
-          <Tab.Screen
-            name="TeacherInfo"
-            component={TeacherInfo}
-            options={{
-              title: '档案信息',
-              headerShown: false,
-              tabBarIcon: ({ focused }) => (
-                <Text
-                  style={{
-                    fontFamily: 'iconfont',
-                    fontSize: 23,
-                    color: focused ? '#007EFF' : '#ccc',
-                  }}>
-                  {'\ue6f5'}
-                </Text>
-              ),
-            }}
-          />
-          <Tab.Screen
-            name="TeacherWork"
-            component={MyWork}
-            options={{
-              title: '课程工作',
-              headerShown: false,
-              tabBarIcon: ({ focused }) => (
-                <Text
-                  style={{
-                    fontFamily: 'iconfont',
-                    fontSize: 23,
-                    color: focused ? '#007EFF' : '#ccc',
-                  }}>
-                  {'\ue72e'}
-                </Text>
-              ),
-            }}
-          />
-        </Tab.Navigator>
-      );
-    }
+  //教师档案
+  function TeacherInfoTab() {
+    return (
+      <Tab.Navigator
+        screenOptions={{
+          tabBarActiveTintColor: '#007EFF',
+          tabBarInactiveTintColor: '#999',
+          tabBarLabelStyle: styles.tabFont,
+        }}>
+        <Tab.Screen
+          name="TeacherInfo"
+          component={TeacherInfo}
+          options={{
+            title: '档案信息',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="TeacherWork"
+          component={MyWork}
+          options={{
+            title: '课程工作',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
 
 
 
@@ -1225,13 +1224,6 @@ function App() {
             component={StudentSelecter}
             options={{ title: '选择学生' }}
           />
-        <Stack.Screen 
-        name='TeacherInfoTab'
-        component={TeacherInfoTab}
-        options={{ title: '教师档案' }}
-        />
-
-
           {/* 志愿服务tab页 */}
           <Stack.Screen
             name="VolunteerTabs"
@@ -1610,6 +1602,19 @@ function App() {
             name="RelationApplyFor"
             component={RelationApplyFor}
             options={{ title: '关联申请' }}></Stack.Screen>
+          {/* 教师模块 */}
+          <Stack.Screen
+            name='TeacherInfoTab'
+            component={TeacherInfoTab}
+            options={{ title: '教师档案' }}
+          />
+          {/* 工作经历 */}
+          <Stack.Screen
+            name="TeacherWorkExperience"
+            component={TeacherWorkExperience}
+            options={{ title: '工作经历' }}></Stack.Screen>
+
+
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>

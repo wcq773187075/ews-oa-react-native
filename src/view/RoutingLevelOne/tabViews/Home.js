@@ -17,6 +17,7 @@ import notifee, {
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns'
+import AppContext from '../../component/AppContext';
 let connection = null;
 let connectStatus = false;
 export default function Home({ navigation, route }) {
@@ -90,8 +91,8 @@ export default function Home({ navigation, route }) {
 
 
 
-  const { setNoRead } = useContext(route.params.AppContext)
-  const appState = useRef(AppState.currentState);
+  const { setNoRead } = useContext(AppContext)
+  // const appState = useRef(AppState.currentState);
   const [userInfo, setUserInfo] = useState({})
 
   // 创建一个通知频道（仅Android 8.0+需要）

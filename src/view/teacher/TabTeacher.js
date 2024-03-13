@@ -6,12 +6,10 @@ import ClassFormItem from '../moralEdu/component/ClassFormItem'
 import SpliteLine from '../component/SpliteLine'
 import Storage from '../../Storage'
 import { getDictName, getDictValueList } from '../../request/api/dict'
-const TabTeacher = ({ route,navigation }) => {
+const TabTeacher = ({ route, navigation }) => {
 
     const [dataObj, setDataObj] = useState({ mainTeacher: {}, assistant: {}, classSubjectTeacherList: [], works: [{ time: "2018.9.1~2020.3.1", content: '的点点滴滴点点滴滴点点滴滴的' }, { time: "2018.9.1~2020.3.1", content: '的点点滴滴点点滴滴点点滴滴的' }] });
-
-    const [userInfo,setUserInfo]=useState({id:''});
-    const [userData,setUserData]=useState({id:'',user:{}});
+    const [userData, setUserData] = useState({ id: '', user: {} });
     useEffect(() => {
         //   apiGet(Api.moralEdu.classInfo).then((res)=>{
         //     if(res.data.success){
@@ -23,57 +21,45 @@ const TabTeacher = ({ route,navigation }) => {
         //   });
         // setDataObj(route.params)
         getDict();
-        getUserInfo();
+        getInfo(route.params.id)
     }, []);
-      // 获取用户信息
-  const getUserInfo = async () => {
-    let userInfo = await Storage.get('userInfo')
-    // console.log('userInfo:', userInfo)
-    if(userInfo){
-      setUserInfo(userInfo)
-      getInfo(userInfo.id);
-    }else{
-      Storage.clear().then(()=>{
-        navigation.navigate('Login')
-      })
-    }    
-  }
+
     // 获取用户详情
     const getInfo = async (id) => {
         let url = Api.my.myInfo + '/' + id
         console.log(url)
         let res = await apiGet(url)
         if (res.data.success) {
-          console.log('用户信息：', res.data.data)
-          let infoData = res.data.data
-         setUserData(infoData)
+            console.log('用户信息：', res.data.data)
+            let infoData = res.data.data
+            setUserData(infoData)
         }
-      }
-        // 所用到的字典
-  const [dictList, setDictList] = useState([]);
-  const getDict = async () => {
-    //职位、人员类型、性别、 民族、党务职位
-    const dicts = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
-    setDictList(dicts);
-  }
+    }
+    // 所用到的字典
+    const [dictList, setDictList] = useState([]);
+    const getDict = async () => {
+        //职位、人员类型、性别、 民族、党务职位
+        const dicts = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
+        setDictList(dicts);
+    }
 
     return (
         <View style={{ flex: 1 }}>
             <ScrollView>
                 <View style={styles.title}>
                     <Text style={styles.titleFont}>基本信息</Text>
-                    <TouchableOpacity onPress={()=>{navigation.navigate('MyEdit',{ id: userInfo.id })}}>
-                    <Text style={styles.editBtn} >{'\ue692'}</Text>
+                    <TouchableOpacity onPress={() => { if(userData.id){navigation.navigate('MyEdit', { id: userData.id })} }}>
+                        <Text style={styles.editBtn} >{'\ue692'}</Text>
                     </TouchableOpacity>
-                    
+
                 </View>
                 <ClassFormItem label="手机号" content={userData.user.phone} type='phone' />
                 <ClassFormItem label="性别" content={getDictName(dictList['sex'], userData.sex)} />
                 <ClassFormItem label="出生日期" content={userData.birthDate} />
                 <ClassFormItem label="身份证号" content={userData.idCard} />
                 <ClassFormItem label="籍贯" content={userData.birthPlace} />
-                <ClassFormItem label="民族" content={getDictName(dictList['nation'],userData.nation)} />
-                <ClassFormItem label="政治面貌" content={getDictName(dictList['politicalStatus'],userData.politicalStatus)} />
+                <ClassFormItem label="民族" content={getDictName(dictList['nation'], userData.nation)} />
+                <ClassFormItem label="政治面貌" content={getDictName(dictList['politicalStatus'], userData.politicalStatus)} />
                 {/* <ClassFormItem label="入党时间" content={'女'} /> */}
                 <ClassFormItem label="毕业院校" content={userData.graduationSchool} />
                 <ClassFormItem label="专业" content={userData.major} />
@@ -82,7 +68,10 @@ const TabTeacher = ({ route,navigation }) => {
 
                 <View style={styles.title}>
                     <Text style={styles.titleFont}>工作经历</Text>
-                    <Text style={styles.editBtn} >{'\ue692'}</Text>
+                    <TouchableOpacity onPress={() => { navigation.navigate('TeacherWorkExperience', { id: userData.id }) }}>
+                        <Text style={styles.editBtn} >{'\ue6e4'}</Text>
+                    </TouchableOpacity>
+
                 </View>
                 {
                     dataObj.works && dataObj.works.map((item, index) => {

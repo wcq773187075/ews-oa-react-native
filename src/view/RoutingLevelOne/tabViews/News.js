@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 import MyListView from '../../component/MyListView';
+import AppContext from '../../component/AppContext';
 export default function News({ navigation, route }) {
 
   const [param, setParam] = useState({
@@ -17,7 +18,7 @@ export default function News({ navigation, route }) {
     query: []
   })
 
-  const { setNoRead } = useContext(route.params.AppContext);
+  const { setNoRead } = useContext(AppContext);
 
   const onItemPress = (item) => {
 

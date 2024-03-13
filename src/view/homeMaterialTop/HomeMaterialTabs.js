@@ -26,7 +26,7 @@ export default function HomeMaterialTabs({ navigation }) {
         <View style={{ marginBottom: 20 }}>
             <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} style={{ backgroundColor: '#fff', height: 44, borderBottomWidth: 1, borderBottomColor: '#eeeeee' }}>
                 {allList && allList.map((item, index) => {
-                    return <TouchableOpacity onPress={() => { setSelectedIndex(index) }}>
+                    return <TouchableOpacity key={index} onPress={() => { setSelectedIndex(index) }}>
                         <View style={[{ height: 43, width: 65, justifyContent: "center" }, selectedIndex == index ? { borderBottomWidth: 2, borderBottomColor: '#007BF6' } : {}]}>
                             <Text style={{ textAlign: 'center', color: '#333' }}>{item.title}</Text>
                         </View>
@@ -38,7 +38,7 @@ export default function HomeMaterialTabs({ navigation }) {
                 <View style={styles.commonUseContent}>
                     {
                         allList[selectedIndex].children ? allList[selectedIndex].children.map(item => {
-                            return (<TouchableOpacity onPress={() => { navigation.navigate(item.routerPath) }} style={styles.commonUseItem}>
+                            return (<TouchableOpacity key={item.routerPath} onPress={() => { navigation.navigate(item.routerPath) }} style={styles.commonUseItem}>
                                 <View style={[styles.appModuleLogo, { backgroundColor: item.menuColor }]}>
                                     <Text style={styles.appModuleImg} >{String.fromCharCode(parseInt(item.menuIcon, 16))}</Text>
                                 </View>

@@ -108,7 +108,7 @@ export default function MyEdit({ navigation, route }) {
         <EditInput label="学位" content={form.degree} onChangeText={(text) => setForm({ ...form, degree: text })} placeholder="请输入" />
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={styles.controlBox}>
-        <TouchableOpacity style={styles.control} onPress={() => { navigation.navigate('My') }}>
+        <TouchableOpacity style={styles.control} onPress={() => { navigation.goBack(); }}>
           <Text style={styles.cancel}>取消</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.control} onPress={() => { updateEdit(); }}>
