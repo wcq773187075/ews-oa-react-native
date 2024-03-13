@@ -1375,8 +1375,10 @@ function App() {
                       navigation.navigate('MyInitiatedFundApplyTab')
                     }else if(title==='学籍申请'){
                       navigation.navigate('MyInitiatedSchoolStatusApplyTab')
-                    }else{
-                      
+                    }else if(['请假申请','销假申请','补卡申请','出差申请','外出申请','加班申请'].includes(title)){
+                      navigation.navigate('AttendanceManagementTabs')
+                    }else {
+
                     }
                   }}
                   style={{ marginRight: 15 }}>
