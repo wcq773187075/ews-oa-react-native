@@ -7,7 +7,7 @@ import SpliteLine from './SpliteLine';
 import MyFilePicker from './MyFilePicker';
 import OaPicker from './OaPicker';
 
-const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText=()=>{},placeholder,format,dateMode,routePath,onConfirm=(v)=>{} }) => {
+const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText=()=>{},placeholder,format,dateMode,routePath,onConfirm=(v)=>{},maximumDate}) => {
     
     const FormRef = useRef(null);
     useEffect(()=>{
@@ -51,7 +51,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                     }
                     {
                         type == 'date' && <View style={styles.picker}>
-                            <MyDatePicker placeholder={placeholder||'请选择'} value={data} showRightIcon={true} mode={dateMode} formatt={format} onConfirm={(date)=>{
+                            <MyDatePicker placeholder={placeholder||'请选择'} value={data} showRightIcon={true} mode={dateMode} formatt={format} maximumDate={maximumDate} onConfirm={(date)=>{
                                     onChangeText(date)
                             }} style={{flex:1}} fontStyle={{fontSize:16,padding:15,paddingLeft:15}} />
                     

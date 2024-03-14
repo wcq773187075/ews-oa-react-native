@@ -137,6 +137,7 @@ import TearcherWork from './src/view/teacher/TeacherWork';
 import FlowList from './src/view/component/FlowList/FlowList';
 import TrainingReport from './src/view/teacher/TrainingReport';
 import TrainingReportDetail from './src/view/teacher/TrainingReportDetail';
+import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectStudents';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1032,11 +1033,11 @@ function App() {
             component={CourseServicePublish}
             options={{ title: '课程发布' }}
           />
-          {/* <Stack.Screen
+          <Stack.Screen
             name="SelectStudents"
             component={SelectStudents}
             options={{ title: '选择学生' }}
-          /> */}
+          />
           <Stack.Screen
             name="StudentSelecter"
             component={StudentSelecter}

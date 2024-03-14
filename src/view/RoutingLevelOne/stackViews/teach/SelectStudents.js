@@ -100,8 +100,8 @@ export default function SelectStudents(props) {
     });
   }
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View>
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      <View style={{flex:1}}>
         <TouchableOpacity onPress={() => getAllChangeData()} style={styles.allChecked}>
           <StudentCheckbox label="全选" isChecked={allCheck} isSurname={false} />
         </TouchableOpacity>
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   scrollBox: {
     position: 'relative',
     marginBottom: 55,
-    height: Dimensions.get('window').height - 140
+    flex:1
   },
   allChecked: {
     marginBottom: 10,

@@ -1,11 +1,11 @@
 import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import { apiPost } from '../../request/http';
+import { apiGet, apiPost } from '../../request/http';
 import { useToast } from 'react-native-toast-hybrid';
 import BottomLine from './BottomLine';
 import { debounce } from '../../utils';
 
-const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle}) => {
+const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post'}) => {
     const [data, setData] = useState([]);
     const [loadingMore, setLoadingMore] = useState(false)
     const [hasMoreData, setHasMoreData] = useState(false)
@@ -48,7 +48,9 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
           setData([]);
         }
         console.log('param',param)
-       const res= await apiPost(requsetUrl,param);
+       let res;
+       if(apiType=='post')res=await apiPost(requsetUrl,param);
+       if(apiType=='get')res=await apiGet(requsetUrl);
           toast.hide();
           console.log(res.data)
           if (res.data.success) {

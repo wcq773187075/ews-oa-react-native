@@ -189,7 +189,9 @@ export default Api = {
     },
     teacher:{
         trainingReport: apiPre+'training/report/list',
-        trainingReportDetail: apiPre+'training/report/detail/'
+        trainingReportDetail: apiPre+'training/report/detail/',
+        teacherInfo:apiPre+'teacher/archive/info?teacherId=',
+        teacherREsumeAdd:apiPre+'resume/add'
         
     }
 }
