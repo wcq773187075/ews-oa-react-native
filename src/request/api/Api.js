@@ -186,5 +186,10 @@ export default Api = {
         allStudentsByClass:apiPre+'mobile/class/queryStudentByClass?',
         // 获取延时服务详情{id}
         publishDetail:apiPre+'course/publish/info/'
+    },
+    teacher:{
+        trainingReport: apiPre+'training/report/list',
+        trainingReportDetail: apiPre+'training/report/detail/'
+        
     }
 }

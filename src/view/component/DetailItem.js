@@ -60,7 +60,7 @@ export default class DetailItem extends Component {
 
 const styles = StyleSheet.create({
   detailItem: {
-    flex: 1,
+    // flex: 1,
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'flex-start',

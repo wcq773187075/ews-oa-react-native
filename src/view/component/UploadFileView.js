@@ -242,7 +242,7 @@ setFormDatas([...resultFileList]);
             />
             }
             {
-                type=='detail'&&<DetailItem title={detailTitle} />
+                type=='detail'&&<View><DetailItem title={detailTitle} detail={''} style={{ fontSize: 16 }}></DetailItem></View>
             }
 
 

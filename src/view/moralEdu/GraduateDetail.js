@@ -45,7 +45,7 @@ const GraduateDetail = ({ route }) => {
             <ScrollView>
                 <View style={styles.detail}>
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={{html:data.content}} /> */}
-                    <MyHtml data={data.content} height={Dimensions.get('window').height*0.74}></MyHtml>
+                    <MyHtml data={data.content} height={0}></MyHtml>
 
                 </View>
 

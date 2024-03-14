@@ -43,7 +43,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle})
       }
 
     const fetchData =async (isFirst) => {
-        if (isFirst) {
+        if (isFirst){
           toast.loading('努力加载中'); 
           setData([]);
         }

@@ -135,6 +135,8 @@ import AppContext from './src/view/component/AppContext';
 import TeacherResultDetail from './src/view/teacher/TeacherResultDetail';
 import TearcherWork from './src/view/teacher/TeacherWork';
 import FlowList from './src/view/component/FlowList/FlowList';
+import TrainingReport from './src/view/teacher/TrainingReport';
+import TrainingReportDetail from './src/view/teacher/TrainingReportDetail';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -711,6 +713,19 @@ function App() {
       </Tab.Navigator>
     );
   }
+  // 教师培训
+  function TeacherTrainTabs() {
+    return (
+      <FlowList typeCode={'jspx'} typeName={'教师培训'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
+      )
+  }
+    //教师成果
+    function TeacherResultTabs() {
+      return (
+        <FlowList typeCode={'jscg'} typeName={'教师成果'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
+        )
+    }
+  
 
 
 
@@ -1422,6 +1437,25 @@ function App() {
             name="TeacherResultDetail"
             component={TeacherResultDetail}
             options={{ title: '成果内容' }}></Stack.Screen>
+
+          <Stack.Screen
+            name="TeacherTrainTabs"
+            component={TeacherTrainTabs}
+            options={{ title: '教师培训' }}></Stack.Screen>
+          <Stack.Screen
+            name="TeacherResultTabs"
+            component={TeacherResultTabs}
+            options={{ title: '教师成果' }}></Stack.Screen>
+            <Stack.Screen
+            name="TrainingReport"
+            component={TrainingReport}
+            options={{ title: '培训报告' }}></Stack.Screen>
+            <Stack.Screen
+            name="TrainingReportDetail"
+            component={TrainingReportDetail}
+            options={{ title: '培训报告详情' }}></Stack.Screen>
+            
+            
             
 
 

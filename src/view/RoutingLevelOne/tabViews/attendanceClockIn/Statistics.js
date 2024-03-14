@@ -1209,7 +1209,7 @@ const stylesDaily = StyleSheet.create({
 
 const stylesFlowProcess = StyleSheet.create({
   container: {
-    paddingLeft: 40,
+    paddingLeft: 20,
     paddingRight: 20,
     paddingTop: 10,
   },
@@ -1220,17 +1220,18 @@ const stylesFlowProcess = StyleSheet.create({
   },
   titleLeft: {
     color: '#101010',
-    width: 40,
-    marginRight: 20,
+    width: 90,
+    marginRight: 10,
     fontSize: 14,
+
   },
   titleRight: {
     color: '#101010',
     fontSize: 14,
   },
   contain: {
-    minHeight: 38,
-    marginLeft: 18,
+    minHeight: 35,
+    marginLeft: 40,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1240,7 +1241,7 @@ const stylesFlowProcess = StyleSheet.create({
     paddingTop: 4,
     paddingRight: 56,
   },
-  containLeft: {},
+  containLeft: {marginLeft:19},
 });
 
 const stylesMonthlyStatistics = StyleSheet.create({
