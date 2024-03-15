@@ -46,10 +46,10 @@ const TeacherInfo = () => {
                             tabBarActiveTintColor: '#007EFF', tabBarScrollEnabled: true, tabBarInactiveTintColor: '#999',
                             tabBarItemStyle: { width: Dimensions.get('window').width * 0.24 }
                         }}>
-                            <TabTop.Screen name="基本信息" component={TabTeacher} options={{ title: '基本信息' }} initialParams={dataObj} />
-                            <TabTop.Screen name="积分信息" component={TabTeacherIntegral} options={{ title: '积分信息' }} initialParams={dataObj} />
-                            <TabTop.Screen name="培训记录" component={TabTeacherTrainingRecords} options={{ title: '培训记录' }} initialParams={dataObj}/>
-                            <TabTop.Screen name="成果记录" component={TabTeacherResult} options={{ title: '成果记录' }} initialParams={dataObj}/>
+                            <TabTop.Screen name="基本信息" component={TabTeacher} options={{ title: '基本信息' }} initialParams={{id:dataObj.id}} />
+                            <TabTop.Screen name="积分信息" component={TabTeacherIntegral} options={{ title: '积分信息' }} initialParams={{id:dataObj.id}} />
+                            <TabTop.Screen name="培训记录" component={TabTeacherTrainingRecords} options={{ title: '培训记录' }} initialParams={{id:dataObj.id}}/>
+                            <TabTop.Screen name="成果记录" component={TabTeacherResult} options={{ title: '成果记录' }} initialParams={{id:dataObj.id}}/>
                             {/* <TabTop.Screen name="职称评定" component={TabTeacher} options={{ title: '职称评定' }} initialParams={dataObj}/>
                             <TabTop.Screen name="年度先进" component={TabTeacher} options={{ title: '年度先进' }} initialParams={dataObj}/> */}
                         </TabTop.Navigator>

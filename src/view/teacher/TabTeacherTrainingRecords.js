@@ -2,25 +2,24 @@ import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import React, { useState } from 'react'
 import MyListView from '../component/MyListView'
 import Api from '../../request/api/Api';
-import NoData from '../component/NoData';
+
 import SpliteLine from '../component/SpliteLine';
 
 // 教师培训记录
 
-const TabTeacherTrainingRecords = () => {
+const TabTeacherTrainingRecords = ({route}) => {
   const [param, setParam] = useState({
     page: 1,
-    size: 2,
-    example: {},
+    size: 10,
+    example: {applicantId:route.params.id,flowStatus:'2'},
     query: []
   })
-  const [data, setData] = useState([{ id: '22', title: "2024年第一学期语文科目培训申请", type: 'sssssss', time: "20221-11-22" }, { id: '2442', title: "222222", type: 'sssssss', time: "20221-11-22" }, { id: '2244', title: "2024年第一学期语文科目培训申请", type: 'sssssss', time: "20221-11-22" },])
   const renderItem = ({ item }) => (
     <View style={{ backgroundColor: 'white', padding: 20 }}>
       <Text style={styles.title}>{item.title}</Text>
       <View style={{ flexDirection: "row", alignItems: 'center', justifyContent: 'space-between', paddingVertical: 15 }}>
         <Text style={styles.typeFont}>培训类型：{item.type}</Text>
-        <Text style={styles.typeFont}>{item.time}</Text>
+        <Text style={styles.typeFont}>{item.date}</Text>
       </View>
       <SpliteLine></SpliteLine>
       <View style={{ flexDirection: "row", alignItems: 'center', justifyContent: 'space-around', paddingTop: 15 }}>
@@ -33,23 +32,14 @@ const TabTeacherTrainingRecords = () => {
 
   return (
     <View style={{ flex: 1, paddingTop: 10 }} >
-      {/* <MyListView
+      <MyListView
      style={{ marginBottom: 80,flex:1 }}
      renderItem={renderItem}
      separatorStyle={styles.separator}
-     requsetUrl={Api.moralEdu.clubList}
+     requsetUrl={Api.teacher.trainingApplyList}
      param={param}
      setParam={setParam}
-     ></MyListView> */}
-      <FlatList
-        style={{ marginBottom: 80, flex: 1 }}
-        data={data}
-        renderItem={renderItem}
-        keyExtractor={item =>item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
-        }}
-      />
+     ></MyListView>
     </View>
   )
 }

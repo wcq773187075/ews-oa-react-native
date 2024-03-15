@@ -99,6 +99,14 @@ const ClockLocation = ({
       // 定位中
       prompt: '定位中',
     },
+    upComplate: {
+      // 上班打卡成功
+      prompt: '上班打卡正常',
+    },
+    downComplate: {
+      //下班打卡成功
+      prompt: '下班打卡正常',
+    },
   };
 
   let currentStatus = status[type]; //今日休息是none，打卡完成是clockComplete，其余的两个需要自己判断,外加一个定位中
@@ -192,6 +200,8 @@ const ClockButton = ({
   isInRange,
   isGetLocation,
   clockTimeList,
+  realTime,
+  getAttendanceInfo
 }) => {
   let currentType = type;
   const [currentTime, setCurrentTime] = useState('');
@@ -255,6 +265,18 @@ const ClockButton = ({
       label: '外勤打卡',
       type: 'outside',
     },
+    upComplate: {
+      // 上班打卡成功
+      type: null,
+      title:'上班',
+      showUpdate: true, //是否展示更新打卡
+    },
+    downComplate: {
+      //下班打卡成功
+      type: null,
+      title:'下班',
+      showUpdate: true, //是否展示更新打卡
+    },
   };
 
   // 如果没有currentTime，则返回Null
@@ -310,6 +332,9 @@ const ClockButton = ({
   }
 
   if (!isWithinRange) {
+    if(currentType.indexOf('Complate')>-1){
+getAttendanceInfo();
+    }
     return (
       <View style={[styles.clockCompleteImg]}>
         <Image
@@ -318,8 +343,12 @@ const ClockButton = ({
         />
       </View>
     );
+    console.log("first")
+  }else{
+    
+    // getAttendanceInfo();
   }
-
+  // getAttendanceInfo()
   let currentStatus = status[currentType];
   if (currentStatus) {
     if (currentStatus.type) {
@@ -346,14 +375,14 @@ const ClockButton = ({
       return (
         <View style={[styles.clockCompleteImg]}>
           <Image
-            style={{width: 130, height: 130, resizeMode: 'contain'}}
-            source={require('../../../../assets/img/clockComplete.png')}
+            style={{width: 170, height: 170, resizeMode: 'contain'}}
+            source={require('../../../../assets/img/clockCompleteShow.png')}
           />
 
           {clockTimeList && clockTimeList.length > 0 ? (
-            <View style={{display: 'flex', flexDirection: 'row'}}>
+            <View style={{display: 'flex', flexDirection: 'row',marginTop:20}}>
               <Text>
-                下班{clockTimeList[clockTimeList.length - 1].realTime}
+                打卡时间 {realTime}
               </Text>
               <TouchableOpacity
                 onPress={() => {
@@ -401,6 +430,7 @@ export default function ClockIn({navigation}) {
     },
     currentType: '',
     currentClockTime: '',
+    currentRealTime:'',
     attendanceClockInList: [], //打卡地点范围信息
     clockTimeList: [], //最底部打卡进度信息
   }); //当前页面展示数据
@@ -444,7 +474,7 @@ export default function ClockIn({navigation}) {
     const res = await ToClock(params);
     if (res.data.success) {
       // Alert.alert('提示', '打卡成功');
-      toggleClockPage();
+      // toggleClockPage();
       getAttendanceInfo();
     } else {
       Toast.error(res.data.msg);
@@ -537,7 +567,18 @@ export default function ClockIn({navigation}) {
     if (res.data.success) {
       console.log('考勤页面信息', res.data.data);
       // 计算是否在打卡范围内
+     
+     const clockTimeList =res.data.data.clockTimeList;
+     let currentClockTime=res.data.data.currentClockTime;
+     const currentClockMap=clockTimeList.filter(it=>it.time==currentClockTime);
+     console.log(currentClockMap)
+    if(currentClockMap.length>0&&currentClockMap[0].realTime){
+      setClockInfo({...res.data.data,currentType:currentClockMap[0].clockName=='上班'?'upComplate':'downComplate',currentRealTime:currentClockMap[0].realTime});
+     
+    }else{
       setClockInfo(res.data.data);
+    }
+     
     } else {
       Toast.error(res.data.msg);
     }
@@ -920,7 +961,9 @@ export default function ClockIn({navigation}) {
               clockTimeList={clockInfo.clockTimeList}
               type={clockInfo.currentType}
               isInRange={isInRange}
+              realTime={clockInfo.currentRealTime}
               isGetLocation={isGetLocation}
+              getAttendanceInfo={getAttendanceInfo}
               handleClock={handleClock}></ClockButton>
           </View>
           {/* 底部 */}
