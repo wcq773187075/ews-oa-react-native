@@ -56,7 +56,7 @@ export default function ReportTag({ navigation }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        // backgroundColor: '#fff',
         paddingHorizontal: 15,
         paddingVertical: 21
     },
@@ -72,13 +72,14 @@ const styles = StyleSheet.create({
         width: 105,
         height: 146,
         borderRadius: 3,
-        shadowColor: 'rgba(0,0,0,0.16)',
+        backgroundColor: '#fff',
+        shadowColor: 'rgba(0,0,0,0.3)',
         shadowOffset: {
             width: 5,
             height: 5,
         },
-        shadowOpacity: 0.2,
-        shadowRadius: 10,
+        shadowOpacity: 0.4,
+        shadowRadius: 3,
         elevation: 2,
     },
     itemBox: {

@@ -143,7 +143,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         color: '#007EFF',
-        elevation: 4,
         elevation:5,
         shadowOffset:-1,
         shadowOpacity:0.1
