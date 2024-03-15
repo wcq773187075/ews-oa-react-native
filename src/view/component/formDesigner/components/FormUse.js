@@ -1,21 +1,10 @@
 import {
-  lazy,
-  useRef,
   forwardRef,
-  useImperativeHandle,
   useState,
   useEffect,
 } from 'react';
 import {
-  Text,
   View,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-  Alert,
-  Dimensions,
-  KeyboardAvoidingView,
-  Keyboard,
 } from 'react-native';
 import FormUseItem from './FormSelectItem';
 import {RuleOperator} from './formDefStore';
@@ -223,7 +212,7 @@ export default FormUse = forwardRef((props, ref) => {
                     return (
                       <FormUseItem
                         itemData={itemC}
-                        key={indexC}
+                        key={indexC+'children'}
                         data={formData[itemC.name]}
                         items={
                           itemC.customAttributes
@@ -231,7 +220,7 @@ export default FormUse = forwardRef((props, ref) => {
                             : {}
                         }
                         label={itemC.title}
-                        rightLabel=" "
+                        rightLabel={JSON.parse(item.fieldDef.attributes).afterText}
                         type={itemC.fieldType.type}
                         require={JSON.parse(itemC.attributes).required}
                         spliteLine={true}
@@ -255,7 +244,7 @@ export default FormUse = forwardRef((props, ref) => {
                       : {}
                   }
                   label={item.fieldDef.title}
-                  rightLabel=" "
+                  rightLabel={JSON.parse(item.fieldDef.attributes).afterText}
                   type={item.fieldDef.fieldType.type}
                   require={JSON.parse(item.fieldDef.attributes).required}
                   spliteLine={true}
