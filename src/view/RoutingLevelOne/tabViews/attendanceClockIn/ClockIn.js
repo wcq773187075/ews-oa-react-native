@@ -346,9 +346,7 @@ getAttendanceInfo();
     console.log("first")
   }else{
     
-    // getAttendanceInfo();
   }
-  // getAttendanceInfo()
   let currentStatus = status[currentType];
   if (currentStatus) {
     if (currentStatus.type) {
