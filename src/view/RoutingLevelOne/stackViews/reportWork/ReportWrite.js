@@ -348,7 +348,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         flexWrap: 'wrap',
-        paddingBottom: 5
+        paddingBottom: 5,
+        paddingHorizontal:10
     }
 })
 // 文件上传

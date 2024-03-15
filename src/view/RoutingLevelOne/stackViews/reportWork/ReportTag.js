@@ -69,18 +69,18 @@ const styles = StyleSheet.create({
         flexWrap: 'wrap'
     },
     typeBtnTouch: {
-        width: 105,
+        width: 100,
         height: 146,
         borderRadius: 3,
         backgroundColor: '#fff',
         shadowColor: 'rgba(0,0,0,0.3)',
-        shadowOffset: {
-            width: 5,
-            height: 5,
-        },
+        // shadowOffset: {
+        //     width: 5,
+        //     height: 5,
+        // },
         shadowOpacity: 0.4,
         shadowRadius: 3,
-        elevation: 2,
+        elevation: 5,
     },
     itemBox: {
         display: 'flex',
