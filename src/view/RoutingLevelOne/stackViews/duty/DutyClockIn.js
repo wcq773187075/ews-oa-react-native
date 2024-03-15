@@ -1,4 +1,5 @@
-// 考勤打卡-打卡
+// 行政值班打卡
+// 暂时使用：考勤打卡-打卡
 import Toast from 'react-native-toast-hybrid';
 import {
   View,
@@ -370,7 +371,7 @@ const ClockButton = ({
         <View style={[styles.clockCompleteImg]}>
           <Image
             style={{ width: 130, height: 130, resizeMode: 'contain' }}
-            source={require('../../../../assets/img/clockComplete.png')}
+            source={require('../../../../assets/img/clockCompleteShow.png')}
           />
 
           {clockTimeList && clockTimeList.length > 0 ? (
