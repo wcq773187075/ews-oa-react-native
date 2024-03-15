@@ -75,9 +75,9 @@ export default function CourseServiceDetails({ route, navigation }) {
           {/* <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text> */}
         </View>
         <View style={{marginBottom:10}}>
-          {gradKeys&&gradKeys.map(item=>{
-            return (<View style={styles.studentListBox}><Text style={styles.gardTitle}>{item}</Text><View style={styles.studentItemBox}>{students[item]&&students[item].map((stuItem)=>{
-              return <View style={styles.studentItem}><Text style={styles.studentName}>{stuItem.name}</Text></View>
+          {gradKeys&&gradKeys.map((item,index)=>{
+            return (<View style={styles.studentListBox} key={index}><Text style={styles.gardTitle}>{item}</Text><View style={styles.studentItemBox}>{students[item]&&students[item].map((stuItem,stuKey)=>{
+              return <View style={styles.studentItem} key={stuKey}><Text style={styles.studentName}>{stuItem.name}</Text></View>
             })}</View></View>)
           })}
         </View>
