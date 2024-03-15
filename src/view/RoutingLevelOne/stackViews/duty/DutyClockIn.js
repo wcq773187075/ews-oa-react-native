@@ -1210,7 +1210,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    marginTop: 10,
+    marginTop: 30,
     paddingBottom: 10,
   },
   bottomDetailItem: {
