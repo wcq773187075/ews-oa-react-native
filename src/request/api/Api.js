@@ -201,6 +201,10 @@ export default Api = {
         //培训记录
         trainingApplyList:apiPre+'training/apply/page',
         reusltRecords:apiPre+'archivement/escalation/page',
-        
+    },
+    //安全
+    duty:{
+        // 值班信息
+        dutyList:apiPre+'duty/detail/list'
     }
 }

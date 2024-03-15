@@ -1,4 +1,4 @@
-import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View ,Image, NativeEventEmitter, NativeModules} from 'react-native'
+import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View, Image, NativeEventEmitter, NativeModules } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import FormSelectItem from './FormSelectItem';
 import {
@@ -11,17 +11,17 @@ import FileViewer from "react-native-file-viewer";
 import RNFS from "react-native-fs";
 import DetailItem from './DetailItem';
 import { tr } from 'date-fns/locale';
-const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitle='附件说明'}) => {
+const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], detailTitle = '附件说明', isFile = true }) => {
 
     const [selectValue, setSelectedValue] = useState('');
     const [formDatas, setFormDatas] = useState(data)
     // 选择文件
     const pickDocument = async (setIsPickerVisible) => {
-        
+
         const fileData = await getFile();
-        
+
         if (fileData.status == 'success') {
-              let forms = fileData.result.files.map(element => {
+            let forms = fileData.result.files.map(element => {
 
                 let fileInfo = {
                     name: element.name,
@@ -31,9 +31,9 @@ const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitl
                 let formData = new FormData();
                 // element.name=element.size
                 formData.append('file', element);
-               
 
-                return {formData:formData,file:fileInfo};
+
+                return { formData: formData, file: fileInfo };
             });
             fileUploadHandle(forms);
 
@@ -44,10 +44,10 @@ const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitl
 
     // 上传文件
     const fileUploadHandle = async (selectDatas) => {
-        let forms= [...formDatas]
-        for(var i=0;i<selectDatas.length;i++){
+        let forms = [...formDatas]
+        for (var i = 0; i < selectDatas.length; i++) {
 
-             let item = selectDatas[i];
+            let item = selectDatas[i];
             console.log(item)
             const data = await upLoadFile(item.formData);
             if (data.status == 'success') {
@@ -62,12 +62,13 @@ const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitl
                 //       },
                 //     ],
                 //   });
-                 forms= [...forms,
-                    {...item.file,
-                         path: data.result.path,
-                         file: data.result.file,
-                        }]
-              
+                forms = [...forms,
+                {
+                    ...item.file,
+                    path: data.result.path,
+                    file: data.result.file,
+                }]
+
             } else {
                 Alert.alert('提示', '上传失败', [
                     {
@@ -83,21 +84,21 @@ const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitl
 
     };
     // 处理选择上传附件后的逻辑
-    const handleSelectUploadFile = (value,setIsPickerVisible) => {
+    const handleSelectUploadFile = (value, setIsPickerVisible) => {
         if (value == 'camera') {
-            handleImagePicker('camera',setIsPickerVisible);
+            handleImagePicker('camera', setIsPickerVisible);
             //    requestCameraPermission();
 
         } else if (value == 'imageLibrary') {
-            handleImagePicker('imageLibrary',setIsPickerVisible);
+            handleImagePicker('imageLibrary', setIsPickerVisible);
         } else if (value == 'file') {
             pickDocument(setIsPickerVisible);
         }
     };
 
     // 相机\选择照片
-    const handleImagePicker = async (type,setIsPickerVisible) => {
-        
+    const handleImagePicker = async (type, setIsPickerVisible) => {
+
         const fileData = await getCameraOrImage(type);
         if (fileData.status == 'success') {
             setIsPickerVisible(false)
@@ -110,221 +111,230 @@ const UploadFileView = ({ onSuccess = () => { },type='upload',data=[],detailTitl
                     size: element.fileSize,
                 };
                 let formData = new FormData();
-                element.name=element.fileName
+                element.name = element.fileName
                 formData.append('file', element);
-               
 
-                return {formData:formData,file:fileInfo};
+
+                return { formData: formData, file: fileInfo };
             });
             fileUploadHandle(forms);
         }
     };
 
-      // 移除文件
-  const removeFile = file => {
-    let resultFileList = formDatas.filter(item => {
-      return item.file != file.file;
-    });
-setFormDatas([...resultFileList]);
-  };
+    // 移除文件
+    const removeFile = file => {
+        let resultFileList = formDatas.filter(item => {
+            return item.file != file.file;
+        });
+        setFormDatas([...resultFileList]);
+    };
 
 
-  const mimeTypeMap = {
-    'pdf': 'application/pdf',
-    'txt': 'text/plain',
-    'doc': 'application/msword',
-    'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'xls': 'application/vnd.ms-excel',
-    'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    // 添加更多...
-  };
-  
-  function getMimeTypeFromExtension(fileExtension) {
-    return mimeTypeMap[fileExtension.toLowerCase()] || 'application/octet-stream';
-  }
-  const downloadFile = async (url, destPath,type) => {  
-     try {  
+    const mimeTypeMap = {
+        'pdf': 'application/pdf',
+        'txt': 'text/plain',
+        'doc': 'application/msword',
+        'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'xls': 'application/vnd.ms-excel',
+        'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        // 添加更多...
+    };
 
-        console.log(url,destPath)
-    //  const fs = RNFetchBlob.fs;  
-    
-      // 创建目标目录（如果不存在）  
-     // await fs.dirs.create(RNFetchBlob.fs.dirs.DocumentDir);  
-    
-      // 使用 RNFetchBlob 的 fetch 方法下载文件  
+    function getMimeTypeFromExtension(fileExtension) {
+        return mimeTypeMap[fileExtension.toLowerCase()] || 'application/octet-stream';
+    }
+    const downloadFile = async (url, destPath, type) => {
+        try {
 
-    //   RNFS.downloadFile(options)
-    //     .promise.then(() => FileViewer.open(destPath))
-    //     .then(() => {
-    //         console.log('sssss')
-    //       // success
-    //     })
-    //     .catch((error) => {
-    //       // error
-    //     });
-      RNFetchBlob.config(
-        {  
-            // 'Authorization': 'Bearer YOUR_TOKEN', // 如果需要的话，添加请求头  
-            fileCache: true, // 启用文件缓存  
-            path: destPath, // 指定下载文件的路径 
-            // appendExt : type,
-          
-      }).fetch('GET', url)  
-      .then((resp) => {
-       
-        if(Platform.OS=='ios'){
-            destPath='file://'+destPath;
+            console.log(url, destPath)
+            //  const fs = RNFetchBlob.fs;  
+
+            // 创建目标目录（如果不存在）  
+            // await fs.dirs.create(RNFetchBlob.fs.dirs.DocumentDir);  
+
+            // 使用 RNFetchBlob 的 fetch 方法下载文件  
+
+            //   RNFS.downloadFile(options)
+            //     .promise.then(() => FileViewer.open(destPath))
+            //     .then(() => {
+            //         console.log('sssss')
+            //       // success
+            //     })
+            //     .catch((error) => {
+            //       // error
+            //     });
+            RNFetchBlob.config(
+                {
+                    // 'Authorization': 'Bearer YOUR_TOKEN', // 如果需要的话，添加请求头  
+                    fileCache: true, // 启用文件缓存  
+                    path: destPath, // 指定下载文件的路径 
+                    // appendExt : type,
+
+                }).fetch('GET', url)
+                .then((resp) => {
+
+                    if (Platform.OS == 'ios') {
+                        destPath = 'file://' + destPath;
+                    }
+                    if (Platform.OS == 'android') {
+                        // destPath='content://'+destPath;
+                    }
+
+
+                    console.log(destPath)
+                    let minitype = getMimeTypeFromExtension(type);
+                    FileViewer.open(destPath).then(() => {
+                        // success
+                        console.log("ccc")
+                    })
+                        .catch((error) => {
+                            console.log("error", error)
+                            // error
+                        });;
+                    console.log('文件下载成功:', resp);
+                })
+                .catch((err) => {
+                    console.error('文件下载失败:', err);
+                });
+        } catch (error) {
+            console.error('下载文件时发生错误:', error);
         }
-        if(Platform.OS=='android'){
-            // destPath='content://'+destPath;
+    };
+    const getUrlExtension = (url) => {
+        return url.split(".").pop().trim();
+    }
+    const getFileName = (url) => {
+        return url.split("/").pop().trim();
+    }
+
+
+    useEffect(() => {
+        if (formDatas.length == 0) {
+            setSelectedValue('')
         }
+        console.log(formDatas)
+    }, [formDatas.length]);
 
-        
-        console.log(destPath)
-        let minitype= getMimeTypeFromExtension(type);
-        FileViewer.open(destPath).then(() => {
-            // success
-            console.log("ccc")
-          })
-          .catch((error) => {
-            console.log("error",error)
-            // error
-          });;
-        console.log('文件下载成功:', resp);  
-      })  
-      .catch((err) => {  
-        console.error('文件下载失败:', err);  
-      });  
-    } catch (error) {  
-      console.error('下载文件时发生错误:', error);  
-    }  
-  };  
-  const getUrlExtension=(url)=> {
-    return url.split(".").pop().trim();
-  }
-  const getFileName=(url)=> {
-    return url.split("/").pop().trim();
-  }
-
-
+    const [items,setItems]=useState([])
     useEffect(()=>{
-       if(formDatas.length==0){
-        setSelectedValue('')
-       }
-       console.log(formDatas)
-    },[formDatas.length]);
-
+        if(isFile){
+            setItems([{ label: '选择图库', value: 'imageLibrary' },
+            { label: '选择相机', value: 'camera' },
+            { label: '选择文件', value: 'file' }])
+        }else{
+            setItems([{ label: '选择图库', value: 'imageLibrary' },
+            { label: '选择相机', value: 'camera' }])
+        }
+    },[])
     return (
         <View>
             {
-                type=='upload'&&<FormSelectItem
-                data={selectValue}
-                items={[{ label: '选择图库', value: 'imageLibrary' },
-                { label: '选择相机', value: 'camera' },
-                { label: '选择文件', value: 'file' },]}
-                label="附件说明"
-                type="file"
-                require={false}
-                spliteLine={false}
-                onChangeText={(val,setIsPickerVisible) => {
-                    if(val){
-                        setSelectedValue(val);
-                        console.log("adddddd",val)
-                        handleSelectUploadFile(val,setIsPickerVisible);
-                    }
-                    
-                }}
+                type == 'upload' && <FormSelectItem
+                    data={selectValue}
+                    items={items}
+                    label={detailTitle}
+                    type="file"
+                    require={false}
+                    spliteLine={false}
+                    onChangeText={(val, setIsPickerVisible) => {
+                        if (val) {
+                            setSelectedValue(val);
+                            console.log("adddddd", val)
+                            handleSelectUploadFile(val, setIsPickerVisible);
+                        }
+
+                    }}
                 // onConfirm={() => {
                 //     console.log(selectValue + "====");
                 //     handleSelectUploadFile(selectValue);
                 //     // setFormValue({...formValue, type: text});
                 // }}
-            />
+                />
             }
             {
-                type=='detail'&&<View><DetailItem title={detailTitle} detail={''} style={{ fontSize: 16 }}></DetailItem></View>
+                type == 'detail' && <View><DetailItem title={detailTitle} detail={''} style={{ fontSize: 16 }}></DetailItem></View>
             }
 
 
             {/* 附件预览 start*/}
-            <View style={[{ backgroundColor: 'white', paddingBottom: 10, marginBottom: 10}]}>
-                {type=='upload'&&formDatas.length>0&&formDatas.map(item =>{
-                        return (
-                            <TouchableOpacity style={stylesFile.fileItem} key={item.path} onPress={()=>{
-                                const extension = getUrlExtension(item.file);
+            <View style={[{ backgroundColor: 'white', paddingVertical: 5, marginBottom: 10 }]}>
+                {type == 'upload' && formDatas.length > 0 && formDatas.map(item => {
+                    return (
+                        <TouchableOpacity style={stylesFile.fileItem} key={item.path} onPress={() => {
+                            const extension = getUrlExtension(item.file);
 
-                                console.log(item.file);
-                               
-                        
-                                // Feel free to change main path according to your requirements.
-                                const localFile = `${Platform.OS=='ios'?RNFetchBlob.fs.dirs.CacheDir:RNFetchBlob.fs.dirs.DownloadDir}/文件预览.${extension}`;
-                                downloadFile(  
-                                    item.file,  
-                                    localFile,
-                                    extension
-                                  );
+                            console.log(item.file);
 
-                            }}>
-                                <View style={stylesFile.fileItemLeft}>
+
+                            // Feel free to change main path according to your requirements.
+                            const localFile = `${Platform.OS == 'ios' ? RNFetchBlob.fs.dirs.CacheDir : RNFetchBlob.fs.dirs.DownloadDir}/文件预览.${extension}`;
+                            downloadFile(
+                                item.file,
+                                localFile,
+                                extension
+                            );
+
+                        }}>
+                            <View style={stylesFile.fileItemLeft}>
                                 {/* <Icon source="file" size={60} /> */}
-                                {item.type.indexOf('image')==-1&&<Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
-                                {item.type.indexOf('image')>-1 &&<Image source={{uri:item.file}} width={50} height={50} />}
-                                </View>
-                                <View style={stylesFile.fileItemMiddle}>
-                                    <Text
-                                        style={stylesFile.fileItemMiddleTop}
-                                        numberOfLines={1}
-                                        ellipsizeMode="middle">
-                                        {item.name}
-                                    </Text>
-                                    <Text style={stylesFile.fileItemMiddleBottom}>
-                                        {Math.floor(item.size/1024/1024)}M
-                                    </Text>
-                                </View>
-                                <TouchableOpacity
-                                    style={stylesFile.fileItemRight}
-                                    onPress={() => removeFile(item)}>
-                                    <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 20, paddingRight: 10, paddingLeft: 20 }} >{'\ue678'}</Text>
-                                </TouchableOpacity>
+                                {item.type.indexOf('image') == -1 && <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
+                                {item.type.indexOf('image') > -1 && <Image source={{ uri: item.file }} width={50} height={50} />}
+                            </View>
+                            <View style={stylesFile.fileItemMiddle}>
+                                <Text
+                                    style={stylesFile.fileItemMiddleTop}
+                                    numberOfLines={1}
+                                    ellipsizeMode="middle">
+                                    {item.name}
+                                </Text>
+                                <Text style={stylesFile.fileItemMiddleBottom}>
+                                    {Math.floor(item.size / 1024 / 1024)}M
+                                </Text>
+                            </View>
+                            <TouchableOpacity
+                                style={stylesFile.fileItemRight}
+                                onPress={() => removeFile(item)}>
+                                <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 20, paddingRight: 10, paddingLeft: 20 }} >{'\ue678'}</Text>
                             </TouchableOpacity>
-                        );
-                    })
+                        </TouchableOpacity>
+                    );
+                })
                 }
-                 {type=='detail'&&Array.isArray(formDatas)&&formDatas.filter(e=>{return e!=null&&e!=''&&e!=undefined}).map(item =>{
-                        return (
-                            <TouchableOpacity style={stylesFile.fileItem} key={item} onPress={()=>{
-                                const extension = getUrlExtension(item);
-                                const fileName = getFileName(item);
-                                
-                                // Feel free to change main path according to your requirements.
-                                const localFile = `${Platform.OS=='ios'?RNFetchBlob.fs.dirs.CacheDir:RNFetchBlob.fs.dirs.DownloadDir}/${decodeURIComponent(fileName)}`;
-                                // const localFile = `${RNFetchBlob.fs.dirs.DownloadDir}/${fileName}`;
-                                downloadFile(  
-                                    item,  
-                                    localFile,
-                                    extension
-                                  );
+                {type == 'detail' && Array.isArray(formDatas) && formDatas.filter(e => { return e != null && e != '' && e != undefined }).map(item => {
+                    return (
+                        <TouchableOpacity style={stylesFile.fileItem} key={item} onPress={() => {
+                            const extension = getUrlExtension(item);
+                            const fileName = getFileName(item);
 
-                            }}>
-                                <View style={stylesFile.fileItemLeft}>
+                            // Feel free to change main path according to your requirements.
+                            const localFile = `${Platform.OS == 'ios' ? RNFetchBlob.fs.dirs.CacheDir : RNFetchBlob.fs.dirs.DownloadDir}/${decodeURIComponent(fileName)}`;
+                            // const localFile = `${RNFetchBlob.fs.dirs.DownloadDir}/${fileName}`;
+                            downloadFile(
+                                item,
+                                localFile,
+                                extension
+                            );
+
+                        }}>
+                            <View style={stylesFile.fileItemLeft}>
                                 {/* <Icon source="file" size={60} /> */}
-                                {!(item.indexOf('jpg')>-1||item.indexOf('png')>-1) &&<Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
-                                {(item.indexOf('jpg')>-1||item.indexOf('png')>-1) &&<Image source={{uri:item}} width={50} height={50} />}
-                                </View>
-                                <View style={[stylesFile.fileItemMiddle,{paddingRight:10, justifyContent:'center'}]}>
-                                    <Text
-                                        style={stylesFile.fileItemMiddleTop}
-                                        numberOfLines={1}
-                                        ellipsizeMode="head">
-                                        {decodeURIComponent(getFileName(item))}
-                                    </Text>
-                                    {/* <Text style={stylesFile.fileItemMiddleBottom}>
+                                {!(item.indexOf('jpg') > -1 || item.indexOf('png') > -1) && <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
+                                {(item.indexOf('jpg') > -1 || item.indexOf('png') > -1) && <Image source={{ uri: item }} width={50} height={50} />}
+                            </View>
+                            <View style={[stylesFile.fileItemMiddle, { paddingRight: 10, justifyContent: 'center' }]}>
+                                <Text
+                                    style={stylesFile.fileItemMiddleTop}
+                                    numberOfLines={1}
+                                    ellipsizeMode="head">
+                                    {decodeURIComponent(getFileName(item))}
+                                </Text>
+                                {/* <Text style={stylesFile.fileItemMiddleBottom}>
                                         {Math.floor(item.size/1024/1024)}M
                                     </Text> */}
-                                </View>
-                            </TouchableOpacity>
-                        );
-                    })
+                            </View>
+                        </TouchableOpacity>
+                    );
+                })
                 }
             </View>
             {/* 附件预览 end*/}
@@ -341,7 +351,7 @@ const stylesFile = StyleSheet.create({
         height: 60,
         display: 'flex',
         flexDirection: 'row',
-        justifyContent: 'space-between',       
+        justifyContent: 'space-between',
         marginLeft: 20,
         marginRight: 20,
         backgroundColor: 'white',
@@ -351,11 +361,11 @@ const stylesFile = StyleSheet.create({
     fileItemLeft: {
         // width: 60,
         // height: 60,
-        paddingLeft:10,
-        paddingRight:5
+        paddingLeft: 10,
+        paddingRight: 5
     },
     fileItemMiddle: {
-        height: 60,        
+        height: 60,
         flex: 1,
     },
     fileItemMiddleTop: {

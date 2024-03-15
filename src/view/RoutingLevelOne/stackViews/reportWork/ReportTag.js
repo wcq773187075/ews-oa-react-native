@@ -1,7 +1,7 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Button } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
-// import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
+import {  getDictValueList } from '../../../../request/api/dict';
 // import { apiPost, apiGet } from '../../../../request/http';
 
 export default function ReportTag({ navigation }) {

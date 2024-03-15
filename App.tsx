@@ -119,6 +119,12 @@ import SchoolStatusApply from './src/view/component/flowApplyForm/SchoolStatusAp
 import NoonBreakStudent from './src/view/moralEdu/noonbreak/NoonBreakStudent';
 import NoonBreakPeople from './src/view/RoutingLevelOne/stackViews/party/NoonBreakPeople';
 import LaunchBreakApply from './src/view/component/flowApplyForm/LaunchBreakApply';
+// 校园安全-值班信息
+import DutyInformation from './src/view/RoutingLevelOne/stackViews/duty/DutyInformation';
+import DutyClockIn from './src/view/RoutingLevelOne/stackViews/duty/DutyClockIn';
+import DutyRecords from './src/view/RoutingLevelOne/stackViews/duty/DutyRecords';
+
+
 import notifee, {
   EventType,
   AuthorizationStatus,
@@ -967,7 +973,7 @@ function App() {
           <Stack.Screen
             name="OrganizationalActivityDetail"
             component={OrganizationalActivityDetail}
-            options={{title:""}}
+            options={{ title: "" }}
           />
           <Stack.Screen
             name="SignInPeople"
@@ -1433,7 +1439,7 @@ function App() {
             name="TeacherWorkExperience"
             component={TeacherWorkExperience}
             options={{ title: '工作经历' }}></Stack.Screen>
-            {/* 成果内容 */}
+          {/* 成果内容 */}
           <Stack.Screen
             name="TeacherResultDetail"
             component={TeacherResultDetail}
@@ -1455,10 +1461,20 @@ function App() {
             name="TrainingReportDetail"
             component={TrainingReportDetail}
             options={{ title: '培训报告详情' }}></Stack.Screen>
-            
-            
-            
-
+          
+          {/* 校园安全 */}
+          <Stack.Screen
+            name="DutyInformation"
+            component={DutyInformation}
+            options={{ title: '值班信息' }}></Stack.Screen>
+          <Stack.Screen
+            name="DutyClockIn"
+            component={DutyClockIn}
+            options={{ title: '值班打卡' }}></Stack.Screen>
+            <Stack.Screen
+            name="DutyRecords"
+            component={DutyRecords}
+            options={{ title: '值班记录' }}></Stack.Screen>
 
         </Stack.Navigator>
       </NavigationContainer>
