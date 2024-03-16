@@ -37,8 +37,7 @@ const MyInitiated = ({ navigation ,route}) => {
     );
   }
   const [dictList, setDictList] = useState([]);
-  const paramRef = useRef({ page: 1,size: 10});
-  const [param,setParam]=useState( {
+  const obj={
     page: 1,
     size: 10,
     query: [{
@@ -55,7 +54,9 @@ const MyInitiated = ({ navigation ,route}) => {
       property: 'created',
       direction: 'DESC'
     }]
-  })
+  }
+  const paramRef = useRef(obj);
+  const [param,setParam]=useState(obj)
   const getDict = async () => {
     const dicts = await getDictValueList(['flowStatus', 'urgencyDegree', dictName])
     setDictList(dicts);
