@@ -2,21 +2,86 @@ import {
   forwardRef,
   useState,
   useEffect,
+  useImperativeHandle
 } from 'react';
 import {
   View,
 } from 'react-native';
 import FormUseItem from './FormSelectItem';
 import {RuleOperator} from './formDefStore';
+import Toast from 'react-native-toast-hybrid';
+import { getDictValueList } from '../../../../request/api/dict';
+import { apiGet } from '../../../../request/http';
 
 // 动态组件
 export default FormUse = forwardRef((props, ref) => {
-  //   const getRuturnData = async () => {};
-  //   const toInitData = (formData, pageType = 'add') => {};
-  //   useImperativeHandle(ref, () => ({
-  //     getRuturnData,
-  //     toInitData,
-  //   }));
+   /**
+   * 表单校验
+   */
+   const validateForm =  () => {
+    let pass = true;
+    // 找到需要必填的属性
+    let requiredAttrubutes = []
+    formConfig.fields.forEach(item=>{
+      if(item.fieldDef.fieldType.type == 'ColumnLayout'){
+        item.fieldDef.children.forEach(itemC=>{
+          if(JSON.parse(itemC.attributes).required == true){
+            requiredAttrubutes.push({
+              value:itemC.name,
+              title:itemC.title,
+            })
+          }
+        })
+      }else{
+        if(JSON.parse(item.fieldDef.attributes).required == true){
+          requiredAttrubutes.push({
+            value:item.fieldDef.name,
+            title:item.fieldDef.title,
+          })
+        }
+      }
+    })
+    requiredAttrubutes.forEach(item=>{
+      if(!formData[item.value]){
+        Toast.error('请完成'+item.title)
+        pass = false
+        return
+      }
+    })
+
+    console.log(requiredAttrubutes);
+    return pass;
+  };
+
+  /**
+   * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
+   * @param validate 是否校验表单，默认是true
+   */
+  const returnData =  (validate = true) => {
+    // 如果不校验，直接返回form数据
+    if (!validate) {
+      return formData;
+    }
+    const pass =  validateForm();
+
+    if (!pass) {
+      return false;
+    }
+    return formData;
+  };
+
+    /**
+   * 返回改变后的数据，提交时使用
+   */
+  const returnForm = () => {
+
+    return formConfig;
+  };
+
+    useImperativeHandle(ref, () => ({
+      returnData,
+      returnForm,
+    }));
 
   //   表单的数据
   const [formData, setFormData] = useState({});
@@ -159,11 +224,22 @@ export default FormUse = forwardRef((props, ref) => {
   };
 
   //   获取选择框的可选值
-  const getSelectOptions = customAttributes => {
+  const getSelectOptions = async customAttributes => {
     let options = [];
     let customAttributesNew = JSON.parse(customAttributes);
-    if (customAttributesNew.optionsType == 'Dict') {
-      options = customAttributesNew.options;
+    if (customAttributesNew.optionsType == 'Dict'&&customAttributesNew.optionsParam) {
+
+      // options = customAttributesNew.options;
+      console.log(88888888,[customAttributesNew.optionsParam]);
+       const res = await getDictValueList([customAttributesNew.optionsParam])
+       if(res){
+        options = res[customAttributesNew.optionsParam];
+        console.log(9999999,options);
+        console.log(1010101,customAttributesNew.options);
+      }else{
+        Toast.error("数据获取失败，请刷新重试或联系管理员");
+      }
+    
     } else if (customAttributesNew.optionsType == 'Static') {
       options = customAttributesNew.options.map(item => {
         return {
@@ -179,7 +255,8 @@ export default FormUse = forwardRef((props, ref) => {
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
-    let formConfigs = props.formConfig;
+    if(props.formConfig && props.formConfig.fields){
+      let formConfigs = props.formConfig;
     initFormData(formConfigs.fields);
 
     // 先将canEdit和show全部初始化为true
@@ -194,11 +271,70 @@ export default FormUse = forwardRef((props, ref) => {
       }
     });
     // 再根据配置规则进行初始化
-    formConfigs.fields.forEach(field => {
+    formConfigs.fields.forEach(async field => {
+      if (
+        field.fieldDef.customAttributes &&
+        field.fieldDef.customAttributes !== ""
+      ) {
+        let _customAttributes = JSON.parse(field.fieldDef.customAttributes);
+        if (
+          _customAttributes.optionsType &&
+          _customAttributes.optionsType !== ""
+        ) {
+          // 说明是select组件且是字典或远程数据
+          if (
+            _customAttributes.optionsType === "Dict" &&
+            _customAttributes.optionsParam
+          ) {
+
+            const res = await getDictValueList([_customAttributes.optionsParam])
+            if(res){
+              _customAttributes.options = res[_customAttributes.optionsParam];
+                field.fieldDef.customAttributes =
+                  JSON.stringify(_customAttributes);
+
+            }else{
+              Toast.error("数据获取失败，请刷新重试或联系管理员");
+            }
+
+
+          } else if (
+            _customAttributes.optionsParam &&
+            _customAttributes.optionsType === "Dynamic"
+          ) {
+            let url = "";
+            if (
+              _customAttributes.dynamicConfig.hasParam &&
+              (_customAttributes.dynamicConfig.paramValue === "" ||
+                _customAttributes.dynamicConfig.paramValue === null)
+            ) {
+              return;
+            }
+            url = _customAttributes.dynamicConfig.hasParam
+              ? _customAttributes.optionsParam +
+                _customAttributes.dynamicConfig.paramValue
+              : _customAttributes.optionsParam;
+
+              const res = await apiGet(url)
+              if (res.data.success) {
+                _customAttributes.options = res.data.data;
+                field.fieldDef.customAttributes =
+                  JSON.stringify(_customAttributes);
+              }
+          }
+        }
+      }
       handleRules(field.fieldDef, field.value);
     });
 
+
+    console.log('处理后的数据',JSON.stringify(formConfigs));
+
     setFormConfig(formConfigs);
+
+
+    }
+    
   }, [props.formConfig]);
 
   return (
@@ -216,7 +352,7 @@ export default FormUse = forwardRef((props, ref) => {
                         data={formData[itemC.name]}
                         items={
                           itemC.customAttributes
-                            ? getSelectOptions(itemC.customAttributes)
+                            ? JSON.parse(itemC.customAttributes).options
                             : {}
                         }
                         label={itemC.title}
@@ -240,7 +376,7 @@ export default FormUse = forwardRef((props, ref) => {
                   data={formData[item.fieldDef.name]}
                   items={
                     item.fieldDef.customAttributes
-                      ? getSelectOptions(item.fieldDef.customAttributes)
+                      ? JSON.parse(item.fieldDef.customAttributes).options
                       : {}
                   }
                   label={item.fieldDef.title}

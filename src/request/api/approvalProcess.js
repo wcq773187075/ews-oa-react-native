@@ -1,10 +1,22 @@
 import {apiGet,apiPost} from '../../request/http';
 const Api =  {
-    ProcessDefRecord :'flow/process/getProcessDefRecord',
+    ProcessDefRecord :'flow/processBus/getProcessDefRecord',
     GetProcess :'flow/process/getProcess',
     InitiateProcess : 'flow/processInstance/initiateProcess',
     GetStartForm :'flow/process/getStartForm',
+    FormLink :'framework/form/form/link',
+    ProcessBusTaskList :'flow/processBus/getProcessBusListener',
+    GetFromInfo :'framework/form/form/info',
 
+}
+
+/**
+ * 获取表单信息，当formId为空，说明首次挂接，将form信息返回，并根据fieldDef生成field列表；当formId不为空将原有数据返回
+ * @param data
+ * @returns
+ */
+  export function dynamicFromInfo(formDefId, formId) {
+    return apiGet(Api.GetFromInfo+`?formDefId=${formDefId}`)
 }
 
 /**
@@ -30,3 +42,16 @@ export function initiateProcess(data) {
 export function getStartForm(id) {
     return apiGet(Api.GetStartForm + '/' + id)
 }
+// formLink
+export function formLink(data) {
+    return apiPost(Api.FormLink,data)
+}
+/**
+ * 获得监听器配置
+ * @param procDefId 流程id
+ * @returns
+ */
+export function getProcessBusListener(id) {
+    return apiGet(Api.ProcessBusTaskList + '/' + id)
+}
+
