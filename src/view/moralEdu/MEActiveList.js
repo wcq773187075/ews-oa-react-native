@@ -3,74 +3,26 @@ import React, { useState, useEffect } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 
 import { apiGet, apiPost } from '../../request/http';
-import SpliteLine from '../component/SpliteLine';
-import BottomLine from '../component/BottomLine';
 import Api from '../../request/api/Api';
-import { getDictValueList } from '../../request/api/dict';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 import SearchInput from '../component/SearchInput';
-import NoData from '../component/NoData';
+import MyListView from '../component/MyListView';
 
 const MEActiveList = ({navigation}) => {
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [hasMoreData,setHasMoreData] = useState(true)
-  const [listData,setListData] =useState([])
-  const [loading, setLoading] = useState(false);
-  const [page, setPage]=useState(1)
-  const [dictList, setDictList] = useState([]);
-  const getDict = async () => {
-    const dicts = await getDictValueList(['classCheckType'])
-    setDictList(dicts);
-  }
   const [param,setParam]=useState({
-    page:page,
+    page:1,
     size:10,
-    query:[
-
-    ]
+    query:[]
   })
-
-  const fetchData=(isFirst)=>{
-   
-    if(isFirst&&param.page!=1){
-      return;
-    }
-    apiPost(Api.moralEdu.moralActivityList, param).then((res)=>{
-      if(res.data.success){
-        if(!isFirst) {
-          const finalData = listData.concat(res.data.data.result)
-          setListData((old)=>{
-            return finalData;
-          });
-        } else{
-          setListData((old)=>{
-            return res.data.data.result;
-          });
-        }
-        
-        // setParam((old)=>{
-        //   old.query=[];
-        //   return old;
-        // })
-      } else{
-        Alert.alert('提示',"信息获取异常")
-      }
-    })  
-  }
-
-
-  useFocusEffect(
-    React.useCallback(() => {
-      // setPage(1);
-      getDict();
-      console.log('-----')
-      fetchData(true);
-      // 返回一个清理函数，这里不需要所以返回空函数
-      return () => {};
-    }, []), // 依赖项数组为空，表示只在聚焦时执行一次
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     setParam({...param,query:[],page:1})
+  //     // 返回一个清理函数，这里不需要所以返回空函数
+  //     return () => {};
+  //   }, []), // 依赖项数组为空，表示只在聚焦时执行一次
+  // );
   const Item = ({ title }) => {
     return (
       <View style={styles.item}>
@@ -88,72 +40,20 @@ const MEActiveList = ({navigation}) => {
     </TouchableOpacity>
 
   );
-  const loadData=()=> {
-    setLoading(true);
-    setPage((old)=>{
-      return 1;
-    });
-    setParam((old)=>{
-      old.page=1;
-      return old;
-    })
-    console.log("=====load====");
-    fetchData(true);
-    setLoading(false)
-    setHasMoreData(true)
-  }
   const toSearch = (title)=>{
     if(title!=''){
-      setParam((old)=>{
-        old.query = []
-        old.query.push({
-          fieldName:'checkTitle',
-          value:title,
-          operator:'LIKE'
-        })
-        old.page=1;
-        return old;
+      let query = []
+      query.push({
+        fieldName:'checkTitle',
+        value:title,
+        operator:'LIKE'
       })
+      setParam({...param,query:query,page:1})
     } else{
-      setParam((old)=>{
-        old.query = []
-        old.page=1;
-        return old;
-      })
+      setParam({...param,query:[],page:1})
     }
-    fetchData(true);
   };
-  renderLoadMoreView = () => {
-    return  <View>
-    {/* 加载更多 */}
-    <View style={[{ alignItems: 'center' }, { display: hasMoreData&&loadingMore ? 'flex' : 'none' }]} >
-      <ActivityIndicator
-        style={styles.indicator}
-        size={"small"}
-        color={"#999"}
-        animating={true}
-      />
-      <Text>加载更多...</Text>
-    </View>
-    {/* 没有更多了 */}
-   <BottomLine hasMoreData={hasMoreData} dataLength={listData.length}/>
-
-  </View>
-  }
-
-  const loadMoreData = () => {
-    if(hasMoreData){
-      setLoadingMore(true)
-      param.page=page+1;
-      console.log("=====");
-      fetchData(false);
-      setLoadingMore(false)
-      setHasMoreData(false)
-    }
-  }
   const onItemPress = (item) => {
-
-
     // console.log({item:item,dictList:dictList['classCheckType']})
    navigation.navigate('MEActiveDetail',{item:item})
     
@@ -168,24 +68,16 @@ const MEActiveList = ({navigation}) => {
           }
         } ></SearchInput>
       
-      <FlatList
-        style={{ marginBottom: 100  }}
-        data={listData}
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={{ backgroundColor: 'white' }}><SpliteLine style={styles.separator}></SpliteLine></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        onPress={(item) => onItemPress(item)} // 设置 onPress 属性  
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      />
+      <MyListView
+      style={{ marginBottom: 80  }}
+      separatorStyle={styles.separator}
+      renderItem={renderItem}
+      param={param}
+      setParam={setParam}
+      requsetUrl={Api.moralEdu.moralActivityList}
+      >
+      </MyListView>
+
     </SafeAreaView>
   )
 }
@@ -240,7 +132,8 @@ const styles = StyleSheet.create({
   },
   separator: {
     marginLeft: 20,
-    marginRight: 20
+    marginRight: 20,
+    height:1
   },
   search: {
     backgroundColor: 'white',

@@ -19,6 +19,9 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
             }
              setPickerContent(value);
           }
+        }else{
+            setPickerContent(placeholder);
+            setPickerColor("#ccc")
         }
     },[value]);
     const renderItemPicker = ({ item, index }) => (

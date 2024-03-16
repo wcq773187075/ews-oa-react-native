@@ -1,5 +1,5 @@
 // 代办事项-列表
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { View, StyleSheet, Text, Dimensions, TouchableOpacity } from 'react-native';
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict';
 import Api from '../../request/api/Api';
@@ -7,6 +7,8 @@ import PickerItem from '../component/PickerItem';
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import MyListView from '../component/MyListView';
 import { ToDoListSearchContext } from '../RoutingLevelOne/stackViews/ToDoList';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { tr } from 'date-fns/locale';
 
 const MyToDoList = ({ route, navigation }) => {
 
@@ -81,7 +83,7 @@ const MyToDoList = ({ route, navigation }) => {
       }
     ],
     example: {
-      itemTitle: '',//标题
+      itemTitle:'',//标题
       instanceStatus: '',//审批状态
       category: '',//事项类型
       urgencyDegree: '',//紧急程度
@@ -89,8 +91,12 @@ const MyToDoList = ({ route, navigation }) => {
   })
 
   const { inputStr } = useContext(ToDoListSearchContext);
+ 
   useEffect(() => {
-        setParam({...param,example:{...param.example,itemTitle: inputStr}})
+    let params = {...param,example:{...param.example,itemTitle: inputStr}};
+        setParam(params)
+        paramsRef.current=params;
+        console.log('input',inputStr)
   }, [inputStr])
 
 
@@ -102,15 +108,40 @@ const MyToDoList = ({ route, navigation }) => {
 
   useEffect(() => {
     getDict();
-
   }, [])
 
+  const paramsRef = useRef({
+    page: 1,
+    size: 10,
+    query: [],
+    sorters: [
+      {
+        property: 'created',
+        direction: 'DESC'
+      }
+    ],
+    example: {
+      itemTitle:'',//标题
+      instanceStatus: '',//审批状态
+      category: '',//事项类型
+      urgencyDegree: '',//紧急程度
+    }
+  });
   useFocusEffect(
+    
     React.useCallback(() => {
-      setParam({...param, page:1})
-      console.log("useFocusEffect")
+
+    reloadData()
+      // setReload(false);
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => {};
     }, [])
   );
+  const reloadData=()=>{
+  console.log(paramsRef.current)
+        setParam({...paramsRef.current,example:{...paramsRef.current.example,id:null},})
+      console.log("useFocusEffect")
+  }
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
@@ -127,19 +158,13 @@ const MyToDoList = ({ route, navigation }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-
-
-
-
-
-
   return (
 
     // // 会签类型、审批状态、流程评语
     // const dicts = await getDictValueList(["flowType","urgencyDegree","flowStatus"])
     // flowType事项类型（流程类型）
 
-    <View>
+    <SafeAreaView edges={'bottom'}>
 
 
       {/* setParam((old) => { old.example = example; return old }) */}
@@ -147,15 +172,24 @@ const MyToDoList = ({ route, navigation }) => {
         {/* setExample({ ...example, instanceStatus: text }); */}
         {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态'   content={param.example.instanceStatus}  fontSize={14}  placeholder='审批状态' onChangeText={text => {
-           setParam({...param,example:{...param.example,instanceStatus: text}})
+         let params= {...param,example:{...param.example,instanceStatus: text}}
+           setParam(params)
+           paramsRef.current=params;
           // toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型'  content={param.example.category}  fontSize={14} placeholder='事项类型' onChangeText={text => {
-           setParam({...param,example:{...param.example, category: text}})
+
+           let params= {...param,example:{...param.example,category: text}}
+           setParam(params)
+           paramsRef.current=params;
+
           // setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'   content={param.example.urgencyDegree} fontSize={14}  placeholder='紧急程度' onChangeText={text => {
-           setParam({...param,example:{...param.example, urgencyDegree: text}})
+
+           let params= {...param,example:{...param.example,urgencyDegree: text}}
+           setParam(params)
+           paramsRef.current=params;
         }}></PickerItem>
       </View>
       
@@ -185,7 +219,7 @@ const MyToDoList = ({ route, navigation }) => {
         onEndReached={() => loadMoreData()}
       /> */}
 
-    </View>
+    </SafeAreaView>
   )
   // -----------
 
@@ -200,7 +234,7 @@ export default MyToDoList;
 
 const styles = StyleSheet.create({
   flatListBox: {
-    height: Dimensions.get('window').height - 270
+   marginBottom:60
   },
   item: {
     backgroundColor: 'white',
