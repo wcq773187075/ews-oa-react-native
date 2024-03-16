@@ -16,7 +16,12 @@ const Api =  {
  * @returns
  */
   export function dynamicFromInfo(formDefId, formId) {
-    return apiGet(Api.GetFromInfo+`?formDefId=${formDefId}`)
+    if(formDefId && !formId){
+        return apiGet(Api.GetFromInfo+`?formDefId=${formDefId}`)
+    }
+    if(!formDefId && formId){
+        return apiGet(Api.GetFromInfo+`?formId=${formId}`)
+    }
 }
 
 /**
