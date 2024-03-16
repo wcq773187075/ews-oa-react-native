@@ -934,6 +934,7 @@ export default function ApplyAdd({ navigation, route }) {
 
     // 先调取formLink接口拿到formId
   let processFormId;
+  console.log('提交前的请求参数',JSON.stringify(form));
   const formLinkData = await formLink(form);
   if (formLinkData.data.success) {
     processFormId = formLinkData.data.data.id;

@@ -75,6 +75,16 @@ export default FormUse = forwardRef((props, ref) => {
    */
   const returnForm = () => {
 
+    formConfig.fields.forEach(item=>{
+      if(item.fieldDef.fieldType.type != 'ColumnLayout'){
+        item.value = formData[item.fieldDef.name]
+      }else{
+        item.fieldDef.children.forEach(itemC=>{
+          itemC.value = formData[itemC.fieldDef.name]
+        })
+      }
+    })
+
     return formConfig;
   };
 

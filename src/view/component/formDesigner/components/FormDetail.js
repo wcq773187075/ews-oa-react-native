@@ -92,6 +92,19 @@ export default FormDetail = forwardRef((props, ref) => {
   //   渲染数据
   const [formConfig, setFormConfig] = useState({});
 
+  // 拿到文件的Url
+  const getFileUrl = (filesStr)=>{
+    let files = []
+    try {
+      files = Array.from(JSON.parse(
+        filesStr
+      )) 
+    } catch (error) {
+      files = [];
+    }
+    return files
+  }
+
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
@@ -111,22 +124,34 @@ export default FormDetail = forwardRef((props, ref) => {
               return (
                 <View>
                   {item.fieldDef.children.map((itemC, indexC) => {
-                    return (
-                      <DetailItem key={indexC+'Children'} title={itemC.fieldDef.title} detail={
-                        getValueShow(itemC)
-                      }></DetailItem>
-                    );
+
+                    // return (
+                    //   <DetailItem key={indexC+'Children'} title={itemC.fieldDef.title} detail={
+                    //     getValueShow(itemC)
+                    //   }></DetailItem>
+                    // );
+
+                    return <View key={index} >
+                      {item.fieldDef.fieldType.type == 'Uploader'?(
+                        <UploadFileView
+                          type="detail"
+                          detailTitle={itemC.fieldDef.title}
+                          data={getFileUrl(itemC.value)}></UploadFileView>
+                        ):(<DetailItem key={indexC+'Children'} title={itemC.fieldDef.title} detail={
+                          getValueShow(itemC)
+                        }></DetailItem>)}
+                    </View>
+
                   })}
                 </View>
               );
             } else {
               return <View key={index} >
-                {item.fieldDef.fieldType == 'Uploader'?(
-                  <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
+                {item.fieldDef.fieldType.type == 'Uploader'?(
                   <UploadFileView
                     type="detail"
-                    data={item.value}></UploadFileView>
-                </View>
+                    detailTitle={item.fieldDef.title}
+                    data={getFileUrl(item.value)}></UploadFileView>
                   ):(<DetailItem key={index} title={item.fieldDef.title} detail={
                   getValueShow(item)
                 }></DetailItem>)}
