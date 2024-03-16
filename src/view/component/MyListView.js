@@ -12,7 +12,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     const [loading, setLoading] = useState(false);
     const toast = useToast()
       useEffect(() => {
-        // setParam({...param,page:1})
+        setParam({...param,page:1})
         param.page=1
         fetchData(true)
         console.log('load search',param)
@@ -22,7 +22,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     const loadMoreData = () => {
         if (hasMoreData) {
           setLoadingMore(true)
-        //  setParam({...param,page:param.page+1})
+         setParam({...param,page:param.page+1})
          param.page=param.page+1
         console.log("loadMoreData",param)
           fetchData(false);
@@ -33,7 +33,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
 
       const refreshData = () => {
         setLoading(true);
-        // setParam({...param,page:1})
+        setParam({...param,page:1})
         param.page=1;
         console.log("=====refreshData====", param);
         fetchData(true);
