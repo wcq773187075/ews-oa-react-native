@@ -58,7 +58,7 @@ const NoticeDetail = ({ route }) => {
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
                     
                        
-                        <MyHtml data={infoData.noticeContent} height={100}></MyHtml>
+                        <MyHtml data={infoData.noticeContent} height={0}></MyHtml>
                     
                     <View>
                         {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}
