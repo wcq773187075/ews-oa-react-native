@@ -140,7 +140,7 @@ export default function ApprovalProcess(props) {
       <View style={stylesApprovalProcess.processContain}>
         {processDefRecord ? processDefRecord.map((item, index) => {
           return (
-            <View style={stylesApprovalProcess.processItem} key={item.level}>
+            <View style={stylesApprovalProcess.processItem} key={item.nodeKey}>
               {/* 顶部 */}
               <View style={stylesApprovalProcess.itemTop}>
                 <Text style={stylesApprovalProcess.itemTopIcon}>
