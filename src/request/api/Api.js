@@ -190,6 +190,7 @@ export default Api = {
     teacher:{
         //培训记录
         trainingReport: apiPre+'training/report/list',
+        trainingReportDetail:apiPre+'training/report/detail/',
         //教师成果记录详情
         trainingReportDetail: apiPre+'training/report/detail/',
         //教师档案
@@ -202,7 +203,7 @@ export default Api = {
         trainingApplyList:apiPre+'training/apply/page',
         //成果上报
         reusltRecords:apiPre+'archivement/escalation/page',
-        reusltRecordsDetail:apiPre+'training/report/detail/',
+
     },
     //安全
     duty:{

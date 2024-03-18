@@ -293,8 +293,8 @@ function App() {
                       { text: '取消', onPress: () => console.log('取消') },
                     ])
                   }}
-                  style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>全部已读</Text>
+                 >
+                  <Text style={styles.rightFont}>全部已读</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1013,9 +1013,9 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('Home')}
-                  style={{ marginRight: 15 }}>
+                  >
                   <Text
-                    style={{ color: '#007EFF', fontSize: 18 }}
+                    style={styles.rightFont}
                     onPress={() => {
                       navigation.navigate('CourseServicePublish');
                     }}>
@@ -1083,9 +1083,9 @@ function App() {
                       backPath: 'MyInitiatedPartyStudyTab',
                     });
                   }}
-                  style={{ marginRight: 15 }}>
+                  >
 
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>上报</Text>
+                  <Text style={styles.rightFont}>上报</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1105,8 +1105,8 @@ function App() {
                       backPath: 'MyInitiatedPartyOrgApplyTab',
                     });
                   }}
-                  style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                 >
+                  <Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1221,8 +1221,8 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('AattendanceClockInTabs', { screen: 'ApplyFor' })}
-                  style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                  >
+                  <Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1270,8 +1270,8 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('ClassWorkUpload')}
-                  style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>上传</Text>
+                  >
+                  <Text style={styles.rightFont}>上传</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1324,8 +1324,8 @@ function App() {
                       backPath: 'NoonBreak'
                     });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                  
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1355,8 +1355,8 @@ function App() {
                       backPath: 'MyInitiatedMembersApplyTab'
                     });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                  
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1379,8 +1379,8 @@ function App() {
                       backPath: 'MyInitiatedFundApplyTab'
                     });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                 
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1398,8 +1398,8 @@ function App() {
                       backPath: 'MyInitiatedSchoolStatusApplyTab'
                     });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                  
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1460,8 +1460,8 @@ function App() {
                     //   backPath: 'MyInitiatedSchoolStatusApplyTab'
                     // });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                 
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}></Stack.Screen>
@@ -1479,8 +1479,7 @@ function App() {
                     //   backPath: 'MyInitiatedSchoolStatusApplyTab'
                     // });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}></Stack.Screen>
@@ -1530,4 +1529,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     paddingBottom: 3,
   },
+  rightFont:{
+     color: '#007EFF', 
+     fontSize: 18,padding:5,paddingRight:15}
+
 });

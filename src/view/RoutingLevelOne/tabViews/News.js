@@ -38,24 +38,27 @@ export default function News({ navigation, route }) {
         }
       });
     }
-    console.log("id:" + item.data.processInstanceId + ",taskId:" + item.data.taskId)
-    apiGet(Api.message.status + item.data.taskId).then(res => {
-      console.log('===========================', res.data)
-      if (res.data.success) {
-        navigation.navigate('ApplyInfo', {
-          id: item.data.processInstanceId,
-          taskId: item.data.taskId,
-          category: 'hdqj',
-          title: '待办详情',
-          backPath: 'News',
-          showBtns: res.data.data ? ['refuse', 'agree'] : []
-        })
-      } else {
-        // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
-        Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
-      }
-
-    })
+    if (item.title.indexOf('审批') > -1) {
+      console.log("id:" + item.data.processInstanceId + ",taskId:" + item.data.taskId)
+      apiGet(Api.message.status + item.data.taskId).then(res => {
+        console.log('===========================', res.data)
+        if (res.data.success) {
+          navigation.navigate('ApplyInfo', {
+            id: item.data.processInstanceId,
+            taskId: item.data.taskId,
+            category: 'hdqj',
+            title: '待办详情',
+            backPath: 'News',
+            showBtns: res.data.data ? ['refuse', 'agree'] : []
+          })
+        } else {
+          // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
+          Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
+        }
+      })
+    }else{
+      Toast.error('详情暂时只支持审批类消息！');
+    }
 
 
 
@@ -104,12 +107,12 @@ export default function News({ navigation, route }) {
   return (
     <View style={{ flex: 1 }}>
       <MyListView
-       style={{ marginBottom: 10, marginTop: 10, flex: 1 }}
-       renderItem={renderItem}
-       separatorStyle={{ height: 10, backgroundColor: '#f0f0f0' }}
-       param={param}
-       setParam={setParam}
-       requsetUrl={Api.message.list}
+        style={{ marginBottom: 10, marginTop: 10, flex: 1 }}
+        renderItem={renderItem}
+        separatorStyle={{ height: 10, backgroundColor: '#f0f0f0' }}
+        param={param}
+        setParam={setParam}
+        requsetUrl={Api.message.list}
       ></MyListView>
     </View>
   );
