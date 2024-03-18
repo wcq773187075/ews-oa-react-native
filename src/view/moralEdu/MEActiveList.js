@@ -44,7 +44,7 @@ const MEActiveList = ({navigation}) => {
     if(title!=''){
       let query = []
       query.push({
-        fieldName:'checkTitle',
+        fieldName:'title',
         value:title,
         operator:'LIKE'
       })

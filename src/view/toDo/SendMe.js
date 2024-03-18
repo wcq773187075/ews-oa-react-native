@@ -257,7 +257,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: 'white',
-    marginBottom: 5
+    marginBottom: 5,
+    marginTop:5
   },
   word: {
     fontSize: 14,
