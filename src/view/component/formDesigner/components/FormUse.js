@@ -127,11 +127,9 @@ export default FormUse = forwardRef((props, ref) => {
     if (!fieldDef.customAttributes || fieldDef.customAttributes === '') {
       return;
     }
-    // console.log('执行了09', fieldDef.customAttributes);
-
-    let _customAttributes = JSON.parse(
-      fieldDef.customAttributes
-    );
+    console.log('执行了09', fieldDef.customAttributes);
+    
+    let _customAttributes = typeof fieldDef.customAttributes == 'string'?JSON.parse(fieldDef.customAttributes):fieldDef.customAttributes;
     // console.log('执行了10', _customAttributes);
     // console.log('执行了11',  _customAttributes.optionsType);
 
@@ -452,93 +450,37 @@ export default FormUse = forwardRef((props, ref) => {
     if (props.formConfig && props.formConfig.fields) {
       let formConfigs = JSON.parse(JSON.stringify(props.formConfig));
       //   初始化表单数据绑定的键名和键值
-      // initFormData(formConfigs.fields);
+      initFormData(formConfigs.fields);
 
       // 先将canEdit和show全部初始化为true
-      // formConfigs.fields.forEach(field => {
-      //   field.fieldDef.show = true;
-      //   field.fieldDef.canEdit = true;
-      //   if (field.children && field.children.length > 0) {
-      //     field.children.forEach(childfield => {
-      //       childfield.fieldDef.canEdit = true;
-      //       childfield.fieldDef.show = true;
-      //     });
-      //   }
-      // });
+      formConfigs.fields.forEach(field => {
+        field.fieldDef.show = true;
+        field.fieldDef.canEdit = true;
+        if (field.children && field.children.length > 0) {
+          field.children.forEach(childfield => {
+            childfield.fieldDef.canEdit = true;
+            childfield.fieldDef.show = true;
+          });
+        }
+      });
       
       // 再根据配置规则进行初始化
 
-      // formConfigs.fields.forEach(async (field,index) => {
-      //   if (
-      //     field.fieldDef.customAttributes &&
-      //     field.fieldDef.customAttributes !== ""
-      //   ) {
-      //     // let _customAttributes = JSON.parse(field.fieldDef.customAttributes);
-      //     field.fieldDef.customAttributes = await initSelectOptions(field.fieldDef)
-      //   }else if(field.fieldDef.fieldType.type === 'ColumnLayout'){
-      //     //判断有没有children
-      //     if (field.children && field.children.length > 0) {
-      //       field.children.forEach(async item=>{
-      //         item.fieldDef.customAttributes = await initSelectOptions(item.fieldDef)
-
-      //       })
-      //     }
-      //   }
-
-      //   // handleRules(field.fieldDef, field.value);
-      // });
-
       // 配置下拉框的可选值
       const processFields = async (formConfigs) => {
-        // await Promise.all(
-        //   formConfigs.fields.map(async (field, index) => {
-        //     if (
-        //       field.fieldDef.customAttributes &&
-        //       field.fieldDef.customAttributes !== ''
-        //     ) {
-        //       field.fieldDef.customAttributes = await initSelectOptions(
-        //         field.fieldDef,
-        //       );
-        //     } 
-        //     // else if (field.fieldDef.fieldType.type === 'ColumnLayout') {
-        //     //   if (field.children && field.children.length > 0) {
-        //     //     await Promise.all(
-        //     //       field.children.map(async item => {
-        //     //         item.fieldDef.customAttributes = await initSelectOptions(
-        //     //           item.fieldDef,
-        //     //         );
-        //     //         console.log(99999,item.fieldDef.customAttributes);
-        //     //       }),
-        //     //     );
-        //     //   }
-        //     // }
-        //   }),
-        // );
-
-     
-            // let result = []
-          //   for (let field of formConfigs.fields) {
-
-          //    if (field.fieldDef.fieldType.type === 'ColumnLayout') {
-          //     if (field.children && field.children.length > 0) {
-
-          //       field.children = await new Promise((resolve)=>{
-          //         field.children.map(async item => {
-          //           if(item.fieldDef.customAttributes){
-          //             item.fieldDef.customAttributes = await initSelectOptions(
-          //               item.fieldDef,
-          //             );
-          //             resolve(item)
-          //           }
-          //         })
-          //       })
-
-          //     }
-          //   }
-          //   console.log('处理后的数据',JSON.stringify(field));
-
-
-          // }
+        await Promise.all(
+          formConfigs.fields.map(async (field, index) => {
+            if (
+              field.fieldDef.customAttributes &&
+              field.fieldDef.customAttributes !== ''
+            ) {
+              field.fieldDef.customAttributes = await initSelectOptions(
+                field.fieldDef,
+              );
+            } 
+    
+          }),
+        );
 
 
           let result = []
@@ -557,14 +499,8 @@ export default FormUse = forwardRef((props, ref) => {
             result.push(JSON.parse(JSON.stringify(field))) 
           }
           formConfigs.fields = result
-
-
-          // const result = await handleInitSelectOptions2(formConfigs)
-
           console.log('result9999',JSON.stringify(result));
     
-          // formConfigs.fields = result
-        // console.log(222222,JSON.stringify(formConfigs));
         setFormConfig(formConfigs);
 
 
