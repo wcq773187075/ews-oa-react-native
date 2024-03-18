@@ -144,6 +144,7 @@ import FlowList from './src/view/component/FlowList/FlowList';
 import TrainingReport from './src/view/teacher/TrainingReport';
 import TrainingReportDetail from './src/view/teacher/TrainingReportDetail';
 import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectStudents';
+import TecherTrainingRecordsDetial from './src/view/teacher/TecherTrainingRecordsDetial';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1448,11 +1449,41 @@ function App() {
           <Stack.Screen
             name="TeacherTrainTabs"
             component={TeacherTrainTabs}
-            options={{ title: '教师培训' }}></Stack.Screen>
+            options={({ navigation }) => ({
+              title: "教师培训",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    // navigation.navigate('ApplyAdd', {
+                    //   category: 'xjsq',
+                    //   title: '学籍申请',
+                    //   backPath: 'MyInitiatedSchoolStatusApplyTab'
+                    // });
+                  }}
+                  style={{ marginRight: 15, }}
+                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}></Stack.Screen>
           <Stack.Screen
             name="TeacherResultTabs"
             component={TeacherResultTabs}
-            options={{ title: '教师成果' }}></Stack.Screen>
+            options={({ navigation }) => ({
+              title: "教师成果",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    // navigation.navigate('ApplyAdd', {
+                    //   category: 'xjsq',
+                    //   title: '学籍申请',
+                    //   backPath: 'MyInitiatedSchoolStatusApplyTab'
+                    // });
+                  }}
+                  style={{ marginRight: 15, }}
+                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}></Stack.Screen>
             <Stack.Screen
             name="TrainingReport"
             component={TrainingReport}
@@ -1461,6 +1492,12 @@ function App() {
             name="TrainingReportDetail"
             component={TrainingReportDetail}
             options={{ title: '培训报告详情' }}></Stack.Screen>
+             <Stack.Screen
+            name="TecherTrainingRecordsDetial"
+            component={TecherTrainingRecordsDetial}
+            options={{ title: '培训记录详情' }}></Stack.Screen>
+
+            
           
           {/* 校园安全 */}
           <Stack.Screen
