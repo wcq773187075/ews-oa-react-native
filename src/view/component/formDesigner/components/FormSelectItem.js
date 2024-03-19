@@ -31,6 +31,7 @@ const FormUseItem = ({
   spliteLine,
   onChangeText = () => {},
   placeholder,
+  disabled
 }) => {
   const FormRef = useRef(null);
   useEffect(() => {
@@ -65,10 +66,11 @@ const FormUseItem = ({
         <Text style={{color: 'red', width: 8}}>{require ? '*' : ''}</Text>
       </View>
       <TextInput
-        style={textAreaStyles.inputArea}
+        style={[textAreaStyles.inputArea,]}
         placeholderTextColor={'#ccc'}
         placeholder={placeholder || '请填写'}
         onChangeText={onChangeText}
+        editable={!disabled}
         multiline={true}></TextInput>
       {spliteLine ? <SpliteLine style={styles.line}></SpliteLine> : ''}
     </View>;
@@ -139,6 +141,7 @@ const FormUseItem = ({
           {type == 'Number' && (
             <View style={styles.picker}>
               <TextInput
+                editable={!disabled}
                 ref={FormRef}
                 onChangeText={onChangeText}
                 value={data ? String(data) : data}
@@ -160,12 +163,13 @@ const FormUseItem = ({
             <View style={styles.picker}>
               <TextInput
                 onChangeText={onChangeText}
-                style={{
+                style={[{
                   padding: Platform.OS == 'ios' ? 15 : 10,
                   paddingLeft:15,
                   flex: 1,
                   fontSize: 16,
-                }}
+                }]}
+                editable={!disabled}
                 placeholder={placeholder || '请填写'}
                 value={data}
                 placeholderTextColor={'#ccc'}></TextInput>
@@ -252,5 +256,9 @@ const textAreaStyles = StyleSheet.create({
     padding: 0,
     textAlignVertical: 'top',
     fontSize: 16,
+  },
+  disabledInput:{
+    backgroundColor: 'lightgrey', // 设置背景颜色
+    opacity: 0.5, // 设置透明度
   },
 });
