@@ -36,8 +36,6 @@ export default FormUse = forwardRef((props, ref) => {
     });
     requiredAttrubutes.forEach(item => {
       if (!formData[item.value]) {
-        console.log('表单数据',formData);
-        console.log('必填数据',item.value,requiredAttrubutes);
         Toast.error('请完成' + item.title);
         pass = false;
         return;
@@ -308,9 +306,6 @@ export default FormUse = forwardRef((props, ref) => {
         // 是select类型,先判断CustomAttributes
         if (defItem.fieldDef.customAttributes != '') {
           const customAttributes = typeof defItem.fieldDef.customAttributes == 'string'?JSON.parse(defItem.fieldDef.customAttributes):defItem.fieldDef.customAttributes
-          // const customAttributes = JSON.parse(
-          //   defItem.fieldDef.customAttributes,
-          // );
           if(!customAttributes){
             return
           }
@@ -379,6 +374,8 @@ export default FormUse = forwardRef((props, ref) => {
       return;
     }
     const handleChildRule = (childRule, actionType) => {
+    console.log('条件成立',childRule,actionType);
+
       if (actionType === 'with') {
         childRule.with.forEach(withItem => {
           // 判断规则是否填写完整
@@ -565,10 +562,11 @@ export default FormUse = forwardRef((props, ref) => {
                   {item.children.map((itemC, indexC) => {
                     return (
                       <View>
-                      {indexC.fieldDef.show?(
+                      {indexC.fieldDef.show == false?null:(
                         <FormUseItem
                         itemData={itemC}
                         key={indexC + 'children'}
+                        disabled={JSON.parse(itemC.fieldDef.attributes).disabled ||!itemC.fieldDef.canEdit}
                         data={formData[itemC.fieldDef.name]}
                         items={
                           itemC.fieldDef.customAttributes
@@ -585,6 +583,7 @@ export default FormUse = forwardRef((props, ref) => {
                             : {}
                         }
                         label={itemC.fieldDef.title}
+                        placeholder={itemC.fieldDef.placeholder}
                         rightLabel={
                           JSON.parse(itemC.fieldDef.attributes).afterText
                         }
@@ -592,14 +591,17 @@ export default FormUse = forwardRef((props, ref) => {
                         require={JSON.parse(itemC.fieldDef.attributes).required}
                         spliteLine={true}
                         onChangeText={text => {
+                          // 先同步更新一次
+                          formData[itemC.fieldDef.name] = text
+                          // 再动态更新一次
                           setTheFormData({
                             ...formData,
                             [itemC.fieldDef.name]: text,
                           });
-
+                          handleFormFieldChange(text,itemC)
                         }}
                       />
-                      ):null}
+                      )}
                       </View>
 
 
@@ -610,11 +612,11 @@ export default FormUse = forwardRef((props, ref) => {
             } else {
               return (
                 <View>
-                {item.fieldDef.show?(<FormUseItem
+                {item.fieldDef.show == false?null:(<FormUseItem
                   itemData={item}
                   key={index}
                   data={formData[item.fieldDef.name]}
-                  disabled={item.fieldDef.canEdit}
+                  disabled={JSON.parse(item.fieldDef.attributes).disabled || !item.fieldDef.canEdit}
                   items={
                     item.fieldDef.customAttributes
                       ? JSON.parse(
@@ -627,6 +629,7 @@ export default FormUse = forwardRef((props, ref) => {
                       : {}
                   }
                   label={item.fieldDef.title}
+                  placeholder={item.fieldDef.placeholder}
                   rightLabel={JSON.parse(item.fieldDef.attributes).afterText}
                   type={item.fieldDef.fieldType.type}
                   require={JSON.parse(item.fieldDef.attributes).required}
@@ -638,7 +641,7 @@ export default FormUse = forwardRef((props, ref) => {
                     setTheFormData({...formData, [item.fieldDef.name]: text});
                     handleFormFieldChange(text,item)
                   }}
-                />):null}
+                />)}
                 </View>
               );
             }
