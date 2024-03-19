@@ -69,11 +69,11 @@ export default FormUse = forwardRef((props, ref) => {
     formConfig.fields.forEach(item => {
       if (item.fieldDef.fieldType.type != 'ColumnLayout') {
         item.value = formData[item.fieldDef.name];
-        item.fieldDef.customAttributes = JSON.stringify(item.fieldDef.customAttributes)
+        item.fieldDef.customAttributes =  typeof item.fieldDef.customAttributes == 'string' ?item.fieldDef.customAttributes: JSON.stringify(item.fieldDef.customAttributes)
       } else {
         item.fieldDef.children.forEach(itemC => {
           itemC.value = formData[itemC.fieldDef.name];
-          itemC.fieldDef.customAttributes = JSON.stringify(itemC.fieldDef.customAttributes)
+          itemC.fieldDef.customAttributes = typeof itemC.fieldDef.customAttributes == 'string' ? itemC.fieldDef.customAttributes:JSON.stringify(itemC.fieldDef.customAttributes)
 
         });
       }
