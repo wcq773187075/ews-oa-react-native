@@ -186,7 +186,6 @@ export default FormUse = forwardRef((props, ref) => {
           };
         });
       }
-      console.log('处理的请求数据',_customAttributes);
       return _customAttributes;
     }
 
@@ -210,7 +209,7 @@ export default FormUse = forwardRef((props, ref) => {
     if (field.fieldDef.customAttributes === '' || !key || key === '') {
       return;
     }
-    const customAttributes = JSON.parse(field.fieldDef.customAttributes);
+    const customAttributes = typeof field.fieldDef.customAttributes =='string'? JSON.parse(field.fieldDef.customAttributes):field.fieldDef.customAttributes
     let label = 'name';
     let value = 'value';
     let children = 'children';
@@ -230,7 +229,12 @@ export default FormUse = forwardRef((props, ref) => {
       children,
       key,
     );
-    return result[field.value];
+
+    // 直接给表单赋值
+    let keyName = field.fieldDef.name;//拿到该字段的键名
+    let keyValue = formData[keyName]
+    setTheFormData({...formData,[key]:result[keyValue]})
+    return result[keyValue];
   };
   // 根据每一项的唯一值，获取到这一项，包括分栏里的。
   const getFieldByCode = (fields,code)=>{
@@ -283,13 +287,12 @@ export default FormUse = forwardRef((props, ref) => {
               return;
             }
             const value = getValueBykey(targetField, actionItm.value);
-            console.log('处理后的请求联动数据',JSON.stringify(value));
             handleFormFieldChange(value, defItem);
-            setTheFormData({...formData, [defItem.fieldDef.name]:value});
+            // setTheFormData({...formData, [defItem.fieldDef.name]:value});
 
           } else {
             handleFormFieldChange(actionItm.value ?? '', defItem);
-            setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
+            // setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
           }
         }
         break;
@@ -326,7 +329,6 @@ export default FormUse = forwardRef((props, ref) => {
     let formConfigFields = []
     let formConfigs = JSON.parse(JSON.stringify(formConfig))
     if(formConfigs.fields && formConfigs.fields.length){
-      console.log('进来了',JSON.stringify(formConfigs));
       formConfigs.fields.forEach(item=>{
         if(item.fieldDef.id == defItem.fieldDef.id){
           formConfigFields.push(JSON.parse(JSON.stringify(defItem)))
@@ -531,6 +533,7 @@ export default FormUse = forwardRef((props, ref) => {
     <View>
       <TouchableOpacity
         onPress={() => {
+          console.log(JSON.stringify(formData));
         }}>
         <Text>打印</Text>
       </TouchableOpacity>
@@ -603,6 +606,9 @@ export default FormUse = forwardRef((props, ref) => {
                   require={JSON.parse(item.fieldDef.attributes).required}
                   spliteLine={true}
                   onChangeText={text => {
+                    // 先同步更新一次
+                    formData[item.fieldDef.name] = text
+                    // 再动态更新一次
                     setTheFormData({...formData, [item.fieldDef.name]: text});
                     handleFormFieldChange(text,item)
                   }}

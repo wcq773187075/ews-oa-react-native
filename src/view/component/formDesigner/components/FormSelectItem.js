@@ -38,7 +38,7 @@ const FormUseItem = ({
     if (FormRef.current) {
       if (data) {
         // 处理数字类型的输入框双向绑定
-        if (type == 'Number') {
+        if (['TextArea','Text','Number'].includes(type)) {
           FormRef.current.setNativeProps({text: String(data)});
         }
       }
@@ -66,6 +66,7 @@ const FormUseItem = ({
         <Text style={{color: 'red', width: 8}}>{require ? '*' : ''}</Text>
       </View>
       <TextInput
+        ref={FormRef}
         style={[textAreaStyles.inputArea,]}
         placeholderTextColor={'#ccc'}
         placeholder={placeholder || '请填写'}
@@ -163,6 +164,7 @@ const FormUseItem = ({
             <View style={styles.picker}>
               <TextInput
                 onChangeText={onChangeText}
+                ref={FormRef}
                 style={[{
                   padding: Platform.OS == 'ios' ? 15 : 10,
                   paddingLeft:15,
