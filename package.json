@@ -51,6 +51,7 @@
     "react-native-tab-view": "^3.5.2",
     "react-native-toast-hybrid": "^2.5.0",
     "react-native-vector-icons": "^10.0.3",
+    "react-native-vision-camera": "^3.9.1",
     "react-native-webview": "^13.6.4",
     "rn-fetch-blob": "^0.13.0-beta-1"
   },
