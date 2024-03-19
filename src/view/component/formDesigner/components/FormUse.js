@@ -18,7 +18,7 @@ export default FormUse = forwardRef((props, ref) => {
     formConfig.fields.forEach(item => {
       if (item.fieldDef.fieldType.type == 'ColumnLayout') {
         item.fieldDef.children.forEach(itemC => {
-          if (JSON.parse(itemC.attributes).required == true) {
+          if (JSON.parse(itemC.attributes).required == true  &&itemC.fieldDef.show == true) {
             requiredAttrubutes.push({
               value: itemC.name,
               title: itemC.title,
@@ -26,7 +26,7 @@ export default FormUse = forwardRef((props, ref) => {
           }
         });
       } else {
-        if (JSON.parse(item.fieldDef.attributes).required == true) {
+        if (JSON.parse(item.fieldDef.attributes).required == true &&item.fieldDef.show == true) {
           requiredAttrubutes.push({
             value: item.fieldDef.name,
             title: item.fieldDef.title,
@@ -36,6 +36,8 @@ export default FormUse = forwardRef((props, ref) => {
     });
     requiredAttrubutes.forEach(item => {
       if (!formData[item.value]) {
+        console.log('表单数据',formData);
+        console.log('必填数据',item.value,requiredAttrubutes);
         Toast.error('请完成' + item.title);
         pass = false;
         return;
@@ -69,9 +71,12 @@ export default FormUse = forwardRef((props, ref) => {
     formConfig.fields.forEach(item => {
       if (item.fieldDef.fieldType.type != 'ColumnLayout') {
         item.value = formData[item.fieldDef.name];
+        item.fieldDef.customAttributes = JSON.stringify(item.fieldDef.customAttributes)
       } else {
         item.fieldDef.children.forEach(itemC => {
           itemC.value = formData[itemC.fieldDef.name];
+          itemC.fieldDef.customAttributes = JSON.stringify(itemC.fieldDef.customAttributes)
+
         });
       }
     });
@@ -153,7 +158,8 @@ export default FormUse = forwardRef((props, ref) => {
         let url = '';
         if (
           _customAttributes.dynamicConfig.hasParam &&
-          (_customAttributes.dynamicConfig.paramValue === '' ||
+          (_customAttributes.dynamicConfig.paramValue === "" ||
+            _customAttributes.dynamicConfig.paramValue === undefined ||
             _customAttributes.dynamicConfig.paramValue === null)
         ) {
           return;
@@ -175,8 +181,6 @@ export default FormUse = forwardRef((props, ref) => {
 
           }
           _customAttributes.options = res.data.data;
-        }else{
-          Toast.error(res.data.msg)
         }
       } else if (_customAttributes.optionsType === 'Static') {
         _customAttributes.options = _customAttributes.options.map(item => {
@@ -307,6 +311,9 @@ export default FormUse = forwardRef((props, ref) => {
           // const customAttributes = JSON.parse(
           //   defItem.fieldDef.customAttributes,
           // );
+          if(!customAttributes){
+            return
+          }
           if (customAttributes.optionsType !== 'Dynamic') {
             // 如果不是动态的，return
             return;
@@ -324,6 +331,7 @@ export default FormUse = forwardRef((props, ref) => {
         break;
     }
 
+    console.log('每一项的配置',JSON.stringify(defItem));
 
     // 把最新的数据渲染上
     let formConfigFields = []
@@ -338,7 +346,15 @@ export default FormUse = forwardRef((props, ref) => {
       })
     }
     formConfigs.fields = formConfigFields
-    setFormConfig(formConfigs)
+    if(formConfigs.fields.length){
+      // 先同步把最新的数据覆盖上（不会响应式）
+      formConfig.fields = formConfigs.fields
+      // 再响应式更新数据
+      console.log('重新渲染数据');
+      setFormConfig(prevConfig => ({
+        ...formConfigs
+      }));
+    }
   };
 
   //   根据配置规则进行初始化
@@ -354,6 +370,9 @@ export default FormUse = forwardRef((props, ref) => {
     //   JSON.stringify(JSON.parse(componentConfig.customAttributes)),
     // );
     // 拿到childrenRules
+    if(!customAttributes){
+      return
+    }
     const childrenRules = customAttributes.childrenRules;
     if (!childrenRules) {
       // 没有规则 直接return
@@ -545,7 +564,9 @@ export default FormUse = forwardRef((props, ref) => {
                 <View>
                   {item.children.map((itemC, indexC) => {
                     return (
-                      <FormUseItem
+                      <View>
+                      {indexC.fieldDef.show?(
+                        <FormUseItem
                         itemData={itemC}
                         key={indexC + 'children'}
                         data={formData[itemC.fieldDef.name]}
@@ -578,17 +599,22 @@ export default FormUse = forwardRef((props, ref) => {
 
                         }}
                       />
+                      ):null}
+                      </View>
+
+
                     );
                   })}
                 </View>
               );
             } else {
               return (
-                <FormUseItem
+                <View>
+                {item.fieldDef.show?(<FormUseItem
                   itemData={item}
                   key={index}
                   data={formData[item.fieldDef.name]}
-                  disabled={false}
+                  disabled={item.fieldDef.canEdit}
                   items={
                     item.fieldDef.customAttributes
                       ? JSON.parse(
@@ -612,7 +638,8 @@ export default FormUse = forwardRef((props, ref) => {
                     setTheFormData({...formData, [item.fieldDef.name]: text});
                     handleFormFieldChange(text,item)
                   }}
-                />
+                />):null}
+                </View>
               );
             }
           })
