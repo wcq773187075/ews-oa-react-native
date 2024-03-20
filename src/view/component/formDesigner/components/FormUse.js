@@ -109,7 +109,7 @@ export default FormUse = forwardRef((props, ref) => {
   //   渲染数据
   const [formConfig, setFormConfig] = useState({});
   useEffect(()=>{
-    console.log('最后渲染的数据',JSON.stringify(formConfig));
+    // console.log('最后渲染的数据',JSON.stringify(formConfig));
   },[formConfig])
 
   const setFormData = data => {
@@ -121,7 +121,6 @@ export default FormUse = forwardRef((props, ref) => {
     });
   };
   const handleFormFieldChange = (value, field) => {
-    console.log('看看是否拿到了value',value);
     field.value = value;
     handleRules(field.fieldDef, value);
   };
@@ -154,7 +153,6 @@ export default FormUse = forwardRef((props, ref) => {
         _customAttributes.optionsParam &&
         _customAttributes.optionsType === 'Dynamic'
       ) {
-        console.log('异步请求数据了',JSON.stringify(_customAttributes));
 
         let url = '';
         // if (
@@ -169,10 +167,8 @@ export default FormUse = forwardRef((props, ref) => {
           ? _customAttributes.optionsParam +
             _customAttributes.dynamicConfig.paramValue
           : _customAttributes.optionsParam;
-          console.log('异步请求的地址',url.substring(1));
         const res = await apiGet(url.substring(1));
         if (res.data.success) {
-          console.log('请求异步数据成功了',JSON.stringify(res.data.data));
           if(res.data.data &&res.data.data.length ){
             if(_customAttributes.dynamicConfig.value&&_customAttributes.dynamicConfig.label&&_customAttributes.dynamicConfig.children){
 
@@ -291,7 +287,6 @@ export default FormUse = forwardRef((props, ref) => {
         setFieldItemValueByType(item.code, actionItm, defItem.children, value);
       });
     }
-    console.log('开始根据规则处理',code,JSON.stringify(actionItm),JSON.stringify(fields),value);
     switch (actionItm.type) {
       case 'Show':
         defItem.fieldDef.show = true;
@@ -309,6 +304,8 @@ export default FormUse = forwardRef((props, ref) => {
         // 1.先通过setType判断
         if (actionItm.setType) {
           const targetField = getFieldByCode(fields, actionItm.dynamicTarget);
+          console.log('开始赛数据1',JSON.stringify(targetField));
+          console.log('开始赛数据2',JSON.stringify(actionItm));
           if (actionItm.setType === 'Dynamic') {
             // 通过dynamicTarget查到依赖字段
             if (targetField.fieldDef.fieldType.type !== 'Select') {
@@ -316,16 +313,20 @@ export default FormUse = forwardRef((props, ref) => {
             }
             const value = getValueBykey(targetField, actionItm.value);
             handleFormFieldChange(value, defItem);
-            // setTheFormData({...formData, [defItem.fieldDef.name]:value});
+            // 为了防止多次for循环仅执行最后一次的赋值
+            formData[defItem.fieldDef.name] = value
+            setTheFormData({...formData, [defItem.fieldDef.name]:value});
 
           } else {
+
             handleFormFieldChange(actionItm.value ?? '', defItem);
-            // setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
+            // 为了防止多次for循环仅执行最后一次的赋值
+            formData[defItem.fieldDef.name] = value
+            setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
           }
         }
         break;
       case 'SetOptions':
-        console.log('SetOptions数据处理',JSON.stringify(defItem));
         // 如果不是select类型，不处理
         if (defItem.fieldDef.fieldType.type !== 'Select') {
           return;
@@ -371,7 +372,6 @@ export default FormUse = forwardRef((props, ref) => {
       // 先同步把最新的数据覆盖上（不会响应式）
       formConfig.fields = formConfigs.fields
       // 再响应式更新数据
-      console.log('重新渲染数据');
       setFormConfig(prevConfig => ({
         ...formConfigs
       }));
@@ -401,7 +401,6 @@ export default FormUse = forwardRef((props, ref) => {
       return;
     }
 
-    console.log('开始处理规则',JSON.stringify(componentConfig));
     const handleChildRule = (childRule, actionType) => {
       if (actionType === 'with') {
         childRule.with.forEach(withItem => {
@@ -677,7 +676,6 @@ export default FormUse = forwardRef((props, ref) => {
                   require={JSON.parse(item.fieldDef.attributes).required}
                   spliteLine={true}
                   onChangeText={text => {
-                    console.log('组件传递过来的数据',text);
                     // 先同步更新一次
                     formData[item.fieldDef.name] = text
                     // 再动态更新一次

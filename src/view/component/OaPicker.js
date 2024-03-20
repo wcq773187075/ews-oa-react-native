@@ -10,10 +10,8 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
         if(value){
           setPickerColor('#101010');
         //  console.log('value',value);
-          console.log(items)
           if(items&&items.length>0){
             let data= items.filter(e=>{return e.value==value});
-            console.log('data:::',data)
             if(data.length>0){
                value=data[0].name
             }
