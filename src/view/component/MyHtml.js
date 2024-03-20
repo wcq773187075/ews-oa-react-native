@@ -59,7 +59,7 @@ const [webViewHeight, setWebViewHeight] = useState(height);
       // style={{height:Dimensions.get('window').height*0.6}}
       originWhitelist={['*']}
       javaScriptEnabled={true}
-      style={{ height: webViewHeight,width:Dimensions.get('window').width}}
+      style={{ height: webViewHeight}}
       injectedJavaScript={injectedScript}
       onMessage={onMessage}
       source={{ html: '<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>'+

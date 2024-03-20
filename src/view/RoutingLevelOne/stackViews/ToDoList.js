@@ -48,8 +48,8 @@ export default function ToDoList({ navigation }) {
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-      <SearchInput  onSubmitEditing={() => {
-           
+      <SearchInput  onSubmitEditing={(inputStr) => {
+            // setInputStr(inputStr)
           }}  onChangeText={(inputStr) => { setInputStr(inputStr) }}></SearchInput>
       <ToDoListSearchContext.Provider value={{ inputStr, setInputStr }}>
         <TopTab.Navigator screenOptions={{

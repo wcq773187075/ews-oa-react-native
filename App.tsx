@@ -119,6 +119,12 @@ import SchoolStatusApply from './src/view/component/flowApplyForm/SchoolStatusAp
 import NoonBreakStudent from './src/view/moralEdu/noonbreak/NoonBreakStudent';
 import NoonBreakPeople from './src/view/RoutingLevelOne/stackViews/party/NoonBreakPeople';
 import LaunchBreakApply from './src/view/component/flowApplyForm/LaunchBreakApply';
+// 校园安全-值班信息
+import DutyInformation from './src/view/RoutingLevelOne/stackViews/duty/DutyInformation';
+import DutyClockIn from './src/view/RoutingLevelOne/stackViews/duty/DutyClockIn';
+import DutyRecords from './src/view/RoutingLevelOne/stackViews/duty/DutyRecords';
+
+
 import notifee, {
   EventType,
   AuthorizationStatus,
@@ -138,6 +144,8 @@ import FlowList from './src/view/component/FlowList/FlowList';
 import TrainingReport from './src/view/teacher/TrainingReport';
 import TrainingReportDetail from './src/view/teacher/TrainingReportDetail';
 import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectStudents';
+import TecherTrainingRecordsDetial from './src/view/teacher/TecherTrainingRecordsDetial';
+import ScanScreen from './src/view/component/qrCode/ScanScreen';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -286,8 +294,8 @@ function App() {
                       { text: '取消', onPress: () => console.log('取消') },
                     ])
                   }}
-                  style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>全部已读</Text>
+                 >
+                  <Text style={styles.rightFont}>全部已读</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -967,7 +975,7 @@ function App() {
           <Stack.Screen
             name="OrganizationalActivityDetail"
             component={OrganizationalActivityDetail}
-            options={{title:""}}
+            options={{ title: "" }}
           />
           <Stack.Screen
             name="SignInPeople"
@@ -1006,9 +1014,9 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('Home')}
-                  style={{ marginRight: 15 }}>
+                  >
                   <Text
-                    style={{ color: '#007EFF', fontSize: 18 }}
+                    style={styles.rightFont}
                     onPress={() => {
                       navigation.navigate('CourseServicePublish');
                     }}>
@@ -1076,9 +1084,9 @@ function App() {
                       backPath: 'MyInitiatedPartyStudyTab',
                     });
                   }}
-                  style={{ marginRight: 15 }}>
+                  >
 
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>上报</Text>
+                  <Text style={styles.rightFont}>上报</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1098,8 +1106,8 @@ function App() {
                       backPath: 'MyInitiatedPartyOrgApplyTab',
                     });
                   }}
-                  style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                 >
+                  <Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1214,8 +1222,8 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('AattendanceClockInTabs', { screen: 'ApplyFor' })}
-                  style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                  >
+                  <Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1263,8 +1271,8 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('ClassWorkUpload')}
-                  style={{ marginRight: 15 }}>
-                  <Text style={{ color: '#007EFF', fontSize: 18 }}>上传</Text>
+                  >
+                  <Text style={styles.rightFont}>上传</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1317,8 +1325,8 @@ function App() {
                       backPath: 'NoonBreak'
                     });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                  
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1348,8 +1356,8 @@ function App() {
                       backPath: 'MyInitiatedMembersApplyTab'
                     });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                  
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1372,8 +1380,8 @@ function App() {
                       backPath: 'MyInitiatedFundApplyTab'
                     });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                 
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1391,8 +1399,8 @@ function App() {
                       backPath: 'MyInitiatedSchoolStatusApplyTab'
                     });
                   }}
-                  style={{ marginRight: 15, }}
-                ><Text style={{ color: '#007EFF', fontSize: 18 }}>申请</Text>
+                  
+                ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
             })}
@@ -1433,7 +1441,7 @@ function App() {
             name="TeacherWorkExperience"
             component={TeacherWorkExperience}
             options={{ title: '工作经历' }}></Stack.Screen>
-            {/* 成果内容 */}
+          {/* 成果内容 */}
           <Stack.Screen
             name="TeacherResultDetail"
             component={TeacherResultDetail}
@@ -1442,11 +1450,40 @@ function App() {
           <Stack.Screen
             name="TeacherTrainTabs"
             component={TeacherTrainTabs}
-            options={{ title: '教师培训' }}></Stack.Screen>
+            options={({ navigation }) => ({
+              title: "教师培训",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    // navigation.navigate('ApplyAdd', {
+                    //   category: 'xjsq',
+                    //   title: '学籍申请',
+                    //   backPath: 'MyInitiatedSchoolStatusApplyTab'
+                    // });
+                  }}
+                 
+                ><Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}></Stack.Screen>
           <Stack.Screen
             name="TeacherResultTabs"
             component={TeacherResultTabs}
-            options={{ title: '教师成果' }}></Stack.Screen>
+            options={({ navigation }) => ({
+              title: "教师成果",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    // navigation.navigate('ApplyAdd', {
+                    //   category: 'xjsq',
+                    //   title: '学籍申请',
+                    //   backPath: 'MyInitiatedSchoolStatusApplyTab'
+                    // });
+                  }}
+                ><Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}></Stack.Screen>
             <Stack.Screen
             name="TrainingReport"
             component={TrainingReport}
@@ -1455,10 +1492,30 @@ function App() {
             name="TrainingReportDetail"
             component={TrainingReportDetail}
             options={{ title: '培训报告详情' }}></Stack.Screen>
-            
-            
-            
+             <Stack.Screen
+            name="TecherTrainingRecordsDetial"
+            component={TecherTrainingRecordsDetial}
+            options={{ title: '培训记录详情' }}></Stack.Screen>
+              <Stack.Screen
+            name="ScanScreen"
+            component={ScanScreen}
+            options={{ title: '扫码' }}></Stack.Screen>
 
+
+          
+          {/* 校园安全 */}
+          <Stack.Screen
+            name="DutyInformation"
+            component={DutyInformation}
+            options={{ title: '值班信息' }}></Stack.Screen>
+          <Stack.Screen
+            name="DutyClockIn"
+            component={DutyClockIn}
+            options={{ title: '值班打卡' }}></Stack.Screen>
+            <Stack.Screen
+            name="DutyRecords"
+            component={DutyRecords}
+            options={{ title: '值班记录' }}></Stack.Screen>
 
         </Stack.Navigator>
       </NavigationContainer>
@@ -1477,4 +1534,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     paddingBottom: 3,
   },
+  rightFont:{
+     color: '#007EFF', 
+     fontSize: 18,padding:5,paddingRight:15}
+
 });

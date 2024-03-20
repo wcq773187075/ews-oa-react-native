@@ -62,8 +62,8 @@ const styles = StyleSheet.create({
   detailItem: {
     // flex: 1,
     flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginVertical: 10,
   },
   detailTitle: {

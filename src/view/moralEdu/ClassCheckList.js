@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 
 import Api from '../../request/api/Api';
@@ -15,13 +15,13 @@ const ClassCheckList = ({ navigation }) => {
     const dicts = await getDictValueList(['classCheckType'])
     setDictList(dicts);
   }
-  const [param, setParam] = useState({
+  const paramObj={
     page: 1,
     size: 10,
-    query: [
-
-    ]
-  })
+    query: []
+  }
+  const paramRef = useRef(paramObj);
+  const [param, setParam] = useState(paramObj)
 
 
   useFocusEffect(
@@ -30,11 +30,7 @@ const ClassCheckList = ({ navigation }) => {
       getDict();
       console.log('-----')
       // fetchData(true);
-      setParam({
-        page: 1,
-        size: 10,
-        query: []
-      })
+      setParam({...paramRef.current,example:{id:null}})
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
     }, []), // 依赖项数组为空，表示只在聚焦时执行一次
@@ -60,6 +56,7 @@ const ClassCheckList = ({ navigation }) => {
 
   );
   const toSearch = (title) => {
+    let obj ={};
     if (title != '') {
       let query = []
       query.push({
@@ -67,11 +64,14 @@ const ClassCheckList = ({ navigation }) => {
         value: title,
         operator: 'LIKE'
       })
-      setParam({...param,query:query});
+     obj= {...param,query:query}
+     
     } else {
-      setParam({...param,query:[]})
+      obj={...param,query:[]};
     }
-    // fetchData(true);
+   
+    paramRef.current=obj;
+    setParam(obj);
   };
 
   const onItemPress = (item) => {

@@ -15,17 +15,16 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
         setParam({...param,page:1})
         param.page=1
         fetchData(true)
-        console.log('load search')
+        console.log('load search',param)
       }, [param.example,param.query]);
+
 
     const loadMoreData = () => {
         if (hasMoreData) {
           setLoadingMore(true)
-          console.log("===",param.page)
          setParam({...param,page:param.page+1})
          param.page=param.page+1
-        console.log("===",param.page)
-          console.log("===more data==");
+        console.log("loadMoreData",param)
           fetchData(false);
           setLoadingMore(false)
         //   setHasMoreData(false)
@@ -36,7 +35,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
         setLoading(true);
         setParam({...param,page:1})
         param.page=1;
-        console.log("=====load====", param);
+        console.log("=====refreshData====", param);
         fetchData(true);
         setLoading(false)
         // setHasMoreData(false)
@@ -50,9 +49,9 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
         console.log('param',param)
        let res;
        if(apiType=='post')res=await apiPost(requsetUrl,param);
-       if(apiType=='get')res=await apiGet(requsetUrl);
+       if(apiType=='get')res=await apiGet(requsetUrl,param);
           toast.hide();
-          console.log(res.data)
+          // console.log(res.data)
           if (res.data.success) {
             const total =res.data.data.total;
             let finalData=[];
@@ -64,7 +63,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
             }
             // console.log("length:",finalData.length+"---"+total+"---"+data.length)
             // console.log("length===:",res.data.data.result.length+"---"+param.size+"---"+(res.data.data.result.length<param.size))
-            console.log(total)
+            // console.log(total)
             if(total>0){
               res.data.data.result.length<param.size?setHasMoreData(false):setHasMoreData(true)
               setData(finalData);
@@ -72,7 +71,6 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
               setHasMoreData(false)
               setData([]);
             }
-           console.log('ddddd',res.data.data.result.length)
           } else {
             Alert.alert('提示',"信息获取异常")
           }

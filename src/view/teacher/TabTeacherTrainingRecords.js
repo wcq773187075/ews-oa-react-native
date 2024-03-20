@@ -2,54 +2,65 @@ import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import React, { useState } from 'react'
 import MyListView from '../component/MyListView'
 import Api from '../../request/api/Api';
-import NoData from '../component/NoData';
+
 import SpliteLine from '../component/SpliteLine';
+import { apiGet } from '../../request/http';
+import Toast from 'react-native-toast-hybrid';
 
 // 教师培训记录
 
-const TabTeacherTrainingRecords = () => {
+const TabTeacherTrainingRecords = ({ route, navigation }) => {
   const [param, setParam] = useState({
     page: 1,
-    size: 2,
-    example: {},
+    size: 10,
+    example: {applicantId:route.params.id,flowStatus:'2'},
     query: []
   })
-  const [data, setData] = useState([{ id: '22', title: "2024年第一学期语文科目培训申请", type: 'sssssss', time: "20221-11-22" }, { id: '2442', title: "222222", type: 'sssssss', time: "20221-11-22" }, { id: '2244', title: "2024年第一学期语文科目培训申请", type: 'sssssss', time: "20221-11-22" },])
   const renderItem = ({ item }) => (
     <View style={{ backgroundColor: 'white', padding: 20 }}>
       <Text style={styles.title}>{item.title}</Text>
       <View style={{ flexDirection: "row", alignItems: 'center', justifyContent: 'space-between', paddingVertical: 15 }}>
         <Text style={styles.typeFont}>培训类型：{item.type}</Text>
-        <Text style={styles.typeFont}>{item.time}</Text>
+        <Text style={styles.typeFont}>{item.date}</Text>
       </View>
       <SpliteLine></SpliteLine>
       <View style={{ flexDirection: "row", alignItems: 'center', justifyContent: 'space-around', paddingTop: 15 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 20, paddingRight: 5 }} >{'\ue77d'}</Text><Text style={styles.btnFont}>培训内容</Text></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 20, paddingRight: 5 }} >{'\ue77b'}</Text><Text style={styles.btnFont}>培训报告</Text></View>
+        <TouchableOpacity onPress={() => {
+          console.log(item)
+          navigation.navigate('TecherTrainingRecordsDetial', { item });
+        }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 20, paddingRight: 5 }} >{'\ue77d'}</Text><Text style={styles.btnFont}>培训内容</Text></View>
+        </TouchableOpacity>
+          <TouchableOpacity onPress={() => {
+            // console.log(item)
+            if(item.reportId){
+            apiGet(Api.teacher.trainingReportDetail + item.reportId).then(res => {
+              if (res.data.success) {
+                console.log(res.data)
+                navigation.navigate("TrainingReportDetail", { item: res.data.data });
+              }
 
+            });
+          }else{
+            Toast.error('该记录无培训报告！');
+          }
+          }} >
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 20, paddingRight: 5 }} >{'\ue77b'}</Text><Text style={styles.btnFont}>培训报告</Text></View>
+          </TouchableOpacity>
       </View>
     </View>
   );
 
   return (
     <View style={{ flex: 1, paddingTop: 10 }} >
-      {/* <MyListView
-     style={{ marginBottom: 80,flex:1 }}
-     renderItem={renderItem}
-     separatorStyle={styles.separator}
-     requsetUrl={Api.moralEdu.clubList}
-     param={param}
-     setParam={setParam}
-     ></MyListView> */}
-      <FlatList
+      <MyListView
         style={{ marginBottom: 80, flex: 1 }}
-        data={data}
         renderItem={renderItem}
-        keyExtractor={item =>item.id}
-        ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
-        }}
-      />
+        separatorStyle={styles.separator}
+        requsetUrl={Api.teacher.trainingApplyList}
+        param={param}
+        setParam={setParam}
+      ></MyListView>
     </View>
   )
 }

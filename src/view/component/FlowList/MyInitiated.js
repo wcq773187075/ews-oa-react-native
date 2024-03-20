@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict';
 import Api from '../../../request/api/Api';
@@ -37,7 +37,7 @@ const MyInitiated = ({ navigation ,route}) => {
     );
   }
   const [dictList, setDictList] = useState([]);
-  const [param,setParam]=useState( {
+  const obj={
     page: 1,
     size: 10,
     query: [{
@@ -54,33 +54,30 @@ const MyInitiated = ({ navigation ,route}) => {
       property: 'created',
       direction: 'DESC'
     }]
-  })
+  }
+  const paramRef = useRef(obj);
+  const [param,setParam]=useState(obj)
   const getDict = async () => {
     const dicts = await getDictValueList(['flowStatus', 'urgencyDegree', dictName])
     setDictList(dicts);
   }
 
+  // useEffect(()=>{
+  //   var query= [{
+  //     fieldName: route.params.seachFiled,
+  //     value: null,
+  //     operator: 'LIKE'
+  //   }]
+  //   let params = {...param,query:query};
+  //   setParam(params)
+  //   paramRef.current=params;
+
+  // },[route.params.seachFiled]);
+
   useFocusEffect(
     React.useCallback(() => {
       getDict();
-      setParam( {
-        page: 1,
-        size: 10,
-        query: [{
-          fieldName: seachFiled,
-          value: null,
-          operator: 'LIKE'
-        }],
-        example:  {
-          instanceStatus: '',//审批状态
-          urgencyDegree: '',//紧急程度      
-          category: typeCode
-        },
-        sorters: [{
-          property: 'created',
-          direction: 'DESC'
-        }]
-      })
+      setParam({...paramRef.current,example:{...paramRef.current.example,id:null},})
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
     }, [])
@@ -107,7 +104,10 @@ const MyInitiated = ({ navigation ,route}) => {
         operator:'LIKE'
       })
     }
-    setParam({...param,query:query})
+
+    let params = {...param,query:query};
+    setParam(params)
+    paramRef.current=params;
   };
   return (
     <View style={{flex:1}}>

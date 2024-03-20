@@ -2,8 +2,6 @@ import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert 
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from 'react-native-paper';
-import { apiGet, apiPost } from  '../../../request/http';
-import Api from '../../../request/api/Api';
 import { getLeaveMineList } from '../../../request/api/attendanceManagement';
 import { getFormatChinese } from '../../../utils';
 
@@ -92,7 +90,7 @@ const toSubmit = ()=>{
   });
 }
   return (
-    <SafeAreaView edges={['bottom']} style={{flex:1}}>
+    <SafeAreaView edges={['bottom']} style={{flex:1,backgroundColor:'white'}}>
       <ScrollView style={[styles.contentBox,{flex:1}]} >
         {
           dataArray ? dataArray.map((item, index) => {
@@ -115,10 +113,10 @@ const toSubmit = ()=>{
         }
         <View style={{height:100}}></View>
       </ScrollView>
-    <SafeAreaView edges={['bottom']} >
+
 
       <BottomButton toSubmit={()=>{toSubmit()}}/>
-    </SafeAreaView>
+
 
     </SafeAreaView>
 
@@ -133,16 +131,14 @@ const styleSubmitButton = StyleSheet.create({
     // right: 0,
     paddingVertical: 10,
     paddingHorizontal: 20,
-    backgroundColor:'pink',
     backgroundColor: 'white',
     // shadowColor: 'black',
-    // shadowOffset: {
-    //   width: 0,
-    //   height: 6,
-    // },
-    shadowOpacity: 0.7,
-    shadowRadius: 10,
-    elevation: 10,
+    // shadowOffset:-1,
+    // //   width: 0,
+    // //   height: 6,
+    // // },
+    shadowOpacity: 0.1,
+    elevation: 4,
   },
   button: {
     backgroundColor: '#007eff',

@@ -114,7 +114,7 @@ function DailyStatistics(props) {
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
           <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
-          <View style={{display: 'flex', flexDirection: 'row'}}>
+          <View style={{}}>
           <OaPicker placeholder='请选择' items={DictOptions.clockTypeDict} onChangeText={text=>{
            setFilterArea(text);
           }}></OaPicker>
@@ -164,7 +164,7 @@ function DailyStatistics(props) {
 
                 </Text>
                 <TouchableOpacity onPress={()=>goReplaceCard(item)}>
-                  {item.type == 'abnormal'?(<Text style={stylesDaily.button}>处理</Text>):null}
+                  {item.type == 'abnormal'?(<View style={{ borderRadius: 4, backgroundColor: '#007af6',alignItems:'center'}}><Text style={stylesDaily.button}>处理</Text></View>):null}
                   
                 </TouchableOpacity>
               </View>)
@@ -255,7 +255,7 @@ function WeeklyStatistics(props) {
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
           <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
-          <View style={{display: 'flex', flexDirection: 'row'}}>
+          <View style={{}}>
           <OaPicker placeholder='请选择' items={DictOptions.personalApplyTypeict} onChangeText={text=>{
            setFilterArea(text);
           }}></OaPicker>
@@ -355,7 +355,7 @@ function MonthlyStatistics(props) {
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
           <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
-          <View style={{display: 'flex', flexDirection: 'row'}}></View>
+          <View style={{}}></View>
         </View>
         {/* 底部列表 */}
         <View>
@@ -488,10 +488,8 @@ const stylesDaily = StyleSheet.create({
     alignItems: 'center',
   },
   button: {
-    backgroundColor: '#007af6',
-    borderRadius: 4,
     width: 54,
-    height: 30,
+    paddingVertical:5,
     textAlign: 'center',
     textAlignVertical: 'center',
     color: 'white',

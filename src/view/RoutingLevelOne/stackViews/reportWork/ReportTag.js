@@ -1,7 +1,7 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Button } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
-// import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
+import {  getDictValueList } from '../../../../request/api/dict';
 // import { apiPost, apiGet } from '../../../../request/http';
 
 export default function ReportTag({ navigation }) {
@@ -56,7 +56,7 @@ export default function ReportTag({ navigation }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        // backgroundColor: '#fff',
         paddingHorizontal: 15,
         paddingVertical: 21
     },
@@ -69,17 +69,18 @@ const styles = StyleSheet.create({
         flexWrap: 'wrap'
     },
     typeBtnTouch: {
-        width: 105,
+        width: 100,
         height: 146,
         borderRadius: 3,
-        shadowColor: 'rgba(0,0,0,0.16)',
+        backgroundColor: '#fff',
+        shadowColor: 'rgba(0,0,0,0.3)',
         shadowOffset: {
             width: 5,
             height: 5,
         },
-        shadowOpacity: 0.2,
-        shadowRadius: 10,
-        elevation: 2,
+        shadowOpacity: 0.4,
+        shadowRadius: 3,
+        elevation: 5,
     },
     itemBox: {
         display: 'flex',

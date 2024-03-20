@@ -188,10 +188,26 @@ export default Api = {
         publishDetail:apiPre+'course/publish/info/'
     },
     teacher:{
+        //培训记录
         trainingReport: apiPre+'training/report/list',
+        trainingReportDetail:apiPre+'training/report/detail/',
+        //教师成果记录详情
         trainingReportDetail: apiPre+'training/report/detail/',
+        //教师档案
         teacherInfo:apiPre+'teacher/archive/info?teacherId=',
-        teacherREsumeAdd:apiPre+'resume/add'
-        
+        //教师工作记录添加
+        teacherREsumeAdd:apiPre+'resume/add',
+        //积分记录
+        markList: apiPre+'integral/manage/page/records',
+        //培训记录
+        trainingApplyList:apiPre+'training/apply/page',
+        //成果上报
+        reusltRecords:apiPre+'archivement/escalation/page',
+
+    },
+    //安全
+    duty:{
+        // 值班信息
+        dutyList:apiPre+'duty/detail/list'
     }
 }

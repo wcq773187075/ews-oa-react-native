@@ -307,9 +307,10 @@ export default function ApplyInfo({navigation, route}) {
     };
     apiPost(Api.applyFlow.complate, [params]).then(res => {
       if (res.data.success) {
-        setModalPassVisible(false);
+
         Toast.info('操作成功');
-        navigation.navigate(backPath);
+        setModalPassVisible(false);
+        navigation.navigate(backPath,{time:new Date().getTime()});
       } else {
         Alert.alert('提示', '提交失败！', [
           {
@@ -350,7 +351,7 @@ export default function ApplyInfo({navigation, route}) {
         if (res.data.success) {
           setModalCancelVisible(false);
           Toast.info('操作成功');
-          navigation.navigate(backPath);
+          navigation.navigate(backPath,{time:new Date().getTime()});
         } else {
           Alert.alert('提示', '提交失败！', [
             {
