@@ -802,8 +802,14 @@ export default function ApplyAdd({ navigation, route }) {
 // 根据processFormDefId获取form相关数据
   const fetchFormData = async(processFormDefId)=>{
     const res = await dynamicFromInfo(processFormDefId,undefined);
-    console.log('请求回来的数据',JSON.stringify(res.data.data));
-    setFormData(res.data.data)
+
+    if(res && res.data.data){
+      console.log('请求回来的数据',JSON.stringify(res.data.data));
+      setFormData(res.data.data)
+    }else{
+      Toast.error('请求动态表单数据出错')
+    }
+   
   }
 
   /**

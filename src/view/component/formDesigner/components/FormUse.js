@@ -558,11 +558,11 @@ export default FormUse = forwardRef((props, ref) => {
         ? formConfig.fields.map((item, index) => {
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {
               return (
-                <View>
+                <View key={index +'ColumnLayout'}>
                   {item.children.map((itemC, indexC) => {
                     return (
                       <View>
-                      {indexC.fieldDef.show == false?null:(
+                      {(indexC.fieldDef && indexC.fieldDef.show == false)?null:(
                         <FormUseItem
                         itemData={itemC}
                         key={indexC + 'children'}
@@ -611,8 +611,8 @@ export default FormUse = forwardRef((props, ref) => {
               );
             } else {
               return (
-                <View>
-                {item.fieldDef.show == false?null:(<FormUseItem
+                <View key={index}>
+                {( item.fieldDef && item.fieldDef.show == false)?null:(<FormUseItem
                   itemData={item}
                   key={index}
                   data={formData[item.fieldDef.name]}
