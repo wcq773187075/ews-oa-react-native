@@ -121,6 +121,7 @@ export default FormUse = forwardRef((props, ref) => {
     });
   };
   const handleFormFieldChange = (value, field) => {
+    console.log('看看是否拿到了value',value);
     field.value = value;
     handleRules(field.fieldDef, value);
   };
@@ -153,30 +154,54 @@ export default FormUse = forwardRef((props, ref) => {
         _customAttributes.optionsParam &&
         _customAttributes.optionsType === 'Dynamic'
       ) {
+        console.log('异步请求数据了',JSON.stringify(_customAttributes));
+
         let url = '';
-        if (
-          _customAttributes.dynamicConfig.hasParam &&
-          (_customAttributes.dynamicConfig.paramValue === "" ||
-            _customAttributes.dynamicConfig.paramValue === undefined ||
-            _customAttributes.dynamicConfig.paramValue === null)
-        ) {
-          return;
-        }
+        // if (
+        //   _customAttributes.dynamicConfig.hasParam &&
+        //   (_customAttributes.dynamicConfig.paramValue === "" ||
+        //     _customAttributes.dynamicConfig.paramValue === undefined ||
+        //     _customAttributes.dynamicConfig.paramValue === null)
+        // ) {
+        //   return;
+        // }
         url = _customAttributes.dynamicConfig.hasParam
           ? _customAttributes.optionsParam +
             _customAttributes.dynamicConfig.paramValue
           : _customAttributes.optionsParam;
+          console.log('异步请求的地址',url.substring(1));
         const res = await apiGet(url.substring(1));
         if (res.data.success) {
+          console.log('请求异步数据成功了',JSON.stringify(res.data.data));
           if(res.data.data &&res.data.data.length ){
             if(_customAttributes.dynamicConfig.value&&_customAttributes.dynamicConfig.label&&_customAttributes.dynamicConfig.children){
-              res.data.data.forEach(item=>{
-                item.name = item[_customAttributes.dynamicConfig.label]
-                item.value = item[_customAttributes.dynamicConfig.value]
-                item.children = item[_customAttributes.dynamicConfig.children]
-              })
-            }
 
+              // 递归函数，遍历并替换节点字段
+                const replaceFields = (node) => {
+                  return {
+                    ...node,
+                    name: node[_customAttributes.dynamicConfig.label], // 替换为 name 字段
+                    id: node[_customAttributes.dynamicConfig.value], // 替换为 id 字段
+                    children:node[_customAttributes.dynamicConfig.children]? node[_customAttributes.dynamicConfig.children].map(replaceFields):null, // 递归替换子节点的字段
+                  };
+                }
+                // 如果是树结构的数据，我这边需要name id children  分别对应label value children
+                if(_customAttributes.dynamicConfig.hasTree == true){
+                  res.data.data =res.data.data.map(replaceFields)
+
+                }else{
+                  res.data.data.forEach(item=>{
+                    item.name = item[_customAttributes.dynamicConfig.label]
+                    item.value = item[_customAttributes.dynamicConfig.value]
+                    item.children = item[_customAttributes.dynamicConfig.children]
+                  })
+                }
+
+              
+
+              // res.data.data = res.data.data.map(item=>{return replaceFields(item,)})
+            }
+ 
           }
           _customAttributes.options = res.data.data;
         }
@@ -266,6 +291,7 @@ export default FormUse = forwardRef((props, ref) => {
         setFieldItemValueByType(item.code, actionItm, defItem.children, value);
       });
     }
+    console.log('开始根据规则处理',code,JSON.stringify(actionItm),JSON.stringify(fields),value);
     switch (actionItm.type) {
       case 'Show':
         defItem.fieldDef.show = true;
@@ -299,6 +325,7 @@ export default FormUse = forwardRef((props, ref) => {
         }
         break;
       case 'SetOptions':
+        console.log('SetOptions数据处理',JSON.stringify(defItem));
         // 如果不是select类型，不处理
         if (defItem.fieldDef.fieldType.type !== 'Select') {
           return;
@@ -326,7 +353,6 @@ export default FormUse = forwardRef((props, ref) => {
         break;
     }
 
-    console.log('每一项的配置',JSON.stringify(defItem));
 
     // 把最新的数据渲染上
     let formConfigFields = []
@@ -354,6 +380,7 @@ export default FormUse = forwardRef((props, ref) => {
 
   //   根据配置规则进行初始化
   const handleRules = (componentConfig, value) => {
+
     // 判断customAttributes
     if (componentConfig.customAttributes === '') {
       // 如果customAttributes不是一个对象，直接return
@@ -373,9 +400,9 @@ export default FormUse = forwardRef((props, ref) => {
       // 没有规则 直接return
       return;
     }
-    const handleChildRule = (childRule, actionType) => {
-    console.log('条件成立',childRule,actionType);
 
+    console.log('开始处理规则',JSON.stringify(componentConfig));
+    const handleChildRule = (childRule, actionType) => {
       if (actionType === 'with') {
         childRule.with.forEach(withItem => {
           // 判断规则是否填写完整
@@ -477,12 +504,25 @@ export default FormUse = forwardRef((props, ref) => {
   };
 
 
+  // 获取渲染的表单项类型
+  const getItemType = (fieldDef)=>{
+    let type = fieldDef.fieldType.type
+    if(type == 'Select'){
+      let customAttributes = typeof fieldDef.customAttributes == 'string'?JSON.parse(fieldDef.customAttributes):fieldDef.customAttributes
+      if(customAttributes&&customAttributes.dynamicConfig&&customAttributes.dynamicConfig.hasTree == true){
+        type = 'SelectTree'
+      }
+    }
+
+    return type
+  }
+
+
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
     if (props.formConfig && props.formConfig.fields) {
       let formConfigs = JSON.parse(JSON.stringify(props.formConfig));
 
-      console.log('动态表单拿到的数据',JSON.stringify(formConfigs));
       //   初始化表单数据绑定的键名和键值
       initFormData(formConfigs.fields);
 
@@ -531,6 +571,7 @@ export default FormUse = forwardRef((props, ref) => {
               );
             }
           }
+           
           result.push(JSON.parse(JSON.stringify(field)));
 
           // 顺便处理一下联动规则
@@ -631,10 +672,12 @@ export default FormUse = forwardRef((props, ref) => {
                   label={item.fieldDef.title}
                   placeholder={item.fieldDef.placeholder}
                   rightLabel={JSON.parse(item.fieldDef.attributes).afterText}
-                  type={item.fieldDef.fieldType.type}
+                  // type={item.fieldDef.fieldType.type}
+                  type={getItemType(item.fieldDef)}
                   require={JSON.parse(item.fieldDef.attributes).required}
                   spliteLine={true}
                   onChangeText={text => {
+                    console.log('组件传递过来的数据',text);
                     // 先同步更新一次
                     formData[item.fieldDef.name] = text
                     // 再动态更新一次

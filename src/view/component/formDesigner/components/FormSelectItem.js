@@ -9,6 +9,7 @@ import React, {useEffect, useState, useRef} from 'react';
 import MyDatePicker from '../../MyDatePicker';
 import SpliteLine from '../../SpliteLine';
 import OaPicker from '../../OaPicker';
+import OaPickerTree from '../../OaPickerTree';
 import UploadFileView from './UploadFileView';
 
 const componentName = {
@@ -101,6 +102,25 @@ const FormUseItem = ({
                     paddingVertical: 5,
                     flex: 1,
                   }}></OaPicker>
+              </View>
+            </View>
+          )}
+          {type == 'SelectTree' && (
+            <View style={[styles.picker]}>
+              <View style={{flex: 1}}>
+                <OaPickerTree
+                  value={data}
+                  items={items}
+                  onChangeText={onChangeText}
+                  placeholder={'请选择'}
+                  position="left"
+                  showIcon={false}
+                  showRightIcon={true}
+                  style={{
+                    paddingLeft: 15,
+                    paddingVertical: 5,
+                    flex: 1,
+                  }}></OaPickerTree>
               </View>
             </View>
           )}
