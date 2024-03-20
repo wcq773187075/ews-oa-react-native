@@ -403,6 +403,12 @@ export default function Home({ navigation, route }) {
           source={ImageData[0].url}
         />
 
+       <TouchableOpacity onPress={()=>{
+        navigation.navigate('ScanScreen');
+       }}>
+        <Text>扫码</Text>
+       </TouchableOpacity>
+
         {/* 公告 */}
         <View style={styles.noticeBox}>
           <View style={styles.noticeTag}><Text style={{ textAlign: 'center', color: ' rgba(238,48,48,1)', fontWeight: 'bold' }}>公告</Text></View>
