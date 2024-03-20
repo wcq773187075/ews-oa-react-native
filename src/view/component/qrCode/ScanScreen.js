@@ -1,0 +1,270 @@
+import { useFocusEffect, useIsFocused } from "@react-navigation/native";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+
+import { Alert, Animated, AppState, BackHandler, Dimensions, DrawerLayoutAndroid, Easing, Linking, PermissionsAndroid,Platform,StyleSheet, Text, TouchableOpacity, Vibration, View } from "react-native";
+
+import { Camera, useCameraDevice, useCodeScanner, } from "react-native-vision-camera"
+import { LinearGradient, Rect, Stop, Svg } from "react-native-svg";
+import { SafeAreaView } from "react-native-safe-area-context";
+const ScanScreen =({route,navigation}) => {
+  const device = useCameraDevice('back');
+
+    const [active,setActive] = useState(false)
+    const [pageFrom, setPageFrom] = useState('');
+    useEffect(() => {
+      setActive(true);
+        if (route.params&&route.params.from) {
+            setPageFrom(route.params.from)
+        }
+
+    }, []);
+
+    const showCodeAlert = (value, onDismissed) => {
+      // navigation.navigate(pageFrom, {
+      //   to: pageFrom,
+      //   from: 'QrCode',//从哪里来
+      //   data: {
+      //       value: value
+      //   }
+
+    // });
+    // onDismissed();
+    const buttons = [
+      {
+        text: 'Close',
+        style: 'cancel',
+        onPress: onDismissed,
+      },
+    ]
+    if (value.startsWith('http')) {
+      buttons.push({
+        text: 'Open URL',
+        onPress: () => {
+          Linking.openURL(value)
+          onDismissed()
+        },
+      })
+    }
+    Alert.alert('Scanned Code', value, buttons)
+      }
+    const isShowingAlert = useRef(false)
+    const onCodeScanned = useCallback((codes) => {
+      console.log(`Scanned ${codes.length} codes:`, codes)
+      const value = codes[0]?.value
+      if (value == null) return
+      if (isShowingAlert.current) return
+      showCodeAlert(value, () => {
+        isShowingAlert.current = false
+      })
+      isShowingAlert.current = true
+    }, [])
+    const codeScanner = useCodeScanner({
+
+        codeTypes: ['qr', 'ean-13'],
+
+        onCodeScanned:onCodeScanned
+
+    });
+
+    useEffect(() => {
+
+        // console.log(device, 'device')
+
+       if(Platform.OS=='android'){
+        onAuth()
+       } 
+
+        // const fors = AppState.addEventListener('focus', () => {
+
+        //     console.log('进来了')
+
+        //     onAuth()
+
+        // });
+
+        return () => {
+            setActive(false);
+            console.log("关闭了")
+            console.log(active)
+            if (cameraRef.current) {  
+              cameraRef.current.stopCapture();  
+            }  
+        }
+
+    }, []);
+
+    const onAuth = async () => {
+
+        // const granted = await PermissionsAndroid.request(
+
+        //     PermissionsAndroid.PERMISSIONS.CAMERA);
+
+        // if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+
+        //     console.log('开启摄像头成功')
+
+        // } else {
+
+        //     Linking.openSettings()
+
+        // }
+
+    }
+
+    const animatedValue = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(animatedValue, {
+        toValue: 1.3,
+        duration: 3000, // 动画总时长
+        easing: Easing.linear, // 可以选择其他缓动函数如Easing.inOut(Easing.ease)
+        useNativeDriver: true, // 如果可能，启用原生驱动器提高性能
+      })
+    ).start(() => animatedValue.setValue(0)); // 动画结束后回到起始值
+  }, []);
+
+  const scanningLine = animatedValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0,Dimensions.get('screen').height*0.5], // 激光线从上到下或从左到右移动
+  });
+
+  const LaserScanner = () => {
+    const laserAnimateRef = useRef(new Animated.Value(0)).current;
+  
+    useEffect(() => {
+      Animated.loop(
+        Animated.timing(laserAnimateRef, {
+          toValue: 1,
+          duration: 1000,
+          easing: Easing.linear,
+          useNativeDriver: true,
+        })
+      ).start(() => laserAnimateRef.setValue(0)); // 循环动画
+    }, []);
+  
+    const laserStyle = {
+      transform: [
+        {
+          translateX: laserAnimateRef.interpolate({
+            inputRange: [0, 1],
+            outputRange: ['0%', '100%'], // 根据实际情况调整动画范围
+          }),
+        },
+      ],
+    };
+  
+    return (
+      <SafeAreaView edges={['bottom']} style={{alignItems:'center'}} >
+      <Svg width="90%" height="30">
+        <LinearGradient id="laserGradient" x1="0%" y1="100%" x2="0%" y2="10%">
+          <Stop offset="50%" stopColor="rgba(0,255,222,0.6)" />
+          <Stop offset="100%" stopColor="rgba(0,255,0,1)" />
+        </LinearGradient>
+  
+        <Rect
+        opacity={'0.5'}
+          x="0"
+          y="0"
+          width="100%"
+          rx={2}
+          ry={2}
+          height="5"
+          fill="url(#laserGradient)"
+          style={[styles.laserLine, laserStyle]}
+        />
+      </Svg>
+      </SafeAreaView>
+    );
+  };
+    if (device == null) return <View></View>
+    const [torch, setTorch] = useState(false)
+    const [color, setColor] = useState('white')
+    const cameraRef =useRef(null);
+    return <View style={styles.container}>
+      {active&&<Camera
+      ref={cameraRef}
+        photo={false}
+        video={false}
+        isActive={active}
+        style={StyleSheet.absoluteFill}
+        barcodeDetectorOptions={{ formats: ['QR_CODE'] }}
+        torch={torch ? 'on' : 'off'}
+        onError={(error) => {
+          console.log(error)
+        }}
+      device={device}
+       codeScanner={codeScanner}
+        >
+          {/* 扫描动画 */}
+        <Animated.View
+          style={[
+            { transform: [{ translateY: scanningLine }] },
+          ]}
+        >
+          {/* <View style={styles.scannerLine}></View> */}
+       <LaserScanner></LaserScanner>
+        </Animated.View>
+        <View  style={{position:'absolute',bottom:80,left:0,right:0,justifyContent:'center',alignItems:'center'}} >
+        <TouchableOpacity style={{alignContent:'center',padding:10 }} onPress={()=>{
+          let status =!torch;
+     setTorch(status);
+      setColor(status?'yellow':'white')
+      // Vibration.vibrate(); // 震动默认时长
+}}>
+  <Text style={{ fontFamily: "iconfont", color: color, fontSize: 70 }} >{'\ue623'}</Text>
+</TouchableOpacity>
+        </View>
+        
+       
+      </Camera>}
+      </View>
+}
+
+export default ScanScreen
+
+const styles = StyleSheet.create({
+  laserLine: {
+    position: 'absolute',
+    top: '50%', // 调整激光线在屏幕上的位置
+  },
+  scannerLine: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 20, // 激光线的高度
+    backgroundColor: 'green', // 激光线的颜色
+  },
+  container: {
+    flex: 1,
+    backgroundColor: 'black',
+  },
+  scanMask: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // 半透明黑色作为背景
+  },
+  rectangleContainer: {
+    height: 200, // 根据需要调整大小
+    width: 200,
+    borderColor: 'white',
+    borderWidth: 2,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rectangleBorder: {
+    height: 180,
+    width: 180,
+    borderColor: 'white',
+    borderWidth: 2,
+    borderRadius: 10,
+  },
+})
