@@ -79,6 +79,9 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
     useEffect(()=>{
         if(value){
           setPickerColor('#101010');
+          if(disabled == true){
+            setPickerColor("#ccc")
+          }
           if(items&&items.length>0){
             // 当单选的时候，获取
             if(type == 'Select'){
@@ -220,7 +223,7 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
                 }
             }}>
                 <View style={[style,{ flexDirection: 'row', justifyContent: position, alignItems: position }]}>
-                    <Text style={{ color: pickerColor, fontSize: 16, textAlign: 'right' }} >{disabled?'已禁用':pickerContent}</Text>
+                    <Text style={{ color: pickerColor, fontSize: 16, textAlign: 'right' }} >{(disabled && pickerContent == placeholder)?'已禁用':pickerContent}</Text>
                    {showIcon&&<Text style={{ fontFamily: "iconfont", color: '#999', fontSize: 17 }}>&#xe669;</Text>}
                 </View>
                 {showRightIcon&& <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>}
