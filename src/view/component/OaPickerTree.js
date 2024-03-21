@@ -101,11 +101,16 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
         setPickerShow(false)
     }
     const handleSubmit = ()=>{
-        if(checkedIdss.length && checkedIdss.length == 1){
-            onChangeText(checkedIdss[0])
+        // 先删除掉父节点
+        
+        let checkedIds = checkedIdss.filter(item=>{
+            return item.startsWith('parentNode') == false
+        })
+        if(checkedIds.length && checkedIds.length == 1){
+            onChangeText(checkedIds[0])
             setPickerShow(false)
         }else{
-            Toast.error('请单选'+JSON.stringify(checkedIdss))
+            Toast.error('请单选'+JSON.stringify(checkedIds))
         }
 
     }
@@ -113,9 +118,32 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
 
     const [treeData,setTreeData] = useState([])
 
+    // 给父节点的id添加前缀
+    function addPrefixToParentNode(treeData) {
+        // 遍历树结构
+        treeData.forEach(node => {
+          // 如果节点有 children 并且 children 里有数据
+          if (node.children && node.children.length > 0) {
+            // 给这个节点的 id 字段加上前缀字符串 'parentNode'
+            node.id = 'parentNode' + node.id;
+            // 递归处理子节点
+            addPrefixToParentNode(node.children);
+          }
+        });
+      }
+
     useEffect(()=>{
-        setTreeData(items)
+        if(items && items.length){
+            // 先标记父节点id，前边加上字符串parentNode
+            // 当提交的时候，根据这个前缀过滤掉父节点
+            let treeData = JSON.parse(JSON.stringify(items))
+            addPrefixToParentNode(treeData)
+            setTreeData(treeData)
+        }
+        
+
     },[items])
+
     const [selectedOption, setSelectedOption] = useState(null); 
 // 处理选项的选择事件
 const handleSelectOption = (option) => {
@@ -169,17 +197,18 @@ const handleSelectOption = (option) => {
                                 <TreeView
                                 data={treeData}
                                 ref={treeViewRef}
+                                parentSelectDisable={true}
                                 onCheck={handleSelectionChange}
                                 // onExpand={handleExpanded}
                             />
                                 </ScrollView>
-                                <View style={{display:'flex',flexDirection:'row',justifyContent:'space-between',marginHorizontal:20}}>
-                                <TouchableOpacity style={{width:40,backgroundColor:'skyblue'}} onPress={() => {
+                                <View style={pickerStyles.bottomButtonView}>
+                                <TouchableOpacity style={pickerStyles.bottomButton} onPress={() => {
                                     handleSubmit()
-                                }}><Text>确定</Text></TouchableOpacity>
-                                <TouchableOpacity style={{width:40,backgroundColor:'skyblue'}} onPress={() => {
+                                }}><Text style={{textAlign:'center',textAlignVertical:'center',color:'white'}}>确定</Text></TouchableOpacity>
+                                <TouchableOpacity style={pickerStyles.bottomButton} onPress={() => {
                                     handleCancel()
-                                }}><Text>取消</Text></TouchableOpacity>
+                                }}><Text style={{textAlign:'center',textAlignVertical:'center',color:'white'}}>取消</Text></TouchableOpacity>
                                 </View>
                                
                             </View>
@@ -204,7 +233,7 @@ const pickerStyles = StyleSheet.create({
         backgroundColor: "white",
         borderRadius: 15,
         paddingTop: 0,
-        paddingBottom: 20,
+        paddingBottom: 5,
         //   alignItems: 'flex-start',
         //   shadowColor: "#000",
         //   shadowOffset: {
@@ -215,5 +244,24 @@ const pickerStyles = StyleSheet.create({
         //   shadowRadius: 3.84,
         //   elevation: 5
     },
+    bottomButtonView:{
+        display:'flex',
+        flexDirection:'row',
+        justifyContent:'space-between',
+        marginHorizontal:20,
+        borderTopWidth:1,
+        borderTopColor:'#EAEAEA',
+        paddingTop:4,
+    },
+    bottomButton:{
+        width:80,
+        backgroundColor:'#007cfd',
+        borderRadius:5,
+        height:30,
+        display:'flex',
+        justifyContent:'center',
+        alignItems:'center',
+
+    }
 })
 export default OaPickerTree
