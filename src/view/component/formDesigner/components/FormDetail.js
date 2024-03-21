@@ -536,10 +536,10 @@ export default FormDetail = forwardRef((props, ref) => {
         ? formConfig.fields.map((item, index) => {
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {
               return (
-                <View>
-                  {item.fieldDef.children.map((itemC, indexC) => {
-                    return <View key={index} >
-                      {item.fieldDef.fieldType.type == 'Uploader'?(
+                <View key={index+'ColumnLayout'}>
+                  {item.children.map((itemC, indexC) => {
+                    return <View key={index+itemC.fieldDef.title} >
+                      {itemC.fieldDef.fieldType.type == 'Uploader'?(
                         <UploadFileView
                           type="detail"
                           detailTitle={itemC.fieldDef.title}
@@ -553,7 +553,7 @@ export default FormDetail = forwardRef((props, ref) => {
                 </View>
               );
             } else {
-              return <View key={index} >
+              return <View key={index+'other'} >
                 {item.fieldDef.fieldType.type == 'Uploader'?(
                   <UploadFileView
                     type="detail"
@@ -563,7 +563,7 @@ export default FormDetail = forwardRef((props, ref) => {
                     <TouchableOpacity onPress={()=>{
                       console.log(JSON.stringify(item));
                     }}>
-                      <DetailItem key={index} title={item.fieldDef.title} detail={
+                      <DetailItem key={index+'other'} title={item.fieldDef.title} detail={
                   getValueShow(item) ||item.value
                 }></DetailItem>
                     </TouchableOpacity>

@@ -18,7 +18,7 @@ export default FormUse = forwardRef((props, ref) => {
     formConfig.fields.forEach(item => {
       if (item.fieldDef.fieldType.type == 'ColumnLayout') {
         item.fieldDef.children.forEach(itemC => {
-          if (JSON.parse(itemC.attributes).required == true  &&itemC.fieldDef.show == true) {
+          if (JSON.parse(itemC.attributes).required == true  &&itemC.show == true) {
             requiredAttrubutes.push({
               value: itemC.name,
               title: itemC.title,
@@ -26,7 +26,7 @@ export default FormUse = forwardRef((props, ref) => {
           }
         });
       } else {
-        if (JSON.parse(item.fieldDef.attributes).required == true &&item.fieldDef.show == true) {
+        if (JSON.parse(item.fieldDef.attributes).required == true  &&item.fieldDef &&item.fieldDef.show == true) {
           requiredAttrubutes.push({
             value: item.fieldDef.name,
             title: item.fieldDef.title,
@@ -71,7 +71,8 @@ export default FormUse = forwardRef((props, ref) => {
         item.value = formData[item.fieldDef.name];
         item.fieldDef.customAttributes =  typeof item.fieldDef.customAttributes == 'string' ?item.fieldDef.customAttributes: JSON.stringify(item.fieldDef.customAttributes)
       } else {
-        item.fieldDef.children.forEach(itemC => {
+        item.children.forEach(itemC => {
+          console.log('校验的时候',JSON.stringify(itemC));
           itemC.value = formData[itemC.fieldDef.name];
           itemC.fieldDef.customAttributes = typeof itemC.fieldDef.customAttributes == 'string' ? itemC.fieldDef.customAttributes:JSON.stringify(itemC.fieldDef.customAttributes)
 
