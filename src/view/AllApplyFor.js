@@ -3,7 +3,6 @@ import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import React, { useEffect, useState } from 'react'
 import { apiGet, apiPost } from '../request/http'
 import Api from '../request/api/Api'
-import { findCategoryByGroupCode } from '../request/api/attendanceClockIn'
  
 const AllApplyFor = ({navigation}) => {
     const [allList, setAllList] = useState([]);
@@ -21,7 +20,6 @@ const AllApplyFor = ({navigation}) => {
                     })                    
                 }
                 setAllList(res.data.data[0].children)
-                console.log('全部申请应用：', JSON.stringify(res.data.data))
             } else {
                 Alert.alert('提示',res.data.msg)
             }
