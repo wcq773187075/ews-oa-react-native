@@ -90,6 +90,7 @@ const FormUseItem = ({
             <View style={[styles.picker]}>
               <View style={{flex: 1}}>
                 <OaPicker
+                  disabled={disabled}
                   value={data}
                   items={items}
                   onChangeText={onChangeText}
@@ -109,6 +110,7 @@ const FormUseItem = ({
             <View style={[styles.picker]}>
               <View style={{flex: 1}}>
                 <OaPickerTree
+                  disabled={disabled}
                   value={data}
                   items={items}
                   onChangeText={onChangeText}

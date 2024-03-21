@@ -52,7 +52,7 @@ import {
     console.log(expandedIds);
     // NOTE: Do something with updated expandedIds here
   };
-const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='center',value='',showIcon=true,style={},showRightIcon=false,isFlex=true}) => {
+const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='center',value='',showIcon=true,style={},showRightIcon=false,isFlex=true,disabled}) => {
     const [pickerShow, setPickerShow] = useState(false)
     const [pickerContent, setPickerContent] = useState(placeholder)
     const [pickerColor, setPickerColor] = useState('#ccc')
@@ -160,10 +160,13 @@ const handleSelectOption = (option) => {
     return (
         <View style={{flexDirection: 'column',flex:isFlex?1:0}}>
             <TouchableOpacity style={{ paddingVertical: 10,flexDirection:showRightIcon?'row':'column',alignItems:'center' }} onPress={() => {
-                setPickerShow(!pickerShow)
+                if(disabled == true){
+                }else{
+                    setPickerShow(!pickerShow)
+                }
             }}>
                 <View style={[style,{ flexDirection: 'row', justifyContent: position, alignItems: position }]}>
-                    <Text style={{ color: pickerColor, fontSize: 16, textAlign: 'right' }} >{pickerContent}</Text>
+                    <Text style={{ color: pickerColor, fontSize: 16, textAlign: 'right' }} >{disabled?'已禁用':pickerContent}</Text>
                    {showIcon&&<Text style={{ fontFamily: "iconfont", color: '#999', fontSize: 17 }}>&#xe669;</Text>}
                 </View>
                 {showRightIcon&& <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>}

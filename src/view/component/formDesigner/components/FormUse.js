@@ -110,7 +110,7 @@ export default FormUse = forwardRef((props, ref) => {
   //   渲染数据
   const [formConfig, setFormConfig] = useState({});
   useEffect(()=>{
-    // console.log('最后渲染的数据',JSON.stringify(formConfig));
+    console.log('最后渲染的数据',JSON.stringify(formConfig));
   },[formConfig])
 
   const setFormData = data => {
@@ -305,8 +305,6 @@ export default FormUse = forwardRef((props, ref) => {
         // 1.先通过setType判断
         if (actionItm.setType) {
           const targetField = getFieldByCode(fields, actionItm.dynamicTarget);
-          console.log('开始赛数据1',JSON.stringify(targetField));
-          console.log('开始赛数据2',JSON.stringify(actionItm));
           if (actionItm.setType === 'Dynamic') {
             // 通过dynamicTarget查到依赖字段
             if (targetField.fieldDef.fieldType.type !== 'Select') {
@@ -517,6 +515,19 @@ export default FormUse = forwardRef((props, ref) => {
     return type
   }
 
+  // 获取是否禁用表单
+  const getIsDisabled = (fieldDef)=>{
+    let disabled = false
+
+    // 优先级 第一个if高
+    if(JSON.parse(fieldDef.attributes).disabled == true){
+      disabled = true
+    }else if(fieldDef.canEdit == false){
+      disabled = true
+    }
+    return disabled
+  }
+
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
@@ -607,7 +618,7 @@ export default FormUse = forwardRef((props, ref) => {
                         <FormUseItem
                         itemData={itemC}
                         key={indexC + 'children'}
-                        disabled={JSON.parse(itemC.fieldDef.attributes).disabled ||!itemC.fieldDef.canEdit}
+                        disabled={getIsDisabled(itemC.fieldDef)}
                         data={formData[itemC.fieldDef.name]}
                         items={
                           itemC.fieldDef.customAttributes
@@ -657,7 +668,7 @@ export default FormUse = forwardRef((props, ref) => {
                   itemData={item}
                   key={index}
                   data={formData[item.fieldDef.name]}
-                  disabled={JSON.parse(item.fieldDef.attributes).disabled || !item.fieldDef.canEdit}
+                  disabled={getIsDisabled(item.fieldDef)}
                   items={
                     item.fieldDef.customAttributes
                       ? JSON.parse(
