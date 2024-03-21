@@ -83,7 +83,7 @@ android {
         versionCode 1
         versionName "1.0"
         manifestPlaceholders = [
-                JPUSH_APPKEY: "e3ed8a0302d0941de6b517c8",         //在此替换你的APPKey
+                JPUSH_APPKEY: "1b30e727e223a9375f76373c",         //在此替换你的APPKey
                 JPUSH_CHANNEL: "dev"        //在此替换你的channel
         ]
     }

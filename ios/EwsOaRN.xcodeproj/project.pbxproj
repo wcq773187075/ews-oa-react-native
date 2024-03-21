@@ -455,10 +455,9 @@
 			baseConfigurationReference = FBE48B854BFEFDB2291B3E36 /* Pods-EwsOaRN-EwsOaRNTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CODE_SIGN_STYLE = Manual;
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 4T4B38SXZ6;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = UR68NW6UJR;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
@@ -475,7 +474,7 @@
 					"-lc++",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.EwsOaRN;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.shenglioa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EwsOaRN.app/EwsOaRN";
@@ -487,11 +486,10 @@
 			baseConfigurationReference = F86D7ED49835E3A9BDE88C5E /* Pods-EwsOaRN-EwsOaRNTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 4T4B38SXZ6;
+				DEVELOPMENT_TEAM = UR68NW6UJR;
 				INFOPLIST_FILE = EwsOaRNTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.4;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -504,7 +502,7 @@
 					"-lc++",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.EwsOaRN;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.shenglioa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EwsOaRN.app/EwsOaRN";
@@ -534,7 +532,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.ewsoarn.ewsOaRN;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.shenglioa;
 				PRODUCT_NAME = EwsOaRN;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -566,7 +564,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.ewsoarn.ewsOaRN;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.shenglioa;
 				PRODUCT_NAME = EwsOaRN;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
