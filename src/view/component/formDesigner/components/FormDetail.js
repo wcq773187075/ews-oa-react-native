@@ -1,91 +1,82 @@
-import {
-  forwardRef,
-  useState,
-  useEffect,
-  useImperativeHandle
-} from 'react';
-import {
-  View,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
+import {View, ScrollView, TouchableOpacity} from 'react-native';
 import FormUseItem from './FormSelectItem';
 import {RuleOperator} from './formDefStore';
 import Toast from 'react-native-toast-hybrid';
-import { getDictValueList } from '../../../../request/api/dict';
-import { apiGet } from '../../../../request/http';
+import {getDictValueList} from '../../../../request/api/dict';
+import {apiGet} from '../../../../request/http';
 import DetailItem from './DetailItem';
 import UploadFileView from './UploadFileView';
 
 // 动态组件
 export default FormDetail = forwardRef((props, ref) => {
-  
-
-    /**
+  /**
    * 返回改变后的数据，提交时使用
    */
   const returnForm = () => {
-
     return formConfig;
   };
 
-    useImperativeHandle(ref, () => ({
-      returnForm,
-    }));
+  useImperativeHandle(ref, () => ({
+    returnForm,
+  }));
 
-    const convertTreeToMap = (tree, label, value, children) =>{
-      let result = {};
-      function traverse(node, label, value, children) {
-        result[node[value]] = node[label];
-        if (node[children] && node[children].length > 0) {
-          node[children].forEach((child) => {
-            traverse(child, label, value, children);
-          });
-        }
-      }
-      if(tree && tree.length > 0) {
-        tree.forEach((ele) => {
-          traverse(ele, label, value, children);
+  const convertTreeToMap = (tree, label, value, children) => {
+    let result = {};
+    function traverse(node, label, value, children) {
+      result[node[value]] = node[label];
+      if (node[children] && node[children].length > 0) {
+        node[children].forEach(child => {
+          traverse(child, label, value, children);
         });
       }
-      return result;
     }
-    const getValueShow = (item) => {
-      // 如果是select，
-      if (item.fieldDef.fieldType.type === "Select") {
-        if (item.fieldDef.customAttributes === "") {
-          return;
-        }
-        const customAttributes = typeof item.fieldDef.customAttributes == 'string'? JSON.parse(item.fieldDef.customAttributes):item.fieldDef.customAttributes;
-        if(!customAttributes){
-          return
-        }
-        let label = "name";
-        let value = "value";
-        let children = "children";
-        if (customAttributes.optionsType === "Dynamic") {
-          label = customAttributes.dynamicConfig.label;
-          value = customAttributes.dynamicConfig.value;
-          children = customAttributes.dynamicConfig.children;
-        } else if (customAttributes.optionsType === "Static") {
-          label = "label";
-          value = "_value";
-          children = "children";
-        }
-        let result = convertTreeToMap(
-          customAttributes.options,
-          label,
-          value,
-          children
-        );
-        let keys = item.value ? item.value.split(",") : [];
-        let resultArray = keys.map((key) => result[key]);
-        return resultArray.join(",") || '';
+    if (tree && tree.length > 0) {
+      tree.forEach(ele => {
+        traverse(ele, label, value, children);
+      });
+    }
+    return result;
+  };
+  const getValueShow = item => {
+    // 如果是select，
+    if (item.fieldDef.fieldType.type === 'Select') {
+      if (item.fieldDef.customAttributes === '') {
+        return;
       }
-      return item.value || '';
-    };
+      const customAttributes =
+        typeof item.fieldDef.customAttributes == 'string'
+          ? JSON.parse(item.fieldDef.customAttributes)
+          : item.fieldDef.customAttributes;
+      if (!customAttributes) {
+        return;
+      }
+      let label = 'name';
+      let value = 'value';
+      let children = 'children';
+      if (customAttributes.optionsType === 'Dynamic') {
+        label = customAttributes.dynamicConfig.label;
+        value = customAttributes.dynamicConfig.value;
+        children = customAttributes.dynamicConfig.children;
+      } else if (customAttributes.optionsType === 'Static') {
+        label = 'label';
+        value = '_value';
+        children = 'children';
+      }
+      let result = convertTreeToMap(
+        customAttributes.options,
+        label,
+        value,
+        children,
+      );
+      let keys = item.value ? item.value.split(',') : [];
+      let resultArray = keys.map(key => result[key]);
+      return resultArray.join(',') || '';
+    }
+    return item.value || '';
+  };
 
-    //   根据配置规则进行初始化
+  //   根据配置规则进行初始化
   const handleRules = (componentConfig, value) => {
     // 判断customAttributes
     if (componentConfig.customAttributes === '') {
@@ -93,13 +84,16 @@ export default FormDetail = forwardRef((props, ref) => {
       return;
     }
     // 如果customAttributes是一个对象，将customAttributes转为对象
-    const customAttributes = typeof componentConfig.customAttributes =='string'?JSON.parse(componentConfig.customAttributes):componentConfig.customAttributes
+    const customAttributes =
+      typeof componentConfig.customAttributes == 'string'
+        ? JSON.parse(componentConfig.customAttributes)
+        : componentConfig.customAttributes;
     // const customAttributes = JSON.parse(
     //   JSON.stringify(JSON.parse(componentConfig.customAttributes)),
     // );
     // 拿到childrenRules
-    if(!customAttributes){
-      return
+    if (!customAttributes) {
+      return;
     }
     const childrenRules = customAttributes.childrenRules;
     if (!childrenRules) {
@@ -226,7 +220,10 @@ export default FormDetail = forwardRef((props, ref) => {
     if (field.fieldDef.customAttributes === '' || !key || key === '') {
       return;
     }
-    const customAttributes = typeof field.fieldDef.customAttributes =='string'? JSON.parse(field.fieldDef.customAttributes):field.fieldDef.customAttributes
+    const customAttributes =
+      typeof field.fieldDef.customAttributes == 'string'
+        ? JSON.parse(field.fieldDef.customAttributes)
+        : field.fieldDef.customAttributes;
     let label = 'name';
     let value = 'value';
     let children = 'children';
@@ -248,25 +245,25 @@ export default FormDetail = forwardRef((props, ref) => {
     );
 
     // 直接给表单赋值
-    let keyName = field.fieldDef.name;//拿到该字段的键名
-    let keyValue = formData[keyName]
+    let keyName = field.fieldDef.name; //拿到该字段的键名
+    let keyValue = formData[keyName];
     return result[keyValue];
   };
   // 根据每一项的唯一值，获取到这一项，包括分栏里的。
-  const getFieldByCode = (fields,code)=>{
+  const getFieldByCode = (fields, code) => {
     for (let node of fields) {
       if (node.fieldDef.code === code) {
         return node;
       }
       if (node.children && node.children.length > 0) {
-        let result= getFieldByCode(node.children, code);
+        let result = getFieldByCode(node.children, code);
         if (result) {
           return result;
         }
       }
     }
     return null;
-  }
+  };
   const handleFormFieldChange = (value, field) => {
     field.value = value;
     handleRules(field.fieldDef, value);
@@ -308,7 +305,6 @@ export default FormDetail = forwardRef((props, ref) => {
             }
             const value = getValueBykey(targetField, actionItm.value);
             handleFormFieldChange(value, defItem);
-
           } else {
             handleFormFieldChange(actionItm.value ?? '', defItem);
           }
@@ -321,9 +317,12 @@ export default FormDetail = forwardRef((props, ref) => {
         }
         // 是select类型,先判断CustomAttributes
         if (defItem.fieldDef.customAttributes != '') {
-          const customAttributes = typeof defItem.fieldDef.customAttributes == 'string'?JSON.parse(defItem.fieldDef.customAttributes):defItem.fieldDef.customAttributes
-          if(!customAttributes){
-            return
+          const customAttributes =
+            typeof defItem.fieldDef.customAttributes == 'string'
+              ? JSON.parse(defItem.fieldDef.customAttributes)
+              : defItem.fieldDef.customAttributes;
+          if (!customAttributes) {
+            return;
           }
           if (customAttributes.optionsType !== 'Dynamic') {
             // 如果不是动态的，return
@@ -342,29 +341,29 @@ export default FormDetail = forwardRef((props, ref) => {
         break;
     }
     // 把最新的数据渲染上
-    let formConfigFields = []
-    let formConfigs = JSON.parse(JSON.stringify(formConfig))
-    if(formConfigs.fields && formConfigs.fields.length){
-      formConfigs.fields.forEach(item=>{
-        if(item.fieldDef.id == defItem.fieldDef.id){
-          formConfigFields.push(JSON.parse(JSON.stringify(defItem)))
-        }else{
-          formConfigFields.push(item)
+    let formConfigFields = [];
+    let formConfigs = JSON.parse(JSON.stringify(formConfig));
+    if (formConfigs.fields && formConfigs.fields.length) {
+      formConfigs.fields.forEach(item => {
+        if (item.fieldDef.id == defItem.fieldDef.id) {
+          formConfigFields.push(JSON.parse(JSON.stringify(defItem)));
+        } else {
+          formConfigFields.push(item);
         }
-      })
+      });
     }
-    formConfigs.fields = formConfigFields
-    if(formConfigs.fields.length){
+    formConfigs.fields = formConfigFields;
+    if (formConfigs.fields.length) {
       // 先同步把最新的数据覆盖上（不会响应式）
-      formConfig.fields = formConfigs.fields
+      formConfig.fields = formConfigs.fields;
       // 再响应式更新数据
       setFormConfig(prevConfig => ({
-        ...formConfigs
+        ...formConfigs,
       }));
     }
   };
 
-    // 初始化select的options
+  // 初始化select的options
   const initSelectOptions = async fieldDef => {
     if (!fieldDef.customAttributes || fieldDef.customAttributes === '') {
       return;
@@ -382,7 +381,7 @@ export default FormDetail = forwardRef((props, ref) => {
         _customAttributes.optionsType === 'Dict' &&
         _customAttributes.optionsParam
       ) {
-        console.log('开始请求数据了Dict',_customAttributes.optionsParam);
+        console.log('开始请求数据了Dict', _customAttributes.optionsParam);
 
         const res = await getDictValueList([_customAttributes.optionsParam]);
         if (res) {
@@ -397,7 +396,7 @@ export default FormDetail = forwardRef((props, ref) => {
         let url = '';
         if (
           _customAttributes.dynamicConfig.hasParam &&
-          (_customAttributes.dynamicConfig.paramValue === "" ||
+          (_customAttributes.dynamicConfig.paramValue === '' ||
             _customAttributes.dynamicConfig.paramValue === undefined ||
             _customAttributes.dynamicConfig.paramValue === null)
         ) {
@@ -407,20 +406,23 @@ export default FormDetail = forwardRef((props, ref) => {
           ? _customAttributes.optionsParam +
             _customAttributes.dynamicConfig.paramValue
           : _customAttributes.optionsParam;
-          console.log('开始请求数据了Dynamic',url);
+        console.log('开始请求数据了Dynamic', url);
         const res = await apiGet(url.substring(1));
         if (res.data.success) {
-          if(res.data.data &&res.data.data.length ){
-            if(_customAttributes.dynamicConfig.value&&_customAttributes.dynamicConfig.label&&_customAttributes.dynamicConfig.children){
-              res.data.data.forEach(item=>{
-                item.name = item[_customAttributes.dynamicConfig.label]
-                item.value = item[_customAttributes.dynamicConfig.value]
-                item.children = item[_customAttributes.dynamicConfig.children]
-              })
+          if (res.data.data && res.data.data.length) {
+            if (
+              _customAttributes.dynamicConfig.value &&
+              _customAttributes.dynamicConfig.label &&
+              _customAttributes.dynamicConfig.children
+            ) {
+              res.data.data.forEach(item => {
+                item.name = item[_customAttributes.dynamicConfig.label];
+                item.value = item[_customAttributes.dynamicConfig.value];
+                item.children = item[_customAttributes.dynamicConfig.children];
+              });
             }
-
           }
-          console.log('数据塞进去了',JSON.stringify(res.data.data));
+          console.log('数据塞进去了', JSON.stringify(res.data.data));
           _customAttributes.options = res.data.data;
         }
       } else if (_customAttributes.optionsType === 'Static') {
@@ -434,7 +436,6 @@ export default FormDetail = forwardRef((props, ref) => {
       }
       return _customAttributes;
     }
-
   };
 
   //   表单的数据
@@ -444,23 +445,20 @@ export default FormDetail = forwardRef((props, ref) => {
   const [formConfig, setFormConfig] = useState({});
 
   // 拿到文件的Url
-  const getFileUrl = (filesStr)=>{
-    let files = []
+  const getFileUrl = filesStr => {
+    let files = [];
     try {
-      files = Array.from(JSON.parse(
-        filesStr
-      )) 
+      files = Array.from(JSON.parse(filesStr));
     } catch (error) {
       files = [];
     }
-    return files
-  }
-
+    return files;
+  };
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
-    console.log('拿到了数据',JSON.stringify(props.formConfig));
-    if(props.formConfig && props.formConfig.fields){
+    console.log('拿到了数据', JSON.stringify(props.formConfig));
+    if (props.formConfig && props.formConfig.fields) {
       // setFormConfig(props.formConfig)
       let formConfigs = JSON.parse(JSON.stringify(props.formConfig));
       // 先将canEdit和show全部初始化为true
@@ -474,9 +472,6 @@ export default FormDetail = forwardRef((props, ref) => {
           });
         }
       });
-
-
-
 
       // 配置下拉框的可选值
       const processFields = async formConfigs => {
@@ -510,68 +505,93 @@ export default FormDetail = forwardRef((props, ref) => {
             }
           }
           result.push(JSON.parse(JSON.stringify(field)));
+        }
+        formConfigs.fields = result;
+        formConfig.fields = result;
+        formConfig.formDefId = formConfigs.formDefId;
+        // 把处理好的数据塞进去渲染
+        setFormConfig(formConfigs);
 
+        // 再配置联动规则，因为此时需要formConfig里有数据
+
+        for (let field of formConfigs.fields) {
           // 顺便处理一下联动规则
           handleRules(field.fieldDef, field.value);
         }
-        formConfigs.fields = result;
-        // 把处理好的数据塞进去渲染
-        setFormConfig(formConfigs);
       };
       processFields(formConfigs);
-
-
     }
-    
   }, [props.formConfig]);
 
-  useEffect(()=>{
-    console.log('用于渲染的数据',JSON.stringify(formConfig));
-  },[formConfig])
+  useEffect(() => {
+    console.log('用于渲染的数据', JSON.stringify(formConfig));
+  }, [formConfig]);
 
   return (
-    <ScrollView style={{paddingVertical: 10,paddingHorizontal: 15,backgroundColor: '#fff',}}>
-
+    <ScrollView
+      style={{
+        paddingVertical: 10,
+        paddingHorizontal: 15,
+        backgroundColor: '#fff',
+      }}>
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {
               return (
-                <View key={index+'ColumnLayout'}>
+                <View key={index + 'ColumnLayout'}>
                   {item.children.map((itemC, indexC) => {
-                    return <View key={index+itemC.fieldDef.title} >
-                      {itemC.fieldDef.fieldType.type == 'Uploader'?(
-                        <UploadFileView
-                          type="detail"
-                          detailTitle={itemC.fieldDef.title}
-                          data={getFileUrl(itemC.value)}></UploadFileView>
-                        ):(<DetailItem key={indexC+'Children'} title={itemC.fieldDef.title} detail={
-                          getValueShow(itemC) || itemC.value
-                        }></DetailItem>)}
-                    </View>
-
+                    return (
+                      <View key={index + itemC.fieldDef.title}>
+                        {indexC.fieldDef &&
+                        indexC.fieldDef.show == false ? null : (
+                          <View>
+                            {itemC.fieldDef.fieldType.type == 'Uploader' ? (
+                              <UploadFileView
+                                type="detail"
+                                detailTitle={itemC.fieldDef.title}
+                                data={getFileUrl(itemC.value)}></UploadFileView>
+                            ) : (
+                              <DetailItem
+                                key={indexC + 'Children'}
+                                title={itemC.fieldDef.title}
+                                detail={
+                                  getValueShow(itemC) || itemC.value
+                                }></DetailItem>
+                            )}
+                          </View>
+                        )}
+                      </View>
+                    );
                   })}
                 </View>
               );
             } else {
-              return <View key={index+'other'} >
-                {item.fieldDef.fieldType.type == 'Uploader'?(
-                  <UploadFileView
-                    type="detail"
-                    detailTitle={item.fieldDef.title}
-                    data={getFileUrl(item.value)}></UploadFileView>
-                  ):(
-                    <TouchableOpacity onPress={()=>{
-                      console.log(JSON.stringify(item));
-                    }}>
-                      <DetailItem key={index+'other'} title={item.fieldDef.title} detail={
-                  getValueShow(item) ||item.value
-                }></DetailItem>
-                    </TouchableOpacity>
-                  
-                )}
-              </View>
-                 
-    
+              return (
+                <View key={index + 'other'}>
+                  {item.fieldDef && item.fieldDef.show == false ? null : (
+                    <View>
+                      {item.fieldDef.fieldType.type == 'Uploader' ? (
+                        <UploadFileView
+                          type="detail"
+                          detailTitle={item.fieldDef.title}
+                          data={getFileUrl(item.value)}></UploadFileView>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            console.log(JSON.stringify(item));
+                          }}>
+                          <DetailItem
+                            key={index + 'other'}
+                            title={item.fieldDef.title}
+                            detail={
+                              getValueShow(item) || item.value
+                            }></DetailItem>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
+                </View>
+              );
             }
           })
         : null}

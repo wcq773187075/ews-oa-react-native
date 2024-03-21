@@ -356,6 +356,7 @@ export default FormUse = forwardRef((props, ref) => {
     // 把最新的数据渲染上
     let formConfigFields = []
     let formConfigs = JSON.parse(JSON.stringify(formConfig))
+
     if(formConfigs.fields && formConfigs.fields.length){
       formConfigs.fields.forEach(item=>{
         if(item.fieldDef.id == defItem.fieldDef.id){
@@ -370,6 +371,7 @@ export default FormUse = forwardRef((props, ref) => {
     if(formConfigs.fields.length){
       // 先同步把最新的数据覆盖上（不会响应式）
       formConfig.fields = formConfigs.fields
+
       // 再响应式更新数据
       setFormConfig(prevConfig => ({
         ...formConfigs
@@ -590,10 +592,12 @@ export default FormUse = forwardRef((props, ref) => {
 
         formConfigs.fields = result;
         formConfig.fields = result;
+        formConfig.formDefId = formConfigs.formDefId;
         // 把处理好的数据塞进去渲染
         setFormConfig(formConfigs);
 
         // 再配置联动规则，因为此时需要formConfig里有数据
+
         for (let field of formConfigs.fields) {
           // 顺便处理一下联动规则
           handleRules(field.fieldDef, field.value);
