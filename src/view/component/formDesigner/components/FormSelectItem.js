@@ -32,7 +32,8 @@ const FormUseItem = ({
   spliteLine,
   onChangeText = () => {},
   placeholder,
-  disabled
+  disabled,
+  hasMultiple,
 }) => {
   const FormRef = useRef(null);
   useEffect(() => {
@@ -89,7 +90,9 @@ const FormUseItem = ({
           {type == 'Select' && (
             <View style={[styles.picker]}>
               <View style={{flex: 1}}>
-                <OaPicker
+              <OaPickerTree
+                  type='Select'
+                  hasMultiple={hasMultiple}
                   disabled={disabled}
                   value={data}
                   items={items}
@@ -102,7 +105,21 @@ const FormUseItem = ({
                     paddingLeft: 15,
                     paddingVertical: 5,
                     flex: 1,
-                  }}></OaPicker>
+                  }}></OaPickerTree>
+                {/* <OaPicker
+                  disabled={disabled}
+                  value={data}
+                  items={items}
+                  onChangeText={onChangeText}
+                  placeholder={'请选择'}
+                  position="left"
+                  showIcon={false}
+                  showRightIcon={true}
+                  style={{
+                    paddingLeft: 15,
+                    paddingVertical: 5,
+                    flex: 1,
+                  }}></OaPicker> */}
               </View>
             </View>
           )}
@@ -110,6 +127,8 @@ const FormUseItem = ({
             <View style={[styles.picker]}>
               <View style={{flex: 1}}>
                 <OaPickerTree
+                  type='SelectTree'
+                  hasMultiple={hasMultiple}
                   disabled={disabled}
                   value={data}
                   items={items}

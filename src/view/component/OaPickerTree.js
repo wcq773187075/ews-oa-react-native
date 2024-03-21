@@ -52,7 +52,7 @@ import {
     console.log(expandedIds);
     // NOTE: Do something with updated expandedIds here
   };
-const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='center',value='',showIcon=true,style={},showRightIcon=false,isFlex=true,disabled}) => {
+const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='center',value='',showIcon=true,style={},showRightIcon=false,isFlex=true,disabled,hasMultiple,type}) => {
     const [pickerShow, setPickerShow] = useState(false)
     const [pickerContent, setPickerContent] = useState(placeholder)
     const [pickerColor, setPickerColor] = useState('#ccc')
@@ -60,7 +60,8 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
      // 递归查找节点
   const findNodeById = (id, nodes) => {
     for (const node of nodes) {
-      if (node.id === id) {
+        // 这里只找根节点
+      if (JSON.parse(node.id).id === id) {
         return node;
       }
 
@@ -79,10 +80,38 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
         if(value){
           setPickerColor('#101010');
           if(items&&items.length>0){
-            let data= findNodeById(value,treeData);
-            if(data){
-                setPickerContent(data.name);
+            // 当单选的时候，获取
+            if(type == 'Select'){
+
+                if(hasMultiple == true){
+                    if(JSON.parse(value).length){
+                        let result =[]
+                        JSON.parse(value).forEach(item=>{
+                            let data = findNodeById(item,treeData)
+                            if(data){
+                                result.push(data.name)
+                            }
+                        })
+                        setPickerContent(result.join(','));
+
+                    }
+                }else{
+                    let data = findNodeById(value,treeData);
+                    if(data){
+                        setPickerContent(data.name);
+                    }
+                }
+                
+                
+            }else if(type == 'SelectTree'){
+                let data
+
+                data= findNodeById(value,treeData);
+                if(data){
+                    setPickerContent(data.name);
+                }
             }
+            
           }
         }else{
             setPickerContent(placeholder);
@@ -102,16 +131,30 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
     }
     const handleSubmit = ()=>{
         // 先删除掉父节点
-        
-        let checkedIds = checkedIdss.filter(item=>{
-            return item.startsWith('parentNode') == false
+        let checkedIds= []
+        console.log('checkedIdss',JSON.stringify(checkedIdss));
+       checkedIdss.forEach(item=>{
+            if(JSON.parse(item).id.startsWith('parentNode') == false){
+                checkedIds.push(JSON.parse(item).id) 
+            }
         })
-        if(checkedIds.length && checkedIds.length == 1){
+
+        // 单选时，选中的节点
+        if(hasMultiple != true &&checkedIds.length && checkedIds.length == 1){
             onChangeText(checkedIds[0])
             setPickerShow(false)
-        }else{
-            Toast.error('请单选'+JSON.stringify(checkedIds))
+        }else if(hasMultiple != true){
+            Toast.error('请单选')
         }
+        
+         if(hasMultiple == true &&checkedIds.length){
+            onChangeText(JSON.stringify(checkedIds))
+            setPickerShow(false)
+
+         }else if(hasMultiple == true){
+            Toast.error('请单选至少选择一个')
+        }
+        
 
     }
 
@@ -132,30 +175,42 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
         });
       }
 
+      // 把id设置为整个节点的item项
+    function setId(treeData) {
+        // 遍历树结构
+        treeData.forEach(node => {
+            node.id = JSON.stringify(node);
+          // 如果节点有 children 并且 children 里有数据
+          if (node.children && node.children.length > 0) {
+            // 递归处理子节点
+            setId(node.children);
+          }
+        });
+      }
+
     useEffect(()=>{
         if(items && items.length){
-            // 先标记父节点id，前边加上字符串parentNode
-            // 当提交的时候，根据这个前缀过滤掉父节点
+            
             let treeData = JSON.parse(JSON.stringify(items))
-            addPrefixToParentNode(treeData)
+            if(type == 'Select'){
+                treeData.forEach(item=>{
+                    item.id = item.value
+                })
+                setId(treeData)
+            }else if(type == 'SelectTree'){
+                // 先标记父节点id，前边加上字符串parentNode
+             // 当提交的时候，根据这个前缀过滤掉父节点
+                addPrefixToParentNode(treeData)
+                // 再把id设置为整个节点的item项
+                setId(treeData)
+            }
+            console.log('赛制',type,JSON.stringify(treeData));
             setTreeData(treeData)
         }
         
 
     },[items])
 
-    const [selectedOption, setSelectedOption] = useState(null); 
-// 处理选项的选择事件
-const handleSelectOption = (option) => {
-    console.log('optipo',option);
-    // 如果选择的是当前已选中的选项，则取消选择
-    if (selectedOption === option) {
-      setSelectedOption(null);
-    } else {
-      // 否则，选择新选项
-      setSelectedOption(option);
-    }
-  };
   
     return (
         <View style={{flexDirection: 'column',flex:isFlex?1:0}}>

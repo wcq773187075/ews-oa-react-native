@@ -620,6 +620,7 @@ export default FormUse = forwardRef((props, ref) => {
                         key={indexC + 'children'}
                         disabled={getIsDisabled(itemC.fieldDef)}
                         data={formData[itemC.fieldDef.name]}
+                        hasMultiple={JSON.parse(itemC.fieldDef.attributes).hasMultiple}
                         items={
                           itemC.fieldDef.customAttributes
                             ? JSON.parse(
@@ -669,6 +670,7 @@ export default FormUse = forwardRef((props, ref) => {
                   key={index}
                   data={formData[item.fieldDef.name]}
                   disabled={getIsDisabled(item.fieldDef)}
+                  hasMultiple={JSON.parse(item.fieldDef.attributes).hasMultiple}
                   items={
                     item.fieldDef.customAttributes
                       ? JSON.parse(
