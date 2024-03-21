@@ -48,6 +48,10 @@ export default FormDetail = forwardRef((props, ref) => {
         typeof item.fieldDef.customAttributes == 'string'
           ? JSON.parse(item.fieldDef.customAttributes)
           : item.fieldDef.customAttributes;
+    const attributes = typeof item.fieldDef.attributes == 'string'
+    ? JSON.parse(item.fieldDef.attributes)
+    : item.fieldDef.attributes;;
+      
       if (!customAttributes) {
         return;
       }
@@ -69,7 +73,10 @@ export default FormDetail = forwardRef((props, ref) => {
         value,
         children,
       );
-      let keys = item.value ? item.value.split(',') : [];
+      if(!item.value){
+        return
+      }
+      let keys = attributes.hasMultiple ? JSON.parse(item.value): [item.value];
       let resultArray = keys.map(key => result[key]);
       return resultArray.join(',') || '';
     }
