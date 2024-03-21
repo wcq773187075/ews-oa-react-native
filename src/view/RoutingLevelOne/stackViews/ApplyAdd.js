@@ -882,6 +882,11 @@ export default function ApplyAdd({ navigation, route }) {
     const processDefRecordRes = await getProcessDefRecord(id);
     if (processDefRecordRes.data.success) {
       // console.log('流程数据：',JSON.stringify([...processDefRecordRes.data.data]))
+      if(processDefRecordRes.data.data.length){
+        processDefRecordRes.data.data.forEach(item=>{
+          item.selectUsers =item.selectUsers || []
+        })
+      }
       setProcessDefRecord([...processDefRecordRes.data.data]);
       // 处理审批流程初始化数据
       handleProcess();
