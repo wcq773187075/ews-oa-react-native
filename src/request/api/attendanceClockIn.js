@@ -8,13 +8,12 @@ const Api =  {
     ReplaceClock :'oa/mobile/replaceClock/abnormalRecord/',
     ClockStatistics :'oa/mobile/clock/statistics/',
     DayClockRecord :'oa/mobile/clock/dayClockRecord/',
-    DayClockRecord :'flow/group/findCategoryByGroupCode/',
+    CategoryByGroupCode :'flow/group/findCategoryByGroupCode/',
 }
 
 // 获取应用列表
 export function findCategoryByGroupCode(groupCode) {
-    console.log(Api.DayClockRecord+groupCode);
-    return apiGet(Api.DayClockRecord+groupCode)
+    return apiGet(Api.CategoryByGroupCode+groupCode)
 }
 
 // 获取应用列表
