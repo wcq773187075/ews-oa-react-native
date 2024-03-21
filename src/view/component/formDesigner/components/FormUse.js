@@ -72,7 +72,6 @@ export default FormUse = forwardRef((props, ref) => {
         item.fieldDef.customAttributes =  typeof item.fieldDef.customAttributes == 'string' ?item.fieldDef.customAttributes: JSON.stringify(item.fieldDef.customAttributes)
       } else {
         item.children.forEach(itemC => {
-          console.log('校验的时候',JSON.stringify(itemC));
           itemC.value = formData[itemC.fieldDef.name];
           itemC.fieldDef.customAttributes = typeof itemC.fieldDef.customAttributes == 'string' ? itemC.fieldDef.customAttributes:JSON.stringify(itemC.fieldDef.customAttributes)
 
@@ -110,7 +109,7 @@ export default FormUse = forwardRef((props, ref) => {
   //   渲染数据
   const [formConfig, setFormConfig] = useState({});
   useEffect(()=>{
-    console.log('最后渲染的数据',JSON.stringify(formConfig));
+    // console.log('最后渲染的数据',JSON.stringify(formConfig));
   },[formConfig])
 
   const setFormData = data => {
@@ -366,6 +365,7 @@ export default FormUse = forwardRef((props, ref) => {
         }
       })
     }
+
     formConfigs.fields = formConfigFields
     if(formConfigs.fields.length){
       // 先同步把最新的数据覆盖上（不会响应式）
@@ -585,12 +585,21 @@ export default FormUse = forwardRef((props, ref) => {
            
           result.push(JSON.parse(JSON.stringify(field)));
 
+          
+        }
+
+        formConfigs.fields = result;
+        formConfig.fields = result;
+        // 把处理好的数据塞进去渲染
+        setFormConfig(formConfigs);
+
+        // 再配置联动规则，因为此时需要formConfig里有数据
+        for (let field of formConfigs.fields) {
           // 顺便处理一下联动规则
           handleRules(field.fieldDef, field.value);
         }
-        formConfigs.fields = result;
-        // 把处理好的数据塞进去渲染
-        setFormConfig(formConfigs);
+        
+
       };
       processFields(formConfigs);
       // setFormConfig(formConfigs);
@@ -601,7 +610,7 @@ export default FormUse = forwardRef((props, ref) => {
     <View>
       <TouchableOpacity
         onPress={() => {
-          console.log(JSON.stringify(formData));
+          console.log(JSON.stringify(formConfig));
         }}>
         <Text>打印</Text>
       </TouchableOpacity>

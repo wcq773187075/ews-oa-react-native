@@ -204,7 +204,6 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
                 // 再把id设置为整个节点的item项
                 setId(treeData)
             }
-            console.log('赛制',type,JSON.stringify(treeData));
             setTreeData(treeData)
         }
         
