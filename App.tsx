@@ -1499,7 +1499,7 @@ function App() {
               <Stack.Screen
             name="ScanScreen"
             component={ScanScreen}
-            options={{ title: '扫码' }}></Stack.Screen>
+            options={{ title: '扫码'}}></Stack.Screen>
 
 
           
