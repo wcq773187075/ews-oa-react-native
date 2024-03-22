@@ -208,6 +208,8 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
                 setId(treeData)
             }
             setTreeData(treeData)
+        }else{
+            setTreeData([])
         }
         
 
