@@ -180,15 +180,6 @@ function App() {
     if (Platform.OS === 'android') {
       updateApp();
     }
-    apiGet(Api.message.unreadCount).then((res) => {
-
-      console.log("首页的未读消息", res.data.data)
-      if (res.data.success&&res.data.data) {
-        setNoRead(res.data.data);
-        JPush.setBadge({appBadge:res.data.data,badge:res.data.data});
-      }
-
-    });
   }, []);
 
   useEffect(() => {
