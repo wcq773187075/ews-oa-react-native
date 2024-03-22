@@ -626,7 +626,7 @@ export default FormUse = forwardRef((props, ref) => {
                 <View key={index +'ColumnLayout'}>
                   {item.children.map((itemC, indexC) => {
                     return (
-                      <View>
+                      <View key={indexC}>
                       {(indexC.fieldDef && indexC.fieldDef.show == false)?null:(
                         <FormUseItem
                         itemData={itemC}
@@ -677,10 +677,9 @@ export default FormUse = forwardRef((props, ref) => {
               );
             } else {
               return (
-                <View key={index}>
+                <View key={index+'Other'}>
                 {( item.fieldDef && item.fieldDef.show == false)?null:(<FormUseItem
                   itemData={item}
-                  key={index}
                   data={formData[item.fieldDef.name]}
                   disabled={getIsDisabled(item.fieldDef)}
                   hasMultiple={JSON.parse(item.fieldDef.attributes).hasMultiple}

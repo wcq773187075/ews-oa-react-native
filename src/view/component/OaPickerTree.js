@@ -232,10 +232,9 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
                 animationType="none"
                 transparent={true}
                 visible={pickerShow}
+                backdropPressToClose={false}
                 >
-                <TouchableOpacity onPress={() => {
-                    setPickerShow(false)
-                }}>
+                <View >
                     <View style={{ width, height, position: 'relative' }}>
 
                         <View style={{ position: 'absolute', width, height, backgroundColor: 'rgba(0,0,0,.5)' }} />
@@ -254,13 +253,13 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
                                 </View>
                                 <ScrollView style={{height:200}}>
                                 
-                                <TreeView
-                                data={treeData}
-                                ref={treeViewRef}
-                                parentSelectDisable={true}
-                                onCheck={handleSelectionChange}
-                                // onExpand={handleExpanded}
-                            />
+                                    <TreeView
+                                    data={treeData}
+                                    ref={treeViewRef}
+                                    parentSelectDisable={true}
+                                    onCheck={handleSelectionChange}
+                                    // onExpand={handleExpanded}
+                                    />
                                 </ScrollView>
                                 <View style={pickerStyles.bottomButtonView}>
                                 <TouchableOpacity style={pickerStyles.bottomButton} onPress={() => {
@@ -275,7 +274,7 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
 
                         </View>
                     </View>
-                </TouchableOpacity>
+                </View>
             </Modal>
         </View>)
 }
