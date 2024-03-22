@@ -27,19 +27,21 @@ export default function News({ navigation, route }) {
 
     //setNoRead((old)=>{return old+1;})
 
-    if (!item.readStatus) {
+    // if (!item.readStatus) {
       apiGet(Api.message.readOne + item.id).then(res => {
 
         if (res.data.success) {
           apiGet(Api.message.unreadCount).then(res => {
-            if (res.data.success&&res.data.data) {
+            console.log("剩余未读消息：",res.data.data)
+            if (res.data.success&&res.data.data!=undefined) {
               setNoRead(res.data.data);
-              JPush.setBadge({appBadge:res.data.data,badge:res.data.data});
+              let num=parseInt(res.data.data)
+              JPush.setBadge({appBadge:num,badge:num});
             }
           });
         }
       });
-    }
+    // }
     if (item.title.indexOf('审批') > -1) {
       console.log("id:" + item.data.processInstanceId + ",taskId:" + item.data.taskId)
       apiGet(Api.message.status + item.data.taskId).then(res => {
