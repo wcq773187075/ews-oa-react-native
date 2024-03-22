@@ -10,6 +10,7 @@ import Toast, { useToast } from 'react-native-toast-hybrid';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 import MyListView from '../../component/MyListView';
 import AppContext from '../../component/AppContext';
+import JPush from 'jpush-react-native';
 export default function News({ navigation, route }) {
 
   const [param, setParam] = useState({
@@ -31,8 +32,9 @@ export default function News({ navigation, route }) {
 
         if (res.data.success) {
           apiGet(Api.message.unreadCount).then(res => {
-            if (res.data.success) {
+            if (res.data.success&&res.data.data) {
               setNoRead(res.data.data);
+              JPush.setBadge({appBadge:res.data.data,badge:res.data.data});
             }
           });
         }

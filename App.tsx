@@ -146,6 +146,7 @@ import TrainingReportDetail from './src/view/teacher/TrainingReportDetail';
 import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectStudents';
 import TecherTrainingRecordsDetial from './src/view/teacher/TecherTrainingRecordsDetial';
 import ScanScreen from './src/view/component/qrCode/ScanScreen';
+import JPush from 'jpush-react-native';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -182,8 +183,9 @@ function App() {
     apiGet(Api.message.unreadCount).then((res) => {
 
       console.log("首页的未读消息", res.data.data)
-      if (res.data.success) {
+      if (res.data.success&&res.data.data) {
         setNoRead(res.data.data);
+        JPush.setBadge({appBadge:res.data.data,badge:res.data.data});
       }
 
     });
@@ -283,6 +285,9 @@ function App() {
                           apiGet(Api.message.readAll).then(res => {
                             if (res.data.success) {
                               setNoRead(0);
+                             
+                                JPush.setBadge({appBadge:0,badge:0});
+                              
                               Toast.info('操作成功');
                               // Alert.alert('提示','操作成功');
                             } else {

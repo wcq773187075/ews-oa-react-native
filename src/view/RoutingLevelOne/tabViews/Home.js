@@ -27,8 +27,9 @@ export default function Home({ navigation, route }) {
         apiGet(Api.message.unreadCount).then((res) => {
 
       console.log("首页的未读消息", res.data.data)
-      if (res.data.success) {
+        if (res.data.success&&res.data.data) {
         setNoRead(res.data.data);
+        JPush.setBadge({appBadge:res.data.data,badge:res.data.data});
       }
 
     });
@@ -36,7 +37,7 @@ export default function Home({ navigation, route }) {
 
   const initJpush = () => {
     console.log("init", 1)
-    JPush.init({"appKey":"1b30e727e223a9375f76373c","channel":"dev","production":!__DEV__});
+    JPush.init({"appKey":"1b30e727e223a9375f76373c","channel":"dev","production":true});
     console.log("init", 2)
 
     JPush.getRegistrationID((regId) => {
