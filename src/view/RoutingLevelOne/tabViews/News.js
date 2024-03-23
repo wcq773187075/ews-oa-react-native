@@ -10,6 +10,7 @@ import Toast, { useToast } from 'react-native-toast-hybrid';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 import MyListView from '../../component/MyListView';
 import AppContext from '../../component/AppContext';
+import JPush from 'jpush-react-native';
 export default function News({ navigation, route }) {
 
   const [param, setParam] = useState({
@@ -26,18 +27,21 @@ export default function News({ navigation, route }) {
 
     //setNoRead((old)=>{return old+1;})
 
-    if (!item.readStatus) {
+    // if (!item.readStatus) {
       apiGet(Api.message.readOne + item.id).then(res => {
 
         if (res.data.success) {
           apiGet(Api.message.unreadCount).then(res => {
-            if (res.data.success) {
+            console.log("剩余未读消息：",res.data.data)
+            if (res.data.success&&res.data.data!=undefined) {
               setNoRead(res.data.data);
+              let num=parseInt(res.data.data)
+              JPush.setBadge({appBadge:num,badge:num});
             }
           });
         }
       });
-    }
+    // }
     if (item.title.indexOf('审批') > -1) {
       console.log("id:" + item.data.processInstanceId + ",taskId:" + item.data.taskId)
       apiGet(Api.message.status + item.data.taskId).then(res => {

@@ -24,20 +24,33 @@ export default function Home({ navigation, route }) {
 
   useEffect(() => {
     initJpush();
+        apiGet(Api.message.unreadCount).then((res) => {
+
+      console.log("首页的未读消息", res.data.data)
+      if (res.data.success&&res.data.data!=undefined) {
+        setNoRead(res.data.data);
+        let num=parseInt(res.data.data)
+        JPush.setBadge({appBadge:num,badge:num});
+      }
+
+    });
   }, []);
 
   const initJpush = () => {
     console.log("init", 1)
-    JPush.init({ "appKey": "1b30e727e223a9375f76373c", "channel": "dev", "production": !__DEV__ });
+    JPush.init({"appKey":"1b30e727e223a9375f76373c","channel":"dev","production":true});
     console.log("init", 2)
 
     JPush.getRegistrationID((regId) => {
       console.log('regId', regId)
-      apiGet(Api.message.bind+regId.registerID).then(reg=>{
-        console.log(reg)
-      });
+      if(regId.registerID){
+        apiGet(Api.message.bind+regId.registerID).then(reg=>{
+          // console.log(reg)
+        });
+      }
+     
     });
-    JPush.setBadge({appBadge:0,badge:0});
+    // JPush.setBadge({appBadge:0,badge:0});
 
     //连接状态
     const connectListener = result => {
