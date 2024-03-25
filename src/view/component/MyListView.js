@@ -5,7 +5,7 @@ import { useToast } from 'react-native-toast-hybrid';
 import BottomLine from './BottomLine';
 import { debounce } from '../../utils';
 
-const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post'}) => {
+const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post'}) => {  
     const [data, setData] = useState([]);
     const [loadingMore, setLoadingMore] = useState(false)
     const [hasMoreData, setHasMoreData] = useState(false)
@@ -13,12 +13,12 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     const toast = useToast()
       useEffect(() => {
         setParam({...param,page:1})
-        param.page=1
-        fetchData(true)
+        param.page=1        
+        console.log('111111111执行了fetchData')
         console.log('load search',param)
+        fetchData(true)
       }, [param.example,param.query]);
-
-
+ 
     const loadMoreData = () => {
         if (hasMoreData) {
           setLoadingMore(true)
@@ -26,12 +26,14 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
          param.page=param.page+1
         console.log("loadMoreData",param)
           fetchData(false);
+          console.log('22222222221执行了fetchData')
           setLoadingMore(false)
         //   setHasMoreData(false)
         }
       }
 
       const refreshData = () => {
+        console.log('执行了refreshData')
         setLoading(true);
         setParam({...param,page:1})
         param.page=1;
@@ -42,6 +44,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
       }
 
     const fetchData =async (isFirst) => {
+      console.log('执行了fetchData')
         if (isFirst){
           toast.loading('努力加载中'); 
           setData([]);
@@ -51,7 +54,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
        if(apiType=='post')res=await apiPost(requsetUrl,param);
        if(apiType=='get')res=await apiGet(requsetUrl,param);
           toast.hide();
-          // console.log(res.data)
+          console.log(res.data.data)
           if (res.data.success) {
             const total =res.data.data.total;
             let finalData=[];

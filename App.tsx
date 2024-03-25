@@ -90,6 +90,9 @@ import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/S
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
 import { Text } from 'react-native-animatable';
+// 选择部门通用
+import SelectDepartmentCommonSearch from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommonSearch"
+import SelectDepartmentCommon from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommon"
 // 路由引入end
 
 import Storage from './src/Storage';
@@ -123,7 +126,36 @@ import LaunchBreakApply from './src/view/component/flowApplyForm/LaunchBreakAppl
 import DutyInformation from './src/view/RoutingLevelOne/stackViews/duty/DutyInformation';
 import DutyClockIn from './src/view/RoutingLevelOne/stackViews/duty/DutyClockIn';
 import DutyRecords from './src/view/RoutingLevelOne/stackViews/duty/DutyRecords';
-
+// 教学-学校活动
+import MyInitiatedSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/MyInitiated';
+import InviteMeSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/InviteMe'
+import MyParticipatedSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/MyParticipatedIn';
+import SchoolActivityDetail from './src/view/RoutingLevelOne/stackViews/duty/SchoolActivityDetail';
+import SchoolActivitySignInPeople from './src/view/RoutingLevelOne/stackViews/duty/SignInPeople';
+import SchoolActivityLeavePeople from './src/view/RoutingLevelOne/stackViews/duty/LeavePeople';
+// 总务
+// 资产信息
+import AssetInformation from './src/view/generalaffairs/AssetInformation';
+// 资产信息——详情
+import AssetShowInfo from './src/view/generalaffairs/AssetShowInfo';
+// 资产入库
+import AssetInStore from './src/view/generalaffairs/AssetInStore';
+// 资产修改
+import AssetEdit from './src/view/generalaffairs/AssetEdit';
+// 新增资产盘点
+import AssetTakeStockAdd from './src/view/generalaffairs/AssetTakeStockAdd';
+// 资产采购
+import AssetPurchase from './src/view/generalaffairs/AssetPurchase';
+// 资产处置
+import AssetsDisposal from './src/view/generalaffairs/AssetsDisposal';
+// 物品管理
+import GoodsManage from './src/view/generalaffairs/GoodsManage';
+// 物品领用
+import GoodSrecieve from './src/view/generalaffairs/GoodSrecieve';
+// 仓库管理
+import StoreManage from './src/view/generalaffairs/StoreManage';
+// 资产报修
+import AssetRepair from './src/view/generalaffairs/AssetRepair';
 
 import notifee, {
   EventType,
@@ -290,7 +322,7 @@ function App() {
                       { text: '取消', onPress: () => console.log('取消') },
                     ])
                   }}
-                 >
+                >
                   <Text style={styles.rightFont}>全部已读</Text>
                 </TouchableOpacity>
               ),
@@ -413,7 +445,67 @@ function App() {
       </Tab.Navigator>
     );
   }
-
+  // 学校活动tabs页面
+  function SchoolActivityTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen
+          name="InviteMeSchoolActivityTab"
+          component={InviteMeSchoolActivityTab}
+          options={{
+            title: '邀请我的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MyParticipatedSchoolActivityTab"
+          component={MyParticipatedSchoolActivityTab}
+          options={{
+            title: '我参加的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue736'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MyInitiatedSchoolActivityTab"
+          component={MyInitiatedSchoolActivityTab}
+          options={{
+            title: '我发起的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
   // 组织生活tabs页面
   function OrganizationalLifeTabs() {
     return (
@@ -569,11 +661,11 @@ function App() {
     );
   }
 
-// 午休午餐
+  // 午休午餐
   function NoonBreakTabs() {
     return (
       <FlowList typeCode={'wxwc'} typeName={'午休午餐申请'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
-      )
+    )
   }
   //德育 班主任工作
   function ClassWorkTabs() {
@@ -722,15 +814,15 @@ function App() {
   function TeacherTrainTabs() {
     return (
       <FlowList typeCode={'jspx'} typeName={'教师培训'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
-      )
+    )
   }
-    //教师成果
-    function TeacherResultTabs() {
-      return (
-        <FlowList typeCode={'jscg'} typeName={'教师成果'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
-        )
-    }
-  
+  //教师成果
+  function TeacherResultTabs() {
+    return (
+      <FlowList typeCode={'jscg'} typeName={'教师成果'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
+    )
+  }
+
 
 
 
@@ -983,7 +1075,6 @@ function App() {
             component={LeavePeople}
             options={{ title: '请假人员' }}
           />
-
           {/* 通讯录 */}
           <Stack.Screen
             name="ContactInfo"
@@ -1010,7 +1101,7 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('Home')}
-                  >
+                >
                   <Text
                     style={styles.rightFont}
                     onPress={() => {
@@ -1080,7 +1171,7 @@ function App() {
                       backPath: 'MyInitiatedPartyStudyTab',
                     });
                   }}
-                  >
+                >
 
                   <Text style={styles.rightFont}>上报</Text>
                 </TouchableOpacity>
@@ -1102,7 +1193,7 @@ function App() {
                       backPath: 'MyInitiatedPartyOrgApplyTab',
                     });
                   }}
-                 >
+                >
                   <Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
@@ -1173,7 +1264,8 @@ function App() {
           <Stack.Screen
             name="ApplyAdd"
             component={ApplyAdd}
-            options={({navigation,route})=>({ title: '请假申请',
+            options={({ navigation, route }) => ({
+              title: '请假申请',
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
@@ -1218,7 +1310,7 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('AattendanceClockInTabs', { screen: 'ApplyFor' })}
-                  >
+                >
                   <Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
@@ -1267,7 +1359,7 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('ClassWorkUpload')}
-                  >
+                >
                   <Text style={styles.rightFont}>上传</Text>
                 </TouchableOpacity>
               ),
@@ -1321,7 +1413,7 @@ function App() {
                       backPath: 'NoonBreak'
                     });
                   }}
-                  
+
                 ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
@@ -1352,7 +1444,7 @@ function App() {
                       backPath: 'MyInitiatedMembersApplyTab'
                     });
                   }}
-                  
+
                 ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
@@ -1376,7 +1468,7 @@ function App() {
                       backPath: 'MyInitiatedFundApplyTab'
                     });
                   }}
-                 
+
                 ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
@@ -1395,7 +1487,7 @@ function App() {
                       backPath: 'MyInitiatedSchoolStatusApplyTab'
                     });
                   }}
-                  
+
                 ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
@@ -1420,6 +1512,16 @@ function App() {
           <Stack.Screen
             name="SelectPersonnelCommonSearch"
             component={SelectPersonnelCommonSearch}
+            options={{ title: '选择人员' }}></Stack.Screen>
+          {/* 选择部门通用 */}
+          <Stack.Screen
+            name="SelectDepartmentCommon"
+            component={SelectDepartmentCommon}
+            options={{ title: '选择人员' }}></Stack.Screen>
+          {/* 选择部门通用搜索 */}
+          <Stack.Screen
+            name="SelectDepartmentCommonSearch"
+            component={SelectDepartmentCommonSearch}
             options={{ title: '选择人员' }}></Stack.Screen>
           {/* 关联申请 */}
           <Stack.Screen
@@ -1457,7 +1559,7 @@ function App() {
                     //   backPath: 'MyInitiatedSchoolStatusApplyTab'
                     // });
                   }}
-                 
+
                 ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
               ),
@@ -1480,25 +1582,25 @@ function App() {
                 </TouchableOpacity>
               ),
             })}></Stack.Screen>
-            <Stack.Screen
+          <Stack.Screen
             name="TrainingReport"
             component={TrainingReport}
             options={{ title: '培训报告' }}></Stack.Screen>
-            <Stack.Screen
+          <Stack.Screen
             name="TrainingReportDetail"
             component={TrainingReportDetail}
             options={{ title: '培训报告详情' }}></Stack.Screen>
-             <Stack.Screen
+          <Stack.Screen
             name="TecherTrainingRecordsDetial"
             component={TecherTrainingRecordsDetial}
             options={{ title: '培训记录详情' }}></Stack.Screen>
-              <Stack.Screen
+          <Stack.Screen
             name="ScanScreen"
             component={ScanScreen}
             options={{ title: '扫码'}}></Stack.Screen>
 
 
-          
+
           {/* 校园安全 */}
           <Stack.Screen
             name="DutyInformation"
@@ -1508,11 +1610,83 @@ function App() {
             name="DutyClockIn"
             component={DutyClockIn}
             options={{ title: '值班打卡' }}></Stack.Screen>
-            <Stack.Screen
+          <Stack.Screen
             name="DutyRecords"
             component={DutyRecords}
             options={{ title: '值班记录' }}></Stack.Screen>
 
+          {/* 校园活动 */}
+          <Stack.Screen
+            name="SchoolActivityDetail"
+            component={SchoolActivityDetail}
+            options={{ title: "" }}
+          />
+          <Stack.Screen
+            name="SchoolActivitySignInPeople"
+            component={SchoolActivitySignInPeople}
+            options={{ title: '签到人员' }}
+          />
+          <Stack.Screen
+            name="SchoolActivityLeavePeople"
+            component={SchoolActivityLeavePeople}
+            options={{ title: '请假人员' }}
+          />
+          {/* 总务-------------- */}
+          <Stack.Screen
+            name="AssetInformation"
+            component={AssetInformation}
+            options={{ title: '资产信息' }}
+          />
+          <Stack.Screen
+            name="AssetShowInfo"
+            component={AssetShowInfo}
+            options={{ title: '资产信息' }}
+          />
+          <Stack.Screen
+            name="AssetEdit"
+            component={AssetEdit}
+            options={{ title: '资产修改' }}
+          />
+          <Stack.Screen
+            name="AssetTakeStockAdd"
+            component={AssetTakeStockAdd}
+            options={{ title: '资产盘点' }}
+          />
+          <Stack.Screen
+            name="AssetInStore"
+            component={AssetInStore}
+            options={{ title: '资产入库' }}
+          />
+          <Stack.Screen
+            name="AssetPurchase"
+            component={AssetPurchase}
+            options={{ title: '资产采购' }}
+          />
+          <Stack.Screen
+            name="AssetsDisposal"
+            component={AssetsDisposal}
+            options={{ title: '资产处置' }}
+          />
+          <Stack.Screen
+            name="GoodsManage"
+            component={GoodsManage}
+            options={{ title: '物品管理' }}
+          />
+          <Stack.Screen
+            name="GoodSrecieve"
+            component={GoodSrecieve}
+            options={{ title: '物品领用' }}
+          />
+          <Stack.Screen
+            name="StoreManage"
+            component={StoreManage}
+            options={{ title: '仓库管理' }}
+          />
+          <Stack.Screen
+            name="AssetRepair"
+            component={AssetRepair}
+            options={{ title: '资产报修' }}
+          />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>
@@ -1530,8 +1704,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     paddingBottom: 3,
   },
-  rightFont:{
-     color: '#007EFF', 
-     fontSize: 18,padding:5,paddingRight:15}
+  rightFont: {
+    color: '#007EFF',
+    fontSize: 18, padding: 5, paddingRight: 15
+  }
 
 });
