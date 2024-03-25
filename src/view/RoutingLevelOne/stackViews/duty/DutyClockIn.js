@@ -11,7 +11,7 @@ import {
   Image,
   Modal,
   AppState,
-  Dimensions, TextInput
+  Dimensions, TextInput, Alert
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import {
@@ -149,7 +149,7 @@ const ClockButton = ({
 }) => {
   let currentType = type;
   const [currentTime, setCurrentTime] = useState('');
-  const [isRangeFlag,setIsRangeFlag] = useState(false)
+  const [isRangeFlag, setIsRangeFlag] = useState(false)
   // 监听时间变化
   useEffect(() => {
     const interval = setInterval(() => {
@@ -240,13 +240,13 @@ const ClockButton = ({
       return getIsWithinRange(currentTime, item.time);
     });
   }
-  
-  if(isRangeFlag!=isWithinRange){
+
+  if (isRangeFlag != isWithinRange) {
     setIsRangeFlag(isWithinRange)
     getAttendanceInfo()
   }
   //不在时间范围内 
-  if (!isWithinRange) {    
+  if (!isWithinRange) {
     return (
       <View style={[styles.clockCompleteImg]}>
         <Image
@@ -277,7 +277,7 @@ const ClockButton = ({
             </Text>
           </TouchableOpacity>
         );
-      } else if(currentType == 'sign') {
+      } else if (currentType == 'sign') {
         return (
           <View style={styles.clockCompleteImgBox}>
             <View style={[styles.clockCompleteImg]}>
@@ -295,7 +295,7 @@ const ClockButton = ({
             ) : null}
           </View>
         );
-      }else if(currentType == 'out') {
+      } else if (currentType == 'out') {
         return (
           <View style={styles.clockCompleteImgBox}>
             <View style={[styles.clockCompleteImg]}>
@@ -486,6 +486,8 @@ export default function DutyClockIn({ navigation }) {
    */
   const handleClock = debounce(toHandleClock, 1000);
 
+  // 是否可打卡
+  const [isCanSubmit, setIsCanSubmit] = useState(false)
   /**
    * 获取今日考勤信息
    */
@@ -497,13 +499,22 @@ export default function DutyClockIn({ navigation }) {
       const clockTimeList = res.data.data.clockTimeList;
       let currentClockTime = res.data.data.currentClockTime;
       const currentClockMap = clockTimeList.filter(it => it.time == currentClockTime);
-      console.log(currentClockMap)
+      console.log('currentClockMap:-----', currentClockMap)
       if (currentClockMap.length > 0 && currentClockMap[0].realTime) {
         setClockInfo({ ...res.data.data, currentRealTime: currentClockMap[0].realTime });
-        // setClockInfo({ ...res.data.data, currentType: 'downComplate', currentRealTime: currentClockMap[0].realTime });
-
       } else {
         setClockInfo(res.data.data);
+      }
+      const resData = res.data.data;
+      setForm({
+        violateContent: resData.violateContent,
+        otherSituation: resData.otherSituation,
+        fileJson: resData.fileJson,
+      })
+      if (res.data.data.signSubmitTime) {
+        setIsCanSubmit(true)
+      } else {
+        setIsCanSubmit(false)
       }
 
     } else {
@@ -723,9 +734,9 @@ export default function DutyClockIn({ navigation }) {
     // 更新进入页面的时间
     setPageEntryTime(now);
 
-    // // 获取详情
+    // 获取详情
     getAttendanceInfo();
-    //  // 获取完成打卡规则后，才能获取当前位置信息，计算是否在打卡范围内
+    // 获取完成打卡规则后，才能获取当前位置信息，计算是否在打卡范围内
     getPosition();
   };
 
@@ -784,6 +795,30 @@ export default function DutyClockIn({ navigation }) {
 
   // 填报信息
   const [form, setForm] = useState({})
+  // 提交
+  const toSubmitDutyInfo = () => {
+    let params = {
+      ...form,
+      attendanceId: clockInfo.attendanceId,
+      currentClockTime: clockInfo.signSubmitTime
+    }
+    console.log('params------------:', params)
+    apiPost(Api.duty.dutySubmit, params).then(res => {
+      if (res.data.success) {
+        Toast.info('提交成功')
+      } else {
+        Alert.alert('提示', '信息提交失败！', [
+          {
+            text: '确定',
+            onPress: () => { },
+            style: 'default',
+          },
+        ])
+      }
+    })
+
+  }
+
 
   return (
     <View style={{ flex: 1 }} edges={['bottom']}>
@@ -847,7 +882,7 @@ export default function DutyClockIn({ navigation }) {
               </View>
             </View>
             {/* 中间 */}
-            <View style={styles.middle}>            
+            <View style={styles.middle}>
               {/* 当前位置 */}
               <ClockLocation
                 clockTimeList={clockInfo.clockTimeList}
@@ -879,36 +914,37 @@ export default function DutyClockIn({ navigation }) {
         )}
 
         {/* 提示、填报信息 */}
-        <View style={styles.tipTextBox}>
+        {isCanSubmit && <View style={styles.tipTextBox}>
           <Text style={styles.tipText}>注：请于下个班次值班前进行信息提交，若没提交系统默认无信息。</Text>
-        </View>
-        <View style={{ marginBottom: 20 }}>
+        </View>}
+        {isCanSubmit && <View style={{ marginBottom: 20 }}>
           <View style={[formStyles.background]}>
             <View style={[formStyles.label]}><Text style={formStyles.lableFont}>学生违规情况</Text></View>
             <TextInput style={formStyles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
-              onChangeText={value => { console.log(value) }} value={form.workPlan}
+              onChangeText={value => { setForm({ ...form, violateContent: value }) }} value={form.violateContent}
             ></TextInput>
           </View>
           <View style={formStyles.empty} />
           <View style={[formStyles.background]}>
             <View style={[formStyles.label]}><Text style={formStyles.lableFont}>其它情况</Text></View>
             <TextInput style={formStyles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
-              onChangeText={value => { console.log(value) }} value={form.workPlan}
+              onChangeText={value => { setForm({ ...form, otherSituation: value }) }} value={form.otherSituation}
             ></TextInput>
           </View>
           <View style={formStyles.empty} />
           {/* 附件说明 */}
           <UploadFileView style={{ marginBottom: 30, }} detailTitle="现场照片" isFile={false} onSuccess={(val) => {
             console.log('接收到的val:', val)
-            let files = val.map(e => { return e.file });
-            console.log('files数据：', files)
-            setForm({ ...form, attachments: files })
-          }}></UploadFileView>
+            // let files = val.map(e => { return e.file });
+            let filesStr = JSON.stringify(val)
+            setForm({ ...form, fileJson: filesStr })
+          }} data={JSON.parse(clockInfo.fileJson)} ></UploadFileView>
         </View>
+        }
       </ScrollView>
-      <TouchableOpacity onPress={() => { }} style={formStyles.submitBox}>
+      {isCanSubmit && <TouchableOpacity onPress={() => { toSubmitDutyInfo() }} style={formStyles.submitBox}>
         <View style={formStyles.submitText}><Text style={{ color: 'white' }} >提交</Text></View>
-      </TouchableOpacity>
+      </TouchableOpacity>}
     </View>
   );
 }

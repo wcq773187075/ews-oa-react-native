@@ -212,7 +212,9 @@ export default Api = {
         // 打卡信息
         dutySignInfo:apiPre+'mobile/duty/attend/info',
         // 值班打卡
-        dutySign:apiPre+'mobile/duty/attend/sign'
+        dutySign:apiPre+'mobile/duty/attend/sign',
+        // 提交值班情况
+        dutySubmit:apiPre+'/mobile/duty/attend/submit'
     },
     // 资产
     asset:{
