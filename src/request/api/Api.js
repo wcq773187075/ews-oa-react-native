@@ -208,6 +208,19 @@ export default Api = {
     //安全
     duty:{
         // 值班信息
-        dutyList:apiPre+'duty/detail/list'
+        dutyList:apiPre+'duty/detail/list',
+        // 打卡信息
+        dutySignInfo:apiPre+'mobile/duty/attend/info',
+        // 值班打卡
+        dutySign:apiPre+'mobile/duty/attend/sign'
+    },
+    // 资产
+    asset:{
+        // 资产列表[post]
+        assetList:apiPre+'property/list',
+        // 资产详情[get]+id
+        assetInfo:apiPre+'/property/detail/',
+        // 资产入库[post]
+        assetInAdd:apiPre+'property/add',        
     }
 }
