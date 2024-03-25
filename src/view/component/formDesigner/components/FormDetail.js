@@ -1,5 +1,5 @@
 import {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
-import {View, ScrollView, TouchableOpacity} from 'react-native';
+import {View, ScrollView, TouchableOpacity,Text} from 'react-native';
 import FormUseItem from './FormSelectItem';
 import {RuleOperator} from './formDefStore';
 import Toast from 'react-native-toast-hybrid';
@@ -7,6 +7,7 @@ import {getDictValueList} from '../../../../request/api/dict';
 import {apiGet} from '../../../../request/http';
 import DetailItem from './DetailItem';
 import UploadFileView from './UploadFileView';
+import { getFormatChinese } from '../../../../utils';
 
 // 动态组件
 export default FormDetail = forwardRef((props, ref) => {
@@ -534,6 +535,46 @@ export default FormDetail = forwardRef((props, ref) => {
     console.log('用于渲染的数据', JSON.stringify(formConfig));
   }, [formConfig]);
 
+  const RangePickerDetail = ({value})=>{
+    useEffect(()=>{
+      console.log('value',value);
+      if(value && JSON.parse(value)){
+        let formData = JSON.parse(value)
+        const {startTime, endTime, startHalf, endHalf, duration} = formData;
+        let formStartTime = ''
+        let formEndTime = ''
+
+        if(startTime){
+          formStartTime = getFormatChinese('startTime',startTime)
+        }
+        if(endTime){
+          formEndTime = getFormatChinese('endTime',endTime)
+        }
+
+        setForm({
+          startTime:formStartTime,
+          endTime:formEndTime,
+          duration:String(duration),
+        })
+      }
+    },[value])
+    const [form,setForm] = useState({
+      startTime: '', //2024-03-25 下午
+      endTime: '',
+      duration: '', //10
+    })
+
+    return (
+      <View>
+
+        <TouchableOpacity onPress={()=>{console.log(form);}}><Text>打印</Text></TouchableOpacity>
+        <DetailItem title={'开始时间'} detail={form.startTime}></DetailItem>
+        <DetailItem title={'开始时间'} detail={form.endTime}></DetailItem>
+        <DetailItem title={'范围时长'} detail={form.duration}></DetailItem>
+      </View>
+    )
+  }
+
   return (
     <ScrollView
       style={{
@@ -583,17 +624,15 @@ export default FormDetail = forwardRef((props, ref) => {
                           detailTitle={item.fieldDef.title}
                           data={getFileUrl(item.value)}></UploadFileView>
                       ) : (
-                        <TouchableOpacity
-                          onPress={() => {
-                            console.log(JSON.stringify(item));
-                          }}>
-                          <DetailItem
+                        item.fieldDef.fieldType.type == 'RangePicker'?
+                          (<RangePickerDetail key={index + 'other'} value={item.value}/>):(
+                            <DetailItem
                             key={index + 'other'}
                             title={item.fieldDef.title}
                             detail={
                               getValueShow(item) || item.value
                             }></DetailItem>
-                        </TouchableOpacity>
+                          )
                       )}
                     </View>
                   )}

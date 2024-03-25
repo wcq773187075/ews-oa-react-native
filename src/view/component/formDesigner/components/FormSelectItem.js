@@ -11,6 +11,7 @@ import SpliteLine from '../../SpliteLine';
 import OaPicker from '../../OaPicker';
 import OaPickerTree from '../../OaPickerTree';
 import UploadFileView from './UploadFileView';
+import DateRangeJsonStr from './DateRangeJsonStr';
 
 const componentName = {
   Uploader: '上传组件',
@@ -20,6 +21,7 @@ const componentName = {
   TimePicker: '时间选择器',
   Number: '数字',
   TextArea: '多行文本',
+  RangePicker: '日期范围选择组件',
 };
 
 const FormUseItem = ({
@@ -77,6 +79,14 @@ const FormUseItem = ({
         multiline={true}></TextInput>
       {spliteLine ? <SpliteLine style={styles.line}></SpliteLine> : ''}
     </View>;
+  }
+
+  if(type == 'RangePicker'){
+    return (
+      <DateRangeJsonStr placeholder={placeholder||'请选择'} value={data}  formatt={'yyyy-MM-dd'} onConfirm={(date)=>{
+        onChangeText(date)
+}} style={{flex:1}} fontStyle={{fontSize:16,padding:15,paddingLeft:20}} />
+    )
   }
 
   return (

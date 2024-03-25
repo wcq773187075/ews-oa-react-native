@@ -626,7 +626,7 @@ export default FormUse = forwardRef((props, ref) => {
     <View>
       <TouchableOpacity
         onPress={() => {
-          console.log(JSON.stringify(formConfig));
+          console.log(JSON.stringify(formData));
         }}>
         <Text>打印</Text>
       </TouchableOpacity>
