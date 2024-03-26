@@ -81,12 +81,12 @@ const DateRangeJsonStr = ({
 
   return (
     <View>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         onPress={() => {
           console.log(form);
         }}>
         <Text>打印</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
       {/* 开始时间 */}
       <View style={[styles.background]}>
         <View style={[styles.label]}>

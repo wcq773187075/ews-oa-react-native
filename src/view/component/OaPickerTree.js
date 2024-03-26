@@ -48,10 +48,7 @@ import {
   ]
 
 
-  const handleExpanded = (expandedIds) => {
-    console.log(expandedIds);
-    // NOTE: Do something with updated expandedIds here
-  };
+  
 const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='center',value='',showIcon=true,style={},showRightIcon=false,isFlex=true,disabled,hasMultiple,type}) => {
     const [pickerShow, setPickerShow] = useState(false)
     const [pickerContent, setPickerContent] = useState(placeholder)
@@ -120,7 +117,7 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
             setPickerContent(placeholder);
             setPickerColor("#ccc")
         }
-    },[value]);
+    },[value,items]);
 
     const treeViewRef = useRef(null);
 
@@ -135,7 +132,6 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
     const handleSubmit = ()=>{
         // 先删除掉父节点
         let checkedIds= []
-        console.log('checkedIdss',JSON.stringify(checkedIdss));
        checkedIdss.forEach(item=>{
             if(JSON.parse(item).id.startsWith('parentNode') == false){
                 checkedIds.push(JSON.parse(item).id) 

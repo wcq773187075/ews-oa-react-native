@@ -154,20 +154,6 @@ export default FormUse = forwardRef((props, ref) => {
         _customAttributes.optionsType === 'Dynamic'
       ) {
 
-        // let url = '';
-        // // if (
-        // //   _customAttributes.dynamicConfig.hasParam &&
-        // //   (_customAttributes.dynamicConfig.paramValue === "" ||
-        // //     _customAttributes.dynamicConfig.paramValue === undefined ||
-        // //     _customAttributes.dynamicConfig.paramValue === null)
-        // // ) {
-        // //   return;
-        // // }
-        // url = _customAttributes.dynamicConfig.hasParam
-        //   ? _customAttributes.optionsParam +
-        //     _customAttributes.dynamicConfig.paramValue
-        //   : _customAttributes.optionsParam;
-
           let url = _customAttributes.optionsParam;
           if (
             _customAttributes.dynamicConfig.hasParam &&
