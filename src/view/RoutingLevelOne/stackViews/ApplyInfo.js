@@ -791,7 +791,7 @@ export default function ApplyInfo({navigation, route}) {
             onPress={() => {
               debounceHandleInitiateAgain();
             }}>
-            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
+            <Text style={[styleSubmitButton.buttonText]}>
               再次发起
             </Text>
           </TouchableOpacity>
