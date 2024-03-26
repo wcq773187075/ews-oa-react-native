@@ -20,7 +20,7 @@ import ApplyFlowDetail from '../../component/ApplyFlowDetail';
 import Api from '../../../request/api/Api';
 import {apiGet, apiPost} from '../../../request/http';
 import Storage from '../../../Storage';
-import { dynamicFromInfo } from '../../../request/api/approvalProcess';
+import {dynamicFromInfo} from '../../../request/api/approvalProcess';
 // 动态表单
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -29,12 +29,11 @@ import {Image} from 'react-native-animatable';
 import {debounce} from '../../../utils';
 import FormDetail from '../../component/formDesigner/components/FormDetail';
 import FormUse from '../../component/formDesigner/components/FormUse';
+import { formLink } from '../../../request/api/approvalProcess';
 
 // 姓
 export const getSurname = str => {
-  console.log('str:', str);
   let surname = str.substring(0, 1);
-  console.log('surname------', surname);
   return surname;
 };
 // 页面主体
@@ -283,34 +282,72 @@ export default function ApplyInfo({navigation, route}) {
     setRevokeOpinion(str);
   };
 
-  // 确认同意
-  const toAgree = async () => {
-    let done = true;
-
+  // 同意、拒绝、撤销前，如果有第二个表单，则处理逻辑
+  const handleFormTwo = async()=>{
     // 页面的新增
-    let formData;
+    let formData = {};//表单一
+    let taskFormId;//表单二
+    let formDataTask;//表单二
+
+    // 处理表单二
     if (DynamicFormComponentRef.current) {
-      formData = await DynamicFormComponentRef.current.getRuturnData();
-      if (!formData) {
-        done = false;
+      formDataTask = await DynamicFormComponentRef.current.returnData();
+      if (!formDataTask) {
+        formDataTask = false;
+      }else{
+         const form = await DynamicFormComponentRef.current.returnForm();
+      
+        const formLinkData = await formLink(form);
+        if (formLinkData.data.success) {
+          taskFormId = formLinkData.data.data.id;
+        } else {
+          Toast.error(formLinkData.data.msg)
+          return false;
+        }
       }
     }
-    if (!done) {
-      Toast.error('请完成表单详情内的内容');
-      return false;
+
+    return {formData,taskFormId,formDataTask,}
+  }
+
+  // 确认同意
+  const toAgree = async () => {
+
+    // 处理第二个表单的逻辑
+    let formData={}
+    let formDataTask={}
+    let processFormId = processDetail.processFormId;
+    let taskFormId = processDetail.taskFormId;
+
+    if(dynamicComponentDataTwo && pageType === 'add'){
+      const data = await handleFormTwo()
+      console.log('data',JSON.stringify(data));
+      formData = data.formData
+      taskFormId = data.taskFormId
+      formDataTask = data.formDataTask
+      if (!formData) {
+        return false;
+      }
     }
+    
 
     let params = {
       comment: passOpinion,
       taskId: taskId || undefined,
-      variables: formData,
+      variables: {
+        ...processDetail.processVars,
+        ...formData,
+        processFormId
+      },
+      taskVariables: { ...formDataTask, taskFormId:taskFormId, },
+
     };
+    console.log('params',JSON.stringify(params));
     apiPost(Api.applyFlow.complate, [params]).then(res => {
       if (res.data.success) {
-
         Toast.info('操作成功');
         setModalPassVisible(false);
-        navigation.navigate(backPath,{time:new Date().getTime()});
+        navigation.navigate(backPath, {time: new Date().getTime()});
       } else {
         Alert.alert('提示', '提交失败！', [
           {
@@ -328,30 +365,27 @@ export default function ApplyInfo({navigation, route}) {
   const toReject = async () => {
     if (cancelOpinion) {
       setCancelOpinionTip(false);
-      let done = true;
 
-      // 页面的新增
-      let formData;
-      if (DynamicFormComponentRef.current) {
-        formData = await DynamicFormComponentRef.current.getRuturnData();
-        if (!formData) {
-          done = false;
-        }
-      }
-      if (!done) {
-        Toast.error('请完成表单详情内的内容');
-        return false;
-      }
-      let params = {
-        comment: cancelOpinion,
-        taskId: taskId || undefined,
-        variables: formData,
-      };
+      // 处理第二个表单的逻辑
+    const {formData,taskFormId} = await handleFormTwo()
+    if (!formData) {
+      return false;
+    }
+
+    let params = {
+      comment: passOpinion,
+      taskId: taskId || undefined,
+      variables: {
+        ...processDetail.processVars,
+        ...formData,
+        taskFormId
+      },
+    };
       apiPost(Api.applyFlow.reject, [params]).then(res => {
         if (res.data.success) {
           setModalCancelVisible(false);
           Toast.info('操作成功');
-          navigation.navigate(backPath,{time:new Date().getTime()});
+          navigation.navigate(backPath, {time: new Date().getTime()});
         } else {
           Alert.alert('提示', '提交失败！', [
             {
@@ -371,26 +405,21 @@ export default function ApplyInfo({navigation, route}) {
   // 确认撤销
   const toRevoke = async () => {
     if (revokeOpinion) {
-      let done = true;
+      // 处理第二个表单的逻辑
+    const {formData,taskFormId} = await handleFormTwo()
+    if (!formData) {
+      return false;
+    }
 
-      // 页面的新增
-      let formData;
-      if (DynamicFormComponentRef.current) {
-        formData = await DynamicFormComponentRef.current.getRuturnData();
-        if (!formData) {
-          done = false;
-        }
-      }
-      if (!done) {
-        Toast.error('请完成表单详情内的内容');
-        return false;
-      }
-      let params = {
-        comment: revokeOpinion,
-        variables: formData,
-        instanceId: detail.instanceId,
-      };
-      console.log('撤销参数', params);
+    let params = {
+      comment: passOpinion,
+      taskId: taskId || undefined,
+      variables: {
+        ...processDetail.processVars,
+        ...formData,
+        taskFormId
+      },
+    };
       apiPost(Api.applyFlow.revoke, params).then(res => {
         if (res.data.success) {
           Toast.info('操作成功');
@@ -431,7 +460,6 @@ export default function ApplyInfo({navigation, route}) {
 
   // 催办
   const handleUrging = async () => {
-    console.log('flow/processInstance/urgentTask/' + id);
     const res = await apiGet('flow/processInstance/urgentTask/' + id);
     if (res.data.success) {
       Toast.info('操作成功');
@@ -452,57 +480,15 @@ export default function ApplyInfo({navigation, route}) {
    * 动态表单start
    */
   const DynamicComponentRef = useRef(null);
-  const DynamicFormComponentRef = useRef(null);
   const [componentUrl, setComponentUrl] = useState(null); //第一个动态表单名称
   const [dynamicComponentData, setDynamicComponentData] = useState(null); //第一个动态表单名称的数据
-
   const [canEditSubmitForm, setCanEditSubmitForm] = useState('detail'); //设置第一个动态表单是展示新增还是详情
+ 
+  const DynamicFormComponentRef = useRef(null);
   const [formComponentUrl, setFormComponentUrl] = useState(null); //第二个动态表单名称
-  const [pageType, setPageType] = useState('detail'); //设置第二个动态表单是展示新增还是详情
+  const [dynamicComponentDataTwo, setDynamicComponentDataTwo] = useState(null); //第二个动态表单的数据
+  const [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
 
-  useEffect(() => {
-    // 创建定时器
-    const timerId = setInterval(() => {
-      let result;
-      if (
-        DynamicComponentRef.current &&
-        DynamicComponentRef.current.toInitData
-      ) {
-        result = DynamicComponentRef.current.toInitData(
-          processDetail.processVars,
-          canEditSubmitForm,
-        );
-        if (result) {
-          clearInterval(timerId);
-        }
-      }
-    }, 300);
-    return () => {
-      clearInterval(timerId);
-    };
-  }, [componentUrl]);
-
-  useEffect(() => {
-    const timerId = setInterval(() => {
-      let result;
-      if (
-        DynamicFormComponentRef.current &&
-        DynamicFormComponentRef.current.toInitData
-      ) {
-        result = DynamicFormComponentRef.current.toInitData(
-          processDetail.processVars,
-          canEditSubmitForm,
-        );
-
-        if (result) {
-          clearInterval(timerId);
-        }
-      }
-    }, 300);
-    return () => {
-      clearInterval(timerId);
-    };
-  }, [formComponentUrl]);
 
   const [processDetail, setProcessDetail] = useState({}); //表单详情
 
@@ -529,53 +515,40 @@ export default function ApplyInfo({navigation, route}) {
         } catch (error) {
           processDetail.processVars.files = [];
         }
-
+        console.log('processDetail',JSON.stringify(processDetail));
         setProcessDetail({...processDetail});
 
-
-        //   如果拿到了processFormId，则渲染并展示详情
+        //   如果拿到了processFormId，则渲染并展示详情  第一个表单
         const processFormId = processDetail.processFormId;
-        if(processFormId){
+        if (processFormId) {
           const formInfoData = await dynamicFromInfo(undefined, processFormId);
-          console.log('请求回来的数据',JSON.stringify(formInfoData));
-          if(formInfoData.data.success){
-            setDynamicComponentData(formInfoData.data.data)
-          }else{
-            Toast.error(formInfoData.data.msg)
+          if (formInfoData.data.success) {
+            setDynamicComponentData(formInfoData.data.data);
+          } else {
+            Toast.error(formInfoData.data.msg);
           }
-          
         }
 
-        //   如果拿到了地址，则渲染并展示详情
-        let componentPath = undefined;
-        if (
-          processDetail.processForm &&
-          processDetail.processForm.mobileComponentPath
-        ) {
-          componentPath = processDetail.processForm.mobileComponentPath;
-        }
-        if (componentPath) {
+        // 展示第二个表单
+        const {taskFormId, taskFormDefId} = processDetail;
+        if (taskFormId || taskFormDefId) {
           try {
-            setComponentUrl(componentPath);
+          console.log('发起请求',taskFormId, taskFormDefId);
+            const taskFormInfoData = await dynamicFromInfo(
+              taskFormDefId,
+              taskFormId,
+            );
+
+            if (taskFormInfoData.data.success) {
+              setDynamicComponentDataTwo(taskFormInfoData.data.data);
+            } else {
+              Toast.error(taskFormInfoData.data.msg);
+            }
           } catch (error) {
             Toast.error('流程表单获取失败！请联系管理员');
           }
         }
-        // 如果拿到了，地址，则渲染并展示表单
-        const formComponentPath = undefined;
-        if (
-          processDetail.taskForm &&
-          processDetail.taskForm.mobileComponentPath
-        ) {
-          formComponentPath = processDetail.taskForm.mobileComponentPath;
-        }
-        if (formComponentPath) {
-          setFormComponentUrl(formComponentPath);
-          try {
-          } catch (error) {
-            Toast.error('流程表单获取失败！请联系管理员');
-          }
-        }
+
       } else {
         Toast.error(res.data.msg);
       }
@@ -588,6 +561,8 @@ export default function ApplyInfo({navigation, route}) {
     let routeId = route.params.id;
     let routeTaskId = route.params.taskId;
     let routeBackPath = route.params.backPath;
+    let pageType = route.params.pageType || 'add'
+    setPageType(pageType)
 
     setId(routeId);
     setTaskId(routeTaskId);
@@ -610,12 +585,11 @@ export default function ApplyInfo({navigation, route}) {
         setDetail(old => {
           return info;
         });
-        
+
         let canEditSubmitForm = res.data.data.canEditSubmitForm
-        ? 'add'
-        : 'detail';
+          ? 'add'
+          : 'detail';
         setCanEditSubmitForm(canEditSubmitForm);
-        
       }
       // 获取流程表单
       getProcessForm(routeId, routeTaskId);
@@ -673,21 +647,22 @@ export default function ApplyInfo({navigation, route}) {
                 backgroundColor: '#f2f2f2',
               }}></View>
 
-              {/* 第一个动态组件 */}
-              <FormDetail formConfig={dynamicComponentData}></FormDetail>
+            {/* 第一个动态组件 */}
+            <FormDetail formConfig={dynamicComponentData}></FormDetail>
             {/* 第二个动态组件 */}
             <View
               style={{
-                height: formComponentUrl ? 10 : 0,
+                height: dynamicComponentDataTwo ? 10 : 0,
                 backgroundColor: '#f2f2f2',
               }}></View>
 
-            {formComponentUrl ? (
-              <DynamicComponentLoader
-                ref={DynamicFormComponentRef}
-                route={route}
-                address={formComponentUrl}
-              />
+            {dynamicComponentDataTwo ? (
+              <View>
+                
+                {pageType === 'add'?<FormUse ref={DynamicFormComponentRef} formConfig={dynamicComponentDataTwo}  />:
+                  <FormDetail formConfig={dynamicComponentDataTwo}></FormDetail>
+                }
+              </View>
             ) : null}
             {/* {processDetail.processVars && processDetail.processVars.files && (
               <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
@@ -791,9 +766,7 @@ export default function ApplyInfo({navigation, route}) {
             onPress={() => {
               debounceHandleInitiateAgain();
             }}>
-            <Text style={[styleSubmitButton.buttonText]}>
-              再次发起
-            </Text>
+            <Text style={[styleSubmitButton.buttonText]}>再次发起</Text>
           </TouchableOpacity>
         ) : null}
         {/* 催办 */}

@@ -69,7 +69,6 @@ export default class ApplyFlowDetail extends Component {
   render() {
     // let lastColor = this.props.isLast ? '#ffffff' : '#99BBDE'
     let { data } = this.props
-    console.log('data:', data)
     return (
       <ScrollView>
         {

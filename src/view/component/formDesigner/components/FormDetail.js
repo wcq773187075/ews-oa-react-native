@@ -389,7 +389,6 @@ export default FormDetail = forwardRef((props, ref) => {
         _customAttributes.optionsType === 'Dict' &&
         _customAttributes.optionsParam
       ) {
-        console.log('开始请求数据了Dict', _customAttributes.optionsParam);
 
         const res = await getDictValueList([_customAttributes.optionsParam]);
         if (res) {
@@ -414,7 +413,6 @@ export default FormDetail = forwardRef((props, ref) => {
           ? _customAttributes.optionsParam +
             _customAttributes.dynamicConfig.paramValue
           : _customAttributes.optionsParam;
-        console.log('开始请求数据了Dynamic', url);
         const res = await apiGet(url.substring(1));
         if (res.data.success) {
           if (res.data.data && res.data.data.length) {
@@ -430,7 +428,6 @@ export default FormDetail = forwardRef((props, ref) => {
               });
             }
           }
-          console.log('数据塞进去了', JSON.stringify(res.data.data));
           _customAttributes.options = res.data.data;
         }
       } else if (_customAttributes.optionsType === 'Static') {
@@ -465,7 +462,6 @@ export default FormDetail = forwardRef((props, ref) => {
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
-    console.log('拿到了数据', JSON.stringify(props.formConfig));
     if (props.formConfig && props.formConfig.fields) {
       // setFormConfig(props.formConfig)
       let formConfigs = JSON.parse(JSON.stringify(props.formConfig));
@@ -532,12 +528,10 @@ export default FormDetail = forwardRef((props, ref) => {
   }, [props.formConfig]);
 
   useEffect(() => {
-    console.log('用于渲染的数据', JSON.stringify(formConfig));
   }, [formConfig]);
 
   const RangePickerDetail = ({value})=>{
     useEffect(()=>{
-      console.log('value',value);
       if(value && JSON.parse(value)){
         let formData = JSON.parse(value)
         const {startTime, endTime, startHalf, endHalf, duration} = formData;
@@ -567,7 +561,7 @@ export default FormDetail = forwardRef((props, ref) => {
     return (
       <View>
 
-        <TouchableOpacity onPress={()=>{console.log(form);}}><Text>打印</Text></TouchableOpacity>
+        {/* <TouchableOpacity onPress={()=>{console.log(form);}}><Text>打印</Text></TouchableOpacity> */}
         <DetailItem title={'开始时间'} detail={form.startTime}></DetailItem>
         <DetailItem title={'开始时间'} detail={form.endTime}></DetailItem>
         <DetailItem title={'范围时长'} detail={form.duration}></DetailItem>
