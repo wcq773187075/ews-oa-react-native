@@ -230,3 +230,4 @@ export default Api = {
         assetInAdd:apiPre+'property/add',        
     }
 }
+

@@ -62,9 +62,7 @@ const AssetShowInfo = ({ route }) => {
           <View style={styles.topTitleBox}>
             <Text style={styles.titleIcon}>{'\ue827'}</Text>
             <Text style={styles.titleText}>资产信息</Text>
-          </View>
-          {/* let type = await getDictName(dicts['propertyType'], resultData.type)
-        let status = await getDictName(dicts['propertyStatus'], resultData.status) */}
+          </View>         
           <View style={styles.listBox}>
             {
               assetInfo && assetInfo.map((item, index) => {
@@ -74,14 +72,14 @@ const AssetShowInfo = ({ route }) => {
                 </View>
               })
             }
-            <View style={{ paddingVertical: 7 ,paddingHorizontal:15}}>
+            {assetInfoFiles && <View style={{ paddingVertical: 7, paddingHorizontal: 15 }}>
               {assetInfoFiles && <UploadFileView detailTitle='说明附件' type='detail' data={JSON.parse(assetInfoFiles)}></UploadFileView>}
-            </View>
+            </View>}
             <SpliteLine></SpliteLine>
-          <View style={{ paddingVertical: 7 ,paddingHorizontal:15}}>
-            {assetInfoImage && <UploadFileView detailTitle='说明附件' type='detail' data={JSON.parse(assetInfoImage)}></UploadFileView>}
+            {assetInfoImage &&<View style={{ paddingVertical: 7, paddingHorizontal: 15 }}>
+              {assetInfoImage && <UploadFileView detailTitle='说明附件' type='detail' data={JSON.parse(assetInfoImage)}></UploadFileView>}
+            </View>}
           </View>
-          </View>          
         </View>
         {/* 入库更新 */}
         <View style={styles.moduleBox}>

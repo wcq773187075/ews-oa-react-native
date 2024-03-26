@@ -19,3 +19,6 @@ export function oaUserTreeCombo() {
 export function oaDeptTreeCombo(id){
     return apiGet(Api.deptCombo,{id:id})
 }
+export function oaDeptTreeComboByTitle(title){
+    return apiGet(Api.deptCombo,{title:title})
+}

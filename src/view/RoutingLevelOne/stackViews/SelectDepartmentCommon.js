@@ -211,7 +211,7 @@ export default function AddressBook({ navigation, route }) {
           onFocus={() => {
             navigation.navigate('SelectDepartmentCommonSearch', {
               to: pageFrom,//返回到那里
-              from: 'SelectPersonnelCommon',//从哪里来
+              from: 'SelectDepartmentCommon',//从哪里来
             })
           }}
         />
