@@ -8,14 +8,14 @@ const MyDateHalfPicker = ({ value, placeholder, onConfirm, style, fontStyle, tim
     const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
     const [selectedDate, setSelectedDate] = useState(value ? new Date(value) : new Date());
     const [showDate, setShowDate] = useState(value);
-    const [selectedTime, setSelectedTime] = useState(time);
+    const [selectedTime, setSelectedTime] = useState(time);//上午 下午
 
-    useEffect(() => {
+    // 根据父组件传递过来的value，回显展示
+    const getShowByValue = ()=>{
         if (value) {
             if (!formatt) {
                 formatt = 'yyyy-MM-dd'
             }
-            console.log("value",value);
             var date = value.split(" ");
             setShowDate(format(date[0], formatt));
             if(date[1]){
@@ -24,6 +24,10 @@ const MyDateHalfPicker = ({ value, placeholder, onConfirm, style, fontStyle, tim
                 setSelectedTime('上午');
             };
         }
+    }
+
+    useEffect(() => {
+        getShowByValue()
     }, [value]);
 
     const showDatePicker = () => {
@@ -31,11 +35,11 @@ const MyDateHalfPicker = ({ value, placeholder, onConfirm, style, fontStyle, tim
     };
 
     const hideDatePicker = () => {
+        getShowByValue()
         setIsDatePickerVisible(false);
     };
 
     const onDateChange = (newDate) => {
-        console.log(newDate)
         setSelectedDate(newDate);
         // hideDatePicker();
     };
