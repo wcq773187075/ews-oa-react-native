@@ -6,10 +6,14 @@ import { apiGet } from '../../request/http'
 import Api from '../../request/api/Api'
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict'
 import { format } from 'date-fns'
+import UploadFileView from '../component/UploadFileView'
+import SpliteLine from '../component/SpliteLine'
 
 const AssetShowInfo = ({ route }) => {
   // 资产信息
   const [assetInfo, setAssetInfo] = useState([])
+  const [assetInfoImage, setAssetInfoImage] = useState()
+  const [assetInfoFiles, setAssetInfoFiles] = useState()
   // 入库更新
   const [inStore, setInStore] = useState([])
   // 处置记录
@@ -18,13 +22,13 @@ const AssetShowInfo = ({ route }) => {
   const [takeStock, setTakeStock] = useState([])
   const [dictList, setDictList] = useState([]);
   const getDict = async () => {
-    const dicts = await getDictValueList(["propertyStatus", "propertyType","propertyCheckStatus"])    
-    setDictList(dicts);  
+    const dicts = await getDictValueList(["propertyStatus", "propertyType", "propertyCheckStatus"])
+    setDictList(dicts);
   }
-  useEffect( () => {
+  useEffect(() => {
     let dicts = getDict()
-    apiGet(Api.asset.assetInfo + route.params.id).then( async res => {
-      console.log(res.data)
+    apiGet(Api.asset.assetInfo + route.params.id).then(async res => {
+      console.log('详情', res.data)
       if (res.data.success) {
         let resultData = res.data.data
         setAssetInfo([
@@ -36,8 +40,12 @@ const AssetShowInfo = ({ route }) => {
           { title: '使用人', detail: resultData.userName },
           { title: '资产数量', detail: resultData.count },
           { title: '计量单位', detail: resultData.unit },
-          { title: '资产状态', detail:resultData.status},
-        ]) 
+          { title: '资产状态', detail: resultData.status },
+
+        ])
+        setAssetInfoFiles(resultData.files)
+        setAssetInfoImage(resultData.image)
+
         setInStore([...resultData.storageRecordList])
         setDisposal([...resultData.assetDisposalRecordList])
         setTakeStock([...resultData.propertyCheckRecordList])
@@ -62,11 +70,18 @@ const AssetShowInfo = ({ route }) => {
               assetInfo && assetInfo.map((item, index) => {
                 return <View style={styles.detailItemBox} key={index}>
                   {/* <DetailItem title={item.title} detail={item.detail} ></DetailItem> */}
-                  {item.title==='资产类别'?(<DetailItem title={item.title} detail={getDictName(dictList['propertyType'], item.detail)} ></DetailItem>):item.title==='资产状态'?(<DetailItem title={item.title} detail={getDictName(dictList['propertyStatus'], item.detail)} ></DetailItem>):(<DetailItem title={item.title} detail={item.detail} ></DetailItem>)}
+                  {item.title === '资产类别' ? (<DetailItem title={item.title} detail={getDictName(dictList['propertyType'], item.detail)} ></DetailItem>) : item.title === '资产状态' ? (<DetailItem title={item.title} detail={getDictName(dictList['propertyStatus'], item.detail)} ></DetailItem>) : (<DetailItem title={item.title} detail={item.detail} ></DetailItem>)}
                 </View>
               })
             }
+            <View style={{ paddingVertical: 7 ,paddingHorizontal:15}}>
+              {assetInfoFiles && <UploadFileView detailTitle='说明附件' type='detail' data={JSON.parse(assetInfoFiles)}></UploadFileView>}
+            </View>
+            <SpliteLine></SpliteLine>
+          <View style={{ paddingVertical: 7 ,paddingHorizontal:15}}>
+            {assetInfoImage && <UploadFileView detailTitle='说明附件' type='detail' data={JSON.parse(assetInfoImage)}></UploadFileView>}
           </View>
+          </View>          
         </View>
         {/* 入库更新 */}
         <View style={styles.moduleBox}>
@@ -128,7 +143,7 @@ const AssetShowInfo = ({ route }) => {
             {
               takeStock && takeStock.map((item, index) => {
                 return <View style={styles.listTtemBox} key={index}>
-                  <View style={styles.listItemTopBox}>                    
+                  <View style={styles.listItemTopBox}>
                     <Text style={[styles.listItemText, styles.mR10]}>{format(item.created, 'yyyy-MM-dd')}</Text>
                     <View style={styles.descBox} >
                       <Text style={[styles.listItemText, styles.mR10]}>{getDictName(dictList['propertyCheckStatus'], item.checkStatus)}</Text>

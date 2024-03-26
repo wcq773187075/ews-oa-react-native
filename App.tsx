@@ -90,7 +90,7 @@ import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/S
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
 import { Text } from 'react-native-animatable';
-// 选择部门通用
+// 选择科室部门通用
 import SelectDepartmentCommonSearch from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommonSearch"
 import SelectDepartmentCommon from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommon"
 // 路由引入end
@@ -1517,12 +1517,12 @@ function App() {
           <Stack.Screen
             name="SelectDepartmentCommon"
             component={SelectDepartmentCommon}
-            options={{ title: '选择人员' }}></Stack.Screen>
+            options={{ title: '选择部门' }}></Stack.Screen>
           {/* 选择部门通用搜索 */}
           <Stack.Screen
             name="SelectDepartmentCommonSearch"
             component={SelectDepartmentCommonSearch}
-            options={{ title: '选择人员' }}></Stack.Screen>
+            options={{ title: '选择部门' }}></Stack.Screen>
           {/* 关联申请 */}
           <Stack.Screen
             name="RelationApplyFor"
