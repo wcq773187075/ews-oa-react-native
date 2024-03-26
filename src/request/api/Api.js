@@ -203,6 +203,10 @@ export default Api = {
         trainingApplyList:apiPre+'training/apply/page',
         //成果上报
         reusltRecords:apiPre+'archivement/escalation/page',
+        //教师课程
+        course: apiPre+'teacher/archive/class/schedule',
+        subjects:apiPre+'teacher/archive/combos',
+        courseChange:apiPre+'class/schedule/modify/for/teacher',
 
     },
     //安全

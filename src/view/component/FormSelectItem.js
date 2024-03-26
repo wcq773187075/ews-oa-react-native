@@ -7,7 +7,7 @@ import SpliteLine from './SpliteLine';
 import MyFilePicker from './MyFilePicker';
 import OaPicker from './OaPicker';
 
-const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText=()=>{},placeholder,format,dateMode,routePath,onConfirm=(v)=>{},maximumDate}) => {
+const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLine,onChangeText=()=>{},placeholder,format,dateMode,routePath,routeParams={},onConfirm=(v)=>{},maximumDate,navigation}) => {
     
     const FormRef = useRef(null);
     useEffect(()=>{
@@ -101,8 +101,9 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                         type == 'navigate' && <View style={styles.picker}>
                             
                                 <TouchableOpacity style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:15, color:'black'}}
-                                    onPress={()=>{}}>
-                                    <Text style={{color:'#ccc',fontSize:16}}>请选择</Text>
+                                    onPress={()=>{navigation.navigate(routePath,routeParams)}}>
+                                    {!data&&<Text style={{color:'#ccc',fontSize:16}}>请选择</Text>}
+                                    {data&&<Text style={{color:'#000',fontSize:16}}>{data}</Text>}
                                 </TouchableOpacity>
                             <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
                         </View>

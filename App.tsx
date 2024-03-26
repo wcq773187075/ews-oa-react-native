@@ -179,6 +179,7 @@ import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectSt
 import TecherTrainingRecordsDetial from './src/view/teacher/TecherTrainingRecordsDetial';
 import ScanScreen from './src/view/component/qrCode/ScanScreen';
 import JPush from 'jpush-react-native';
+import ChangeCourse from './src/view/teacher/ChangeCourse';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1598,6 +1599,10 @@ function App() {
             name="ScanScreen"
             component={ScanScreen}
             options={{ title: '扫码'}}></Stack.Screen>
+             <Stack.Screen
+            name="ChangeCourse"
+            component={ChangeCourse}
+            options={{ title: '课程调换'}}></Stack.Screen>
 
 
 
