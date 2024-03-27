@@ -49,6 +49,7 @@ const FormUseItem = ({
         }
       }
     }
+    console.log('双向绑定了',data);
   }, [data]);
 
 
@@ -205,7 +206,7 @@ const FormUseItem = ({
      
           {type == 'Number' && (
             <View style={styles.picker}>
-              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>已禁用</Text></View>):<TextInput
+              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>{data?data:'已禁用'}</Text></View>):<TextInput
                 editable={!disabled}
                 ref={FormRef}
                 onChangeText={onChangeText}
@@ -227,7 +228,7 @@ const FormUseItem = ({
           )}
           {type == 'Text' && (
             <View style={styles.picker}>
-              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>已禁用</Text></View>):<TextInput
+              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>{data?data:'已禁用'}</Text></View>):<TextInput
                 onChangeText={onChangeText}
                 ref={FormRef}
                 style={[{

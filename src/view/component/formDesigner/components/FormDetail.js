@@ -603,7 +603,7 @@ export default FormDetail = forwardRef((props, ref) => {
             <View style={{backgroundColor:'#f6f9ff',padding:6}}><Text style={{color:'#007cf6'}}>{field.fieldDef.title + (index + 1)}</Text></View>
             {
               keys.map((itemC,indexC)=>{
-                return <DetailItem title={rowItem[itemC]} key={indexC} detail={item[itemC]}></DetailItem>
+                return <DetailItem title={rowItem[itemC]} key={indexC} detail={item[itemC]?String(item[itemC]):''}></DetailItem>
               })
             }
             </View>
