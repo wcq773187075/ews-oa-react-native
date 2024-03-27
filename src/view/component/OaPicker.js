@@ -78,7 +78,7 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
                                 </View>
                                 <FlatList
                                     data={items}
-                                    keyExtractor={item => item.id}
+                                    keyExtractor={item => item.value}
                                     renderItem={renderItemPicker}
                                 />
                             </View>

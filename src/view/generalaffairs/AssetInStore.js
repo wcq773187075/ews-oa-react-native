@@ -1,11 +1,14 @@
 // 资产入库
-import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import ClassWorkUploadSelectItem from '../moralEdu/component/ClassWorkUploadSelectItem'
 import DetailItem from '../component/DetailItem'
 import UploadFileView from '../component/UploadFileView'
 import SpliteLine from '../component/SpliteLine'
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict'
+import { apiPost } from '../../request/http'
+import Api from '../../request/api/Api'
+import Toast from 'react-native-toast-hybrid'
 
 const AssetInStore = ({ navigation, route }) => {
   const [dictList, setDictList] = useState([]);
@@ -20,6 +23,34 @@ const AssetInStore = ({ navigation, route }) => {
   useEffect(() => {
     getDict();
   }, [])
+  useEffect(() => {
+
+    if (route.params && route.params.data && route.params.data.userList) {
+      let userId, userName = ''
+      console.log(route.params.data.userList)
+      let userListData = route.params.data.userList
+      if (userListData.length > 0) {
+        userId = userListData[0].id
+        userName = userListData[0].title
+        setForm({ ...form, userId: userId, userName: userName, })
+      }
+    }
+    if (route.params && route.params.data && route.params.data.deptList) {
+      console.log('route.params.data.deptList', route.params.data.deptList)
+      let deptName, deptId = ''
+      let deptListData = route.params.data.deptList
+      if (deptListData.length > 0) {
+        deptId = deptListData[0].id
+        deptName = deptListData[0].title
+        setForm({ ...form, deptId: deptId, deptName: deptName, })
+      }
+    }
+
+
+
+
+
+  }, [route.params])
 
   /**
  * 选择人员返回页面时，获取人员数据
@@ -27,7 +58,7 @@ const AssetInStore = ({ navigation, route }) => {
   useEffect(() => {
     // 如果是从选择人员页面返回
     if (route.params && route.params.form) {
-      if (route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch') {        
+      if (route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch') {
         handleSelectUser(route.params.data.userList);
         console.log(route.params.data.userList)
       }
@@ -84,6 +115,65 @@ const AssetInStore = ({ navigation, route }) => {
     }
   };
 
+  const toSubmit = () => {
+    let isCanSubmit = isWriteIn()
+    console.log('结果：', isCanSubmit)
+    if (isCanSubmit) {
+      apiPost(Api.asset.assetInAdd, form).then(res => {
+        if (res.data.success) {
+          Toast.info('信息提交成功！')
+          navigation.navigate('AssetInformation')
+        } else {
+          Alert.alert('提示', '信息提交失败')
+        }
+      })
+    }
+  }
+  // 要判断t对象中的所有属性是否都是false
+  function areAllPropertiesFalse(obj) {
+    // 遍历对象的所有可枚举属性  
+    for (let key in obj) {
+      if (obj.hasOwnProperty(key)) { // 确保属性是对象自身的，而不是原型链上的  
+        // 如果找到任何一个属性不是false，则返回false  
+        if (obj[key] !== false) {
+          return false;
+        }
+      }
+    }
+    // 如果没有找到任何不是false的属性，则返回true  
+    return true;
+  }
+  // 判断form中，字段是否为空
+  const isWriteIn = () => {
+    console.log(Object.keys(requireList))
+    let keys = Object.keys(requireList)
+    let newRequireList = { ...requireList }
+
+    keys.forEach((item) => {
+      if (!form[item]) {
+        newRequireList[item] = true
+      } else {
+        newRequireList[item] = false
+      }
+      console.log(newRequireList)
+
+    })
+    setRequireList({ ...newRequireList })
+    return areAllPropertiesFalse(newRequireList)
+  }
+  const [requireList, setRequireList] = useState(
+    {
+      name: false,
+      number: false,
+      type: false,
+      deptName: false,
+      count: false,
+      unit: false,
+      status: false,
+    }
+  )
+
+
   return (
     <View style={{ flex: 1 }}>
       <ScrollView style={styles.container}>
@@ -97,6 +187,7 @@ const AssetInStore = ({ navigation, route }) => {
                 }}  ></TextInput>
               </View>
             </View>
+            {requireList.name && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
             <View style={styles.inputItemBox}>
               <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>资产编号</Text><Text style={styles.require}>*</Text></View>
@@ -106,6 +197,7 @@ const AssetInStore = ({ navigation, route }) => {
                 }} ></TextInput>
               </View>
             </View>
+            {requireList.number && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
             <View style={styles.inputItemBox}>
               <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>资产型号</Text></View>
@@ -116,21 +208,32 @@ const AssetInStore = ({ navigation, route }) => {
               </View>
             </View>
             <SpliteLine></SpliteLine>
-            <ClassWorkUploadSelectItem data={form.type} items={dictList['propertyType']} label='资产类别' type='select' require={true} onChange={(val) => {
-              // setForm({...form,type:val})
-              console.log(val)
+            <ClassWorkUploadSelectItem data={form.type} items={dictList['propertyType']} placeholder="请选择" label='资产类别' type='select' require={true} onChange={(val) => {
+              setForm({ ...form, type: val })
             }} />
+            {requireList.type && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
-            <ClassWorkUploadSelectItem data={form.deptName} items={assetTypeList} label='使用科室' type='select' require={true} onChange={(val) => {
-              console.log(val)
-            }} />
+            <TouchableOpacity style={[styles.userNameBox, { paddingRight: 10, paddingVertical: 13 }]} onPress={() => {
+              navigation.navigate('SelectDepartmentCommon', {
+                from: 'AssetInStore',
+              });
+            }}>
+              <View style={{ flexDirection: 'row' }}>
+                <Text style={{ fontSize: 16, color: '#333' }}>使用科室</Text>
+                <Text style={styles.require}>*</Text>
+              </View>
+              {form.deptName ? (<Text style={{ flex: 1, paddingLeft: 50, fontSize: 16, color: '#333' }}>{form.deptName}</Text>) :
+                (<Text style={{ flex: 1, paddingLeft: 50, fontSize: 16, color: '#bbb' }}>{"请选择"}</Text>)}
+              <Text style={{ fontFamily: "iconfont", fontSize: 20, color: '#999' }} >{'\ue6ea'}</Text>
+            </TouchableOpacity>
+            {requireList.deptName && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
             <TouchableOpacity style={styles.userNameBox} onPress={() => {
               navigation.navigate('SelectPersonnelCommon', {
                 from: 'AssetInStore',
               });
             }}>
-              <DetailItem title='使用人' detail='张三' titleSize={16} detailSize={16} titleColor={'#333'} detailColor={'#101010'}></DetailItem>
+              <DetailItem title='使用人' detailStyle={{ paddingLeft: 13 }} placeholder='请选择' detail={form.userName} titleSize={16} detailSize={16} titleColor={'#333'} detailColor={'#101010'}></DetailItem>
               <Text style={{ fontFamily: "iconfont", fontSize: 20, color: '#999' }} >{'\ue6ea'}</Text>
             </TouchableOpacity>
             <SpliteLine></SpliteLine>
@@ -142,6 +245,7 @@ const AssetInStore = ({ navigation, route }) => {
                 }} ></TextInput>
               </View>
             </View>
+            {requireList.count && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
             <View style={styles.inputItemBox}>
               <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>计数单位</Text><Text style={styles.require}>*</Text></View>
@@ -151,37 +255,45 @@ const AssetInStore = ({ navigation, route }) => {
                 }} ></TextInput>
               </View>
             </View>
+            {requireList.unit && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
             <ClassWorkUploadSelectItem data={form.status} items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
+              setForm({ ...form, status: val })
               console.log(val)
             }} />
+            {requireList.status && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
           </View>
         </View>
 
         <View style={styles.empty} />
         {/* 附件说明 */}
-        <View style={{ backgroundColor: '#fff' }}>
+        <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10, }}>
           <UploadFileView detailTitle="资产图片" isFile={false} onSuccess={(val) => {
             console.log('接收到的val:', val)
             let files = val.map(e => { return e.file });
-            console.log('files数据：', files)
-            setForm({ ...form, image: files })
+            let filesStr = ''
+            filesStr = JSON.stringify(files)
+            console.log('files数据：', filesStr)
+            setForm({ ...form, image: filesStr })
           }}></UploadFileView>
         </View>
         <View style={styles.empty} />
-        <View style={{ backgroundColor: '#fff' }}>
+        <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10, }}>
           <UploadFileView detailTitle="说明附件" isFile={true} onSuccess={(val) => {
             console.log('接收到的val:', val)
             let files = val.map(e => { return e.file });
-            console.log('files数据：', files)
-            setForm({ ...form, files: files })
+
+            let filesStr = ''
+            filesStr = JSON.stringify(files)
+            console.log('files数据：', filesStr)
+            setForm({ ...form, files: filesStr })
           }}></UploadFileView>
         </View>
       </ScrollView>
       <View style={styles.controlBox}>
-        <TouchableOpacity><Text style={styles.controlText}>取消</Text></TouchableOpacity>
-        <TouchableOpacity><Text style={styles.controlText}>保存</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => { navigation.navigate('AssetInformation') }}><Text style={styles.controlText}>取消</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => { toSubmit() }}><Text style={styles.controlText}>保存</Text></TouchableOpacity>
       </View>
     </View>
   )
@@ -197,14 +309,14 @@ const styles = StyleSheet.create({
   listBox: { backgroundColor: '#fff' },
   itemBox: { paddingHorizontal: 10 },
   inputItemBox: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, backgroundColor: '#fff',
+    flex: 1, flexDirection: 'row', alignItems: 'center', paddingRight: 15, paddingLeft: 13, backgroundColor: '#fff',
   },
   require: { color: '#ff0000' },
   inputTitleBox: { flexDirection: 'row', width: 80, marginRight: 24 },
   inputBox: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 10 },
   inputTitle: { fontSize: 16, color: '#333' },
   input: { flex: 1, fontSize: 16 },
-  userNameBox: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 15, paddingRight: 30 },
+  userNameBox: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: 30, paddingLeft: 13, },
   empty: {
     height: 10
   },

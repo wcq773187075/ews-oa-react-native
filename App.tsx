@@ -90,7 +90,7 @@ import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/S
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
 import { Text } from 'react-native-animatable';
-// 选择部门通用
+// 选择科室部门通用
 import SelectDepartmentCommonSearch from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommonSearch"
 import SelectDepartmentCommon from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommon"
 // 路由引入end
@@ -179,6 +179,7 @@ import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectSt
 import TecherTrainingRecordsDetial from './src/view/teacher/TecherTrainingRecordsDetial';
 import ScanScreen from './src/view/component/qrCode/ScanScreen';
 import JPush from 'jpush-react-native';
+import ChangeCourse from './src/view/teacher/ChangeCourse';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1517,12 +1518,12 @@ function App() {
           <Stack.Screen
             name="SelectDepartmentCommon"
             component={SelectDepartmentCommon}
-            options={{ title: '选择人员' }}></Stack.Screen>
+            options={{ title: '选择部门' }}></Stack.Screen>
           {/* 选择部门通用搜索 */}
           <Stack.Screen
             name="SelectDepartmentCommonSearch"
             component={SelectDepartmentCommonSearch}
-            options={{ title: '选择人员' }}></Stack.Screen>
+            options={{ title: '选择部门' }}></Stack.Screen>
           {/* 关联申请 */}
           <Stack.Screen
             name="RelationApplyFor"
@@ -1598,6 +1599,10 @@ function App() {
             name="ScanScreen"
             component={ScanScreen}
             options={{ title: '扫码'}}></Stack.Screen>
+             <Stack.Screen
+            name="ChangeCourse"
+            component={ChangeCourse}
+            options={{ title: '课程调换'}}></Stack.Screen>
 
 
 
