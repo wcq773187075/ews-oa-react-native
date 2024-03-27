@@ -3,7 +3,7 @@ import React from 'react'
 // import OADateTimePicker from '../../component/OADateTimePicker'
 import MyDatePicker from '../../component/MyDatePicker';
 import OaPicker from '../../component/OaPicker';
-const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onChange, navigation }) => {
+const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onChange, navigation,selectStyle }) => {
     return (
         <View>
             <View style={[styles.background]}>
@@ -25,7 +25,7 @@ const ClassWorkUploadSelectItem = ({ data, items, label, require, type, onChange
                                     position='left'
                                     showIcon={false}
                                     showRightIcon={true}
-                                    style={{ paddingLeft: 15, paddingVertical: 5,flex:1 }}></OaPicker>
+                                    style={[{ paddingLeft: 15, paddingVertical: 5,flex:1 },selectStyle]}></OaPicker>
                             </View>
 
                         </View>

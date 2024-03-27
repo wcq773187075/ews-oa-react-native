@@ -14,41 +14,24 @@ const ScanScreen = ({ route, navigation }) => {
   const forcus = useIsFocused();
   const [pageFrom, setPageFrom] = useState('');
   const [height, setHeight] = useState(0);
-  // useEffect(() => {
-  //   setActive(true);
-  //     if (route.params&&route.params.from) {
-  //         setPageFrom(route.params.from)
-  //     }
-
-  // }, []);
+  useEffect(() => {
+    setActive(true);
+    if (route.params && route.params.from) {
+      setPageFrom(route.params.from)
+    }
+  }, []);
 
   const showCodeAlert = (value, onDismissed) => {
-    // navigation.navigate(pageFrom, {
-    //   to: pageFrom,
-    //   from: 'QrCode',//从哪里来
-    //   data: {
-    //       value: value
-    //   }
+    console.log("eee", pageFrom)
+    navigation.navigate(route.params.from, {
+      to: pageFrom,
+      from: 'QrCode',//从哪里来
+      data: {
+        value: value.value
+      }
 
-    // });
-    // onDismissed();
-    const buttons = [
-      {
-        text: 'Close',
-        style: 'cancel',
-        onPress: onDismissed,
-      },
-    ]
-    if (value.startsWith('http')) {
-      buttons.push({
-        text: 'Open URL',
-        onPress: () => {
-          Linking.openURL(value)
-          onDismissed()
-        },
-      })
-    }
-    Alert.alert('Scanned Code', value, buttons)
+    });
+    onDismissed();
   }
   const isShowingAlert = useRef(false)
   const onCodeScanned = useCallback((codes) => {
@@ -138,7 +121,7 @@ const ScanScreen = ({ route, navigation }) => {
 
   const scanningLine = animatedValue.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, Dimensions.get('screen').height*0.5], // 激光线从上到下或从左到右移动
+    outputRange: [0, Dimensions.get('screen').height * 0.5], // 激光线从上到下或从左到右移动
   });
 
   const LaserScanner = () => {
@@ -199,7 +182,7 @@ const ScanScreen = ({ route, navigation }) => {
     // photo={false}
     // video={false}
     isActive={forcus}
-    style={{ width: '100%', height: '99%' ,position:'absolute'}}
+    style={{ width: '100%', height: '99%', position: 'absolute' }}
     torch={torch ? 'on' : 'off'}
     onError={(error) => {
       console.log(error)
@@ -209,19 +192,19 @@ const ScanScreen = ({ route, navigation }) => {
     enableZoomGesture={true}
   >
   </Camera>
-  
-      {/* 扫描动画 */}
-    <Animated.View
-          style={[
-            {position:"absolute",top:0,bottom:0,left:0,right:0, transform: [{ translateY: scanningLine }] },
-          ]}
-        >
-    {/* <View style={styles.scannerLine}></View> */}
-        <LaserScanner></LaserScanner>
-          
-        </Animated.View>
 
-  <View style={{ position: 'absolute', bottom: 80, left: 0, right: 0, justifyContent: 'center', alignItems: 'center', zIndex: 100 }} >
+    {/* 扫描动画 */}
+    <Animated.View
+      style={[
+        { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, transform: [{ translateY: scanningLine }] },
+      ]}
+    >
+      {/* <View style={styles.scannerLine}></View> */}
+      <LaserScanner></LaserScanner>
+
+    </Animated.View>
+
+    <View style={{ position: 'absolute', bottom: 80, left: 0, right: 0, justifyContent: 'center', alignItems: 'center', zIndex: 100 }} >
       <TouchableOpacity style={{ alignContent: 'center', padding: 10 }} onPress={() => {
         let status = !torch;
         setTorch(status);
@@ -250,9 +233,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'green', // 激光线的颜色
   },
   container: {
-    flex:1,
- 
-    backgroundColor:'#000'
+    flex: 1,
+
+    backgroundColor: '#000'
   },
   scanMask: {
     position: 'absolute',

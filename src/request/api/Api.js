@@ -218,16 +218,18 @@ export default Api = {
         // 值班打卡
         dutySign:apiPre+'mobile/duty/attend/sign',
         // 提交值班情况
-        dutySubmit:apiPre+'/mobile/duty/attend/submit'
+        dutySubmit:apiPre+'mobile/duty/attend/submit'
     },
     // 资产
     asset:{
         // 资产列表[post]
         assetList:apiPre+'property/list',
         // 资产详情[get]+id
-        assetInfo:apiPre+'/property/detail/',
+        assetInfo:apiPre+'property/detail/',
         // 资产入库[post]
-        assetInAdd:apiPre+'property/add',        
+        assetInAdd:apiPre+'property/add',  
+        // 资产盘点
+        assetCheck:apiPre+'propertyCheck/check'
     }
 }
 
