@@ -41,7 +41,6 @@ export default FormUse = forwardRef((props, ref) => {
         return;
       }
     });
-
     return pass;
   };
 
@@ -527,6 +526,18 @@ export default FormUse = forwardRef((props, ref) => {
     return disabled
   }
 
+  // 获取选择组件的可选值
+  const getSelectOptions = (item)=>{
+    let options = []
+    if(item.fieldDef.customAttributes && typeof item.fieldDef.customAttributes=='string'){
+      options = JSON.parse(item.fieldDef.customAttributes).options
+    }else if(item.fieldDef.customAttributes){
+      options =item.fieldDef.customAttributes.options
+    }
+
+    return options
+  }
+
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
@@ -632,18 +643,19 @@ export default FormUse = forwardRef((props, ref) => {
                         data={formData[itemC.fieldDef.name]}
                         hasMultiple={JSON.parse(itemC.fieldDef.attributes).hasMultiple}
                         items={
-                          itemC.fieldDef.customAttributes
-                            ? JSON.parse(
-                                JSON.stringify(itemC.fieldDef.customAttributes),
-                              ).options
-                              ? JSON.parse(
-                                  JSON.stringify(
-                                    itemC.fieldDef.customAttributes,
-                                  ),
-                                ).options
-                              : JSON.parse(itemC.fieldDef.customAttributes)
-                                  .options
-                            : {}
+                          getSelectOptions(itemC)
+                          // itemC.fieldDef.customAttributes
+                          //   ? JSON.parse(
+                          //       JSON.stringify(itemC.fieldDef.customAttributes),
+                          //     ).options
+                          //     ? JSON.parse(
+                          //         JSON.stringify(
+                          //           itemC.fieldDef.customAttributes,
+                          //         ),
+                          //       ).options
+                          //     : JSON.parse(itemC.fieldDef.customAttributes)
+                          //         .options
+                          //   : {}
                         }
                         label={itemC.fieldDef.title}
                         placeholder={itemC.fieldDef.placeholder}
@@ -681,15 +693,16 @@ export default FormUse = forwardRef((props, ref) => {
                   disabled={getIsDisabled(item.fieldDef)}
                   hasMultiple={JSON.parse(item.fieldDef.attributes).hasMultiple}
                   items={
-                    item.fieldDef.customAttributes
-                      ? JSON.parse(
-                          JSON.stringify(item.fieldDef.customAttributes),
-                        ).options
-                        ? JSON.parse(
-                            JSON.stringify(item.fieldDef.customAttributes),
-                          ).options
-                        : JSON.parse(item.fieldDef.customAttributes).options
-                      : {}
+                    // item.fieldDef.customAttributes
+                    //   ? JSON.parse(
+                    //       JSON.stringify(item.fieldDef.customAttributes),
+                    //     ).options
+                    //     ? JSON.parse(
+                    //         JSON.stringify(item.fieldDef.customAttributes),
+                    //       ).options
+                    //     : JSON.parse(item.fieldDef.customAttributes).options
+                    //   : {}
+                    getSelectOptions(item)
                   }
                   label={item.fieldDef.title}
                   placeholder={item.fieldDef.placeholder}

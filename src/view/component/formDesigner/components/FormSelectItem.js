@@ -12,6 +12,7 @@ import OaPicker from '../../OaPicker';
 import OaPickerTree from '../../OaPickerTree';
 import UploadFileView from './UploadFileView';
 import DateRangeJsonStr from './DateRangeJsonStr';
+import Table from './Table';
 
 const componentName = {
   Uploader: '上传组件',
@@ -36,6 +37,7 @@ const FormUseItem = ({
   placeholder,
   disabled,
   hasMultiple,
+  itemData
 }) => {
   const FormRef = useRef(null);
   useEffect(() => {
@@ -48,6 +50,17 @@ const FormUseItem = ({
       }
     }
   }, [data]);
+
+
+  //   Table组件
+  if (type == 'Table') {
+    return (
+      <Table config={itemData} onChange={val => {
+        console.log('表格传递了数据',JSON.stringify(val));
+        onChangeText(val)
+      }}></Table>
+    );
+  }
 
 //   上传附件
   if (type == 'Uploader') {
@@ -192,7 +205,7 @@ const FormUseItem = ({
      
           {type == 'Number' && (
             <View style={styles.picker}>
-              <TextInput
+              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>已禁用</Text></View>):<TextInput
                 editable={!disabled}
                 ref={FormRef}
                 onChangeText={onChangeText}
@@ -205,7 +218,8 @@ const FormUseItem = ({
                 }}
                 placeholder={placeholder || '请填写'}
                 placeholderTextColor={'#ccc'}
-                keyboardType={'numeric'}></TextInput>
+                keyboardType={'numeric'}></TextInput>}
+              
               <Text style={{fontSize: 16, paddingRight: 15, paddingLeft: 15}}>
                 {rightLabel}
               </Text>
@@ -213,7 +227,7 @@ const FormUseItem = ({
           )}
           {type == 'Text' && (
             <View style={styles.picker}>
-              <TextInput
+              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>已禁用</Text></View>):<TextInput
                 onChangeText={onChangeText}
                 ref={FormRef}
                 style={[{
@@ -225,7 +239,8 @@ const FormUseItem = ({
                 editable={!disabled}
                 placeholder={placeholder || '请填写'}
                 value={data}
-                placeholderTextColor={'#ccc'}></TextInput>
+                placeholderTextColor={'#ccc'}></TextInput>}
+              
               <Text
                 style={{
                   fontSize: 16,

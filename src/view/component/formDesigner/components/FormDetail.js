@@ -569,6 +569,52 @@ export default FormDetail = forwardRef((props, ref) => {
     )
   }
 
+  const TableDetail = ({field})=>{
+    const [rowItem,setRowItem] = useState({})
+    const [tableData,setTableData] = useState([])
+    const [keys,setKeys] = useState([])
+    useEffect(()=>{
+      // {propertyName:'资产名称'}
+      let fieldNameTitle = {}
+      // ['propertyName']
+      let keys = []
+      if(field.children && field.children.length){
+        field.children.forEach(item=>{
+          fieldNameTitle[item.fieldDef.name] = item.fieldDef.title
+          keys.push(item.fieldDef.name)
+        })
+      }
+      setKeys(keys)
+      setRowItem(fieldNameTitle)
+      //  "[{\"uid\":\"dJIJvNkk\",\"propertyName\":\"10\",\"propertyModel\":\"11\",\"count\":\"12\",\"unit\":\"13\"}]"
+      if(field.value && JSON.parse(field.value).length){
+        const data = JSON.parse(field.value)
+        setTableData(data)
+      }
+
+
+
+    },[field])
+    return (
+      <View style={{marginBottom:10}}>
+        {
+          tableData.map((item,index)=>{
+            return <View key={index}>
+            <View style={{backgroundColor:'#f6f9ff',padding:6}}><Text style={{color:'#007cf6'}}>{field.fieldDef.title + (index + 1)}</Text></View>
+            {
+              keys.map((itemC,indexC)=>{
+                return <DetailItem title={rowItem[itemC]} key={indexC} detail={item[itemC]}></DetailItem>
+              })
+            }
+            </View>
+          })
+        }
+        
+        
+      </View>
+    )
+  }
+
   return (
     <ScrollView
       style={{
@@ -612,22 +658,31 @@ export default FormDetail = forwardRef((props, ref) => {
                 <View key={index + 'other'}>
                   {item.fieldDef && item.fieldDef.show == false ? null : (
                     <View>
-                      {item.fieldDef.fieldType.type == 'Uploader' ? (
-                        <UploadFileView
-                          type="detail"
-                          detailTitle={item.fieldDef.title}
-                          data={getFileUrl(item.value)}></UploadFileView>
-                      ) : (
-                        item.fieldDef.fieldType.type == 'RangePicker'?
-                          (<RangePickerDetail key={index + 'other'} value={item.value}/>):(
-                            <DetailItem
-                            key={index + 'other'}
-                            title={item.fieldDef.title}
-                            detail={
-                              getValueShow(item) || item.value
-                            }></DetailItem>
-                          )
-                      )}
+                      {/* 上传组件 */}
+                      {
+                        item.fieldDef.fieldType.type == 'Uploader' && <UploadFileView
+                        type="detail"
+                        detailTitle={item.fieldDef.title}
+                        data={getFileUrl(item.value)}></UploadFileView>
+                      }
+                      {/* 时间范围组件 */}
+                      {
+                        item.fieldDef.fieldType.type == 'RangePicker' && <RangePickerDetail key={index + 'other'} value={item.value}/>
+                      }
+                      {/* 表格组件 */}
+                      {
+                        item.fieldDef.fieldType.type == 'Table' && <TableDetail key={index + 'other'} field={item}/>
+                      }
+                      {/* 其它组件回显 */}
+                      {
+                        ['Uploader','RangePicker','Table'].includes(item.fieldDef.fieldType.type) == false &&<DetailItem
+                        key={index + 'other'}
+                        title={item.fieldDef.title}
+                        detail={
+                          getValueShow(item) || item.value
+                        }></DetailItem>
+                      }
+                   
                     </View>
                   )}
                 </View>
