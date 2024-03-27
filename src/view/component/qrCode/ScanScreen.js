@@ -22,12 +22,13 @@ const ScanScreen = ({ route, navigation }) => {
   }, []);
 
   const showCodeAlert = (value, onDismissed) => {
+    console.log('11111111111111111'+JSON.stringify(value))
     console.log("eee", pageFrom)
     navigation.navigate(route.params.from, {
       to: pageFrom,
       from: 'QrCode',//从哪里来
       data: {
-        value: value.value
+        value: value
       }
 
     });

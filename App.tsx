@@ -51,6 +51,10 @@ import DelayService from './src/view/RoutingLevelOne/stackViews/teach/DelayServi
 import CourseServiceDetails from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceDetails';
 import CourseServiceStudent from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceStudent';
 import CourseServicePublish from './src/view/RoutingLevelOne/stackViews/teach/CourseServicePublish';
+import InviteTechActivityTab from './src/view/RoutingLevelOne/stackViews/teach/activity/InviteMe';
+import MyInitiatedTechActivityTab from './src/view/RoutingLevelOne/stackViews/teach/activity/MyInitiated';
+import MyParticipatedInTechActivityTab from './src/view/RoutingLevelOne/stackViews/teach/activity/MyParticipatedIn';
+
 // 年级+班级=》学生
 import StudentSelecter from './src/view/component/StudentSelecter';
 // 考勤打卡
@@ -180,6 +184,8 @@ import TecherTrainingRecordsDetial from './src/view/teacher/TecherTrainingRecord
 import ScanScreen from './src/view/component/qrCode/ScanScreen';
 import JPush from 'jpush-react-native';
 import ChangeCourse from './src/view/teacher/ChangeCourse';
+import TechActivityDetail from './src/view/RoutingLevelOne/stackViews/teach/activity/TechActivityDetail';
+import TechActivityPeople from './src/view/RoutingLevelOne/stackViews/teach/activity/TechActivityPeople';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -630,7 +636,66 @@ function App() {
       </Tab.Navigator>
     );
   }
-
+  function TechActivityTabs() {
+    return (
+      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+        <Tab.Screen
+          name="InviteTechActivityTab"
+          component={InviteTechActivityTab}
+          options={{
+            title: '邀请我的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue72e'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MyParticipatedInTechActivityTab"
+          component={MyParticipatedInTechActivityTab}
+          options={{
+            title: '我参加的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue736'}
+              </Text>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MyInitiatedTechActivityTab"
+          component={MyInitiatedTechActivityTab}
+          options={{
+            title: '我发起的',
+            headerShown: false,
+            tabBarIcon: ({ focused }) => (
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  fontSize: 23,
+                  color: focused ? '#007EFF' : '#ccc',
+                }}>
+                {'\ue6f5'}
+              </Text>
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    );
+  }
   // 党务学习tabs页面
   function PartyStudyTabs() {
     return (
@@ -1067,8 +1132,18 @@ function App() {
             options={{ title: "" }}
           />
           <Stack.Screen
+            name="TechActivityDetail"
+            component={TechActivityDetail}
+            options={{ title: "教学活动" }}
+          />
+          <Stack.Screen
             name="SignInPeople"
             component={SignInPeople}
+            options={{ title: '签到人员' }}
+          />
+          <Stack.Screen
+            name="TechActivityPeople"
+            component={TechActivityPeople}
             options={{ title: '签到人员' }}
           />
           <Stack.Screen
@@ -1145,7 +1220,12 @@ function App() {
             component={VolunteerTabs}
             options={{ title: '志愿服务' }}
           />
-
+          {/* 志愿服务tab页 */}
+          <Stack.Screen
+            name="TechActivityTabs"
+            component={TechActivityTabs}
+            options={{ title: '教学活动' }}
+          />
           {/* 党务公开tab页 */}
           <Stack.Screen
             name="PartyPublicTabs"

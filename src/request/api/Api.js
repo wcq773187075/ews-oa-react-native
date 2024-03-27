@@ -185,7 +185,16 @@ export default Api = {
         // 获取班级下的所有学生GET(classId=xx&gradeId=xx)
         allStudentsByClass:apiPre+'mobile/class/queryStudentByClass?',
         // 获取延时服务详情{id}
-        publishDetail:apiPre+'course/publish/info/'
+        publishDetail:apiPre+'course/publish/info/',
+        //教学活动
+        activity: apiPre+'school/activity/page',
+        //教学活动详情
+        activityDetail: apiPre+'school/activity/detail/',
+        //教学签到类型
+        signType: apiPre+'school/activity/sign/type/combo',
+        //教学活动签到
+        activitySign: apiPre+'school/activity/sign',
+        qrSign:apiPre+'shcool/activity/sign/for/phone'
     },
     teacher:{
         //培训记录
