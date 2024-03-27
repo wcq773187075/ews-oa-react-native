@@ -6,7 +6,7 @@ import {
   View,
 } from 'react-native';
 import React, {useEffect, useState, useRef} from 'react';
-import MyDatePicker from '../../MyDatePicker';
+import MyDatePicker from './MyDatePicker';
 import SpliteLine from '../../SpliteLine';
 import OaPicker from '../../OaPicker';
 import OaPickerTree from '../../OaPickerTree';

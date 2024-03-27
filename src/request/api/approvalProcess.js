@@ -22,6 +22,10 @@ const Api =  {
     if(!formDefId && formId){
         return apiGet(Api.GetFromInfo+`?formId=${formId}`)
     }
+
+    if(formDefId && formId){
+        return apiGet(Api.GetFromInfo+`?formId=${formId}&formDefId=${formDefId}`)
+    }
 }
 
 /**

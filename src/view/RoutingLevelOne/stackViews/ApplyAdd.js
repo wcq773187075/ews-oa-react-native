@@ -998,7 +998,8 @@ export default function ApplyAdd({ navigation, route }) {
         id: res.data.data.id,
         taskId: res.data.data.taskId,
         backPath: 'Home',
-        showBtns: ['refuse', 'agree','revoke','urging']
+        showBtns: ['refuse', 'agree','revoke','urging','initiateAgain'],
+        pageType:'detail',
       })
     } else {
       Alert.alert('提示', res.data.msg, [

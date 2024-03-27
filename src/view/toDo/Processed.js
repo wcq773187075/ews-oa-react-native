@@ -128,6 +128,7 @@ const SendMe = ({ route, navigation }) => {
         category: 'hdqj',
         title: '请假申请',
         backPath: 'LeaveApplication',
+        pageType:'detail',
       })
     }} >
       <Item title={item} />
