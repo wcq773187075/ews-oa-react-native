@@ -1,7 +1,8 @@
 // 通用选择人员
 import {apiUpLoad,apiGet,apiPost} from '../../request/http';
 const Api =  {
-    TreeCombo : 'oa/user/department/treeCombo'
+    TreeCombo : 'oa/user/department/treeCombo',
+    deptCombo:'/oa/mobile/deptartment/children'
 }
 
 
@@ -12,3 +13,12 @@ export function oaUserTreeCombo() {
     return apiPost(Api.TreeCombo)
 }
 
+/**
+ * @description 获取部门树
+ */
+export function oaDeptTreeCombo(id){
+    return apiGet(Api.deptCombo,{id:id})
+}
+export function oaDeptTreeComboByTitle(title){
+    return apiGet(Api.deptCombo,{title:title})
+}

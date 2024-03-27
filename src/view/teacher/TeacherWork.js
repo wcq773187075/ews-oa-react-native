@@ -1,4 +1,4 @@
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import CalendarStrip from 'react-native-calendar-strip';
 import 'moment/locale/zh-cn'
@@ -6,30 +6,62 @@ import SpliteLine from '../component/SpliteLine';
 import { apiGet, apiPost } from '../../request/http';
 import Api from '../../request/api/Api';
 import { format } from 'date-fns';
+import Storage from '../../Storage';
+import NoData from '../component/NoData';
 
-const TearcherWork = ({ route }) => {
+const TearcherWork = ({ route,navigation }) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [day, setDay] = useState(0);
+  const [dataFlag, setDataFlag] = useState(true);
   const marks = []
-  const [dataObj, setDataObj] = useState({ mainTeacher: {}, assistant: {}, classSubjectTeacherList: [] });
   const [dataList, setDataList] = useState([]);
+  const [times,setTimes]=useState('');
+  const [data,setData]=useState([]);
   useEffect(() => {
-    var now =new Date();
-    fetchData(format(now, 'yyyy-MM-dd'), format(now, 'yyyy-MM-dd'));
-  }, []);
+    if(times!=''){
+      fetchData(times);
+    }
+    
+  }, [times]);
+  useEffect(() => {
+    if(times!=''){
+      fetchData(times);
+    }
+    
+  }, [route.params]);
 
-  const fetchData = (startTime, endTime) => {
-    let param={ page: 1, pageSize: 100, times: startTime + "~" + endTime }
+
+  const fetchData = async(times) => {
+    setDataList([])
+    let userInfo = await Storage.get('userInfo');
+    let param={teacherId:userInfo.id,times:times }
     console.log(param);
-    apiPost(Api.moralEdu.myWork, param).then((res) => {
+    apiPost(Api.teacher.course, param).then((res) => {
+      setSelectedDate(new Date())
+      let date=new Date().getDay()-1;
       if (res.data.success) {
-        var list=res.data.data.result
-        list.reverse();
+        console.log(res.data.data)
+        setData(res.data.data);
+        var list=res.data.data[0].data[date]
+        list.concat(res.data.data[1].data[date])
+        // list.reverse();
+        list=list.filter(e=>e.hasOwnProperty('teacherId'));
         setDataList(list)
       } else {
-        Alert.alert('提示', res.data.msg);
+        console.log(res.data)
+        Alert.alert('提示11', res.data.msg);
       }
     });
+  }
+  const fillDataList=(day)=>{
+    if(data.length>0){
+      var list=data[0].data[day]
+      list.concat(data[1].data[day])
+      // list.reverse();
+      list=list.filter(e=>e.hasOwnProperty('teacherId'));
+      console.log(list)
+      setDataList(list)
+    }
+    
   }
 
 
@@ -57,11 +89,23 @@ const TearcherWork = ({ route }) => {
         useIsoWeekday={true}
         onDateSelected={(date) => {
           setSelectedDate(date);
-          setDay(date.day() - 1)
-          fetchData(format(date.toLocaleString(), 'yyyy-MM-dd'), format(date.toLocaleString(), 'yyyy-MM-dd'));
+          // setDay(date.day() - 1)
+          // Alert.alert('dd',date.day()+"");
+          if(date.day()>0){
+            fillDataList(date.day()-1)
+          }else{
+            fillDataList(6)
+          }
+          
+         
         }}
         onWeekChanged={(start, end) => {
-          // Alert.alert('周',format(start.toLocaleString(),'yyyy-MM-dd')+"~"+JSON.stringify(end))
+          //  Alert.alert('周',format(start.toLocaleString(),'yyyy-MM-dd')+"~"+JSON.stringify(end))
+
+          let times =format(start.toLocaleString(), 'yyyy-MM-dd')+"~"+format(end.toLocaleString(), 'yyyy-MM-dd');
+          console.log(times)
+          setTimes(times)
+          //  fetchData(times);
 
 
         }}
@@ -73,20 +117,29 @@ const TearcherWork = ({ route }) => {
         <View style={[styles.container]}>
           {
             dataList.map((item, index) => {
-              if (item.startDate) {
-
-
+              // setDataFlag(true)
+              if (item.teacherId) {
+                // setDataFlag(false);
+                let status=new Date(item.dateTime+' '+item.startTime).getTime()>new Date().getTime();
                 return (<View key={index}>
                   <View style={{ backgroundColor: 'white' }}>
 
                     <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
-                      <Text style={[styles.icon,{color: item.status!='已完成'?'#FF7E00':'#007EFF',}]} >{'\ue605'}</Text>
-                      <Text style={{ color: '#7b7b7b', fontSize: 14 }}>{format(item.startDate,'HH:mm')}-{format(item.endDate,'HH:mm')}</Text>
+                      <Text style={[styles.icon,{color: status?'#FF7E00':'#007EFF',}]} >{'\ue605'}</Text>
+                      <Text style={{ color: '#7b7b7b', fontSize: 14 }}>{item.time}</Text>
                     </View>
 
-                    <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
-                      <Text style={[styles.label, { width: '25%', color: "#101010", fontSize: 16 }]}>{item.subject}</Text>
-                      <Text style={[styles.content]}>班级：{item.content}</Text>
+                    <View style={{ flexDirection: "row", alignItems: 'center',justifyContent:"space-between", height: 45 }}>
+                      <View style={{flexDirection:'row'}}>
+                        <Text style={{ width: '36%',color: "#101010", fontSize: 16,paddingLeft:20 }}>{item.subject}</Text>
+                      <Text style={styles.content}>班级：{item.className}</Text>
+                      </View>
+
+                      <View style={{paddingRight:10}}>
+                      {status&&<TouchableOpacity onPress={()=>{navigation.navigate('ChangeCourse',{item})}}
+                      ><Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 26, paddingRight: 10 }} >{'\ue692'}</Text></TouchableOpacity>}
+                      </View>
+                     
                     </View>
                     <SpliteLine style={styles.line} />
                   </View>
@@ -94,6 +147,9 @@ const TearcherWork = ({ route }) => {
                 </View>)
               }
             })
+          }
+          {
+            dataList.length==0&&<NoData></NoData>
           }
 
 
@@ -134,10 +190,6 @@ const styles = StyleSheet.create({
   line: {
     paddingLeft: 20,
     paddingRight: 20
-  },
-  label: {
-    paddingLeft: 47,
-    fontSize: 16,
   },
   content: {
     color: "#101010",
