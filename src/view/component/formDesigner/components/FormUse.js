@@ -118,10 +118,10 @@ export default FormUse = forwardRef((props, ref) => {
     handleRules(field.fieldDef, value);
   };
 
-  // 初始化select的options
+  // 初始化select的options,最后一定返回fieldDef，却别是是否有过修改
   const initSelectOptions = async fieldDef => {
     if (!fieldDef.customAttributes || fieldDef.customAttributes === '') {
-      return;
+      return fieldDef;
     }
 
     let _customAttributes =
@@ -190,6 +190,7 @@ export default FormUse = forwardRef((props, ref) => {
       return fieldDef;
       // return _customAttributes;
     }
+    return fieldDef;
 
   };
 

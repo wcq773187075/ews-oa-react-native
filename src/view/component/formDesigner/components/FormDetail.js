@@ -506,7 +506,7 @@ export default FormDetail = forwardRef((props, ref) => {
 // 初始化select的options
 const initSelectOptions = async fieldDef => {
   if (!fieldDef.customAttributes || fieldDef.customAttributes === '') {
-    return;
+    return fieldDef;
   }
 
   let _customAttributes =
@@ -575,6 +575,8 @@ const initSelectOptions = async fieldDef => {
     return fieldDef;
     // return _customAttributes;
   }
+
+  return fieldDef
 
 };
 

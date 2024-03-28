@@ -106,7 +106,7 @@ const FormUseItem = ({
     <View>
       <View style={[styles.background]}>
         <View style={[styles.label]}>
-          <View style={{marginRight: 30, flexDirection: 'row'}}>
+          <View style={{marginRight: 30, flexDirection: 'row',width:80}}>
             <Text style={styles.lableFont}>{label}</Text>
             <Text style={{color: 'red', width: 8}}>{require ? '*' : ''}</Text>
           </View>
