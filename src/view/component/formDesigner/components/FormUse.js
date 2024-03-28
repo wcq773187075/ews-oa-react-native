@@ -365,11 +365,13 @@ export default FormUse = forwardRef((props, ref) => {
             setTheFormData({...formData, [defItem.fieldDef.name]:value});
 
           } else {
+          if (defItem.value && !actionItm.value) {
 
-            handleFormFieldChange(actionItm.value ?? '', defItem);
             // 为了防止多次for循环仅执行最后一次的赋值
             formData[defItem.fieldDef.name] = value
             setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
+          }
+            handleFormFieldChange(actionItm.value ?? '', defItem);
           }
         }
         break;
@@ -741,7 +743,7 @@ export default FormUse = forwardRef((props, ref) => {
     <View>
       <TouchableOpacity
         onPress={() => {
-          console.log(JSON.stringify(optionsConfigs));
+          console.log(JSON.stringify(formData));
         }}>
         <Text>打印</Text>
       </TouchableOpacity>
