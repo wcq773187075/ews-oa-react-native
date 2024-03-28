@@ -8,14 +8,12 @@ import { getPosition } from '../../../../../request/api/position';
 import Api from '../../../../../request/api/Api';
 import SpliteLine from '../../../../component/SpliteLine';
 import DetailItem from '../../../../component/DetailItem';
-import { apiGet, apiPost } from '../../../../../request/http';
-import { useFocusEffect } from '@react-navigation/native';
+import { apiGet } from '../../../../../request/http';
 
 const TechActivityDetail =(props)=>{
-  
   const [ifShow,setIfShow] = useState(false);
   const [resultData, setResultData] = useState({})
-  const activityId = props.route.params.id
+  const [activityId, setActivityId] = useState(props.route.params.id)
   const navigation =props.navigation;
 
 
@@ -33,10 +31,10 @@ const TechActivityDetail =(props)=>{
       return;
     }
     await getUserInfo()
-    console.log('----------------'+Api.edu.qrSign+"?id="+id+"&userId="+userId)
     apiGet(Api.edu.qrSign+"?id="+id+"&userId="+userId).then(res=>{
       if(res.data.success) {
         setIfShow(false)
+        props.route.params.data=null;
         Toast.info("完成签到")
       }
     })
@@ -60,12 +58,9 @@ const TechActivityDetail =(props)=>{
   }, [ifShow])
   const requestInfo=()=>{
     const url = Api.edu.activityDetail;
-    
+    console.log('000000000000000000'+activityId)
     apiGet(url + activityId).then((res)=>{
         const obj = res.data.data;
-        obj.htmlContent = {
-            html:JSON.stringify(obj.detailInfo)
-        }
         let users = [];
         users = obj.persons;
         let signs = users.filter(user => '1'===user.signResult) 
