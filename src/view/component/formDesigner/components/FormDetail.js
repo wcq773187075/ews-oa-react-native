@@ -8,6 +8,7 @@ import {apiGet} from '../../../../request/http';
 import DetailItem from './DetailItem';
 import UploadFileView from './UploadFileView';
 import { getFormatChinese } from '../../../../utils';
+const optionsConfigs= []
 
 // 动态组件
 export default FormDetail = forwardRef((props, ref) => {
@@ -69,7 +70,7 @@ export default FormDetail = forwardRef((props, ref) => {
         children = 'children';
       }
       let result = convertTreeToMap(
-        customAttributes.options,
+        item.fieldDef.options,
         label,
         value,
         children,
@@ -83,7 +84,72 @@ export default FormDetail = forwardRef((props, ref) => {
     }
     return item.value || '';
   };
+   // 替换请求回来的Option字段
+   const replaceOptionField = (_customAttributes,resDataData)=>{
+    // 如果有替换字段
+    if(_customAttributes.dynamicConfig.value&&_customAttributes.dynamicConfig.label&&_customAttributes.dynamicConfig.children){
 
+      // 递归函数，遍历并替换节点字段
+        const replaceFields = (node) => {
+          return {
+            ...node,
+            name: node[_customAttributes.dynamicConfig.label], // 替换为 name 字段
+            id: node[_customAttributes.dynamicConfig.value], // 替换为 id 字段
+            children:node[_customAttributes.dynamicConfig.children]? node[_customAttributes.dynamicConfig.children].map(replaceFields):null, // 递归替换子节点的字段
+          };
+        }
+        // 如果是树结构的数据，我这边需要name id children  分别对应label value children
+        if(_customAttributes.dynamicConfig.hasTree == true){
+          resDataData =resDataData.map(replaceFields)
+
+        }else{
+          resDataData.forEach(item=>{
+            item.name = item[_customAttributes.dynamicConfig.label]
+            item.value = item[_customAttributes.dynamicConfig.value]
+            item.children = item[_customAttributes.dynamicConfig.children]
+          })
+        }
+    }
+
+    return resDataData
+  }
+  const getHasParamFieldOptions = async(optionsConfig, field) => {
+
+    const cacheOptionsConfig = JSON.parse(JSON.stringify(optionsConfig));
+    delete cacheOptionsConfig.baseUrl;
+    delete cacheOptionsConfig.code;
+    delete cacheOptionsConfig.url;
+    let flag = false;
+    let reqData = {};
+    const keys = Object.keys(cacheOptionsConfig);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      if (cacheOptionsConfig[key].required && !cacheOptionsConfig[key].value) {
+        flag = true;
+      }
+      if (flag) {
+        return field.fieldDef; // 终止循环
+      }
+      reqData[key] = cacheOptionsConfig[key].value;
+    }
+
+    let params = '?'+ keys.map(key=>{
+      return key+'='+reqData[key]+'&&'
+    })
+    let url = optionsConfig.baseUrl.substring(1) + params
+
+    const res = await apiGet(url,{params:{...reqData}});
+        if (res.data.success) {
+          let _customAttributes = typeof field.fieldDef.customAttributes == 'string'
+            ? JSON.parse(field.fieldDef.customAttributes)
+            : field.fieldDef.customAttributes;
+          field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
+        } else {
+          field.fieldDef.options = [];
+        }
+    return field.fieldDef
+  };
   //   根据配置规则进行初始化
   const handleRules = (componentConfig, value) => {
     // 判断customAttributes
@@ -117,9 +183,10 @@ export default FormDetail = forwardRef((props, ref) => {
             if (withItem.type) {
               withItem.target.forEach(code => {
                 setFieldItemValueByType(
+                  componentConfig.code,
                   code,
                   withItem,
-                  props.formConfig.fields,
+                  formConfig.fields,
                   value,
                 );
               });
@@ -134,9 +201,10 @@ export default FormDetail = forwardRef((props, ref) => {
             if (otherItem.type) {
               otherItem.target.forEach(code => {
                 setFieldItemValueByType(
+                  componentConfig.code,
                   code,
                   otherItem,
-                  props.formConfig.fields,
+                  formConfig.fields,
                   value,
                 );
               });
@@ -276,17 +344,21 @@ export default FormDetail = forwardRef((props, ref) => {
     field.value = value;
     handleRules(field.fieldDef, value);
   };
-  const setFieldItemValueByType = async (code, actionItm, fields, value) => {
+  const setFieldItemValueByType = async (parentCode,code, actionItm, fields, value) => {
+    
     // 先通过code找到这个定义字段
     const defItem = getFieldByCode(fields, code);
     if (!defItem) {
       // 找不到直接return
       return;
     }
+
+    
+   
     // 如果找到了是分栏布局
     if (defItem.fieldDef.fieldType.type === 'ColumnLayout') {
       defItem.fieldDef.children.forEach(item => {
-        setFieldItemValueByType(item.code, actionItm, defItem.children, value);
+        setFieldItemValueByType(parentCode,item.code, actionItm, defItem.children, value);
       });
     }
     switch (actionItm.type) {
@@ -313,135 +385,198 @@ export default FormDetail = forwardRef((props, ref) => {
             }
             const value = getValueBykey(targetField, actionItm.value);
             handleFormFieldChange(value, defItem);
+
           } else {
+
             handleFormFieldChange(actionItm.value ?? '', defItem);
           }
         }
         break;
       case 'SetOptions':
+
         // 如果不是select类型，不处理
         if (defItem.fieldDef.fieldType.type !== 'Select') {
           return;
         }
         // 是select类型,先判断CustomAttributes
         if (defItem.fieldDef.customAttributes != '') {
-          const customAttributes =
-            typeof defItem.fieldDef.customAttributes == 'string'
-              ? JSON.parse(defItem.fieldDef.customAttributes)
-              : defItem.fieldDef.customAttributes;
-          if (!customAttributes) {
-            return;
+          const customAttributes = typeof defItem.fieldDef.customAttributes == 'string'?JSON.parse(defItem.fieldDef.customAttributes):defItem.fieldDef.customAttributes
+          if(!customAttributes){
+            return
           }
           if (customAttributes.optionsType !== 'Dynamic') {
             // 如果不是动态的，return
             return;
           }
-          // 如果是动态的，将value放到optionsParam上
-          customAttributes.dynamicConfig.paramValue = value;
-          defItem.fieldDef.customAttributes = JSON.stringify(customAttributes);
-          defItem.fieldDef.customAttributes = await initSelectOptions(
-            defItem.fieldDef,
-          );
+
+          if(!customAttributes.dynamicConfig.paramType){
+            // 如果是动态的，将value放到optionsParam上
+            // customAttributes.dynamicConfig.paramValue = value;
+            // defItem.fieldDef.customAttributes = JSON.stringify(customAttributes);
+            defItem.fieldDef = await initSelectOptions(
+              defItem.fieldDef,
+            );
+
+          }else{
+
+            // 通过parentCode来查是哪个字段进行了变更
+            const parentField = getFieldByCode(fields, parentCode);
+            // 通过code在optionsConfigs找到这个配置
+            const optionsConfig = optionsConfigs.find(
+              (item) => item.code === code
+            );
+            // console.log(2,JSON.stringify(optionsConfigs),parentField);
+            if (!parentField || !optionsConfig) {
+              // 找不到直接return
+              return;
+            }
+            // 如果找到进行value的修改
+            optionsConfig[parentField.fieldDef.name].value = value;
+            // 获取有参数的下拉框的options
+            defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
+          }
+        
+
+          
         }
 
         break;
       default:
         break;
     }
+    
     // 把最新的数据渲染上
-    let formConfigFields = [];
-    let formConfigs = JSON.parse(JSON.stringify(formConfig));
-    if (formConfigs.fields && formConfigs.fields.length) {
-      formConfigs.fields.forEach(item => {
-        if (item.fieldDef.id == defItem.fieldDef.id) {
-          formConfigFields.push(JSON.parse(JSON.stringify(defItem)));
-        } else {
-          formConfigFields.push(item);
+    let formConfigFields = []
+    let formConfigs = JSON.parse(JSON.stringify(formConfig))
+    if(formConfigs.fields && formConfigs.fields.length){
+      formConfigs.fields.forEach(item=>{
+        
+        if(item.fieldDef.id == defItem.fieldDef.id){
+          formConfigFields.push(JSON.parse(JSON.stringify(defItem)))
+        }else{
+          formConfigFields.push(item)
         }
-      });
+      })
     }
-    formConfigs.fields = formConfigFields;
-    if (formConfigs.fields.length) {
+
+    formConfigs.fields = formConfigFields
+    if(formConfigs.fields.length){
       // 先同步把最新的数据覆盖上（不会响应式）
-      formConfig.fields = formConfigs.fields;
+      formConfig.fields = formConfigs.fields
+
       // 再响应式更新数据
       setFormConfig(prevConfig => ({
-        ...formConfigs,
+        ...formConfigs
       }));
     }
   };
-
-  // 初始化select的options
-  const initSelectOptions = async fieldDef => {
-    if (!fieldDef.customAttributes || fieldDef.customAttributes === '') {
-      return;
+  function parseUrlToFormat(url, fieldDef) {
+    // 提取 URL 中的路径和查询参数部分
+    const urlParts = url.split("?");
+    const baseUrl = urlParts[0];
+    const queryParams = urlParts[1]
+      ? urlParts[1].split("&").map((param) => param.split("=")[1].trim())
+      : [];
+    // 初始化目标格式对象
+    const parsedFormat = {
+      code: fieldDef.code,
+      url,
+      baseUrl: baseUrl,
+    };
+    // 解析查询参数
+    queryParams.forEach((param) => {
+      const [required, dataIndex, key] = param
+        .replace("${", "")
+        .replace("}", "")
+        .split("_");
+      parsedFormat[key] = {
+        required: required === "R",
+        dataIndex,
+        value: undefined,
+        label: key,
+      };
+    });
+    const findData = optionsConfigs.find(
+      (item) => item.code === fieldDef.code
+    );
+    if (!findData) {
+      optionsConfigs.push(parsedFormat);
     }
+  }
+// 初始化select的options
+const initSelectOptions = async fieldDef => {
+  if (!fieldDef.customAttributes || fieldDef.customAttributes === '') {
+    return;
+  }
 
-    let _customAttributes =
-      typeof fieldDef.customAttributes == 'string'
-        ? JSON.parse(fieldDef.customAttributes)
-        : fieldDef.customAttributes;
+  let _customAttributes =
+    typeof fieldDef.customAttributes == 'string'
+      ? JSON.parse(fieldDef.customAttributes)
+      : fieldDef.customAttributes;
 
+  // 说明是select组件且是字典或远程数据
+  if (_customAttributes.optionsType && _customAttributes.optionsType !== '') {
     // 说明是select组件且是字典或远程数据
-    if (_customAttributes.optionsType && _customAttributes.optionsType !== '') {
-      // 说明是select组件且是字典或远程数据
-      if (
-        _customAttributes.optionsType === 'Dict' &&
-        _customAttributes.optionsParam
-      ) {
-
-        const res = await getDictValueList([_customAttributes.optionsParam]);
-        if (res) {
-          _customAttributes.options = res[_customAttributes.optionsParam];
-        } else {
-          Toast.error('数据获取失败，请刷新重试或联系管理员');
-        }
-      } else if (
-        _customAttributes.optionsParam &&
-        _customAttributes.optionsType === 'Dynamic'
-      ) {
-        let url = '';
-        if (
-          _customAttributes.dynamicConfig.hasParam &&
-          (_customAttributes.dynamicConfig.paramValue === '' ||
-            _customAttributes.dynamicConfig.paramValue === undefined ||
-            _customAttributes.dynamicConfig.paramValue === null)
-        ) {
-          return;
-        }
-        url = _customAttributes.dynamicConfig.hasParam
-          ? _customAttributes.optionsParam +
-            _customAttributes.dynamicConfig.paramValue
-          : _customAttributes.optionsParam;
-        const res = await apiGet(url.substring(1));
-        if (res.data.success) {
-          if (res.data.data && res.data.data.length) {
-            if (
-              _customAttributes.dynamicConfig.value &&
-              _customAttributes.dynamicConfig.label &&
-              _customAttributes.dynamicConfig.children
-            ) {
-              res.data.data.forEach(item => {
-                item.name = item[_customAttributes.dynamicConfig.label];
-                item.value = item[_customAttributes.dynamicConfig.value];
-                item.children = item[_customAttributes.dynamicConfig.children];
-              });
-            }
-          }
-          _customAttributes.options = res.data.data;
-        }
-      } else if (_customAttributes.optionsType === 'Static') {
-        // 下一步处理过了，这里就不处理了
-        // _customAttributes.options = _customAttributes.options.map(item => {
-        //   return {
-        //     name: item.label,
-        //     value: item._value,
-        //   };
-        // });
+    if (
+      _customAttributes.optionsType === 'Dict' &&
+      _customAttributes.optionsParam
+    ) {
+      const res = await getDictValueList([_customAttributes.optionsParam]);
+      if (res) {
+        fieldDef.options = res[_customAttributes.optionsParam];
+      } else {
+        fieldDef.options = [];
+        Toast.error('数据获取失败，请刷新重试或联系管理员');
       }
-      return _customAttributes;
+    } else if (
+      _customAttributes.optionsParam &&
+      _customAttributes.optionsType === 'Dynamic'
+    ) {
+  if (!_customAttributes.dynamicConfig.paramType) {
+
+
+        let url = _customAttributes.optionsParam;
+        // if (
+        //   _customAttributes.dynamicConfig.hasParam &&
+        //   !!_customAttributes.dynamicConfig.paramValue
+        // ) {
+        //   url = url + _customAttributes.dynamicConfig.paramValue;
+        // }
+      const res = await apiGet(url.substring(1));
+      if (res.data.success) {
+        if(res.data.data &&res.data.data.length ){
+         res.data.data = replaceOptionField(_customAttributes,res.data.data)
+
+        }
+      fieldDef.options = res.data.data;
+
+      }else{
+      fieldDef.options = [];
+
+      }
+
+    }else{
+      // 如果需要参数，进行处理;//这一步会把数据放到中间变量optionsConfigs里，后续处理规则时使用
+      parseUrlToFormat(_customAttributes.optionsParam, fieldDef);
     }
-  };
+      
+
+    } else if (_customAttributes.optionsType === 'Static') {
+      _customAttributes.options = _customAttributes.options.map(item => {
+        return {
+          name: item.label,
+          value: item._value,
+        };
+      });
+      fieldDef.options = _customAttributes.options;
+
+    }
+
+    return fieldDef;
+    // return _customAttributes;
+  }
+
+};
 
   //   表单的数据
   const [formData, setFormData] = useState({});
@@ -486,7 +621,7 @@ export default FormDetail = forwardRef((props, ref) => {
               field.fieldDef.customAttributes &&
               field.fieldDef.customAttributes !== ''
             ) {
-              field.fieldDef.customAttributes = await initSelectOptions(
+              field.fieldDef = await initSelectOptions(
                 field.fieldDef,
               );
             }
@@ -500,7 +635,7 @@ export default FormDetail = forwardRef((props, ref) => {
               await Promise.all(
                 field.children.map(async item => {
                   if (item.fieldDef.customAttributes) {
-                    item.fieldDef.customAttributes = await initSelectOptions(
+                    item.fieldDef = await initSelectOptions(
                       item.fieldDef,
                     );
                   }
@@ -622,6 +757,7 @@ export default FormDetail = forwardRef((props, ref) => {
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
+        {/* <TouchableOpacity onPress={()=>{console.log(JSON.stringify(formConfig.fields));}}><Text>打印</Text></TouchableOpacity> */}
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {

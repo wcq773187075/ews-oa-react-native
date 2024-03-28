@@ -49,7 +49,6 @@ const FormUseItem = ({
         }
       }
     }
-    console.log('双向绑定了',data);
   }, [data]);
 
 
