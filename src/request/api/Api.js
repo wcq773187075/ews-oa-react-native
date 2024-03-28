@@ -194,7 +194,7 @@ export default Api = {
         signType: apiPre+'school/activity/sign/type/combo',
         //教学活动签到
         activitySign: apiPre+'school/activity/sign',
-        qrSign:apiPre+'shcool/activity/sign/for/phone'
+        qrSign:apiPre+'school/activity/sign/for/phone'
     },
     teacher:{
         //培训记录

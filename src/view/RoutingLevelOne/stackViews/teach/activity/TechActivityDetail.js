@@ -21,18 +21,22 @@ const TechActivityDetail =(props)=>{
 
   let userId = '';
   let signTypeList = []
-  useFocusEffect(
-    React.useCallback(() => {
-      if(props.route.params&&props.route.params.data&&props.route.params.data.value){
-        qrCodeSign();
-      }    
-      // 返回一个清理函数，这里不需要所以返回空函数
-      return () => { };
-    }, [])
-  )
-  const qrCodeSign=()=>{
-    apiGet(Api.edu.qrSign).then(res=>{
+  useEffect(()=>{
+    if(props.route.params&&props.route.params.data&&props.route.params.data.value){
+      qrCodeSign(props.route.params.data.value);
+    }    
+
+  }, [props.route])
+  const qrCodeSign=async(id)=>{
+    if(id!=resultData.id){
+      Toast.error("非该活动")
+      return;
+    }
+    await getUserInfo()
+    console.log('----------------'+Api.edu.qrSign+"?id="+id+"&userId="+userId)
+    apiGet(Api.edu.qrSign+"?id="+id+"&userId="+userId).then(res=>{
       if(res.data.success) {
+        setIfShow(false)
         Toast.info("完成签到")
       }
     })

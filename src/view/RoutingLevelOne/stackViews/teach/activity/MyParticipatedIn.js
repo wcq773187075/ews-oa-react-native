@@ -14,7 +14,7 @@ const Item = ({ title }) => {
   }
   return (
     <View style={styles.item}>
-      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.titel}</Text>
+      <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
       
       <View style={styles.view}>
         <Text style={styles.word} numberOfLines={1} ellipsizeMode='tail'>活动地点：{title.address}</Text>
