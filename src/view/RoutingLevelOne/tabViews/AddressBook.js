@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
-import { useNavigation } from '@react-navigation/native';
 import { Image } from 'react-native-animatable'
 import NoData from '../../component/NoData'
 

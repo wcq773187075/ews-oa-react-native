@@ -312,13 +312,13 @@ const Table = ({config, onChange = () => {}}) => {
         </View>
       )}
 
-<TouchableOpacity
+{/* <TouchableOpacity
             onPress={() => {
               console.log('tableData',JSON.stringify(tableData));
               console.log('tableRow',JSON.stringify(tableRow));
             }}>
             <Text style={{color: '#007cf6', fontSize: 16}}>打印</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
 
       {/* 选择弹窗 */}
       <Modal

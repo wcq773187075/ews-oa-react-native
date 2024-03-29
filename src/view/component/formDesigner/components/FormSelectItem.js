@@ -110,6 +110,26 @@ const FormUseItem = ({
             <Text style={styles.lableFont}>{label}</Text>
             <Text style={{color: 'red', width: 8}}>{require ? '*' : ''}</Text>
           </View>
+          {type == 'SelectSingleChoice' && (
+            <View style={[styles.picker]}>
+              <View style={{flex: 1}}>
+                <OaPicker
+                  disabled={disabled}
+                  value={data}
+                  items={items}
+                  onChangeText={onChangeText}
+                  placeholder={'请选择'}
+                  position="left"
+                  showIcon={false}
+                  showRightIcon={true}
+                  style={{
+                    paddingLeft: 15,
+                    paddingVertical: 5,
+                    flex: 1,
+                  }}></OaPicker>
+              </View>
+            </View>
+          )}
           {type == 'Select' && (
             <View style={[styles.picker]}>
               <View style={{flex: 1}}>

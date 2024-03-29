@@ -196,6 +196,7 @@ import JPush from 'jpush-react-native';
 import ChangeCourse from './src/view/teacher/ChangeCourse';
 import TechActivityDetail from './src/view/RoutingLevelOne/stackViews/teach/activity/TechActivityDetail';
 import TechActivityPeople from './src/view/RoutingLevelOne/stackViews/teach/activity/TechActivityPeople';
+import DocumentSearch from './src/view/RoutingLevelOne/tabViews/DocumentSearch';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1644,11 +1645,11 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    // navigation.navigate('ApplyAdd', {
-                    //   category: 'xjsq',
-                    //   title: '学籍申请',
-                    //   backPath: 'MyInitiatedSchoolStatusApplyTab'
-                    // });
+                    navigation.navigate('ApplyAdd', {
+                      category: 'jspx',
+                      title: '教师培训',
+                      backPath: 'MyInitiatedSchoolStatusApplyTab'
+                    });
                   }}
 
                 ><Text style={styles.rightFont}>申请</Text>
@@ -1663,11 +1664,11 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    // navigation.navigate('ApplyAdd', {
-                    //   category: 'xjsq',
-                    //   title: '学籍申请',
-                    //   backPath: 'MyInitiatedSchoolStatusApplyTab'
-                    // });
+                    navigation.navigate('ApplyAdd', {
+                      category: 'cgsb',
+                      title: '成果上报',
+                      backPath: 'MyInitiatedSchoolStatusApplyTab'
+                    });
                   }}
                 ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
@@ -1693,6 +1694,13 @@ function App() {
             name="ChangeCourse"
             component={ChangeCourse}
             options={{ title: '课程调换'}}></Stack.Screen>
+
+<Stack.Screen
+            name="DocumentSearch"
+            component={DocumentSearch}
+            options={{ title: '文档搜索'}}></Stack.Screen>
+
+
 
 
 

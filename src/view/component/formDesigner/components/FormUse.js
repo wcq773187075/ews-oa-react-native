@@ -629,8 +629,17 @@ export default FormUse = forwardRef((props, ref) => {
     let type = fieldDef.fieldType.type
     if(type == 'Select'){
       let customAttributes = typeof fieldDef.customAttributes == 'string'?JSON.parse(fieldDef.customAttributes):fieldDef.customAttributes
+      let attributes = typeof fieldDef.attributes == 'string'?JSON.parse(fieldDef.attributes):fieldDef.attributes
+      
       if(customAttributes&&customAttributes.dynamicConfig&&customAttributes.dynamicConfig.hasTree == true){
+        // 树选择
         type = 'SelectTree'
+      }else if(attributes&&attributes.hasMultiple == true){
+        // 多选
+        type = 'Select'
+      }else {
+        // 单选
+        type = 'SelectSingleChoice'
       }
     }
 
@@ -773,7 +782,8 @@ export default FormUse = forwardRef((props, ref) => {
                         rightLabel={
                           JSON.parse(itemC.fieldDef.attributes).afterText
                         }
-                        type={itemC.fieldDef.fieldType.type}
+                        type={getItemType(itemC.fieldDef)}
+
                         require={JSON.parse(itemC.fieldDef.attributes).required}
                         spliteLine={true}
                         onChangeText={text => {

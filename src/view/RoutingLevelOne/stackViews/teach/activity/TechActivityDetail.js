@@ -35,7 +35,7 @@ const TechActivityDetail =(props)=>{
       if(res.data.success) {
         setIfShow(false)
         props.route.params.data=null;
-        Toast.info("完成签到")
+        Toast.info("签到成功")
       }
     })
   }
