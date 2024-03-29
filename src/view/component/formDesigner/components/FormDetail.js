@@ -68,9 +68,10 @@ export default FormDetail = forwardRef((props, ref) => {
         value = customAttributes.dynamicConfig.value;
         children = customAttributes.dynamicConfig.children;
       } else if (customAttributes.optionsType === 'Static') {
-        label = 'label';
-        value = '_value';
-        children = 'children';
+        // 这里不用处理了，进入页面时处理过
+        // label = 'label';
+        // value = '_value';
+        // children = 'children';
       }
       let result = convertTreeToMap(
         item.fieldDef.options,
@@ -80,6 +81,12 @@ export default FormDetail = forwardRef((props, ref) => {
       );
       if(!item.value){
         return
+      }
+      if (customAttributes.optionsType === 'Static') {
+      console.log('result',item.fieldDef.options);
+      console.log('label',label);
+      console.log('value',value);
+      console.log('result',result);
       }
       let keys = attributes.hasMultiple ? JSON.parse(item.value): [item.value];
       let resultArray = keys.map(key => result[key]);
@@ -806,8 +813,7 @@ const initSelectOptions = async fieldDef => {
 
     return (
       <View style={{marginBottom:10}}>
-        {/* <TouchableOpacity onPress={()=>{
-          }}><Text>打印</Text></TouchableOpacity> */}
+        
 
         {
           tableData.map((item,index)=>{
@@ -834,7 +840,9 @@ const initSelectOptions = async fieldDef => {
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
-        {/* <TouchableOpacity onPress={()=>{console.log(JSON.stringify(formConfig.fields));}}><Text>打印</Text></TouchableOpacity> */}
+        <TouchableOpacity onPress={()=>{
+          console.log(JSON.stringify(formConfig));
+          }}><Text>打印</Text></TouchableOpacity>
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {
