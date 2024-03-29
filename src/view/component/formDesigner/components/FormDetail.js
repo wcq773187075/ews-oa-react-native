@@ -26,7 +26,10 @@ export default FormDetail = forwardRef((props, ref) => {
   const convertTreeToMap = (tree, label, value, children) => {
     let result = {};
     function traverse(node, label, value, children) {
+     
+
       result[node[value]] = node[label];
+
       if (node[children] && node[children].length > 0) {
         node[children].forEach(child => {
           traverse(child, label, value, children);
@@ -632,7 +635,7 @@ const initSelectOptions = async fieldDef => {
         // 2、配置分栏里的
         let result = [];
         for (let field of formConfigs.fields) {
-          if (field.fieldDef.fieldType.type === 'ColumnLayout') {
+          // if (field.fieldDef.fieldType.type === 'ColumnLayout') {
             if (field.children && field.children.length > 0) {
               await Promise.all(
                 field.children.map(async item => {
@@ -644,7 +647,7 @@ const initSelectOptions = async fieldDef => {
                 }),
               );
             }
-          }
+          // }
           result.push(JSON.parse(JSON.stringify(field)));
         }
         formConfigs.fields = result;
@@ -726,14 +729,86 @@ const initSelectOptions = async fieldDef => {
       //  "[{\"uid\":\"dJIJvNkk\",\"propertyName\":\"10\",\"propertyModel\":\"11\",\"count\":\"12\",\"unit\":\"13\"}]"
       if(field.value && JSON.parse(field.value).length){
         const data = JSON.parse(field.value)
+        // 在这里处理选择框回显
+        // 1、先拿到选择框和字段和options
+        // [{name:'Select8853088138667',options:[{name:'事假',value:'1'}]}]
+        const selectNameOptions = []
+        if(field.children && field.children.length){
+          field.children.forEach(item=>{
+            if(item.fieldDef.fieldType.type == 'Select'){
+              selectNameOptions.push({
+                name:item.fieldDef.name,
+                options:item.fieldDef.options,
+                customAttributes:item.fieldDef.customAttributes,
+                attributes:item.fieldDef.attributes,
+              })
+            }
+          })
+        }
+        //2、 拿data里的数据循环，给字选择组件的字段回显数据
+        data.forEach(rowItem=>{
+          selectNameOptions.forEach(selectNameOptionsItem=>{
+            // 找到每一行里的选择字段，并给这个字段的值回显
+            rowItem[selectNameOptionsItem.name] = getSelectLabel(selectNameOptionsItem.customAttributes,selectNameOptionsItem.attributes,selectNameOptionsItem.options,rowItem[selectNameOptionsItem.name])
+         
+          })
+
+        })
+
         setTableData(data)
       }
 
 
 
     },[field])
+
+    const getSelectLabel = (customAttributess,attributess,options,values)=>{
+      // 如果是select，
+     
+        const customAttributes =
+          typeof customAttributess == 'string'
+            ? JSON.parse(customAttributess)
+            : customAttributess;
+
+      const attributes = typeof attributess == 'string'
+      ? JSON.parse(attributess)
+      : attributess;
+        
+        if (!customAttributes) {
+          return;
+        }
+        let label = 'name';
+        let value = 'value';
+        let children = 'children';
+        if (customAttributes.optionsType === 'Dynamic') {
+          label = customAttributes.dynamicConfig.label;
+          value = customAttributes.dynamicConfig.value;
+          children = customAttributes.dynamicConfig.children;
+        } else if (customAttributes.optionsType === 'Static') {
+          label = 'label';
+          value = '_value';
+          children = 'children';
+        }
+        let result = convertTreeToMap(
+          options,
+          label,
+          value,
+          children,
+        );
+ 
+        if(!values){
+          return
+        }
+        let keys = attributes.hasMultiple ? JSON.parse(values): [values];
+        let resultArray = keys.map(key => result[key]);
+        return resultArray.join(',') || '';
+    }
+
     return (
       <View style={{marginBottom:10}}>
+        {/* <TouchableOpacity onPress={()=>{
+          }}><Text>打印</Text></TouchableOpacity> */}
+
         {
           tableData.map((item,index)=>{
             return <View key={index}>

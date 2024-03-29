@@ -701,7 +701,7 @@ export default FormUse = forwardRef((props, ref) => {
         // 2、配置分栏里的
         let result = [];
         for (let field of formConfigs.fields) {
-          if (field.fieldDef.fieldType.type === 'ColumnLayout') {
+          // if (field.fieldDef.fieldType.type === 'ColumnLayout') {
             if (field.children && field.children.length > 0) {
               await Promise.all(
                 field.children.map(async item => {
@@ -714,7 +714,7 @@ export default FormUse = forwardRef((props, ref) => {
                 }),
               );
             }
-          }
+          // }
            
           result.push(JSON.parse(JSON.stringify(field)));
 
@@ -744,7 +744,7 @@ export default FormUse = forwardRef((props, ref) => {
     <View>
       <TouchableOpacity
         onPress={() => {
-          console.log(JSON.stringify(formData));
+          console.log(JSON.stringify(formConfig));
         }}>
         <Text>打印</Text>
       </TouchableOpacity>

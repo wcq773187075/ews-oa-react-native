@@ -200,6 +200,16 @@ const Table = ({config, onChange = () => {}}) => {
     setTableRow([...preData]);
   };
 
+    // 获取选择组件的可选值
+    const getSelectOptions = (item)=>{
+      let options = []
+     
+      if(item.fieldDef.options){
+        options =item.fieldDef.options
+      }
+      return options
+    }
+
   return (
     <View style={{flexDirection: 'column',flex:1}}>
       <View>
@@ -243,16 +253,7 @@ const Table = ({config, onChange = () => {}}) => {
                         JSON.parse(itemC.fieldDef.attributes).hasMultiple
                       }
                       items={
-                        itemC.fieldDef.customAttributes
-                          ? JSON.parse(
-                              JSON.stringify(itemC.fieldDef.customAttributes),
-                            ).options
-                            ? JSON.parse(
-                                JSON.stringify(itemC.fieldDef.customAttributes),
-                              ).options
-                            : JSON.parse(itemC.fieldDef.customAttributes)
-                                .options
-                          : {}
+                        getSelectOptions(itemC)
                       }
                       label={itemC.fieldDef.title}
                       placeholder={itemC.fieldDef.placeholder}
