@@ -37,6 +37,7 @@ export default Api = {
         noticeInfo: apiPre + 'notice/detail/'
     },
     appVersion: apiPre + 'app_info/current_version',
+    document: apiPre + 'mobile/file/list',
     flow: {
         //我的申请
         myProcess: 'flow/processInstance/myProcess?hasVars=true'
