@@ -6,11 +6,8 @@ import ClassFormItem from '../moralEdu/component/ClassFormItem'
 import SpliteLine from '../component/SpliteLine'
 import { format } from 'date-fns'
 import { useFocusEffect } from '@react-navigation/native'
-import ScanScreen from '../component/qrCode/ScanScreen'
-import { tr } from 'date-fns/locale'
 const TabTeacher = ({ route, navigation }) => {
     const [teacherInfo, setTeacherInfo] = useState({ basicInfo: {}, resume: [] });
-    const [isQrcode,setIsQrCode] =useState(false);
     useFocusEffect(
         React.useCallback(() => {
           getInfo(route.params.id);
@@ -26,22 +23,12 @@ const TabTeacher = ({ route, navigation }) => {
         let res = await apiGet(url)
         console.log(res.data)
         if (res.data.success) {
-            console.log('用户信息：', res.data.data)
             let infoData = res.data.data
             setTeacherInfo(infoData)
         } else {
             Alert.alert("提示", res.data.msg);
         }
     }
-    // // 所用到的字典
-    // const [dictList, setDictList] = useState([]);
-    // const getDict = async () => {
-    //     //职位、人员类型、性别、 民族、党务职位
-    //     const dicts = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
-    //     setDictList(dicts);
-    // }
-
-    // if(isQrcode){return(<ScanScreen></ScanScreen>)}
     return (
         <View style={{ flex: 1 }}>
             <ScrollView>
@@ -52,12 +39,6 @@ const TabTeacher = ({ route, navigation }) => {
                     </TouchableOpacity>
 
                 </View>
-                <TouchableOpacity onPress={()=>{
-        navigation.navigate('ScanScreen');
-        setIsQrCode(true)
-       }}>
-        <Text>扫码</Text>
-       </TouchableOpacity>
                 <ClassFormItem label="手机号" content={teacherInfo.basicInfo.phone} type='phone' />
                 <ClassFormItem label="性别" content={teacherInfo.basicInfo.sex} />
                 <ClassFormItem label="出生日期" content={teacherInfo.basicInfo.birthDay ? format(teacherInfo.basicInfo.birthDay, 'yyyy-MM-dd') : ''} />
