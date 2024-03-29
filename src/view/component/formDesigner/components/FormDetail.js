@@ -480,32 +480,32 @@ export default FormDetail = forwardRef((props, ref) => {
       }));
     }
   };
-  function parseUrlToFormat(url, fieldDef) {
+  function parseUrlToFormat(customAttributes, fieldDef) {
+    if(!customAttributes.dynamicConfig){
+      return
+    }
     // 提取 URL 中的路径和查询参数部分
-    const urlParts = url.split("?");
-    const baseUrl = urlParts[0];
-    const queryParams = urlParts[1]
-      ? urlParts[1].split("&").map((param) => param.split("=")[1].trim())
-      : [];
+    const urlParts =  customAttributes.optionsParam;
+    const baseUrl =  customAttributes.optionsParam;
     // 初始化目标格式对象
     const parsedFormat = {
       code: fieldDef.code,
-      url,
+      url:urlParts,
       baseUrl: baseUrl,
     };
     // 解析查询参数
-    queryParams.forEach((param) => {
-      const [required, dataIndex, key] = param
-        .replace("${", "")
-        .replace("}", "")
-        .split("_");
-      parsedFormat[key] = {
-        required: required === "R",
-        dataIndex,
-        value: undefined,
-        label: key,
-      };
-    });
+    if(customAttributes.dynamicConfig.urlParams && customAttributes.dynamicConfig.urlParams.length>0){
+      customAttributes.dynamicConfig.urlParams.forEach((param) => {
+        const {required, dataIndex, paramType,label} = param
+        parsedFormat[label] = {
+          ...param,
+          required,
+          dataIndex,
+          paramType,
+          value: undefined,
+        };
+      });
+    }
     const findData = optionsConfigs.find(
       (item) => item.code === fieldDef.code
     );
@@ -567,7 +567,7 @@ const initSelectOptions = async fieldDef => {
 
     }else{
       // 如果需要参数，进行处理;//这一步会把数据放到中间变量optionsConfigs里，后续处理规则时使用
-      parseUrlToFormat(_customAttributes.optionsParam, fieldDef);
+      parseUrlToFormat(_customAttributes, fieldDef);
     }
       
 
