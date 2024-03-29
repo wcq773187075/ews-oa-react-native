@@ -5,7 +5,7 @@ import { useToast } from 'react-native-toast-hybrid';
 import BottomLine from './BottomLine';
 import { debounce } from '../../utils';
 
-const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post'}) => {  
+const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post',onListChange=()=>{}}) => {  
     const [data, setData] = useState([]);
     const [loadingMore, setLoadingMore] = useState(false)
     const [hasMoreData, setHasMoreData] = useState(false)
@@ -42,7 +42,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
         setLoading(false)
         // setHasMoreData(false)
       }
-
+   
     const fetchData =async (isFirst) => {
       console.log('执行了fetchData')
         if (isFirst){
@@ -97,6 +97,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     
         </View>
       };
+      useEffect(()=>{onListChange(data)},[data])
 
   return (
     <FlatList

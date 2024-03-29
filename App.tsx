@@ -156,10 +156,19 @@ import AssetsDisposal from './src/view/generalaffairs/AssetsDisposal';
 import GoodsManage from './src/view/generalaffairs/GoodsManage';
 // 物品领用
 import GoodSrecieve from './src/view/generalaffairs/GoodSrecieve';
+// 物品新增
+import GoodsAdd from './src/view/generalaffairs/GoodsAdd';
 // 仓库管理
 import StoreManage from './src/view/generalaffairs/StoreManage';
+// 仓库管理新增
+import StoreManageAdd from './src/view/generalaffairs/StoreManageAdd';
+// 仓库详情
+import StoreManageInfo from './src/view/generalaffairs/StoreManageInfo';
 // 资产报修
 import AssetRepair from './src/view/generalaffairs/AssetRepair';
+// 物品入库
+import GoodsInStore from './src/view/generalaffairs/GoodsInStore';
+
 
 import notifee, {
   EventType,
@@ -1753,9 +1762,30 @@ function App() {
             options={{ title: '资产处置' }}
           />
           <Stack.Screen
+            name="GoodsAdd"
+            component={GoodsAdd}
+            options={{ title: '物品新增' }}
+          />
+          <Stack.Screen
+            name="GoodsInStore"
+            component={GoodsInStore}
+            options={{ title: '物品入库' }}
+          />
+          <Stack.Screen
             name="GoodsManage"
-            component={GoodsManage}
-            options={{ title: '物品管理' }}
+            component={GoodsManage}           
+            options={({ navigation }) => ({
+              title: '物品管理',
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('GoodsAdd',{isEdit:false});
+                  }}
+                >
+                  <Text style={styles.rightFont}>新增</Text>
+                </TouchableOpacity>
+              ),
+            })}
           />
           <Stack.Screen
             name="GoodSrecieve"
@@ -1763,9 +1793,30 @@ function App() {
             options={{ title: '物品领用' }}
           />
           <Stack.Screen
+            name="StoreManageAdd"
+            component={StoreManageAdd}
+            options={{ title: '新增仓库' }}
+          />
+          <Stack.Screen
+            name="StoreManageInfo"
+            component={StoreManageInfo}
+            options={{ title: '仓库详情' }}
+          />
+          <Stack.Screen
             name="StoreManage"
             component={StoreManage}
-            options={{ title: '仓库管理' }}
+            options={({ navigation }) => ({
+              title: '仓库管理',
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('StoreManageAdd',{isEdit:false});
+                  }}
+                >
+                  <Text style={styles.rightFont}>新增</Text>
+                </TouchableOpacity>
+              ),
+            })}
           />
           <Stack.Screen
             name="AssetRepair"

@@ -80,7 +80,7 @@ const AssetInformation = ({ route, navigation }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-  
+   
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>

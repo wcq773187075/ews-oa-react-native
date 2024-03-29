@@ -238,7 +238,19 @@ export default Api = {
         // 资产入库[post]
         assetInAdd:apiPre+'property/add',  
         // 资产盘点
-        assetCheck:apiPre+'propertyCheck/check'
+        assetCheck:apiPre+'propertyCheck/check',
+        // 新增仓库
+        warehouseAdd:apiPre+'warehouse/add',
+        // 仓库列表
+        warehouseList:apiPre+'warehouse/list',
+        // 编辑仓库
+        warehouseUpdate:apiPre+'warehouse/update',
+        // 删除仓库
+        warehouseDelete:apiPre+'warehouse/delete',
+        // 获取仓库列表
+        warehouseCombo:apiPre+'warehouse/combo',
+        // 物品管理
+        goodsList:apiPre+'goods/list'
     }
 }
 

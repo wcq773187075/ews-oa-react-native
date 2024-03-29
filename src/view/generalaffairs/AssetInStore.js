@@ -47,72 +47,10 @@ const AssetInStore = ({ navigation, route }) => {
     }
   }, [route.params])
 
-  /**
- * 选择人员返回页面时，获取人员数据
- */
-  useEffect(() => {
-    // 如果是从选择人员页面返回
-    if (route.params && route.params.form) {
-      if (route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch') {
-        handleSelectUser(route.params.data.userList);
-        console.log(route.params.data.userList)
-      }
-    }
-  }, [route.params]);
-  /**
-* 选择回来的人员数据进行处理
-*/
-  const handleSelectUser = userList => {
-    const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey);
-    userList.forEach(user => {
-      // 可能不是数组
-      if (!defRecord.selectUsers) {
-        defRecord.selectUsers = []
-      }
-      // 去重
-      if (
-        !defRecord.selectUsers.find(item => {
-          return item.id == user.id;
-        })
-      ) {
-        defRecord.selectUsers.push({
-          id: user.id,
-          user: {
-            name: user.title,
-            id: user.id,
-            avatar: user.avatar
-          },
-        });
-      }
-    });
-    // 动态更新上选择的用户
-    setProcessDefRecord([
-      ...processDefRecord.map(item => {
-        if (item.nodeKey == nodeKey) {
-          return {
-            ...defRecord,
-          };
-        } else {
-          return item;
-        }
-      }),
-    ]);
-
-    // 如果有assigneeKey，则需要放到流程变量里
-    if (defRecord.assigneeKey) {
-      if (defRecord.multiApprovals) {
-        formState.form.processVars[defRecord.assigneeKey] =
-          defRecord.selectUsers.map(user => user.id);
-      } else {
-        formState.form.processVars[defRecord.assigneeKey] =
-          defRecord.selectUsers.map(user => user.id)[0] || '';
-      }
-    }
-  };
-
   const toSubmit = () => {
     let isCanSubmit = isWriteIn()
     console.log('结果：', isCanSubmit)
+    console.log(form)
     if (isCanSubmit) {
       apiPost(Api.asset.assetInAdd, form).then(res => {
         if (res.data.success) {
