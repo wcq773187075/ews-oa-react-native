@@ -56,7 +56,6 @@ const Table = ({config, onChange = () => {}}) => {
   };
 
   // 如果有选择按钮，则请求接口选择
-  // 如果必填，则至少有一项且不能删除
   const handleHasSelect = () => {
     const theAttributes =
       typeof config.fieldDef.attributes == 'string'
@@ -65,14 +64,15 @@ const Table = ({config, onChange = () => {}}) => {
     setAttributes(theAttributes);
     console.log('theAttributes',JSON.stringify(theAttributes));
 
-    if (theAttributes.hasSelect == true) {
+    if (theAttributes.hasSelect == true && theAttributes.dataUrl) {
       // 请求接口的全部数据
       handleFetchOption(
         theAttributes.dataUrl.substring(1),
         theAttributes.tableShowFields,
       );
     }
-
+    
+    // 如果必填，则至少有一项且不能删除
     // if(theAttributes.required == true){
     //   setTableRow([{uid: generateRandomId(8)}])
     // }
