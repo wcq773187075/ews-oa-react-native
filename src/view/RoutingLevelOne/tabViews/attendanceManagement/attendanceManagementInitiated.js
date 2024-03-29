@@ -130,7 +130,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         category: item.category,
         title: item.itemTitle,
         backPath: 'AttendanceManagementTabs',
-        showBtns: ['refuse', 'agree', 'revoke', 'urging']
+        showBtns: ['refuse', 'agree', 'revoke', 'urging','initiateAgain']
       })
     }} >
       <Item title={item} />

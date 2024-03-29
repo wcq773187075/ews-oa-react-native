@@ -3,8 +3,14 @@ import Storage from '../Storage';
 
 // 将此处修改为真正的API服务器地址
 // export const BASE_URL = 'http://192.168.3.56:8089'
+<<<<<<< HEAD
 // export const BASE_URL = 'http://10.65.94.38:8089'
 export const BASE_URL = 'https://oadev.ewsoftware.cn'
+=======
+// export const BASE_URL = 'http://192.168.3.57:8090'
+export const BASE_URL = 'https://oatemp.ewsoftware.cn'
+// export const BASE_URL = 'https://oadev.ewsoftware.cn'
+>>>>>>> master_form
 
 // 设置公共的请求头信息
 const headersConfig = {

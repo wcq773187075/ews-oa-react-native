@@ -3,7 +3,7 @@ import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import React, { useEffect, useState } from 'react'
 import { apiGet, apiPost } from '../request/http'
 import Api from '../request/api/Api'
-
+ 
 const AllApplyFor = ({navigation}) => {
     const [allList, setAllList] = useState([]);
     const getAllApplication = () => {
@@ -11,16 +11,15 @@ const AllApplyFor = ({navigation}) => {
             if (res.data.success) {
                 const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
                 if (res.data.data) {
-                    res.data.data.forEach((item,index)=>{
+                    res.data.data[0].children.forEach((item,index)=>{
                         if(item){
-                            item.process.forEach((subItem, subIndex) => {
+                            item.children.forEach((subItem, subIndex) => {
                                 subItem.backgroundColor = colors[subIndex % colors.length];
                             });
                         }
                     })                    
                 }
-                setAllList(res.data.data)
-                console.log('全部申请应用：', JSON.stringify(res.data.data))
+                setAllList(res.data.data[0].children)
             } else {
                 Alert.alert('提示',res.data.msg)
             }
@@ -39,13 +38,13 @@ const AllApplyFor = ({navigation}) => {
                             <View style={styles.content} >
                                 <View style={styles.commonUseContent}>
                                     {
-                                        item.process ? item.process.map((subItem, subIndex) => {
+                                        item.children ? item.children.map((subItem, subIndex) => {
                                             return (
                                                 <View style={styles.commonUseItem} key={subIndex+index*subIndex}>
                                                     <TouchableOpacity onPress={() => {
                                                         navigation.navigate('ApplyAdd', {
                                                             category: subItem.category,
-                                                            title: subItem.name,
+                                                            title: subItem.title,
                                                             backPath: 'AllApplyFor',
                                                         });
                                                     }} style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>                                                        
@@ -53,7 +52,7 @@ const AllApplyFor = ({navigation}) => {
                                                             <Text style={styles.appModuleImg} >{String.fromCharCode(parseInt(subItem.mobileIcon, 16))}</Text>
                                                         </View>
                                                         <View>
-                                                            <Text style={styles.appModuleTitle}>{subItem.name}</Text>
+                                                            <Text style={styles.appModuleTitle} ellipsizeMode='tail' numberOfLines={1}>{subItem.title}</Text>
                                                         </View>
 
                                                     </TouchableOpacity>

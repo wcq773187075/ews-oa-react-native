@@ -32,11 +32,11 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,
        // hideDatePicker();
     };
     const confirm = () => {
-        onConfirm(selectedDate);
         if(!formatt){
             formatt='yyyy-MM-dd HH:mm'
         }
         const formattedDate = format(selectedDate, formatt);  
+        onConfirm(formattedDate);
         setShowDate(formattedDate)
         hideDatePicker();
      }; 

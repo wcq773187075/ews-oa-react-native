@@ -16,30 +16,26 @@ import {
   Platform,
   TouchableOpacity,
 } from 'react-native';
-import { useState, useEffect } from 'react';
-import { getApplyList } from '../../../../request/api/attendanceClockIn';
-import { getDictValueList } from "../../../../request/api/dict"
+import {useState, useEffect} from 'react';
+import {
+  getApplyList,
+  findCategoryByGroupCode,
+} from '../../../../request/api/attendanceClockIn';
+import {getDictValueList} from '../../../../request/api/dict';
 
-
-export default function ClockIn({ navigation }) {
-  const [workCard, setWorkCard] = useState([
-  ]);
+export default function ClockIn({navigation}) {
+  const [workCard, setWorkCard] = useState([]);
   const getList = async () => {
-    const dictValueList = await getDictValueList(['jxglCollection'])
-    let requestList = dictValueList.jxglCollection.map(item => {
-      return item.value
-    })
-    const res = await getApplyList(requestList);
-    if (res.data.success) {
+    const dictValueList = await findCategoryByGroupCode('jxglCollection');
+    if (dictValueList.data.success) {
+      console.log(JSON.stringify(dictValueList.data.data));
       const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
-      if (res.data.data && res.data.data[0]) {
-        res.data.data[0].process.forEach((item, index) => {
-          item.backgroundColor = colors[index % colors.length];
-        });
-      }
-      setWorkCard(res.data.data)
+      dictValueList.data.data.forEach((item, index) => {
+        item.backgroundColor = colors[index % colors.length];
+      });
+      setWorkCard(dictValueList.data.data);
     } else {
-      Toast.error(res.data.msg)
+      Toast.error(dictValueList.data.msg);
     }
   };
 
@@ -47,9 +43,9 @@ export default function ClockIn({ navigation }) {
   const navigationGo = (path, appInfo) => () => {
     if (path) {
       navigation.navigate(path, {
-        category: appInfo.category,
-        title: appInfo.name,
-        backPath: 'ApplyFor'
+        category: appInfo.groupCode,
+        title: appInfo.title,
+        backPath: 'ApplyFor',
       });
     }
   };
@@ -64,54 +60,50 @@ export default function ClockIn({ navigation }) {
   }, []);
 
   return (
-    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
+    <ScrollView style={{flex: 1}} edges={['bottom']}>
       <View style={styles.container}>
         {/* 循环遍历 */}
-
-        {workCard.map(item => {
-          return (
-            <View key={item.title}>
-              {/* <Text style={styles.groupTitle}>{item.title}</Text> */}
-              <View style={styles.workCard}>
-                {/* 每一项 */}
-                {item.process.length
-                  ? item.process.map(apply => {
-                    return (
-                      <TouchableOpacity
-                        onPress={navigationGo('ApplyAdd', apply)}
-                        style={[styles.workCardItem]}
-                        key={apply.name}>
-                        <View
-                          style={[
-                            styles.workCardIcon,
-                            { backgroundColor: apply.backgroundColor },
-                          ]}>
-                          <Text style={styles.workCardIconText}>
-                            {String.fromCharCode(parseInt(apply.mobileIcon, 16))}
-                          </Text>
-                          {/* {getIcon(apply.mobileIcon)?(<Text style={styles.workCardIconText}>{getIcon(apply.mobileIcon)}</Text>):null} */}
-                        </View>
-                        <Text
-                          style={styles.workCardTitleText}
-                          numberOfLines={1}
-                          ellipsizeMode="tail">
-                          {apply.name}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })
-                  : ''}
-              </View>
-            </View>
-          );
-        })}
+        <View>
+          <View style={styles.workCard}>
+            {/* 每一项 */}
+            {workCard.map(item => {
+              return (
+                <TouchableOpacity
+                  onPress={navigationGo('ApplyAdd', item)}
+                  style={[styles.workCardItem]}
+                  key={item.title}>
+                  <View
+                    style={[
+                      styles.workCardIcon,
+                      {backgroundColor: item.backgroundColor},
+                    ]}>
+                    <Text style={styles.workCardIconText}>
+                      {String.fromCharCode(parseInt(item.customIcon, 16))}
+                    </Text>
+                  </View>
+                  <Text
+                    style={styles.workCardTitleText}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    {item.title}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
       </View>
-      <TouchableOpacity onPress={() => {
-        navigation.navigate('AttendanceManagementTabs',{screen:'AttendanceManagementInitiated'})
-      }}>
+      <TouchableOpacity
+        onPress={() => {
+          navigation.navigate('AttendanceManagementTabs', {
+            screen: 'AttendanceManagementInitiated',
+          });
+        }}>
         <View style={styles.history}>
-          <Text style={{color:"#333",fontSize:16}}>申请历史</Text>
-          <Text style={{fontFamily: 'iconfont',color:'#333',fontSize:16}}>{'\ue66b'}</Text>
+          <Text style={{color: '#333', fontSize: 16}}>申请历史</Text>
+          <Text style={{fontFamily: 'iconfont', color: '#333', fontSize: 16}}>
+            {'\ue66b'}
+          </Text>
         </View>
       </TouchableOpacity>
     </ScrollView>
@@ -119,18 +111,18 @@ export default function ClockIn({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  history:{
-    paddingHorizontal:20,
-    paddingVertical:16,
+  history: {
+    paddingHorizontal: 20,
+    paddingVertical: 16,
     backgroundColor: 'white',
     marginTop: 15,
     marginLeft: 10,
     marginRight: 10,
-    flexDirection:'row',
-    justifyContent:'space-between',
-    alignItems:'center',
-    borderRadius:3,
-    overflow:'hidden'
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderRadius: 3,
+    overflow: 'hidden',
   },
   container: {
     paddingTop: 20,
@@ -141,7 +133,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
     marginLeft: 10,
     marginRight: 10,
-    borderRadius:3,
+    borderRadius: 3,
   },
   groupTitle: {
     color: '#888888',
@@ -167,7 +159,7 @@ const styles = StyleSheet.create({
   workCardIconText: {
     fontFamily: 'iconfont',
     color: 'white',
-    fontSize:18,
+    fontSize: 18,
   },
   workCardTitleText: {
     color: '#101010',
@@ -179,6 +171,5 @@ const styles = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     marginTop: 25,
-
   },
 });

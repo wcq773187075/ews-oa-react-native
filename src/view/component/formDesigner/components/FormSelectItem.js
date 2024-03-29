@@ -6,10 +6,13 @@ import {
   View,
 } from 'react-native';
 import React, {useEffect, useState, useRef} from 'react';
-import MyDatePicker from '../../MyDatePicker';
+import MyDatePicker from './MyDatePicker';
 import SpliteLine from '../../SpliteLine';
 import OaPicker from '../../OaPicker';
+import OaPickerTree from '../../OaPickerTree';
 import UploadFileView from './UploadFileView';
+import DateRangeJsonStr from './DateRangeJsonStr';
+import Table from './Table';
 
 const componentName = {
   Uploader: '上传组件',
@@ -19,6 +22,7 @@ const componentName = {
   TimePicker: '时间选择器',
   Number: '数字',
   TextArea: '多行文本',
+  RangePicker: '日期范围选择组件',
 };
 
 const FormUseItem = ({
@@ -31,18 +35,32 @@ const FormUseItem = ({
   spliteLine,
   onChangeText = () => {},
   placeholder,
+  disabled,
+  hasMultiple,
+  itemData
 }) => {
   const FormRef = useRef(null);
   useEffect(() => {
     if (FormRef.current) {
       if (data) {
         // 处理数字类型的输入框双向绑定
-        if (type == 'Number') {
+        if (['TextArea','Text','Number'].includes(type)) {
           FormRef.current.setNativeProps({text: String(data)});
         }
       }
     }
   }, [data]);
+
+
+  //   Table组件
+  if (type == 'Table') {
+    return (
+      <Table config={itemData} onChange={val => {
+        console.log('表格传递了数据',JSON.stringify(val));
+        onChangeText(val)
+      }}></Table>
+    );
+  }
 
 //   上传附件
   if (type == 'Uploader') {
@@ -65,27 +83,40 @@ const FormUseItem = ({
         <Text style={{color: 'red', width: 8}}>{require ? '*' : ''}</Text>
       </View>
       <TextInput
-        style={textAreaStyles.inputArea}
+        ref={FormRef}
+        style={[textAreaStyles.inputArea,]}
         placeholderTextColor={'#ccc'}
         placeholder={placeholder || '请填写'}
         onChangeText={onChangeText}
+        editable={!disabled}
         multiline={true}></TextInput>
       {spliteLine ? <SpliteLine style={styles.line}></SpliteLine> : ''}
     </View>;
+  }
+
+  if(type == 'RangePicker'){
+    return (
+      <DateRangeJsonStr placeholder={placeholder||'请选择'} value={data}  formatt={'yyyy-MM-dd'} onConfirm={(date)=>{
+        onChangeText(date)
+}} style={{flex:1}} fontStyle={{fontSize:16,padding:15,paddingLeft:20}} />
+    )
   }
 
   return (
     <View>
       <View style={[styles.background]}>
         <View style={[styles.label]}>
-          <View style={{marginRight: 30, flexDirection: 'row'}}>
+          <View style={{marginRight: 30, flexDirection: 'row',width:80}}>
             <Text style={styles.lableFont}>{label}</Text>
             <Text style={{color: 'red', width: 8}}>{require ? '*' : ''}</Text>
           </View>
           {type == 'Select' && (
             <View style={[styles.picker]}>
               <View style={{flex: 1}}>
-                <OaPicker
+              <OaPickerTree
+                  type='Select'
+                  hasMultiple={hasMultiple}
+                  disabled={disabled}
                   value={data}
                   items={items}
                   onChangeText={onChangeText}
@@ -97,7 +128,43 @@ const FormUseItem = ({
                     paddingLeft: 15,
                     paddingVertical: 5,
                     flex: 1,
-                  }}></OaPicker>
+                  }}></OaPickerTree>
+                {/* <OaPicker
+                  disabled={disabled}
+                  value={data}
+                  items={items}
+                  onChangeText={onChangeText}
+                  placeholder={'请选择'}
+                  position="left"
+                  showIcon={false}
+                  showRightIcon={true}
+                  style={{
+                    paddingLeft: 15,
+                    paddingVertical: 5,
+                    flex: 1,
+                  }}></OaPicker> */}
+              </View>
+            </View>
+          )}
+          {type == 'SelectTree' && (
+            <View style={[styles.picker]}>
+              <View style={{flex: 1}}>
+                <OaPickerTree
+                  type='SelectTree'
+                  hasMultiple={hasMultiple}
+                  disabled={disabled}
+                  value={data}
+                  items={items}
+                  onChangeText={onChangeText}
+                  placeholder={'请选择'}
+                  position="left"
+                  showIcon={false}
+                  showRightIcon={true}
+                  style={{
+                    paddingLeft: 15,
+                    paddingVertical: 5,
+                    flex: 1,
+                  }}></OaPickerTree>
               </View>
             </View>
           )}
@@ -138,7 +205,8 @@ const FormUseItem = ({
      
           {type == 'Number' && (
             <View style={styles.picker}>
-              <TextInput
+              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>{data?data:'已禁用'}</Text></View>):<TextInput
+                editable={!disabled}
                 ref={FormRef}
                 onChangeText={onChangeText}
                 value={data ? String(data) : data}
@@ -150,7 +218,8 @@ const FormUseItem = ({
                 }}
                 placeholder={placeholder || '请填写'}
                 placeholderTextColor={'#ccc'}
-                keyboardType={'numeric'}></TextInput>
+                keyboardType={'numeric'}></TextInput>}
+              
               <Text style={{fontSize: 16, paddingRight: 15, paddingLeft: 15}}>
                 {rightLabel}
               </Text>
@@ -158,17 +227,20 @@ const FormUseItem = ({
           )}
           {type == 'Text' && (
             <View style={styles.picker}>
-              <TextInput
+              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>{data?data:'已禁用'}</Text></View>):<TextInput
                 onChangeText={onChangeText}
-                style={{
+                ref={FormRef}
+                style={[{
                   padding: Platform.OS == 'ios' ? 15 : 10,
                   paddingLeft:15,
                   flex: 1,
                   fontSize: 16,
-                }}
+                }]}
+                editable={!disabled}
                 placeholder={placeholder || '请填写'}
                 value={data}
-                placeholderTextColor={'#ccc'}></TextInput>
+                placeholderTextColor={'#ccc'}></TextInput>}
+              
               <Text
                 style={{
                   fontSize: 16,
@@ -252,5 +324,9 @@ const textAreaStyles = StyleSheet.create({
     padding: 0,
     textAlignVertical: 'top',
     fontSize: 16,
+  },
+  disabledInput:{
+    backgroundColor: 'lightgrey', // 设置背景颜色
+    opacity: 0.5, // 设置透明度
   },
 });
