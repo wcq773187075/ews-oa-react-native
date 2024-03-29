@@ -70,21 +70,37 @@ const StoreManage = ({ route, navigation }) => {
     </TouchableOpacity>
   );
   
-  // useFocusEffect(    
-  //   React.useCallback(() => {
-  //     console.log('param------',param)
-  //   reloadData()
-  //     // setReload(false);
-  //     // 返回一个清理函数，这里不需要所以返回空函数
-  //     return () => {};
-  //   }, [])
-  // );
-  // const reloadData=()=>{
-  //   setParam({...param})
-  // // console.log(paramsRef.current)
-  // //       setParam({...paramsRef.current,example:{...paramsRef.current.example,id:null},})
-  // //     console.log("useFocusEffect")
-  // }
+  const paramsRef = useRef({
+    page: 1,
+    size: 10,
+    query: [
+      {
+        "operator": "LIKE",
+        "fieldName": "name",
+        "value": ""
+      },
+    ],
+    example: {},
+    sorters: [
+      {
+        property: "created",
+        direction: "DESC"
+      }
+    ]
+  })
+  useFocusEffect(
+    React.useCallback(() => {
+      reloadData()
+      // setReload(false);
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => { };
+    }, [])
+  );
+  const reloadData = () => {
+    console.log(paramsRef.current)
+    setParam({ ...paramsRef.current, example: { id: null }, })
+    console.log("useFocusEffect")
+  }
   
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
@@ -97,6 +113,7 @@ const StoreManage = ({ route, navigation }) => {
             query[0].value = inputValue
             let params = { ...param, query: [...query] }
             setParam(params)
+            paramsRef.current=params;
           }}
         >
         </SearchInput>

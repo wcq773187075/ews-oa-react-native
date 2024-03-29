@@ -10,6 +10,7 @@ import SpliteLine from '../component/SpliteLine'
 import PickerItem from '../component/PickerItem'
 import { apiGet } from '../../request/http'
 import Toast from 'react-native-toast-hybrid'
+import { useFocusEffect } from '@react-navigation/native'
 
 const GoodsManage = ({ navigation, route }) => {
   const Item = ({ title }) => {
@@ -23,33 +24,22 @@ const GoodsManage = ({ navigation, route }) => {
             }
           </TouchableOpacity>
           <View style={styles.itemRightBox}>
-            {title.isSafe=='safe'?(<View style={[styles.inStoreBox,styles.safeBox]}>
+            {title.isSafe == 'safe' ? (<View style={[styles.inStoreBox, styles.safeBox]}>
               <Text style={styles.safe}>库存</Text>
               <Text style={styles.safe}>{title.currentInventory}{title.unit}</Text>
-            </View>):(<View style={[styles.inStoreBox,styles.noSafeBox]}>
+            </View>) : (<View style={[styles.inStoreBox, styles.noSafeBox]}>
               <Text style={styles.noSafe}>库存</Text>
               <Text style={styles.noSafe}>{title.currentInventory}{title.unit}</Text>
             </View>)}
             <View style={styles.itemDescBox}>
               <View style={styles.topBox}>
                 <Text>{title.goodsName}</Text>
-                <Text>{getDictName(dictList['goodsType'],title.goodsType)}</Text>
+                <Text>{getDictName(dictList['goodsType'], title.goodsType)}</Text>
               </View>
               <Text>所在仓库：{title.warehouseName}</Text>
             </View>
           </View>
-
         </View>
-        {/* <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', overflow: 'hidden', paddingVertical: 15, paddingHorizontal: 20 }}>
-          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.name}</Text>
-          <Text style={{ color: '#007CF6', fontSize: 14 }}>{getDictName(dictList['propertyStatus'], title.status)}</Text>
-        </View>
-        <View style={[styles.view, { paddingHorizontal: 20 }]}>
-          <Text style={styles.word}>{title.position} </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <Text numberOfLines={1} ellipsizeMode='tail' style={[styles.word1]}>负责人：</Text>
-          </View>
-        </View> */}
         <SpliteLine></SpliteLine>
       </View>
     );
@@ -57,6 +47,39 @@ const GoodsManage = ({ navigation, route }) => {
 
   const [dictList, setDictList] = useState([]);
   const [param, setParam] = useState({
+    page: 1,
+    size: 10,
+    query: [
+      {
+        "operator": "LIKE",
+        "fieldName": "goodsName",
+        "value": null
+      },
+      {
+        "operator": "LIKE",
+        "fieldName": "goodsType",
+        "value": null
+      },
+      {
+        "operator": "EQ",
+        "fieldName": "warehouseId",
+        "value": null
+      },
+      {
+        "operator": "LIKE",
+        "fieldName": "isSafe",
+        "value": null
+      },
+    ],
+    example: {},
+    sorters: [
+      {
+        property: "created",
+        direction: "DESC"
+      }
+    ]
+  })
+  const paramsRef = useRef({
     page: 1,
     size: 10,
     query: [
@@ -100,15 +123,31 @@ const GoodsManage = ({ navigation, route }) => {
     getWarehouseCombo()
   }, [])
 
+  useFocusEffect(
+    React.useCallback(() => {
+      reloadData()
+      // setReload(false);
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => { };
+    }, [])
+  );
+  const reloadData = () => {
+    console.log(paramsRef.current)
+    setParam({ ...paramsRef.current, example: { id: null }, })
+    console.log("useFocusEffect")
+    setSelectData([])
+  }
+
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('StoreManageInfo', {
+      navigation.navigate('GoodsInfo', {       
         id: item.id,
       })
     }} >
       <Item title={item} />
     </TouchableOpacity>
   );
+  // 仓库
   const [warehouseCombo, setWarehouseCombo] = useState([])
   const getWarehouseCombo = () => {
     apiGet(Api.asset.warehouseCombo).then(res => {
@@ -169,13 +208,13 @@ const GoodsManage = ({ navigation, route }) => {
     }
     // console.log('callData--------', data)
   }
-  const toInStore=()=>{
-    if(selectData.length>0){
-      navigation.navigate('GoodsInStore',{data:selectData})
-    }else{
+  const toInStore = () => {
+    if (selectData.length > 0) {
+      navigation.navigate('GoodsInStore', { data: selectData })
+    } else {
       Toast.info('请选择入库物品')
     }
-    
+
   }
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
@@ -197,27 +236,25 @@ const GoodsManage = ({ navigation, route }) => {
           {/* setExample({ ...example, instanceStatus: text }); */}
           {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
           <PickerItem list={dictWithLabel(dictList['goodsType'])} label='物品类别' content={param.query.goodsType} fontSize={14} placeholder='物品类别' onChangeText={text => {
-            // let params = { ...param, example: { ...param.example, instanceStatus: text } }
-            // setParam(params)
-            //  paramsRef.current=params;
-            // toSearch()
-
             let query = [...param.query]
             query[1].value = text
             let params = { ...param, query: [...query] }
             setParam(params)
+            paramsRef.current=params;
           }}></PickerItem>
           <PickerItem list={warehouseCombo} label='所在仓库' content={param.example.category} fontSize={14} placeholder='所在仓库' onChangeText={text => {
             let query = [...param.query]
             query[2].value = text
             let params = { ...param, query: [...query] }
             setParam(params)
+            paramsRef.current=params;
           }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['isSafeType'])} label='安全库存' content={param.example.urgencyDegree} fontSize={14} placeholder='安全库存' onChangeText={text => {
             let query = [...param.query]
             query[3].value = text
             let params = { ...param, query: [...query] }
             setParam(params)
+            paramsRef.current=params;
           }}></PickerItem>
         </View>
 
@@ -345,38 +382,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   // item样式
-  itemListBox:{
-    flex:1,
-    flexDirection:'row',
-    justifyContent:'flex-start',
-    alignItems:'center',
-    paddingHorizontal:20,
-    paddingVertical:10
+  itemListBox: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 10
   },
-  itemRightBox:{
-    flex:1,
-    flexDirection:'row',
-    justifyContent:'flex-start'
+  itemRightBox: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'flex-start'
   },
-  inStoreBox:{    
-    width:55,
-    height:55,
-    justifyContent:'center',
-    alignItems:'center',
-    borderRadius:3
+  inStoreBox: {
+    width: 55,
+    height: 55,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 3
   },
-  itemDescBox:{
-    flex:1,
-    justifyContent:'space-around',
-    paddingLeft:10
+  itemDescBox: {
+    flex: 1,
+    justifyContent: 'space-around',
+    paddingLeft: 10
   },
-  topBox:{
-    flexDirection:'row',
-    justifyContent:'space-between'    
+  topBox: {
+    flexDirection: 'row',
+    justifyContent: 'space-between'
   },
-  safeBox:{backgroundColor:'#E9F1FF'},
-  safe:{color:'#357EF7'},
-  noSafeBox:{backgroundColor:'#FFEBEB'},
-  noSafe:{color:'#FF0000'}
+  safeBox: { backgroundColor: '#E9F1FF' },
+  safe: { color: '#357EF7' },
+  noSafeBox: { backgroundColor: '#FFEBEB' },
+  noSafe: { color: '#FF0000' }
 
 })

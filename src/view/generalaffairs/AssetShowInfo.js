@@ -9,7 +9,8 @@ import { format } from 'date-fns'
 import UploadFileView from '../component/UploadFileView'
 import SpliteLine from '../component/SpliteLine'
 
-const AssetShowInfo = ({ route }) => {
+const AssetShowInfo = ({ navigation,route }) => {
+  const [id,setId] = useState('')
   // 资产信息
   const [assetInfo, setAssetInfo] = useState([])
   const [assetInfoImage, setAssetInfoImage] = useState()
@@ -27,8 +28,9 @@ const AssetShowInfo = ({ route }) => {
   }
   useEffect(() => {
     let dicts = getDict()
+    setId(route.params.id)
     apiGet(Api.asset.assetInfo + route.params.id).then(async res => {
-      console.log('详情', res.data)
+      console.log('详情', res.data.data)
       if (res.data.success) {
         let resultData = res.data.data
         setAssetInfo([
@@ -77,7 +79,7 @@ const AssetShowInfo = ({ route }) => {
             </View>}
             <SpliteLine></SpliteLine>
             {assetInfoImage &&<View style={{ paddingVertical: 7, paddingHorizontal: 15 }}>
-              {assetInfoImage && <UploadFileView detailTitle='说明附件' type='detail' data={JSON.parse(assetInfoImage)}></UploadFileView>}
+              {assetInfoImage && <UploadFileView detailTitle='资产图片' type='detail' data={JSON.parse(assetInfoImage)}></UploadFileView>}
             </View>}
           </View>
         </View>
@@ -158,9 +160,9 @@ const AssetShowInfo = ({ route }) => {
         </View>
 
       </ScrollView>
-      {/* <View style={styles.controlBox}>
-        <TouchableOpacity><Text style={styles.controlText}>修改</Text></TouchableOpacity>
-      </View> */}
+      <View style={styles.controlBox}>
+        <TouchableOpacity onPress={()=>{navigation.navigate('AssetInStore',{isEdit:true,id:id})}}><Text style={styles.controlText}>修改</Text></TouchableOpacity>
+      </View>
     </View>
   )
 }

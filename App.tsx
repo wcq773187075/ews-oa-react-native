@@ -168,7 +168,8 @@ import StoreManageInfo from './src/view/generalaffairs/StoreManageInfo';
 import AssetRepair from './src/view/generalaffairs/AssetRepair';
 // 物品入库
 import GoodsInStore from './src/view/generalaffairs/GoodsInStore';
-
+// 物品详情页
+import GoodsInfo from './src/view/generalaffairs/GoodsInfo';
 
 import notifee, {
   EventType,
@@ -1770,6 +1771,11 @@ function App() {
             name="GoodsInStore"
             component={GoodsInStore}
             options={{ title: '物品入库' }}
+          />
+          <Stack.Screen
+            name="GoodsInfo"
+            component={GoodsInfo}
+            options={{ title: '物品信息' }}
           />
           <Stack.Screen
             name="GoodsManage"

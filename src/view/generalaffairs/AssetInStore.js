@@ -6,13 +6,13 @@ import DetailItem from '../component/DetailItem'
 import UploadFileView from '../component/UploadFileView'
 import SpliteLine from '../component/SpliteLine'
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict'
-import { apiPost } from '../../request/http'
+import { apiGet, apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
 import Toast from 'react-native-toast-hybrid'
 
 const AssetInStore = ({ navigation, route }) => {
   const [dictList, setDictList] = useState([]);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState({files:"[]",image:"[]"
   })
   // 资产类别
   const [assetTypeList, setAssetTypeList] = useState([])
@@ -24,6 +24,18 @@ const AssetInStore = ({ navigation, route }) => {
     getDict();
   }, [])
   useEffect(() => {
+    if(route.params.isEdit==true){            
+      apiGet(Api.asset.assetInfo + route.params.id).then(async res => {
+        console.log('详情', res.data.data)
+        if (res.data.success) {
+          let resultData = res.data.data
+          console.log(resultData)
+          setForm({...resultData,count:JSON.stringify(resultData.count)});
+        } else {
+          Alert.alert('提示', "信息获取异常！")
+        }
+      })
+    }    
 
     if (route.params && route.params.data && route.params.data.userList) {
       let userId, userName = ''
@@ -52,7 +64,13 @@ const AssetInStore = ({ navigation, route }) => {
     console.log('结果：', isCanSubmit)
     console.log(form)
     if (isCanSubmit) {
-      apiPost(Api.asset.assetInAdd, form).then(res => {
+      let url = ''
+      if(route.params.isEdit==true){
+        url=Api.asset.assetUpdate
+      }else{
+        url=Api.asset.assetInAdd        
+      }
+      apiPost(url, form).then(res => {
         if (res.data.success) {
           Toast.info('信息提交成功！')
           navigation.navigate('AssetInformation')
@@ -173,7 +191,7 @@ const AssetInStore = ({ navigation, route }) => {
             <View style={styles.inputItemBox}>
               <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>使用数量</Text><Text style={styles.require}>*</Text></View>
               <View style={styles.inputBox}>
-                <TextInput style={styles.input} value={form.count} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
+                <TextInput style={styles.input} value={form.count} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {                  
                   setForm({ ...form, count: val })
                 }} ></TextInput>
               </View>
@@ -201,8 +219,8 @@ const AssetInStore = ({ navigation, route }) => {
 
         <View style={styles.empty} />
         {/* 附件说明 */}
-        <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10, }}>
-          <UploadFileView detailTitle="资产图片" isFile={false} onSuccess={(val) => {
+        {JSON.parse(form.image).length>0&&<View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10}}>
+          <UploadFileView detailTitle="资产图片"  type='detail' isFile={false}  data={JSON.parse(form.image)} onSuccess={(val) => {
             console.log('接收到的val:', val)
             let files = val.map(e => { return e.file });
             let filesStr = ''
@@ -210,18 +228,18 @@ const AssetInStore = ({ navigation, route }) => {
             console.log('files数据：', filesStr)
             setForm({ ...form, image: filesStr })
           }}></UploadFileView>
-        </View>
+        </View>}
+
         <View style={styles.empty} />
-        <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10, }}>
-          <UploadFileView detailTitle="说明附件" isFile={true} onSuccess={(val) => {
+        <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10 }}>
+         {JSON.parse(form.files).length>0&&<UploadFileView detailTitle="说明附件" type='detail' isFile={true}  data={JSON.parse(form.files)} onSuccess={(val) => {
             console.log('接收到的val:', val)
             let files = val.map(e => { return e.file });
-
             let filesStr = ''
             filesStr = JSON.stringify(files)
             console.log('files数据：', filesStr)
             setForm({ ...form, files: filesStr })
-          }}></UploadFileView>
+          }}></UploadFileView>}
         </View>
       </ScrollView>
       <View style={styles.controlBox}>

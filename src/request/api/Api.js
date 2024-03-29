@@ -237,6 +237,8 @@ export default Api = {
         assetInfo:apiPre+'property/detail/',
         // 资产入库[post]
         assetInAdd:apiPre+'property/add',  
+        // 资产编辑
+        assetUpdate:apiPre+'property/update',
         // 资产盘点
         assetCheck:apiPre+'propertyCheck/check',
         // 新增仓库
@@ -250,7 +252,15 @@ export default Api = {
         // 获取仓库列表
         warehouseCombo:apiPre+'warehouse/combo',
         // 物品管理
-        goodsList:apiPre+'goods/list'
+        goodsList:apiPre+'goods/list',
+        // 物品入库
+        goodsStorge:apiPre+'goods/storge',
+        // 物品新增
+        goodsAdd:apiPre+'goods/add',
+        // 物品编辑
+        goodsUpdate:apiPre+'goods/update',
+        // 物品详情
+        goodsInfo:apiPre+'goods/detail/'
     }
 }
 

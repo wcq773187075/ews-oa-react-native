@@ -6,6 +6,7 @@ import SpliteLine from '../component/SpliteLine'
 import Api from '../../request/api/Api'
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict'
 import { apiPost } from '../../request/http'
+import Toast from 'react-native-toast-hybrid'
 
 const GoodsInStore = ({ navigation, route }) => {
   const [dictList, setDictList] = useState([]);
@@ -17,6 +18,7 @@ const GoodsInStore = ({ navigation, route }) => {
   useEffect(() => {
     getDict();
     let paramsData = [...route.params.data]
+    
     // let newParamsData =paramsData.map(item=>{
     //   return {
     //     goodsId:item.id,
@@ -26,6 +28,32 @@ const GoodsInStore = ({ navigation, route }) => {
     setData([...paramsData])
     console.log(paramsData)
   }, [])
+  const toSubmit = ()=>{
+    let newData =data.map(item=>{
+      return {
+        goodsId:item.id,
+        warehouseId:item.warehouseId,
+        inCount:item.inCount
+      }
+    })
+    let noData = newData.filter(item=>{
+      return !Boolean(parseInt(item.inCount))
+    })
+    console.log(noData)
+    if(noData.length>0){
+      Toast.info('入库数量必须大于0')
+    }else{
+      apiPost(Api.asset.goodsStorge,newData).then(res=>{
+        if(res.data.success){
+          Toast.info('物品入库成功！')
+          navigation.navigate('GoodsManage')
+        }else{
+          Toast.info('物品入库失败！')
+        }
+      })
+    }
+    
+  }
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <ScrollView style={{ flex: 1,padding:10 }}>
@@ -66,7 +94,7 @@ const GoodsInStore = ({ navigation, route }) => {
       </ScrollView>
       <View style={styles.controlBox}>
         <TouchableOpacity onPress={() => {navigation.goBack() }}><Text style={styles.controlText}>取消</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => {console.log(data) }}><Text style={styles.controlText}>提交</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => {toSubmit() }}><Text style={styles.controlText}>提交</Text></TouchableOpacity>
       </View>
     </SafeAreaView>
   )
