@@ -1643,11 +1643,11 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    // navigation.navigate('ApplyAdd', {
-                    //   category: 'xjsq',
-                    //   title: '学籍申请',
-                    //   backPath: 'MyInitiatedSchoolStatusApplyTab'
-                    // });
+                    navigation.navigate('ApplyAdd', {
+                      category: 'jspx',
+                      title: '教师培训',
+                      backPath: 'MyInitiatedSchoolStatusApplyTab'
+                    });
                   }}
 
                 ><Text style={styles.rightFont}>申请</Text>
@@ -1662,11 +1662,11 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    // navigation.navigate('ApplyAdd', {
-                    //   category: 'xjsq',
-                    //   title: '学籍申请',
-                    //   backPath: 'MyInitiatedSchoolStatusApplyTab'
-                    // });
+                    navigation.navigate('ApplyAdd', {
+                      category: 'cgsb',
+                      title: '成果上报',
+                      backPath: 'MyInitiatedSchoolStatusApplyTab'
+                    });
                   }}
                 ><Text style={styles.rightFont}>申请</Text>
                 </TouchableOpacity>
