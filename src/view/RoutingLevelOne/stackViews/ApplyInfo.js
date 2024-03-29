@@ -373,13 +373,15 @@ export default function ApplyInfo({navigation, route}) {
     }
 
     let params = {
-      comment: passOpinion,
+      comment: cancelOpinion,
       taskId: taskId || undefined,
       variables: {
         ...processDetail.processVars,
         ...formData,
         taskFormId
       },
+      taskVariables: { taskFormId:processDetail.taskFormId, },
+
     };
       apiPost(Api.applyFlow.reject, [params]).then(res => {
         if (res.data.success) {
@@ -412,14 +414,20 @@ export default function ApplyInfo({navigation, route}) {
     }
 
     let params = {
-      comment: passOpinion,
-      taskId: taskId || undefined,
+      comment: revokeOpinion,
+      // 不需要taskId
+      // taskId: taskId || undefined,
       variables: {
         ...processDetail.processVars,
         ...formData,
-        taskFormId
+        taskFormId,
+        //这个是tab1的自定义表单，有就传递
+        taskVariables: { taskFormId:processDetail.taskFormId, },
       },
+      
+      instanceId:detail.instanceId,
     };
+    console.log('params',JSON.stringify(params));
       apiPost(Api.applyFlow.revoke, params).then(res => {
         if (res.data.success) {
           Toast.info('操作成功');
