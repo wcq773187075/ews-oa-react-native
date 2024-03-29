@@ -568,8 +568,11 @@ export default function ClockIn({navigation}) {
      
      const clockTimeList =res.data.data.clockTimeList;
      let currentClockTime=res.data.data.currentClockTime;
-     const currentClockMap=clockTimeList.filter(it=>it.time==currentClockTime);
-     console.log(currentClockMap)
+     const currentClockMap=[];
+     if(clockTimeList&&clockTimeList.length>0){
+      clockTimeList.filter(it=>it.time==currentClockTime);
+      console.log(currentClockMap)
+     }
     if(currentClockMap.length>0&&currentClockMap[0].realTime){
       setClockInfo({...res.data.data,currentType:currentClockMap[0].clockName=='上班'?'upComplate':'downComplate',currentRealTime:currentClockMap[0].realTime});
      
