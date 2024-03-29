@@ -45,11 +45,6 @@ const AssetInStore = ({ navigation, route }) => {
         setForm({ ...form, deptId: deptId, deptName: deptName, })
       }
     }
-
-
-
-
-
   }, [route.params])
 
   /**
@@ -208,7 +203,7 @@ const AssetInStore = ({ navigation, route }) => {
               </View>
             </View>
             <SpliteLine></SpliteLine>
-            <ClassWorkUploadSelectItem data={form.type} items={dictList['propertyType']} placeholder="请选择" label='资产类别' type='select' require={true} onChange={(val) => {
+            <ClassWorkUploadSelectItem data={form.type} selectStyle={{paddingLeft:18}} items={dictList['propertyType']} placeholder="请选择" label='资产类别' type='select' require={true} onChange={(val) => {
               setForm({ ...form, type: val })
             }} />
             {requireList.type && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
@@ -228,7 +223,7 @@ const AssetInStore = ({ navigation, route }) => {
             </TouchableOpacity>
             {requireList.deptName && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
-            <TouchableOpacity style={styles.userNameBox} onPress={() => {
+            <TouchableOpacity style={[styles.userNameBox,{paddingVertical:3}]} onPress={() => {
               navigation.navigate('SelectPersonnelCommon', {
                 from: 'AssetInStore',
               });
@@ -257,7 +252,7 @@ const AssetInStore = ({ navigation, route }) => {
             </View>
             {requireList.unit && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
-            <ClassWorkUploadSelectItem data={form.status} items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
+            <ClassWorkUploadSelectItem data={form.status} selectStyle={{paddingLeft:18}}  items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
               setForm({ ...form, status: val })
               console.log(val)
             }} />

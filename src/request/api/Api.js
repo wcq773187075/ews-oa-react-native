@@ -185,7 +185,16 @@ export default Api = {
         // 获取班级下的所有学生GET(classId=xx&gradeId=xx)
         allStudentsByClass:apiPre+'mobile/class/queryStudentByClass?',
         // 获取延时服务详情{id}
-        publishDetail:apiPre+'course/publish/info/'
+        publishDetail:apiPre+'course/publish/info/',
+        //教学活动
+        activity: apiPre+'school/activity/page',
+        //教学活动详情
+        activityDetail: apiPre+'school/activity/detail/',
+        //教学签到类型
+        signType: apiPre+'school/activity/sign/type/combo',
+        //教学活动签到
+        activitySign: apiPre+'school/activity/sign',
+        qrSign:apiPre+'school/activity/sign/for/phone'
     },
     teacher:{
         //培训记录
@@ -218,16 +227,18 @@ export default Api = {
         // 值班打卡
         dutySign:apiPre+'mobile/duty/attend/sign',
         // 提交值班情况
-        dutySubmit:apiPre+'/mobile/duty/attend/submit'
+        dutySubmit:apiPre+'mobile/duty/attend/submit'
     },
     // 资产
     asset:{
         // 资产列表[post]
         assetList:apiPre+'property/list',
         // 资产详情[get]+id
-        assetInfo:apiPre+'/property/detail/',
+        assetInfo:apiPre+'property/detail/',
         // 资产入库[post]
-        assetInAdd:apiPre+'property/add',        
+        assetInAdd:apiPre+'property/add',  
+        // 资产盘点
+        assetCheck:apiPre+'propertyCheck/check'
     }
 }
 
