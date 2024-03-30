@@ -570,7 +570,7 @@ export default function ClockIn({navigation}) {
      let currentClockTime=res.data.data.currentClockTime;
      const currentClockMap=[];
      if(clockTimeList&&clockTimeList.length>0){
-      clockTimeList.filter(it=>it.time==currentClockTime);
+      currentClockMap=clockTimeList.filter(it=>it.time==currentClockTime);
       console.log(currentClockMap)
      }
     if(currentClockMap.length>0&&currentClockMap[0].realTime){
