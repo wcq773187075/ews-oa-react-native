@@ -568,7 +568,7 @@ export default function ClockIn({navigation}) {
      
      const clockTimeList =res.data.data.clockTimeList;
      let currentClockTime=res.data.data.currentClockTime;
-     const currentClockMap=[];
+     let currentClockMap=[];
      if(clockTimeList&&clockTimeList.length>0){
       currentClockMap=clockTimeList.filter(it=>it.time==currentClockTime);
       console.log(currentClockMap)
