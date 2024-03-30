@@ -212,6 +212,10 @@ const Table = ({config, onChange = () => {}}) => {
 
   return (
     <View style={{flexDirection: 'column',flex:1}}>
+      {/* <TouchableOpacity onPress={()=>{
+        console.log('tableRow',JSON.stringify(tableRow));
+        console.log('tableData.children',JSON.stringify(tableData.children));
+      }}><Text>打印</Text></TouchableOpacity> */}
       <View>
         {tableRow.map((item, index) => {
           return (
@@ -241,7 +245,7 @@ const Table = ({config, onChange = () => {}}) => {
 
               {/* 每一行 */}
               {tableData.children &&
-                tableData.children.length &&
+                (tableData.children.length > 0) &&
                 tableData.children.map((itemC, indexC) => {
                   return (
                     <FormUseItem
@@ -273,7 +277,7 @@ const Table = ({config, onChange = () => {}}) => {
           );
         })}
       </View>
-
+ 
       {attributes.hasSelect == true ? (
         <View
           style={{
@@ -370,7 +374,7 @@ const Table = ({config, onChange = () => {}}) => {
 };
 
 export default Table;
-
+ 
 const pickerStyles = StyleSheet.create({
   centeredView: {
       flex: 1,
