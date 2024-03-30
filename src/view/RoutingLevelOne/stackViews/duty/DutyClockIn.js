@@ -500,10 +500,19 @@ export default function DutyClockIn({ navigation }) {
       let currentClockTime = res.data.data.currentClockTime;
       const currentClockMap = clockTimeList.filter(it => it.time == currentClockTime);
       console.log('currentClockMap:-----', currentClockMap)
+      let transFileJson = "[]"
+      // 附件
+     
       if (currentClockMap.length > 0 && currentClockMap[0].realTime) {
-        setClockInfo({ ...res.data.data, currentRealTime: currentClockMap[0].realTime });
+       
+        if(res.data.data.fileJson==null){
+          setClockInfo({ ...res.data.data, currentRealTime: currentClockMap[0].realTime,fileJson:transFileJson });
+        }        
       } else {
         setClockInfo(res.data.data);
+        if(res.data.data.fileJson==null){
+          setClockInfo({ ...res.data.data,fileJson:transFileJson });
+        } 
       }
       const resData = res.data.data;
       setForm({
