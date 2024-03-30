@@ -50,6 +50,24 @@ const AssetTakeStockAdd = ({ navigation, route }) => {
   useEffect(() => {
     getDict();
   }, [])
+  useEffect(()=>{
+    if(route.params&&route.params.data&&route.params.data.value){
+      console.log('route.params.data-------',route.params.data.value)
+      let codeData = route.params.data.value
+      // let codeData = '3647b228-1566-4ebb-b0a4-cbfdb65a441d'
+      apiGet(Api.asset.assetInfo + codeData).then(res => {
+        if(res.data.success){
+          let resData = res.data.data
+          console.log(res)
+          setAssetInfo(resData)
+          setForm({ ...form, propertyId: codeData,beforeNum: resData.count  })
+        }else{
+          Toast.info('没有相关的资产信息！')
+        }
+       
+      })
+    }
+  },[route.params])
   const [selectData, setSelectData] = useState([])
   const getAssetList = () => {
     apiPost(Api.asset.assetList, param).then(res => {
@@ -116,7 +134,7 @@ const AssetTakeStockAdd = ({ navigation, route }) => {
       console.log(resData)
       setAssetInfo(resData)
 
-      setForm({ ...form, beforeNum: resData.count })
+      setForm({ ...form, beforeNum: resData.count,name:resData.name })
     })
   }
   useEffect(() => {

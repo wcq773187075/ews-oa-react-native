@@ -12,7 +12,8 @@ import Toast from 'react-native-toast-hybrid'
 
 const AssetInStore = ({ navigation, route }) => {
   const [dictList, setDictList] = useState([]);
-  const [form, setForm] = useState({files:"[]",image:"[]"
+  const [form, setForm] = useState({
+    files: "[]", image: "[]"
   })
   // 资产类别
   const [assetTypeList, setAssetTypeList] = useState([])
@@ -24,18 +25,18 @@ const AssetInStore = ({ navigation, route }) => {
     getDict();
   }, [])
   useEffect(() => {
-    if(route.params.isEdit==true){            
+    if (route.params.isEdit == true) {
       apiGet(Api.asset.assetInfo + route.params.id).then(async res => {
         console.log('详情', res.data.data)
         if (res.data.success) {
           let resultData = res.data.data
           console.log(resultData)
-          setForm({...resultData,count:JSON.stringify(resultData.count)});
+          setForm({ ...resultData, count: JSON.stringify(resultData.count) });
         } else {
           Alert.alert('提示', "信息获取异常！")
         }
       })
-    }    
+    }
 
     if (route.params && route.params.data && route.params.data.userList) {
       let userId, userName = ''
@@ -65,10 +66,10 @@ const AssetInStore = ({ navigation, route }) => {
     console.log(form)
     if (isCanSubmit) {
       let url = ''
-      if(route.params.isEdit==true){
-        url=Api.asset.assetUpdate
-      }else{
-        url=Api.asset.assetInAdd        
+      if (route.params.isEdit == true) {
+        url = Api.asset.assetUpdate
+      } else {
+        url = Api.asset.assetInAdd
       }
       apiPost(url, form).then(res => {
         if (res.data.success) {
@@ -159,7 +160,7 @@ const AssetInStore = ({ navigation, route }) => {
               </View>
             </View>
             <SpliteLine></SpliteLine>
-            <ClassWorkUploadSelectItem data={form.type} selectStyle={{paddingLeft:18}} items={dictList['propertyType']} placeholder="请选择" label='资产类别' type='select' require={true} onChange={(val) => {
+            <ClassWorkUploadSelectItem data={form.type} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyType']} placeholder="请选择" label='资产类别' type='select' require={true} onChange={(val) => {
               setForm({ ...form, type: val })
             }} />
             {requireList.type && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
@@ -179,7 +180,7 @@ const AssetInStore = ({ navigation, route }) => {
             </TouchableOpacity>
             {requireList.deptName && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
-            <TouchableOpacity style={[styles.userNameBox,{paddingVertical:3}]} onPress={() => {
+            <TouchableOpacity style={[styles.userNameBox, { paddingVertical: 3 }]} onPress={() => {
               navigation.navigate('SelectPersonnelCommon', {
                 from: 'AssetInStore',
               });
@@ -191,7 +192,7 @@ const AssetInStore = ({ navigation, route }) => {
             <View style={styles.inputItemBox}>
               <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>使用数量</Text><Text style={styles.require}>*</Text></View>
               <View style={styles.inputBox}>
-                <TextInput style={styles.input} value={form.count} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {                  
+                <TextInput style={styles.input} value={form.count} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
                   setForm({ ...form, count: val })
                 }} ></TextInput>
               </View>
@@ -208,10 +209,11 @@ const AssetInStore = ({ navigation, route }) => {
             </View>
             {requireList.unit && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
-            <ClassWorkUploadSelectItem data={form.status} selectStyle={{paddingLeft:18}}  items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
+            {route.params.isEdit == false ? <ClassWorkUploadSelectItem data={form.status} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
               setForm({ ...form, status: val })
               console.log(val)
-            }} />
+            }} /> : <DetailItem title='盘点前状态' titleSize={15} detailSize={16} detailStyle={{ paddingLeft: 10 }} titleColor='#000' detail={getDictName(dictList['propertyStatus'], form.status)} style={styles.topItemBox}></DetailItem>
+            }
             {requireList.status && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
           </View>
@@ -219,8 +221,8 @@ const AssetInStore = ({ navigation, route }) => {
 
         <View style={styles.empty} />
         {/* 附件说明 */}
-        {JSON.parse(form.image).length>0&&<View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10}}>
-          <UploadFileView detailTitle="资产图片"  type='detail' isFile={false}  data={JSON.parse(form.image)} onSuccess={(val) => {
+        {JSON.parse(form.image).length > 0 && <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10 }}>
+          <UploadFileView detailTitle="资产图片" type='detail' isFile={false} data={JSON.parse(form.image)} onSuccess={(val) => {
             console.log('接收到的val:', val)
             let files = val.map(e => { return e.file });
             let filesStr = ''
@@ -232,7 +234,7 @@ const AssetInStore = ({ navigation, route }) => {
 
         <View style={styles.empty} />
         <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10 }}>
-         {JSON.parse(form.files).length>0&&<UploadFileView detailTitle="说明附件" type='detail' isFile={true}  data={JSON.parse(form.files)} onSuccess={(val) => {
+          {JSON.parse(form.files).length > 0 && <UploadFileView detailTitle="说明附件" type='detail' isFile={true} data={JSON.parse(form.files)} onSuccess={(val) => {
             console.log('接收到的val:', val)
             let files = val.map(e => { return e.file });
             let filesStr = ''
@@ -243,7 +245,7 @@ const AssetInStore = ({ navigation, route }) => {
         </View>
       </ScrollView>
       <View style={styles.controlBox}>
-        <TouchableOpacity onPress={() => { navigation.navigate('AssetInformation') }}><Text style={styles.controlText}>取消</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => { navigation.goBack() }}><Text style={styles.controlText}>取消</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => { toSubmit() }}><Text style={styles.controlText}>保存</Text></TouchableOpacity>
       </View>
     </View>
@@ -282,5 +284,9 @@ const styles = StyleSheet.create({
     color: '#007CF6',
     fontSize: 16,
     textAlign: 'center'
+  },
+  topBox: { paddingHorizontal: 10, backgroundColor: '#fff' },
+  topItemBox: {
+    backgroundColor: '#fff', marginVertical: 0, paddingVertical: 15, paddingHorizontal: 15,
   },
 })
