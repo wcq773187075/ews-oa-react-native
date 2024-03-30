@@ -507,12 +507,16 @@ export default function DutyClockIn({ navigation }) {
        
         if(res.data.data.fileJson==null){
           setClockInfo({ ...res.data.data, currentRealTime: currentClockMap[0].realTime,fileJson:transFileJson });
-        }        
+        } else{
+          setClockInfo({ ...res.data.data, currentRealTime: currentClockMap[0].realTime});
+        }       
       } else {
         setClockInfo(res.data.data);
         if(res.data.data.fileJson==null){
           setClockInfo({ ...res.data.data,fileJson:transFileJson });
-        } 
+        } else{
+          setClockInfo({ ...res.data.data});
+        }
       }
       const resData = res.data.data;
       setForm({
