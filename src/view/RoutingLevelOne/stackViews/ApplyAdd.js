@@ -22,6 +22,8 @@ import {
   getProcessBusListener,
   dynamicFromInfo,
 } from '../../../request/api/approvalProcess';
+import Api from '../../../request/api/Api';
+import {apiGet, apiPost} from '../../../request/http';
 import { getDictValueList } from '../../../request/api/dict'
 // 动态表单
 import DynamicComponentLoader from '../../component/flowApplyForm/index';
@@ -35,713 +37,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import UploadFileView from '../../component/UploadFileView';
 import { format } from 'date-fns';
 
-const formData = {
-  "id": null,
-  "sort": null,
-  "created": null,
-  "updated": null,
-  "creator": null,
-  "updater": null,
-  "version": null,
-  "formDefId": "2516502f-3831-4ea6-84bd-cf9787c2bb41",
-  "author": null,
-  "fields": [
-      {
-          "id": null,
-          "sort": 0,
-          "created": null,
-          "updated": null,
-          "creator": null,
-          "updater": null,
-          "version": null,
-          "formId": null,
-          "fieldDef": {
-              "id": "0e9da656-be42-495c-8884-99ecde8be793",
-              "sort": 0,
-              "created": "2024-03-12 19:46:07",
-              "updated": "2024-03-13 17:32:38",
-              "creator": "test2",
-              "updater": "test2",
-              "version": 1,
-              "formDefId": "2516502f-3831-4ea6-84bd-cf9787c2bb41",
-              "fieldType": {
-                  "id": "09cc463a-4dcb-4bb3-bd9b-4d0c0e87dc51",
-                  "sort": 0,
-                  "created": "2024-02-29 16:36:52",
-                  "updated": "2024-02-29 16:36:52",
-                  "creator": null,
-                  "updater": null,
-                  "version": 0,
-                  "type": "Select",
-                  "icon": "",
-                  "name": "选择框组",
-                  "convertClass": null,
-                  "convertMethod": null,
-                  "clzName": null
-              },
-              "code": "Select5026743585514",
-              "title": "紧急程度",
-              "name": "urgencyDegree",
-              "formOrder": 0,
-              "remark": "",
-              "placeholder": "选择紧急程度",
-              "cssClass": null,
-              "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":true}",
-              "customAttributes": "{\"optionsType\":\"Dict\",\"optionsParam\":\"urgencyDegree\",\"options\":[{\"name\":\"紧急\",\"value\":\"0\"},{\"name\":\"优先\",\"value\":\"1\"},{\"name\":\"正常\",\"value\":\"2\"}]}",
-              "childrenIdSet": [],
-              "children": null
-          },
-          "value": null,
-          "childrenIdSet": null,
-          "children": []
-      },
-      {
-          "id": null,
-          "sort": 1,
-          "created": null,
-          "updated": null,
-          "creator": null,
-          "updater": null,
-          "version": null,
-          "formId": null,
-          "fieldDef": {
-              "id": "23b22670-c5e4-41f4-9863-50bed0fe9954",
-              "sort": 0,
-              "created": "2024-03-12 19:46:07",
-              "updated": "2024-03-12 19:46:07",
-              "creator": "test2",
-              "updater": "test2",
-              "version": 0,
-              "formDefId": "2516502f-3831-4ea6-84bd-cf9787c2bb41",
-              "fieldType": {
-                  "id": "09cc463a-4dcb-4bb3-bd9b-4d0c0e87dc51",
-                  "sort": 0,
-                  "created": "2024-02-29 16:36:52",
-                  "updated": "2024-02-29 16:36:52",
-                  "creator": null,
-                  "updater": null,
-                  "version": 0,
-                  "type": "Select",
-                  "icon": "",
-                  "name": "选择框组",
-                  "convertClass": null,
-                  "convertMethod": null,
-                  "clzName": null
-              },
-              "code": "Select6773243638287",
-              "title": "请假类型",
-              "name": "Select6773243638287",
-              "formOrder": 1,
-              "remark": "",
-              "placeholder": "选择请假类型",
-              "cssClass": null,
-              "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":true}",
-              "customAttributes": "{\"optionsType\":\"Dict\",\"optionsParam\":\"leaveType\",\"options\":[{\"name\":\"事假\",\"value\":\"1\"},{\"name\":\"病假\",\"value\":\"2\"},{\"name\":\"婚假\",\"value\":\"3\"}]}",
-              "childrenIdSet": [],
-              "children": null
-          },
-          "value": null,
-          "childrenIdSet": null,
-          "children": []
-      },
-      {
-          "id": null,
-          "sort": 2,
-          "created": null,
-          "updated": null,
-          "creator": null,
-          "updater": null,
-          "version": null,
-          "formId": null,
-          "fieldDef": {
-              "id": "58587e2b-912b-46ad-8ca6-924736f00c32",
-              "sort": 0,
-              "created": "2024-03-12 19:46:07",
-              "updated": "2024-03-12 19:46:07",
-              "creator": "test2",
-              "updater": "test2",
-              "version": 1,
-              "formDefId": "2516502f-3831-4ea6-84bd-cf9787c2bb41",
-              "fieldType": {
-                  "id": "4b49ddfa-1ff6-4840-8cd6-cc5076850340",
-                  "sort": 0,
-                  "created": "2024-03-08 10:44:59",
-                  "updated": "2024-03-08 10:44:59",
-                  "creator": null,
-                  "updater": null,
-                  "version": 0,
-                  "type": "ColumnLayout",
-                  "icon": "",
-                  "name": "分栏布局",
-                  "convertClass": null,
-                  "convertMethod": null,
-                  "clzName": null
-              },
-              "code": "ColumnLayout7694543677146",
-              "title": "开始时间分栏",
-              "name": "ColumnLayout7694543677146",
-              "formOrder": 2,
-              "remark": "",
-              "placeholder": "",
-              "cssClass": null,
-              "attributes": "{\"disabled\":false,\"required\":false,\"showTitle\":true,\"columnNumber\":2}",
-              "customAttributes": "",
-              "childrenIdSet": [
-                  "64a374d9-07eb-47d8-ada6-252e59f91760",
-                  "e1660c5e-d6b1-419d-a198-9589fc184e20"
-              ],
-              "children": [
-                  {
-                      "id": "e1660c5e-d6b1-419d-a198-9589fc184e20",
-                      "sort": 0,
-                      "created": "2024-03-12 19:46:07",
-                      "updated": "2024-03-12 19:46:07",
-                      "creator": "test2",
-                      "updater": "test2",
-                      "version": 0,
-                      "formDefId": null,
-                      "fieldType": {
-                          "id": "0b0ed4b8-b256-48b6-8803-82b923052b18",
-                          "sort": 0,
-                          "created": "2024-02-29 16:36:52",
-                          "updated": "2024-02-29 16:36:52",
-                          "creator": null,
-                          "updater": null,
-                          "version": 0,
-                          "type": "DatePicker",
-                          "icon": "",
-                          "name": "日期选择器",
-                          "convertClass": null,
-                          "convertMethod": null,
-                          "clzName": null
-                      },
-                      "code": "DatePicker5605343688528",
-                      "title": "开始时间",
-                      "name": "DatePicker5605343688528",
-                      "formOrder": 0,
-                      "remark": "",
-                      "placeholder": "选择开始时间",
-                      "cssClass": null,
-                      "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":true}",
-                      "customAttributes": "",
-                      "childrenIdSet": [],
-                      "children": null
-                  },
-                  {
-                      "id": "64a374d9-07eb-47d8-ada6-252e59f91760",
-                      "sort": 0,
-                      "created": "2024-03-12 19:46:07",
-                      "updated": "2024-03-14 13:39:06",
-                      "creator": "test2",
-                      "updater": "test2",
-                      "version": 1,
-                      "formDefId": null,
-                      "fieldType": {
-                          "id": "09cc463a-4dcb-4bb3-bd9b-4d0c0e87dc51",
-                          "sort": 0,
-                          "created": "2024-02-29 16:36:52",
-                          "updated": "2024-02-29 16:36:52",
-                          "creator": null,
-                          "updater": null,
-                          "version": 0,
-                          "type": "Select",
-                          "icon": "",
-                          "name": "选择框组",
-                          "convertClass": null,
-                          "convertMethod": null,
-                          "clzName": null
-                      },
-                      "code": "Select6836743694471",
-                      "title": "开始时段",
-                      "name": "Select6836743694471",
-                      "formOrder": 1,
-                      "remark": "",
-                      "placeholder": "",
-                      "cssClass": null,
-                      "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":false}",
-                      "customAttributes": "{\"optionsType\":\"Static\",\"options\":[{\"label\":\"上午\",\"_value\":\"1\",\"id\":\"0\"},{\"label\":\"下午\",\"_value\":\"2\",\"id\":\"1\"}]}",
-                      "childrenIdSet": [],
-                      "children": null
-                  }
-              ]
-          },
-          "value": null,
-          "childrenIdSet": null,
-          "children": [
-              {
-                  "id": null,
-                  "sort": 0,
-                  "created": null,
-                  "updated": null,
-                  "creator": null,
-                  "updater": null,
-                  "version": null,
-                  "formId": null,
-                  "fieldDef": {
-                      "id": "e1660c5e-d6b1-419d-a198-9589fc184e20",
-                      "sort": 0,
-                      "created": "2024-03-12 19:46:07",
-                      "updated": "2024-03-12 19:46:07",
-                      "creator": "test2",
-                      "updater": "test2",
-                      "version": 0,
-                      "formDefId": null,
-                      "fieldType": {
-                          "id": "0b0ed4b8-b256-48b6-8803-82b923052b18",
-                          "sort": 0,
-                          "created": "2024-02-29 16:36:52",
-                          "updated": "2024-02-29 16:36:52",
-                          "creator": null,
-                          "updater": null,
-                          "version": 0,
-                          "type": "DatePicker",
-                          "icon": "",
-                          "name": "日期选择器",
-                          "convertClass": null,
-                          "convertMethod": null,
-                          "clzName": null
-                      },
-                      "code": "DatePicker5605343688528",
-                      "title": "开始时间",
-                      "name": "DatePicker5605343688528",
-                      "formOrder": 0,
-                      "remark": "",
-                      "placeholder": "选择开始时间",
-                      "cssClass": null,
-                      "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":true}",
-                      "customAttributes": "",
-                      "childrenIdSet": [],
-                      "children": null
-                  },
-                  "value": null,
-                  "childrenIdSet": null,
-                  "children": []
-              },
-              {
-                  "id": null,
-                  "sort": 1,
-                  "created": null,
-                  "updated": null,
-                  "creator": null,
-                  "updater": null,
-                  "version": null,
-                  "formId": null,
-                  "fieldDef": {
-                      "id": "64a374d9-07eb-47d8-ada6-252e59f91760",
-                      "sort": 0,
-                      "created": "2024-03-12 19:46:07",
-                      "updated": "2024-03-14 13:39:06",
-                      "creator": "test2",
-                      "updater": "test2",
-                      "version": 1,
-                      "formDefId": null,
-                      "fieldType": {
-                          "id": "09cc463a-4dcb-4bb3-bd9b-4d0c0e87dc51",
-                          "sort": 0,
-                          "created": "2024-02-29 16:36:52",
-                          "updated": "2024-02-29 16:36:52",
-                          "creator": null,
-                          "updater": null,
-                          "version": 0,
-                          "type": "Select",
-                          "icon": "",
-                          "name": "选择框组",
-                          "convertClass": null,
-                          "convertMethod": null,
-                          "clzName": null
-                      },
-                      "code": "Select6836743694471",
-                      "title": "开始时段",
-                      "name": "Select6836743694471",
-                      "formOrder": 1,
-                      "remark": "",
-                      "placeholder": "",
-                      "cssClass": null,
-                      "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":false}",
-                      "customAttributes": "{\"optionsType\":\"Static\",\"options\":[{\"label\":\"上午\",\"_value\":\"1\",\"id\":\"0\"},{\"label\":\"下午\",\"_value\":\"2\",\"id\":\"1\"}]}",
-                      "childrenIdSet": [],
-                      "children": null
-                  },
-                  "value": null,
-                  "childrenIdSet": null,
-                  "children": []
-              }
-          ]
-      },
-      {
-          "id": null,
-          "sort": 3,
-          "created": null,
-          "updated": null,
-          "creator": null,
-          "updater": null,
-          "version": null,
-          "formId": null,
-          "fieldDef": {
-              "id": "3b442973-8d49-4ae8-a936-8453f798053b",
-              "sort": 0,
-              "created": "2024-03-12 19:46:07",
-              "updated": "2024-03-12 19:46:08",
-              "creator": "test2",
-              "updater": "test2",
-              "version": 1,
-              "formDefId": "2516502f-3831-4ea6-84bd-cf9787c2bb41",
-              "fieldType": {
-                  "id": "4b49ddfa-1ff6-4840-8cd6-cc5076850340",
-                  "sort": 0,
-                  "created": "2024-03-08 10:44:59",
-                  "updated": "2024-03-08 10:44:59",
-                  "creator": null,
-                  "updater": null,
-                  "version": 0,
-                  "type": "ColumnLayout",
-                  "icon": "",
-                  "name": "分栏布局",
-                  "convertClass": null,
-                  "convertMethod": null,
-                  "clzName": null
-              },
-              "code": "ColumnLayout4888343768615",
-              "title": "结束时间分栏",
-              "name": "ColumnLayout4888343768615",
-              "formOrder": 3,
-              "remark": "",
-              "placeholder": "",
-              "cssClass": null,
-              "attributes": "{\"disabled\":false,\"required\":false,\"showTitle\":true,\"columnNumber\":2}",
-              "customAttributes": "",
-              "childrenIdSet": [
-                  "caae1019-35f1-4767-9121-316983117a38",
-                  "186b9b2c-461a-428b-80a0-cfe35c2f4231"
-              ],
-              "children": [
-                  {
-                      "id": "caae1019-35f1-4767-9121-316983117a38",
-                      "sort": 0,
-                      "created": "2024-03-12 19:46:07",
-                      "updated": "2024-03-12 19:46:07",
-                      "creator": "test2",
-                      "updater": "test2",
-                      "version": 0,
-                      "formDefId": null,
-                      "fieldType": {
-                          "id": "0b0ed4b8-b256-48b6-8803-82b923052b18",
-                          "sort": 0,
-                          "created": "2024-02-29 16:36:52",
-                          "updated": "2024-02-29 16:36:52",
-                          "creator": null,
-                          "updater": null,
-                          "version": 0,
-                          "type": "DatePicker",
-                          "icon": "",
-                          "name": "日期选择器",
-                          "convertClass": null,
-                          "convertMethod": null,
-                          "clzName": null
-                      },
-                      "code": "DatePicker8844943792088",
-                      "title": "结束时间",
-                      "name": "DatePicker8844943792088",
-                      "formOrder": 0,
-                      "remark": "",
-                      "placeholder": "选择结束时间",
-                      "cssClass": null,
-                      "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":true}",
-                      "customAttributes": "",
-                      "childrenIdSet": [],
-                      "children": null
-                  },
-                  {
-                      "id": "186b9b2c-461a-428b-80a0-cfe35c2f4231",
-                      "sort": 0,
-                      "created": "2024-03-12 19:46:07",
-                      "updated": "2024-03-14 13:39:06",
-                      "creator": "test2",
-                      "updater": "test2",
-                      "version": 1,
-                      "formDefId": null,
-                      "fieldType": {
-                          "id": "09cc463a-4dcb-4bb3-bd9b-4d0c0e87dc51",
-                          "sort": 0,
-                          "created": "2024-02-29 16:36:52",
-                          "updated": "2024-02-29 16:36:52",
-                          "creator": null,
-                          "updater": null,
-                          "version": 0,
-                          "type": "Select",
-                          "icon": "",
-                          "name": "选择框组",
-                          "convertClass": null,
-                          "convertMethod": null,
-                          "clzName": null
-                      },
-                      "code": "Select9494043795152",
-                      "title": "结束时段",
-                      "name": "Select9494043795152",
-                      "formOrder": 1,
-                      "remark": "",
-                      "placeholder": "",
-                      "cssClass": null,
-                      "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":false}",
-                      "customAttributes": "{\"optionsType\":\"Static\",\"options\":[{\"label\":\"上午\",\"_value\":\"1\",\"id\":\"0\"},{\"label\":\"下午\",\"_value\":\"2\",\"id\":\"1\"}]}",
-                      "childrenIdSet": [],
-                      "children": null
-                  }
-              ]
-          },
-          "value": null,
-          "childrenIdSet": null,
-          "children": [
-              {
-                  "id": null,
-                  "sort": 0,
-                  "created": null,
-                  "updated": null,
-                  "creator": null,
-                  "updater": null,
-                  "version": null,
-                  "formId": null,
-                  "fieldDef": {
-                      "id": "caae1019-35f1-4767-9121-316983117a38",
-                      "sort": 0,
-                      "created": "2024-03-12 19:46:07",
-                      "updated": "2024-03-12 19:46:07",
-                      "creator": "test2",
-                      "updater": "test2",
-                      "version": 0,
-                      "formDefId": null,
-                      "fieldType": {
-                          "id": "0b0ed4b8-b256-48b6-8803-82b923052b18",
-                          "sort": 0,
-                          "created": "2024-02-29 16:36:52",
-                          "updated": "2024-02-29 16:36:52",
-                          "creator": null,
-                          "updater": null,
-                          "version": 0,
-                          "type": "DatePicker",
-                          "icon": "",
-                          "name": "日期选择器",
-                          "convertClass": null,
-                          "convertMethod": null,
-                          "clzName": null
-                      },
-                      "code": "DatePicker8844943792088",
-                      "title": "结束时间",
-                      "name": "DatePicker8844943792088",
-                      "formOrder": 0,
-                      "remark": "",
-                      "placeholder": "选择结束时间",
-                      "cssClass": null,
-                      "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":true}",
-                      "customAttributes": "",
-                      "childrenIdSet": [],
-                      "children": null
-                  },
-                  "value": null,
-                  "childrenIdSet": null,
-                  "children": []
-              },
-              {
-                  "id": null,
-                  "sort": 1,
-                  "created": null,
-                  "updated": null,
-                  "creator": null,
-                  "updater": null,
-                  "version": null,
-                  "formId": null,
-                  "fieldDef": {
-                      "id": "186b9b2c-461a-428b-80a0-cfe35c2f4231",
-                      "sort": 0,
-                      "created": "2024-03-12 19:46:07",
-                      "updated": "2024-03-14 13:39:06",
-                      "creator": "test2",
-                      "updater": "test2",
-                      "version": 1,
-                      "formDefId": null,
-                      "fieldType": {
-                          "id": "09cc463a-4dcb-4bb3-bd9b-4d0c0e87dc51",
-                          "sort": 0,
-                          "created": "2024-02-29 16:36:52",
-                          "updated": "2024-02-29 16:36:52",
-                          "creator": null,
-                          "updater": null,
-                          "version": 0,
-                          "type": "Select",
-                          "icon": "",
-                          "name": "选择框组",
-                          "convertClass": null,
-                          "convertMethod": null,
-                          "clzName": null
-                      },
-                      "code": "Select9494043795152",
-                      "title": "结束时段",
-                      "name": "Select9494043795152",
-                      "formOrder": 1,
-                      "remark": "",
-                      "placeholder": "",
-                      "cssClass": null,
-                      "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":false}",
-                      "customAttributes": "{\"optionsType\":\"Static\",\"options\":[{\"label\":\"上午\",\"_value\":\"1\",\"id\":\"0\"},{\"label\":\"下午\",\"_value\":\"2\",\"id\":\"1\"}]}",
-                      "childrenIdSet": [],
-                      "children": null
-                  },
-                  "value": null,
-                  "childrenIdSet": null,
-                  "children": []
-              }
-          ]
-      },
-      {
-          "id": null,
-          "sort": 4,
-          "created": null,
-          "updated": null,
-          "creator": null,
-          "updater": null,
-          "version": null,
-          "formId": null,
-          "fieldDef": {
-              "id": "543cba3a-8f55-453c-84bc-863d85c75252",
-              "sort": 0,
-              "created": "2024-03-12 19:46:08",
-              "updated": "2024-03-12 19:46:08",
-              "creator": "test2",
-              "updater": "test2",
-              "version": 0,
-              "formDefId": "2516502f-3831-4ea6-84bd-cf9787c2bb41",
-              "fieldType": {
-                  "id": "82b464d8-d628-482a-9ac3-444224f579bf",
-                  "sort": 0,
-                  "created": "2024-02-29 16:36:52",
-                  "updated": "2024-02-29 16:36:52",
-                  "creator": null,
-                  "updater": null,
-                  "version": 0,
-                  "type": "Number",
-                  "icon": "",
-                  "name": "数字",
-                  "convertClass": null,
-                  "convertMethod": null,
-                  "clzName": null
-              },
-              "code": "Number1434643833362",
-              "title": "请假时长",
-              "name": "Number1434643833362",
-              "formOrder": 4,
-              "remark": "",
-              "placeholder": "输入请假时长",
-              "cssClass": null,
-              "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":true}",
-              "customAttributes": "",
-              "childrenIdSet": [],
-              "children": null
-          },
-          "value": null,
-          "childrenIdSet": null,
-          "children": []
-      },
-      {
-          "id": null,
-          "sort": 5,
-          "created": null,
-          "updated": null,
-          "creator": null,
-          "updater": null,
-          "version": null,
-          "formId": null,
-          "fieldDef": {
-              "id": "f0343bd7-234a-42d7-9c63-3e084db759ef",
-              "sort": 0,
-              "created": "2024-03-12 19:46:08",
-              "updated": "2024-03-12 19:46:08",
-              "creator": "test2",
-              "updater": "test2",
-              "version": 0,
-              "formDefId": "2516502f-3831-4ea6-84bd-cf9787c2bb41",
-              "fieldType": {
-                  "id": "d238c6c2-80a0-46a5-94fa-3d5b0386a5e1",
-                  "sort": 0,
-                  "created": "2024-02-29 16:36:52",
-                  "updated": "2024-02-29 16:36:52",
-                  "creator": null,
-                  "updater": null,
-                  "version": 0,
-                  "type": "TextArea",
-                  "icon": "",
-                  "name": "多行文本",
-                  "convertClass": null,
-                  "convertMethod": null,
-                  "clzName": null
-              },
-              "code": "TextArea3538443857118",
-              "title": "请假事由",
-              "name": "TextArea3538443857118",
-              "formOrder": 5,
-              "remark": "",
-              "placeholder": "请输入",
-              "cssClass": null,
-              "attributes": "{\"disabled\":false,\"required\":true,\"showTitle\":true}",
-              "customAttributes": "",
-              "childrenIdSet": [],
-              "children": null
-          },
-          "value": null,
-          "childrenIdSet": null,
-          "children": []
-      },
-      {
-          "id": null,
-          "sort": 6,
-          "created": null,
-          "updated": null,
-          "creator": null,
-          "updater": null,
-          "version": null,
-          "formId": null,
-          "fieldDef": {
-              "id": "d904970d-b20c-4126-9974-07d7301bd908",
-              "sort": 0,
-              "created": "2024-03-12 19:46:08",
-              "updated": "2024-03-12 19:46:08",
-              "creator": "test2",
-              "updater": "test2",
-              "version": 0,
-              "formDefId": "2516502f-3831-4ea6-84bd-cf9787c2bb41",
-              "fieldType": {
-                  "id": "022a83ee-10e6-46ed-993c-0aab18893e90",
-                  "sort": 0,
-                  "created": "2024-03-01 09:28:11",
-                  "updated": "2024-03-01 09:28:11",
-                  "creator": null,
-                  "updater": null,
-                  "version": 0,
-                  "type": "Uploader",
-                  "icon": "",
-                  "name": "上传组件",
-                  "convertClass": null,
-                  "convertMethod": null,
-                  "clzName": null
-              },
-              "code": "Uploader4433143866810",
-              "title": "说明附件",
-              "name": "Uploader4433143866810",
-              "formOrder": 6,
-              "remark": "",
-              "placeholder": "",
-              "cssClass": null,
-              "attributes": "{\"disabled\":false,\"required\":false,\"showTitle\":true}",
-              "customAttributes": "",
-              "childrenIdSet": [],
-              "children": null
-          },
-          "value": null,
-          "childrenIdSet": null,
-          "children": []
-      }
-  ],
-  "formDef": null
-}
+
 
 
 // 页面主体
@@ -799,22 +95,29 @@ export default function ApplyAdd({ navigation, route }) {
     setProcessDefRecord([...processData]);
   };
 
-// 根据processFormDefId获取form相关数据
-  const fetchFormData = async(processFormDefId)=>{
-    const res = await dynamicFromInfo(processFormDefId,undefined);
+// 根据processFormDefId获取form相关数据, 可能为再次发起
+  const fetchFormData = async(processFormDefId,formId,)=>{
+    const res = await dynamicFromInfo(processFormDefId,formId);
 
     if(res && res.data.data){
+
       setFormData(res.data.data)
     }else{
       Toast.error('请求动态表单数据出错')
     }
    
   }
+  // 获取再次发起的动态编导
+  const getForm = async(id,taskId) =>{
+    let url = taskId ? `${Api.todo.flowForm}?id=${id}&taskId=${taskId}` : `${Api.todo.flowForm}?id=${id}`
+    const res = await  apiGet(url)
+    return res
+}
 
   /**
    * 请求流程数据
    */
-  const fetchProcess = async category => {
+  const fetchProcess = async (category,processDetailId) => {
     const process = await getProcess(category);
     if (process.data.success) {
       setProcessDetail(process.data.data);
@@ -843,17 +146,28 @@ export default function ApplyAdd({ navigation, route }) {
       // })
 
       // 获取审批流
-      console.log(JSON.stringify(process.data.data));
       if (process.data.data.id) {
-        
         fetchFormData(process.data.data.processFormDefId)
         fetchProcessDefRecord(process.data.data.id);
         fetchProcessListeners(process.data.data.id);
 
       }
+      // 再次发起相关逻辑
+      if(processDetailId){
+        const res =await getForm(processDetailId)
+         // 拿到processFormId
+        const processFormId = res.data.data.processFormId;
+        // 通过processFormId拿数据
+        fetchFormData(undefined,processFormId)
+        // const initiateAgainData =await fetchFormData(undefined,processFormId,'initiateAgain')
+        // console.log('initiateAgainData',JSON.stringify(initiateAgainData.data.data));
+      }
+
     } else {
       Toast.error(process.data.msg)
     }
+
+
   };
 
   /**
@@ -901,7 +215,6 @@ export default function ApplyAdd({ navigation, route }) {
    * @param id
    */
   const fetchProcessListeners = async (id) => {
-    console.log('传参id',id);
     const res = await getProcessBusListener(id);
     if (res.data.success) {
       setProcessBusListenerMap(res.data.data)
@@ -944,7 +257,6 @@ export default function ApplyAdd({ navigation, route }) {
 
     // 先调取formLink接口拿到formId
   let processFormId;
-  console.log('提交前的请求参数',JSON.stringify(form));
   const formLinkData = await formLink(form);
   if (formLinkData.data.success) {
     processFormId = formLinkData.data.data.id;
@@ -989,7 +301,6 @@ export default function ApplyAdd({ navigation, route }) {
       defRecord: processDefRecord,
       urgencyDegree:dynamicComponentForm.urgencyDegree,
     };
-    console.log('请求的数据',JSON.stringify(req));
     let res = await initiateProcess(req);
 
     if (res.data.success) {
@@ -1102,6 +413,8 @@ export default function ApplyAdd({ navigation, route }) {
     setBackPath(route.params.backPath)
     let title = route.params.title || '新增申请';
     let backPath = route.params.backPath || '-1';
+    let category = route.params.category ;
+    let processDetailId = route.params.id ;
 
     setPageState({
       ...pageState,
@@ -1110,12 +423,15 @@ export default function ApplyAdd({ navigation, route }) {
     });
     // 动态的设置一下title的展示
     navigation.setOptions({ title });
-    if (route.params.category) {
+    if (category) {
       // 获取详情
-      await fetchProcess(route.params.category);
+      await fetchProcess(category,processDetailId);
       // 获取字典
       initDict()
     }
+
+
+
   };
 
 

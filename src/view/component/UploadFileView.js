@@ -11,15 +11,17 @@ import FileViewer from "react-native-file-viewer";
 import RNFS from "react-native-fs";
 import DetailItem from './DetailItem';
 import { tr } from 'date-fns/locale';
+import { useToast } from 'react-native-toast-hybrid';
 const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], detailTitle = '附件说明', isFile = true }) => {
 
     const [selectValue, setSelectedValue] = useState('');
     const [formDatas, setFormDatas] = useState(data)
+    const toast =useToast();
     // 选择文件
     const pickDocument = async (setIsPickerVisible) => {
 
         const fileData = await getFile();
-
+        toast.loading('文件上传中'); 
         if (fileData.status == 'success') {
             let forms = fileData.result.files.map(element => {
 
@@ -39,6 +41,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
 
             // fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
             setIsPickerVisible(false)
+            toast.hide();
         }
     };
 
@@ -100,6 +103,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
     const handleImagePicker = async (type, setIsPickerVisible) => {
 
         const fileData = await getCameraOrImage(type);
+        toast.loading('文件上传中');
         if (fileData.status == 'success') {
             setIsPickerVisible(false)
 
@@ -119,6 +123,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
             });
             fileUploadHandle(forms);
         }
+        toast.hide();
     };
 
     // 移除文件
@@ -319,8 +324,8 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                         }}>
                             <View style={stylesFile.fileItemLeft}>
                                 {/* <Icon source="file" size={60} /> */}
-                                {!(item.indexOf('jpg') > -1 || item.indexOf('png') > -1) && <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
-                                {(item.indexOf('jpg') > -1 || item.indexOf('png') > -1) && <Image source={{ uri: item }} width={50} height={50} />}
+                                {!(item.indexOf('jpg') > -1 || item.indexOf('png') > -1||item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1|| item.indexOf('JPG') > -1) && <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
+                                {(item.indexOf('jpg') > -1 || item.indexOf('png') > -1||item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1|| item.indexOf('JPG') > -1) && <Image source={{ uri: item }} width={50} height={50} />}
                             </View>
                             <View style={[stylesFile.fileItemMiddle, { paddingRight: 10, justifyContent: 'center' }]}>
                                 <Text

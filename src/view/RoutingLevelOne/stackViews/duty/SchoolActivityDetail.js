@@ -157,7 +157,7 @@ const ActivityInfo =(props)=>{
                       <SpliteLine/>
                       <TouchableOpacity style={styles.studentBox} >
                           <DetailItem title='签到地点' detail={resultData.positionName} ></DetailItem>
-                          <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
+                          {/* <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text> */}
                       </TouchableOpacity>
                 </View>
 
@@ -205,6 +205,7 @@ const styles = StyleSheet.create({
     studentBox:{
         backgroundColor:'#fff',
         minHeight:50,
+        paddingRight:10,
         display:'flex',
         flexDirection:'row',
         justifyContent:'flex-start',

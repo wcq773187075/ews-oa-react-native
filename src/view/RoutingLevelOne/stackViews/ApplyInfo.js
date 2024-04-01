@@ -13,6 +13,7 @@ import {
   Button,
   KeyboardAvoidingView,
   Keyboard,
+  Platform,
 } from 'react-native';
 import {useState, useRef, useEffect} from 'react';
 import {getDictName, getDictValueList} from '../../../request/api/dict';
@@ -383,8 +384,17 @@ export default function ApplyInfo({navigation, route}) {
     apiPost(Api.applyFlow.complate, [params]).then(res => {
       if (res.data.success) {
         Toast.info('操作成功');
-        setModalPassVisible(false);
-        navigation.navigate(backPath, {time: new Date().getTime()});
+        if(Platform.OS=='android'){
+          setModalPassVisible(false);
+          navigation.navigate(backPath, {time: new Date().getTime()});
+        }else{
+          setTimeout(() => {
+            setModalPassVisible(false);
+            navigation.navigate(backPath, {time: new Date().getTime()});
+          }, 1000);
+        }
+        
+        
       } else {
         Alert.alert('提示', '提交失败！', [
           {
@@ -490,13 +500,14 @@ export default function ApplyInfo({navigation, route}) {
 
   const handleInitiateAgain = async () => {
     const {id, category} = detail;
-    const {backPath, pageTitle} = processDetail.processVars;
+    const {itemTitleVisible,backPath, pageTitle} = processDetail.processVars;
 
     // 打开发起申请页面
     navigation.navigate('ApplyAdd', {
       id: id,
       category: category,
       title: pageTitle,
+      itemTitleVisible: itemTitleVisible ? "true" : "false",
       backPath: backPath,
     });
   };
