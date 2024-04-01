@@ -26,7 +26,48 @@ const UploadFileView = ({
   detailTitle = '附件说明',
 }) => {
   const [selectValue, setSelectedValue] = useState('');
-  const [formDatas, setFormDatas] = useState(data);
+  const [formDatas, setFormDatas] = useState([]);
+
+  // 根据url判断上传的文件是否是图片
+  const handleIsImg = (url)=>{
+    let isImg = false
+    if(url.indexOf('jpg') > -1 || url.indexOf('png') > -1){
+      isImg = true
+
+
+    }
+    return isImg
+  }
+
+  useEffect(()=>{
+    console.log('双向绑定',typeof data ,data);
+    if(type == 'upload'){
+      try {
+        let filesUrl 
+        if(typeof data == 'string' && JSON.parse(data)){
+           filesUrl = JSON.parse(data)
+        }else{
+          filesUrl = data
+        }
+  
+          let files = []
+          filesUrl.forEach(url=>{
+            files.push({
+              file:url,
+              name:url,
+              size:0,
+            })
+          })
+          setFormDatas(files)
+      } catch (error) {
+        console.log('回显文件失败,可能是数据格式问题');
+      }
+    }else{
+      setFormDatas(data)
+    }
+    
+    
+  },[data])
   // 选择文件
   const pickDocument = async setIsPickerVisible => {
     const fileData = await getFile();
@@ -84,6 +125,7 @@ const UploadFileView = ({
         ]);
       }
     }
+    console.log('forms',JSON.stringify(forms));
     setFormDatas(forms);
     onSuccess(forms);
   };
@@ -127,6 +169,8 @@ const UploadFileView = ({
       return item.file != file.file;
     });
     setFormDatas([...resultFileList]);
+    onSuccess(resultFileList);
+
   };
 
   const mimeTypeMap = {
@@ -206,7 +250,7 @@ const UploadFileView = ({
           type="file"
           require={false}
           spliteLine={false}
-          onChangeText={(val, setIsPickerVisible) => {
+          onChangeText={(val, setIsPickerVisible) => { 
             if (val) {
               setSelectedValue(val);
               console.log('adddddd', val);
@@ -224,11 +268,12 @@ const UploadFileView = ({
         ]}>
         {type == 'upload' &&
           formDatas.length > 0 &&
+          Array.isArray(formDatas) &&
           formDatas.map(item => {
             return (
               <TouchableOpacity
                 style={stylesFile.fileItem}
-                key={item.path}
+                key={item.file}
                 onPress={() => {
                   const extension = getUrlExtension(item.file);
 
@@ -242,7 +287,7 @@ const UploadFileView = ({
                   downloadFile(item.file, localFile, extension);
                 }}>
                 <View style={stylesFile.fileItemLeft}>
-                  {item.type.indexOf('image') == -1 && (
+                  {handleIsImg(item.file) == false && (
                     <Text
                       style={{
                         color: '#FF7E00',
@@ -252,7 +297,7 @@ const UploadFileView = ({
                       {'\ue69c'}
                     </Text>
                   )}
-                  {item.type.indexOf('image') > -1 && (
+                  {handleIsImg(item.file) && (
                     <Image source={{uri: item.file}} width={50} height={50} />
                   )}
                 </View>
