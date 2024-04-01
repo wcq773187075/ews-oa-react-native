@@ -7,7 +7,7 @@ import {apiPost} from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
 
 const { width, height } = Dimensions.get('window')
-const Table = ({config, onChange = () => {}}) => {
+const Table = ({config, onChange = () => {},data}) => {
   const [tableData, setTableData] = useState({fieldDef: {}});
   const [tableRow, setTableRow] = useState([]);
   useEffect(() => {
@@ -15,10 +15,19 @@ const Table = ({config, onChange = () => {}}) => {
     let isPass = validateTable();
     if (isPass) {
       onChange(JSON.stringify(tableRow));
-    } else {
-      onChange(null);
-    }
+    } 
+    // else {
+    //   onChange(null);
+    // }
   }, [tableRow, tableData]);
+
+  // 数据回显
+  useEffect(()=>{
+    // 再次发起时的回显
+    if(typeof data == 'string' && data){
+      setTableRow(JSON.parse(data))
+    }
+  },[data])
 
 
 
@@ -62,7 +71,6 @@ const Table = ({config, onChange = () => {}}) => {
         ? JSON.parse(config.fieldDef.attributes)
         : config.fieldDef.attributes;
     setAttributes(theAttributes);
-    console.log('theAttributes',JSON.stringify(theAttributes));
 
     if (theAttributes.hasSelect == true && theAttributes.dataUrl) {
       // 请求接口的全部数据
@@ -233,7 +241,7 @@ const Table = ({config, onChange = () => {}}) => {
                   <Text>{tableData.fieldDef.title + (index + 1)}</Text>
                 </View>
                 <View>
-                  {(attributes.required&&index ==0)?null:<TouchableOpacity
+                  {(attributes.required&&tableRow.length ==1)?null:<TouchableOpacity
                     onPress={() => {
                       handleRemove(item);
                     }}>

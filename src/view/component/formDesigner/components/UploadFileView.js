@@ -40,7 +40,6 @@ const UploadFileView = ({
   }
 
   useEffect(()=>{
-    console.log('双向绑定',typeof data ,data);
     if(type == 'upload'){
       try {
         let filesUrl 
@@ -97,7 +96,6 @@ const UploadFileView = ({
     let forms = [...formDatas];
     for (var i = 0; i < selectDatas.length; i++) {
       let item = selectDatas[i];
-      console.log(item);
       const data = await upLoadFile(item.formData);
       if (data.status == 'success') {
         //   setFormValue({
@@ -125,7 +123,6 @@ const UploadFileView = ({
         ]);
       }
     }
-    console.log('forms',JSON.stringify(forms));
     setFormDatas(forms);
     onSuccess(forms);
   };
@@ -202,7 +199,6 @@ const UploadFileView = ({
           if (Platform.OS == 'android') {
           }
 
-          console.log(destPath);
           let minitype = getMimeTypeFromExtension(type);
           FileViewer.open(destPath)
             .then(() => {
@@ -233,7 +229,6 @@ const UploadFileView = ({
     if (formDatas.length == 0) {
       setSelectedValue('');
     }
-    console.log(formDatas);
   }, [formDatas.length]);
 
   return (
@@ -253,7 +248,6 @@ const UploadFileView = ({
           onChangeText={(val, setIsPickerVisible) => { 
             if (val) {
               setSelectedValue(val);
-              console.log('adddddd', val);
               handleSelectUploadFile(val, setIsPickerVisible);
             }
           }}
@@ -277,7 +271,6 @@ const UploadFileView = ({
                 onPress={() => {
                   const extension = getUrlExtension(item.file);
 
-                  console.log(item.file);
 
                   const localFile = `${
                     Platform.OS == 'ios'

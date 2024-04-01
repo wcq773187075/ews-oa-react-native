@@ -55,8 +55,9 @@ const FormUseItem = ({
   //   Table组件
   if (type == 'Table') {
     return (
-      <Table config={itemData} onChange={val => {
-        console.log('表格传递了数据',JSON.stringify(val));
+      <Table config={itemData}
+      data={data || []}
+      onChange={val => {
         onChangeText(val)
       }}></Table>
     );
