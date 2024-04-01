@@ -26,17 +26,28 @@ const DateRangeJsonStr = ({
 
   //   双向绑定,先不做
   useEffect(() => {
-    if (value && JSON.parse(value)) {
-      // 下午 2 、 上午 1
+    if (value && JSON.parse(value) && JSON.parse(value)) {
       const formData = JSON.parse(value);
       const {startTime, endTime, startHalf, endHalf, duration} = formData;
-    //   console.log('双向绑定的数据', value);
+      let typeDate = {
+        '1': '上午',
+        '2': '下午',
+      };
+    if(startTime && endTime && String(duration) && startHalf &&endHalf){
+      let formStartTime = startTime.substring(0, 10) +' ' +typeDate[startHalf]
+      let formEndTime = endTime.substring(0, 10) +' '+typeDate[endHalf]
+      setForm({
+        startTime:formStartTime,
+        endTime:formEndTime,
+        duration:duration,
+      })
+    }
+
     }
   }, [value]);
 
   useEffect(() => {
     // 组织数据，3个字段，组织成5个字段，再组织成1个字段
-
     // 因为这3个字段要组成1个字段，所以这3个字段如果没有任何一个，则认为要组成的字段为没填
     if (!form.startTime || !form.endTime || !String(form.duration)) {
       onConfirm('');
@@ -64,7 +75,6 @@ const DateRangeJsonStr = ({
       // 3、时间范围
       formData.duration = form.duration;
       onConfirm(JSON.stringify(formData))
-      console.log(JSON.stringify(formData));
     }
   }, [form]);
 
@@ -84,6 +94,7 @@ const DateRangeJsonStr = ({
       {/* <TouchableOpacity
         onPress={() => {
           console.log(form);
+          console.log(value);
         }}>
         <Text>打印</Text>
       </TouchableOpacity> */}
@@ -155,7 +166,7 @@ const DateRangeJsonStr = ({
               {'\ue6ea'}
             </Text>
           </View>
-        </View>
+        </View> 
         {/* 是否展示下划线 */}
         <SpliteLine style={styles.line}></SpliteLine>
       </View>
