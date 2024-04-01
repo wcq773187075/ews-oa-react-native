@@ -6,6 +6,7 @@ import Api from '../../request/api/Api';
 import { format } from 'date-fns';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MyHtml from '../component/MyHtml';
+import UploadFileView from '../component/UploadFileView';
 const htmlContent = {
 
     html: '<h1>Hello, world!</h1> <h1>Hello World</h1><p>This is a <strong>rich</strong> text example.</p>',
@@ -47,8 +48,13 @@ const StudentOrgDetail = ({route}) => {
             <Text style={styles.stuName} >指导老师：{data.mentor}</Text>
             <ScrollView>
             <View style={styles.detail}>
-                <MyHtml data={data.content}></MyHtml>
+                <MyHtml data={data.content} height={0}></MyHtml>
             </View>
+                   {/* todo 附件预览 */}
+                   <View style={{backgroundColor:'white',paddingBottom:10,paddingHorizontal:10,marginBottom:150}}>
+                    {/* <Text>{data.files}</Text> */}
+               {data.files&&<UploadFileView detailTitle='附件' type='detail' data={data.files.split(",")} ></UploadFileView>}
+               </View>
             </ScrollView>
         </SafeAreaView>
     )

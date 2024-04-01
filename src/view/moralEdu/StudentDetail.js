@@ -19,7 +19,7 @@ const StudentDetail = ({ navigation, route }) => {
   const [growthList, setGrowthList] = useState([]);
   const [dictList, setDictList] = useState([]);
   const getDict = async () => {
-    const dicts = await getDictValueList(['studentPosition', 'sex'])
+    const dicts = await getDictValueList(['studentPosition', 'sex','nation'])
     setDictList(dicts);
   }
   // useFocusEffect();
@@ -73,10 +73,14 @@ const StudentDetail = ({ navigation, route }) => {
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       <ScrollView style={styles.container}>
         <ClassFormItem label="学生姓名" content={data.name} />
-        <ClassFormItem label="学号" content={data.code} />
+        <ClassFormItem label="全国学籍号" content={data.countryCode} />
+        <ClassFormItem label="省学籍辅号" content={data.code} />
         <ClassFormItem label="性别" content={getDictName(dictList['sex'], data.sex)} />
         <ClassFormItem label="所属班级" content={data.className} />
         <ClassFormItem label="职务" content={getDictName(dictList['studentPosition'], data.position)} />
+        <ClassFormItem label="出生日期" content={data.birthDate?format(data.birthDate,'yyyy-MM-dd'):""} />
+        <ClassFormItem label="民族" content={getDictName(dictList['nation'], data.nation)} />
+        <ClassFormItem label="籍贯" content={data.birthPlace} />
         <ClassFormItem label="家庭住址" content={data.address} />
         <ClassFormItem label="身份证号" content={data.idCard} />
         <ClassFormItem label="家长姓名" content={data.parent} />
@@ -109,7 +113,7 @@ const StudentDetail = ({ navigation, route }) => {
         <View style={{height:20}}></View>
       </ScrollView>
 
-      <TouchableOpacity style={styles.editBtnTouch} onPress={() => navigation.navigate('StudentEdit',{data:data,sex:dictList['sex'],position:dictList['studentPosition']})}>
+      <TouchableOpacity style={styles.editBtnTouch} onPress={() => navigation.navigate('StudentEdit',{data:data,sex:dictList['sex'],position:dictList['studentPosition'],nation:dictList['nation']})}>
         <View style={styles.editBtn}>
           <Text style={styles.editBtnFont}>修改</Text>
         </View>

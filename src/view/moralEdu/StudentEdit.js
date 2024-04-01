@@ -6,15 +6,18 @@ import { dictWithLabel } from '../../request/api/dict'
 import Api from '../../request/api/Api'
 import { apiPost } from '../../request/http'
 import Toast from 'react-native-toast-hybrid';
+import { format } from 'date-fns'
 
 const StudentEdit = ({ route,navigation}) => {
   const [form, setForm] = useState({ name: "", sex: ""});
   const [sex, setSex] = useState([]);
   const [position, setPostion] = useState([]);
+  const [nation, setNation] = useState([]);
   useEffect(() => {
     setForm(route.params.data)
     setSex(dictWithLabel(route.params.sex));
     setPostion(dictWithLabel(route.params.position));
+    setNation(dictWithLabel(route.params.nation));
   }, [route]);
   const handleSubmit = () => {
     Alert.alert("提示", "确认要保存?", [
@@ -42,9 +45,15 @@ const StudentEdit = ({ route,navigation}) => {
      <ScrollView style={styles.container}>
         {/* <Text>{JSON.stringify(form)}</Text> */}
         <StudentEditItem label="学生姓名" content={form.name} onChangeText={(text) => setForm({ ...form, name: text })} />
-        <StudentEditItem label="学号" content={form.code} onChangeText={(text) => setForm({ ...form, code: text })} />
+        <StudentEditItem label="全国学籍号" content={form.countryCode} onChangeText={(text) => setForm({ ...form, countryCode: text })} />
+        <StudentEditItem label="省学籍辅号" content={form.code} onChangeText={(text) => setForm({ ...form, code: text })} />
         <StudentEditItem label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
         {/* <StudentEditItem label="所属班级" content={form.className} onChangeText={(text) => setForm({ ...form,className: text })} /> */}
+
+        <StudentEditItem label="出生日期" placeholder={'请输入'} content={form.birthDate?format(form.birthDate,'yyyy-MM-dd'):""} onChangeText={(text) => setForm({ ...form, birthDate: text })} />
+        <StudentEditItem label="民族" placeholder={'请输入'} list={nation} content={form.nation} onChangeText={(text) => setForm({ ...form, nation: text })} />
+        <StudentEditItem label="籍贯" placeholder={'请输入'} content={form.birthPlace} onChangeText={(text) => setForm({ ...form, birthPlace: text })} />
+
         <StudentEditItem label="职务" content={form.position} onChangeText={(text) => setForm({ ...form, position: text })} placeholder="请选择" list={position} />
         <StudentEditItem label="家庭住址" placeholder={'请输入'} content={form.address} onChangeText={(text) => setForm({ ...form, address: text })} />
         <StudentEditItem label="身份证号"  placeholder={'请输入'} content={form.idCard} onChangeText={(text) => setForm({ ...form, idCard: text })} />
