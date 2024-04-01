@@ -409,7 +409,6 @@ export default FormUse = forwardRef((props, ref) => {
             const optionsConfig = optionsConfigs.find(
               (item) => item.code === code
             );
-            // console.log(2,JSON.stringify(optionsConfigs),parentField);
             if (!parentField || !optionsConfig) {
               // 找不到直接return
               return;
@@ -455,6 +454,10 @@ export default FormUse = forwardRef((props, ref) => {
     }
   };
 
+   useEffect(()=>{
+    console.log('props.processVars',props.processVars);
+   },[props.processVars])
+
   const getHasParamFieldOptions = async(optionsConfig, field) => {
 
     const cacheOptionsConfig = JSON.parse(JSON.stringify(optionsConfig));
@@ -468,19 +471,28 @@ export default FormUse = forwardRef((props, ref) => {
       const key = keys[i];
       if (cacheOptionsConfig[key].required && !cacheOptionsConfig[key].value) {
         flag = true;
+      }else if (!cacheOptionsConfig[key].required && cacheOptionsConfig[key].dataIndex === 'OUT'){
+        cacheOptionsConfig[key].value = props.processVars[key] ?? undefined
+      }else if (cacheOptionsConfig[key].paramType === 'Path'&& !!cacheOptionsConfig[key].value){
+        optionsConfig.url = optionsConfig.url + '/' + cacheOptionsConfig[key].value
       }
       if (flag) {
-        return field.fieldDef; // 终止循环
+        return; // 终止循环
       }
       reqData[key] = cacheOptionsConfig[key].value;
     }
 
-    let params = '?'+ keys.map(key=>{
-      return key+'='+reqData[key]+'&&'
+    let params = '?'
+
+    keys.forEach(key=>{
+      if(reqData[key]){
+        params = params + key+'='+reqData[key]+'&&'
+      }
     })
     let url = optionsConfig.baseUrl.substring(1) + params
+    console.log('url',url);
 
-    const res = await apiGet(url,{params:{...reqData}});
+    const res = await apiGet(url);
         if (res.data.success) {
           let _customAttributes = typeof field.fieldDef.customAttributes == 'string'
             ? JSON.parse(field.fieldDef.customAttributes)

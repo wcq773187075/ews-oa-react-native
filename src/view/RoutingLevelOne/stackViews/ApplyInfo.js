@@ -656,7 +656,7 @@ export default function ApplyInfo({navigation, route}) {
               }}></View>
 
             {/* 第一个动态组件 */}
-            <FormDetail formConfig={dynamicComponentData}></FormDetail>
+            <FormDetail formConfig={dynamicComponentData} processVars={processDetail.processVars}></FormDetail>
             {/* 第二个动态组件 */}
             <View
               style={{
@@ -668,7 +668,7 @@ export default function ApplyInfo({navigation, route}) {
               <View>
                 
                 {pageType === 'add'?<FormUse ref={DynamicFormComponentRef} formConfig={dynamicComponentDataTwo}  />:
-                  <FormDetail formConfig={dynamicComponentDataTwo}></FormDetail>
+                  <FormDetail formConfig={dynamicComponentDataTwo} processVars={processDetail.processVars}></FormDetail>
                 }
               </View>
             ) : null}
