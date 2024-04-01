@@ -132,7 +132,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
             return item.file != file.file;
         });
         setFormDatas([...resultFileList]);
-        onSuccess(forms);
+        onSuccess(resultFileList);
     };
 
 
