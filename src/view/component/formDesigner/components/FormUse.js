@@ -147,7 +147,7 @@ export default FormUse = forwardRef((props, ref) => {
         _customAttributes.optionsParam &&
         _customAttributes.optionsType === 'Dynamic'
       ) {
-    if (!_customAttributes.dynamicConfig.paramType) {
+    if (!_customAttributes.dynamicConfig.hasParam) {
 
 
           let url = _customAttributes.optionsParam;
@@ -174,7 +174,7 @@ export default FormUse = forwardRef((props, ref) => {
         // 如果需要参数，进行处理;//这一步会把数据放到中间变量optionsConfigs里，后续处理规则时使用
         parseUrlToFormat(_customAttributes, fieldDef);
       }
-        
+      
 
       } else if (_customAttributes.optionsType === 'Static') {
         _customAttributes.options = _customAttributes.options.map(item => {
@@ -393,31 +393,31 @@ export default FormUse = forwardRef((props, ref) => {
             return;
           }
 
-          if(!customAttributes.dynamicConfig.paramType){
             // 如果是动态的，将value放到optionsParam上
             // customAttributes.dynamicConfig.paramValue = value;
             // defItem.fieldDef.customAttributes = JSON.stringify(customAttributes);
-            defItem.fieldDef = await initSelectOptions(
-              defItem.fieldDef,
-            );
-
-          }else{
-
-            // 通过parentCode来查是哪个字段进行了变更
-            const parentField = getFieldByCode(fields, parentCode);
-            // 通过code在optionsConfigs找到这个配置
-            const optionsConfig = optionsConfigs.find(
-              (item) => item.code === code
-            );
-            if (!parentField || !optionsConfig) {
-              // 找不到直接return
-              return;
+            if(!customAttributes.dynamicConfig.hasParam){
+              defItem.fieldDef = await initSelectOptions(
+                defItem.fieldDef,
+              );
+            }else{
+                // 通过parentCode来查是哪个字段进行了变更
+                const parentField = getFieldByCode(fields, parentCode);
+                // 通过code在optionsConfigs找到这个配置
+                const optionsConfig = optionsConfigs.find(
+                  (item) => item.code === code
+                );
+                if (!parentField || !optionsConfig) {
+                  // 找不到直接return
+                  return;
+                }
+                // 如果找到进行value的修改
+                optionsConfig[parentField.fieldDef.name].value = value;
+                // 获取有参数的下拉框的options
+                defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
             }
-            // 如果找到进行value的修改
-            optionsConfig[parentField.fieldDef.name].value = value;
-            // 获取有参数的下拉框的options
-            defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
-          }
+
+            
         
 
           
@@ -488,7 +488,6 @@ export default FormUse = forwardRef((props, ref) => {
       }
     })
     let url = optionsConfig.baseUrl.substring(1) + params
-
     const res = await apiGet(url);
         if (res.data.success) {
           let _customAttributes = typeof field.fieldDef.customAttributes == 'string'
@@ -766,7 +765,7 @@ export default FormUse = forwardRef((props, ref) => {
       <TouchableOpacity
         onPress={() => {
           // console.log(JSON.stringify(formData));
-          console.log(JSON.stringify(formConfig));
+          console.log(JSON.stringify(optionsConfigs));
         }}>
         <Text>打印</Text>
       </TouchableOpacity>
