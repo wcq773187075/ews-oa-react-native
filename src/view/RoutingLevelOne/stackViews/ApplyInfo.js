@@ -490,13 +490,14 @@ export default function ApplyInfo({navigation, route}) {
 
   const handleInitiateAgain = async () => {
     const {id, category} = detail;
-    const {backPath, pageTitle} = processDetail.processVars;
+    const {itemTitleVisible,backPath, pageTitle} = processDetail.processVars;
 
     // 打开发起申请页面
     navigation.navigate('ApplyAdd', {
       id: id,
       category: category,
       title: pageTitle,
+      itemTitleVisible: itemTitleVisible ? "true" : "false",
       backPath: backPath,
     });
   };
