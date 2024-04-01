@@ -30,28 +30,28 @@ const MyInitiated =({navigation})=>{
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
   let userId=''
-  const [example, setExample] = useState({
-    creator: ''
-  })
+
   const [param,setParam]=useState({
     page:page,
     size:10,
     query:[],
-    example:example
+    example:{creator:''}
   })
   useFocusEffect(
     React.useCallback(() => {
       // 返回一个清理函数，这里不需要所以返回空函数
-      async function fetchData(){
-        let userInfo = await Storage.get('userInfo')
-        userId = userInfo.username;
-      }  
+
       fetchData();
-      setExample({...example,creator:userId})
-      setParam({...param,example:example})
+      
       return () => {};
     }, [])
   )
+  async function fetchData(){
+    let userInfo = await Storage.get('userInfo')
+    userId = userInfo.username;
+    setParam({...param,example:{...param.example,creator:userId}})
+  }  
+  useEffect(()=>{fetchData()},[]);
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
     if (path) {

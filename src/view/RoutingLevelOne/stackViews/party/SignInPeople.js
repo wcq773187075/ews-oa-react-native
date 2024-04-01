@@ -1,10 +1,12 @@
 import {Text,View,StyleSheet,FlatList,Dimensions,ActivityIndicator} from 'react-native';
+import Surname from '../../../component/Surname';
 
 const Item = ({ title }) => {
     return (
       <View style={{ backgroundColor: 'white',flex:1 }}>
       <View style={styles.item}>
-        <View style={styles.name}><Text style={{ color: 'white' }}>{title.title.slice(-1)}</Text></View>
+        <View style={styles.name}><Surname name={title.title} type={'last'} avatar={title.avatar}></Surname></View>
+        
         <View style={{flexDirection:'row', justifyContent:'space-between', flex:1}}>
           <Text style={[styles.label]}>{title.title}</Text>
           <Text style={{ paddingRight:10, fontSize: 16, color: '#DE7171' }}>{title.status==='sign'?'已签到':(title.status==='leave'?'已请假':'')}</Text>
@@ -58,7 +60,7 @@ const styles = StyleSheet.create({
       },
       name: {
         backgroundColor: '#007EFF',
-        padding: 10,
+        padding: 0,
         marginLeft: 20,
         borderRadius: 6
       },

@@ -1,10 +1,10 @@
-import { Text, StyleSheet, View } from 'react-native'
+import { Text, StyleSheet, View, Image } from 'react-native'
 import React, { Component } from 'react'
 
 export default class Surname extends Component {
 
     render() {
-        let { name, type } = this.props
+        let { name, type,avatar } = this.props
         const getSurname = (str) => {
             let surname = str.substring(0, 1)
             return surname
@@ -14,7 +14,10 @@ export default class Surname extends Component {
             return surname
         }
         return (
-            <View style={styles.surname}><Text style={{color:'white'}} >{type === 'first' ? getSurname(name):getLastWord(name)}</Text></View>
+            <View style={styles.surname}>
+                {avatar==null&&<Text style={{color:'white'}} >{type === 'first' ? getSurname(name):getLastWord(name)}</Text>}
+                {avatar!=null&&<Image source={{ uri: avatar }} style={{ width: 30, height: 30, borderRadius: 3 }} />}
+                </View>
         )
     }
 }
