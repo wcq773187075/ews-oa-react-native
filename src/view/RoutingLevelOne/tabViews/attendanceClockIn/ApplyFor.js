@@ -28,12 +28,29 @@ export default function ClockIn({navigation}) {
   const getList = async () => {
     const dictValueList = await findCategoryByGroupCode('jxglCollection');
     if (dictValueList.data.success) {
-      console.log(JSON.stringify(dictValueList.data.data));
-      const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
-      dictValueList.data.data.forEach((item, index) => {
-        item.backgroundColor = colors[index % colors.length];
-      });
-      setWorkCard(dictValueList.data.data);
+      const requestList = dictValueList.data.data.map(item=>{
+        return item.groupCode
+      })
+      const res = await getApplyList(requestList);
+      console.log('res.data.data',JSON.stringify(res.data.data));
+      if (res.data.success) {
+        const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
+        if (res.data.data && res.data.data[0].children && res.data.data[0].children.length && res.data.data[0].children[0].children && res.data.data[0].children[0].children.length) {
+          let result = res.data.data[0].children[0].children
+          result.forEach((item, index) => {
+            item.backgroundColor = colors[index % colors.length];
+          });
+          setWorkCard(result)
+        }
+      } else {
+        Toast.error(res.data.msg)
+      }
+
+      // const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
+      // dictValueList.data.data.forEach((item, index) => {
+      //   item.backgroundColor = colors[index % colors.length];
+      // });
+      // setWorkCard(dictValueList.data.data);
     } else {
       Toast.error(dictValueList.data.msg);
     }
@@ -78,7 +95,7 @@ export default function ClockIn({navigation}) {
                       {backgroundColor: item.backgroundColor},
                     ]}>
                     <Text style={styles.workCardIconText}>
-                      {String.fromCharCode(parseInt(item.customIcon, 16))}
+                      {String.fromCharCode(parseInt(item.mobileIcon, 16))}
                     </Text>
                   </View>
                   <Text
