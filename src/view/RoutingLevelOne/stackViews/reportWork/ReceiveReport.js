@@ -30,8 +30,8 @@ const Item = ({ title }) => {
     return (
         <View style={styles.item} >
             <View style={styles.titleBox}>
-                <Surname name={title.reporterName} type={'last'}></Surname>
-                <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.reporterName}的{title.reportTemplate === '0' ? '个人' : '部门'}汇报</Text>
+                <Surname name={title.reporterName} type={'last'} avatarUrl={title.reporterAvator} width={30} height={30}></Surname>
+                <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.reporterName}的{title.reportWay === '0' ? '个人' : '部门'}汇报</Text>
                 <Text>{title.created}</Text>
             </View>
             <View style={styles.view}>

@@ -12,6 +12,7 @@ import EditPicker from '../../../component/picker/EditPicker';
 import { useFocusEffect } from '@react-navigation/native';
 import Api from '../../../../request/api/Api';
 import UploadFileView from '../../../component/UploadFileView';
+import Surname from '../../../component/Surname';
 
 export default function ReportWrite({ navigation, route }) {
 
@@ -232,9 +233,11 @@ export default function ReportWrite({ navigation, route }) {
                         {
                             userList && userList.map(item => {
                                 return <View style={stylesPeopleItem.container} key={item.id}>
-                                    <View style={stylesPeopleItem.icon}>
-                                        <Text style={stylesPeopleItem.iconContent}>U</Text>
-                                    </View>
+                                  
+                                    <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
+                                    {/* <View style={stylesPeopleItem.icon}>
+                                        <Text style={stylesPeopleItem.iconContent}>U</Text>                                    
+                                    </View> */}
                                     <Text
                                         style={stylesPeopleItem.name}
                                         numberOfLines={1}

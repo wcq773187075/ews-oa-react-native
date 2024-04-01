@@ -90,7 +90,11 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
     fieldName: 'urgencyDegree',
     operator: 'EQ',
     value: null
-  }])
+  }, {
+    fieldName: 'category',
+    operator: 'IN',
+    value: 'qjsq,"xiaojiasq,bksq,jbsq,ccsq,wcsq'
+}])
   const updateQuery = (queryTitle) => {
     console.log('传入参数：',queryTitle)
     setQuery(prevItems =>

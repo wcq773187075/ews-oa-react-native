@@ -7,6 +7,7 @@ import { apiPost, apiGet } from '../../../../request/http';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
 import UploadFileView from '../../../component/UploadFileView';
 export default function ReportDetail({ route }) {
+  const [dictList,setDictList] = useState([])
   // 获取字典
   const getDict = async () => {
     const dicts = await getDictValueList(["reportWay", "reportTemplate"])
@@ -58,8 +59,9 @@ export default function ReportDetail({ route }) {
       <View style={styles.contentBox}>
         <View style={styles.topBox}>
           <View style={styles.reportUserBox}>
-            {data.reporterName && <Surname name={data.reporterName} type={'last'}></Surname>}
-            <Text style={styles.nameDesc}>{data.reporterName}的{data.reportWay === '0' ? '个人' : '部门'}{data.reportTemplate === '0' ? '日报' : data.reportWay === '1' ? '周报' : '月报'}</Text>
+            {/* {data.reporterName && <Surname name={data.reporterName} type={'last'}></Surname>} */}
+            {data.reporterName &&  <Surname name={data.reporterName} type='last' width={30} height={30} avatarUrl={data.reporterAvator}></Surname>}
+            <Text style={styles.nameDesc}>{data.reporterName}的{data.reportWay === '0' ? '个人' : '部门'}{data.reportTemplate === '0' ? '日报' : data.reportTemplate === '1' ? '周报' : '月报'}</Text>
           </View>
           <Text>{data.time}</Text>
         </View>
@@ -94,9 +96,10 @@ export default function ReportDetail({ route }) {
         <View style={styles.userList}>
           {data.receiverList && data.receiverList.map((item) => {
             return <View style={stylesPeopleItem.container}>
-              <View style={stylesPeopleItem.icon}>
+              {/* <View style={stylesPeopleItem.icon}>
                 <Text style={stylesPeopleItem.iconContent}>U</Text>
-              </View>
+              </View> */}
+               <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
               <Text
                 style={stylesPeopleItem.name}
                 numberOfLines={1}

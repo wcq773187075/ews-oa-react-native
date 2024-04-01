@@ -91,13 +91,13 @@ export default function MyEdit({ navigation, route }) {
         <EditPicker label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={dictWithLabel(dictList['sex'])} />
         <View style={styles.pickItemBox}>
           <Text style={styles.pickTitle}>出生日期</Text>
-          <MyDatePicker mode='date'  formatt='yyyy-MM-dd' placeholder="请选择" value={form.birthDate} onConfirm={(date) => {
+          <MyDatePicker mode='date'  formatt='yyyy-MM-dd' placeholder="请选择" value={form.birthDate} showRightIcon={true}  isRightIconAndRow={true} onConfirm={(date) => {
             console.log("选中ss：" + date)
             setForm((old) => {
               old.birthDate = date
               return old
             })
-          }} style={styles.pick} fontStyle={{ fontSize: 16, padding: 15,paddingLeft:20 }} />
+          }} style={styles.pick} fontStyle={{ fontSize: 16, padding: 15,paddingLeft:0 }} />
         </View>
         <View style={{paddingHorizontal:20,backgroundColor:"white"}}><SpliteLine ></SpliteLine></View>
         <EditInput label="身份证号" content={form.idCard} onChangeText={(text) => setForm({ ...form, idCard: text })} placeholder="请输入" />

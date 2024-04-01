@@ -1,10 +1,11 @@
-import { Text, StyleSheet, View, Image } from 'react-native'
+import { Text, StyleSheet, View } from 'react-native'
 import React, { Component } from 'react'
+import { Image } from 'react-native-animatable'
 
 export default class Surname extends Component {
 
     render() {
-        let { name, type,avatar } = this.props
+        let { name, type,width=30,height=30,avatarUrl='' } = this.props
         const getSurname = (str) => {
             let surname = str.substring(0, 1)
             return surname
@@ -13,12 +14,12 @@ export default class Surname extends Component {
             let surname = str.slice(-1)
             return surname
         }
-        return (
-            <View style={styles.surname}>
-                {avatar==null&&<Text style={{color:'white'}} >{type === 'first' ? getSurname(name):getLastWord(name)}</Text>}
-                {avatar!=null&&<Image source={{ uri: avatar }} style={{ width: 30, height: 30, borderRadius: 3 }} />}
-                </View>
-        )
+        if(avatarUrl){
+            return (<Image source={{ uri: avatarUrl }} style={{ width: width, height: width, borderRadius: 3 }} />)
+        }else{
+            return (<View style={[styles.surname,{width:width,height:height}]}><Text style={{color:'white'}} >{type === 'first' ? getSurname(name):getLastWord(name)}</Text></View>)
+        }
+
     }
 }
 
@@ -26,9 +27,6 @@ export default class Surname extends Component {
 
 const styles = StyleSheet.create({
     surname: {
-        width: 30,
-        height: 30,
-        lineHeight: 30,
         backgroundColor: '#007BF6',
         color: "#fff",
         borderRadius: 4,

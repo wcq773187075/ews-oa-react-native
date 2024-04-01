@@ -90,6 +90,10 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
     fieldName: 'itemTitle',
     operator: 'LIKE',
     value: null
+  }, {
+      fieldName: 'category',
+      operator: 'IN',
+      value: 'qjsq,"xiaojiasq,bksq,jbsq,ccsq,wcsq'
   }])
 
 
