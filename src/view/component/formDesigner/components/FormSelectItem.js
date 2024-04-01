@@ -66,6 +66,7 @@ const FormUseItem = ({
   if (type == 'Uploader') {
     return (
       <UploadFileView
+      data={data || []}
         onSuccess={val => {
           let files = val.map(e => {
             return e.file;
