@@ -21,7 +21,7 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
             setPickerContent(placeholder);
             setPickerColor("#ccc")
         }
-    },[value]);
+    },[value,items]);
     const renderItemPicker = ({ item, index }) => (
         <TouchableOpacity onPress={() => {
             onChangeText(item.value)

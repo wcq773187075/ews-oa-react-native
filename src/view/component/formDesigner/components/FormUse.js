@@ -12,7 +12,7 @@ export default FormUse = forwardRef((props, ref) => {
   /**
    * 表单校验
    */
-  const validateForm = () => {
+  const validateForm = () => { 
     let pass = true;
     // 找到需要必填的属性
     let requiredAttrubutes = [];
@@ -292,7 +292,7 @@ export default FormUse = forwardRef((props, ref) => {
       children = 'children';
     }
     let result = convertToMap(
-      field.fieldDef.options,
+      field.fieldDef.options || [],
       label,
       value,
       children,
@@ -454,9 +454,7 @@ export default FormUse = forwardRef((props, ref) => {
     }
   };
 
-   useEffect(()=>{
-    console.log('props.processVars',props.processVars);
-   },[props.processVars])
+
 
   const getHasParamFieldOptions = async(optionsConfig, field) => {
 
@@ -490,7 +488,6 @@ export default FormUse = forwardRef((props, ref) => {
       }
     })
     let url = optionsConfig.baseUrl.substring(1) + params
-    console.log('url',url);
 
     const res = await apiGet(url);
         if (res.data.success) {
@@ -753,11 +750,14 @@ export default FormUse = forwardRef((props, ref) => {
           // 顺便处理一下联动规则
           handleRules(field.fieldDef, field.value);
         }
+        initFormData(formConfigs.fields);
         
 
       };
       processFields(formConfigs);
       // setFormConfig(formConfigs);
+
+
     }
   }, [props.formConfig]);
 
@@ -765,6 +765,7 @@ export default FormUse = forwardRef((props, ref) => {
     <View>
       <TouchableOpacity
         onPress={() => {
+          // console.log(JSON.stringify(formData));
           console.log(JSON.stringify(formConfig));
         }}>
         <Text>打印</Text>
