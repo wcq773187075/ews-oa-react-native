@@ -60,7 +60,7 @@ export default function ClockIn({navigation}) {
   const navigationGo = (path, appInfo) => () => {
     if (path) {
       navigation.navigate(path, {
-        category: appInfo.groupCode,
+        category: appInfo.category,
         title: appInfo.title,
         backPath: 'ApplyFor',
       });
