@@ -7,6 +7,7 @@ import Api from '../../request/api/Api'
 import { apiPost } from '../../request/http'
 import Toast from 'react-native-toast-hybrid';
 import { format } from 'date-fns'
+import FormSelectItem from '../component/FormSelectItem'
 
 const StudentEdit = ({ route,navigation}) => {
   const [form, setForm] = useState({ name: "", sex: ""});
@@ -50,7 +51,19 @@ const StudentEdit = ({ route,navigation}) => {
         <StudentEditItem label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} />
         {/* <StudentEditItem label="所属班级" content={form.className} onChangeText={(text) => setForm({ ...form,className: text })} /> */}
 
-        <StudentEditItem label="出生日期" placeholder={'请输入'} content={form.birthDate?format(form.birthDate,'yyyy-MM-dd'):""} onChangeText={(text) => setForm({ ...form, birthDate: text })} />
+        {/* <StudentEditItem label="出生日期" placeholder={'请输入'} content={form.birthDate?format(form.birthDate,'yyyy-MM-dd'):""} onChangeText={(text) => setForm({ ...form, birthDate: text })} /> */}
+        <FormSelectItem
+            data={form.birthDate?format(form.birthDate,'yyyy-MM-dd'):null}
+            items={{}}
+            label="出生日期"
+            type="date"
+            dateMode={'date'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setForm({...form, birthDate: text});
+            }}
+          />
         <StudentEditItem label="民族" placeholder={'请输入'} list={nation} content={form.nation} onChangeText={(text) => setForm({ ...form, nation: text })} />
         <StudentEditItem label="籍贯" placeholder={'请输入'} content={form.birthPlace} onChangeText={(text) => setForm({ ...form, birthPlace: text })} />
 
