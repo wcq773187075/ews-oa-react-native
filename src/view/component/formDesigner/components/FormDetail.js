@@ -83,10 +83,7 @@ export default FormDetail = forwardRef((props, ref) => {
         return
       }
       if (customAttributes.optionsType === 'Static') {
-      console.log('result',item.fieldDef.options);
-      console.log('label',label);
-      console.log('value',value);
-      console.log('result',result);
+
       }
       let keys = attributes.hasMultiple ? JSON.parse(item.value): [item.value];
       let resultArray = keys.map(key => result[key]);
@@ -136,19 +133,26 @@ export default FormDetail = forwardRef((props, ref) => {
       const key = keys[i];
       if (cacheOptionsConfig[key].required && !cacheOptionsConfig[key].value) {
         flag = true;
+      }else if (!cacheOptionsConfig[key].required && cacheOptionsConfig[key].dataIndex === 'OUT'){
+        cacheOptionsConfig[key].value = props.processVars[key] ?? undefined
+      }else if (cacheOptionsConfig[key].paramType === 'Path'&& !!cacheOptionsConfig[key].value){
+        optionsConfig.url = optionsConfig.url + '/' + cacheOptionsConfig[key].value
       }
       if (flag) {
-        return field.fieldDef; // 终止循环
+        return; // 终止循环
       }
       reqData[key] = cacheOptionsConfig[key].value;
     }
 
-    let params = '?'+ keys.map(key=>{
-      return key+'='+reqData[key]+'&&'
+    let params = '?'
+
+    keys.forEach(key=>{
+      if(reqData[key]){
+        params = params + key+'='+reqData[key]+'&&'
+      }
     })
     let url = optionsConfig.baseUrl.substring(1) + params
-
-    const res = await apiGet(url,{params:{...reqData}});
+    const res = await apiGet(url);
         if (res.data.success) {
           let _customAttributes = typeof field.fieldDef.customAttributes == 'string'
             ? JSON.parse(field.fieldDef.customAttributes)
@@ -385,25 +389,9 @@ export default FormDetail = forwardRef((props, ref) => {
         defItem.fieldDef.canEdit = false;
         break;
       case 'Set':
-        // 1.先通过setType判断
-        if (actionItm.setType) {
-          const targetField = getFieldByCode(fields, actionItm.dynamicTarget);
-          if (actionItm.setType === 'Dynamic') {
-            // 通过dynamicTarget查到依赖字段
-            if (targetField.fieldDef.fieldType.type !== 'Select') {
-              return;
-            }
-            const value = getValueBykey(targetField, actionItm.value);
-            handleFormFieldChange(value, defItem);
-
-          } else {
-
-            handleFormFieldChange(actionItm.value ?? '', defItem);
-          }
-        }
+        //todo 暂时不知道如何处理
         break;
       case 'SetOptions':
-
         // 如果不是select类型，不处理
         if (defItem.fieldDef.fieldType.type !== 'Select') {
           return;
@@ -435,6 +423,7 @@ export default FormDetail = forwardRef((props, ref) => {
             const optionsConfig = optionsConfigs.find(
               (item) => item.code === code
             );
+
             // console.log(2,JSON.stringify(optionsConfigs),parentField);
             if (!parentField || !optionsConfig) {
               // 找不到直接return
@@ -851,9 +840,9 @@ const initSelectOptions = async fieldDef => {
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
-        {/* <TouchableOpacity onPress={()=>{
+        <TouchableOpacity onPress={()=>{
           console.log(JSON.stringify(formConfig));
-          }}><Text>打印</Text></TouchableOpacity> */}
+          }}><Text>打印</Text></TouchableOpacity>
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {

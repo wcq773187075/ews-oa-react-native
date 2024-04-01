@@ -1176,7 +1176,7 @@ export default function ApplyAdd({ navigation, route }) {
           /> */}
           {/* 动态组件 */}
           {/* <LeaveApplication/> */}
-          <FormUse ref={DynamicComponentRef} formConfig={formData} route={route} address={componentUrl} />
+          <FormUse ref={DynamicComponentRef} processVars={processDetail.processVars || {}} formConfig={formData} route={route} address={componentUrl} />
           {/* <DynamicComponentLoader ref={DynamicComponentRef} formConfig={formData} route={route} address={componentUrl} /> */}
 
 
