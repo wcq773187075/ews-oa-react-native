@@ -4,51 +4,7 @@ import Toast from 'react-native-toast-hybrid';
 const { width, height } = Dimensions.get('window')
 import {
     TreeView,
-  } from 'react-native-tree-multi-select';
-
-  const myData = [
-    {
-      name:'张三',
-      id:55,
-      children:[
-        {
-            name:'李四',
-            id:15
-        },
-        {
-            name:'李四',
-            id:151
-        },
-        {
-            name:'李四',
-            id:152
-        },
-        {
-            name:'李四',
-            id:153
-        },
-        {
-            name:'李四',
-            id:154
-        },
-        {
-            name:'李四',
-            id:155
-        },
-        {
-            name:'李四',
-            id:156
-        },
-        {
-            name:'李四',
-            id:157
-        },
-    ]
-    }
-  ]
-
-
-  
+  } from 'react-native-tree-multi-select';  
 const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='center',value='',showIcon=true,style={},showRightIcon=false,isFlex=true,disabled,hasMultiple,type}) => {
     const [pickerShow, setPickerShow] = useState(false)
     const [pickerContent, setPickerContent] = useState(placeholder)
@@ -249,7 +205,7 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
                                         <Text style={{ fontSize: 18, marginBottom: 10, color: '#ccc' }}>{placeholder}</Text>
                                     </TouchableOpacity>
                                 </View>
-                                <ScrollView style={{height:200}}>
+                                <ScrollView style={{height:300}}>
                                 
                                     <TreeView
                                     data={treeData}
@@ -305,10 +261,10 @@ const pickerStyles = StyleSheet.create({
         display:'flex',
         flexDirection:'row',
         justifyContent:'space-between',
-        marginHorizontal:20,
+        marginHorizontal:30,
         borderTopWidth:1,
         borderTopColor:'#EAEAEA',
-        paddingTop:4,
+        paddingVertical:10,
     },
     bottomButton:{
         width:80,
