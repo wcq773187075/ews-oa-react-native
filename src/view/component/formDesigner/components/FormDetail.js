@@ -711,7 +711,7 @@ const initSelectOptions = async fieldDef => {
         {/* <TouchableOpacity onPress={()=>{console.log(form);}}><Text>打印</Text></TouchableOpacity> */}
         <DetailItem title={'开始时间'} detail={form.startTime}></DetailItem>
         <DetailItem title={'开始时间'} detail={form.endTime}></DetailItem>
-        <DetailItem title={'范围时长'} detail={form.duration}></DetailItem>
+        <DetailItem title={'范围时长'} detail={form.duration +'天'}></DetailItem>
       </View>
     )
   }
@@ -833,6 +833,17 @@ const initSelectOptions = async fieldDef => {
     )
   }
 
+
+    // 获取右边的单位和值(表格单位没做)
+    const getAfterTextAndValue = (item)=>{
+      let AfterTextAndValue = ''
+      AfterTextAndValue =(getValueShow(item) || item.value)
+      if(JSON.parse(item.fieldDef.attributes).afterText ){
+        AfterTextAndValue = AfterTextAndValue +JSON.parse(item.fieldDef.attributes).afterText
+      }
+      return AfterTextAndValue
+    }
+
   return (
     <ScrollView
       style={{
@@ -864,7 +875,7 @@ const initSelectOptions = async fieldDef => {
                                 key={indexC + 'Children'}
                                 title={itemC.fieldDef.title}
                                 detail={
-                                  getValueShow(itemC) || itemC.value
+                                  (getValueShow(itemC) || itemC.value) + (JSON.parse(itemC.fieldDef.attributes).afterText || '')
                                 }></DetailItem>
                             )}
                           </View>
@@ -900,7 +911,7 @@ const initSelectOptions = async fieldDef => {
                         key={index + 'other'}
                         title={item.fieldDef.title}
                         detail={
-                          getValueShow(item) || item.value
+                          getAfterTextAndValue(item)
                         }></DetailItem>
                       }
                    
