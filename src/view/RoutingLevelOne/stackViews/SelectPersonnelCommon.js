@@ -119,6 +119,23 @@ export default function AddressBook({navigation,route}) {
      });
 
   }
+  const handleTreePersonCount = (node)=>{
+    let count = 0;
+
+  if (node.leaf == true) {
+    count++;
+  }
+
+  if (node.children && node.children.length > 0) {
+    for (const child of node.children) {
+      count += handleTreePersonCount(child);
+    }
+  }
+
+  return count;
+
+  }
+
   // 处理当前这一级的数据
   const handleCurrentLevelOptions = (data)=>{
     const options =JSON.parse(JSON.stringify(data))
@@ -126,12 +143,14 @@ export default function AddressBook({navigation,route}) {
     options.forEach(item=>{
       // 如果是部门，则需要计算人员个数
       if(item.leaf == false){
-        let personCount = 0
-        item.children.forEach(itemC=>{
-          if(itemC.leaf == true){
-            personCount++
-          }
-        })
+        let personCount = handleTreePersonCount(item)
+
+        // item.children.forEach(itemC=>{
+        //   if(itemC.leaf == true){
+        //     personCount++
+        //   }
+        // })
+
         item.personCount = personCount
       }
 
