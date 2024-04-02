@@ -117,7 +117,7 @@ const DateRangeJsonStr = ({
                 });
               }}
               style={{flex: 1}}
-              fontStyle={{fontSize: 16, padding: 15, paddingLeft: 15}}
+              fontStyle={{fontSize: 16, padding: 15, paddingLeft: 24}}
             />
 
             <Text
@@ -153,7 +153,7 @@ const DateRangeJsonStr = ({
                 });
               }}
               style={{flex: 1}}
-              fontStyle={{fontSize: 16, padding: 15, paddingLeft: 15}}
+              fontStyle={{fontSize: 16, padding: 15, paddingLeft: 24}}
             />
 
             <Text
@@ -188,7 +188,7 @@ const DateRangeJsonStr = ({
               value={form.duration ? String(form.duration) : form.duration}
               style={{
                 padding: Platform.OS == 'ios' ? 15 : 10,
-                paddingLeft: 15,
+                paddingLeft: 24,
                 flex: 1,
                 fontSize: 16,
               }}
