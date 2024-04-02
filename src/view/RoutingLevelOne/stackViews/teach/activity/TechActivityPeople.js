@@ -1,4 +1,5 @@
 import {Text,View,StyleSheet,FlatList,Dimensions,ActivityIndicator} from 'react-native';
+import Surname from '../../../../component/Surname';
 
 const Item = ({ title }) => {
     let color = '';
@@ -10,7 +11,7 @@ const Item = ({ title }) => {
     return (
       <View style={{ backgroundColor: 'white',flex:1 }}>
       <View style={styles.item}>
-        <View style={styles.name}><Text style={{ color: 'white' }}>{title.personName.slice(-1)}</Text></View>
+        <View style={styles.name}><Surname name={title.personName} type={'last'} avatarUrl={title.avatar}></Surname></View>
         <View style={{flexDirection:'row', justifyContent:'space-between', flex:1}}>
           <Text style={[styles.label]}>{title.personName}</Text>
           <Text style={{ paddingRight:10, fontSize: 16, color: color }}>{title.signResult==='2'?'未签到':'已签到'}</Text>
@@ -26,6 +27,7 @@ const Item = ({ title }) => {
     let nos = DATA.filter(user => '2'===user.signResult) 
     const resultData = signs.concat(nos)
     const signInfo = signs.length+"/"+DATA.length+"人"
+    console.log(DATA)
     const renderItem = ({ item }) => (
       <Item title={item} />
     );
@@ -63,7 +65,6 @@ const styles = StyleSheet.create({
       },
       name: {
         backgroundColor: '#007EFF',
-        padding: 10,
         marginLeft: 20,
         borderRadius: 6
       },
