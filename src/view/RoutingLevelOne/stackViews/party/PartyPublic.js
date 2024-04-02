@@ -13,13 +13,10 @@ const PartyPublic =(props)=>{
   const [dictList, setDictList] = useState([]);
   const [inputValue,setInputValue]=useState('')
   const [page, setPage]=useState(1)
-  const [example, setExample] = useState({
-    creator: ''
-  })
   const [param,setParam]=useState({
     page:page,
     size:10,
-    example:example,
+    example:{creator: null},
     query:[
       {
         fieldName:'type',
@@ -49,18 +46,21 @@ const PartyPublic =(props)=>{
       </View>
     );
   }
+  async function fetchData(){
+    // await getUserInfo();
+    setParam({...param,example:{...param.example,creator:null}})
+  }  
   useFocusEffect(
     React.useCallback(() => {
       getDict();
-      async function fetchData(){
-        await getUserInfo();
-      }  
+     
       fetchData();
-      setExample((old)=>{old.creator=userId;return old})
-        setParam({...param,example:example})
+      // setExample((old)=>{old.creator=userId;return old})
+       
       return () => {};
     }, [])
   )
+  useEffect(()=>{fetchData()},[]);
   // 传入路由名称，跳转
   const navigationGo = (path, item) => {
     if (path) {
