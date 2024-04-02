@@ -260,6 +260,7 @@ export default function AddressBook({navigation,route}) {
           }) : ''
         }
       </ScrollView>
+      <View style={{height:60}}></View>
       <BottomButton toSubmit={()=>{toSubmit()}}/>
     </SafeAreaView>
 

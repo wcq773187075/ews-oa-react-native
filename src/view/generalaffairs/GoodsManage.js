@@ -33,7 +33,7 @@ const GoodsManage = ({ navigation, route }) => {
             </View>)}
             <View style={styles.itemDescBox}>
               <View style={styles.topBox}>
-                <Text>{title.goodsName}</Text>
+                <Text style={{fontSize:16,fontWeight:'bold',color:'#101010'}} >{title.goodsName}</Text>
                 <Text>{getDictName(dictList['goodsType'], title.goodsType)}</Text>
               </View>
               <Text>所在仓库：{title.warehouseName}</Text>
