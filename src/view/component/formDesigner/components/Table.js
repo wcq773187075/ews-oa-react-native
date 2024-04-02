@@ -31,6 +31,8 @@ const Table = ({config, onChange = () => {},data}) => {
 
 
 
+
+
   const [attributes, setAttributes] = useState({
     required:false,
     hasSelect: false,
@@ -102,12 +104,45 @@ const Table = ({config, onChange = () => {},data}) => {
             keys.push(item.key);
           });
         }
+
+
+        // 如果是Select类型的字段，则请求回来的数据加上回显
+        // [{key:'status',options:[name:'使用',value:'used']}]
+        let selectOptionsAndKey = []
+        if(config && config.children && config.children.length){
+          config.children.forEach(item=>{
+            if(item.fieldDef.fieldType.type == 'Select'){
+              selectOptionsAndKey.push({
+                key:item.fieldDef.name,
+                options:item.fieldDef.options || [],
+              })
+            }
+          })
+        }
+
+
         // [{title:,id:}]
         let options = [];
         result.forEach(item => {
           let title = '';
           keys.forEach(key => {
-            title = title+' | ' + item[key];
+            let isSelectType = selectOptionsAndKey.find(field=>{
+              return field.key == key
+            })
+            if(isSelectType){
+              // 如果是选择组件，则获取回显值，用于展示
+              let fieldShow = ''
+              isSelectType.options.forEach(dictField=>{
+                if(dictField.value == item[key]){
+                  fieldShow = dictField.name
+                }
+              })
+              title = title+' | ' + (fieldShow || '--');
+            }else{
+              title = title+' | ' + (item[key] || '--');
+            }
+
+
           });
           item.uid = generateRandomId(8)
           options.push({
@@ -243,7 +278,7 @@ const Table = ({config, onChange = () => {},data}) => {
   return (
     <View style={{flexDirection: 'column',flex:1}}>
       {/* <TouchableOpacity onPress={()=>{
-        console.log('tableRow',JSON.stringify(tableRow));
+        console.log('tableData',JSON.stringify(tableData));
       }}><Text>打印</Text></TouchableOpacity> */}
       <View>
         {tableRow.map((item, index) => {

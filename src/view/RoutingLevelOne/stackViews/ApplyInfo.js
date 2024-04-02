@@ -706,7 +706,7 @@ export default function ApplyInfo({navigation, route}) {
             {/* 动态组件 */}
             <View
               style={{
-                height: componentUrl ? 10 : 0,
+                height:10 ,
                 backgroundColor: '#f2f2f2',
               }}></View>
 

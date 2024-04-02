@@ -840,9 +840,9 @@ const initSelectOptions = async fieldDef => {
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
-        <TouchableOpacity onPress={()=>{
+        {/* <TouchableOpacity onPress={()=>{
           console.log(JSON.stringify(formConfig));
-          }}><Text>打印</Text></TouchableOpacity>
+          }}><Text>打印</Text></TouchableOpacity> */}
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {
