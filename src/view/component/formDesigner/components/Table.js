@@ -218,11 +218,32 @@ const Table = ({config, onChange = () => {},data}) => {
       return options
     }
 
+      // 获取渲染的表单项类型
+  const getItemType = (fieldDef)=>{
+    let type = fieldDef.fieldType.type
+    if(type == 'Select'){
+      let customAttributes = typeof fieldDef.customAttributes == 'string'?JSON.parse(fieldDef.customAttributes):fieldDef.customAttributes
+      let attributes = typeof fieldDef.attributes == 'string'?JSON.parse(fieldDef.attributes):fieldDef.attributes
+      
+      if(customAttributes&&customAttributes.dynamicConfig&&customAttributes.dynamicConfig.hasTree == true){
+        // 树选择
+        type = 'SelectTree'
+      }else if(attributes&&attributes.hasMultiple == true){
+        // 多选
+        type = 'Select'
+      }else {
+        // 单选
+        type = 'SelectSingleChoice'
+      }
+    }
+
+    return type
+  }
+
   return (
     <View style={{flexDirection: 'column',flex:1}}>
       {/* <TouchableOpacity onPress={()=>{
         console.log('tableRow',JSON.stringify(tableRow));
-        console.log('tableData.children',JSON.stringify(tableData.children));
       }}><Text>打印</Text></TouchableOpacity> */}
       <View>
         {tableRow.map((item, index) => {
@@ -272,7 +293,7 @@ const Table = ({config, onChange = () => {},data}) => {
                       rightLabel={
                         JSON.parse(itemC.fieldDef.attributes).afterText
                       }
-                      type={itemC.fieldDef.fieldType.type}
+                      type={getItemType(itemC.fieldDef)}
                       require={JSON.parse(itemC.fieldDef.attributes).required}
                       spliteLine={true}
                       onChangeText={text => {
@@ -370,7 +391,7 @@ const Table = ({config, onChange = () => {},data}) => {
                 </View>
                 <FlatList
                   data={pickerOptions}
-                  keyExtractor={item => item.value}
+                  keyExtractor={item => item.id}
                   renderItem={renderItemPicker}
                 />
               </View>

@@ -10,7 +10,7 @@ const optionsConfigs= []
 // 动态组件
 export default FormUse = forwardRef((props, ref) => {
   /**
-   * 表单校验
+   * 表单校验,校验不通过不更新数据
    */
   const validateForm = () => { 
     let pass = true;
