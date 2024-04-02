@@ -24,7 +24,7 @@ const DateRangeJsonStr = ({
     duration: '', //10
   });
 
-  //   双向绑定,先不做
+  //   双向绑定55
   useEffect(() => {
     if (value && JSON.parse(value) && JSON.parse(value)) {
       const formData = JSON.parse(value);
@@ -36,11 +36,16 @@ const DateRangeJsonStr = ({
     if(startTime && endTime && String(duration) && startHalf &&endHalf){
       let formStartTime = startTime.substring(0, 10) +' ' +typeDate[startHalf]
       let formEndTime = endTime.substring(0, 10) +' '+typeDate[endHalf]
-      setForm({
-        startTime:formStartTime,
-        endTime:formEndTime,
-        duration:duration,
-      })
+
+      // 当组成的数据和当前的数据不相同时，才重新赋值
+      if(formStartTime != form.startTime && formEndTime != form.endTime && duration != form.duration ){
+        setForm({
+          startTime:formStartTime,
+          endTime:formEndTime,
+          duration:duration,
+        })
+      }
+      
     }
 
     }
@@ -114,7 +119,7 @@ const DateRangeJsonStr = ({
                 setForm({
                   ...form,
                   startTime: date,
-                });
+                }); 
               }}
               style={{flex: 1}}
               fontStyle={{fontSize: 16, padding: 15, paddingLeft: 24}}
