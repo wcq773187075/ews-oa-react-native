@@ -18,7 +18,7 @@ const InfoItem =(info)=>{
           <ScrollView>
           <View style={{backgroundColor:'white', minHeight:Dimensions.get('window').height*0.7, paddingLeft:15}}>
             {/* <HTML contentWidth={Dimensions.get('window').width} source={{html:info.name.content}} /> */}
-            <MyHtml data={info.name.content}></MyHtml>
+            <MyHtml data={info.name.content} height={0}></MyHtml>
           </View>
           </ScrollView>
       </View>
