@@ -228,7 +228,11 @@ export default Api = {
         // 值班打卡
         dutySign:apiPre+'mobile/duty/attend/sign',
         // 提交值班情况
-        dutySubmit:apiPre+'mobile/duty/attend/submit'
+        dutySubmit:apiPre+'mobile/duty/attend/submit',
+        // 日值班记录
+        dutyRecord:apiPre+'duty/recording/list',
+        // 周、月值班记录
+        dutyWeekMonthRecord:apiPre+'duty/recording/statistics/'
     },
     // 资产
     asset:{

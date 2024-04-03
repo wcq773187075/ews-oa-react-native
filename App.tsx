@@ -130,6 +130,8 @@ import LaunchBreakApply from './src/view/component/flowApplyForm/LaunchBreakAppl
 import DutyInformation from './src/view/RoutingLevelOne/stackViews/duty/DutyInformation';
 import DutyClockIn from './src/view/RoutingLevelOne/stackViews/duty/DutyClockIn';
 import DutyRecords from './src/view/RoutingLevelOne/stackViews/duty/DutyRecords';
+// 校园安全-值班统计
+import DutyStatistics from './src/view/RoutingLevelOne/stackViews/duty/DutyStatistics';
 // 教学-学校活动
 import MyInitiatedSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/MyInitiated';
 import InviteMeSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/InviteMe'
@@ -1717,6 +1719,10 @@ function App() {
             name="DutyRecords"
             component={DutyRecords}
             options={{ title: '值班记录' }}></Stack.Screen>
+          <Stack.Screen
+            name="DutyStatistics"
+            component={DutyStatistics}
+            options={{ title: '明细详情' }}></Stack.Screen>
 
           {/* 校园活动 */}
           <Stack.Screen

@@ -122,7 +122,7 @@ const AssetInformation = ({ route, navigation }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-   
+
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
@@ -134,7 +134,7 @@ const AssetInformation = ({ route, navigation }) => {
             query[0].value = inputValue
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current=params;
+            paramsRef.current = params;
           }}
         >
         </SearchInput>
@@ -145,14 +145,14 @@ const AssetInformation = ({ route, navigation }) => {
             paramQuery[1].value = text
             let params = { ...param, query: [...paramQuery] }
             setParam(params)
-            paramsRef.current=params;
+            paramsRef.current = params;
           }}></PickerItem>
           <PickerItem list={dictWithLabel(dictList['propertyStatus'])} label='资产状态' content={param.query[2].value} fontSize={14} placeholder='资产状态' onChangeText={text => {
             let paramQuery = [...param.query]
             paramQuery[2].value = text
             let params = { ...param, query: [...paramQuery] }
             setParam(params)
-            paramsRef.current=params;
+            paramsRef.current = params;
           }}></PickerItem>
         </View>
 
@@ -167,8 +167,14 @@ const AssetInformation = ({ route, navigation }) => {
         </MyListView>
       </View>
       <View style={styles.bottomControlBox}>
-        <TouchableOpacity onPress={() => { navigation.navigate('AssetInStore',{isEdit:false}) }}><Text style={styles.control}>资产入库</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => { navigation.navigate('AssetsDisposal') }}><Text style={styles.control}>资产处置</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => { navigation.navigate('AssetInStore', { isEdit: false }) }}><Text style={styles.control}>资产入库</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => {
+          navigation.navigate('ApplyAdd', {
+            category: "zccz",
+            title: "资产处置",
+            backPath: 'AssetInfomation',
+          });
+        }}><Text style={styles.control}>资产处置</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => { navigation.navigate('AssetTakeStockAdd') }}><Text style={styles.control}>资产盘点</Text></TouchableOpacity>
       </View>
     </SafeAreaView>

@@ -11,7 +11,7 @@ import {
   Alert,
 } from 'react-native';
 import Toast from 'react-native-toast-hybrid';
-import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import {
   Calendar,
   CalendarList,
@@ -22,11 +22,11 @@ import {
   AgendaList,
   CalendarProvider,
 } from 'react-native-calendars';
-import {Dimensions, StatusBar} from 'react-native';
-import {LocaleConfig} from 'react-native-calendars';
-import React, {useState, useEffect} from 'react';
-import {useNavigation} from '@react-navigation/native';
-import {PieChart, Decorators} from 'react-native-svg-charts';
+import { Dimensions, StatusBar } from 'react-native';
+import { LocaleConfig } from 'react-native-calendars';
+import React, { useState, useEffect } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { PieChart, Decorators } from 'react-native-svg-charts';
 import {
   format,
   isBefore,
@@ -45,24 +45,27 @@ import {
   addMonths,
 } from 'date-fns';
 import {
-  getDateAreaClockStatistics,
-  getDayClockRecord,
+  // getDateAreaClockStatistics,
+  // getDayClockRecord,
 } from '../../../../request/api/attendanceClockIn';
-import {ActivityIndicator} from 'react-native-paper';
+import { ActivityIndicator } from 'react-native-paper';
+import { apiGet, apiPost } from '../../../../request/http';
+import Api from '../../../../request/api/Api';
+import Storage from '../../../../Storage';
 
-const RingChart = ({normal, abnormal}) => {
+const RingChart = ({ normal, abnormal }) => {
   const [data, setData] = useState([
     {
       key: 2,
       value: normal,
-      svg: {fill: '#007af6'},
-      arc: {cornerRadius: 5},
+      svg: { fill: '#007af6' },
+      arc: { cornerRadius: 5 },
     },
     {
       key: 1,
       value: abnormal,
-      svg: {fill: '#ff6d6d'},
-      arc: {cornerRadius: 5},
+      svg: { fill: '#ff6d6d' },
+      arc: { cornerRadius: 5 },
     },
   ]);
 
@@ -71,21 +74,21 @@ const RingChart = ({normal, abnormal}) => {
       {
         key: 2,
         value: normal,
-        svg: {fill: '#007af6'},
-        arc: {cornerRadius: 5},
+        svg: { fill: '#007af6' },
+        arc: { cornerRadius: 5 },
       },
       {
         key: 1,
         value: abnormal,
-        svg: {fill: '#ff6d6d'},
-        arc: {cornerRadius: 5},
+        svg: { fill: '#ff6d6d' },
+        arc: { cornerRadius: 5 },
       },
     ]);
   }, [normal, abnormal]);
   return (
-    <View style={{position: 'relative', height: 240, width: 240}}>
+    <View style={{ position: 'relative', height: 240, width: 240 }}>
       <PieChart
-        style={{height: 240, width: 240}}
+        style={{ height: 240, width: 240 }}
         outerRadius={'70%'}
         innerRadius={'54%'}
         data={data}></PieChart>
@@ -97,8 +100,8 @@ const RingChart = ({normal, abnormal}) => {
           top: 100,
           left: 80,
         }}>
-        <Text style={{fontSize: 13, color: '#007AF6'}}>正常天数：{normal}</Text>
-        <Text style={{fontSize: 13, color: '#FF6D6D', marginTop: 5}}>
+        <Text style={{ fontSize: 13, color: '#007AF6' }}>正常天数：{normal}</Text>
+        <Text style={{ fontSize: 13, color: '#FF6D6D', marginTop: 5 }}>
           异常天数：{abnormal}
         </Text>
       </View>
@@ -147,8 +150,59 @@ const screenHeight = Dimensions.get('window').height - statusBarHeight;
 
 const TopTab = createMaterialTopTabNavigator();
 
+// 日请求方法
+const getDayClockRecord = async (type, date) => {
+  // console.log('type------',type)
+  // console.log('date-------',date)
+  let userInfo = await Storage.get('userInfo')
+  let userId = userInfo.id
+  let param = {}
+  if (type == 'day') {
+    param = {
+      page: 1,
+      size: 99,
+      query: [{
+        fieldName: 'dutyDate',
+        operator: 'EQ',
+        value: date
+      },{
+        fieldName: 'dutyPersonId',
+        operator: 'EQ',
+        value: userId
+      }],
+      sorters: [
+        {
+          "property": "dutyShiftStart",
+          "direction": "ASC"
+        },
+      ]
+    }
+  } else if (type == 'monthly') {
+    param = {
+      page: 1,
+      size: 99,
+      query: [{
+        fieldName: 'dutyDate',
+        operator: 'BT',
+        value: date
+      },{
+        fieldName: 'dutyPersonId',
+        operator: 'EQ',
+        value: userId
+      }],
+      sorters: [
+        {
+          "property": "dutyShiftStart",
+          "direction": "ASC"
+        },
+      ]
+    }
+  }
+  let res = await apiPost(Api.duty.dutyRecord, param)
+  return res
+}
 // 日统计流程图
-function FlowProcess({clockInfoList,selected}) {
+function FlowProcess({ clockInfoList, selected }) {
   // missing 未打卡   beLate 迟到 early 早退 normal 正常 notYet 未到
   const navigation = useNavigation();
 
@@ -157,10 +211,10 @@ function FlowProcess({clockInfoList,selected}) {
       category: 'bksq',
       title: '补卡申请',
       backPath: 'Home',
-      type:'handleExceptions',
-      exceptionData:{
-        selected:selected,//当前选中的日期
-        clockTime:data.clockTime,
+      type: 'handleExceptions',
+      exceptionData: {
+        selected: selected,//当前选中的日期
+        clockTime: data.clockTime,
       },
     });
   };
@@ -213,90 +267,34 @@ function FlowProcess({clockInfoList,selected}) {
     ],
   ];
 
-  function StatusItem({clockInfo, hasRightBorder, handleError}) {
-    // clockInfo.type 回显
-    const inOrOut = {
-      in: '上班',
-      out: '下班',
-    };
+  function StatusItem({ clockInfo, hasRightBorder, handleError, type, index }) {
+    // // clockInfo.type 回显
+    // const inOrOut = {
+    //   in: '上班',
+    //   out: '下班',
+    // };
 
     const status = {
       normal: (
         <View>
           <View style={stylesFlowProcess.title}>
             <Text style={stylesFlowProcess.titleLeft}>
-              {clockInfo.clockTime}
+              {clockInfo.dutyShiftStart}-{clockInfo.dutyShiftEnd}
             </Text>
             <Text style={stylesFlowProcess.titleRight}>
-              {inOrOut[clockInfo.type]}
+              {/* {clockInfo.signTime} */}
+              值班时间{index}
             </Text>
           </View>
           <View
             style={[
               stylesFlowProcess.contain,
-              {borderLeftWidth: hasRightBorder ? 1 : 0},
+              { borderLeftWidth: hasRightBorder ? 1 : 0 },
             ]}>
-            <Text style={[stylesFlowProcess.containLeft, {color: '#888888'}]}>
-              正常({clockInfo.realClockTime})
-            </Text>
-          </View>
-        </View>
-      ),
-      beLate: (
-        <View>
-          <View style={stylesFlowProcess.title}>
-            <Text style={stylesFlowProcess.titleLeft}>
-              {clockInfo.clockTime}
-            </Text>
-            <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
-              {inOrOut[clockInfo.type]}
-            </Text>
-          </View>
-          <View
-            style={[
-              stylesFlowProcess.contain,
-              {borderLeftWidth: hasRightBorder ? 1 : 0},
-            ]}>
-            <Text style={[stylesFlowProcess.containLeft, {color: '#FF0404'}]}>
-              迟到（{clockInfo.realClockTime}）
-            </Text>
-            <TouchableOpacity
-              onPress={() => {
-                handleError(clockInfo);
-              }}>
-              <Text style={[stylesFlowProcess.titleRight, {color: '#007AF6'}]}>
-                处理异常
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      ),
-      early: (
-        <View>
-          <View style={stylesFlowProcess.title}>
-            <Text style={stylesFlowProcess.titleLeft}>
-              {clockInfo.clockTime}
-            </Text>
-            <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
-              {inOrOut[clockInfo.type]}
-            </Text>
-          </View>
-          <View
-            style={[
-              stylesFlowProcess.contain,
-              {borderLeftWidth: hasRightBorder ? 1 : 0},
-            ]}>
-            <Text style={[stylesFlowProcess.containLeft, {color: '#FF0404'}]}>
-              早退（{clockInfo.realClockTime}）
-            </Text>
-            <TouchableOpacity
-              onPress={() => {
-                handleError(clockInfo);
-              }}>
-              <Text style={[stylesFlowProcess.titleRight, {color: '#007AF6'}]}>
-                处理异常
-              </Text>
-            </TouchableOpacity>
+            {clockInfo.signTime&&<Text style={[stylesFlowProcess.containLeft, { color: '#888888' }]}>
+              {/* 正常({clockInfo.realClockTime}) */}
+              正常 ({format(clockInfo.signTime, 'HH:mm')})
+            </Text>}
           </View>
         </View>
       ),
@@ -304,48 +302,50 @@ function FlowProcess({clockInfoList,selected}) {
         <View>
           <View style={stylesFlowProcess.title}>
             <Text style={stylesFlowProcess.titleLeft}>
-              {clockInfo.clockTime}
+            {clockInfo.dutyShiftStart}-{clockInfo.dutyShiftEnd}
             </Text>
-            <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
-              {inOrOut[clockInfo.type]}
+            <Text style={[stylesFlowProcess.titleRight, { color: '#FF0404' }]}>
+              {/* {inOrOut[clockInfo.type]} */}
+              值班时间{index}
             </Text>
           </View>
           <View
             style={[
               stylesFlowProcess.contain,
-              {borderLeftWidth: hasRightBorder ? 1 : 0},
+              { borderLeftWidth: hasRightBorder ? 1 : 0 },
             ]}>
-            <Text style={[stylesFlowProcess.containLeft, {color: '#FF0404'}]}>
+            <Text style={[stylesFlowProcess.containLeft, { color: '#FF0404' }]}>
               未打卡
             </Text>
-            <TouchableOpacity
+            {/* <TouchableOpacity
               onPress={() => {
                 handleError(clockInfo);
               }}>
-              <Text style={[stylesFlowProcess.titleRight, {color: '#007AF6'}]}>
+              <Text style={[stylesFlowProcess.titleRight, { color: '#007AF6' }]}>
                 处理异常
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         </View>
       ),
       notYet: (
         <View>
           <View style={stylesFlowProcess.title}>
-            <Text style={[stylesFlowProcess.titleLeft, {color: '#9A9A9A'}]}>
-              {clockInfo.clockTime}
+            <Text style={[stylesFlowProcess.titleLeft, { color: '#9A9A9A' }]}>
+              打卡时段
             </Text>
-            <Text style={[stylesFlowProcess.titleRight, {color: '#9A9A9A'}]}>
-              {inOrOut[clockInfo.type]}
+            <Text style={[stylesFlowProcess.titleRight, { color: '#9A9A9A' }]}>
+              {/* {inOrOut[clockInfo.type]} */}
+              值班时间{index}
             </Text>
           </View>
           <View
             style={[
               stylesFlowProcess.contain,
-              {borderLeftWidth: hasRightBorder ? 1 : 0},
+              { borderLeftWidth: hasRightBorder ? 1 : 0 },
             ]}>
             <Text style={[stylesFlowProcess.containLeft]}></Text>
-            <TouchableOpacity onPress={() => {}}>
+            <TouchableOpacity onPress={() => { }}>
               <Text style={[stylesFlowProcess.titleRight]}></Text>
             </TouchableOpacity>
           </View>
@@ -353,39 +353,57 @@ function FlowProcess({clockInfoList,selected}) {
       ),
     };
 
-    return status[clockInfo.status] || null;
+    return status[type] || null;
+    // console.log('clockInfo---------',clockInfo)
+    // return <Text>{JSON.stringify(clockInfo)}</Text>;
   }
   return (
     <View style={stylesFlowProcess.container}>
       {clockInfoList &&
         clockInfoList.map((item, index) => {
-          return (
-            <View key={index}>
+          console.log('item---', item)
+          let hasRightBorder = true
+          if (clockInfoList.length - 1 == index) {
+            console.log(clockInfoList.length)
+            console.log(index)
+            hasRightBorder = false
+          }
+          if (item.signTime) {
+            return (
+              <View key={index}>
+                <StatusItem
+                  index={index + 1}
+                  type={'normal'}
+                  clockInfo={item}
+                  hasRightBorder={hasRightBorder}
+                  handleError={data => {
+                    handleError(data);
+                  }}
+                />
+              </View>
+            );
+          } else { 
+            return(<View key={index}>
               <StatusItem
-                type={'normal'}
-                clockInfo={item[0]}
-                hasRightBorder={true}
+                index={index + 1}
+                type={'missing'}
+                clockInfo={item}
+                hasRightBorder={hasRightBorder}
                 handleError={data => {
                   handleError(data);
                 }}
               />
-              <StatusItem
-                type={'abnormal'}
-                clockInfo={item[1]}
-                hasRightBorder={false}
-                handleError={data => {
-                  handleError(data);
-                }}
-              />
-            </View>
-          );
+            </View>)
+
+          }
+
         })}
     </View>
   );
 }
 
 // 日统计
-const DailyStatistics = ({toggleLoadingVisible}) => {
+const DailyStatistics = ({ toggleLoadingVisible }) => {
   const [selected, setSelected] = useState(''); //当前选中的日期
   const [isShowRecord, setIsShowRecord] = useState(false); //是否展示下边的统计，超过当前日期不展示
   useEffect(() => {
@@ -468,52 +486,55 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
    * 请求日统计数据
    */
   const fetchDayStatic = async date => {
-    setLoading(true);
-    const res = await getDateAreaClockStatistics('day', date);
     fetchDayClockRecord(date);
-    setLoading(false);
 
-    if (res.data.success) {
-      // 1、处理顶部日期正常和异常的展示数据
-      const currentDate = new Date();
-      // 拿到当前日期之前的那些日期数据
-      const beforDates = res.data.data.calendarList.filter(date => {
-        let targetDate = new Date(date.date);
-        // isBefore 函数返回一个布尔值，用于判断第一个日期是否在第二个日期之后（大于）。通过逻辑或运算符 || 进行判断，如果日期相等也将返回 true。
-        const isBeforeOrEqual =
-          isBefore(targetDate, currentDate) ||
-          format(currentDate, 'yyyy-MM-dd') ===
-            format(targetDate, 'yyyy-MM-dd');
-        return isBeforeOrEqual;
-      });
-      let dates = {};
-      beforDates.forEach(date => {
-        if (date.clockType == 'normal') {
-          dates[date.date] = {marked: true, dotColor: '#007af6'};
-        } else {
-          dates[date.date] = {marked: true, dotColor: '#ff3e3e'};
-        }
-      });
-      setMarkedDates({...dates});
 
-      // // 2、处理底部的时间轴数据
-      // const clockInfoList = res.data.data.clockInfoList
-      // setClockInfoList(clockInfoList)
+    // setLoading(true);
+    // const res = await getDateAreaClockStatistics('day', date);
+    // fetchDayClockRecord(date);
+    // setLoading(false);
 
-      // // 3、处理上下班打卡工时
-      // const timestamp = res.data.data.workHours;
-      // if(timestamp){
-      //   const days = Math.floor(timestamp / (24 * 60 * 60 * 1000)); // 计算天数
-      //   const hours = Math.floor((timestamp % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000)); // 计算小时数
-      //   const minutes = Math.floor((timestamp % (60 * 60 * 1000)) / (60 * 1000)); // 计算分钟数
-      //   const formattedTime = `${days ? days + '天' : ''}${hours ? hours + '小时' : ''}${minutes}分钟`;
-      //   setWorkHours(formattedTime)
-      // }else{
-      //   setWorkHours('')
-      // }
-    } else {
-      Toast.error(res.data.msg);
-    }
+    // if (res.data.success) {
+    //   // 1、处理顶部日期正常和异常的展示数据
+    //   const currentDate = new Date();
+    //   // 拿到当前日期之前的那些日期数据
+    //   const beforDates = res.data.data.calendarList.filter(date => {
+    //     let targetDate = new Date(date.date);
+    //     // isBefore 函数返回一个布尔值，用于判断第一个日期是否在第二个日期之后（大于）。通过逻辑或运算符 || 进行判断，如果日期相等也将返回 true。
+    //     const isBeforeOrEqual =
+    //       isBefore(targetDate, currentDate) ||
+    //       format(currentDate, 'yyyy-MM-dd') ===
+    //       format(targetDate, 'yyyy-MM-dd');
+    //     return isBeforeOrEqual;
+    //   });
+    //   let dates = {};
+    //   beforDates.forEach(date => {
+    //     if (date.clockType == 'normal') {
+    //       dates[date.date] = { marked: true, dotColor: '#007af6' };
+    //     } else {
+    //       dates[date.date] = { marked: true, dotColor: '#ff3e3e' };
+    //     }
+    //   });
+    //   setMarkedDates({ ...dates });
+
+    //   // // 2、处理底部的时间轴数据
+    //   // const clockInfoList = res.data.data.clockInfoList
+    //   // setClockInfoList(clockInfoList)
+
+    //   // // 3、处理上下班打卡工时
+    //   // const timestamp = res.data.data.workHours;
+    //   // if(timestamp){
+    //   //   const days = Math.floor(timestamp / (24 * 60 * 60 * 1000)); // 计算天数
+    //   //   const hours = Math.floor((timestamp % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000)); // 计算小时数
+    //   //   const minutes = Math.floor((timestamp % (60 * 60 * 1000)) / (60 * 1000)); // 计算分钟数
+    //   //   const formattedTime = `${days ? days + '天' : ''}${hours ? hours + '小时' : ''}${minutes}分钟`;
+    //   //   setWorkHours(formattedTime)
+    //   // }else{
+    //   //   setWorkHours('')
+    //   // }
+    // } else {
+    //   Toast.error(res.data.msg);
+    // }
   };
 
   /**
@@ -522,33 +543,35 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
   const fetchDayClockRecord = async date => {
     setClockInfoList([]);
     setWorkHours('');
-    const res = await getDayClockRecord(date);
+    const res = await getDayClockRecord('day', date);
+    console.log('请求日统计底部数据', res.data.data.result)
 
-    if (res.data.success) {
-      // 2、处理底部的时间轴数据
-      const clockInfoList = res.data.data.clockInfoList;
-      setClockInfoList(clockInfoList);
+    setClockInfoList(res.data.data.result)
+    // let resData = res.data.data.result
+    // if (res.data.success) {
+    //   // 2、处理底部的时间轴数据
+    //   const clockInfoList = resData;
+    //   setClockInfoList(clockInfoList);
 
-      // 3、处理上下班打卡工时
-      const timestamp = res.data.data.workHours;
-      if (timestamp) {
-        const days = Math.floor(timestamp / (24 * 60 * 60 * 1000)); // 计算天数
-        const hours = Math.floor(
-          (timestamp % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000),
-        ); // 计算小时数
-        const minutes = Math.floor(
-          (timestamp % (60 * 60 * 1000)) / (60 * 1000),
-        ); // 计算分钟数
-        const formattedTime = `${days ? days + '天' : ''}${
-          hours ? hours + '小时' : ''
-        }${minutes}分钟`;
-        setWorkHours(formattedTime);
-      } else {
-        setWorkHours('');
-      }
-    } else {
-      Toast.error(res.data.msg);
-    }
+    //   // 3、处理上下班打卡工时
+    //   const timestamp = res.data.data.workHours;
+    //   if (timestamp) {
+    //     const days = Math.floor(timestamp / (24 * 60 * 60 * 1000)); // 计算天数
+    //     const hours = Math.floor(
+    //       (timestamp % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000),
+    //     ); // 计算小时数
+    //     const minutes = Math.floor(
+    //       (timestamp % (60 * 60 * 1000)) / (60 * 1000),
+    //     ); // 计算分钟数
+    //     const formattedTime = `${days ? days + '天' : ''}${hours ? hours + '小时' : ''
+    //       }${minutes}分钟`;
+    //     setWorkHours(formattedTime);
+    //   } else {
+    //     setWorkHours('');
+    //   }
+    // } else {
+    //   Toast.error(res.data.msg);
+    // }
   };
 
   /**
@@ -569,7 +592,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
   const currentDate = format(new Date(), 'yyyy-MM-dd');
 
   return (
-    <ScrollView style={{flex: 1}} edges={['bottom']}>
+    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
       <View>
         <CalendarProvider date={currentTime}>
           <ExpandableCalendar
@@ -586,9 +609,9 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
             closeOnDayPress={false}
             renderArrow={direction =>
               direction === 'left' ? (
-                <Text style={{fontFamily: 'iconfont'}}>{'\ue6e5'}</Text>
+                <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
               ) : (
-                <Text style={{fontFamily: 'iconfont'}}>{'\ue6ea'}</Text>
+                <Text style={{ fontFamily: 'iconfont' }}>{'\ue6ea'}</Text>
               )
             }
           />
@@ -597,7 +620,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
         {loading ? (
           <ActivityIndicator
             animating={true}
-            style={{marginTop: 80}}
+            style={{ marginTop: 80 }}
             color="#337df4"
             size="large"
           />
@@ -607,20 +630,21 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
               <View>
                 <View style={stylesDaily.header}>
                   <Text style={stylesDaily.headerText}>
-                    上下班打卡（工时{workHours}）
+                    {/* 上下班打卡（工时{workHours}） */}
+                    值班打卡
                   </Text>
                 </View>
-                
-            
-                {clockInfoList&&clockInfoList.length?<FlowProcess selected={selected} clockInfoList={clockInfoList} />:<View
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginTop: 20,
-            }}>
-            <Text style={{fontSize: 16}}>暂无数据</Text>
-          </View>}
+
+
+                {clockInfoList && clockInfoList.length ? <FlowProcess selected={selected} clockInfoList={clockInfoList} /> : <View
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginTop: 20,
+                  }}>
+                  <Text style={{ fontSize: 16 }}>暂无数据</Text>
+                </View>}
               </View>
             ) : (
               <View
@@ -630,7 +654,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
                   alignItems: 'center',
                   marginTop: 20,
                 }}>
-                <Text style={{fontSize: 16}}>暂无数据</Text>
+                <Text style={{ fontSize: 16 }}>暂无数据</Text>
               </View>
             )}
           </View>
@@ -641,7 +665,7 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
 };
 
 // 周统计
-function WeeklyStatistics({route}) {
+function WeeklyStatistics({ route }) {
   return (
     <MonthlyOrWeeklyStatistics
       route={route}
@@ -649,9 +673,9 @@ function WeeklyStatistics({route}) {
   );
 }
 
-function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
+function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   const [loading, setLoading] = useState(false);
-
+  const [searchDateArea, setSearchDateArea] = useState()
   // 页面详情信息
   const [pageInfo, setPageInfo] = useState({
     countByDay: {
@@ -693,13 +717,13 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
       if (String(month).length == 1) {
         month = '0' + month;
       }
-      const date = year + '.' + month;
+      const date = year + '-' + month;
       setShowMonth(date);
       fetchDateAreaStatic(getMonthDateArea(date));
     } else if (type == 'weekly') {
-      setShowMonth(getPreWeekDateArea(showMonth.split('~')[0]));
+      setShowMonth(getPreWeekDateArea(showMonth.split('/')[0]));
       fetchDateAreaStatic(
-        getPreWeekDateArea(showMonth.split('~')[0]).replace(/\./g, '-'),
+        getPreWeekDateArea(showMonth.split('/')[0]).replace(/\./g, '-'),
       );
     }
   };
@@ -718,13 +742,13 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
       if (String(month).length == 1) {
         month = '0' + month;
       }
-      const date = year + '.' + month;
+      const date = year + '-' + month;
       setShowMonth(date);
       fetchDateAreaStatic(getMonthDateArea(date));
     } else if (type == 'weekly') {
-      setShowMonth(getNextWeekDateArea(showMonth.split('~')[0]));
+      setShowMonth(getNextWeekDateArea(showMonth.split('/')[0]));
       fetchDateAreaStatic(
-        getNextWeekDateArea(showMonth.split('~')[0]).replace('.', '-'),
+        getNextWeekDateArea(showMonth.split('/')[0]).replace(/\./g, '-'),
       );
     }
   };
@@ -746,52 +770,38 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
 
   useEffect(() => {
     if (type == 'weekly') {
-      setShowMonth('2024.01.01~2024.01.07');
+      setShowMonth('2024-01-01/2024-01-07');
     } else if (type == 'monthly') {
-      setShowMonth('2024.01');
+      setShowMonth('2024-01');
     }
   }, [type]);
 
   /**
-   * 请求某个时间范围的数据
+   * 请求某个时间范围的数据(获取周、月统计)
    */
+  let [countList, setCountList] = useState({
+    "errorDay": 4,
+    "normalDay": 2,
+    "errorCount": 1,
+    "normalCount": 3
+  })
   const fetchDateAreaStatic = async dateArea => {
     const types = {
       monthly: 'month',
       weekly: 'week',
     };
-    // toggleLoadingVisible(true)
-    setLoading(true)
-    const res = await getDateAreaClockStatistics(types[type], dateArea.replace(/\./g, '-'));
-    setLoading(false)
-    // toggleLoadingVisible(false)
+    // 2024-03-29/2024-04-01
+    console.log('dateArea----', dateArea)
+    setSearchDateArea(dateArea)
 
-    if (res.data.success) {
-      setPageInfo(res.data.data);
-    } else {
-      setPageInfo({
-        countByDay: {
-          normal: 0,
-          abnormal: 0,
-        },
-        countByTimes: {
-          normal: 0,
-          beLate: 0,
-          missing: 0,
-          early: 0,
-        },
-        applyCount: {
-          businessTrip: 0,
-          leave: 0,
-          outside: 0,
-          replace: 0,
-        },
-        onDutyCount: {
-          count: '0/0',
-        },
-      })
-      Toast.error(res.data.msg);
-    }
+    apiGet(Api.duty.dutyWeekMonthRecord + dateArea).then(res => {
+      console.log(res.data.data)
+      if (res.data.success) {
+        setCountList({ ...res.data.data })
+      } else {
+        Toast.error('信息获取失败！')
+      }
+    })
   };
 
   /**
@@ -806,7 +816,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
     const formattedStartDate = format(startOfMonthDate, 'yyyy-MM-dd');
     const formattedEndDate = format(endOfMonthDate, 'yyyy-MM-dd');
 
-    const dateRange = `${formattedStartDate}~${formattedEndDate}`;
+    const dateRange = `${formattedStartDate}/${formattedEndDate}`;
     return dateRange;
   };
 
@@ -826,10 +836,10 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
       endOfWeekDate = addDays(endOfWeekDate, 1);
     }
 
-    const formattedStartOfWeek = format(startOfWeekDate, 'yyyy.MM.dd');
-    const formattedEndOfWeek = format(endOfWeekDate, 'yyyy.MM.dd');
+    const formattedStartOfWeek = format(startOfWeekDate, 'yyyy-MM-dd');
+    const formattedEndOfWeek = format(endOfWeekDate, 'yyyy-MM-dd');
 
-    const formattedWeekRange = `${formattedStartOfWeek}~${formattedEndOfWeek}`;
+    const formattedWeekRange = `${formattedStartOfWeek}/${formattedEndOfWeek}`;
     return formattedWeekRange;
   };
 
@@ -850,8 +860,8 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
     // 格式化上一个周的日期范围（从周一到周日）
     const formattedPreviousWeekRange = `${format(
       previousWeekStartDate,
-      'yyyy.MM.dd',
-    )}~${format(previousWeekEndDate, 'yyyy.MM.dd')}`;
+      'yyyy-MM-dd',
+    )}/${format(previousWeekEndDate, 'yyyy-MM-dd')}`;
 
 
     return formattedPreviousWeekRange;
@@ -875,10 +885,10 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
     // 格式化下一个周的日期范围（从周一到周日）
     const formattedNextWeekRange = `${format(
       nextWeekStartDate,
-      'yyyy.MM.dd',
-    )}~${format(nextWeekEndDate, 'yyyy.MM.dd')}`;
+      'yyyy-MM-dd',
+    )}/${format(nextWeekEndDate, 'yyyy-MM-dd')}`;
 
-    
+
     return formattedNextWeekRange;
   };
 
@@ -889,12 +899,12 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
     const currentDate = new Date();
     let formattedDate;
     if (type == 'monthly') {
-      formattedDate = format(currentDate, 'yyyy.MM');
+      formattedDate = format(currentDate, 'yyyy-MM');
       setShowMonth(formattedDate);
       fetchDateAreaStatic(getMonthDateArea(formattedDate));
     } else if (type == 'weekly') {
       setShowMonth(getWeekDateArea(new Date()));
-     
+      console.log(getWeekDateArea(new Date()).replace(/\./g, '-'))
       fetchDateAreaStatic(getWeekDateArea(new Date()).replace(/\./g, '-'));
     }
   };
@@ -912,148 +922,150 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
   // },[route])
 
   // 右侧箭头
-  const getRightArrow = ()=>{
+  const getRightArrow = () => {
     let isShow = true
 
-    if(type == 'monthly'){
+    if (type == 'monthly') {
       const currentYearMonth = new Date().toISOString().slice(0, 7);
-      if(showMonth.replace('.', '-') === currentYearMonth){
+      if (showMonth.replace('.', '-') === currentYearMonth) {
         isShow = false
 
       }
-    }else{
-      if(getWeekDateArea(new Date()) == showMonth){
+    } else {
+      if (getWeekDateArea(new Date()) == showMonth) {
         isShow = false
 
       }
     }
 
-    if(isShow){
+    if (isShow) {
       return <TouchableOpacity
-      onPress={() => {
-        onPressRight();
-      }}>
-      <Text style={{fontFamily: 'iconfont',}}>{'\ue6ea'}</Text>
-    </TouchableOpacity>
-    }else {
+        onPress={() => {
+          onPressRight();
+        }}>
+        <Text style={{ fontFamily: 'iconfont', }}>{'\ue6ea'}</Text>
+      </TouchableOpacity>
+    } else {
       return <View
-    >
-    <Text style={{fontFamily: 'iconfont',color:'transparent'}}>{'\ue6ea'}</Text>
-  </View>
+      >
+        <Text style={{ fontFamily: 'iconfont', color: 'transparent' }}>{'\ue6ea'}</Text>
+      </View>
     }
-    
+
   }
 
- 
+
 
   return (
-<ScrollView>
+    <ScrollView>
       {/* 顶部月份切换 */}
       <View style={stylesMonthlyStatistics.top}>
         <TouchableOpacity
           onPress={() => {
             onPressLeft();
           }}>
-          <Text style={{fontFamily: 'iconfont'}}>{'\ue6e5'}</Text>
+          <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
         </TouchableOpacity>
 
-        <Text style={{color: '#101010'}}>{showMonth}</Text>
+        <Text style={{ color: '#101010' }}>{showMonth}</Text>
         {getRightArrow()}
       </View>
 
-      {loading?<ActivityIndicator
-    animating={true}
-    style={{marginTop: 80}}
-    color="#337df4"
-    size="large"
-  />:<View>
-  {/* 上下班打卡 */}
-  <View style={stylesMonthlyStatistics.clockContain}>
-    <TouchableOpacity
-      style={stylesMonthlyStatistics.clockTop}
-      onPress={() => {
-        goClockDetails('上下班打卡');
-      }}>
-      <Text style={{color: '#101010'}}>上下班打卡</Text>
-      <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
-    </TouchableOpacity>
-    {/* 中间的环形图 */}
-    <View style={stylesMonthlyStatistics.clockCircle}>
-      <View style={{width: 240, height: 240}}>
-        <RingChart
-          normal={pageInfo.countByDay.normal}
-          abnormal={pageInfo.countByDay.abnormal}></RingChart>
-      </View>
-    </View>
-    {/* 底部统计 */}
-    <View style={stylesMonthlyStatistics.clockStatic}>
-      <View style={stylesMonthlyStatistics.clockStaticItem}>
-        <Text style={{color: '#007AF6'}}>
-          {pageInfo.countByTimes.normal}
-        </Text>
-        <Text style={{color: '#888888'}}>正常/次</Text>
-      </View>
-      <View style={stylesMonthlyStatistics.clockStaticItem}>
-        <Text style={{color: '#FF6D6D'}}>
-          {pageInfo.countByTimes.beLate}
-        </Text>
-        <Text style={{color: '#888888'}}>迟到/次</Text>
-      </View>
-      <View style={stylesMonthlyStatistics.clockStaticItem}>
-        <Text style={{color: '#FF6D6D'}}>
-          {pageInfo.countByTimes.early}
-        </Text>
-        <Text style={{color: '#888888'}}>早退/次</Text>
-      </View>
-      <View style={stylesMonthlyStatistics.clockStaticItem}>
-        <Text style={{color: '#FF6D6D'}}>
-          {pageInfo.countByTimes.missing}
-        </Text>
-        <Text style={{color: '#888888'}}>缺卡/次</Text>
-      </View>
-    </View>
-  </View>
+      {loading ? <ActivityIndicator
+        animating={true}
+        style={{ marginTop: 80 }}
+        color="#337df4"
+        size="large"
+      /> : <View>
+        {/* 上下班打卡 */}
+        <View style={stylesMonthlyStatistics.clockContain}>
+          <TouchableOpacity
+            style={stylesMonthlyStatistics.clockTop}
+            onPress={() => {
+              if((countList.normalCount + countList.errorCount)>0){
+                navigation.navigate('DutyStatistics', { dutyDate: searchDateArea })
+              }              
+            }}>
+            <Text style={{ color: '#101010' }}>值班打卡(应值班打卡{countList.normalCount + countList.errorCount}次)</Text>
+            <Text style={{ fontFamily: 'iconfont', fontSize: 18 }}>{'\ue6ea'}</Text>
+          </TouchableOpacity>
+          {/* 中间的环形图 */}
+          <View style={stylesMonthlyStatistics.clockCircle}>
+            <View style={{ width: 240, height: 240 }}>
+              <RingChart
+                normal={countList.normalDay}
+                abnormal={countList.errorDay}></RingChart>
+            </View>
+          </View>
+          {/* 底部统计 */}
+          <View style={stylesMonthlyStatistics.clockStatic}>
+            {/* <View style={stylesMonthlyStatistics.clockStaticItem}>
+              <Text style={{ color: '#007AF6' }}>
+                {countList.normalDay}
+              </Text>
+              <Text style={{ color: '#888888' }}>正常/天</Text>
+            </View> */}
+            <View style={stylesMonthlyStatistics.clockStaticItem}>
+              <Text style={{ color: '#007AF6' }}>
+                {countList.normalCount}
+              </Text>
+              <Text style={{ color: '#888888' }}>正常/次</Text>
+            </View>
+            {/* <View style={stylesMonthlyStatistics.clockStaticItem}>
+              <Text style={{ color: '#FF6D6D' }}>
+                {countList.errorDay}
+              </Text>
+              <Text style={{ color: '#888888' }}>异常/天</Text>
+            </View> */}
+            <View style={stylesMonthlyStatistics.clockStaticItem}>
+              <Text style={{ color: '#FF6D6D' }}>
+                {countList.errorCount}
+              </Text>
+              <Text style={{ color: '#888888' }}>异常/次</Text>
+            </View>
+          </View>
+        </View>
 
-  {/* 假勤/次 */}
-  <View style={stylesMonthlyStatistics.rest}>
-    {/* 标题 */}
-    <TouchableOpacity
-      style={stylesMonthlyStatistics.restTop}
-      onPress={() => {
-        goClockDetails('假勤');
-      }}>
-      <Text style={{color: '#101010'}}>假勤/次</Text>
-      <Text style={{fontFamily: 'iconfont', fontSize: 18}}>{'\ue6ea'}</Text>
-    </TouchableOpacity>
-    {/* 内容 */}
-    <View style={stylesMonthlyStatistics.restContent}>
-      <View style={stylesMonthlyStatistics.restContentItem}>
-        <Text style={{color: '#101010'}}>{pageInfo.applyCount.leave}</Text>
-        <Text style={{color: '#888888'}}>请假</Text>
-      </View>
-      <View style={stylesMonthlyStatistics.restContentItem}>
-        <Text style={{color: '#101010'}}>
-          {pageInfo.applyCount.replace}
-        </Text>
-        <Text style={{color: '#888888'}}>补卡</Text>
-      </View>
-      <View style={stylesMonthlyStatistics.restContentItem}>
-        <Text style={{color: '#101010'}}>
-          {pageInfo.applyCount.businessTrip}
-        </Text>
-        <Text style={{color: '#888888'}}>出差</Text>
-      </View>
-      <View style={stylesMonthlyStatistics.restContentItem}>
-        <Text style={{color: '#101010'}}>
-          {pageInfo.applyCount.outside}
-        </Text>
-        <Text style={{color: '#888888'}}>外勤</Text>
-      </View>
-    </View>
-  </View>
+        {/* 假勤/次 */}
+        <View style={stylesMonthlyStatistics.rest}>
+          {/* 标题 */}
+          {/* <TouchableOpacity
+            style={stylesMonthlyStatistics.restTop}
+            onPress={() => {
+              goClockDetails('假勤');
+            }}>
+            <Text style={{ color: '#101010' }}>假勤/次</Text>
+            <Text style={{ fontFamily: 'iconfont', fontSize: 18 }}>{'\ue6ea'}</Text>
+          </TouchableOpacity> */}
+          {/* 内容 */}
+          {/* <View style={stylesMonthlyStatistics.restContent}>
+            <View style={stylesMonthlyStatistics.restContentItem}>
+              <Text style={{ color: '#101010' }}>{pageInfo.applyCount.leave}</Text>
+              <Text style={{ color: '#888888' }}>请假</Text>
+            </View>
+            <View style={stylesMonthlyStatistics.restContentItem}>
+              <Text style={{ color: '#101010' }}>
+                {pageInfo.applyCount.replace}
+              </Text>
+              <Text style={{ color: '#888888' }}>补卡</Text>
+            </View>
+            <View style={stylesMonthlyStatistics.restContentItem}>
+              <Text style={{ color: '#101010' }}>
+                {pageInfo.applyCount.businessTrip}
+              </Text>
+              <Text style={{ color: '#888888' }}>出差</Text>
+            </View>
+            <View style={stylesMonthlyStatistics.restContentItem}>
+              <Text style={{ color: '#101010' }}>
+                {pageInfo.applyCount.outside}
+              </Text>
+              <Text style={{ color: '#888888' }}>外勤</Text>
+            </View>
+          </View> */}
+        </View>
 
-  {/* 值班/次 */}
-  {/* <View style={stylesMonthlyStatistics.beOnDuty}>
+        {/* 值班/次 */}
+        {/* <View style={stylesMonthlyStatistics.beOnDuty}>
     <TouchableOpacity
       style={stylesMonthlyStatistics.beOnDutyTop}
       onPress={() => {
@@ -1070,13 +1082,13 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
       </View>
     </TouchableOpacity>
   </View> */}
-  </View>}
+      </View>}
 
-      
 
-      <View style={{height: 50}}></View>
+
+      <View style={{ height: 50 }}></View>
     </ScrollView>
-    
+
   );
 }
 // 月统计
@@ -1084,39 +1096,39 @@ function MonthlyStatistics() {
   return <MonthlyOrWeeklyStatistics type="monthly"></MonthlyOrWeeklyStatistics>;
 }
 // 顶部tab页
-function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
+function HomeMaterialTabs({ navigation, toggleLoadingVisible, route }) {
   return (
     <TopTab.Navigator
       screenOptions={{
         tabBarScrollEnabled: false,
         tabBarActiveTintColor: '#007EFF',
         tabBarInactiveTintColor: '#999',
-        lazyPreloadDistance:0,
-        lazy:true
+        lazyPreloadDistance: 0,
+        lazy: true
       }}>
       <TopTab.Screen name="日统计">
         {() => (
           <DailyStatistics
-            initialParams={{route}}
+            initialParams={{ route }}
             toggleLoadingVisible={value => toggleLoadingVisible(value)}
           />
         )}
       </TopTab.Screen>
       <TopTab.Screen
         name="周统计"
-        initialParams={{route}}
+        initialParams={{ route }}
         component={WeeklyStatistics}
       />
       <TopTab.Screen
         name="月统计"
-        initialParams={{route}}
+        initialParams={{ route }}
         component={MonthlyStatistics}
       />
     </TopTab.Navigator>
   );
 }
 // 页面主体
-export default function Statistics({navigation, route}) {
+export default function Statistics({ navigation, route }) {
   const [loading, setLoading] = useState(false);
   const toggleLoadingVisible = value => {
     // setLoading(value)
@@ -1242,7 +1254,7 @@ const stylesFlowProcess = StyleSheet.create({
     paddingTop: 4,
     paddingRight: 56,
   },
-  containLeft: {marginLeft:19},
+  containLeft: { marginLeft: 19 },
 });
 
 const stylesMonthlyStatistics = StyleSheet.create({

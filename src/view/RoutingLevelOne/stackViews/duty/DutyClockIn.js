@@ -524,8 +524,13 @@ export default function DutyClockIn({ navigation }) {
         otherSituation: resData.otherSituation,
         fileJson: resData.fileJson,
       })
+      
       if (res.data.data.signSubmitTime) {
-        setIsCanSubmit(true)
+        if(resData.fileJson||resData.otherSituation||resData.violateContent){
+          setIsCanSubmit(false)
+        }else{
+          setIsCanSubmit(true)
+        }                
       } else {
         setIsCanSubmit(false)
       }
@@ -819,6 +824,7 @@ export default function DutyClockIn({ navigation }) {
     apiPost(Api.duty.dutySubmit, params).then(res => {
       if (res.data.success) {
         Toast.info('提交成功')
+        getAttendanceInfo()
       } else {
         Alert.alert('提示', '信息提交失败！', [
           {
@@ -955,7 +961,7 @@ export default function DutyClockIn({ navigation }) {
         </View>
         }
       </ScrollView>
-      {isCanSubmit && <TouchableOpacity onPress={() => { toSubmitDutyInfo() }} style={formStyles.submitBox}>
+      {isCanSubmit && <TouchableOpacity onPress={() =>{ toSubmitDutyInfo() }} style={formStyles.submitBox}>
         <View style={formStyles.submitText}><Text style={{ color: 'white' }} >提交</Text></View>
       </TouchableOpacity>}
     </View>

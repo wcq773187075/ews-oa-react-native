@@ -33,7 +33,7 @@ const GoodsManage = ({ navigation, route }) => {
             </View>)}
             <View style={styles.itemDescBox}>
               <View style={styles.topBox}>
-                <Text style={{fontSize:16,fontWeight:'bold',color:'#101010'}} >{title.goodsName}</Text>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#101010' }} >{title.goodsName}</Text>
                 <Text>{getDictName(dictList['goodsType'], title.goodsType)}</Text>
               </View>
               <Text>所在仓库：{title.warehouseName}</Text>
@@ -66,7 +66,7 @@ const GoodsManage = ({ navigation, route }) => {
         "value": null
       },
       {
-        "operator": "LIKE",
+        "operator": "EQ",
         "fieldName": "isSafe",
         "value": null
       },
@@ -99,7 +99,7 @@ const GoodsManage = ({ navigation, route }) => {
         "value": null
       },
       {
-        "operator": "LIKE",
+        "operator": "EQ",
         "fieldName": "isSafe",
         "value": null
       },
@@ -140,7 +140,7 @@ const GoodsManage = ({ navigation, route }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('GoodsInfo', {       
+      navigation.navigate('GoodsInfo', {
         id: item.id,
       })
     }} >
@@ -235,26 +235,26 @@ const GoodsManage = ({ navigation, route }) => {
         <View style={[styles.pickers]}>
           {/* setExample({ ...example, instanceStatus: text }); */}
           {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
-          <PickerItem list={dictWithLabel(dictList['goodsType'])} label='物品类别' content={param.query.goodsType} fontSize={14} placeholder='物品类别' onChangeText={text => {
+          <PickerItem list={dictWithLabel(dictList['goodsType'])} label='物品类别' content={param.query[1].value} fontSize={14} placeholder='物品类别' onChangeText={text => {
             let query = [...param.query]
             query[1].value = text
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current=params;
+            paramsRef.current = params;
           }}></PickerItem>
-          <PickerItem list={warehouseCombo} label='所在仓库' content={param.example.category} fontSize={14} placeholder='所在仓库' onChangeText={text => {
+          <PickerItem list={warehouseCombo} label='所在仓库' content={param.query[2].value} fontSize={14} placeholder='所在仓库' onChangeText={text => {
             let query = [...param.query]
             query[2].value = text
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current=params;
+            paramsRef.current = params;
           }}></PickerItem>
-          <PickerItem list={dictWithLabel(dictList['isSafeType'])} label='安全库存' content={param.example.urgencyDegree} fontSize={14} placeholder='安全库存' onChangeText={text => {
+          <PickerItem list={dictWithLabel(dictList['isSafeType'])} label='安全库存' content={param.query[3].value} fontSize={14} placeholder='安全库存' onChangeText={text => {
             let query = [...param.query]
             query[3].value = text
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current=params;
+            paramsRef.current = params;
           }}></PickerItem>
         </View>
 
@@ -271,7 +271,13 @@ const GoodsManage = ({ navigation, route }) => {
       </View>
       <View style={styles.controlBox}>
         <TouchableOpacity onPress={() => { toInStore() }}><Text style={styles.controlText}>物品入库</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => { () => { } }}><Text style={styles.controlText}>领用申请</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => {
+            navigation.navigate('ApplyAdd', {
+              category: "wply",
+              title: "物品领用",
+              backPath: 'GoodsManage',
+            });
+          }}><Text style={styles.controlText}>领用申请</Text></TouchableOpacity>
       </View>
     </SafeAreaView>
   )

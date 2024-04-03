@@ -17,13 +17,16 @@ const StoreManageAdd = ({ navigation, route }) => {
     console.log(dicts)
     setDictList({...dicts});
   }
+  const [isEdit,setIsEdit] = useState(false)
   useEffect(() => {
     navigation.setOptions({ title: route.params.isEdit == true ? '物品修改' : '物品新增' })
     getWarehouseCombo()
     if (route.params.isEdit == true) {
+      setIsEdit(true)
       setId(route.params.id)
-      getGoodsInfo(route.params.id)
-      
+      getGoodsInfo(route.params.id)     
+    }else{
+      setIsEdit(false)
     }
     getDict();
   }, [])
@@ -224,7 +227,7 @@ const StoreManageAdd = ({ navigation, route }) => {
             <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>安全库存</Text><Text style={styles.require}>*</Text></View>
             <View style={styles.inputBox}>
               <TextInput style={styles.input} value={JSON.stringify(form.safeInventory)} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
-                setForm({ ...form, safeInventory: val })
+                setForm({ ...form, safeInventory: Number(val)  })
               }}  ></TextInput>
             </View>
           </View>

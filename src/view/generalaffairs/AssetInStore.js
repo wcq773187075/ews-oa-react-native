@@ -24,8 +24,10 @@ const AssetInStore = ({ navigation, route }) => {
   useEffect(() => {
     getDict();
   }, [])
+  const [isEdit,setIsEdit] = useState(false)
   useEffect(() => {
     if (route.params.isEdit == true) {
+      setIsEdit(true)
       apiGet(Api.asset.assetInfo + route.params.id).then(async res => {
         console.log('详情', res.data.data)
         if (res.data.success) {
@@ -66,7 +68,7 @@ const AssetInStore = ({ navigation, route }) => {
     console.log(form)
     if (isCanSubmit) {
       let url = ''
-      if (route.params.isEdit == true) {
+      if (isEdit == true) {
         url = Api.asset.assetUpdate
       } else {
         url = Api.asset.assetInAdd
@@ -209,7 +211,7 @@ const AssetInStore = ({ navigation, route }) => {
             </View>
             {requireList.unit && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>
-            {route.params.isEdit == false ? <ClassWorkUploadSelectItem data={form.status} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
+            {isEdit == false ? <ClassWorkUploadSelectItem data={form.status} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
               setForm({ ...form, status: val })
               console.log(val)
             }} /> : <DetailItem title='盘点前状态' titleSize={15} detailSize={16} detailStyle={{ paddingLeft: 10 }} titleColor='#000' detail={getDictName(dictList['propertyStatus'], form.status)} style={styles.topItemBox}></DetailItem>
@@ -234,7 +236,7 @@ const AssetInStore = ({ navigation, route }) => {
 
         <View style={styles.empty} />
         <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10 }}>
-          {JSON.parse(form.files).length > 0 && <UploadFileView detailTitle="说明附件" type='detail' isFile={true} data={JSON.parse(form.files)} onSuccess={(val) => {
+          {JSON.parse(form.files)&&JSON.parse(form.files).length > 0 && <UploadFileView detailTitle="说明附件" type='detail' isFile={true} data={JSON.parse(form.files)} onSuccess={(val) => {
             console.log('接收到的val:', val)
             let files = val.map(e => { return e.file });
             let filesStr = ''

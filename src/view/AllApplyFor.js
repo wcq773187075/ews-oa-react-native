@@ -19,6 +19,7 @@ const AllApplyFor = ({navigation}) => {
                         }
                     })                    
                 }
+                console.log(JSON.stringify(res.data.data[0].children))
                 setAllList(res.data.data[0].children)
             } else {
                 Alert.alert('提示',res.data.msg)

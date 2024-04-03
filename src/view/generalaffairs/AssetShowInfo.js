@@ -102,7 +102,7 @@ const AssetShowInfo = ({ navigation,route }) => {
                     </View>
                   </View>
                   <View style={styles.listItemBottomBox}>
-                    <Text>更新人员：{item.updater}</Text>
+                    <Text>更新人员：{item.operator}</Text>
                   </View>
                 </View>
               })
@@ -126,7 +126,7 @@ const AssetShowInfo = ({ navigation,route }) => {
                     </View>
                   </View>
                   <View style={styles.listItemBottomBox}>
-                    <Text>更新人员：{item.updater}</Text>
+                    <Text>更新人员：{item.operator}</Text>
                   </View>
                 </View>
               })
@@ -151,7 +151,7 @@ const AssetShowInfo = ({ navigation,route }) => {
                     </View>
                   </View>
                   <View style={styles.listItemBottomBox}>
-                    <Text>更新人员：{item.updater}</Text>
+                    <Text>更新人员：{item.operator}</Text>
                   </View>
                 </View>
               })
