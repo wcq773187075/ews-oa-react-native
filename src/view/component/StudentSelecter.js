@@ -187,7 +187,7 @@ const StudentSelecter = ({ route, navigation }) => {
                             return <View key={item.classId} style={{}}>
                                 <TouchableOpacity onPress={() => { setCurrentTab(item) }}>
                                     <View style={styles.gradeNameContaner}>
-                                        <View style={{ backgroundColor: currentTab.classId == item.classId ? '#007EFF' : 'white', width: 5, marginVertical: 20, marginLeft: 2, marginRight: 5 }} />
+                                        <View style={{ backgroundColor: currentTab.classId == item.classId ? '#007EFF' : 'white', width: 5, marginVertical: 10, marginLeft: 3, marginRight: 8 }} />
                                         <Text style={[styles.gradeName, { color: currentTab.classId == item.classId ? '#007EFF' : '#000' }]}>{item.grade}{item.class}</Text>
                                     </View>
                                 </TouchableOpacity>
@@ -256,12 +256,13 @@ const styles = StyleSheet.create({
         // marginRight: 14, 
     },
     gradeNameContaner: {
-        flexDirection: 'row'
+        flexDirection: 'row',
+        flexWrap:'wrap'
     },
     gradeName: {
         fontSize: 16,
         paddingHorizontal: 0,
-        paddingVertical: 20,
+        paddingVertical: 15,
         justifyContent: 'flex-end',
         alignItems: 'flex-end',
     },
