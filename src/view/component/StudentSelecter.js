@@ -187,7 +187,7 @@ const StudentSelecter = ({ route, navigation }) => {
                             return <View key={item.classId} style={{}}>
                                 <TouchableOpacity onPress={() => { setCurrentTab(item) }}>
                                     <View style={styles.gradeNameContaner}>
-                                        <View style={{ backgroundColor: currentTab.classId == item.classId ? '#007EFF' : 'white', width: 5, marginVertical: 20, marginLeft: 8, marginRight: 20 }} />
+                                        <View style={{ backgroundColor: currentTab.classId == item.classId ? '#007EFF' : 'white', width: 5, marginVertical: 20, marginLeft: 2, marginRight: 5 }} />
                                         <Text style={[styles.gradeName, { color: currentTab.classId == item.classId ? '#007EFF' : '#000' }]}>{item.grade}{item.class}</Text>
                                     </View>
                                 </TouchableOpacity>
