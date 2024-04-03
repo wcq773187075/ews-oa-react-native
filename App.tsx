@@ -1367,7 +1367,7 @@ function App() {
                     }else if(title==='党务活动请假申请') {
                       navigation.navigate('MyInitiatedPartyOrgApplyTab')
                     }else if(title==='午休午餐申请'){
-                      navigation.navigate('NoonBreak')
+                      navigation.navigate('NoonBreakTabs')
                     }else if(title==='团员申请'){
                       navigation.navigate('MyInitiatedMembersApplyTab')
                     }else if(title==='资助申请'){
@@ -1502,7 +1502,7 @@ function App() {
                     navigation.navigate('ApplyAdd', {
                       category: 'wxwc',
                       title: '午休午餐申请',
-                      backPath: 'NoonBreak'
+                      backPath: 'NoonBreakTabs'
                     });
                   }}
 
