@@ -77,7 +77,7 @@ const StudentSelecter = ({ route, navigation }) => {
     }, [currentTab]);
     // 学生改变时，全选、单个学生选中状态修改
     useEffect(() => {
-        console.log(students.length,selectKeys.length)
+        console.log(students.length, selectKeys.length)
         if (students.length > 0 && selectKeys.length > 0) {
             // 判断selectKeys是否包含当前所有的学生students
             const isAll = students.every(obj2 => {
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     },
     gradeNameContaner: {
         flexDirection: 'row',
-        flexWrap:'wrap'
+        flexWrap: 'wrap'
     },
     gradeName: {
         fontSize: 16,
@@ -286,8 +286,8 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         backgroundColor: 'white',
         alignItems: 'center',
-        paddingVertical:15,
-        paddingLeft:15,
-        paddingRight:0
+        paddingVertical: 15,
+        paddingLeft: 15,
+        paddingRight: 0
     }
 })

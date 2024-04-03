@@ -98,7 +98,7 @@ const AssetShowInfo = ({ navigation,route }) => {
                     <View style={styles.descBox} >
                       <Text style={styles.listItemText}>{item.deptName}—</Text>
                       <Text style={styles.listItemText}>{item.usedUserName}—</Text>
-                      <Text style={styles.listItemText}>使用数量{item.updateCount}个</Text>
+                      <Text style={styles.listItemText}>入库数量{item.updateCount}个</Text>
                     </View>
                   </View>
                   <View style={styles.listItemBottomBox}>
