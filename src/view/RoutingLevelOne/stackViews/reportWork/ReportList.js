@@ -60,9 +60,9 @@ export default function ReportList({ navigation }) {
     // });
 
     return (
-        <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-             <MyTabs></MyTabs>
-        </SafeAreaView>
+        // <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
+            <View style={{marginBottom:0,flex:1}}><MyTabs></MyTabs></View>
+        // </SafeAreaView>
     )
 }
 

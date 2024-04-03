@@ -19,6 +19,7 @@ import {
 import RNFetchBlob from 'rn-fetch-blob';
 import FileViewer from 'react-native-file-viewer';
 import DetailItem from './DetailItem';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 const UploadFileView = ({
   onSuccess = () => {},
   type = 'upload',
@@ -27,6 +28,8 @@ const UploadFileView = ({
 }) => {
   const [selectValue, setSelectedValue] = useState('');
   const [formDatas, setFormDatas] = useState([]);
+
+  const toast=useToast();
 
   // 根据url判断上传的文件是否是图片
   const handleIsImg = (url)=>{
@@ -70,7 +73,7 @@ const UploadFileView = ({
   // 选择文件
   const pickDocument = async setIsPickerVisible => {
     const fileData = await getFile();
-
+    toast.loading("文件上传中");
     if (fileData.status == 'success') {
       let forms = fileData.result.files.map(element => {
         let fileInfo = {
@@ -84,16 +87,20 @@ const UploadFileView = ({
 
         return {formData: formData, file: fileInfo};
       });
-      fileUploadHandle(forms);
-
-      // fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
       setIsPickerVisible(false);
+     await fileUploadHandle(forms);
+      
+      // fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
+      
+      toast.hide();
     }
+    // 
   };
 
   // 上传文件
   const fileUploadHandle = async selectDatas => {
     let forms = [...formDatas];
+    toast.loading("文件上传中");
     for (var i = 0; i < selectDatas.length; i++) {
       let item = selectDatas[i];
       const data = await upLoadFile(item.formData);
@@ -123,8 +130,10 @@ const UploadFileView = ({
         ]);
       }
     }
+    toast.hide()
     setFormDatas(forms);
     onSuccess(forms);
+    
   };
   // 处理选择上传附件后的逻辑
   const handleSelectUploadFile = (value, setIsPickerVisible) => {
@@ -156,7 +165,7 @@ const UploadFileView = ({
 
         return {formData: formData, file: fileInfo};
       });
-      fileUploadHandle(forms);
+     await fileUploadHandle(forms);
     }
   };
 
@@ -302,7 +311,7 @@ const UploadFileView = ({
                     {item.name}
                   </Text>
                   <Text style={stylesFile.fileItemMiddleBottom}>
-                    {Math.floor(item.size / 1024 / 1024)}M
+                    {/* {Math.floor(item.size / 1024 / 1024)}M */}
                   </Text>
                 </View>
                 <TouchableOpacity

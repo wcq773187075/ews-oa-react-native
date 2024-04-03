@@ -37,12 +37,12 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
 
                 return { formData: formData, file: fileInfo };
             });
-            fileUploadHandle(forms);
+           await fileUploadHandle(forms);
 
             // fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
             setIsPickerVisible(false)
-            toast.hide();
         }
+        toast.hide();
     };
 
     // 上传文件
@@ -103,10 +103,10 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
     const handleImagePicker = async (type, setIsPickerVisible) => {
 
         const fileData = await getCameraOrImage(type);
-        toast.loading('文件上传中');
+        
         if (fileData.status == 'success') {
             setIsPickerVisible(false)
-
+            toast.loading('文件上传中');
             let forms = fileData.result.files.map(element => {
 
                 let fileInfo = {
@@ -121,7 +121,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
 
                 return { formData: formData, file: fileInfo };
             });
-            fileUploadHandle(forms);
+            await fileUploadHandle(forms);
         }
         toast.hide();
     };
@@ -293,9 +293,13 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                                     ellipsizeMode="middle">
                                     {item.name}
                                 </Text>
-                                <Text style={stylesFile.fileItemMiddleBottom}>
-                                    {Math.floor(item.size / 1024 / 1024)}M
-                                </Text>
+            
+                                {/* {item.size>=(1024*1024)&&<Text style={stylesFile.fileItemMiddleBottom}>
+                                    {""+item.size}=={Math.floor(item.size / 1024 / 1024)}M
+                                </Text>}
+                                {item.size<(1024*1024)&&<Text style={stylesFile.fileItemMiddleBottom}>
+                                {""+item.size}=={Math.floor(item.size / 1024)}K
+                                </Text>} */}
                             </View>
                             <TouchableOpacity
                                 style={stylesFile.fileItemRight}

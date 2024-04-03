@@ -133,7 +133,7 @@ export default SendReport;
 const styles = StyleSheet.create({
     flatListBox: {
         // height: Dimensions.get('window').height - 240,
-        marginBottom: 100
+        marginBottom: 50
     },
     item: {
         backgroundColor: 'white',

@@ -37,7 +37,7 @@ export default FormUse = forwardRef((props, ref) => {
     });
     requiredAttrubutes.forEach(item => {
       if (!formData[item.value]) {
-        Toast.error('请完成' + item.title);
+        Toast.error('请填写或选择' + item.title);
         pass = false;
         return;
       }
