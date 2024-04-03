@@ -27,7 +27,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,
     };
 
     const onDateChange = (newDate) => {
-        console.log(newDate)
+        console.log('newDate',newDate)
         setSelectedDate(newDate);
        // hideDatePicker();
     };
@@ -45,7 +45,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,
             {/* 显示触发日期选择器的按钮 */}
             <TouchableOpacity onPress={showDatePicker} style={{flexDirection:showRightIcon?"row":'column',alignItems:'center'}}>
                {!showDate&& <Text style={{...fontStyle,...style,color:'#ccc',flex:1}}>{placeholder}</Text>}
-               {showDate&& <Text style={{...fontStyle,color:'#101010',flex:1}}>{mode=='date'?showDate.slice(0,10):showDate}</Text>}
+               {showDate&& <Text style={{...fontStyle,color:'#101010',flex:1}}>{showDate}</Text>}
 
                {showRightIcon&&<Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>}
             </TouchableOpacity>
@@ -61,7 +61,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,
                         style={{ height: 260,justifyContent:'center',alignItems:'center' }}
                         mode={mode?mode:'datetime'}
                         maximumDate={maximumDate}
-                        minimumDate={minimumDate?minimumDate:new Date('1940-01-01')}
+                        // minimumDate={minimumDate?minimumDate:new Date()}
                         date={selectedDate}
                         locale='zh-CN'
                         androidVariant='nativeAndroid'

@@ -51,6 +51,22 @@ const FormUseItem = ({
     }
   }, [data]);
 
+  // 获取日期选择器的格式
+  const getDatePickerFormat = ()=>{
+    let formatType = 'yyyy-MM-dd'
+    let mode = 'date'
+    const customAttributes = typeof itemData.fieldDef.customAttributes == 'string'?JSON.parse(itemData.fieldDef.customAttributes):itemData.fieldDef.customAttributes;
+    if(customAttributes.formatType){
+      formatType = customAttributes.formatType.replace("YYYY", "yyyy").replace("DD", "dd");
+    }
+    // 如果有小时，则mode为datetime
+    if (formatType.includes("HH") || formatType.includes("hh")) {
+      mode = 'datetime'
+    }
+
+    return {formatType,mode}
+  }
+
 
   //   Table组件
   if (type == 'Table') {
@@ -196,8 +212,8 @@ const FormUseItem = ({
                 placeholder={placeholder || '请选择'}
                 value={data}
                 showRightIcon={true}
-                mode={'date'}
-                formatt={'yyyy-MM-dd'}
+                mode={getDatePickerFormat().mode}
+                formatt={getDatePickerFormat().formatType}
                 onConfirm={date => {
                   onChangeText(date);
                 }}

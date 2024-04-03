@@ -762,13 +762,13 @@ export default FormUse = forwardRef((props, ref) => {
 
   return (
     <View>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         onPress={() => {
-          // console.log(JSON.stringify(formData));
-          console.log(JSON.stringify(optionsConfigs));
+          console.log(JSON.stringify(formData));
+          // console.log(JSON.stringify(optionsConfigs));
         }}>
         <Text>打印</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
