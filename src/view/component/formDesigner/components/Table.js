@@ -14,7 +14,11 @@ const Table = ({config, onChange = () => {},data}) => {
     // 如果有一个必填项没填，则不给父组件传递数据
     let isPass = validateTable();
     if (isPass) {
-      onChange(JSON.stringify(tableRow));
+      if(tableRow.length){
+        onChange(JSON.stringify(tableRow));
+      }else{
+        onChange(null);
+      }
     } 
     // else {
     //   onChange(null);
