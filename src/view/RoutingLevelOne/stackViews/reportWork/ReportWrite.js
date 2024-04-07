@@ -13,6 +13,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Api from '../../../../request/api/Api';
 import UploadFileView from '../../../component/UploadFileView';
 import Surname from '../../../component/Surname';
+import Toast from 'react-native-toast-hybrid';
 
 export default function ReportWrite({ navigation, route }) {
 
@@ -89,6 +90,17 @@ export default function ReportWrite({ navigation, route }) {
         }
         setForm({ ...form, reportTemplate: reportTemplate })
     }, [reportTemplate])
+    // 获取最近汇报给的人员
+    const getHistoryReceiver = (reportTemplate)=>{
+        apiGet(Api.report.historyReceiver+reportTemplate).then(res=>{
+            console.log(res.data)
+            if(res.data.success){
+                console.log('历史汇报给订人员：---',res.data.data)
+                let resData = res.data.data
+                setUserList([...resData])
+            }
+        })
+    }
     /**
     * 选择人员返回页面时，获取人员数据
     */
@@ -96,7 +108,9 @@ export default function ReportWrite({ navigation, route }) {
         // 从多模块页面选择
         if (route.params.from == 'ReportTag') {
             console.log('收到的reportTemplate：', route.params.reportTemplate)
-            setReportTemplate(route.params.reportTemplate)
+            let paramsReportTemplate = route.params.reportTemplate
+            setReportTemplate(paramsReportTemplate)
+            getHistoryReceiver(paramsReportTemplate)
         }
 
         // 如果是从选择人员页面返回
@@ -242,7 +256,7 @@ export default function ReportWrite({ navigation, route }) {
                                         style={stylesPeopleItem.name}
                                         numberOfLines={1}
                                         ellipsizeMode="tail">
-                                        {item.title}
+                                        {item.title||item.name}
                                     </Text>
                                     {/* 关闭按钮 */}
                                     <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>                                        

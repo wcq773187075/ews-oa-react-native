@@ -16,6 +16,8 @@ export default Api = {
         reportInitiate: apiPre + 'work/report/initiatePage',
         // 汇报详情
         reportDetail: apiPre + 'work/report/detail/',
+        // 最近接收汇报人员获取
+        historyReceiver:apiPre+'work/report/historyReceiver/'
     },
     addressTel: {// 通讯录
         list: apiPre + 'mobile/address/book/list',
