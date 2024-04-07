@@ -250,7 +250,7 @@ const UploadFileView = ({
             {label: '选择相机', value: 'camera'},
             {label: '选择文件', value: 'file'},
           ]}
-          label="附件说明"
+          label={detailTitle}
           type="file"
           require={false}
           spliteLine={false}

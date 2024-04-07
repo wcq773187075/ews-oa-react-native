@@ -87,12 +87,14 @@ const FormUseItem = ({
     return (
       <UploadFileView
       data={data || []}
+      detailTitle={label}
         onSuccess={val => {
           let files = val.map(e => {
             return e.file;
           });
           onChangeText(JSON.stringify(files));
         }}></UploadFileView>
+      
     );
   }
 
