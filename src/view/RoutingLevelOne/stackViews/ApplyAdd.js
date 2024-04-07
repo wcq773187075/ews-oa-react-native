@@ -12,6 +12,7 @@ import {
   Keyboard 
 } from 'react-native';
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle, lazy } from 'react';
+import {debounce} from '../../../utils';
 
 import {
   getProcessDefRecord,
@@ -236,6 +237,8 @@ export default function ApplyAdd({ navigation, route }) {
     });
   };
 
+
+
   /**
    * 提交整个表单
    */
@@ -322,6 +325,8 @@ export default function ApplyAdd({ navigation, route }) {
       ]);
     }
   };
+  const debounceHandleSubmit = debounce(handleSubmit, 500);
+
 
 
 
@@ -523,7 +528,7 @@ export default function ApplyAdd({ navigation, route }) {
         <View style={styleSubmitButton.container}>
           <TouchableOpacity
             style={styleSubmitButton.button}
-            onPress={() => handleSubmit()}>
+            onPress={() => debounceHandleSubmit()}>
             <Text style={styleSubmitButton.buttonText}>提交</Text>
           </TouchableOpacity>
         </View>
