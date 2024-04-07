@@ -55,8 +55,11 @@ const FormUseItem = ({
   const getDatePickerFormat = ()=>{
     let formatType = 'yyyy-MM-dd'
     let mode = 'date'
-    const customAttributes = typeof itemData.fieldDef.customAttributes == 'string'?JSON.parse(itemData.fieldDef.customAttributes):itemData.fieldDef.customAttributes;
-    if(customAttributes.formatType){
+    let customAttributes;
+    if(itemData.fieldDef.customAttributes){
+      customAttributes = typeof itemData.fieldDef.customAttributes == 'string'?JSON.parse(itemData.fieldDef.customAttributes):itemData.fieldDef.customAttributes;
+    }
+    if(customAttributes && customAttributes.formatType){
       formatType = customAttributes.formatType.replace("YYYY", "yyyy").replace("DD", "dd");
     }
     // 如果有小时，则mode为datetime
