@@ -99,6 +99,7 @@ const StudentSelecter = ({ route, navigation }) => {
     // 选中单个学生时，判断“全选状态”
     useEffect(() => {
         // 监听当前学生变化，判断是否全选状态
+        console.log(students)
         if (students.length > 0 && selectKeys.length > 0) {
             console.log('selectKeys改变了：')
             // 判断selectKeys是否包含当前所有的学生students
@@ -136,16 +137,35 @@ const StudentSelecter = ({ route, navigation }) => {
     const initALLKeys = (status, isInit) => {
         var keyMaps = {}
         students.forEach(item => {
-            let isPresent = route.params.data.some(it1 => it1.id == item.id);
+            // let isPresent = route.params.data.some(it1 => it1.id == item.id);
             // if (isPresent) {
             //     keyMaps[item.id] = isInit ? true : status;
             // } else {
             keyMaps[item.id] = status;
             // }
         })
+        console.log('keyMaps', keyMaps)
         setSelectKeyMap({ ...keyMaps });
     };
 
+    // 合并去重函数  
+    const mergeAndUniqueById = (array1, array2) => {
+        // 创建一个Set来存储已经见过的id  
+        let ids = new Set();
+        // 创建一个新数组来存储合并后的结果  
+        let mergedArray = [];
+
+        // 合并两个数组并去重  
+        [...array1, ...array2].forEach(obj => {
+            // 如果对象的id不在Set中，则添加到结果数组和Set中  
+            if (!ids.has(obj.id)) {
+                mergedArray.push(obj);
+                ids.add(obj.id);
+            }
+        });
+
+        return mergedArray;
+    }
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }} >
             <View style={styles.titleContainer}>
@@ -158,8 +178,11 @@ const StudentSelecter = ({ route, navigation }) => {
                             // ---------------------------
                             setSelectKeys((old) => {
                                 // 根据id去重 
-                                const uniqueArray = [...new Set([...old, ...students])]
-                                return [...uniqueArray];
+                                let mergedUniqueArray = mergeAndUniqueById(old,students)
+                                return [...mergedUniqueArray]
+                                // const uniqueArray = [...new Set([...old, ...students])]
+                                // console.log('uniqueArray---------', uniqueArray)
+                                // return [...uniqueArray];
                             })
                             initALLKeys(true, false);
                         } else {
