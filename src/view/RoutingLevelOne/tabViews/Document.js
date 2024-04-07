@@ -267,7 +267,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    height: 63
+    minHeight: 55,
+    paddingRight:20,
+    paddingVertical:5
   },
   surname: {
     width: 30,
