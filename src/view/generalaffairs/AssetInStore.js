@@ -24,20 +24,28 @@ const AssetInStore = ({ navigation, route }) => {
   useEffect(() => {
     getDict();
   }, [])
-  const [isEdit,setIsEdit] = useState(false)
+  const [isEdit, setIsEdit] = useState(false)
+  const [assetInfoImage, setAssetInfoImage] = useState([])
+  const [assetInfoFiles, setAssetInfoFiles] = useState([])
   useEffect(() => {
     if (route.params.isEdit == true) {
-      setIsEdit(true)
       apiGet(Api.asset.assetInfo + route.params.id).then(async res => {
         console.log('详情', res.data.data)
         if (res.data.success) {
           let resultData = res.data.data
           console.log(resultData)
           setForm({ ...resultData, count: JSON.stringify(resultData.count) });
+          if (resultData.files) {
+            setAssetInfoFiles([...JSON.parse(resultData.files)])
+          }
+          if (resultData.image) {
+            setAssetInfoImage([...JSON.parse(resultData.image)])
+          }
         } else {
           Alert.alert('提示', "信息获取异常！")
         }
       })
+      setIsEdit(true)
     }
 
     if (route.params && route.params.data && route.params.data.userList) {
@@ -192,7 +200,7 @@ const AssetInStore = ({ navigation, route }) => {
             </TouchableOpacity>
             <SpliteLine></SpliteLine>
             <View style={styles.inputItemBox}>
-              <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>使用数量</Text><Text style={styles.require}>*</Text></View>
+              <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>入库数量</Text><Text style={styles.require}>*</Text></View>
               <View style={styles.inputBox}>
                 <TextInput style={styles.input} value={form.count} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
                   setForm({ ...form, count: val })
@@ -223,28 +231,40 @@ const AssetInStore = ({ navigation, route }) => {
 
         <View style={styles.empty} />
         {/* 附件说明 */}
-        {JSON.parse(form.image).length > 0 && <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10 }}>
-          <UploadFileView detailTitle="资产图片" type='detail' isFile={false} data={JSON.parse(form.image)} onSuccess={(val) => {
-            console.log('接收到的val:', val)
-            let files = val.map(e => { return e.file });
-            let filesStr = ''
-            filesStr = JSON.stringify(files)
-            console.log('files数据：', filesStr)
-            setForm({ ...form, image: filesStr })
-          }}></UploadFileView>
-        </View>}
+        {/* JSON.parse(form.image).length > 0&& */}
+        {isEdit == true ?
+          (assetInfoImage.length > 0 && <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 25 }}>
+            <UploadFileView detailTitle="资产图片" type='detail' isFile={false} data={assetInfoImage} titleSize={16} titleColor='#333'></UploadFileView>
+          </View>) :
+          (<View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10 }}>
+            <UploadFileView detailTitle="资产图片" isFile={false} onSuccess={(val) => {
+              console.log('接收到的val:', val)
+              let files = val.map(e => { return e.file });
+              let filesStr = ''
+              filesStr = JSON.stringify(files)
+              console.log('files数据：', filesStr)
+              setForm({ ...form, image: filesStr })
+            }} ></UploadFileView>
+          </View>)
+
+
+        }
 
         <View style={styles.empty} />
-        <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10 }}>
-          {JSON.parse(form.files)&&JSON.parse(form.files).length > 0 && <UploadFileView detailTitle="说明附件" type='detail' isFile={true} data={JSON.parse(form.files)} onSuccess={(val) => {
+        {/* JSON.parse(form.files) && JSON.parse(form.files).length > 0&& */}
+        {isEdit == true ? (assetInfoFiles.length > 0 && <View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 25 }}><UploadFileView detailTitle="说明附件" type='detail' isFile={true} data={assetInfoFiles} contentStyle={{ paddingHorizontal: 15 }} titleSize={16} titleColor='#333'></UploadFileView></View>) :
+          (<View style={{ backgroundColor: '#fff', paddingRight: 15, paddingLeft: 10 }}><UploadFileView detailTitle="说明附件" isFile={true} onSuccess={(val) => {
             console.log('接收到的val:', val)
             let files = val.map(e => { return e.file });
             let filesStr = ''
             filesStr = JSON.stringify(files)
             console.log('files数据：', filesStr)
             setForm({ ...form, files: filesStr })
-          }}></UploadFileView>}
-        </View>
+          }}></UploadFileView></View>)
+
+        }
+
+
       </ScrollView>
       <View style={styles.controlBox}>
         <TouchableOpacity onPress={() => { navigation.goBack() }}><Text style={styles.controlText}>取消</Text></TouchableOpacity>

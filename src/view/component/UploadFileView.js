@@ -12,7 +12,7 @@ import RNFS from "react-native-fs";
 import DetailItem from './DetailItem';
 import { tr } from 'date-fns/locale';
 import { useToast } from 'react-native-toast-hybrid';
-const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], detailTitle = '附件说明', isFile = true }) => {
+const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], detailTitle = '附件说明', isFile = true,titleSize=14,titleColor='#666'}) => {
 
     const [selectValue, setSelectedValue] = useState('');
     const [formDatas, setFormDatas] = useState(data)
@@ -258,7 +258,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                 />
             }
             {
-                type == 'detail' && <View><DetailItem title={detailTitle} detail={''} style={{ fontSize: 16 }}></DetailItem></View>
+                type == 'detail' && <View><DetailItem title={detailTitle} detail={''} style={[{ fontSize: 16}]} titleSize={titleSize} titleColor={titleColor}></DetailItem></View>
             }
 
 
