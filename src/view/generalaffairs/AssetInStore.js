@@ -81,12 +81,14 @@ const AssetInStore = ({ navigation, route }) => {
       } else {
         url = Api.asset.assetInAdd
       }
+     
       apiPost(url, form).then(res => {
         if (res.data.success) {
           Toast.info('信息提交成功！')
           navigation.navigate('AssetInformation')
         } else {
-          Alert.alert('提示', '信息提交失败')
+          let resMsg = res.data.msg
+          Alert.alert('提示',resMsg )
         }
       })
     }

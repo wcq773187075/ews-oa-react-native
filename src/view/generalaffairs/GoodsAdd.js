@@ -105,7 +105,8 @@ const StoreManageAdd = ({ navigation, route }) => {
               // navigation.navigate('GoodsManage')
               navigation.goBack()
           } else {
-              Alert.alert('提示', '信息提交失败', [
+            let resMsg = res.data.msg
+              Alert.alert('提示', resMsg, [
                   {
                       text: '确定',
                       onPress: () => { },
