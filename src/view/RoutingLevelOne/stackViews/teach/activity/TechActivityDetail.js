@@ -58,7 +58,6 @@ const TechActivityDetail =(props)=>{
   }, [ifShow])
   const requestInfo=()=>{
     const url = Api.edu.activityDetail;
-    console.log('000000000000000000'+activityId)
     apiGet(url + activityId).then((res)=>{
         const obj = res.data.data;
         let users = [];

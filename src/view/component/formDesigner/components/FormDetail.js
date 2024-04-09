@@ -407,7 +407,7 @@ export default FormDetail = forwardRef((props, ref) => {
             return;
           }
 
-          if(!customAttributes.dynamicConfig.paramType){
+          if(!customAttributes.dynamicConfig.hasParam){
             // 如果是动态的，将value放到optionsParam上
             // customAttributes.dynamicConfig.paramValue = value;
             // defItem.fieldDef.customAttributes = JSON.stringify(customAttributes);
@@ -531,8 +531,7 @@ const initSelectOptions = async fieldDef => {
       _customAttributes.optionsParam &&
       _customAttributes.optionsType === 'Dynamic'
     ) {
-  if (!_customAttributes.dynamicConfig.paramType) {
-
+  if (!_customAttributes.dynamicConfig.hasParam) {
 
         let url = _customAttributes.optionsParam;
         // if (

@@ -10,7 +10,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { getPosition } from '../../../../request/api/position';
 import Toast from 'react-native-toast-hybrid';
 import Storage from '../../../../Storage';
-import { useFocusEffect } from '@react-navigation/native';
 
 const ActivityInfo =(props)=>{
   const [ifShow,setIfShow] = useState(false);
@@ -18,19 +17,42 @@ const ActivityInfo =(props)=>{
   const [dictList, setDictList] = useState([]);
   const [signInfoList, setSignInfoList] = useState([])
   const [leaveInfoList, setLeaveInfoList] = useState([])
-  const activityId = props.route.params.id
+  const [activityId, setActivityId] = useState(props.route.params.id)
   const type = props.route.params.classify;
   const navigation =props.navigation;
 
     
   const getDict = async () => {
-    const dicts = await getDictValueList(['partyLeaveType'])
+    const dicts = await getDictValueList(['partyLeaveType','party_activity_sign_type'])
     setDictList(dicts);
   }
   let userId = '';
   const getUserInfo = async ()=>{
     let userInfo = await Storage.get('userInfo')
     userId = userInfo.id;
+  }
+  useEffect(()=>{
+    if(props.route.params&&props.route.params.data&&props.route.params.data.value){
+      qrCodeSign(props.route.params.data.value);
+    }    
+  }, [props.route])
+  const qrCodeSign=async(id)=>{
+    if(id!=resultData.id){
+      Toast.error("非该活动")
+      return;
+    }
+    const param = {
+      id:resultData.id,
+      type:resultData.type,
+    }
+    apiPost(Api.party.orgSign, param).then((res)=>{
+      if(res.data.success){
+        setIfShow(false)
+        Toast.info("完成签到")
+      } else{
+        Toast.error(res.data.msg)
+      }
+    })
   }
   useEffect(()=>{
     navigation.setOptions({title: props.route.params.classify === 'volunteer' ? '志愿服务详情' : '组织活动详情'});
@@ -42,9 +64,9 @@ const ActivityInfo =(props)=>{
     const url = (type==='volunteer')?Api.party.volunteerDetail:Api.party.orglifeDetail;
     apiGet(url + activityId).then((res)=>{
         const obj = res.data.data;
-        obj.htmlContent = {
-            html:JSON.stringify(obj.detail)
-        }
+        // obj.htmlContent = {
+        //     html:JSON.stringify(obj.detail)
+        // }
         let users = [];
         users = obj.userIds;
         let leaves = users.filter(user => 'leave'===user.status)
@@ -69,6 +91,12 @@ const ActivityInfo =(props)=>{
         }
         obj.type = type;
         obj.allUsers = users
+        if(dictList['party_activity_sign_type']){
+          let signNames = dictList['party_activity_sign_type'].filter(item=> item.value==obj.signType);
+          if(signNames) {
+            obj.signTypeName = signNames[0].name;
+          }
+        }
         setResultData(obj);
       })  
   }
@@ -92,21 +120,25 @@ const ActivityInfo =(props)=>{
     }
   };
   const executeSign=async()=>{
-    const position = await getPosition();
-    const param = {
-      id:resultData.id,
-      type:resultData.type,
-      latitude:position.latitude,
-      longitude:position.longitude
-    }
-    apiPost(Api.party.orgSign, param).then((res)=>{
-      if(res.data.success){
-        setIfShow(false)
-        Toast.info("完成签到")
-      } else{
-        Toast.error(res.data.msg)
+    if(resultData.signTypeName==='扫码打卡'){
+      navigation.navigate('ScanScreen', { from: 'OrganizationalActivityDetail' });
+    } else{
+      const position = await getPosition();
+      const param = {
+        id:resultData.id,
+        type:resultData.type,
+        latitude:position.latitude,
+        longitude:position.longitude
       }
-    })  
+      apiPost(Api.party.orgSign, param).then((res)=>{
+        if(res.data.success){
+          setIfShow(false)
+          Toast.info("完成签到")
+        } else{
+          Toast.error(res.data.msg)
+        }
+      })  
+    }
   }
   return(
     <View  style={{flex:1}}>
@@ -153,12 +185,14 @@ const ActivityInfo =(props)=>{
                           <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
                       </TouchableOpacity>)}
                       <SpliteLine/>
+                      <View><DetailItem title='签到类型' detail={resultData.signTypeName}></DetailItem></View>
+                      <SpliteLine/>
                       <View><DetailItem title='签到时间' detail={resultData.signEndTime}></DetailItem></View>
                       <SpliteLine/>
-                      <TouchableOpacity style={styles.studentBox} >
+                      {resultData.signTypeName==='围栏签到'&&(<View><DetailItem title='签到地点' detail={resultData.positionName}></DetailItem></View>)}
+                      {/* <TouchableOpacity style={styles.studentBox} >
                           <DetailItem title='签到地点' detail={resultData.positionName} ></DetailItem>
-                          {/* <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text> */}
-                      </TouchableOpacity>
+                      </TouchableOpacity> */}
                 </View>
 
 
@@ -177,7 +211,7 @@ const ActivityInfo =(props)=>{
                     <Text style={styleSubmitButton.buttonText}>请假</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styleSubmitButton.button} onPress={() => {executeSign();}}>
-                    <Text style={styleSubmitButton.buttonText}>签到</Text>
+                    <Text style={styleSubmitButton.buttonText}>{resultData.signTypeName=='扫码打卡'?'扫码签到':'签到'}</Text>
                 </TouchableOpacity>
             </SafeAreaView>)}
         </View>
