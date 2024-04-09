@@ -93,7 +93,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   }, {
       fieldName: 'category',
       operator: 'IN',
-      value: 'qjsq,"xiaojiasq,bksq,jbsq,ccsq,wcsq'
+      value: 'qjsq,xiaojiasq,bksq,jbsq,ccsq,wcsq'
   }])
 
 
@@ -114,7 +114,11 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
 
   const getDict = async () => {
-    const dicts = await getDictValueList(["clockInType", "urgencyDegree", "flowStatus"])
+    const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
+     const list=['qjsq','xiaojiasq','bksq','jbsq','ccsq','wcsq']
+
+    dicts['clockInType']=dicts['flowType'].filter(e=>list.some(l=>l==e.value));
+    console.log("xxxxxxx",dicts['clockInType'])
     // console.log('字典查询',dicts)
     setDictList(dicts);
   }
