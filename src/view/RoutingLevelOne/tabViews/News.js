@@ -27,7 +27,7 @@ export default function News({ navigation, route }) {
 
     //setNoRead((old)=>{return old+1;})
 
-    // if (!item.readStatus) {
+     if (!item.readStatus) {
       apiGet(Api.message.readOne + item.id).then(res => {
 
         if (res.data.success) {
@@ -41,28 +41,39 @@ export default function News({ navigation, route }) {
           });
         }
       });
-    // }
-    if (item.title.indexOf('审批') > -1) {
-      console.log("id:" + item.data.processInstanceId + ",taskId:" + item.data.taskId)
-      apiGet(Api.message.status + item.data.taskId).then(res => {
-        console.log('===========================', res.data)
-        if (res.data.success) {
-          navigation.navigate('ApplyInfo', {
-            id: item.data.processInstanceId,
-            taskId: item.data.taskId,
-            category: 'hdqj',
-            title: '待办详情',
-            backPath: 'News',
-            showBtns: res.data.data ? ['refuse', 'agree'] : []
-          })
-        } else {
-          // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
-          Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
-        }
-      })
-    }else{
-      Toast.error('详情暂时只支持审批类消息！');
     }
+    if(item.messageType){
+      //审批类
+      if (item.messageType.indexOf('approval') > -1) {
+        console.log("id:" + item.data.processInstanceId + ",taskId:" + item.data.taskId)
+        apiGet(Api.message.status + item.data.taskId).then(res => {
+          console.log('===========================', res.data)
+          if (res.data.success) {
+            navigation.navigate('ApplyInfo', {
+              id: item.data.processInstanceId,
+              taskId: item.data.taskId,
+              category: 'hdqj',
+              title: '待办详情',
+              backPath: 'News',
+              showBtns: res.data.data ? ['refuse', 'agree'] : []
+            })
+          } else {
+            // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
+            Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
+          }
+        })
+      }else{
+        navigation.navigate(item.mobileRouterPath, item.data)
+      }
+    }else{
+      if(item.mobileRouterPath){
+        navigation.navigate(item.mobileRouterPath, item.data)
+      }else{
+        Toast.error("该类型不支持查看");
+      }
+      
+    }
+
 
 
 

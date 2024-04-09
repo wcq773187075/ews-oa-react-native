@@ -21,7 +21,7 @@ const MEActiveDetail = ({ route }) => {
         //setData(route.params.item);
 
 
-        apiPost(Api.moralEdu.moralActivityDetail + route.params.item.id, {}).then((res) => {
+        apiPost(Api.moralEdu.moralActivityDetail + route.params.id, {}).then((res) => {
             if (res.data.success) {
                 setData(res.data.data);
             } else {

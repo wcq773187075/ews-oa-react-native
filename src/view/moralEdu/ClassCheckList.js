@@ -76,7 +76,7 @@ const ClassCheckList = ({ navigation }) => {
 
   const onItemPress = (item) => {
     // console.log({item:item,dictList:dictList['classCheckType']})
-    navigation.navigate('ClassWorkDetail', { item: item, dictList: dictList['classCheckType'] })
+    navigation.navigate('ClassWorkDetail', { id: item.id })
     // 在这里处理点击事件
   };
   return (

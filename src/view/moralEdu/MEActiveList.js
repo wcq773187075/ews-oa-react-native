@@ -55,7 +55,7 @@ const MEActiveList = ({navigation}) => {
   };
   const onItemPress = (item) => {
     // console.log({item:item,dictList:dictList['classCheckType']})
-   navigation.navigate('MEActiveDetail',{item:item})
+   navigation.navigate('MEActiveDetail',{id:item.id})
     
     // 在这里处理点击事件  
 
