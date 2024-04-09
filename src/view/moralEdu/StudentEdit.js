@@ -58,6 +58,7 @@ const StudentEdit = ({ route,navigation}) => {
             label="出生日期"
             type="date"
             dateMode={'date'}
+            format={"yyyy-MM-dd"}
             require={true}
             spliteLine={true}
             onChangeText={text => {
