@@ -258,7 +258,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                 />
             }
             {
-                type == 'detail' && <View><DetailItem title={detailTitle} detail={''} style={[{ fontSize: 16}]} titleSize={titleSize} titleColor={titleColor}></DetailItem></View>
+                type == 'detail' && <View><DetailItem title={detailTitle} detail={''} style={{ fontSize: 16}} titleSize={titleSize} titleColor={titleColor}></DetailItem></View>
             }
 
 
