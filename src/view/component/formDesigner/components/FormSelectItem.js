@@ -251,7 +251,13 @@ const FormUseItem = ({
               {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>{String(data)?Number(data):'已禁用'}</Text></View>):<TextInput
                 editable={!disabled}
                 ref={FormRef}
-                onChangeText={onChangeText}
+                onChangeText={(txt)=>{
+                  if(txt || txt == 0){
+                    onChangeText(Number(txt))
+                  }else{
+                    onChangeText(null)
+                  }
+                }}
                 value={data ? String(data) : data}
                 style={{
                   padding: Platform.OS == 'ios' ? 15 : 10,
