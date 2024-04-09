@@ -125,7 +125,10 @@ const AttendanceApproval = ({ route, navigation }) => {
     const [applyType, setApplyType] = useState()
 
     const getDict = async () => {
-        const dicts = await getDictValueList(["clockInType", "urgencyDegree", "flowStatus"])
+        const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
+        const list=['qjsq','xiaojiasq','bksq','jbsq','ccsq','wcsq']
+
+        dicts['clockInType']=dicts['flowType'].filter(e=>list.some(l=>l==e.value));
         setDictList(dicts);
     }
 

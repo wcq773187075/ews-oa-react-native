@@ -8,7 +8,7 @@ import {
 const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='center',value='',showIcon=true,style={},showRightIcon=false,isFlex=true,disabled,hasMultiple,type}) => {
     const [pickerShow, setPickerShow] = useState(false)
     const [pickerContent, setPickerContent] = useState(placeholder)
-    const [pickerColor, setPickerColor] = useState('#ccc')
+    const [pickerColor, setPickerColor] = useState('#101010')
 
      // 递归查找节点
   const findNodeById = (id, nodes) => {
@@ -33,7 +33,7 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
         if(value){
           setPickerColor('#101010');
           if(disabled == true){
-            setPickerColor("#ccc")
+            setPickerColor("#101010")
           }
           if(items&&items.length>0){
             // 当单选的时候，获取

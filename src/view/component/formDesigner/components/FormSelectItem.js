@@ -170,7 +170,7 @@ const FormUseItem = ({
                   style={{
                     paddingLeft: 15,
                     paddingVertical: 5,
-                    flex: 1,
+                    flex: 1,                   
                   }}></OaPickerTree>
                 {/* <OaPicker
                   disabled={disabled}
@@ -248,7 +248,7 @@ const FormUseItem = ({
      
           {type == 'Number' && (
             <View style={styles.picker}>
-              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>{String(data)?Number(data):'已禁用'}</Text></View>):<TextInput
+              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#000',flex:1,fontSize:16}}>{String(data)?Number(data):'已禁用'}</Text></View>):<TextInput
                 editable={!disabled}
                 ref={FormRef}
                 onChangeText={(txt)=>{
@@ -263,7 +263,7 @@ const FormUseItem = ({
                   padding: Platform.OS == 'ios' ? 15 : 10,
                   paddingLeft:15,
                   flex: 1,
-                  fontSize: 16,
+                  fontSize: 16,                  
                 }}
                 placeholder={placeholder || '请填写'}
                 placeholderTextColor={'#ccc'}
@@ -276,7 +276,7 @@ const FormUseItem = ({
           )}
           {type == 'Text' && (
             <View style={styles.picker}>
-              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#ccc',flex:1,fontSize:16}}>{data?data:'已禁用'}</Text></View>):<TextInput
+              {disabled?(<View style={{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingLeft:15}}><Text style={{color:'#000',flex:1,fontSize:16}}>{data?data:'已禁用'}</Text></View>):<TextInput
                 onChangeText={onChangeText}
                 ref={FormRef}
                 style={[{
