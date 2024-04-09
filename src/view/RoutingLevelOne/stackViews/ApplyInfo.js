@@ -384,7 +384,7 @@ export default function ApplyInfo({navigation, route}) {
 
   // 确认同意
   const toAgree = async () => {
-    if (!passOpinion) {
+    if (!passOpinion && pageTypeOne == 'detail') {
       Toast.error('请输入意见');
       return false;
     }
