@@ -11,6 +11,10 @@ const Table = ({config, onChange = () => {},data}) => {
   const [tableData, setTableData] = useState({fieldDef: {}});
   const [tableRow, setTableRow] = useState([]);
   useEffect(() => {
+    // 如果没有数据，则置空
+    if(tableRow.length < 1){
+      onChange(null);
+    }
     // 如果有一个必填项没填，则不给父组件传递数据
     let isPass = validateTable();
     if (isPass) {
@@ -301,12 +305,19 @@ const Table = ({config, onChange = () => {},data}) => {
                   <Text>{tableData.fieldDef.title + (index + 1)}</Text>
                 </View>
                 <View>
-                  {(attributes.required&&tableRow.length ==1)?null:<TouchableOpacity
+                  {/* {(attributes.required&&tableRow.length ==1)?null:<TouchableOpacity
                     onPress={() => {
                       handleRemove(item);
                     }}>
                     <Text style={{color: '#007cf6'}}>删除</Text>
-                  </TouchableOpacity>}
+                  </TouchableOpacity>} */}
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleRemove(item);
+                    }}>
+                    <Text style={{color: '#007cf6'}}>删除</Text>
+                  </TouchableOpacity>
                   
                 </View>
               </View>
