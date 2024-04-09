@@ -27,10 +27,11 @@ const GoodsInfo = ({ navigation,route }) => {
         setDictList(dicts);
     }
     useFocusEffect(React.useCallback(() => {
+        console.log(route.params.id)
         setId(route.params.id)
         getDict()
         apiGet(Api.asset.goodsInfo + route.params.id).then(async res => {
-            console.log('详情', res.data.data)
+            console.log('详情', res)
             if (res.data.success) {
                 let resultData = res.data.data
                 setAssetInfo([

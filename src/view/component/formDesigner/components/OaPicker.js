@@ -10,7 +10,7 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
         if(value){
           setPickerColor('#101010');
           if(disabled == true){
-            setPickerColor("#ccc")
+            setPickerColor("#000")
           }
         //  console.log('value',value);
           if(items&&items.length>0){

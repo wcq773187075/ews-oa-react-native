@@ -5,6 +5,9 @@ import FormUse from './FormUse';
 import FormUseItem from './FormSelectItem';
 import {apiPost} from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
+import SpliteLine from '../../SpliteLine';
+import {useNavigation} from '@react-navigation/native';
+import { useRoute } from '@react-navigation/native';
 
 const { width, height } = Dimensions.get('window')
 const Table = ({config, onChange = () => {},data}) => {
@@ -173,6 +176,7 @@ const Table = ({config, onChange = () => {},data}) => {
 
   //   校验必填项是否填写
   const validateTable = () => {
+    // 先把必填的字段拿出来，方便校验
     const keys = [];
     if (tableData.children && tableData.children.length) {
       tableData.children.forEach(item => {
@@ -230,7 +234,15 @@ const Table = ({config, onChange = () => {},data}) => {
   //   增加一行
   const handleAdd = (rowItem) => {
     if(rowItem){
-      setTableRow([...tableRow, {...rowItem}]);
+      // 去重
+      let isRepeat = tableRow.find(item=>{
+        return item.id == rowItem.id
+      })
+      if(isRepeat){
+        Toast.info('不可以重复添加')
+      }else{
+        setTableRow([...tableRow, {...rowItem}]);
+      }
     }else{
       setTableRow([...tableRow, {uid: generateRandomId(8)}]);
     }
@@ -282,6 +294,32 @@ const Table = ({config, onChange = () => {},data}) => {
 
     return type
   }
+
+  const navigation = useNavigation();
+  const route = useRoute();
+
+  // 根据扫码获取的ID，获取到当前列表对应的数据
+  const getTableRowByID = (id)=>{
+    let result = null;
+    pickerOptions.forEach(item=>{
+      if(JSON.parse(item.id).id == id){
+        result = item.id
+      }
+    })
+    return result
+  }
+
+  useEffect(()=>{
+    if(route.params&&route.params.data&&route.params.data.value&&route.params.from == 'QrCode'){
+      const result = getTableRowByID(route.params.data.value)
+      if(result){
+        handleAdd(JSON.parse(result))
+      }else{
+        Toast.info('没有相关信息！')
+      }
+    }
+  },[route.params])
+
 
   return (
     <View style={{flexDirection: 'column',flex:1}}>
@@ -358,6 +396,30 @@ const Table = ({config, onChange = () => {},data}) => {
       </View>
  
       {attributes.hasSelect == true ? (
+        <View >
+        <View
+          style={{
+            backgroundColor: 'white',
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'center',
+            paddingVertical: 10,
+          }}>
+          <TouchableOpacity
+            onPress={() => {
+              handleSelect();
+            }}>
+            <Text style={{color: '#007cf6', fontSize: 16}}>
+              {attributes.selectBtnName}
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View  style={{
+            backgroundColor: 'white',
+          
+          }}>
+        <SpliteLine style={{paddingLeft: 16,paddingRight: 16,}}></SpliteLine>
+        </View>
         <View
           style={{
             backgroundColor: 'white',
@@ -369,12 +431,13 @@ const Table = ({config, onChange = () => {},data}) => {
           }}>
           <TouchableOpacity
             onPress={() => {
-              handleSelect();
+              navigation.navigate('ScanScreen', { from: 'ApplyAdd' });
             }}>
             <Text style={{color: '#007cf6', fontSize: 16}}>
-              {attributes.selectBtnName}
+              扫码获取
             </Text>
           </TouchableOpacity>
+        </View>
         </View>
       ) : (
         <View

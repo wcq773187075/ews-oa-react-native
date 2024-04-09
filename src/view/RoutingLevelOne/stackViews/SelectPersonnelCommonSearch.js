@@ -12,11 +12,11 @@ export const getSurname = (str) => {
 }
 export default function SelectPersonnelCommonSearch({ navigation,route }) {
   const [name, setName] = useState('')
- 
+
 
   // 输入框查询
   const getListByName = () => {
-    apiGet(Api.addressTel.search + '?name=' + name).then(res => {      
+    apiGet(Api.addressTel.search + '?name=' + name).then(res => {
       if (res.data.success) {
         console.log('查询条件：',name)
         console.log('通讯录查询结果：', JSON.stringify(res.data.data))
@@ -40,7 +40,7 @@ export default function SelectPersonnelCommonSearch({ navigation,route }) {
   const toContactInfo = (item) => {
     console.log(pageTo);
     item.title = item.name
-    navigation.navigate(pageTo, { 
+    navigation.navigate(pageTo, {
       from:'SelectPersonnelCommonSearch',
       data:{
         userList:[
@@ -59,9 +59,9 @@ export default function SelectPersonnelCommonSearch({ navigation,route }) {
       if(route.params.to){
         setPageTo(route.params.to)
       }
-      
+
     };
-  
+
     // 进入页面时，初始化页面
     useEffect(() => {
       init();
@@ -87,7 +87,7 @@ export default function SelectPersonnelCommonSearch({ navigation,route }) {
         {
           callData ? callData.map((item, index) => {
             return <View style={styles.itemBox} key={item.id}>
-              <TouchableOpacity style={styles.cellItem} onPress={() => { toContactInfo(item) }}>                
+              <TouchableOpacity style={styles.cellItem} onPress={() => { toContactInfo(item) }}>
               <Surname name={item.name} type='last' width={30} height={30} avatarUrl={item.avatar}></Surname>
                 {/* <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(item.name)}</Text></View> */}
                 <Text style={styles.nameBox}>{item.name}</Text>
