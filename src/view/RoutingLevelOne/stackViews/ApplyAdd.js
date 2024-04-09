@@ -257,6 +257,13 @@ export default function ApplyAdd({ navigation, route }) {
 
 
     let form =  DynamicComponentRef.current.returnForm()
+    // fields的id和version不要了
+    form.fields.forEach(item=>{
+      item.id = undefined;
+      item.version = undefined;
+    })
+ 
+
 
     // 先调取formLink接口拿到formId
   let processFormId;
@@ -277,6 +284,9 @@ export default function ApplyAdd({ navigation, route }) {
 
       pass = false;
     }
+
+
+
 
     // 紧急程度必填
     const { category, urgencyDegree } = formState.form;
@@ -304,6 +314,8 @@ export default function ApplyAdd({ navigation, route }) {
       defRecord: processDefRecord,
       urgencyDegree:dynamicComponentForm.urgencyDegree,
     };
+
+
     let res = await initiateProcess(req);
 
     if (res.data.success) {
