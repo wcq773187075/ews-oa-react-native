@@ -18,7 +18,7 @@ const ActivityInfo =(props)=>{
   const [signInfoList, setSignInfoList] = useState([])
   const [leaveInfoList, setLeaveInfoList] = useState([])
   const [activityId, setActivityId] = useState(props.route.params.id)
-  const type = props.route.params.classify;
+  const [type, setType] = useState(props.route.params.classify)
   const navigation =props.navigation;
 
     
@@ -67,6 +67,7 @@ const ActivityInfo =(props)=>{
         // obj.htmlContent = {
         //     html:JSON.stringify(obj.detail)
         // }
+        console.log(obj)
         let users = [];
         users = obj.userIds;
         let leaves = users.filter(user => 'leave'===user.status)
@@ -121,7 +122,7 @@ const ActivityInfo =(props)=>{
   };
   const executeSign=async()=>{
     if(resultData.signTypeName==='扫码打卡'){
-      navigation.navigate('ScanScreen', { from: 'OrganizationalActivityDetail' });
+      navigation.navigate('ScanScreen', { from: 'OrganizationalActivityDetail', });
     } else{
       const position = await getPosition();
       const param = {
