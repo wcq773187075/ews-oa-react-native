@@ -487,8 +487,10 @@ export default FormUse = forwardRef((props, ref) => {
         params = params + key+'='+reqData[key]+'&&'
       }
     })
-    let url = optionsConfig.baseUrl.substring(1) + params
-    const res = await apiGet(url);
+    params = params.slice(0, -2);
+    // let url = optionsConfig.baseUrl.substring(1) + params
+    let url = optionsConfig.baseUrl.substring(1)
+    const res = await apiGet(url,{...JSON.parse(JSON.stringify(reqData))});
         if (res.data.success) {
           let _customAttributes = typeof field.fieldDef.customAttributes == 'string'
             ? JSON.parse(field.fieldDef.customAttributes)
