@@ -65,7 +65,9 @@ export default function Home({ navigation, route }) {
       switch (resultData.notificationEventType) {
         //打开通知
         case 'notificationOpened':
-          // JPush.setBadge(parseInt(resultData.badge)-1);
+          //  JPush.setBadge(parseInt(resultData.badge)-1);
+          // navigation.navigate("News");
+          navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
           break;
         //通知到达
         case 'notificationArrived':
@@ -170,8 +172,8 @@ export default function Home({ navigation, route }) {
       if (
         type === EventType.PRESS
       ) {
-        navigation.navigate('ToDoList')
-
+        // navigation.navigate('ToDoList')
+        navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
         // Remove the notification
         if (notification?.id) {
           await notifee.cancelNotification(notification?.id);
@@ -186,7 +188,8 @@ export default function Home({ navigation, route }) {
           console.log('User dismissed notification', detail.notification);
           break;
         case EventType.PRESS:
-          navigation.navigate('ToDoList');
+          // navigation.navigate('ToDoList');
+          navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
           // Linking.openURL('/MyWork').catch(err => console.error('An error occurred', err));
 
           let resultData = JSON.stringify( detail.notification);
