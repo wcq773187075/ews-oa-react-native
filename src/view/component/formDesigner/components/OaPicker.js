@@ -19,6 +19,8 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
                value=data[0].name
             }
              setPickerContent(value);
+          }else{
+            setPickerContent(value);
           }
         }else{
             setPickerContent(placeholder);
