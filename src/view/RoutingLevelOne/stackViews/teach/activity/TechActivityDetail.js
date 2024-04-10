@@ -18,14 +18,12 @@ const TechActivityDetail = (props) => {
   const navigation = props.navigation;
   const [userInfo, setUserInfo] = useState({})
   const [userId, setUserId] = useState('')
-
-  // let userId = '';
-  let signTypeList = []
+  const [signTypeList, setSignTypeList] = useState([])
+  
   useEffect(() => {
     if (props.route.params && props.route.params.data && props.route.params.data.value) {
       qrCodeSign(props.route.params.data.value);
     }
-
   }, [props.route])
   const qrCodeSign = async (id) => {
     if (id != resultData.id) {
@@ -47,43 +45,40 @@ const TechActivityDetail = (props) => {
     // userId = myUserInfo.id
     setUserId(myUserInfo.id)
   }
-  const getSignType = () => {
-    apiGet(Api.edu.signType).then(res => {
-      if (res.data.success) {
-        signTypeList = res.data.data
-      }
-    })
-  }
+  
   useEffect(() => {
-    getSignType();
     getUserInfo();
     requestInfo();
-
   }, [ifShow])
   const requestInfo = () => {
     const url = Api.edu.activityDetail;
-    apiGet(url + activityId).then((res) => {
-      const obj = res.data.data;
-      let users = [];
-      users = obj.persons;
-      let signs = users.filter(user => '1' === user.signResult)
-      obj.signs = signs;
-      const currentDate = new Date();
-      const signEndTime = new Date(obj.signEndTime)
-      if (currentDate < signEndTime) {
-        let signed = signs.filter(user => userId === user.personId);
-        if (signed.length == 0) {
-          setIfShow(true)
-        }
+    apiGet(Api.edu.signType).then(result => {
+      if (result.data.success) {
+        setSignTypeList(result.data.data);
+        apiGet(url + activityId).then((res) => {
+          const obj = res.data.data;
+          let users = [];
+          users = obj.persons;
+          let signs = users.filter(user => '1' === user.signResult)
+          obj.signs = signs;
+          const currentDate = new Date();
+          const signEndTime = new Date(obj.signEndTime)
+          if (currentDate < signEndTime) {
+            let signed = signs.filter(user => userId === user.personId);
+            if (signed.length == 0) {
+              setIfShow(true)
+            }
+          }
+          if (obj.signAddress) {
+            obj.positionName = JSON.parse(obj.signAddress).positionName
+          }
+          let signNames = result.data.data.filter(item => item.value == obj.signType);
+          if (signNames) {
+            obj.signTypeName = signNames[0].name;
+          }
+          setResultData(obj);
+        })
       }
-      if (obj.signAddress) {
-        obj.positionName = JSON.parse(obj.signAddress).positionName
-      }
-      let signNames = signTypeList.filter(item => item.value == obj.signType);
-      if (signNames) {
-        obj.signTypeName = signNames[0].name;
-      }
-      setResultData(obj);
     })
   }
   // 传入路由名称，跳转
