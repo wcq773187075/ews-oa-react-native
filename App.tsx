@@ -1365,17 +1365,17 @@ function App() {
                   onPress={() => {
                     let title = route.params.title;
                     if(title==='学习上报'){
-                      navigation.navigate('MyInitiatedPartyStudyTab')
+                      navigation.navigate('PartyStudyTabs')
                     }else if(title==='党务活动请假申请') {
-                      navigation.navigate('MyInitiatedPartyOrgApplyTab')
+                      navigation.navigate('PartyOrgApplyTabs')
                     }else if(title==='午休午餐申请'){
                       navigation.navigate('NoonBreakTabs')
                     }else if(title==='团员申请'){
-                      navigation.navigate('MyInitiatedMembersApplyTab')
+                      navigation.navigate('MembersApplyTabs')
                     }else if(title==='资助申请'){
-                      navigation.navigate('MyInitiatedFundApplyTab')
+                      navigation.navigate('FundApplyTabs')
                     }else if(title==='学籍申请'){
-                      navigation.navigate('MyInitiatedSchoolStatusApplyTab')
+                      navigation.navigate('SchoolStatusApplyTabs')
                     }else if(['请假申请','销假申请','补卡申请','出差申请','外出申请','加班申请'].includes(title)){
                       navigation.navigate('AttendanceManagementTabs')
                     }else {
