@@ -268,7 +268,7 @@ export default function ApplyAdd({ navigation, route }) {
 
     // 先调取formLink接口拿到formId
   let processFormId;
-  toast.loading("数据提交中");
+  toast.loading("数据加载中");
   const formLinkData = await formLink(form);
   toast.hide();
   if (formLinkData.data.success) {
@@ -319,8 +319,9 @@ export default function ApplyAdd({ navigation, route }) {
     };
 
 
+    toast.loading('数据提交中');
     let res = await initiateProcess(req);
-
+   toast.hide();
     if (res.data.success) {
       Toast.info('操作成功');
       navigation.replace('ApplyInfo', {
