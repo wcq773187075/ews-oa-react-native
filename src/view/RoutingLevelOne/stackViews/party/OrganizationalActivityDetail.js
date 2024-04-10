@@ -33,7 +33,7 @@ const ActivityInfo = (props) => {
     let myUserInfo = await Storage.get('userInfo')
     setUserInfo(myUserInfo)
     // userId = myUserInfo.id
-    setUserId(myUserInfo.id)    
+    setUserId(myUserInfo.id)
   }
   useEffect(() => {
     if (props.route.params && props.route.params.data && props.route.params.data.value) {

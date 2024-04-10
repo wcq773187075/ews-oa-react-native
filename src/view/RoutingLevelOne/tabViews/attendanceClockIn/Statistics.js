@@ -213,6 +213,9 @@ function FlowProcess({clockInfoList,selected}) {
   ];
 
   function StatusItem({clockInfo, hasRightBorder, handleError}) {
+    if(!clockInfo){
+      return null
+    }
     // clockInfo.type 回显
     const inOrOut = {
       in: '上班',
@@ -228,6 +231,9 @@ function FlowProcess({clockInfoList,selected}) {
             </Text>
             <Text style={stylesFlowProcess.titleRight}>
               {inOrOut[clockInfo.type]}
+            </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+              {clockInfo.apply?clockInfo.apply:''}
             </Text>
           </View>
           <View
@@ -249,6 +255,9 @@ function FlowProcess({clockInfoList,selected}) {
             </Text>
             <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
               {inOrOut[clockInfo.type]}
+            </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+            {clockInfo.apply?clockInfo.apply:''}
             </Text>
           </View>
           <View
@@ -279,6 +288,9 @@ function FlowProcess({clockInfoList,selected}) {
             <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
               {inOrOut[clockInfo.type]}
             </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+            {clockInfo.apply?clockInfo.apply:''}
+            </Text>
           </View>
           <View
             style={[
@@ -307,6 +319,9 @@ function FlowProcess({clockInfoList,selected}) {
             </Text>
             <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
               {inOrOut[clockInfo.type]}
+            </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+            {clockInfo.apply?clockInfo.apply:''}
             </Text>
           </View>
           <View
@@ -337,6 +352,9 @@ function FlowProcess({clockInfoList,selected}) {
             <Text style={[stylesFlowProcess.titleRight, {color: '#9A9A9A'}]}>
               {inOrOut[clockInfo.type]}
             </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+            {clockInfo.apply?clockInfo.apply:''}
+            </Text>
           </View>
           <View
             style={[
@@ -351,6 +369,7 @@ function FlowProcess({clockInfoList,selected}) {
         </View>
       ),
     };
+    
 
     return status[clockInfo.status] || null;
   }
@@ -526,7 +545,8 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
     if (res.data.success) {
       // 2、处理底部的时间轴数据
       const clockInfoList = res.data.data.clockInfoList;
-      setClockInfoList(clockInfoList);
+      console.log('clockInfoList',JSON.stringify(clockInfoList)); 
+      setClockInfoList(clockInfoList); 
 
       // 3、处理上下班打卡工时
       const timestamp = res.data.data.workHours;
