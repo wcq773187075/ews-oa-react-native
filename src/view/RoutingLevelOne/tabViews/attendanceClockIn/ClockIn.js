@@ -11,6 +11,7 @@ import {
   Modal,
   AppState,
   Dimensions,
+  Alert,
 } from 'react-native';
 import {useState, useEffect} from 'react';
 import {
@@ -738,7 +739,11 @@ export default function ClockIn({navigation}) {
         };
 
         const geo_error = error => {
-          console.log('获取经纬度失败', error);
+          console.log('获取经纬度失败--clockin', error);
+          if(error.PERMISSION_DENIED==1){
+            console.log("定位失败，请到系统设置中进行授权")
+            Alert.alert("提示" ,"定位失败，请到系统设置中进行定位授权")
+          }
           Geolocation.requestAuthorization();
           resolve();
         };
