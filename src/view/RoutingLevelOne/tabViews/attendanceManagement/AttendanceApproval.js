@@ -1,5 +1,5 @@
 // 代办事项-列表
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Api from '../../../../request/api/Api';
@@ -80,8 +80,8 @@ const AttendanceApproval = ({ route, navigation }) => {
 
     const [dictList, setDictList] = useState([]);
     const [page, setPage] = useState(1)
-    const [requestUrl,setRequestUrl] = useState('')
-    
+    const [requestUrl, setRequestUrl] = useState('')
+
     let tabType = ''
     const [example, setExample] = useState({
         instanceStatus: '',//审批状态
@@ -99,7 +99,19 @@ const AttendanceApproval = ({ route, navigation }) => {
         operator: 'LIKE'
     }])
     const [param, setParam] = useState({
-        page: page,
+        page: 1,
+        size: 10,
+        query: query,
+        sorters: [
+            {
+                property: 'urgencyDegree',
+                direction: 'DESC'
+            }
+        ],
+        example: example
+    })
+    const paramsRef = useRef({
+        page: 1,
         size: 10,
         query: query,
         sorters: [
@@ -126,18 +138,18 @@ const AttendanceApproval = ({ route, navigation }) => {
 
     const getDict = async () => {
         const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
-        const list=['qjsq','xiaojiasq','bksq','jbsq','ccsq','wcsq']
+        const list = ['qjsq', 'xiaojiasq', 'bksq', 'jbsq', 'ccsq', 'wcsq']
 
-        dicts['clockInType']=dicts['flowType'].filter(e=>list.some(l=>l==e.value));
+        dicts['clockInType'] = dicts['flowType'].filter(e => list.some(l => l == e.value));
         setDictList(dicts);
     }
 
     useFocusEffect(
         React.useCallback(() => {
             tabType = route.params.title;
-            console.log('type:-------：',tabType)
+            console.log('type:-------：', tabType)
             let url = '';
-            if (route.params.title == '待处理') {               
+            if (route.params.title == '待处理') {
                 setRequestUrl(Api.todo.list)
                 setApplyType('待处理')
             } else if (route.params.title == '已处理') {
@@ -148,28 +160,32 @@ const AttendanceApproval = ({ route, navigation }) => {
                 setApplyType('抄送我')
             }
             getDict();
-
-            setParam({
-                page: page,
-                size: 10,
-                query: query,
-                sorters: [
-                    {
-                        property: 'urgencyDegree',
-                        direction: 'DESC'
-                    }
-                ],
-                example: example
-            })
+            reloadData()
+            // setParam({
+            //     page: page,
+            //     size: 10,
+            //     query: query,
+            //     sorters: [
+            //         {
+            //             property: 'urgencyDegree',
+            //             direction: 'DESC'
+            //         }
+            //     ],
+            //     example: example
+            // })
             // 返回一个清理函数，这里不需要所以返回空函数
             return () => { };
         }, [])
     )
-
-
+    
+    const reloadData = () => {
+        console.log(paramsRef.current)
+        setParam({ ...paramsRef.current, example: { ...paramsRef.current.example, id: null }, })
+        console.log("useFocusEffect")
+    }
 
     const renderItem = ({ item }) => (
-        <TouchableOpacity onPress={() => {           
+        <TouchableOpacity onPress={() => {
             tabType = route.params.title;
             if (tabType == '待处理') {
                 navigation.navigate('ApplyInfo', {
@@ -201,21 +217,30 @@ const AttendanceApproval = ({ route, navigation }) => {
                 <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态' placeholder='审批状态' onChangeText={text => {
                     let newExample = { ...example }
                     newExample.instanceStatus = text
-                    setParam({ ...param, example: newExample })
+                    // setParam({ ...param, example: newExample })
+                    let params = { ...param, example: newExample }
+                    setParam(params)
+                    paramsRef.current=params;
                 }}></PickerItem>
                 <PickerItem list={dictWithLabel(dictList['clockInType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
                     let newExample = { ...example }
                     newExample.category = text
-                    setParam({ ...param, example: newExample })
+                    // setParam({ ...param, example: newExample })
+                    let params = { ...param, example: newExample }
+                    setParam(params)
+                    paramsRef.current=params;
                 }}></PickerItem>
                 <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
                     let newExample = { ...example }
                     newExample.urgencyDegree = text
-                    setParam({ ...param, example: newExample })
+                    // setParam({ ...param, example: newExample })
+                    let params = { ...param, example: newExample }
+                    setParam(params)
+                    paramsRef.current=params;
                 }}></PickerItem>
             </View>
 
-            {requestUrl!=''&&<MyListView
+            {requestUrl != '' && <MyListView
                 requsetUrl={requestUrl}
                 renderItem={renderItem}
                 style={styles.flatListBox}
@@ -307,7 +332,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: 'white',
         marginBottom: 5,
-        marginTop:5,
+        marginTop: 5,
     },
     word: {
         fontSize: 14,

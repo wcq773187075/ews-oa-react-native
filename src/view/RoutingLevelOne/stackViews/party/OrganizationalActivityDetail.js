@@ -164,7 +164,7 @@ const ActivityInfo = (props) => {
         <View style={[styles.container, { paddingRight: 10, paddingLeft: 10 }]}>
           <Text style={styles.texts}>活动详情</Text>
           <SpliteLine />
-          <ScrollView>
+          <ScrollView style={{paddingVertical:10}}>
             <View style={styles.detail}>
               {/* <MyHtml data={resultData.detail}></MyHtml> */}
               {resultData.detail && <HTML contentWidth={Dimensions.get('window').width} source={{ html: resultData.detail }} />}

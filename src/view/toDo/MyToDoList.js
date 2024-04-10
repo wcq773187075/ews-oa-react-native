@@ -160,12 +160,7 @@ const MyToDoList = ({ route, navigation }) => {
   );
   return (
 
-    // // 会签类型、审批状态、流程评语
-    // const dicts = await getDictValueList(["flowType","urgencyDegree","flowStatus"])
-    // flowType事项类型（流程类型）
-
     <SafeAreaView edges={'bottom'}>
-
 
       {/* setParam((old) => { old.example = example; return old }) */}
       <View style={[styles.pickers]}>
@@ -201,24 +196,6 @@ const MyToDoList = ({ route, navigation }) => {
       param={param}
       setParam={setParam}
       ></MyListView>
-      {/* <FlatList
-        style={styles.flatListBox}
-        data={resultData}
-        renderItem={renderItem}
-        keyExtractor={(item,index) => item.id + '++' + item.taskId+"--"+index}
-        ItemSeparatorComponent={() => {
-          return <View style={styles.separator}></View>
-        }}
-        //下拉刷新
-        refreshing={loading}
-        onRefresh={() => {
-          loadData();
-        }}
-        //上拉加载
-        ListFooterComponent={() => renderLoadMoreView()}
-        onEndReached={() => loadMoreData()}
-      /> */}
-
     </SafeAreaView>
   )
   // -----------
