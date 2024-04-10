@@ -167,6 +167,10 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
 
     },[items])
 
+    const triggerSearch = (text)=>{
+        treeViewRef.current.setSearchText(text, ["name"]);
+      }
+
   
     return (
         <View style={{flexDirection: 'column',flex:isFlex?1:0}}>
@@ -205,12 +209,24 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
                                         <Text style={{ fontSize: 18, marginBottom: 10, color: '#ccc' }}>{placeholder}</Text>
                                     </TouchableOpacity>
                                 </View>
+                                <View>
+                                    <TextInput
+                                    placeholder='搜索'
+                                    style={{ height: 40, borderColor: 'gray', borderWidth: 1,marginHorizontal:10,marginTop:5,borderRadius:5 }}
+                                    onChangeText={text => {
+                                        console.log(text);
+                                        triggerSearch(text)
+                                    }}
+                                    value={value}
+                                    />
+                                </View>
                                 <ScrollView style={{height:300}}>
                                 
                                     <TreeView
                                     data={treeData}
                                     ref={treeViewRef}
-                                    parentSelectDisable={true}
+                                    selectNodeCheckboxOnly={true} // 只允许选择节点复选 
+                                    disableParentSelect={true}
                                     onCheck={handleSelectionChange}
                                     // onExpand={handleExpanded}
                                     />
