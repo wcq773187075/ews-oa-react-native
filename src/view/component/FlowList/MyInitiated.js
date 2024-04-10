@@ -128,11 +128,10 @@ const MyInitiated = ({ navigation ,route}) => {
         <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text => {
           setParam({...param,example:{...param.example,urgencyDegree:text}})
         }}></OaPicker>
-        <OaPicker placeholder='事项类型' items={dictWithLabel(dictList[dictName])} onChangeText={text => {
+        <OaPicker placeholder='事项类型' items={dictWithLabel(dictList[dictName])} disabled={dictList[dictName]?dictList[dictName].length==0:true}  onChangeText={text => {
           setParam({...param,example:{...param.example,category:text}})
         }}></OaPicker>
       </View>
-
      {typeCode&&<MyListView
        renderItem={renderItem}
        style={{ marginBottom: 80,flex:1 }}

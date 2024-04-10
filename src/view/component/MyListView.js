@@ -32,13 +32,13 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
         }
       }
 
-      const refreshData = () => {
+      const refreshData =async () => {
         console.log('执行了refreshData')
         setLoading(true);
         setParam({...param,page:1})
         param.page=1;
         console.log("=====refreshData====", param);
-        fetchData(true);
+        await fetchData(true);
         setLoading(false)
         // setHasMoreData(false)
       }
@@ -103,6 +103,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     <FlatList
     style={style}
     data={data}
+    extraData={param.query}
     renderItem={renderItem}
     keyExtractor={(item,index)=>JSON.stringify(item)+'-'+index}
     ItemSeparatorComponent={() => {
@@ -110,7 +111,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
       }}
     //下拉刷新
     refreshing={loading}
-    onRefresh={() => {debounce(refreshData(),1000);}}
+    onRefresh={() => {debounce(refreshData(),5000);}}
     // onPress={(item) => onItemPress(item)} // 设置 onPress 属性
     //上拉加载
     ListFooterComponent={() => renderLoadMoreView()}
