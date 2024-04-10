@@ -323,7 +323,7 @@ export default function ApplyAdd({ navigation, route }) {
 
     if (res.data.success) {
       Toast.info('操作成功');
-      navigation.navigate('ApplyInfo', {
+      navigation.replace('ApplyInfo', {
         id: res.data.data.id,
         taskId: res.data.data.taskId,
         backPath: 'Home',
