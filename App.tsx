@@ -746,6 +746,30 @@ function App() {
       <FlowList typeCode={'wxwc'} typeName={'午休午餐申请'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
     )
   }
+  // 资产采购
+  function AssetPurchaseTabs(){
+    return (
+      <FlowList typeCode={'cgsq'} typeName={'资产采购'} dictName={'purchasingType'} seachFiled={'itemTitle'}></FlowList>
+    )
+  }
+  // 资产处置
+  function AssetsDisposalTabs(){
+    return (
+      <FlowList typeCode={'zccz'} typeName={'资产处置'} dictName={'propertyStatus'} seachFiled={'itemTitle'}></FlowList>
+    )
+  }
+  // 物品领用
+  function GoodSrecieveTabs(){
+    return (
+      <FlowList typeCode={'wply'} typeName={'物品领用'} dictName={''} seachFiled={'itemTitle'}></FlowList>
+    )
+  }
+  // 资产报修
+  function AssetRepairTabs(){
+    return (
+      <FlowList typeCode={'zcbx'} typeName={'资产报修'} dictName={'repairType'} seachFiled={'itemTitle'}></FlowList>
+    )
+  }
   //德育 班主任工作
   function ClassWorkTabs() {
     return (
@@ -1354,6 +1378,90 @@ function App() {
             name="AattendanceClockInTabs"
             component={AattendanceClockInTabs}
             options={{ title: '考勤打卡' }}
+          />          
+          <Stack.Screen
+            name="AssetPurchaseTabs"
+            component={AssetPurchaseTabs}
+            // options={{ title: '资产采购' }}
+            options={({ navigation }) => ({
+              title: "资产采购",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'cgsq',
+                      title: '资产采购',
+                      backPath: 'AssetPurchaseTabs'
+                    });
+                  }}
+
+                ><Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
+          <Stack.Screen
+            name="AssetsDisposalTabs"
+            component={AssetsDisposalTabs}
+            // options={{ title: '资产处置' }}
+            options={({ navigation }) => ({
+              title: "资产处置",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'zccz',
+                      title: '资产处置',
+                      backPath: 'AssetsDisposalTabs'
+                    });
+                  }}
+
+                ><Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
+          <Stack.Screen
+            name="GoodSrecieveTabs"
+            component={GoodSrecieveTabs}
+            // options={{ title: '物品领用' }}
+            options={({ navigation }) => ({
+              title: "物品领用",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'wply',
+                      title: '物品领用',
+                      backPath: 'GoodSrecieveTabs'
+                    });
+                  }}
+
+                ><Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
+          <Stack.Screen
+            name="AssetRepairTabs"
+            component={AssetRepairTabs}
+            // options={{ title: '资产报修' }}
+            options={({ navigation }) => ({
+              title: "资产报修",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'zcbx',
+                      title: '资产报修',
+                      backPath: 'AssetRepairTabs'
+                    });
+                  }}
+
+                ><Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
           />
           <Stack.Screen
             name="ApplyAdd"
@@ -1372,13 +1480,28 @@ function App() {
                       navigation.navigate('NoonBreakTabs')
                     }else if(title==='团员申请'){
                       navigation.navigate('MembersApplyTabs')
-                    }else if(title==='资助申请'){
+                    }else if(title==='学生资助申请'){
                       navigation.navigate('FundApplyTabs')
                     }else if(title==='学籍申请'){
                       navigation.navigate('SchoolStatusApplyTabs')
                     }else if(['请假申请','销假申请','补卡申请','出差申请','外出申请','加班申请'].includes(title)){
                       navigation.navigate('AttendanceManagementTabs')
-                    }else {
+                    }
+                    else if(title==='资产采购'){
+                      navigation.navigate('AssetPurchaseTabs')
+                    }else if(title==='资产处置'){
+                      navigation.navigate('AssetsDisposalTabs')
+                    }else if(title==='物品领用'){
+                      navigation.navigate('GoodSrecieveTabs')
+                    }else if(title==='资产报修'){
+                      navigation.navigate('AssetRepairTabs')
+                    }
+                    // else if(title==='问题上报'){
+                    //   navigation.navigate('')
+                    // }else if(title==='发文拟稿'){
+                    //   navigation.navigate('')
+                    // }
+                    else {
                       navigation.goBack()
                     }
                     // navigation.goBack()

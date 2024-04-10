@@ -1,6 +1,6 @@
 // 考勤管理-我发起的
 import Toast from 'react-native-toast-hybrid';
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import BottomLine from '../../../component/BottomLine';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import SearchInput from '../../../component/SearchInput';
 import NoData from '../../../component/NoData';
 import MyListView from '../../../component/MyListView';
+import { useFocusEffect } from '@react-navigation/native';
 
 const AttendanceManagementApproved = ({ route, navigation }) => {
 
@@ -98,7 +99,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
 
   const [param, setParam] = useState({
-    page: page,
+    page: 1,
     size: 10,
     query: query,
     sorters: [
@@ -109,8 +110,32 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
     ],
     example: example
   })
-
-
+  const paramsRef = useRef({
+    page: 1,
+    size: 10,
+    query: query,
+    sorters: [
+      {
+        property: 'created',
+        direction: 'DESC'
+      }
+    ],
+    example: example
+  })
+  
+  useFocusEffect(
+    React.useCallback(() => {        
+        getDict();
+        reloadData()        
+        // 返回一个清理函数，这里不需要所以返回空函数
+        return () => { };
+    }, [])
+)
+  const reloadData = () => {
+    console.log(paramsRef.current)
+    setParam({ ...paramsRef.current, example: { ...paramsRef.current.example, id: null }, })
+    console.log("useFocusEffect")
+}
 
 
   const getDict = async () => {
@@ -162,19 +187,25 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
           // setExample({ ...example, instanceStatus: text }); toSearch()
           let newExample = param.example
           newExample.instanceStatus = text
-          setParam({ ...param, example:{...newExample} })
+          let params={ ...param, example:{...newExample} }
+          setParam(params)
+          paramsRef.current=params;
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['clockInType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
           // setExample({ ...example, category: text }); toSearch()
           let newExample = param.example
           newExample.category = text
-          setParam({ ...param, example:{...newExample} })
+          let params={ ...param, example:{...newExample} }
+          setParam(params)
+          paramsRef.current=params;
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
           // updateQuery(text);
           let newQuery = [...query]
           newQuery[0].value = text
-          setParam({ ...param, query: newQuery })
+          let params = { ...param, query: newQuery }
+          setParam(params)
+          paramsRef.current=params;
         }}></PickerItem>
       </View>
 
