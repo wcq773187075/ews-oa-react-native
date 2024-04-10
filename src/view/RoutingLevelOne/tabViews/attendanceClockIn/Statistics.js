@@ -232,6 +232,9 @@ function FlowProcess({clockInfoList,selected}) {
             <Text style={stylesFlowProcess.titleRight}>
               {inOrOut[clockInfo.type]}
             </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+              {clockInfo.apply?clockInfo.apply:''}
+            </Text>
           </View>
           <View
             style={[
@@ -252,6 +255,9 @@ function FlowProcess({clockInfoList,selected}) {
             </Text>
             <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
               {inOrOut[clockInfo.type]}
+            </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+            {clockInfo.apply?clockInfo.apply:''}
             </Text>
           </View>
           <View
@@ -282,6 +288,9 @@ function FlowProcess({clockInfoList,selected}) {
             <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
               {inOrOut[clockInfo.type]}
             </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+            {clockInfo.apply?clockInfo.apply:''}
+            </Text>
           </View>
           <View
             style={[
@@ -311,6 +320,9 @@ function FlowProcess({clockInfoList,selected}) {
             <Text style={[stylesFlowProcess.titleRight, {color: '#FF0404'}]}>
               {inOrOut[clockInfo.type]}
             </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+            {clockInfo.apply?clockInfo.apply:''}
+            </Text>
           </View>
           <View
             style={[
@@ -339,6 +351,9 @@ function FlowProcess({clockInfoList,selected}) {
             </Text>
             <Text style={[stylesFlowProcess.titleRight, {color: '#9A9A9A'}]}>
               {inOrOut[clockInfo.type]}
+            </Text>
+            <Text style={[stylesFlowProcess.titleRight, {color: 'red',marginLeft:10}]}>
+            {clockInfo.apply?clockInfo.apply:''}
             </Text>
           </View>
           <View
