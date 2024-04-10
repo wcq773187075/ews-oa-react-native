@@ -1,5 +1,5 @@
 // 通用流程申请详情
-import Toast from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 
 import {
   Text,
@@ -23,9 +23,7 @@ import {apiGet, apiPost} from '../../../request/http';
 import Storage from '../../../Storage';
 import {dynamicFromInfo} from '../../../request/api/approvalProcess';
 // 动态表单
-import DynamicComponentLoader from '../../component/flowApplyForm/index';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import UploadFileView from '../../component/UploadFileView';
 import {Image} from 'react-native-animatable';
 import {debounce} from '../../../utils';
 import FormDetail from '../../component/formDesigner/components/FormDetail';
@@ -42,6 +40,8 @@ export default function ApplyInfo({navigation, route}) {
   // 展示的按钮
   // 打印print 拒绝refuse 同意agree 再次发起initiateAgain 撤销revoke 催办urging
   const [showBtns, setShowBtns] = useState([]);
+
+  const toast =useToast();
   // 用户ID
   // 获取用户信息
   Storage.get('userInfo').then(userInfoDetail => {
@@ -389,9 +389,11 @@ export default function ApplyInfo({navigation, route}) {
       return false;
     }
     let params = await getParams()
-    
+    toast.loading("数据提交中");
     apiPost(Api.applyFlow.complate, [params]).then(res => {
+      toast.hide();
       if (res.data.success) {
+        
         Toast.info('操作成功');
         if (Platform.OS == 'android') {
           setModalPassVisible(false);
@@ -400,7 +402,7 @@ export default function ApplyInfo({navigation, route}) {
           setTimeout(() => {
             setModalPassVisible(false);
             navigation.navigate((backPath), {time: new Date().getTime()});
-          }, 1000);
+          }, 500);
         }
       } else {
         Alert.alert('提示', '提交失败！', [
@@ -425,11 +427,12 @@ export default function ApplyInfo({navigation, route}) {
       setCancelOpinionTip(false);
 
       let params = await getParams()
-
+      toast.loading("数据提交中");
       apiPost(Api.applyFlow.reject, [params]).then(res => {
-        if (res.data.success) {
-          setModalCancelVisible(false);
+         toast.hide();
+        if (res.data.success) { 
           Toast.info('操作成功');
+          setModalCancelVisible(false);
           navigation.navigate(backPath, {time: new Date().getTime()});
         } else {
           Alert.alert('提示', '提交失败！', [
@@ -478,12 +481,16 @@ export default function ApplyInfo({navigation, route}) {
       params.taskId = undefined
       params.instanceId = detail.instanceId
 
-
+      toast.loading("数据提交中");
       apiPost(Api.applyFlow.revoke, params).then(res => {
+        toast.hide();
         if (res.data.success) {
+         setModalRevokeVisible(false);
+         
           Toast.info('操作成功');
           // navigation.navigate(backPath);
-          setModalRevokeVisible(false);
+          
+
           initPage();
         } else {
           Alert.alert('提示', '提交失败！', [
@@ -520,7 +527,9 @@ export default function ApplyInfo({navigation, route}) {
 
   // 催办
   const handleUrging = async () => {
+    toast.loading("数据提交中")
     const res = await apiGet('flow/processInstance/urgentTask/' + id);
+    toast.hide();
     if (res.data.success) {
       Toast.info('操作成功');
       // navigation.navigate(backPath);

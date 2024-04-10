@@ -1,5 +1,5 @@
 // 流程申请通用
-import Toast from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 import {
   Text,
   View,
@@ -47,6 +47,7 @@ export default function ApplyAdd({ navigation, route }) {
   // 完成递交后返回的路由名称
   const [backPath, setBackPath] = useState('');
 
+  const toast =useToast();
   /**
    * 动态表单start
    */
@@ -267,7 +268,9 @@ export default function ApplyAdd({ navigation, route }) {
 
     // 先调取formLink接口拿到formId
   let processFormId;
+  toast.loading("数据提交中");
   const formLinkData = await formLink(form);
+  toast.hide();
   if (formLinkData.data.success) {
     processFormId = formLinkData.data.data.id;
   } else {
