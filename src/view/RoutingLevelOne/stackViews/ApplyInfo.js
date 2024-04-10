@@ -29,6 +29,7 @@ import {debounce} from '../../../utils';
 import FormDetail from '../../component/formDesigner/components/FormDetail';
 import FormUse from '../../component/formDesigner/components/FormUse';
 import {formLink} from '../../../request/api/approvalProcess';
+import {DetailItem} from '../../component/formDesigner/components/DetailItem'
 
 // 姓
 export const getSurname = str => {
@@ -389,6 +390,7 @@ export default function ApplyInfo({navigation, route}) {
       return false;
     }
     let params = await getParams()
+    console.log('请求参数',JSON.stringify(params));
     toast.loading("数据提交中");
     apiPost(Api.applyFlow.complate, [params]).then(res => {
       toast.hide();
@@ -574,6 +576,7 @@ export default function ApplyInfo({navigation, route}) {
     apiGet(url).then(async res => {
       if (res.data.success) {
         let processDetail = res.data.data;
+        console.log('processDetail',JSON.stringify(processDetail))
         processDetail.processVars.initName = initName;
         processDetail.processVars.initDept = initDept;
         try {
@@ -686,6 +689,56 @@ export default function ApplyInfo({navigation, route}) {
   //     init();
   // }, [route.params]);
 
+  const HistoryTaskFormCom = ({historyTaskForm ,processVars})=>{
+
+    const [formInfoHandle,setFormInfoHandle] = useState({
+      infoData: {},
+      isShow: false,
+    })
+
+    const [handleUser,setHandleUser] = useState('')
+
+    const getInfoData =async () => {
+      if(historyTaskForm){
+        setHandleUser(historyTaskForm.assignee.user.name+'('+historyTaskForm.handlingTime+')')
+      }
+      const res = await dynamicFromInfo(undefined, historyTaskForm.taskFormId)
+      if (res.data.success) {
+          setFormInfoHandle({
+            ...formInfoHandle,
+            infoData:res.data.data,
+            isShow:true
+          })
+      }else {
+          Toast.error(res.data.msg);
+
+          setFormInfoHandle({
+            ...formInfoHandle,
+            isShow:false
+          })
+      }
+  }
+  useEffect(()=>{
+    getInfoData()
+  },[historyTaskForm])
+
+    return (<View>
+            {/* <TouchableOpacity onPress={()=>{console.log(JSON.stringify(formInfoHandle));}}><Text>打印</Text></TouchableOpacity> */}
+
+      {/* 处理人 */}
+      <View style={{backgroundColor:'white'}}>
+        {/* <DetailItem title={'处理人：'} detail={String(handleUser)}></DetailItem> */}
+        <Text style={{marginLeft:15}}>处理人：{historyTaskForm.assignee.user.name+'('+historyTaskForm.handlingTime+')'}</Text>
+      </View>
+      {/* 内容 */}
+      {formInfoHandle.isShow?<FormDetail
+        formConfig={formInfoHandle.infoData}
+        processVars={processVars}></FormDetail>:null}
+      
+
+    </View>)
+  }
+
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
@@ -735,6 +788,25 @@ export default function ApplyInfo({navigation, route}) {
                 )}
               </View>
             ) : null}
+            {/* 处理记录 */}
+            <View style={{backgroundColor:'white',marginTop:10}}>
+                  {(processDetail.historyTaskForms&&processDetail.historyTaskForms.length)?(<View>
+                  <Text  style={{color:'black',fontSize:16,padding:10}}>处理记录</Text>
+                  {
+                    processDetail.historyTaskForms.map((historyTaskForm, idx)=>{
+                      return (
+                        <HistoryTaskFormCom
+                        historyTaskForm={historyTaskForm}
+                        processVars={processDetail.processVars}
+                      ></HistoryTaskFormCom>
+                      )
+                    })
+                  }
+                  
+                  </View>):null}
+
+            </View>
+
             {/* 第二个动态组件 */}
             <View
               style={{
