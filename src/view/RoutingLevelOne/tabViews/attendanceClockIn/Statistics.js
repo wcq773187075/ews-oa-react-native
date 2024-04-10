@@ -213,6 +213,9 @@ function FlowProcess({clockInfoList,selected}) {
   ];
 
   function StatusItem({clockInfo, hasRightBorder, handleError}) {
+    if(!clockInfo){
+      return null
+    }
     // clockInfo.type 回显
     const inOrOut = {
       in: '上班',
@@ -351,6 +354,7 @@ function FlowProcess({clockInfoList,selected}) {
         </View>
       ),
     };
+    
 
     return status[clockInfo.status] || null;
   }
@@ -526,7 +530,8 @@ const DailyStatistics = ({toggleLoadingVisible}) => {
     if (res.data.success) {
       // 2、处理底部的时间轴数据
       const clockInfoList = res.data.data.clockInfoList;
-      setClockInfoList(clockInfoList);
+      console.log('clockInfoList',JSON.stringify(clockInfoList)); 
+      setClockInfoList(clockInfoList); 
 
       // 3、处理上下班打卡工时
       const timestamp = res.data.data.workHours;
