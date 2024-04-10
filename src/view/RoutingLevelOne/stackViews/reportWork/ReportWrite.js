@@ -96,8 +96,10 @@ export default function ReportWrite({ navigation, route }) {
             console.log(res.data)
             if(res.data.success){
                 console.log('历史汇报给订人员：---',res.data.data)
-                let resData = res.data.data
-                setUserList([...resData])
+                if(res.data.data){
+                    let resData = res.data.data
+                    setUserList([...resData])
+                }                
             }
         })
     }
