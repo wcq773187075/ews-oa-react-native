@@ -259,10 +259,10 @@ export default function ApplyAdd({ navigation, route }) {
 
     let form =  DynamicComponentRef.current.returnForm()
     // fields的id和version不要了
-    form.fields.forEach(item=>{
-      item.id = undefined;
-      item.version = undefined;
-    })
+    // form.fields.forEach(item=>{
+    //   item.id = undefined;
+    //   item.version = undefined;
+    // })
  
 
 
