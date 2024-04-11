@@ -191,7 +191,8 @@ export default function Document({ navigation }) {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toSetCrumb(item) }}>
                   <Image style={styles.folder} source={require('../../../assets/img/folder.png')}></Image>
-                  <Text style={styles.nameBox}>{item.title}（{item.fileNum}）</Text>
+                  {/* ({item.fileNum}） */}
+                  <Text style={styles.nameBox}>{item.title}</Text>
                 </TouchableOpacity>
               </View>
             } else {
