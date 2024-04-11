@@ -839,7 +839,7 @@ const initSelectOptions = async fieldDef => {
   return (
     <ScrollView
       style={{
-        paddingVertical: 10,
+        // paddingVertical: 10,
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
