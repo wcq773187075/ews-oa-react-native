@@ -390,8 +390,9 @@ export default function ApplyInfo({navigation, route}) {
       Toast.error('请输入意见');
       return false;
     }
+
     let params = await getParams()
-    console.log('请求参数',JSON.stringify(params));
+    params.comment = passOpinion
     toast.loading("数据提交中");
     apiPost(Api.applyFlow.complate, [params]).then(res => {
       toast.hide();
@@ -430,6 +431,8 @@ export default function ApplyInfo({navigation, route}) {
       setCancelOpinionTip(false);
 
       let params = await getParams()
+      params.comment = cancelOpinion
+
       toast.loading("数据提交中");
       apiPost(Api.applyFlow.reject, [params]).then(res => {
          toast.hide();
@@ -466,23 +469,11 @@ export default function ApplyInfo({navigation, route}) {
         return false;
       }
 
-      // let params = {
-      //   comment: revokeOpinion,
-      //   // 不需要taskId
-      //   // taskId: taskId || undefined,
-      //   variables: {
-      //     ...processDetail.processVars,
-      //     ...formData,
-      //     taskFormId,
-      //     //这个是tab1的自定义表单，有就传递
-      //     taskVariables: {taskFormId: processDetail.taskFormId},
-      //   },
-
-      //   instanceId: detail.instanceId,
-      // };
+    
       let params = await getParams()
       params.taskId = undefined
       params.instanceId = detail.instanceId
+      params.comment = revokeOpinion
 
       toast.loading("数据提交中");
       apiPost(Api.applyFlow.revoke, params).then(res => {
