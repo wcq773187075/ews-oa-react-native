@@ -157,6 +157,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
+    marginVertical:3
   },
   applyIconBox: {
     width: 24,
@@ -187,7 +188,7 @@ const styles = StyleSheet.create({
     color: '#000'
   },
   applyFlowItem: {
-    marginTop: 3,
+    // marginTop: 3,
     minHeight: 65,
     borderLeftWidth: 1,
 
