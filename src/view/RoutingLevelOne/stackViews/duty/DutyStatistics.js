@@ -60,7 +60,7 @@ const DutyStatistics = ({ route, navigation }) => {
             </View>
             {listData.length>0&&listData.map((item,index)=>{
                 return (<View style={styles.cellBox} key={index}>
-                <Text style={styles.date}>{format(item.dutyDate,'M年d日')}  {item.dutyShiftStart}-{item.dutyShiftEnd}  </Text>
+                <Text style={styles.date}>{format(item.dutyDate,'M月d日')}  {item.dutyShiftStart}-{item.dutyShiftEnd}  </Text>
                 {item.signTime?<Text style={[styles.sign]}>值班正常</Text>:<Text style={[styles.noSign]}>值班缺卡</Text>}
                 </View>)
             })}            
