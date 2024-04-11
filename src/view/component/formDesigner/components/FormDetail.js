@@ -826,7 +826,7 @@ const initSelectOptions = async fieldDef => {
     // 获取右边的单位和值(表格单位没做)
     const getAfterTextAndValue = (item)=>{
       let AfterTextAndValue = ''
-     
+      AfterTextAndValue =(getValueShow(item) || item.value)
       if(JSON.parse(item.fieldDef.attributes).afterText ){
         AfterTextAndValue = AfterTextAndValue +JSON.parse(item.fieldDef.attributes).afterText
       }else{
