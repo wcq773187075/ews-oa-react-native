@@ -38,8 +38,8 @@ export default function SelectPersonnelCommonSearch({ navigation,route }) {
 
   // 跳转回到流程页面，返回数据和选择人一样
   const toContactInfo = (item) => {
-    console.log(pageTo);
     item.title = item.name
+    item.id = item.id.split("_")[0]
     navigation.navigate(pageTo, {
       from:'SelectPersonnelCommonSearch',
       data:{

@@ -107,7 +107,7 @@ export default function AddressBook({navigation,route}) {
       Alert.alert('提示','请选择人员');
       return false
     }
-    
+    selectedUser.id = selectedUser.id.split("_")[0]
     navigation.navigate(pageFrom, { 
       to:pageFrom,
       from:'SelectPersonnelCommon',//从哪里来
