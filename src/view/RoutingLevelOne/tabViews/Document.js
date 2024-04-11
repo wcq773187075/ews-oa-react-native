@@ -7,6 +7,7 @@ import Api from '../../../request/api/Api'
 import { Image } from 'react-native-animatable'
 import RNFetchBlob from 'rn-fetch-blob'
 import FileViewer from "react-native-file-viewer";
+import NoData from '../../component/NoData'
 export const downloadFile = async (url, destPath, type) => {
   try {
 
@@ -186,7 +187,7 @@ export default function Document({ navigation }) {
       </View>
       <ScrollView style={[styles.contentBox]}>
         {
-          callData ? callData.map((item, index) => {
+          (callData&&callData.length>0) ? callData.map((item, index) => {
             if (!item.isLeaf) {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toSetCrumb(item) }}>
@@ -207,7 +208,7 @@ downloadFile(item.filePath,localFile,'');
               </View>
             }
 
-          }) : ''
+          }) : <NoData></NoData>
         }
       </ScrollView>
     </SafeAreaView>
