@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
 import { apiPost } from '../../../request/http';
+import { autoClock } from './attendanceClockIn/components/clockUtils';
 
 // Api.notice.noticeList
 
@@ -396,6 +397,8 @@ export default function Home({ navigation, route }) {
     })
   }
 
+ 
+
   useFocusEffect(
     React.useCallback(() => {
       // 获取消息通知两条
@@ -404,6 +407,9 @@ export default function Home({ navigation, route }) {
       getCommonApplication()
       // 获取待办状态
       getToDoList()
+      // 自动上班打卡
+      // autoClock(displayLocalNotification)
+
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
     }, [])
