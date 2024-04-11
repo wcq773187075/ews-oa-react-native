@@ -698,9 +698,9 @@ const initSelectOptions = async fieldDef => {
       <View>
 
         {/* <TouchableOpacity onPress={()=>{console.log(form);}}><Text>打印</Text></TouchableOpacity> */}
-        <DetailItem title={'开始时间'} detail={form.startTime}></DetailItem>
-        <DetailItem title={'开始时间'} detail={form.endTime}></DetailItem>
-        <DetailItem title={'范围时长'} detail={form.duration +'天'}></DetailItem>
+        <DetailItem title={'开始时间'} detail={form.startTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+        <DetailItem title={'开始时间'} detail={form.endTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+        <DetailItem title={'范围时长'} detail={form.duration +'天'}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
       </View>
     )
   }
@@ -810,7 +810,7 @@ const initSelectOptions = async fieldDef => {
             <View style={{backgroundColor:'#f6f9ff',padding:6}}><Text style={{color:'#007cf6'}}>{field.fieldDef.title + (index + 1)}</Text></View>
             {
               keys.map((itemC,indexC)=>{
-                return <DetailItem title={rowItem[itemC]} key={indexC} detail={item[itemC]?String(item[itemC]):''}></DetailItem>
+                return <DetailItem title={rowItem[itemC]} key={indexC} detail={item[itemC]?String(item[itemC]):''} detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
               })
             }
             </View>
@@ -839,7 +839,7 @@ const initSelectOptions = async fieldDef => {
   return (
     <ScrollView
       style={{
-        paddingVertical: 10,
+        paddingVertical:10,
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
@@ -868,7 +868,9 @@ const initSelectOptions = async fieldDef => {
                                 title={itemC.fieldDef.title}
                                 detail={
                                   (getValueShow(itemC) || itemC.value) + (JSON.parse(itemC.fieldDef.attributes).afterText || '')
-                                }></DetailItem>
+                                }
+                                detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}
+                                ></DetailItem>
                             )}
                           </View>
                         )}
@@ -904,7 +906,9 @@ const initSelectOptions = async fieldDef => {
                         title={item.fieldDef.title}
                         detail={
                           getAfterTextAndValue(item)
-                        }></DetailItem>
+                        }
+                       detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}
+                        ></DetailItem>
                       }
                    
                     </View>
