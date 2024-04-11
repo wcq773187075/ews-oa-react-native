@@ -55,7 +55,7 @@ export default FormDetail = forwardRef((props, ref) => {
           : item.fieldDef.customAttributes;
     const attributes = typeof item.fieldDef.attributes == 'string'
     ? JSON.parse(item.fieldDef.attributes)
-    : item.fieldDef.attributes;;
+    : item.fieldDef.attributes;
       
       if (!customAttributes) {
         return;
@@ -826,9 +826,12 @@ const initSelectOptions = async fieldDef => {
     // 获取右边的单位和值(表格单位没做)
     const getAfterTextAndValue = (item)=>{
       let AfterTextAndValue = ''
-      AfterTextAndValue =(getValueShow(item) || item.value)
+     
       if(JSON.parse(item.fieldDef.attributes).afterText ){
         AfterTextAndValue = AfterTextAndValue +JSON.parse(item.fieldDef.attributes).afterText
+      }else{
+        // AfterTextAndValue =(getValueShow(item) || item.value)
+        AfterTextAndValue =(getValueShow(item))
       }
       return AfterTextAndValue
     }
