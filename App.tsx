@@ -753,7 +753,7 @@ function App() {
     )
   }
   // 资产采购
-  function AssetPurchaseTabs(){
+  function AssetPurchaseTabs() {
     return (
       <FlowList typeCode={'cgsq'} typeName={'资产采购'} dictName={'purchasingType'} seachFiled={'itemTitle'}></FlowList>
     )
@@ -1384,7 +1384,7 @@ function App() {
             name="AattendanceClockInTabs"
             component={AattendanceClockInTabs}
             options={{ title: '考勤打卡' }}
-          />          
+          />
           <Stack.Screen
             name="AssetPurchaseTabs"
             component={AssetPurchaseTabs}
@@ -1478,31 +1478,31 @@ function App() {
                 <TouchableOpacity
                   onPress={() => {
                     let title = route.params.title;
-                    if(title==='学习上报'){
+                    if (title === '学习上报') {
                       navigation.navigate('PartyStudyTabs')
-                    }else if(title==='党务活动请假申请') {
+                    } else if (title === '党务活动请假申请') {
                       navigation.navigate('PartyOrgApplyTabs')
-                    }else if(title==='午休午餐申请'){
+                    } else if (title === '午休午餐申请') {
                       navigation.navigate('NoonBreakTabs')
-                    }else if(title==='团员申请'){
+                    } else if (title === '团员申请') {
                       navigation.navigate('MembersApplyTabs')
-                    }else if(title==='学生资助申请'){
+                    } else if (title === '学生资助申请') {
                       navigation.navigate('FundApplyTabs')
-                    }else if(title==='学籍申请'){
+                    } else if (title === '学籍申请') {
                       navigation.navigate('SchoolStatusApplyTabs')
-                    }else if(['请假申请','销假申请','补卡申请','出差申请','外出申请','加班申请'].includes(title)){
+                    } else if (['请假申请', '销假申请', '补卡申请', '出差申请', '外出申请', '加班申请'].includes(title)) {
                       navigation.navigate('AttendanceManagementTabs')
                     }
-                    else if(title==='资产采购'){
+                    else if (title === '资产采购') {
                       navigation.navigate('AssetPurchaseTabs')
-                    }else if(title==='资产处置'){
+                    } else if (title === '资产处置') {
                       navigation.navigate('AssetsDisposalTabs')
-                    }else if(title==='物品领用'){
+                    } else if (title === '物品领用') {
                       navigation.navigate('GoodSrecieveTabs')
-                    }else if(title==='资产报修'){
+                    } else if (title === '资产报修') {
                       navigation.navigate('AssetRepairTabs')
                     }
-                    else if(title==='问题上报'){
+                    else if (title === '问题上报') {
                       navigation.navigate('ProblemReportTabs')
                     }
                     // else if(title==='发文拟稿'){
@@ -1840,16 +1840,16 @@ function App() {
           <Stack.Screen
             name="ScanScreen"
             component={ScanScreen}
-            options={{ title: '扫码'}}></Stack.Screen>
-             <Stack.Screen
+            options={{ title: '扫码' }}></Stack.Screen>
+          <Stack.Screen
             name="ChangeCourse"
             component={ChangeCourse}
-            options={{ title: '课程调换'}}></Stack.Screen>
+            options={{ title: '课程调换' }}></Stack.Screen>
 
-<Stack.Screen
+          <Stack.Screen
             name="DocumentSearch"
             component={DocumentSearch}
-            options={{ title: '文档搜索'}}></Stack.Screen>
+            options={{ title: '文档搜索' }}></Stack.Screen>
 
 
 
@@ -1942,13 +1942,13 @@ function App() {
           />
           <Stack.Screen
             name="GoodsManage"
-            component={GoodsManage}           
+            component={GoodsManage}
             options={({ navigation }) => ({
               title: '物品管理',
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    navigation.navigate('GoodsAdd',{isEdit:false});
+                    navigation.navigate('GoodsAdd', { isEdit: false });
                   }}
                 >
                   <Text style={styles.rightFont}>新增</Text>
@@ -1979,7 +1979,7 @@ function App() {
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    navigation.navigate('StoreManageAdd',{isEdit:false});
+                    navigation.navigate('StoreManageAdd', { isEdit: false });
                   }}
                 >
                   <Text style={styles.rightFont}>新增</Text>

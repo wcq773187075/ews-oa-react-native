@@ -7,6 +7,7 @@ import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
 import { apiPost } from '../../../request/http';
 import { autoClock } from './attendanceClockIn/components/clockUtils';
+import DeviceInfo from 'react-native-device-info';
 
 // Api.notice.noticeList
 
@@ -24,8 +25,9 @@ let connectStatus = false;
 export default function Home({ navigation, route }) {
 
   useEffect(() => {
+    getPhoneVsUser();
     initJpush();
-        apiGet(Api.message.unreadCount).then((res) => {
+    apiGet(Api.message.unreadCount).then((res) => {
 
       console.log("首页的未读消息", res.data.data)
       if (res.data.success&&res.data.data!=undefined) {
@@ -36,7 +38,29 @@ export default function Home({ navigation, route }) {
 
     });
   }, []);
+  const getPhoneVsUser = async () => {
+    const userRes = await apiGet(Api.my.myUserInfo, {})
+    if (userRes.data.success) {
+      let resData = userRes.data.data
+      const deviceCode = DeviceInfo.getUniqueIdSync();
+      console.log('resData.userInfo.deviceCode：', resData.userInfo.deviceCode);
+      console.log('deviceCode:', deviceCode)
+      if (resData.userInfo.deviceCode) {
+        if (resData.userInfo.deviceCode != deviceCode) {
+          let tip = "您的账号已在" + resData.userInfo.deviceName + "设备上已登录，请在原设备上进行解绑或联系管理员解绑！"
+          Alert.alert("提示", tip, [{
+            text: '确定',
+            onPress: () => {
+              Storage.clear()
+              navigation.replace('Login');
+            },
+            style: 'default',
+          }])
 
+        }
+      }
+    }
+  }
   const initJpush = () => {
     console.log("init", 1)
     JPush.init({"appKey":"1b30e727e223a9375f76373c","channel":"dev","production":true});
@@ -49,7 +73,7 @@ export default function Home({ navigation, route }) {
           // console.log(reg)
         });
       }
-     
+
     });
     // JPush.setBadge({appBadge:0,badge:0});
 
@@ -73,8 +97,8 @@ export default function Home({ navigation, route }) {
         //通知到达
         case 'notificationArrived':
           break;
-       default:
-        break;
+        default:
+          break;
       }
 
       console.log("notificationListener:" + JSON.stringify(result))
@@ -203,11 +227,11 @@ export default function Home({ navigation, route }) {
               //通知到达
               case 'notificationArrived':
                 break;
-             default:
-              break;
+              default:
+                break;
             }
           }
-     
+
 
           console.log('User pressed notification', detail.notification);
           break;
@@ -286,7 +310,7 @@ export default function Home({ navigation, route }) {
       Storage.clear().then(()=>{
         navigation.navigate('Login')
       })
-    }    
+    }
   }
 
   // 通知公告
@@ -397,7 +421,7 @@ export default function Home({ navigation, route }) {
     })
   }
 
- 
+
 
   useFocusEffect(
     React.useCallback(() => {
@@ -497,9 +521,9 @@ export default function Home({ navigation, route }) {
                       showBtns: ['refuse', 'agree']
                     })
                   }
-                 
-              }
-              } style={styles.msgItem}>
+
+                }
+                } style={styles.msgItem}>
                   <View style={styles.msgLeft}>
                     <View style={styles.msgDot}></View>
                     {item.content && <Text style={styles.msgTitle} numberOfLines={1} ellipsizeMode="tail">
