@@ -325,7 +325,7 @@ const UploadFileView = ({
           }}
         />
       )}
-      {type == 'detail' && <DetailItem title={detailTitle} />}
+      {type == 'detail' && <DetailItem detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}} title={detailTitle} />}
 
       {/* 附件预览 start*/}
       <View

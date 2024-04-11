@@ -718,14 +718,20 @@ export default function ApplyInfo({navigation, route}) {
             {/* <TouchableOpacity onPress={()=>{console.log(JSON.stringify(formInfoHandle));}}><Text>打印</Text></TouchableOpacity> */}
 
       {/* 处理人 */}
-      <View style={{backgroundColor:'white',paddingLeft:15}}>
-        <DetailItem title={'处理人'} detail={String(handleUser)}></DetailItem>
+      <View style={{
+        paddingHorizontal: 15,
+        backgroundColor: '#fff',}}>
+        <DetailItem detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}} title={'处理人'} detail={String(handleUser)}></DetailItem>
         {/* <Text style={{marginLeft:15}}>处理人{historyTaskForm.assignee.user.name+'('+historyTaskForm.handlingTime+')'}</Text> */}
       </View>
       {/* 内容 */}
-      {formInfoHandle.isShow?<FormDetail
+      {formInfoHandle.isShow?<View>
+        <FormDetail
         formConfig={formInfoHandle.infoData}
-        processVars={processVars}></FormDetail>:null}
+        processVars={processVars}></FormDetail>
+                  <SpliteLine></SpliteLine>
+
+      </View>:null}
       
 
     </View>)
