@@ -83,6 +83,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
         }
         setFormDatas(forms);
         onSuccess(forms);
+        toast.hide();
 
     };
     async function checkCameraPermission(permission) {
@@ -186,6 +187,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
         });
         setFormDatas([...resultFileList]);
         onSuccess(resultFileList);
+        toast.hide();
     };
 
 
@@ -204,7 +206,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
     }
     const downloadFile = async (url, destPath, type) => {
         try {
-
+           toast.loading("文件加载中")
             console.log(url, destPath)
             //  const fs = RNFetchBlob.fs;  
 
@@ -244,18 +246,22 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                     let minitype = getMimeTypeFromExtension(type);
                     FileViewer.open(destPath).then(() => {
                         // success
+                        toast.hide();
                         console.log("ccc")
                     })
                         .catch((error) => {
+                            toast.hide();
                             console.log("error", error)
                             // error
-                        });;
+                        });
                     console.log('文件下载成功:', resp);
                 })
                 .catch((err) => {
+                    toast.hide();
                     console.error('文件下载失败:', err);
                 });
         } catch (error) {
+            toast.hide();
             console.error('下载文件时发生错误:', error);
         }
     };
@@ -381,8 +387,8 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                         }}>
                             <View style={stylesFile.fileItemLeft}>
                                 {/* <Icon source="file" size={60} /> */}
-                                {!(item.indexOf('jpg') > -1 || item.indexOf('png') > -1 || item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1 || item.indexOf('JPG') > -1) && <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
-                                {(item.indexOf('jpg') > -1 || item.indexOf('png') > -1 || item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1 || item.indexOf('JPG') > -1) && <Image source={{ uri: item }} width={50} height={50} />}
+                                {!(item.indexOf('jpg') > -1 || item.indexOf('png') > -1 || item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1 || item.indexOf('JPG') > -1) && <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 30 }} >{'\ue69c'}</Text>}
+                                {(item.indexOf('jpg') > -1 || item.indexOf('png') > -1 || item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1 || item.indexOf('JPG') > -1) && <Image source={{ uri: item }} width={30} height={30} />}
                             </View>
                             <View style={[stylesFile.fileItemMiddle, { paddingRight: 10, justifyContent: 'center' }]}>
                                 <Text
@@ -411,12 +417,12 @@ const styles = StyleSheet.create({})
 // 文件上传
 const stylesFile = StyleSheet.create({
     fileItem: {
-        height: 60,
+        height: 50,
         display: 'flex',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginLeft: 20,
-        marginRight: 20,
+        marginLeft: 0,
+        marginRight: 0,
         backgroundColor: 'white',
         alignItems: 'center',
         backgroundColor: '#f2f2f2',
@@ -424,7 +430,7 @@ const stylesFile = StyleSheet.create({
     fileItemLeft: {
         // width: 60,
         // height: 60,
-        paddingLeft: 10,
+        paddingLeft: 0,
         paddingRight: 5
     },
     fileItemMiddle: {

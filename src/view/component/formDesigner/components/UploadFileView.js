@@ -231,7 +231,9 @@ const UploadFileView = ({
       return item.file != file.file;
     });
     setFormDatas([...resultFileList]);
+    
     onSuccess(resultFileList);
+    toast.hide();
 
   };
 
@@ -252,6 +254,7 @@ const UploadFileView = ({
   }
   const downloadFile = async (url, destPath, type) => {
     try {
+      toast.loading("文件加载中");
       RNFetchBlob.config({
         fileCache: true, // 启用文件缓存
         path: destPath, // 指定下载文件的路径
@@ -268,18 +271,22 @@ const UploadFileView = ({
           FileViewer.open(destPath)
             .then(() => {
               // success
+              toast.hide();
               console.log('ccc');
             })
             .catch(error => {
+              toast.hide();
               console.log('error', error);
               // error
             });
           console.log('文件下载成功:', resp);
         })
         .catch(err => {
+          toast.hide();
           console.error('文件下载失败:', err);
         });
     } catch (error) {
+      toast.hide();
       console.error('下载文件时发生错误:', error);
     }
   };
@@ -410,21 +417,8 @@ const UploadFileView = ({
                     downloadFile(item, localFile, extension);
                   }}>
                   <View style={stylesFile.fileItemLeft}>
-                    {!(
-                      item.indexOf('jpg') > -1 || item.indexOf('png') > -1
-                    ) && (
-                      <Text
-                        style={{
-                          color: '#FF7E00',
-                          fontFamily: 'iconfont',
-                          fontSize: 40,
-                        }}>
-                        {'\ue69c'}
-                      </Text>
-                    )}
-                    {(item.indexOf('jpg') > -1 || item.indexOf('png') > -1) && (
-                      <Image source={{uri: item}} width={50} height={50} />
-                    )}
+                  {!(item.indexOf('jpg') > -1 || item.indexOf('png') > -1 || item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1 || item.indexOf('JPG') > -1) && <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 30 }} >{'\ue69c'}</Text>}
+                  {(item.indexOf('jpg') > -1 || item.indexOf('png') > -1 || item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1 || item.indexOf('JPG') > -1) && <Image source={{ uri: item }} width={30} height={30} />}
                   </View>
                   <View
                     style={[
@@ -452,15 +446,16 @@ export default UploadFileView;
 // 文件上传
 const stylesFile = StyleSheet.create({
   fileItem: {
-    height: 60,
+    height: 50,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginLeft: 20,
-    marginRight: 20,
+    marginLeft: 0,
+    marginRight: 0,
     backgroundColor: 'white',
     alignItems: 'center',
     backgroundColor: '#f2f2f2',
+    marginBottom:6
   },
   fileItemLeft: {
     // width: 60,
