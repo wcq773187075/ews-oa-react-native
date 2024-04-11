@@ -29,7 +29,8 @@ import {debounce} from '../../../utils';
 import FormDetail from '../../component/formDesigner/components/FormDetail';
 import FormUse from '../../component/formDesigner/components/FormUse';
 import {formLink} from '../../../request/api/approvalProcess';
-import {DetailItem} from '../../component/formDesigner/components/DetailItem'
+import DetailItem from '../../component/formDesigner/components/DetailItem'
+import SpliteLine from '../../component/SpliteLine';
 
 // 姓
 export const getSurname = str => {
@@ -726,9 +727,9 @@ export default function ApplyInfo({navigation, route}) {
             {/* <TouchableOpacity onPress={()=>{console.log(JSON.stringify(formInfoHandle));}}><Text>打印</Text></TouchableOpacity> */}
 
       {/* 处理人 */}
-      <View style={{backgroundColor:'white'}}>
-        {/* <DetailItem title={'处理人：'} detail={String(handleUser)}></DetailItem> */}
-        <Text style={{marginLeft:15}}>处理人：{historyTaskForm.assignee.user.name+'('+historyTaskForm.handlingTime+')'}</Text>
+      <View style={{backgroundColor:'white',paddingLeft:15}}>
+        <DetailItem title={'处理人'} detail={String(handleUser)}></DetailItem>
+        {/* <Text style={{marginLeft:15}}>处理人{historyTaskForm.assignee.user.name+'('+historyTaskForm.handlingTime+')'}</Text> */}
       </View>
       {/* 内容 */}
       {formInfoHandle.isShow?<FormDetail
@@ -792,10 +793,12 @@ export default function ApplyInfo({navigation, route}) {
             <View style={{backgroundColor:'white',marginTop:10}}>
                   {(processDetail.historyTaskForms&&processDetail.historyTaskForms.length)?(<View>
                   <Text  style={{color:'black',fontSize:16,padding:10}}>处理记录</Text>
+                  <SpliteLine></SpliteLine>
                   {
                     processDetail.historyTaskForms.map((historyTaskForm, idx)=>{
                       return (
                         <HistoryTaskFormCom
+                        key={idx}
                         historyTaskForm={historyTaskForm}
                         processVars={processDetail.processVars}
                       ></HistoryTaskFormCom>

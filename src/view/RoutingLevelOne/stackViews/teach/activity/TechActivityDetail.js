@@ -76,6 +76,8 @@ const TechActivityDetail = (props) => {
           if (signNames) {
             obj.signTypeName = signNames[0].name;
           }
+          obj.startEnd = obj.signStartTime + '到' + obj.signEndTime
+          obj.signPeopleCount = obj.signedCount + "/" + (obj.signedCount + obj.noSignCount) + "人";
           setResultData(obj);
         })
       }
@@ -133,16 +135,16 @@ const TechActivityDetail = (props) => {
 
         <View style={[styles.container, { paddingLeft: 10, paddingRight: 10 }]}>
           {resultData.signedCount == 0 ? (<View style={styles.studentBox}>
-            <DetailItem title='签到人员' detail={resultData.signedCount + "/" + (resultData.signedCount + resultData.noSignCount) + "人"} ></DetailItem>
+            <DetailItem title='签到人员' detail={resultData.signPeopleCount} ></DetailItem>
 
           </View>) : (<TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('TechActivityPeople') }}>
-            <DetailItem title='签到人员' detail={resultData.signedCount + "/" + (resultData.signedCount + resultData.noSignCount) + "人"} ></DetailItem>
+            <DetailItem title='签到人员' detail={resultData.signPeopleCount} ></DetailItem>
             <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
           </TouchableOpacity>)}
           <SpliteLine />
           <View><DetailItem title='签到类型' detail={resultData.signTypeName}></DetailItem></View>
           <SpliteLine />
-          <View><DetailItem title='签到起止' detail={resultData.signStartTime + '到' + resultData.signEndTime}></DetailItem></View>
+          <View><DetailItem title='签到起止' detail={resultData.startEnd}></DetailItem></View>
           <SpliteLine />
           {resultData.signTypeName === '围栏签到' && (<View><DetailItem title='签到地点' detail={resultData.positionName}></DetailItem></View>)}
         </View>
