@@ -26,7 +26,7 @@ export default FormDetail = forwardRef((props, ref) => {
   const convertTreeToMap = (tree, label, value, children) => {
     let result = {};
     function traverse(node, label, value, children) {
-     
+
 
       result[node[value]] = node[label];
 
@@ -56,7 +56,7 @@ export default FormDetail = forwardRef((props, ref) => {
     const attributes = typeof item.fieldDef.attributes == 'string'
     ? JSON.parse(item.fieldDef.attributes)
     : item.fieldDef.attributes;
-      
+
       if (!customAttributes) {
         return;
       }
@@ -360,7 +360,7 @@ export default FormDetail = forwardRef((props, ref) => {
     handleRules(field.fieldDef, value);
   };
   const setFieldItemValueByType = async (parentCode,code, actionItm, fields, value) => {
-    
+
     // 先通过code找到这个定义字段
     const defItem = getFieldByCode(fields, code);
     if (!defItem) {
@@ -368,8 +368,8 @@ export default FormDetail = forwardRef((props, ref) => {
       return;
     }
 
-    
-   
+
+
     // 如果找到了是分栏布局
     if (defItem.fieldDef.fieldType.type === 'ColumnLayout') {
       defItem.fieldDef.children.forEach(item => {
@@ -435,22 +435,22 @@ export default FormDetail = forwardRef((props, ref) => {
             // 获取有参数的下拉框的options
             defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
           }
-        
 
-          
+
+
         }
 
         break;
       default:
         break;
     }
-    
+
     // 把最新的数据渲染上
     let formConfigFields = []
     let formConfigs = JSON.parse(JSON.stringify(formConfig))
     if(formConfigs.fields && formConfigs.fields.length){
       formConfigs.fields.forEach(item=>{
-        
+
         if(item.fieldDef.id == defItem.fieldDef.id){
           formConfigFields.push(JSON.parse(JSON.stringify(defItem)))
         }else{
@@ -558,7 +558,7 @@ const initSelectOptions = async fieldDef => {
       // 如果需要参数，进行处理;//这一步会把数据放到中间变量optionsConfigs里，后续处理规则时使用
       parseUrlToFormat(_customAttributes, fieldDef);
     }
-      
+
 
     } else if (_customAttributes.optionsType === 'Static') {
       _customAttributes.options = _customAttributes.options.map(item => {
@@ -698,9 +698,9 @@ const initSelectOptions = async fieldDef => {
       <View>
 
         {/* <TouchableOpacity onPress={()=>{console.log(form);}}><Text>打印</Text></TouchableOpacity> */}
-        <DetailItem title={'开始时间'} detail={form.startTime}></DetailItem>
-        <DetailItem title={'开始时间'} detail={form.endTime}></DetailItem>
-        <DetailItem title={'范围时长'} detail={form.duration +'天'}></DetailItem>
+        <DetailItem title={'开始时间'} detail={form.startTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+        <DetailItem title={'开始时间'} detail={form.endTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+        <DetailItem title={'范围时长'} detail={form.duration +'天'}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
       </View>
     )
   }
@@ -746,7 +746,7 @@ const initSelectOptions = async fieldDef => {
           selectNameOptions.forEach(selectNameOptionsItem=>{
             // 找到每一行里的选择字段，并给这个字段的值回显
             rowItem[selectNameOptionsItem.name] = getSelectLabel(selectNameOptionsItem.customAttributes,selectNameOptionsItem.attributes,selectNameOptionsItem.options,rowItem[selectNameOptionsItem.name])
-         
+
           })
 
         })
@@ -760,7 +760,7 @@ const initSelectOptions = async fieldDef => {
 
     const getSelectLabel = (customAttributess,attributess,options,values)=>{
       // 如果是select，
-     
+
         const customAttributes =
           typeof customAttributess == 'string'
             ? JSON.parse(customAttributess)
@@ -769,7 +769,7 @@ const initSelectOptions = async fieldDef => {
       const attributes = typeof attributess == 'string'
       ? JSON.parse(attributess)
       : attributess;
-        
+
         if (!customAttributes) {
           return;
         }
@@ -791,7 +791,7 @@ const initSelectOptions = async fieldDef => {
           value,
           children,
         );
- 
+
         if(!values){
           return
         }
@@ -802,7 +802,7 @@ const initSelectOptions = async fieldDef => {
 
     return (
       <View style={{marginBottom:10}}>
-        
+
 
         {
           tableData.map((item,index)=>{
@@ -810,14 +810,14 @@ const initSelectOptions = async fieldDef => {
             <View style={{backgroundColor:'#f6f9ff',padding:6}}><Text style={{color:'#007cf6'}}>{field.fieldDef.title + (index + 1)}</Text></View>
             {
               keys.map((itemC,indexC)=>{
-                return <DetailItem title={rowItem[itemC]} key={indexC} detail={item[itemC]?String(item[itemC]):''}></DetailItem>
+                return <DetailItem title={rowItem[itemC]} key={indexC} detail={item[itemC]?String(item[itemC]):''} detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
               })
             }
             </View>
           })
         }
-        
-        
+
+
       </View>
     )
   }
@@ -839,7 +839,7 @@ const initSelectOptions = async fieldDef => {
   return (
     <ScrollView
       style={{
-        paddingVertical: 10,
+        paddingVertical:10,
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
@@ -868,7 +868,9 @@ const initSelectOptions = async fieldDef => {
                                 title={itemC.fieldDef.title}
                                 detail={
                                   (getValueShow(itemC) || itemC.value) + (JSON.parse(itemC.fieldDef.attributes).afterText || '')
-                                }></DetailItem>
+                                }
+                                detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}
+                                ></DetailItem>
                             )}
                           </View>
                         )}
@@ -904,9 +906,11 @@ const initSelectOptions = async fieldDef => {
                         title={item.fieldDef.title}
                         detail={
                           getAfterTextAndValue(item)
-                        }></DetailItem>
+                        }
+                       detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}
+                        ></DetailItem>
                       }
-                   
+
                     </View>
                   )}
                 </View>

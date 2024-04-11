@@ -39,6 +39,7 @@ const ClockLocation = ({
   isInRange,
   isGetLocation,
   clockTimeList,
+  clockInfo
 }) => {
   let type = currentType;
 
@@ -53,8 +54,8 @@ const ClockLocation = ({
       color: '#60AB47',
     },
     out: {
-      //休息日
-      prompt: '无需打卡！',
+      //不在打卡时间段内,无需打卡！
+      prompt: '',
       color: '#999',
     },
     inRange: {
@@ -69,9 +70,21 @@ const ClockLocation = ({
       // 定位中
       prompt: '定位中',
     },
+    noNeedSign:{
+      //休息日
+      prompt: '今日无值班信息！',
+      color: '#999',
+    }
   };
+  let currentStatus = status[type]; 
+  if(type=='out'){
+    if(!clockInfo.isHasClockList){
+      currentStatus = status['noNeedSign'];  
+    }
+  }
+  console.log('---------',currentStatus)
 
-  let currentStatus = status[type]; //in可打卡，out无需打卡，sign已打卡 。 范围内、范围外状态自己维护,外加一个定位中
+  // let currentStatus = status[type]; //in可打卡，out无需打卡，sign已打卡 。 范围内、范围外状态自己维护,外加一个定位中
   if (!currentStatus) {
     // 如果获取完成当前位置
     if (isGetLocation) {
@@ -501,21 +514,26 @@ export default function DutyClockIn({ navigation }) {
       const currentClockMap = clockTimeList.filter(it => it.time == currentClockTime);
       console.log('currentClockMap:-----', currentClockMap)
       let transFileJson = "[]"
+      let isHasClockList = false
       // 附件
-     
+     if(clockTimeList.length>0){
+      isHasClockList = true
+     }else{
+      isHasClockList = false
+     }
       if (currentClockMap.length > 0 && currentClockMap[0].realTime) {
        
         if(res.data.data.fileJson==null){
-          setClockInfo({ ...res.data.data, currentRealTime: currentClockMap[0].realTime,fileJson:transFileJson });
+          setClockInfo({ ...res.data.data, currentRealTime: currentClockMap[0].realTime,fileJson:transFileJson,isHasClockList:isHasClockList });
         } else{
-          setClockInfo({ ...res.data.data, currentRealTime: currentClockMap[0].realTime});
+          setClockInfo({ ...res.data.data, currentRealTime: currentClockMap[0].realTime,isHasClockList:isHasClockList});
         }       
       } else {
         setClockInfo(res.data.data);
         if(res.data.data.fileJson==null){
-          setClockInfo({ ...res.data.data,fileJson:transFileJson });
+          setClockInfo({ ...res.data.data,fileJson:transFileJson,isHasClockList:isHasClockList });
         } else{
-          setClockInfo({ ...res.data.data});
+          setClockInfo({ ...res.data.data,isHasClockList:isHasClockList});
         }
       }
       const resData = res.data.data;
@@ -908,7 +926,9 @@ export default function DutyClockIn({ navigation }) {
                 isGetLocation={isGetLocation}
                 currentType={clockInfo.currentType}
                 currentLoaction={currentLoaction}
-                isInRange={isInRange}></ClockLocation>
+                isInRange={isInRange}
+                clockInfo={clockInfo}
+                ></ClockLocation>
               {/* 打卡按钮 */}
               <ClockButton
                 clockTimeList={clockInfo.clockTimeList}
