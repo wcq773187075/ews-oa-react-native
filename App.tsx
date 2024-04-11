@@ -733,6 +733,12 @@ function App() {
       <FlowList typeCode={'zjzz'} typeName={'资助申请'} dictName={'fundType'} seachFiled={'itemTitle'}></FlowList>
     );
   }
+  //问题上报
+  function ProblemReportTabs() {
+    return (
+      <FlowList typeCode={'wtsb'} typeName={'问题上报'} dictName={'ProblemType'} seachFiled={'itemTitle'}></FlowList>
+    );
+  }
   //学籍申请
   function SchoolStatusApplyTabs() {
     return (
@@ -1496,9 +1502,10 @@ function App() {
                     }else if(title==='资产报修'){
                       navigation.navigate('AssetRepairTabs')
                     }
-                    // else if(title==='问题上报'){
-                    //   navigation.navigate('')
-                    // }else if(title==='发文拟稿'){
+                    else if(title==='问题上报'){
+                      navigation.navigate('ProblemReportTabs')
+                    }
+                    // else if(title==='发文拟稿'){
                     //   navigation.navigate('')
                     // }
                     else {
@@ -1683,6 +1690,25 @@ function App() {
                       category: 'zjzz',
                       title: '资助申请',
                       backPath: 'MyInitiatedFundApplyTab'
+                    });
+                  }}
+
+                ><Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
+          {/* 问题上报 */}
+          <Stack.Screen name="ProblemReportTabs" component={ProblemReportTabs}
+            options={({ navigation }) => ({
+              title: "问题上报",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'wtsb',
+                      title: '问题上报',
+                      backPath: 'ProblemReportTabs'
                     });
                   }}
 
