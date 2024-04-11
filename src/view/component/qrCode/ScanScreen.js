@@ -7,6 +7,7 @@ import { Alert, Animated, AppState, BackHandler, Dimensions, DrawerLayoutAndroid
 import { Camera, useCameraDevice, useCodeScanner, } from "react-native-vision-camera"
 import { LinearGradient, Rect, Stop, Svg } from "react-native-svg";
 import { SafeAreaView } from "react-native-safe-area-context";
+import RNPermissions,{ PERMISSIONS, RESULTS } from 'react-native-permissions';
 const ScanScreen = ({ route, navigation }) => {
   const device = useCameraDevice('back');
 
@@ -57,14 +58,78 @@ const ScanScreen = ({ route, navigation }) => {
     onCodeScanned: onCodeScanned
 
   });
+   async function checkCameraPermission(permission) {
+    try {
+      
+      const cameraPermission = await RNPermissions.check(permission);
+      
+      switch (cameraPermission) {
+        case RESULTS.UNAVAILABLE:
+          console.log('Camera permission is not available on this device.');
+          Linking.openSettings();
+          break;
+        case RESULTS.DENIED:
+          console.log('User has explicitly denied access to the camera.');
+          break;
+        case RESULTS.LIMITED:
+          console.log('User has limited access to the camera.');
+          break;
+        case RESULTS.GRANTED:
+          console.log('User has granted access to the camera.');
+          break;
+        default:
+          console.log('Unknown permission status');
+      }
+  
+      return cameraPermission === RESULTS.GRANTED;
+    } catch (error) {
+      console.warn('Error occurred while checking camera permission:', error);
+      return false;
+    }
+  }
+  const[granded,setGranded] = useState(false);
 
+  useEffect(()=>{
+    if(granded){
+      navigation.replace('ScanScreen', { from: pageFrom });
+    }
+  },[granded]);
+  
   useEffect(() => {
     // console.log(device, 'device')
     setActive(true)
     setHeight(Dimensions.get('screen').height);
-    if (Platform.OS == 'android') {
-      onAuth()
-    }
+    // if (Platform.OS == 'android') {
+    //   onAuth()
+    // }
+    // if(Platform.OS=='ios'){
+
+// 使用函数
+const permition=Platform.OS=='ios'?PERMISSIONS.IOS.CAMERA:PERMISSIONS.ANDROID.CAMERA
+checkCameraPermission(permition).then(granted => {
+  console.log("检查权限：",granted)
+  if (!granted) {
+    // 请求权限
+    RNPermissions.request(permition).then(result => {
+      console.log("权限：",result)
+      // 用户可能在此处更改了权限设置
+      if(result!='granted'){
+        Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '前往', onPress: () => {  Linking.openSettings()} },{ text: '取消', onPress: () => {} }])
+      }else{
+    setGranded(true);
+        // navigation.replace('ScanScreen', { from: pageFrom });
+      }
+      // 处理result与上述checkCameraPermission中的switch语句相同
+      // navigation.replace('ScanScreen', { from: pageFrom });
+    });
+  } else {
+   // 
+   
+    // 已经有权限，可以直接调用相机API
+
+  }
+});
+    // }
     // const fors = AppState.addEventListener('focus', () => {
 
     //     console.log('进来了')
@@ -78,12 +143,12 @@ const ScanScreen = ({ route, navigation }) => {
       //   fors.remove();
       // }
       setActive(false);
-      if (cameraRef.current) {
-        // 停止预览并解锁摄像头
-        // cameraRef.current.unlockAsync();
-        // 释放资源
-        // cameraRef.current.dispose();
-      }
+      // if (cameraRef.current) {
+      //   // 停止预览并解锁摄像头
+      //   // cameraRef.current.unlockAsync();
+      //   // 释放资源
+      //   // cameraRef.current.dispose();
+      // }
       setHeight(0)
       console.log("关闭了")
       console.log(active)
@@ -101,7 +166,7 @@ const ScanScreen = ({ route, navigation }) => {
       PermissionsAndroid.PERMISSIONS.CAMERA);
 
     if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-
+      // navigation.replace('ScanScreen', { from: pageFrom });
       // console.log('开启摄像头成功')
 
     } else {
@@ -191,7 +256,7 @@ const ScanScreen = ({ route, navigation }) => {
     style={{ width: '100%', height: '99%', position: 'absolute' }}
     torch={torch ? 'on' : 'off'}
     onError={(error) => {
-      console.log(error)
+      console.log("调用相机：",error)
     }}
     device={device}
     codeScanner={codeScanner}

@@ -8,20 +8,19 @@ import {
 } from '../component/upLoadFile';
 import RNFetchBlob from 'rn-fetch-blob';
 import FileViewer from "react-native-file-viewer";
-import RNFS from "react-native-fs";
 import DetailItem from './DetailItem';
-import { tr } from 'date-fns/locale';
 import { useToast } from 'react-native-toast-hybrid';
-const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], detailTitle = '附件说明', isFile = true,titleSize=14,titleColor='#666'}) => {
+import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
+const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], detailTitle = '附件说明', isFile = true, titleSize = 14, titleColor = '#666' }) => {
 
     const [selectValue, setSelectedValue] = useState('');
     const [formDatas, setFormDatas] = useState(data)
-    const toast =useToast();
+    const toast = useToast();
     // 选择文件
     const pickDocument = async (setIsPickerVisible) => {
 
         const fileData = await getFile();
-        toast.loading('文件上传中'); 
+        toast.loading('文件上传中');
         if (fileData.status == 'success') {
             let forms = fileData.result.files.map(element => {
 
@@ -37,7 +36,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
 
                 return { formData: formData, file: fileInfo };
             });
-           await fileUploadHandle(forms);
+            await fileUploadHandle(forms);
 
             // fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
             setIsPickerVisible(false)
@@ -86,9 +85,63 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
         onSuccess(forms);
 
     };
+    async function checkCameraPermission(permission) {
+        try {
+
+            const cameraPermission = await RNPermissions.check(permission);
+
+            switch (cameraPermission) {
+                case RESULTS.UNAVAILABLE:
+                    console.log('Camera permission is not available on this device.');
+
+                    break;
+                case RESULTS.DENIED:
+                    console.log('User has explicitly denied access to the camera.');
+                    break;
+                case RESULTS.LIMITED:
+                    console.log('User has limited access to the camera.');
+                    break;
+                case RESULTS.GRANTED:
+                    console.log('User has granted access to the camera.');
+                    break;
+                default:
+                    console.log('Unknown permission status');
+            }
+
+            return cameraPermission === RESULTS.GRANTED;
+        } catch (error) {
+            console.warn('Error occurred while checking camera permission:', error);
+            return false;
+        }
+    }
+
     // 处理选择上传附件后的逻辑
     const handleSelectUploadFile = (value, setIsPickerVisible) => {
         if (value == 'camera') {
+            const permition = Platform.OS == 'ios' ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA
+            checkCameraPermission(permition).then(granted => {
+                console.log("检查权限：", granted)
+                if (!granted) {
+                    // 请求权限
+                    RNPermissions.request(permition).then(result => {
+                        console.log("权限：", result)
+                        // 用户可能在此处更改了权限设置
+                        if (result != 'granted') {
+                            Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '前往', onPress: () => { Linking.openSettings() } }, { text: '取消', onPress: () => { } }])
+                        } else {
+                            // setGranded(true);
+                            // navigation.replace('ScanScreen', { from: pageFrom });
+                        }
+                        // 处理result与上述checkCameraPermission中的switch语句相同
+                        // navigation.replace('ScanScreen', { from: pageFrom });
+                    });
+                } else {
+                    // 
+
+                    // 已经有权限，可以直接调用相机API
+
+                }
+            });
             handleImagePicker('camera', setIsPickerVisible);
             //    requestCameraPermission();
 
@@ -103,7 +156,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
     const handleImagePicker = async (type, setIsPickerVisible) => {
 
         const fileData = await getCameraOrImage(type);
-        
+
         if (fileData.status == 'success') {
             setIsPickerVisible(false)
             toast.loading('文件上传中');
@@ -221,17 +274,17 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
         console.log(formDatas)
     }, [formDatas.length]);
 
-    const [items,setItems]=useState([])
-    useEffect(()=>{
-        if(isFile){
+    const [items, setItems] = useState([])
+    useEffect(() => {
+        if (isFile) {
             setItems([{ label: '选择图库', value: 'imageLibrary' },
             { label: '选择相机', value: 'camera' },
             { label: '选择文件', value: 'file' }])
-        }else{
+        } else {
             setItems([{ label: '选择图库', value: 'imageLibrary' },
             { label: '选择相机', value: 'camera' }])
         }
-    },[])
+    }, [])
     return (
         <View>
             {
@@ -258,7 +311,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                 />
             }
             {
-                type == 'detail' && <View><DetailItem title={detailTitle} detail={''} style={{ fontSize: 16}} titleSize={titleSize} titleColor={titleColor}></DetailItem></View>
+                type == 'detail' && <View><DetailItem title={detailTitle} detail={''} style={{ fontSize: 16 }} titleSize={titleSize} titleColor={titleColor}></DetailItem></View>
             }
 
 
@@ -293,7 +346,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                                     ellipsizeMode="middle">
                                     {item.name}
                                 </Text>
-            
+
                                 {/* {item.size>=(1024*1024)&&<Text style={stylesFile.fileItemMiddleBottom}>
                                     {""+item.size}=={Math.floor(item.size / 1024 / 1024)}M
                                 </Text>}
@@ -328,8 +381,8 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                         }}>
                             <View style={stylesFile.fileItemLeft}>
                                 {/* <Icon source="file" size={60} /> */}
-                                {!(item.indexOf('jpg') > -1 || item.indexOf('png') > -1||item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1|| item.indexOf('JPG') > -1) && <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
-                                {(item.indexOf('jpg') > -1 || item.indexOf('png') > -1||item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1|| item.indexOf('JPG') > -1) && <Image source={{ uri: item }} width={50} height={50} />}
+                                {!(item.indexOf('jpg') > -1 || item.indexOf('png') > -1 || item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1 || item.indexOf('JPG') > -1) && <Text style={{ color: '#FF7E00', fontFamily: "iconfont", fontSize: 40 }} >{'\ue69c'}</Text>}
+                                {(item.indexOf('jpg') > -1 || item.indexOf('png') > -1 || item.indexOf('jpeg') > -1 || item.indexOf('PNG') > -1 || item.indexOf('JPG') > -1) && <Image source={{ uri: item }} width={50} height={50} />}
                             </View>
                             <View style={[stylesFile.fileItemMiddle, { paddingRight: 10, justifyContent: 'center' }]}>
                                 <Text
