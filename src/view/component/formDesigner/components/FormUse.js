@@ -433,11 +433,12 @@ export default FormUse = forwardRef((props, ref) => {
     let formConfigs = JSON.parse(JSON.stringify(formConfig))
     if(formConfigs.fields && formConfigs.fields.length){
       formConfigs.fields.forEach(item=>{
-        
-        if(item.fieldDef.id == defItem.fieldDef.id){
-          formConfigFields.push(JSON.parse(JSON.stringify(defItem)))
-        }else{
-          formConfigFields.push(item)
+        if(item.fieldDef &&defItem.fieldDef){ 
+          if(item.fieldDef.id == defItem.fieldDef.id){
+            formConfigFields.push(JSON.parse(JSON.stringify(defItem)))
+          }else{
+            formConfigFields.push(item)
+          }
         }
       })
     }
