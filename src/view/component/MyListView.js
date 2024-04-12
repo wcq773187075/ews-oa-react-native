@@ -8,6 +8,7 @@ import { debounce } from '../../utils';
 const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post',onListChange=()=>{}}) => {  
     const [data, setData] = useState([]);
     const [loadingMore, setLoadingMore] = useState(false)
+    // var loadingMore =false;
     const [hasMoreData, setHasMoreData] = useState(false)
     const [loading, setLoading] = useState(false);
     const toast = useToast()
@@ -16,18 +17,22 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
         param.page=1        
         console.log('111111111执行了fetchData')
         console.log('load search',param)
+        // setLoadingMore(false)
+       
         fetchData(true)
+       
       }, [param.example,param.query]);
  
-    const loadMoreData = () => {
-        if (hasMoreData) {
-          setLoadingMore(true)
+    const loadMoreData = async() => {
+      console.log("hasMoreData"+hasMoreData+" loadingMore:"+loadingMore)
+        if (hasMoreData&&loadingMore) {
+          // setLoadingMore(true)
          setParam({...param,page:param.page+1})
          param.page=param.page+1
         console.log("loadMoreData",param)
-          fetchData(false);
+          await fetchData(false);
           console.log('22222222221执行了fetchData')
-          setLoadingMore(false)
+          // setLoadingMore(false)
         //   setHasMoreData(false)
         }
       }
@@ -44,8 +49,11 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
       }
    
     const fetchData =async (isFirst) => {
+      // loadingMore=false;
+      setLoadingMore(false);
       console.log('执行了fetchData')
         if (isFirst){
+          param.page=1
           toast.loading('努力加载中'); 
           setData([]);
         }
@@ -74,10 +82,12 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
               setHasMoreData(false)
               setData([]);
             }
+            setLoadingMore(true);
           } else {
             Alert.alert('提示',"信息获取异常")
           }
-       
+          // setLoadingMore(true)
+         console.log("xxxxxx",loadingMore)
       }
 
     const renderLoadMoreView = () => {
@@ -103,7 +113,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     <FlatList
     style={style}
     data={data}
-    extraData={param.query}
+    // extraData={param.query}
     renderItem={renderItem}
     keyExtractor={(item,index)=>JSON.stringify(item)+'-'+index}
     ItemSeparatorComponent={() => {
@@ -112,10 +122,11 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     //下拉刷新
     refreshing={loading}
     onRefresh={() => {debounce(refreshData(),5000);}}
-    // onPress={(item) => onItemPress(item)} // 设置 onPress 属性
+    onPress={(item) => onItemPress(item)} // 设置 onPress 属性
     //上拉加载
     ListFooterComponent={() => renderLoadMoreView()}
     onEndReached={() => {loadMoreData()}}
+    // onEndReachedThreshold={0.9}
   />
   )
 }
