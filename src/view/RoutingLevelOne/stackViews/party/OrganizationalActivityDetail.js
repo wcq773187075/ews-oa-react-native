@@ -87,7 +87,11 @@ const ActivityInfo = (props) => {
         let signed = signs.filter(user => userId === user.userId);
         if (leaved.length == 0 && signed.length == 0) {
           setIfShow(true)
+        }else{
+          setIfShow(false);
         }
+      }else{
+        setIfShow(false);
       }
       obj.signInfo = signs.length + '/' + users.length + '人'
       obj.leaveInfo = leaves.length + '/' + users.length + '人'
