@@ -74,7 +74,6 @@ const UploadFileView = ({
   // 选择文件
   const pickDocument = async setIsPickerVisible => {
     const fileData = await getFile();
-    toast.loading("文件上传中");
     if (fileData.status == 'success') {
       let forms = fileData.result.files.map(element => {
         let fileInfo = {
@@ -93,7 +92,6 @@ const UploadFileView = ({
       
       // fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
       
-      toast.hide();
     }
     // 
   };

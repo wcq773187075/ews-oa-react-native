@@ -20,7 +20,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
     const pickDocument = async (setIsPickerVisible) => {
 
         const fileData = await getFile();
-        toast.loading('文件上传中');
+      
         if (fileData.status == 'success') {
             let forms = fileData.result.files.map(element => {
 
@@ -41,12 +41,13 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
             // fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
             setIsPickerVisible(false)
         }
-        toast.hide();
+       
     };
 
     // 上传文件
     const fileUploadHandle = async (selectDatas) => {
         let forms = [...formDatas]
+        toast.loading("文件上传中");
         for (var i = 0; i < selectDatas.length; i++) {
 
             let item = selectDatas[i];
