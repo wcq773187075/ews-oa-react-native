@@ -227,6 +227,7 @@ const GoodsManage = ({ navigation, route }) => {
             query[0].value = inputValue
             let params = { ...param, query: [...query] }
             setParam(params)
+            paramsRef.current = params;
           }}
         >
         </SearchInput>
@@ -293,7 +294,7 @@ const styles = StyleSheet.create({
   item: {
     backgroundColor: 'white',
     // padding: 20,
-    // height: 90  
+    // height: 90
   },
   title: {
     flex: 1,
