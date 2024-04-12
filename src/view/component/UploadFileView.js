@@ -431,7 +431,7 @@ const stylesFile = StyleSheet.create({
     fileItemLeft: {
         // width: 60,
         // height: 60,
-        paddingLeft: 0,
+        paddingLeft: 10,
         paddingRight: 5
     },
     fileItemMiddle: {
