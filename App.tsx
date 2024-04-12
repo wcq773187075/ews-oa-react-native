@@ -1493,13 +1493,13 @@ function App() {
                     } else if (['请假申请', '销假申请', '补卡申请', '出差申请', '外出申请', '加班申请'].includes(title)) {
                       navigation.navigate('AttendanceManagementTabs')
                     }
-                    else if (title === '资产采购') {
+                    else if (title === '采购申请') {
                       navigation.navigate('AssetPurchaseTabs')
                     } else if (title === '资产处置') {
                       navigation.navigate('AssetsDisposalTabs')
                     } else if (title === '物品领用') {
                       navigation.navigate('GoodSrecieveTabs')
-                    } else if (title === '资产报修') {
+                    } else if (title === '报修申请') {
                       navigation.navigate('AssetRepairTabs')
                     }
                     else if (title === '问题上报') {
