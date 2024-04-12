@@ -52,13 +52,18 @@ const AssetInStore = ({ navigation, route }) => {
 
     if (route.params && route.params.data && route.params.data.userList) {
       let userId, userName = ''
-      console.log(route.params.data.userList)
-      let userListData = route.params.data.userList
-      if (userListData.length > 0) {
-        userId = userListData[0].id
-        userName = userListData[0].title
-        setForm({ ...form, userId: userId, userName: userName, })
-      }
+      console.log('route.params.data.userList.length-----',route.params.data.userList.length)
+      if(route.params.data.userList.length>0){
+        console.log(route.params.data.userList)
+        let userListData = route.params.data.userList
+        if (userListData.length > 0) {
+          userId = userListData[0].id
+          userName = userListData[0].title
+          setForm({ ...form, userId: userId, userName: userName, })
+        }
+      } else{
+        setForm({ ...form, userId: null, userName: null, })
+      }     
     }
     if (route.params && route.params.data && route.params.data.deptList) {
       console.log('route.params.data.deptList', route.params.data.deptList)
@@ -204,7 +209,7 @@ const AssetInStore = ({ navigation, route }) => {
             {isEdit == false ? <ClassWorkUploadSelectItem data={form.status} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
               setForm({ ...form, status: val })
               console.log(val)
-            }} /> : <DetailItem title='盘点前状态' titleSize={15} detailSize={16} detailStyle={{ paddingLeft: 10 }} titleColor='#000' detail={getDictName(dictList['propertyStatus'], form.status)} style={styles.topItemBox}></DetailItem>
+            }} /> : <DetailItem title='资产状态' titleSize={15} detailSize={16} detailStyle={{ paddingLeft: 10 }} titleColor='#000' detail={getDictName(dictList['propertyStatus'], form.status)} style={styles.topItemBox}></DetailItem>
             }
             {requireList.status && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
             <SpliteLine></SpliteLine>

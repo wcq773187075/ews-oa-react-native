@@ -103,18 +103,22 @@ export default function AddressBook({navigation,route}) {
     let selectedUser = callData.find(item=>{
       return item.selected == true
     })
-    if(!selectedUser){
-      Alert.alert('提示','请选择人员');
-      return false
+    // if(!selectedUser){
+    //   Alert.alert('提示','请选择人员');
+      
+    //   return false
+    // }
+    let toRouteUser =[]
+    if(selectedUser){
+      selectedUser.id = selectedUser.id.split("_")[0]
+      toRouteUser = [selectedUser]
     }
-    selectedUser.id = selectedUser.id.split("_")[0]
+    
     navigation.navigate(pageFrom, { 
       to:pageFrom,
       from:'SelectPersonnelCommon',//从哪里来
       data:{
-        userList:[
-          selectedUser
-        ]
+        userList:toRouteUser
       }
      });
 

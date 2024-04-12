@@ -228,7 +228,14 @@ const StoreManageAdd = ({ navigation, route }) => {
             <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>安全库存</Text><Text style={styles.require}>*</Text></View>
             <View style={styles.inputBox}>
               <TextInput style={styles.input} value={JSON.stringify(form.safeInventory)} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
-                setForm({ ...form, safeInventory: Number(val)  })
+                console.log(Boolean(Number(val)))
+                if(Boolean(Number(val))){
+                  setForm({ ...form, safeInventory: Number(val)  })  
+                }else{
+                  setForm({ ...form, safeInventory: 0  })  
+                }
+                
+                              
               }}  ></TextInput>
             </View>
           </View>
