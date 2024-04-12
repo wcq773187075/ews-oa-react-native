@@ -22,25 +22,52 @@ const DutyInformation = () => {
         fetchData(format(now, 'yyyy-MM-dd'));
     }, []);
 
+    const [allData, setAllData] = useState([])
     const fetchData = (time) => {
+        // console.log('请求了---------', time)
         let param = { page: 1, size: 100, query: [{ "operator": "EQ", "fieldName": "dutyDate", "value": time }] }
         // console.log(param);
         apiPost(Api.duty.dutyList, param).then((res) => {
             if (res.data.success) {
                 // console.log(res.data.data.result)
                 let resData = res.data.data.result
-                let dutyList = []
-                let personList = []
-                if(resData.length>0){
-                    if(resData[0].dutyPeriodJson){
-                        dutyList = JSON.parse(resData[0].dutyPeriodJson)
-                    }
-                    if(resData[0].dutyPersonJson){
-                        personList = JSON.parse(resData[0].dutyPersonJson)      
-                    }                      
-                }                          
-                setDataList(dutyList)
-                setDutyPerson(personList)
+                let lastData = []
+
+                let dutyListOne = []
+                let personListOne = []
+                if (resData.length > 0) {
+                    resData.forEach(item => {
+                        dutyListOne = []
+                        personListOne = []
+                        if (item.dutyPeriodJson) {
+                            dutyListOne = JSON.parse(item.dutyPeriodJson)
+                        } else {
+                            dutyListOne = []
+                        }
+                        if (item.dutyPersonJson) {
+                            personListOne = JSON.parse(item.dutyPersonJson)
+                        } else {
+                            personListOne = []
+                        }
+                        let obj = { dutyList: dutyListOne, personList: personListOne }
+                        // console.log('------', obj)
+                        lastData.push(obj)
+                        // lastData=[...lastData,obj]
+
+                    });
+                    // console.log('lastData', JSON.stringify(lastData))
+                    let myAllData = []
+                    lastData.forEach((item, index) => {
+                        item.dutyList.forEach((subItem, subIndex) => {
+                            let obj = { signStart: subItem.signStart, signEnd: subItem.signEnd, personList: item.personList }
+                            myAllData.push(obj)
+                        })
+                    })
+                    // console.log('myAllData:--------------', JSON.stringify(myAllData))
+                    setAllData([...myAllData])                             
+                }
+                // setDataList(dutyList)
+                // setDutyPerson(personList)
             } else {
                 Alert.alert('提示', res.data.msg);
             }
@@ -72,36 +99,32 @@ const DutyInformation = () => {
                 }}
                 onWeekChanged={(start, end) => {
                     // Alert.alert('周',format(start.toLocaleString(),'yyyy-MM-dd')+"~"+JSON.stringify(end))
-
-
                 }}
             />
             <ScrollView>
-
                 <View style={[styles.container]}>
                     {
-                        dataList.length>0?dataList.map((item, index) => {
-                            return (<View key={index}>
-                                <View style={{ backgroundColor: 'white' }}>
-
-                                    <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
-                                        {/* color: item.status!='已完成'?'#FF7E00':'#007EFF' */}
-                                        <Text style={[styles.icon, { color: '#007EFF', }]} >{'\ue605'}</Text>
-                                        <Text style={{ color: '#7b7b7b', fontSize: 14 }}>值班信息{index + 1}  {item.signStart}-{item.signEnd}</Text>
+                        allData.length > 0 ? allData.map((listItem, listIndex) => {
+                            return (
+                                <View key={listIndex}>
+                                    <View style={{ backgroundColor: 'white' }}>
+                                        <View style={{ flexDirection: "row", alignItems: 'center', height: 45 }}>
+                                            <Text style={[styles.icon, { color: '#007EFF' }]} >{'\ue605'}</Text>
+                                            <Text style={{ color: '#7b7b7b', fontSize: 14 }}>值班信息{listIndex+1}    {listItem.signStart}-{listItem.signEnd}</Text>
+                                        </View>
+                                        <View style={styles.contentBox}>
+                                            {
+                                                listItem.personList.length > 0 ? listItem.personList.map((personItem, personKey) => {
+                                                    return (<Text style={[styles.content]} key={personKey}>{personItem.name}</Text>)
+                                                }):<Text>暂无值班人员</Text>
+                                            }
+                                        </View>
+                                        <SpliteLine style={styles.line} />
                                     </View>
-
-                                    <View style={styles.contentBox}>
-                                        {
-                                            dutyPerson.length>0 && dutyPerson.map((personItem,personKey) => {
-                                                return <Text style={[styles.content]}  key={personKey}>{personItem.name}</Text>
-                                            })
-                                        }
-                                    </View>
-                                    <SpliteLine style={styles.line} />
                                 </View>
+                            )
 
-                            </View>)
-                        }):<NoData></NoData>
+                        }) : <NoData></NoData>
                     }
 
                 </View>
@@ -150,6 +173,6 @@ const styles = StyleSheet.create({
     content: {
         color: "#000",
         fontSize: 16,
-        marginLeft:30
+        marginLeft: 30
     }
 })
