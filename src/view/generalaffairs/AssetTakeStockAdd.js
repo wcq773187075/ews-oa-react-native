@@ -9,6 +9,8 @@ import SpliteLine from '../component/SpliteLine'
 import { getDictValueList, getDictName } from '../../request/api/dict'
 import Toast from 'react-native-toast-hybrid'
 import { el } from 'date-fns/locale'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import FormSelectItem from '../component/FormSelectItem'
 
 
 
@@ -166,7 +168,7 @@ const AssetTakeStockAdd = ({ navigation, route }) => {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView edges={['bottom']} style={styles.container}>
       <ScrollView style={styles.content}>
         <View style={styles.topBox}>
           <View style={styles.selectBox}>
@@ -207,14 +209,10 @@ const AssetTakeStockAdd = ({ navigation, route }) => {
           }} />
           {requireList.checkStatus && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
           <SpliteLine></SpliteLine>
-          <View style={styles.inputItemBox}>
-            <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>使用数量</Text><Text style={styles.require}>*</Text></View>
-            <View style={styles.inputBox}>
-              <TextInput style={styles.input} value={form.checkNum} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
-                setForm({ ...form, checkNum: parseInt(val) })
-              }} ></TextInput>
-            </View>
-          </View>
+          
+          <FormSelectItem spliteLine={false} require={false} label={"使用数量"} placeholder={'请填写'} data={form.checkNum}  type={"text"} onChangeText={(val) => {
+                  setForm({ ...form, checkNum: val })
+                }}></FormSelectItem>
           {requireList.checkNum && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
           <SpliteLine></SpliteLine>
           <ClassWorkUploadSelectItem data={form.afterStatus} items={dictList['propertyStatus']} label='状态更新' type='select' require={true} onChange={(val) => {
@@ -227,7 +225,7 @@ const AssetTakeStockAdd = ({ navigation, route }) => {
       <View style={styles.controlBox}>
         <TouchableOpacity onPress={() => { toSubmit() }}><Text style={styles.controlText}>提交</Text></TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   )
 }
 

@@ -9,6 +9,8 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/
 import { apiGet, apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
 import Toast from 'react-native-toast-hybrid'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import FormSelectItem from '../component/FormSelectItem'
 
 const AssetInStore = ({ navigation, route }) => {
   const [dictList, setDictList] = useState([]);
@@ -139,44 +141,29 @@ const AssetInStore = ({ navigation, route }) => {
 
 
   return (
-    <View style={{ flex: 1 }}>
+    <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <ScrollView style={styles.container}>
         <View style={styles.listBox}>
           <View style={styles.itemBox}>
-            <View style={styles.inputItemBox}>
-              <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>资产名称</Text><Text style={styles.require}>*</Text></View>
-              <View style={styles.inputBox}>
-                <TextInput style={styles.input} value={form.name} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
+            <FormSelectItem spliteLine={true} require={true} label={"资产名称"} placeholder={'请填写'} data={form.name}  type={"text"} onChangeText={(val) => {
                   setForm({ ...form, name: val })
-                }}  ></TextInput>
-              </View>
-            </View>
+                }}></FormSelectItem>
             {requireList.name && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-            <SpliteLine></SpliteLine>
-            <View style={styles.inputItemBox}>
-              <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>资产编号</Text><Text style={styles.require}>*</Text></View>
-              <View style={styles.inputBox}>
-                <TextInput style={styles.input} value={form.number} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
+
+            <FormSelectItem spliteLine={true} require={true} label={"资产编号"} placeholder={'请填写'} data={form.number}  type={"text"} onChangeText={(val) => {
                   setForm({ ...form, number: val })
-                }} ></TextInput>
-              </View>
-            </View>
+                }}></FormSelectItem>
             {requireList.number && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-            <SpliteLine></SpliteLine>
-            <View style={styles.inputItemBox}>
-              <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>资产型号</Text></View>
-              <View style={styles.inputBox}>
-                <TextInput style={styles.input} value={form.model} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
+
+            <FormSelectItem spliteLine={true} require={false} label={"资产型号"} placeholder={'请填写'} data={form.model}  type={"text"} onChangeText={(val) => {
                   setForm({ ...form, model: val })
-                }} ></TextInput>
-              </View>
-            </View>
-            <SpliteLine></SpliteLine>
+                }}></FormSelectItem>
+
             <ClassWorkUploadSelectItem data={form.type} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyType']} placeholder="请选择" label='资产类别' type='select' require={true} onChange={(val) => {
               setForm({ ...form, type: val })
             }} />
             {requireList.type && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-            <SpliteLine></SpliteLine>
+            <SpliteLine style={{marginHorizontal:15}} ></SpliteLine>
             <TouchableOpacity style={[styles.userNameBox, { paddingRight: 10, paddingVertical: 13 }]} onPress={() => {
               navigation.navigate('SelectDepartmentCommon', {
                 from: 'AssetInStore',
@@ -186,41 +173,34 @@ const AssetInStore = ({ navigation, route }) => {
                 <Text style={{ fontSize: 16, color: '#333' }}>使用科室</Text>
                 <Text style={styles.require}>*</Text>
               </View>
-              {form.deptName ? (<Text style={{ flex: 1, paddingLeft: 50, fontSize: 16, color: '#333' }}>{form.deptName}</Text>) :
-                (<Text style={{ flex: 1, paddingLeft: 50, fontSize: 16, color: '#bbb' }}>{"请选择"}</Text>)}
+              {form.deptName ? (<Text style={{ flex: 1, paddingLeft: 46, fontSize: 16, color: '#333' }}>{form.deptName}</Text>) :
+                (<Text style={{ flex: 1, paddingLeft: 46, fontSize: 16, color: '#ccc' }}>{"请选择"}</Text>)}
               <Text style={{ fontFamily: "iconfont", fontSize: 20, color: '#999' }} >{'\ue6ea'}</Text>
             </TouchableOpacity>
             {requireList.deptName && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-            <SpliteLine></SpliteLine>
+            <SpliteLine style={{marginHorizontal:15}} ></SpliteLine>
             <TouchableOpacity style={[styles.userNameBox, { paddingVertical: 3 }]} onPress={() => {
               navigation.navigate('SelectPersonnelCommon', {
                 from: 'AssetInStore',
               });
             }}>
-              <DetailItem title='使用人' detailStyle={{ paddingLeft: 13 }} placeholder='请选择' detail={form.userName} titleSize={16} detailSize={16} titleColor={'#333'} detailColor={'#101010'}></DetailItem>
+              <DetailItem title='使用人' detailStyle={{ paddingLeft: 13}} placeholder='请选择' detail={form.userName} titleSize={16} detailSize={16} titleColor={'#333'} detailColor={'#101010'}></DetailItem>
               <Text style={{ fontFamily: "iconfont", fontSize: 20, color: '#999' }} >{'\ue6ea'}</Text>
             </TouchableOpacity>
-            <SpliteLine></SpliteLine>
-            <View style={styles.inputItemBox}>
-              <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>入库数量</Text><Text style={styles.require}>*</Text></View>
-              <View style={styles.inputBox}>
-                <TextInput style={styles.input} value={form.count} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
+            <SpliteLine style={{marginHorizontal:15}} ></SpliteLine>
+
+            <FormSelectItem spliteLine={true} require={false} label={"入库数量"} placeholder={'请填写'} data={form.count}  type={"text"} onChangeText={(val) => {
                   setForm({ ...form, count: val })
-                }} ></TextInput>
-              </View>
-            </View>
+                }}></FormSelectItem>
+
             {requireList.count && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-            <SpliteLine></SpliteLine>
-            <View style={styles.inputItemBox}>
-              <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>计数单位</Text><Text style={styles.require}>*</Text></View>
-              <View style={styles.inputBox}>
-                <TextInput style={styles.input} value={form.unit} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
+  
+            <FormSelectItem spliteLine={true} require={false} label={"计数单位"} placeholder={'请填写'} data={form.unit}  type={"text"} onChangeText={(val) => {
                   setForm({ ...form, unit: val })
-                }} ></TextInput>
-              </View>
-            </View>
+                }}></FormSelectItem>
+
             {requireList.unit && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-            <SpliteLine></SpliteLine>
+
             {isEdit == false ? <ClassWorkUploadSelectItem data={form.status} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
               setForm({ ...form, status: val })
               console.log(val)
@@ -272,7 +252,7 @@ const AssetInStore = ({ navigation, route }) => {
         <TouchableOpacity onPress={() => { navigation.goBack() }}><Text style={styles.controlText}>取消</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => { toSubmit() }}><Text style={styles.controlText}>保存</Text></TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   )
 }
 
