@@ -699,7 +699,7 @@ const initSelectOptions = async fieldDef => {
 
         {/* <TouchableOpacity onPress={()=>{console.log(form);}}><Text>打印</Text></TouchableOpacity> */}
         <DetailItem title={'开始时间'} detail={form.startTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
-        <DetailItem title={'开始时间'} detail={form.endTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+        <DetailItem title={'结束时间'} detail={form.endTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
         <DetailItem title={'范围时长'} detail={form.duration +'天'}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
       </View>
     )
