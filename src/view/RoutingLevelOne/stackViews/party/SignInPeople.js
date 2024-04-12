@@ -9,7 +9,7 @@ const Item = ({ title }) => {
 
         <View style={{flexDirection:'row', justifyContent:'space-between', flex:1}}>
           <Text style={[styles.label]}>{title.title}</Text>
-          <Text style={{ paddingRight:10, fontSize: 16, color: '#DE7171' }}>{title.status==='sign'?'已签到':(title.status==='leave'?'已请假':'')}</Text>
+          <Text style={{ paddingRight:10, fontSize: 16, color: title.status==='sign'?'#20B805':'#DE7171' }}>{title.status==='sign'?'已签到':(title.status==='leave'?'已请假':'')}</Text>
         </View>
       </View>
     </View>

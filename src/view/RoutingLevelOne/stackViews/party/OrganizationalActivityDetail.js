@@ -34,6 +34,7 @@ const ActivityInfo = (props) => {
     setUserInfo(myUserInfo)
     // userId = myUserInfo.id
     setUserId(myUserInfo.id)
+    requestInfo(myUserInfo.id);
   }
   useEffect(() => {
     if (props.route.params && props.route.params.data && props.route.params.data.value) {
@@ -60,18 +61,21 @@ const ActivityInfo = (props) => {
   }
   useEffect(() => {
     navigation.setOptions({ title: props.route.params.classify === 'volunteer' ? '志愿服务详情' : '组织活动详情' });
-    getDict();
-    getUserInfo();
-    requestInfo();
+    if(!ifShow){
+      getDict();
+      getUserInfo();
+    }
+
   }, [ifShow])
-  const requestInfo = () => {
+  const requestInfo = (userId) => {
     const url = (type === 'volunteer') ? Api.party.volunteerDetail : Api.party.orglifeDetail;
     apiGet(url + activityId).then((res) => {
       const obj = res.data.data;
+      if(res.data.success){
       // obj.htmlContent = {
       //     html:JSON.stringify(obj.detail)
       // }
-      console.log(obj)
+      console.log("====================")
       let users = [];
       users = obj.userIds;
       let leaves = users.filter(user => 'leave' === user.status)
@@ -83,9 +87,12 @@ const ActivityInfo = (props) => {
       const currentDate = new Date();
       const signEndTime = new Date(obj.signEndTime)
       if (currentDate < signEndTime) {
+        console.log(signs)
+        console.log(userId)
         let leaved = leaves.filter(user => userId === user.userId);
         let signed = signs.filter(user => userId === user.userId);
-        if (leaved.length == 0 && signed.length == 0) {
+        console.log(signed)
+        if (leaved.length == 0 && signed.length == 0&&users.length>0) {
           setIfShow(true)
         }else{
           setIfShow(false);
@@ -108,6 +115,7 @@ const ActivityInfo = (props) => {
       }
       obj.startEnd = obj.signStartTime+"至"+obj.signEndTime;
       setResultData(obj);
+    }
     })
   }
   // 传入路由名称，跳转
@@ -195,7 +203,7 @@ const ActivityInfo = (props) => {
             <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
           </TouchableOpacity>)}
           <SpliteLine />
-          <View><DetailItem title='签到类型' detail={resultData.signTypeName}></DetailItem></View>
+          <View><DetailItem title='签到类型' detail={getDictName(dictList['party_activity_sign_type'], resultData.signType)}></DetailItem></View>
           <SpliteLine />
           <View><DetailItem title='签到时间' detail={resultData.startEnd}></DetailItem></View>
           <SpliteLine />
@@ -213,6 +221,7 @@ const ActivityInfo = (props) => {
             </View>
           </View> : null
         }
+        <View style={{height:50}}></View>
       </ScrollView>
 
       {ifShow && (<SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
