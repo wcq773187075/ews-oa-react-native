@@ -304,7 +304,7 @@ const FormUseItem = ({
                     paddingLeft: 15,
                   }}>
                   <Text style={{color: '#000', flex: 1, fontSize: 16}}>
-                    {data ? data : '已禁用'}
+                    {data ? data : '无'}
                   </Text>
                 </View>
               ) : (
