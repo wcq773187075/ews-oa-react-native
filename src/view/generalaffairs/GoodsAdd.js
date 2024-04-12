@@ -8,6 +8,8 @@ import SpliteLine from '../component/SpliteLine'
 import ClassWorkUploadSelectItem from '../moralEdu/component/ClassWorkUploadSelectItem'
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict'
 import DetailItem from '../component/DetailItem'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import FormSelectItem from '../component/FormSelectItem'
 
 const StoreManageAdd = ({ navigation, route }) => {
   const [dictList, setDictList] = useState([]);
@@ -179,52 +181,47 @@ const StoreManageAdd = ({ navigation, route }) => {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <SafeAreaView edges={['bottom']}  style={{ flex: 1 }}>
       <ScrollView style={styles.container}>
         <View style={styles.listBox}>
-          <View style={styles.inputItemBox}>
+          {/* <View style={styles.inputItemBox}>
             <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>物品编号</Text><Text style={styles.require}>*</Text></View>
             <View style={styles.inputBox}>
               <TextInput style={styles.input} value={form.goodsNo} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
                 setForm({ ...form, goodsNo: val })
               }}  ></TextInput>
             </View>
-          </View>
+          </View> */}
+          <FormSelectItem spliteLine={true} require={true} label={"物品编号"} placeholder={'请填写'} data={form.goodsNo}  type={"text"} onChangeText={(val) => {
+                  setForm({ ...form, goodsNo: val })
+                }}></FormSelectItem>
           {requireList.goodsNo && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-          <SpliteLine></SpliteLine>
-          <View style={styles.inputItemBox}>
-            <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>物品名称</Text><Text style={styles.require}>*</Text></View>
-            <View style={styles.inputBox}>
-              <TextInput style={styles.input} value={form.goodsName} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
-                setForm({ ...form, goodsName: val })
-              }}  ></TextInput>
-            </View>
-          </View>
+
+          <FormSelectItem spliteLine={true} require={true} label={"物品名称"} placeholder={'请填写'} data={form.goodsName}  type={"text"} onChangeText={(val) => {
+                  setForm({ ...form, goodsName: val })
+                }}></FormSelectItem>
           {requireList.goodsName && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-          <SpliteLine></SpliteLine>
-          <View style={styles.inputItemBox}>
-            <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>物品规格</Text><Text style={styles.require}>*</Text></View>
-            <View style={styles.inputBox}>
-              <TextInput style={styles.input} value={form.goodsSpecs} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
-                setForm({ ...form, goodsSpecs: val })
-              }}  ></TextInput>
-            </View>
-          </View>
+          
+          <FormSelectItem spliteLine={true} require={true} label={"物品规格"} placeholder={'请填写'} data={form.goodsSpecs}  type={"text"} onChangeText={(val) => {
+                  setForm({ ...form, goodsSpecs: val })
+                }}></FormSelectItem>
           {requireList.goodsSpecs && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-          <SpliteLine></SpliteLine>          
+       
           <ClassWorkUploadSelectItem data={form.goodsType} selectStyle={{ paddingLeft: 18 }} items={dictList['goodsType']} label='物品分类' type='select' require={true} onChange={(val) => {
             setForm({ ...form, goodsType: val })
             console.log(val)
           }} />
           {requireList.goodsType && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-          <SpliteLine></SpliteLine>
+          <SpliteLine style={{marginHorizontal:15}} ></SpliteLine>
+
           <ClassWorkUploadSelectItem data={form.warehouseIds} selectStyle={{ paddingLeft: 18 }} items={warehouseCombo} label='存放仓库' type='select' require={true} onChange={(val) => {
             setForm({ ...form, warehouseIds: [val] })
             console.log(val)
           }} />
           {requireList.warehouseIds && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-          <SpliteLine></SpliteLine>
-          <View style={styles.inputItemBox}>
+          <SpliteLine style={{marginHorizontal:15}} ></SpliteLine>
+
+          {/* <View style={styles.inputItemBox}>
             <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>安全库存</Text><Text style={styles.require}>*</Text></View>
             <View style={styles.inputBox}>
               <TextInput style={styles.input} value={JSON.stringify(form.safeInventory)} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
@@ -233,31 +230,41 @@ const StoreManageAdd = ({ navigation, route }) => {
                   setForm({ ...form, safeInventory: Number(val)  })  
                 }else{
                   setForm({ ...form, safeInventory: 0  })  
-                }
-                
-                              
+                }                               
               }}  ></TextInput>
             </View>
-          </View>
+          </View> */}
+
+          <FormSelectItem spliteLine={true} require={true} label={"安全库存"} placeholder={'请填写'} data={JSON.stringify(form.safeInventory)}  type={"text"} onChangeText={(val) => {
+                   console.log(Boolean(Number(val)))
+                   if(Boolean(Number(val))){
+                     setForm({ ...form, safeInventory: Number(val)  })  
+                   }else{
+                     setForm({ ...form, safeInventory: 0  })  
+                   }    
+                }}></FormSelectItem>
           {requireList.safeInventory && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-          <SpliteLine></SpliteLine>
-          <View style={styles.inputItemBox}>
+          {/* <SpliteLine></SpliteLine> */}
+
+          {/* <View style={styles.inputItemBox}>
             <View style={styles.inputTitleBox}><Text style={styles.inputTitle}>单位</Text><Text style={styles.require}>*</Text></View>
             <View style={styles.inputBox}>
               <TextInput style={styles.input} value={form.unit} placeholder='请填写' placeholderTextColor={"#ccc"} multiline={true} onChangeText={(val) => {
                 setForm({ ...form, unit: val })
               }}  ></TextInput>
             </View>
-          </View>
+          </View> */}
+          <FormSelectItem spliteLine={true} require={true} label={"       单位"} placeholder={'请填写'} data={form.unit}  type={"text"} onChangeText={(val) => {
+                  setForm({ ...form, unit: val })
+                }}></FormSelectItem>
           {requireList.unit && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
-          <SpliteLine></SpliteLine>
         </View>
       </ScrollView>
       <View style={styles.controlBox}>
         <TouchableOpacity onPress={() => { navigation.goBack() }}><Text style={styles.controlText}>取消</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => { toSubmit() }}><Text style={styles.controlText}>保存</Text></TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   )
 }
 
