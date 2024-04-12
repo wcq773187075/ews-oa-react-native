@@ -355,7 +355,7 @@ export default function ApplyInfo({navigation, route}) {
       formData = data.formData;
       taskFormId = data.taskFormId;
       formDataTask = data.formDataTask;
-      if (!formData) {
+      if (!formDataTask) {
         return false;
       }
     }
@@ -371,7 +371,7 @@ export default function ApplyInfo({navigation, route}) {
     }
 
     let params = {
-      comment: passOpinion,
+      comment: passOpinion,//默认是同意的
       taskId: taskId || undefined,
       variables: {
         ...processDetail.processVars,
@@ -392,7 +392,10 @@ export default function ApplyInfo({navigation, route}) {
     }
 
     let params = await getParams()
-    params.comment = passOpinion
+    if(params == false){
+      return false
+    }
+
     toast.loading("数据提交中");
     apiPost(Api.applyFlow.complate, [params]).then(res => {
       toast.hide();
@@ -431,6 +434,9 @@ export default function ApplyInfo({navigation, route}) {
       setCancelOpinionTip(false);
 
       let params = await getParams()
+      if(params == false){
+        return false
+      }
       params.comment = cancelOpinion
 
       toast.loading("数据提交中");
@@ -471,6 +477,9 @@ export default function ApplyInfo({navigation, route}) {
 
     
       let params = await getParams()
+      if(params == false){
+        return false
+      }
       params.taskId = undefined
       params.instanceId = detail.instanceId
       params.comment = revokeOpinion
