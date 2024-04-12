@@ -102,6 +102,7 @@ const ActivityInfo = (props) => {
           obj.signTypeName = signNames[0].name;
         }
       }
+      obj.startEnd = obj.signStartTime+"至"+obj.signEndTime;
       setResultData(obj);
     })
   }
@@ -157,9 +158,7 @@ const ActivityInfo = (props) => {
         <View style={[styles.container, { paddingLeft: 10, paddingRight: 10 }]}>
           <DetailItem title='活动类型' detail={getDictName(dictList['partyLeaveType'], resultData.type)}></DetailItem>
           <SpliteLine />
-          <DetailItem title='开始时间' detail={resultData.activeDate}></DetailItem>
-          <SpliteLine />
-          <DetailItem title='结束时间' detail={resultData.endDate}></DetailItem>
+          <DetailItem title='活动时间' detail={resultData.activeDate}></DetailItem>
         </View>
         <View style={[styles.container, { paddingRight: 10, paddingLeft: 10 }]}>
           <Text style={styles.texts}>活动详情</Text>
@@ -178,7 +177,8 @@ const ActivityInfo = (props) => {
           {signInfoList.length == 0 ? (<View style={styles.studentBox}>
             <DetailItem title='签到人员' detail={resultData.signInfo} ></DetailItem>
 
-          </View>) : (<TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
+          </View>) : (
+          <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
             <DetailItem title='签到人员' detail={resultData.signInfo} ></DetailItem>
             <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
           </TouchableOpacity>)}
@@ -193,7 +193,7 @@ const ActivityInfo = (props) => {
           <SpliteLine />
           <View><DetailItem title='签到类型' detail={resultData.signTypeName}></DetailItem></View>
           <SpliteLine />
-          <View><DetailItem title='签到时间' detail={resultData.signEndTime}></DetailItem></View>
+          <View><DetailItem title='签到时间' detail={resultData.startEnd}></DetailItem></View>
           <SpliteLine />
           {resultData.signTypeName === '围栏签到' && (<View><DetailItem title='签到地点' detail={resultData.positionName}></DetailItem></View>)}
           {/* <TouchableOpacity style={styles.studentBox} >

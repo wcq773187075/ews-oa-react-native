@@ -76,7 +76,7 @@ const TechActivityDetail = (props) => {
           if (signNames) {
             obj.signTypeName = signNames[0].name;
           }
-          obj.startEnd = obj.signStartTime + '到' + obj.signEndTime
+          obj.startEnd = obj.signStartTime + '至' + obj.signEndTime
           obj.signPeopleCount = obj.signedCount + "/" + (obj.signedCount + obj.noSignCount) + "人";
           setResultData(obj);
         })
