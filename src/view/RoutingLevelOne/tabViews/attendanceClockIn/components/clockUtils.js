@@ -114,15 +114,23 @@ const getPosition = async () => {
       };
 
       const geo_error = error => {
-        if (error.PERMISSION_DENIED == 1) {
-          Toast.error('定位失败，请到系统设置中进行定位授权');
-        }
-        Geolocation.requestAuthorization();
+        console.log('获取经纬度失败--clockin', error);
+          if(error.code==1){
+            console.log("定位失败，请到系统设置中进行授权")
+            // Alert.alert("提示" ,"定位失败，请重新定位或授权")
+            Geolocation.requestAuthorization();
+          }
+          if(error.code==3){
+           getPosition();
+          }
+          if(error.code==2){
+            Alert.alert("提示" ,"定位失败，请打开系统定位")
+           }
         resolve();
       };
       Geolocation.getCurrentPosition(geo_success, geo_error, {
-        timeout: 10000,
-        maximumAge: 1000,
+        timeout: 15000,
+        maximumAge: 15000,
         distanceFilter: 5,
       });
     });

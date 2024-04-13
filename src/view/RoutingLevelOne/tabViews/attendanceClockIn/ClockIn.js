@@ -27,6 +27,7 @@ import {
   isWithinInterval,
 } from 'date-fns';
 import Storage from '../../../../Storage';
+import { tr } from 'date-fns/locale';
 
 const currentTypeOptions = {
   in: '上班打卡',
@@ -450,6 +451,10 @@ export default function ClockIn({navigation}) {
   // 是否可以打卡(在打卡范围内)
   const [isInRange, setIsInRange] = useState(false);
   useEffect(() => {
+    console.log("xxxxx")
+    Geolocation.requestAuthorization(()=>{},(error)=>{
+      console.log("gggggg",error)
+    });
     computedCanClock();
   }, [clockInfo]);
 
@@ -740,17 +745,25 @@ export default function ClockIn({navigation}) {
 
         const geo_error = error => {
           console.log('获取经纬度失败--clockin', error);
-          if(error.PERMISSION_DENIED==1){
+          if(error.code==1){
             console.log("定位失败，请到系统设置中进行授权")
-            Alert.alert("提示" ,"定位失败，请到系统设置中进行定位授权")
+            // Alert.alert("提示" ,"定位失败，请重新定位或授权")
+            Geolocation.requestAuthorization();
           }
-          Geolocation.requestAuthorization();
+          if(error.code==3){
+           getPosition();
+          }
+          if(error.code==2){
+            Alert.alert("提示" ,"定位失败，请打开系统定位")
+           }
+          
           resolve();
         };
         Geolocation.getCurrentPosition(geo_success, geo_error, {
-          timeout: 10000,
-          maximumAge: 1000,
+          timeout: 15000,
+          maximumAge: 15000,
           distanceFilter: 5,
+          // enableHighAccuracy:true 
         });
       });
     }
