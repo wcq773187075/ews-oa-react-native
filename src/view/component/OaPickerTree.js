@@ -29,50 +29,59 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
     return null;
   };
 
-    useEffect(()=>{
+    // 当数据变化是，设置回显值
+    const setShowValue = ()=>{
         if(value){
-          setPickerColor('#101010');
-          if(disabled == true){
-            setPickerColor("#101010")
-          }
-          if(items&&items.length>0){
-            // 当单选的时候，获取
-            if(type == 'Select'){
-
-                if(hasMultiple == true){
-                    if(JSON.parse(value).length){
-                        let result =[]
-                        JSON.parse(value).forEach(item=>{
-                            let data = findNodeById(item,treeData)
-                            if(data){
-                                result.push(data.name)
-                            }
-                        })
-                        setPickerContent(result.join(','));
-
-                    }
-                }else{
-                    let data = findNodeById(value,treeData);
-                    if(data){
-                        setPickerContent(data.name);
-                    }
-                }
-                
-                
-            }else if(type == 'SelectTree'){
-                let data
-
-                data= findNodeById(value,treeData);
-                if(data){
-                    setPickerContent(data.name);
-                }
+            setPickerColor('#101010');
+            if(disabled == true){
+              setPickerColor("#101010")
             }
-            
+            if(items&&items.length>0){
+              // 当单选的时候，获取
+              if(type == 'Select'){
+  
+                  if(hasMultiple == true){
+                      if(JSON.parse(value).length){
+                          let result =[]
+                          JSON.parse(value).forEach(item=>{
+                              let data = findNodeById(item,treeData)
+                              if(data){
+                                  result.push(data.name)
+                              }
+                          })
+                  console.log('treeData',treeData)
+                  console.log('result',result)
+  
+                          setPickerContent(result.join(','));
+  
+                      }
+  
+                  }else{
+                      let data = findNodeById(value,treeData);
+                      if(data){
+                          setPickerContent(data.name);
+                      }
+                  }
+                  
+                  
+              }else if(type == 'SelectTree'){
+                  let data
+  
+                  data= findNodeById(value,treeData);
+                  if(data){
+                      setPickerContent(data.name);
+                  }
+              }
+              
+            }
+          }else{
+              setPickerContent(placeholder);
+              setPickerColor("#ccc")
           }
-        }else{
-            setPickerContent(placeholder);
-            setPickerColor("#ccc")
-        }
+    }
+
+    useEffect(()=>{
+        setShowValue()
     },[value,items]);
 
     const treeViewRef = useRef(null);
@@ -115,6 +124,9 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
 
 
     const [treeData,setTreeData] = useState([])
+    useEffect(()=>{
+        setShowValue()
+    },[treeData])
 
     // 给父节点的id添加前缀
     function addPrefixToParentNode(treeData) {
@@ -174,6 +186,9 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
   
     return (
         <View style={{flexDirection: 'column',flex:isFlex?1:0}}>
+            {/* <TouchableOpacity onPress={()=>{
+                console.log('pickerContent',pickerContent);
+            }}><Text>打印</Text></TouchableOpacity> */}
             <TouchableOpacity style={{ paddingVertical: 10,flexDirection:showRightIcon?'row':'column',alignItems:'center' }} onPress={() => {
                 if(disabled == true){
                 }else{
@@ -214,11 +229,9 @@ const OaPickerTree = ({ placeholder, items, onChangeText = () => {},position='ce
                                     placeholder='搜索'
                                     style={{ height: 40, borderColor: 'gray', borderWidth: 1,marginHorizontal:10,marginTop:5,borderRadius:5 }}
                                     onChangeText={text => {
-                                        console.log(text);
                                         triggerSearch(text)
                                     }}
-                                    value={value}
-                                    />
+                                     />
                                 </View>
                                 <ScrollView style={{height:300}}>
                                 
