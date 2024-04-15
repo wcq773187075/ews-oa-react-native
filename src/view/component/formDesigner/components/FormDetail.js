@@ -674,11 +674,18 @@ const initSelectOptions = async fieldDef => {
         let formStartTime = ''
         let formEndTime = ''
 
+        let typeDate = {
+          '1': '上午',
+          '2': '下午',
+        };
+
         if(startTime){
-          formStartTime = getFormatChinese('startTime',startTime)
+          formStartTime = startTime.substring(0, 10) + ' ' + (typeDate[startHalf] || '')
+          // formStartTime = getFormatChinese('startTime',startTime.substring(0, 10))
         }
         if(endTime){
-          formEndTime = getFormatChinese('endTime',endTime)
+          // formEndTime = getFormatChinese('endTime',endTime.substring(0, 10))
+          formEndTime = endTime.substring(0, 10) + ' ' + (typeDate[endHalf] || '')
         }
 
         setForm({
