@@ -71,14 +71,16 @@ const DateRangeJsonStr = ({
       };
 
       // 1、开始时间
-      formData.startTime = getFormatTime('startTime', form.startTime);
+      formData.startTime = form.startTime.substring(0, 10);
       formData.startHalf = typeDate[form.startTime.slice(-2)];
 
       // 2、结束时间
-      formData.endTime = getFormatTime('endTime', form.endTime);
+      formData.endTime = form.endTime.substring(0, 10);
       formData.endHalf = typeDate[form.endTime.slice(-2)];
       // 3、时间范围
       formData.duration = form.duration;
+      console.log('form.startTime',form.startTime);
+      console.log('formData',formData);
       onConfirm(JSON.stringify(formData))
     }
   }, [form]);
