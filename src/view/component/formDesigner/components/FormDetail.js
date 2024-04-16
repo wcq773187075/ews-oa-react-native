@@ -713,17 +713,28 @@ const initSelectOptions = async fieldDef => {
   }
 
   const TableDetail = ({field})=>{
-    const [rowItem,setRowItem] = useState({})
+    const [rowItem,setRowItem] = useState({})// {propertyName:'资产名称'} 回显用 => {propertyName:{label:'资产名称',type:'Uploader'}}
     const [tableData,setTableData] = useState([])
-    const [keys,setKeys] = useState([])
+    // [{
+    //   "uid": "WN3D0Wpi",
+    //   "propertyName": "[\"https://oaapidev.ewsoftware.cn/upload/oaapidev/2024-04-16/Screenshot_20240415_201023_com.dragon.read%281%29.jpg\"]"
+    // }, {
+    //   "uid": "WFeblADY",
+    //   "propertyName": "[\"https://oaapidev.ewsoftware.cn/upload/oaapidev/2024-04-16/Screenshot_20240414_135401_com.dragon.read.jpg\"]"
+    // }]
+    const [keys,setKeys] = useState([])// ['propertyName'] 回显用
     useEffect(()=>{
-      // {propertyName:'资产名称'}
+      // {propertyName:'资产名称'} => {propertyName:{label:'资产名称',type:'Uploader'}}
       let fieldNameTitle = {}
       // ['propertyName']
       let keys = []
       if(field.children && field.children.length){
         field.children.forEach(item=>{
-          fieldNameTitle[item.fieldDef.name] = item.fieldDef.title
+          // fieldNameTitle[item.fieldDef.name] = item.fieldDef.title
+          fieldNameTitle[item.fieldDef.name] = {
+            label:item.fieldDef.title,
+            type:item.fieldDef.fieldType.type,
+          }
           keys.push(item.fieldDef.name)
         })
       }
@@ -732,7 +743,7 @@ const initSelectOptions = async fieldDef => {
       //  "[{\"uid\":\"dJIJvNkk\",\"propertyName\":\"10\",\"propertyModel\":\"11\",\"count\":\"12\",\"unit\":\"13\"}]"
       if(field.value && JSON.parse(field.value).length){
         const data = JSON.parse(field.value)
-        // 在这里处理选择框回显
+        // 在这里处理选择框回显 start
         // 1、先拿到选择框和字段和options
         // [{name:'Select8853088138667',options:[{name:'事假',value:'1'}]}]
         const selectNameOptions = []
@@ -757,6 +768,8 @@ const initSelectOptions = async fieldDef => {
           })
 
         })
+        // 在这里处理选择框回显 end
+
 
         setTableData(data)
       }
@@ -808,16 +821,28 @@ const initSelectOptions = async fieldDef => {
     }
 
     return (
-      <View style={{marginBottom:10}}>
+      <View style={{}}>
 
 
         {
           tableData.map((item,index)=>{
             return <View key={index}>
+              {/* <TouchableOpacity onPress={()=>{
+                console.log('tableData',JSON.stringify(tableData));
+              }}><Text>打印</Text></TouchableOpacity> */}
             <View style={{backgroundColor:'#f6f9ff',padding:6}}><Text style={{color:'#007cf6'}}>{field.fieldDef.title + (index + 1)}</Text></View>
             {
               keys.map((itemC,indexC)=>{
-                return <DetailItem title={rowItem[itemC]} key={indexC} detail={item[itemC]?String(item[itemC]):''} detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+                if(rowItem[itemC].type == 'Uploader'){
+                  return <UploadFileView
+                  type="detail"
+                  detailTitle={rowItem[itemC].label}
+                  data={getFileUrl(item[itemC])}></UploadFileView>
+                }
+                else{
+                  return <DetailItem title={rowItem[itemC].label} key={indexC} detail={item[itemC]?String(item[itemC]):''} detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+
+                }
               })
             }
             </View>
