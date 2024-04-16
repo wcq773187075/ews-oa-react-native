@@ -44,13 +44,14 @@ const TechActivityDetail = (props) => {
     setUserInfo(myUserInfo)
     // userId = myUserInfo.id
     setUserId(myUserInfo.id)
+    requestInfo(myUserInfo.id);
   }
   
   useEffect(() => {
     getUserInfo();
-    requestInfo();
   }, [ifShow])
-  const requestInfo = () => {
+  const requestInfo = (id) => {
+    console.log("----------------")
     const url = Api.edu.activityDetail;
     apiGet(Api.edu.signType).then(result => {
       if (result.data.success) {
@@ -64,7 +65,7 @@ const TechActivityDetail = (props) => {
           const currentDate = new Date();
           const signEndTime = new Date(obj.signEndTime)
           if (currentDate < signEndTime) {
-            let signed = signs.filter(user => userId === user.personId);
+            let signed = signs.filter(user => id === user.personId);
             if (signed.length == 0) {
               setIfShow(true)
             }
