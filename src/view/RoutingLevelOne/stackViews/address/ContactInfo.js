@@ -40,7 +40,7 @@ export default function ContactInfo({ navigation, route }) {
         })
     }
     // 所用到的字典
-    const [dictList, setDictList] = useState([]);
+    const [dictList, setDictList] = useState({});
     const getDict = async () => {
         //职位、人员类型、性别、 民族、党务职位
         const dicts = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
@@ -130,7 +130,7 @@ export default function ContactInfo({ navigation, route }) {
     useEffect(() => {
         // console.log('获取到的用户id:', route.params.id)
         console.log(dictList)
-        if(dictList['position']&&dictList['position'].length>0){
+        if(dictList['position']){
             getUserInfo(route.params.id)
             getTags(route.params.id)
         }
