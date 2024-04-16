@@ -209,7 +209,7 @@ export default function Home({ navigation, route }) {
     return notifee.onForegroundEvent(({ type, detail }) => {
       switch (type) {
         case EventType.DISMISSED:
-          navigation.navigate('Home');
+          navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
           console.log('User dismissed notification', detail.notification);
           break;
         case EventType.PRESS:

@@ -129,8 +129,12 @@ export default function ContactInfo({ navigation, route }) {
     }, [])
     useEffect(() => {
         // console.log('获取到的用户id:', route.params.id)
-        getUserInfo(route.params.id)
-        getTags(route.params.id)
+        console.log(dictList)
+        if(dictList['position']&&dictList['position'].length>0){
+            getUserInfo(route.params.id)
+            getTags(route.params.id)
+        }
+        
     }, [dictList])
 
 

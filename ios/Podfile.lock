@@ -952,7 +952,9 @@ PODS:
     - React-Core
   - react-native-document-picker (9.1.0):
     - React-Core
-  - react-native-geolocation (3.1.0):
+  - react-native-geolocation (3.2.1):
+    - glog
+    - RCT-Folly (= 2022.05.16.00)
     - React-Core
   - react-native-image-picker (7.1.0):
     - glog
@@ -1502,7 +1504,7 @@ SPEC CHECKSUMS:
   React-Mapbuffer: 9ee041e1d7be96da6d76a251f92e72b711c651d6
   react-native-date-picker: 90d1d60802a20085125657940b944f2bb4e5c113
   react-native-document-picker: b4f4a23b73f864ce17965b284c0757648993805b
-  react-native-geolocation: ef66fb798d96284c6043f0b16c15d9d1d4955db4
+  react-native-geolocation: 0ac6e11c1097d61b3836ab570c48c2bebb052604
   react-native-image-picker: 6c51359eca7a7df9f07e297218c25696eb9da976
   react-native-pager-view: d81ab2060b9caf57ca8c3a0d57467ff407cdb825
   react-native-render-html: 984dfe2294163d04bf5fe25d7c9f122e60e05ebe
