@@ -33,7 +33,7 @@ const Approval = ({ route, navigation}) => {
           </View>
         </View>
         <View style={styles.view}>
-          <Text style={styles.word}>申请类型：{typeName}</Text>
+          <Text style={styles.word}>申请类型：{getDictName(dictList[dictName], title.processVars.applyType)?getDictName(dictList[dictName], title.processVars.applyType):typeName}</Text>
           <View style={styles.content}>
             <Text style={styles.word}>申请时间：{title.created}</Text>
             <Text style={{ fontSize: 14, color: color.stateColor }}>{getDictName(dictList['flowStatus'], title.processVars.flowStatus)}</Text>
@@ -137,9 +137,10 @@ const Approval = ({ route, navigation}) => {
         <OaPicker placeholder='紧急程度' items={dictWithLabel(dictList['urgencyDegree'])} onChangeText={text => {
           setParam({ ...param, example: { ...param.example, urgencyDegree: text } })
         }}></OaPicker>
-        
-       <OaPicker placeholder='事项类型' items={dictWithLabel(dictList[dictName])} disabled={dictList[dictName]?dictList[dictName].length==0:true} onChangeText={text => {
-          setParam({ ...param, example: { ...param.example, category: text } })
+{/*         
+        disabled={dictList[dictName]?dictList[dictName].length==0:true} */}
+       <OaPicker placeholder='事项类型' items={dictWithLabel(dictList[dictName])} disabled={true} onChangeText={text => {
+          setParam({ ...param, example: { ...param.example, applyType: text } })
         }}></OaPicker>
       </View>
       {url != '' && <MyListView
