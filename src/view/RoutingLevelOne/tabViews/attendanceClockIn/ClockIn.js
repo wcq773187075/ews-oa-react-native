@@ -345,7 +345,6 @@ getAttendanceInfo();
         />
       </View>
     );
-    console.log("first")
   }else{
     
   }
@@ -451,7 +450,6 @@ export default function ClockIn({navigation}) {
   // 是否可以打卡(在打卡范围内)
   const [isInRange, setIsInRange] = useState(false);
   useEffect(() => {
-    console.log("xxxxx")
     Geolocation.requestAuthorization(()=>{},(error)=>{
       console.log("gggggg",error)
     });
@@ -473,8 +471,6 @@ export default function ClockIn({navigation}) {
       longitude: lonLat.longitude, //经度
       latitude: lonLat.latitude, //维度
     };
-    console.log('打卡请求参数', params);
-
     const res = await ToClock(params);
     if (res.data.success) {
       // Alert.alert('提示', '打卡成功');
@@ -577,7 +573,6 @@ export default function ClockIn({navigation}) {
      let currentClockMap=[];
      if(clockTimeList&&clockTimeList.length>0){
       currentClockMap=clockTimeList.filter(it=>it.time==currentClockTime);
-      console.log(currentClockMap)
      }
     if(currentClockMap.length>0&&currentClockMap[0].realTime){
       setClockInfo({...res.data.data,currentType:currentClockMap[0].clockName=='上班'?'upComplate':'downComplate',currentRealTime:currentClockMap[0].realTime});
@@ -616,7 +611,6 @@ export default function ClockIn({navigation}) {
           ) * 1000
         ).toFixed(0);
 
-        console.log(`两地之间的距离大约为 ${distanceLocal} m`);
 
         if (distanceLocal < 5000) {
           if (distanceLocal <= clockInfo.attendanceClockInList[i].distance) {
@@ -729,7 +723,6 @@ export default function ClockIn({navigation}) {
             let locations = distanceLocation.data.locations.split(',');
 
             if (locations.length == 2) {
-              console.log('获取到了经纬度22');
               setLonLat({
                 longitude: locations[0],
                 latitude: locations[1],
@@ -746,9 +739,8 @@ export default function ClockIn({navigation}) {
         const geo_error = error => {
           console.log('获取经纬度失败--clockin', error);
           if(error.code==1){
-            console.log("定位失败，请到系统设置中进行授权")
             // Alert.alert("提示" ,"定位失败，请重新定位或授权")
-            Geolocation.requestAuthorization();
+            // Geolocation.requestAuthorization();
           }
           if(error.code==3){
            getPosition();
@@ -830,8 +822,9 @@ export default function ClockIn({navigation}) {
   /**
    * 初始化页面
    */
-  const [countInit, setCountInit] = useState(0);
+  let countInit = 0;
   const initPage = async () => {
+    console.log(999999);
     var now = new Date();
     // 更新进入页面的时间
     setPageEntryTime(now);
@@ -855,7 +848,7 @@ export default function ClockIn({navigation}) {
         if (now.getTime() - countInit > 1000 * 5) {
           initPage();
         }
-        setCountInit(now.getTime());
+        countInit = now.getTime()
       }
     }
   };
