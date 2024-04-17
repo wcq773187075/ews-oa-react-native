@@ -194,13 +194,13 @@ const AssetInStore = ({ navigation, route }) => {
             </TouchableOpacity>
             <SpliteLine style={{marginHorizontal:15}} ></SpliteLine>
 
-            <FormSelectItem spliteLine={true} require={false} label={"入库数量"} placeholder={'请填写'} data={form.count}  type={"text"} onChangeText={(val) => {
+            <FormSelectItem spliteLine={true} require={true} label={"入库数量"} placeholder={'请填写'} data={form.count}  type={"text"} onChangeText={(val) => {
                   setForm({ ...form, count: val })
                 }}></FormSelectItem>
 
             {requireList.count && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
   
-            <FormSelectItem spliteLine={true} require={false} label={"计数单位"} placeholder={'请填写'} data={form.unit}  type={"text"} onChangeText={(val) => {
+            <FormSelectItem spliteLine={true} require={true} label={"计数单位"} placeholder={'请填写'} data={form.unit}  type={"text"} onChangeText={(val) => {
                   setForm({ ...form, unit: val })
                 }}></FormSelectItem>
 
