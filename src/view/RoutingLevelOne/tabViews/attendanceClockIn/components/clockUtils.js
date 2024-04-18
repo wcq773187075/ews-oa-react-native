@@ -1,6 +1,10 @@
 import Toast from 'react-native-toast-hybrid';
 import {getTodayAttendanceInfo,ToClock} from '../../../../../request/api/attendanceClockIn';
 import axios from 'react-native-axios';
+import {
+  parse,
+  isWithinInterval,
+} from 'date-fns';
 
 /**
  * 获取今日考勤信息
@@ -53,8 +57,6 @@ const fetchClock = async (lonLat,clockInfo) => {
     longitude: lonLat.longitude, //经度
     latitude: lonLat.latitude, //维度
   };
-  console.log('打卡请求参数', params);
-
   const res = await ToClock(params);
   if (res.data.success) {
     isClockSuccess = true
@@ -151,8 +153,53 @@ const addLeadingZero = number => {
   return number < 10 ? `0${number}` : number;
 };
 
+// 判断当前时间段是否可以打卡
+const handleIsCanClock = (clockTimeList)=>{
+  // 3、如果当前时间不在任何一个打卡区间内，则展示不可打卡
+  //   const time = '15:43:20';
+  //    const range = '06:00-09:00';
+  // 判断time是否在range时间范围内
+  const getIsWithinRange = (time, range) => {
+    // 将字符串拆分为开始时间和结束时间，并转换为Date对象
+    const [start, end] = range.split('-');
+    const startTime = parse(start, 'HH:mm', new Date());
+    const endTime = parse(end, 'HH:mm', new Date());
+
+    // 将时间字符串转换为Date对象
+    const currentTime = parse(time, 'HH:mm:ss', new Date());
+
+    // 创建时间范围的区间对象
+    const interval = {start: startTime, end: endTime};
+
+    // 判断当前时间是否在时间范围内
+    const isWithinRange = isWithinInterval(currentTime, interval);
+    return isWithinRange;
+  };
+  let isWithinRange = true; //默认是不在区间范围里的,展示不可打卡
+  const currentTime = formatDate(new Date());
+  if (clockTimeList && clockTimeList.length && currentTime) {
+    // 只要当前时间在任何一个时间区间内，则设为true
+    isWithinRange = clockTimeList.some(item => {
+      return getIsWithinRange(currentTime, item.time);
+    });
+  }
+
+
+
+  return isWithinRange
+}
+
 export const autoClock = async (fn) => {
+  console.log('执行了打卡');
   const clockInfo = await getAttendanceInfo();
+  // 先判断是否可以打卡
+  
+  const isCanClock = handleIsCanClock(clockInfo.clockTimeList)
+  if(!isCanClock){
+    console.log('当前不能打卡');
+    return false
+  }
+
   let isClockSuccess = false
   isClockSuccess =await toHandleClock(clockInfo);
 
