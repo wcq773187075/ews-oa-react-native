@@ -180,6 +180,9 @@ const handleIsCanClock = (clockTimeList)=>{
   if (clockTimeList && clockTimeList.length && currentTime) {
     // 只要当前时间在任何一个时间区间内，则设为true
     isWithinRange = clockTimeList.some(item => {
+      if(item.realTime){
+        return false;
+      }
       return getIsWithinRange(currentTime, item.time);
     });
   }

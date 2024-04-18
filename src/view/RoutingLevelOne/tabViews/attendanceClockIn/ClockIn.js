@@ -474,6 +474,7 @@ export default function ClockIn({navigation}) {
     const res = await ToClock(params);
     if (res.data.success) {
       // Alert.alert('提示', '打卡成功');
+      Toast.info("打卡成功");
       // toggleClockPage();
       getAttendanceInfo();
     } else {
