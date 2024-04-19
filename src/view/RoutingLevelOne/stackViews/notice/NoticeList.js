@@ -156,6 +156,7 @@ const styles = StyleSheet.create({
     },
     separator: {
         marginLeft: 20,
+        height:1,
         marginRight: 20
     },
     search: {
