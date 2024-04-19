@@ -99,7 +99,7 @@ export default function ReportDetail({ route }) {
               {/* <View style={stylesPeopleItem.icon}>
                 <Text style={stylesPeopleItem.iconContent}>U</Text>
               </View> */}
-               <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
+               <Surname name={item.name} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
               <Text
                 style={stylesPeopleItem.name}
                 numberOfLines={1}
