@@ -41,7 +41,7 @@ const Item = ({ title }) => {
                     }</Text>
                 </View>
                 <View style={styles.content}>
-                    <Text numberOfLines={1} ellipsizeMode='tail'> {nextTemplateName}工作总结：{
+                    <Text numberOfLines={1} ellipsizeMode='tail'> {nextTemplateName}工作计划：{
                         title.workPlan ? title.workPlan : '--'
                     }</Text>
                 </View>
