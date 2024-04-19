@@ -7,11 +7,13 @@ import { getDictName, getDictValueList } from '../../request/api/dict'
 import { apiGet } from '../../request/http'
 import Api from '../../request/api/Api'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useToast } from 'react-native-toast-hybrid'
 
 const ClassWorkDetail = ({ route }) => {
 
-  const [data, setData] = useState({ checkDate: '2024-01-01', gradeClass: [] });
+  const [data, setData] = useState({ checkDate: '',points:'', gradeClass: [] });
   const [dictList, setDictList] = useState([]);
+  const toast = useToast();
   const getDict = async () => {
     const dicts = await getDictValueList(['classCheckType'])
     setDictList(dicts['classCheckType']);
@@ -19,17 +21,20 @@ const ClassWorkDetail = ({ route }) => {
   useEffect(() => {
     // console.log('You ddd :', route.params);
     // setData(route.params.item);
-
+toast.loading('数据加载中');
     getDict()
 
     console.log(Api.moralEdu.classCheckDetail + route.params.id)
 
     apiGet(Api.moralEdu.classCheckDetail + route.params.id).then((res) => {
+      toast.hide();
       if (res.data.success) {
         setData(res.data.data);
       } else {
         Alert.alert("信息获取异常"+res.data.msg)
       }
+    }).catch(e=>{
+      toast.hide();
     })
 
   }, []);
@@ -45,7 +50,7 @@ const ClassWorkDetail = ({ route }) => {
 
         <View style={styles.items}>
           <DetailItem title='检查类型' detail={getDictName(dictList, data.checkType)} />
-          <DetailItem title='检查时间' detail={format(data.checkDate, 'yyyy-MM-dd HH:mm')} />
+          {data.checkDate&&<DetailItem title='检查时间' detail={format(data.checkDate, 'yyyy-MM-dd HH:mm')} />}
           <DetailItem title='检查内容' detail={data.checkContent} />
           <DetailItem title='检查结果' detail={data.checkResult} />
           <DetailItem title='获取积分' detail={data.points + ''} />

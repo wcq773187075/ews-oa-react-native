@@ -6,6 +6,7 @@ import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
 import { Image } from 'react-native-animatable'
 import NoData from '../../component/NoData'
+import { useToast } from 'react-native-toast-hybrid'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -14,15 +15,18 @@ export const getSurname = (str) => {
 export default function AddressBook({ navigation }) {
   const [parentId, setParentId] = useState('')
   const [name, setName] = useState('')
+  const toast = useToast();
   const getAlllist = () => {
+    toast.loading("数据加载中");
     apiGet(Api.addressTel.list + '?parentId=' + parentId).then(res => {
+      toast.hide();
       if (res.data.success) {
         console.log('通讯录：', JSON.stringify(res.data.data))
         setCallData(res.data.data)
       } else {
         Alert.alert('提示',res.data.msg)
       }
-    })
+    }).then(e=>{toast.hide();})
   }
   useEffect(() => {
     getAlllist()

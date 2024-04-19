@@ -122,10 +122,10 @@ const ActivityInfo = (props) => {
   const navigationGo = (path, id) => {
     if (path) {
       if (path === 'SignInPeople') {
-        if (resultData.signs.length === 0) {
-          Toast.error("暂无签到人员")
-          return
-        }
+        // if (resultData.signs.length === 0) {
+        //   Toast.error("暂无签到人员")
+        //   return
+        // }
         props.navigation.navigate(path, { users: resultData.allUsers, signInfo: resultData.signInfo });
       }
       if (path === 'LeavePeople') {
@@ -186,14 +186,11 @@ const ActivityInfo = (props) => {
         <Text style={styles.title}>活动设置</Text>
 
         <View style={[styles.container, { paddingLeft: 10, paddingRight: 10 }]}>
-          {signInfoList.length == 0 ? (<View style={styles.studentBox}>
-            <DetailItem title='签到人员' detail={resultData.signInfo} ></DetailItem>
-
-          </View>) : (
+   
           <TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
             <DetailItem title='签到人员' detail={resultData.signInfo} ></DetailItem>
             <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
-          </TouchableOpacity>)}
+          </TouchableOpacity>
           <SpliteLine />
           {leaveInfoList.length == 0 ? (<View style={styles.studentBox}>
             <DetailItem title='请假人员' detail={resultData.leaveInfo} ></DetailItem>

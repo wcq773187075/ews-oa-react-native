@@ -8,7 +8,7 @@ import { getDictName, getDictValueList } from '../../request/api/dict';
 import SearchInput from '../component/SearchInput';
 import MyListView from '../component/MyListView';
 
-const ClassCheckList = ({ navigation }) => {
+const ClassCheckList = ({ navigation,route}) => {
 
   const [dictList, setDictList] = useState([]);
   const getDict = async () => {
@@ -24,17 +24,14 @@ const ClassCheckList = ({ navigation }) => {
   const [param, setParam] = useState(paramObj)
 
 
-  useFocusEffect(
-    React.useCallback(() => {
+  useEffect(()=>{
       // setPage(1);
       getDict();
       console.log('-----')
       // fetchData(true);
       setParam({...paramRef.current,example:{id:null}})
       // 返回一个清理函数，这里不需要所以返回空函数
-      return () => { };
-    }, []), // 依赖项数组为空，表示只在聚焦时执行一次
-  );
+    }, [route.params]);
   const Item = ({ title }) => {
     return (
       <View style={styles.item}>

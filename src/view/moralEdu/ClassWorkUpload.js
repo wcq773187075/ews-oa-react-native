@@ -42,7 +42,7 @@ const ClassWorkUpload = ({route,navigation}) => {
                         // Alert.alert('提示','提交成功');
                         Toast.info('提交成功');
                         // Toast.loading("xx");
-                        navigation.navigate('ClassCheckList');
+                        navigation.navigate('ClassCheckList',{type:"upload"});
     
                     }else{
                         Alert.alert('提示',res.data.msg);
