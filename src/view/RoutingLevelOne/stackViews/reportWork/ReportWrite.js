@@ -248,9 +248,9 @@ export default function ReportWrite({ navigation, route }) {
                     <View style={styles.userList}>
                         {
                             userList && userList.map(item => {
-                                return <View style={stylesPeopleItem.container} key={item.id}>
+                                return <View style={stylesPeopleItem.container} key={item.name}>
                                   
-                                    <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
+                                    <Surname name={item.name} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
                                     {/* <View style={stylesPeopleItem.icon}>
                                         <Text style={stylesPeopleItem.iconContent}>U</Text>                                    
                                     </View> */}
