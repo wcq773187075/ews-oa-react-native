@@ -787,6 +787,7 @@ export default function ApplyInfo({navigation, route}) {
                   <FormUse
                     ref={DynamicComponentRef}
                     formConfig={dynamicComponentData}
+                    processVars={processDetail.processVars}
                   />
                 ) : (
                   <FormDetail
