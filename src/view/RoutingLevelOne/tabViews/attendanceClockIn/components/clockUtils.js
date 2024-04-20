@@ -159,6 +159,9 @@ const handleIsCanClock = (clockTimeList)=>{
   //   const time = '15:43:20';
   //    const range = '06:00-09:00';
   // 判断time是否在range时间范围内
+  if(!clockTimeList||clockTimeList.length==0){
+return false;
+  }
   const getIsWithinRange = (time, range) => {
     // 将字符串拆分为开始时间和结束时间，并转换为Date对象
     const [start, end] = range.split('-');
