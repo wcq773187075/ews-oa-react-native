@@ -1,5 +1,5 @@
 // 通用流程申请详情
-import Toast, { useToast } from 'react-native-toast-hybrid';
+import Toast, {useToast} from 'react-native-toast-hybrid';
 
 import {
   Text,
@@ -29,7 +29,7 @@ import {debounce} from '../../../utils';
 import FormDetail from '../../component/formDesigner/components/FormDetail';
 import FormUse from '../../component/formDesigner/components/FormUse';
 import {formLink} from '../../../request/api/approvalProcess';
-import DetailItem from '../../component/formDesigner/components/DetailItem'
+import DetailItem from '../../component/formDesigner/components/DetailItem';
 import SpliteLine from '../../component/SpliteLine';
 
 // 姓
@@ -43,7 +43,7 @@ export default function ApplyInfo({navigation, route}) {
   // 打印print 拒绝refuse 同意agree 再次发起initiateAgain 撤销revoke 催办urging
   const [showBtns, setShowBtns] = useState([]);
 
-  const toast =useToast();
+  const toast = useToast();
   // 用户ID
   // 获取用户信息
   Storage.get('userInfo').then(userInfoDetail => {
@@ -343,7 +343,7 @@ export default function ApplyInfo({navigation, route}) {
     return {formData, processFormId, formDataTask};
   };
 
-  const getParams = async()=>{
+  const getParams = async () => {
     let formData = {};
     let formDataTask = {};
     let processFormId = processDetail.processFormId;
@@ -371,7 +371,7 @@ export default function ApplyInfo({navigation, route}) {
     }
 
     let params = {
-      comment: passOpinion,//默认是同意的
+      comment: passOpinion, //默认是同意的
       taskId: taskId || undefined,
       variables: {
         ...processDetail.processVars,
@@ -381,8 +381,8 @@ export default function ApplyInfo({navigation, route}) {
       taskVariables: {...formDataTask, taskFormId: taskFormId},
     };
 
-    return params
-  }
+    return params;
+  };
 
   // 确认同意
   const toAgree = async () => {
@@ -391,24 +391,23 @@ export default function ApplyInfo({navigation, route}) {
       return false;
     }
 
-    let params = await getParams()
-    if(params == false){
-      return false
+    let params = await getParams();
+    if (params == false) {
+      return false;
     }
 
-    toast.loading("数据提交中");
+    toast.loading('数据提交中');
     apiPost(Api.applyFlow.complate, [params]).then(res => {
       toast.hide();
       if (res.data.success) {
-        
         Toast.info('操作成功');
         if (Platform.OS == 'android') {
           setModalPassVisible(false);
-          navigation.navigate((backPath), {time: new Date().getTime()});
+          navigation.navigate(backPath, {time: new Date().getTime()});
         } else {
           setTimeout(() => {
             setModalPassVisible(false);
-            navigation.navigate((backPath), {time: new Date().getTime()});
+            navigation.navigate(backPath, {time: new Date().getTime()});
           }, 500);
         }
       } else {
@@ -433,16 +432,16 @@ export default function ApplyInfo({navigation, route}) {
     if (cancelOpinion) {
       setCancelOpinionTip(false);
 
-      let params = await getParams()
-      if(params == false){
-        return false
+      let params = await getParams();
+      if (params == false) {
+        return false;
       }
-      params.comment = cancelOpinion
+      params.comment = cancelOpinion;
 
-      toast.loading("数据提交中");
+      toast.loading('数据提交中');
       apiPost(Api.applyFlow.reject, [params]).then(res => {
-         toast.hide();
-        if (res.data.success) { 
+        toast.hide();
+        if (res.data.success) {
           Toast.info('操作成功');
           setModalCancelVisible(false);
           navigation.navigate(backPath, {time: new Date().getTime()});
@@ -475,24 +474,22 @@ export default function ApplyInfo({navigation, route}) {
         return false;
       }
 
-    
-      let params = await getParams()
-      if(params == false){
-        return false
+      let params = await getParams();
+      if (params == false) {
+        return false;
       }
-      params.taskId = undefined
-      params.instanceId = detail.instanceId
-      params.comment = revokeOpinion
+      params.taskId = undefined;
+      params.instanceId = detail.instanceId;
+      params.comment = revokeOpinion;
 
-      toast.loading("数据提交中");
+      toast.loading('数据提交中');
       apiPost(Api.applyFlow.revoke, params).then(res => {
         toast.hide();
         if (res.data.success) {
-         setModalRevokeVisible(false);
-         
+          setModalRevokeVisible(false);
+
           Toast.info('操作成功');
           // navigation.navigate(backPath);
-          
 
           initPage();
         } else {
@@ -530,7 +527,7 @@ export default function ApplyInfo({navigation, route}) {
 
   // 催办
   const handleUrging = async () => {
-    toast.loading("数据提交中")
+    toast.loading('数据提交中');
     const res = await apiGet('flow/processInstance/urgentTask/' + id);
     toast.hide();
     if (res.data.success) {
@@ -577,7 +574,6 @@ export default function ApplyInfo({navigation, route}) {
     apiGet(url).then(async res => {
       if (res.data.success) {
         let processDetail = res.data.data;
-        console.log('processDetail',JSON.stringify(processDetail))
         processDetail.processVars.initName = initName;
         processDetail.processVars.initDept = initDept;
         try {
@@ -681,75 +677,74 @@ export default function ApplyInfo({navigation, route}) {
     setNameOne(getSurname(detail.initiatorName));
   }, [detail]);
 
-  /**
-   * 选择人员返回页面时，获取人员数据
-   */
-  // useEffect(() => {
-
-  //     // 页面初始化
-  //     init();
-  // }, [route.params]);
-
-  const HistoryTaskFormCom = ({historyTaskForm ,processVars})=>{
-
-    const [formInfoHandle,setFormInfoHandle] = useState({
+  const HistoryTaskFormCom = ({historyTaskForm, processVars}) => {
+    const [formInfoHandle, setFormInfoHandle] = useState({
       infoData: {},
       isShow: false,
-    })
+    });
 
-    const [handleUser,setHandleUser] = useState('')
+    const [handleUser, setHandleUser] = useState('');
 
-    const getInfoData =async () => {
-      if(historyTaskForm){
-        setHandleUser(historyTaskForm.assignee.user.name+'('+historyTaskForm.handlingTime+')')
+    const getInfoData = async () => {
+      if (historyTaskForm) {
+        setHandleUser(
+          historyTaskForm.assignee.user.name +
+            '(' +
+            historyTaskForm.handlingTime +
+            ')',
+        );
       }
-      const res = await dynamicFromInfo(undefined, historyTaskForm.taskFormId)
+      const res = await dynamicFromInfo(undefined, historyTaskForm.taskFormId);
       if (res.data.success) {
-          setFormInfoHandle({
-            ...formInfoHandle,
-            infoData:res.data.data,
-            isShow:true
-          })
-      }else {
-          Toast.error(res.data.msg);
+        setFormInfoHandle({
+          ...formInfoHandle,
+          infoData: res.data.data,
+          isShow: true,
+        });
+      } else {
+        Toast.error(res.data.msg);
 
-          setFormInfoHandle({
-            ...formInfoHandle,
-            isShow:false
-          })
+        setFormInfoHandle({
+          ...formInfoHandle,
+          isShow: false,
+        });
       }
-  }
-  useEffect(()=>{
-    getInfoData()
-  },[historyTaskForm])
+    };
+    useEffect(() => {
+      getInfoData();
+    }, [historyTaskForm]);
 
-    return (<View>
-            {/* <TouchableOpacity onPress={()=>{console.log(JSON.stringify(formInfoHandle));}}><Text>打印</Text></TouchableOpacity> */}
-
-      {/* 处理人 */}
-      <View style={{
-        paddingHorizontal: 15,
-        backgroundColor: '#fff',}}>
-        <DetailItem detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}} title={'处理人'} detail={String(handleUser)}></DetailItem>
-        {/* <Text style={{marginLeft:15}}>处理人{historyTaskForm.assignee.user.name+'('+historyTaskForm.handlingTime+')'}</Text> */}
+    return (
+      <View>
+        {/* 处理人 */}
+        <View
+          style={{
+            paddingHorizontal: 15,
+            backgroundColor: '#fff',
+          }}>
+          <DetailItem
+            detailSize={15}
+            style={{marginVertical: 8}}
+            otherTitleStyle={{marginRight: 18, fontSize: 15, color: '#888'}}
+            title={'处理人'}
+            detail={String(handleUser)}></DetailItem>
+        </View>
+        {/* 内容 */}
+        {formInfoHandle.isShow ? (
+          <View>
+            <FormDetail
+              formConfig={formInfoHandle.infoData}
+              processVars={processVars}></FormDetail>
+            <SpliteLine></SpliteLine>
+          </View>
+        ) : null}
       </View>
-      {/* 内容 */}
-      {formInfoHandle.isShow?<View>
-        <FormDetail
-        formConfig={formInfoHandle.infoData}
-        processVars={processVars}></FormDetail>
-                  <SpliteLine></SpliteLine>
-
-      </View>:null}
-      
-
-    </View>)
-  }
+    );
+  };
 
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
-        {/* <Text>{getSurname(detail.initiatorName)}</Text> */}
         <View>
           <View style={styles.topBox}>
             {detail.initiatorAvatar ? (
@@ -775,7 +770,7 @@ export default function ApplyInfo({navigation, route}) {
             {/* 动态组件 */}
             <View
               style={{
-                height:10 ,
+                height: 10,
                 backgroundColor: '#f2f2f2',
               }}></View>
 
@@ -797,24 +792,28 @@ export default function ApplyInfo({navigation, route}) {
               </View>
             ) : null}
             {/* 处理记录 */}
-            <View style={{backgroundColor:'white',marginTop:10}}>
-                  {(processDetail.historyTaskForms&&processDetail.historyTaskForms.length)?(<View>
-                  <Text  style={{color:'black',fontSize:16,padding:10}}>处理记录</Text>
+            <View style={{backgroundColor: 'white', marginTop: 10}}>
+              {processDetail.historyTaskForms &&
+              processDetail.historyTaskForms.length ? (
+                <View>
+                  <Text style={{color: 'black', fontSize: 16, padding: 10}}>
+                    处理记录
+                  </Text>
                   <SpliteLine></SpliteLine>
-                  {
-                    processDetail.historyTaskForms.map((historyTaskForm, idx)=>{
+                  {processDetail.historyTaskForms.map(
+                    (historyTaskForm, idx) => {
                       return (
                         <HistoryTaskFormCom
-                        key={idx}
-                        historyTaskForm={historyTaskForm}
-                        processVars={processDetail.processVars}
-                      ></HistoryTaskFormCom>
-                      )
-                    })
-                  }
-                  
-                  </View>):null}
-
+                          key={idx}
+                          historyTaskForm={historyTaskForm}
+                          processVars={
+                            processDetail.processVars
+                          }></HistoryTaskFormCom>
+                      );
+                    },
+                  )}
+                </View>
+              ) : null}
             </View>
 
             {/* 第二个动态组件 */}
@@ -838,13 +837,6 @@ export default function ApplyInfo({navigation, route}) {
                 )}
               </View>
             ) : null}
-            {/* {processDetail.processVars && processDetail.processVars.files && (
-              <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
-                <UploadFileView
-                  type="detail"
-                  data={processDetail.processVars.files}></UploadFileView>
-              </View>
-            )} */}
           </View>
           <View style={styles.applyFlow}>
             <Text style={styles.applyFlowTitle}>审批流程</Text>
@@ -1152,7 +1144,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 23,
     backgroundColor: '#fff',
     display: 'flex',
-    // flex:1,
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
@@ -1186,11 +1177,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   detailBox: {
-    // backgroundColor: '#fff',
-    // minHeight: 375,
-    // marginVertical: 10,
-    // paddingVertical: 10,
-    // paddingHorizontal: 15,
   },
   detailItem: {
     flex: 1,
@@ -1214,8 +1200,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: 14,
     paddingVertical: 15,
-    marginTop: 10,
-    // marginBottom:80
   },
   applyFlowTitle: {
     fontSize: 14,
@@ -1233,9 +1217,6 @@ const styles = StyleSheet.create({
     elevation: 5,
     shadowOffset: -1,
     shadowOpacity: 0.1,
-
-    // borderTopWidth: 1,
-    // borderTopColor: '#aaaaaa'
   },
   editBtn: {},
   editBtnFontNo: {
@@ -1257,11 +1238,6 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   centeredView: {
-    // position: 'absolute',
-    // bottom: 0,
-    // left: 2,
-    // right: 2,
-    // zIndex: 2,
     flex: 1,
   },
   modalView: {
@@ -1273,7 +1249,6 @@ const styles = StyleSheet.create({
     borderColor: '#eeeeee',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    // padding: 35,
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {
@@ -1337,10 +1312,6 @@ const styles = StyleSheet.create({
 
 const styleSubmitButton = StyleSheet.create({
   container: {
-    // position: 'absolute',
-    // bottom: 0,
-    // left: 0,
-    // right: 0,
     backgroundColor: 'white',
     shadowColor: 'black',
     shadowOffset: {

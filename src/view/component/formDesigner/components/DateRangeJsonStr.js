@@ -10,14 +10,9 @@ import {
 import {format} from 'date-fns';
 import MyDateHalfPicker from './MyDateHalfPicker';
 import SpliteLine from '../../SpliteLine';
-import {getDifferenceDay, getFormatTime} from '../../../../utils';
+import {getDifferenceDay} from '../../../../utils';
 
-const DateRangeJsonStr = ({
-  value,
-  placeholder,
-  onConfirm,
-  format,
-}) => {
+const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
   const [form, setForm] = useState({
     startTime: '', //2024-03-25 下午
     endTime: '',
@@ -33,21 +28,24 @@ const DateRangeJsonStr = ({
         '1': '上午',
         '2': '下午',
       };
-    if(startTime && endTime && String(duration) && startHalf &&endHalf){
-      let formStartTime = startTime.substring(0, 10) +' ' +typeDate[startHalf]
-      let formEndTime = endTime.substring(0, 10) +' '+typeDate[endHalf]
+      if (startTime && endTime && String(duration) && startHalf && endHalf) {
+        let formStartTime =
+          startTime.substring(0, 10) + ' ' + typeDate[startHalf];
+        let formEndTime = endTime.substring(0, 10) + ' ' + typeDate[endHalf];
 
-      // 当组成的数据和当前的数据不相同时，才重新赋值
-      if(formStartTime != form.startTime && formEndTime != form.endTime && duration != form.duration ){
-        setForm({
-          startTime:formStartTime,
-          endTime:formEndTime,
-          duration:duration,
-        })
+        // 当组成的数据和当前的数据不相同时，才重新赋值
+        if (
+          formStartTime != form.startTime &&
+          formEndTime != form.endTime &&
+          duration != form.duration
+        ) {
+          setForm({
+            startTime: formStartTime,
+            endTime: formEndTime,
+            duration: duration,
+          });
+        }
       }
-      
-    }
-
     }
   }, [value]);
 
@@ -79,14 +77,9 @@ const DateRangeJsonStr = ({
       formData.endHalf = typeDate[form.endTime.slice(-2)];
       // 3、时间范围
       formData.duration = form.duration;
-      console.log('form.startTime',form.startTime);
-      console.log('formData',formData);
-      onConfirm(JSON.stringify(formData))
+      onConfirm(JSON.stringify(formData));
     }
   }, [form]);
-
-  //   用于提交的表单数据
-  const [dateRangeJsonStr, setDateRangeJsonStr] = useState('');
 
   // 开始时间或结束时间变化，计算请假时长
   useEffect(() => {
@@ -121,7 +114,7 @@ const DateRangeJsonStr = ({
                 setForm({
                   ...form,
                   startTime: date,
-                }); 
+                });
               }}
               style={{flex: 1}}
               fontStyle={{fontSize: 16, padding: 15, paddingLeft: 24}}
@@ -173,7 +166,7 @@ const DateRangeJsonStr = ({
               {'\ue6ea'}
             </Text>
           </View>
-        </View> 
+        </View>
         {/* 是否展示下划线 */}
         <SpliteLine style={styles.line}></SpliteLine>
       </View>
