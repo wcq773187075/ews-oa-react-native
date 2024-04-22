@@ -80,12 +80,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: 'center',
     alignItems: 'center',
-    flex: 1,
+    paddingLeft: 15,
+    paddingRight: 15,
+    // flex: 1,
   },
   autorInfo: {
     flexDirection: 'row',
-    justifyContent: "space-around",
-    alignItems: 'center'
+    // justifyContent: "space-around",
+    justifyContent:"space-between",
+    alignItems: 'center',
+    flexWrap:'wrap'
   },
   detail: {
     backgroundColor: 'white',

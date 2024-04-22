@@ -8,7 +8,7 @@ import UploadFileView from '../../../component/UploadFileView';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 import { SafeAreaView } from 'react-native-safe-area-context';
 const NoticeDetail = ({ route }) => {
-    let [infoData, setInfoData] = useState({noticeContent:''})
+    let [infoData, setInfoData] = useState({ noticeContent: '' })
     let id = route.params.id
     console.log('结果', id)
     const getNewNoticeDetail = () => {
@@ -53,13 +53,13 @@ const NoticeDetail = ({ route }) => {
                 </View>
             </View>
             <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
-            <ScrollView style={{marginBottom:80}}>
+            <ScrollView style={{ marginBottom: 80 }}>
                 <View style={styles.detail}>
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
-                    
-                       
-                        <MyHtml data={infoData.noticeContent} height={0}></MyHtml>
-                    
+
+
+                    <MyHtml data={infoData.noticeContent} height={0}></MyHtml>
+
                     <View>
                         {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}
                     </View>
@@ -82,12 +82,16 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         justifyContent: 'center',
         alignItems: 'center',
-        flex: 1,
+        paddingLeft: 15,
+        paddingRight: 15,
+        // flex: 1,
     },
     autorInfo: {
         flexDirection: 'row',
-        justifyContent: "space-around",
-        alignItems: 'center'
+        // justifyContent: "space-around",
+        justifyContent: "space-between",
+        alignItems: 'center',
+        flexWrap: 'wrap'
     },
     detail: {
         backgroundColor: 'white',
