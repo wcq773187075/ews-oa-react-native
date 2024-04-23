@@ -7,6 +7,7 @@ import OaPickerTree from '../../OaPickerTree';
 import UploadFileView from './UploadFileView';
 import DateRangeJsonStr from './DateRangeJsonStr';
 import Table from './Table';
+import MyFilePicker from '../../MyFilePicker';
 
 const componentName = {
   Uploader: '上传组件',
@@ -335,6 +336,15 @@ const FormUseItem = ({
               </Text>
             </View>
           )}
+          {
+              type == 'file' && <View style={[styles.picker,{marginLeft:-4}]}>
+                  <MyFilePicker placeholder={placeholder||'请选择'} value={data} items={items} onConfirm={(value,setIsPickerVisible)=>{
+                          onChangeText(value,setIsPickerVisible)
+                  }} style={{flex:1}} fontStyle={{fontSize:16,padding:15,paddingLeft:20}} />
+          
+                  <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
+              </View>
+          }
         </View>
         {/* 是否展示下划线 */}
         {spliteLine ? <SpliteLine style={styles.line}></SpliteLine> : ''}

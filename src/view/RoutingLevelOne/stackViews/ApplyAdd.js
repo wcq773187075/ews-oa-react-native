@@ -497,33 +497,14 @@ export default function ApplyAdd({ navigation, route }) {
     <View style={{ flex: 1 }}>
       <ScrollView style={(flex = 1)}>
         {/* 表单start */}
-        {/* <KeyboardAvoidingView behavior='padding'  style={{ flex: 1 }}> */}
 
         <View style={{ paddingBottom: 100, minHeight: Dimensions.get('window').height * 0.8 }}>
-          {/* 紧急程度 */}
-          {/* <FormSelectItem
-            data={formState.form.urgencyDegree}
-            items={DictOptions.urgencyDegreeDict}
-            label="紧急程度"
-            type="select"
-            require={true}
-            spliteLine={true}
-            onChangeText={(text) => { setFormState({ ...formState, form: { ...formState.form, urgencyDegree: text } }) }}
-
-          /> */}
+     
           {/* 动态组件 */}
-          {/* <LeaveApplication/> */}
           <FormUse ref={DynamicComponentRef} processVars={processDetail.processVars || {}} formConfig={formData} route={route} address={componentUrl} />
-          {/* <DynamicComponentLoader ref={DynamicComponentRef} formConfig={formData} route={route} address={componentUrl} /> */}
 
-
-          {/* 说明附件 */}
-
-          {/* <UploadFileView onSuccess={(val) => {
-            let files = val.map(e => { return e.file });
-
-            setFormState({ ...formState, form: { ...formState.form, files: JSON.stringify(files) } })
-          }}></UploadFileView> */}
+          <View style={{ marginTop: 10 }}>
+          </View>
 
           {/* 审批流 */}
           <ApprovalProcess
@@ -532,7 +513,6 @@ export default function ApplyAdd({ navigation, route }) {
             handleDeleteUser={handleDeleteUser}
             processDefRecord={processDefRecord}></ApprovalProcess>
         </View>
-        {/* </KeyboardAvoidingView> */}
 
 
         {/* 表单end */}
