@@ -959,7 +959,7 @@ export default function DutyClockIn({ navigation }) {
         {isCanSubmit && <View style={{ marginBottom: 20 }}>
           <View style={[formStyles.background]}>
             <View style={[formStyles.label]}><Text style={formStyles.lableFont}>学生违规情况</Text></View>
-            <TextInput style={formStyles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+            <TextInput style={formStyles.input} placeholder='请填写检查学生行为、纪律、迟到、服装、发式、校内溜车以及突发事件处理等内容' placeholderTextColor={"#9EA0A4"} multiline={true}
               onChangeText={value => { setForm({ ...form, violateContent: value }) }} value={form.violateContent}
             ></TextInput>
           </View>
