@@ -768,11 +768,7 @@ export default function ApplyInfo({navigation, route}) {
           </View>
           <View style={styles.detailBox}>
             {/* 动态组件 */}
-            <View
-              style={{
-                height: 10,
-                backgroundColor: '#f2f2f2',
-              }}></View>
+            
 
             {/* 第一个动态组件 */}
 
@@ -789,10 +785,15 @@ export default function ApplyInfo({navigation, route}) {
                     formConfig={dynamicComponentData}
                     processVars={processDetail.processVars}></FormDetail>
                 )}
+                <View
+              style={{
+                height: 10,
+                backgroundColor: '#f2f2f2',
+              }}></View>
               </View>
             ) : null}
             {/* 处理记录 */}
-            <View style={{backgroundColor: 'white', marginTop: 10}}>
+            <View style={{backgroundColor: 'white'}}>
               {processDetail.historyTaskForms &&
               processDetail.historyTaskForms.length ? (
                 <View >
@@ -1148,6 +1149,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
+    marginBottom:10,
   },
   surname: {
     width: 30,
