@@ -55,7 +55,8 @@ export default function News({ navigation, route }) {
               category: 'hdqj',
               title: '待办详情',
               backPath: 'News',
-              showBtns: res.data.data ? ['refuse', 'agree'] : []
+              // showBtns: res.data.data ? ['refuse', 'agree','initiateAgain'] : []
+              showBtns:  ['refuse', 'agree','initiateAgain']
             })
           } else {
             // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
