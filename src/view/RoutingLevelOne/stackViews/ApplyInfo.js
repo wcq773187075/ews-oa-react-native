@@ -795,7 +795,7 @@ export default function ApplyInfo({navigation, route}) {
             <View style={{backgroundColor: 'white', marginTop: 10}}>
               {processDetail.historyTaskForms &&
               processDetail.historyTaskForms.length ? (
-                <View>
+                <View >
                   <Text style={{color: 'black', fontSize: 16, padding: 10}}>
                     处理记录
                   </Text>
@@ -812,19 +812,20 @@ export default function ApplyInfo({navigation, route}) {
                       );
                     },
                   )}
+                  <View style={{height:10,backgroundColor:'#f1f1f1'}}></View>
                 </View>
               ) : null}
             </View>
 
             {/* 第二个动态组件 */}
-            <View
+            {/* <View
               style={{
                 height: dynamicComponentDataTwo ? 10 : 0,
                 backgroundColor: '#f2f2f2',
-              }}></View>
+              }}></View> */}
 
             {dynamicComponentDataTwo ? (
-              <View>
+              <View style={{marginBottom:10}}>
                 {pageType === 'add' ? (
                   <FormUse
                     ref={DynamicFormComponentRef}
