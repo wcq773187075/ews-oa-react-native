@@ -60,37 +60,32 @@ const JobResponsibilitySign = () => {
     };
 
 
-    const imgWidth = Dimensions.get("screen").width;
-    const imgHeight =Dimensions.get("screen").height-60;
-    const style = `body,html {
-        width: ${imgWidth}px; height: ${imgHeight}px;
-        border:2px solid #000;
-    }`;
-
-
-
+    const style = `.m-signature-pad--footer {display: none; margin: 0px;};body,html {
+            box-sizing: border-box;
+            border:2px solid #000;
+        }`;
 
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }} >
-            {/* webStyle={style}  */}
-            {/* rotated={true} */}
-
             <View style={styles.container}>
                 <View style={styles.row}>
                     <TouchableOpacity onPress={handleClear}>
-                        <Text style={{ transform: [{ rotate: '90deg' }] }}>清除</Text></TouchableOpacity>
-                    <TouchableOpacity onPress={handleConfirm}><Text style={{ transform: [{ rotate: '90deg' }] }}>保存</Text></TouchableOpacity>
+                        <View style={[{ backgroundColor: 'red', transform: [{ rotate: '90deg' }] }, styles.controlTextBox, styles.deleteBox]}>
+                            <Text style={[styles.controlText, styles.delete]}>清除</Text>
+                        </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={handleConfirm}>
+                        <View style={[{ backgroundColor: 'red', transform: [{ rotate: '90deg' }] }, styles.controlTextBox, , styles.saveBox]}>
+                            <Text style={[styles.controlText, , styles.save]}>保存</Text>
+                        </View>
+                    </TouchableOpacity>
                 </View>
                 <View style={styles.signatureScreenBox}>
                     <SignatureScreen ref={ref} onOK={handleOK}
-                        backgroundColor="rgba(255,255,255,0)"  
-                        descriptionText=""
-                        confirmText=""
-                        clearText=""
+                        backgroundColor="rgba(255,255,255,0)"
                         rotated={true}
-                
                         webStyle={style}
-                       
+                        style={styles.signatureCanvas}                                             
                     />
                 </View>
 
@@ -99,20 +94,19 @@ const JobResponsibilitySign = () => {
     )
 }
 
+
+
 export default JobResponsibilitySign
 
 const styles = StyleSheet.create({
     container: {
-        // height:300,
-
         flex: 1,
         flexDirection: 'row',
-        // alignItems: "center",
-        // justifyContent: "center",
-        height: Dimensions.get("screen").height,
-        width: Dimensions.get("screen").width,
-        // padding: 10,
-        // backgroundColor: '#00ff00'
+        paddingVertical: 10,
+        paddingRight: 10,
+        backgroundColor: "#fff"
+        // height: Dimensions.get("screen").height,
+        // width: Dimensions.get("screen").width,
     },
     row: {
         display: "flex",
@@ -120,19 +114,42 @@ const styles = StyleSheet.create({
         justifyContent: "space-around",
         width: 60,
         alignItems: "center",
-        // backgroundColor: '#ff0000'
+        backgroundColor: '#fff'
     },
     signatureScreenBox: {
         flex: 1,
-        width:'100%',
-        backgroundColor:'#00ff00',
-        borderWidth:3,
-        borderColor:'#ff0000'
+        width: '100%',
     },
     signatureCanvas: {
-        // width:  Dimensions.get("screen").width-60, // 设置画布的宽度  
-        // height: Dimensions.get("screen").height, // 设置画布的高度 
-        // borderWidth:2, 
-        // borderColor:'#0000ff'
+        width: Dimensions.get("screen").width - 72,
+        height: Dimensions.get("screen").height,
+        borderWidth: 2,
+        borderStyle: "dashed",
+        borderColor: '#999',
+        borderRadius: 5
     },
+    controlTextBox: {
+        width: 70,
+        height: 40,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 5
+    },
+    controlText: {
+        color: "#000",
+        fontSize: 16,
+        whiteSpace: 'nowrap'
+    },
+    saveBox: {
+        backgroundColor: '#0000ff'
+    },
+    save: {
+        color: "#ffffff"
+    },
+    deleteBox: {
+        backgroundColor: '#ff0000'
+    },
+    delete: {
+        color: '#ffffff'
+    }
 })
