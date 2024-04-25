@@ -15,7 +15,6 @@ const Item = ({ title }) => {
     </View>
       )
   }
-
   const SignInPeople =(props)=>{
     const DATA = props.route.params.users
     let leaves = DATA.filter(user => 'leave'===user.status)
