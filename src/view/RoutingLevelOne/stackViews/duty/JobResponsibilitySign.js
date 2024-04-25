@@ -35,20 +35,19 @@ const JobResponsibilitySign = () => {
         console.log(signature);
         let filename = new Date().getTime()
 
-        const formData = new FormData();  
-        formData.append('file', {  
-          uri: signature, // 根据你的文件类型更改 MIME 类型  
-          name: `${filename}.png`, // 设置你想要的文件名  
-          type: 'image/png', // 根据你的文件类型设置 MIME 类型  
-        });  
-      
+        const formData = new FormData();
+        formData.append('file', {
+            uri: signature, // 根据你的文件类型更改 MIME 类型  
+            name: `${filename}.png`, // 设置你想要的文件名  
+            type: 'image/png', // 根据你的文件类型设置 MIME 类型  
+        });
+
         const fileRes = await apiUpLoad(formData);
-        console.log('fileRes',fileRes)
-        console.log('fileRes',fileRes.data.file)
-        if(fileRes.data.file){
-            console.log('fileRes.data.file===图片路径',fileRes.data.file)
+        console.log('fileRes', fileRes)
+        console.log('fileRes', fileRes.data.file)
+        if (fileRes.data.file) {
+            console.log('fileRes.data.file===图片路径', fileRes.data.file)
         }
-        
     };
 
     const handleClear = () => {
@@ -60,22 +59,41 @@ const JobResponsibilitySign = () => {
         ref.current.readSignature();
     };
 
-    const style = `.m-signature-pad--footer {display: none; margin: 0px;}`;
+
+    const imgWidth = Dimensions.get("screen").width;
+    const imgHeight =Dimensions.get("screen").height-60;
+    const style = `body,html {
+        width: ${imgWidth}px; height: ${imgHeight}px;
+        border:2px solid #000;
+    }`;
+
+
 
 
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }} >
-            <View style={styles.container}>
-                <SignatureScreen ref={ref}
-                clearText='清除'
-                confirmText='FFF'
-                onOK={handleOK} webStyle={style} />
-                {/* <View style={styles.row}>
+            {/* webStyle={style}  */}
+            {/* rotated={true} */}
 
+            <View style={styles.container}>
+                <View style={styles.row}>
                     <TouchableOpacity onPress={handleClear}>
-                        <Text>清除</Text></TouchableOpacity>
-                    <TouchableOpacity onPress={handleConfirm}><Text>保存</Text></TouchableOpacity>
-                </View> */}
+                        <Text style={{ transform: [{ rotate: '90deg' }] }}>清除</Text></TouchableOpacity>
+                    <TouchableOpacity onPress={handleConfirm}><Text style={{ transform: [{ rotate: '90deg' }] }}>保存</Text></TouchableOpacity>
+                </View>
+                <View style={styles.signatureScreenBox}>
+                    <SignatureScreen ref={ref} onOK={handleOK}
+                        backgroundColor="rgba(255,255,255,0)"  
+                        descriptionText=""
+                        confirmText=""
+                        clearText=""
+                        rotated={true}
+                
+                        webStyle={style}
+                       
+                    />
+                </View>
+
             </View>
         </SafeAreaView>
     )
@@ -85,17 +103,36 @@ export default JobResponsibilitySign
 
 const styles = StyleSheet.create({
     container: {
+        // height:300,
+
         flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
+        flexDirection: 'row',
+        // alignItems: "center",
+        // justifyContent: "center",
         height: Dimensions.get("screen").height,
-        padding: 10,
+        width: Dimensions.get("screen").width,
+        // padding: 10,
+        // backgroundColor: '#00ff00'
     },
     row: {
         display: "flex",
-        flexDirection: "row",
-        justifyContent: "space-between",
-        width: "100%",
+        flexDirection: "column",
+        justifyContent: "space-around",
+        width: 60,
         alignItems: "center",
+        // backgroundColor: '#ff0000'
+    },
+    signatureScreenBox: {
+        flex: 1,
+        width:'100%',
+        backgroundColor:'#00ff00',
+        borderWidth:3,
+        borderColor:'#ff0000'
+    },
+    signatureCanvas: {
+        // width:  Dimensions.get("screen").width-60, // 设置画布的宽度  
+        // height: Dimensions.get("screen").height, // 设置画布的高度 
+        // borderWidth:2, 
+        // borderColor:'#0000ff'
     },
 })
