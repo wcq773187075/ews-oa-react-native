@@ -132,6 +132,14 @@ import DutyClockIn from './src/view/RoutingLevelOne/stackViews/duty/DutyClockIn'
 import DutyRecords from './src/view/RoutingLevelOne/stackViews/duty/DutyRecords';
 // 校园安全-值班统计
 import DutyStatistics from './src/view/RoutingLevelOne/stackViews/duty/DutyStatistics';
+// 校园安全—安全培训
+import SafetyTrainingList from './src/view/RoutingLevelOne/stackViews/duty/SafetyTrainingList';
+import SafetyTrainingDetail from './src/view/RoutingLevelOne/stackViews/duty/SafetyTrainingDetail';
+
+// 校园安全——岗位职责
+import JobResponsibilityList from './src/view/RoutingLevelOne/stackViews/duty/JobResponsibilityList';
+import JobResponsibilityDetail from './src/view/RoutingLevelOne/stackViews/duty/JobResponsibilityDetail';
+import JobResponsibilitySign from './src/view/RoutingLevelOne/stackViews/duty/JobResponsibilitySign';
 // 教学-学校活动
 import MyInitiatedSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/MyInitiated';
 import InviteMeSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/InviteMe'
@@ -1872,6 +1880,26 @@ function App() {
             name="DutyStatistics"
             component={DutyStatistics}
             options={{ title: '明细详情' }}></Stack.Screen>
+          <Stack.Screen
+            name="SafetyTrainingList"
+            component={SafetyTrainingList}
+            options={{ title: '安全培训' }}></Stack.Screen>
+          <Stack.Screen
+            name="SafetyTrainingDetail"
+            component={SafetyTrainingDetail}
+            options={{ title: '安全培训详情' }}></Stack.Screen>
+            <Stack.Screen
+            name="JobResponsibilityList"
+            component={JobResponsibilityList}
+            options={{ title: '岗位职责' }}></Stack.Screen>
+            <Stack.Screen
+            name="JobResponsibilityDetail"
+            component={JobResponsibilityDetail}
+            options={{ title: '岗位职责' }}></Stack.Screen>
+          <Stack.Screen
+            name="JobResponsibilitySign"
+            component={JobResponsibilitySign}
+            options={{ title: '签字' }}></Stack.Screen>
 
           {/* 校园活动 */}
           <Stack.Screen

@@ -441,6 +441,9 @@ export default function Home({ navigation, route }) {
   return (
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
+        <TouchableOpacity  onPress={()=>navigation.navigate('JobResponsibilitySign')}>
+          <Text>跳转签名</Text>
+        </TouchableOpacity>
 
         <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
 
