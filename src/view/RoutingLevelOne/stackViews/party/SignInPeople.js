@@ -14,6 +14,7 @@ const Item = ({ title }) => {
       </View>
     </View>
       )
+
   }
   const SignInPeople =(props)=>{
     const DATA = props.route.params.users
