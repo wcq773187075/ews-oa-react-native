@@ -5,63 +5,96 @@ import MyListView from '../../../component/MyListView';
 import SearchInput from '../../../component/SearchInput';
 import Api from '../../../../request/api/Api';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Storage from '../../../../Storage';
+import { useFocusEffect } from '@react-navigation/native';
+
 
 const JobResponsibilityList = ({ route, navigation }) => {
+    const [userId, setUserId] = useState('')
+    const getUser = async () => {
+        let userInfo = await Storage.get('userInfo');
+        console.log('userInfo---', userInfo.id)
+        setUserId(userInfo.id)
+    }
+
+    useFocusEffect(
+        React.useCallback(() => {
+            Storage.get('userInfo').then(userInfo => {
+                console.log('userInfo---', userInfo.id)
+                setUserId(userInfo.id)
+                let prevItems = param.query.map((item, index) => {
+                    if (index == 0) {
+                        item.value = userInfo.id
+                    }
+                    return { ...item }
+                }
+                )
+                // console.log(prevItems)
+                setParam({ ...param, query: prevItems })
+                console.log({ ...param, query: prevItems })
+            })
+            // 返回一个清理函数，这里不需要所以返回空函数
+            return () => { };
+        }, [])
+    )
 
     const Item = ({ title }) => {
         return (
             <View style={styles.item}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start',overflow:'hidden' }}>
-                    {/* {title.ifTop && <View style={{backgroundColor: "#bf030e", paddingHorizontal: 6, paddingVertical: 3, marginRight: 10, borderRadius: 3, overflow: 'hidden' }}>
-                        <Text style={{ color: '#fff',fontStyle:'italic' }}>置顶</Text>
-                    </View>} */}
-                    <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', overflow: 'hidden' }}>
+                    <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.dutyModalTitle}</Text>
                 </View>
                 <View style={styles.view}>
-                    <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.created}</Text>
+                    <Text style={styles.word}>发布：{title.publishPerson}  {title.created}</Text>
+                    {title.status=="已签字" ? <Text style={styles.sign}>已签字</Text> : <Text style={styles.noSign}>待签字</Text>}
                 </View>
             </View>
         );
     }
-    const toSearch = (queryTitle) => {
+    const toSearch = async (queryTitle) => {
         console.log('传入参数：', queryTitle)
         console.log('传入参数：', param.query)
-        let prevItems =param.query.map(item => {
-                return { ...item, value: queryTitle }
+
+        let prevItems = param.query.map((item, index) => {
+            if (index == 1) {
+                item.value = queryTitle
             }
+            return { ...item }
+        }
         )
-        console.log(prevItems)
-        setParam({...param,query:prevItems}
-        )
+        // console.log(prevItems)
+        setParam({ ...param, query: prevItems })
+        console.log({ ...param, query: prevItems })
     }
 
 
     const [param, setParam] = useState({
         page: 1,
         size: 10,
-        query:[{
+        query: [{
+            "fieldName": "userId",
+            "operator": "EQ",
+            "value": userId
+        },
+        {
             "operator": "LIKE",
-            "fieldName": "title",
+            "fieldName": "dutyModalTitle",
             "value": ''
         }],
         sorters: [
             {
-                "property": "ifTop",
+                "property": "created",
                 "direction": "DESC"
             },
             {
-                "property": "created",
+                "property": "status",
                 "direction": "DESC"
             }
         ],
     })
     const renderItem = ({ item }) => (
-        // <TouchableOpacity onPress={() => onItemPress(item)}>
-        //   <Item title={item} />
-        // </TouchableOpacity>
-
         <TouchableOpacity onPress={() => {
-            navigation.navigate('NoticeDetail', {
+            navigation.navigate('JobResponsibilityDetail', {
                 id: item.id,
             })
         }} >
@@ -75,7 +108,7 @@ const JobResponsibilityList = ({ route, navigation }) => {
                 // toSearch();
             }}
                 // setQuery({...query,value:inputValue})
-                         onChangeText={(inputValue) => { console.log(inputValue); toSearch(inputValue) }}></SearchInput>
+                onChangeText={(inputValue) => { console.log(inputValue); toSearch(inputValue) }}></SearchInput>
 
             <MyListView
                 style={styles.flatListBox}
@@ -83,12 +116,13 @@ const JobResponsibilityList = ({ route, navigation }) => {
                 renderItem={renderItem}
                 setParam={setParam}
                 param={param}
-                requsetUrl={Api.notice.noticeList}
+                requsetUrl={Api.duty.jobDutyList}
             >
             </MyListView>
         </SafeAreaView>
     )
 }
+
 
 const styles = StyleSheet.create({
     search: {
@@ -114,7 +148,7 @@ const styles = StyleSheet.create({
     item: {
         backgroundColor: 'white',
         padding: 20,
-        height: 90
+        minHeight: 90
     },
     title: {
         flex: 1,
@@ -123,6 +157,9 @@ const styles = StyleSheet.create({
     },
     view: {
         marginTop: 15,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap'
     },
     word: {
         color: '#7B7B7B',
@@ -155,7 +192,7 @@ const styles = StyleSheet.create({
     },
     separator: {
         marginLeft: 20,
-        height:1,
+        height: 1,
         marginRight: 20
     },
     search: {
@@ -165,6 +202,12 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
 
+    },
+    sign: {
+        color: "#007CF6"
+    },
+    noSign: {
+        color: "#FF9900"
     }
 });
 export default JobResponsibilityList;

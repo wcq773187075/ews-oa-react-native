@@ -8,12 +8,12 @@ import UploadFileView from '../../../component/UploadFileView';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 import { SafeAreaView } from 'react-native-safe-area-context';
 const SafetyTrainingDetail = ({ route }) => {
-    let [infoData, setInfoData] = useState({ noticeContent: '' })
+    let [infoData, setInfoData] = useState({ trainingContent: '' })
     let id = route.params.id
     console.log('结果', id)
     const getNewNoticeDetail = () => {
-        apiGet(Api.notice.noticeInfo + id).then(res => {
-            console.log(res)
+        apiGet(Api.duty.trainingInfo + id).then(res => {
+            console.log('res:',res.data.data)
             if (res.data.success) {
                 let data = res.data.data
                 setInfoData(data)
@@ -58,7 +58,7 @@ const SafetyTrainingDetail = ({ route }) => {
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
 
 
-                    <MyHtml data={infoData.noticeContent} height={0}></MyHtml>
+                    <MyHtml data={infoData.trainingContent} height={0}></MyHtml>
 
                     <View>
                         {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}

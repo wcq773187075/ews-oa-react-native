@@ -234,7 +234,14 @@ export default Api = {
         // 日值班记录
         dutyRecord:apiPre+'duty/recording/list',
         // 周、月值班记录
-        dutyWeekMonthRecord:apiPre+'duty/recording/statistics/'
+        dutyWeekMonthRecord:apiPre+'duty/recording/statistics/',
+        // 安全培训-列表
+        trainingList:apiPre+'secure/training/list',
+        trainingInfo:apiPre+'secure/training/detail/',
+        // 岗位职责
+        jobDutyList:apiPre+'job/duty/list',
+        jobDutyInfo:apiPre+'job/duty/detail/',
+        jobDutyAdd:apiPre+'job/duty/sign'
     },
     // 资产
     asset:{

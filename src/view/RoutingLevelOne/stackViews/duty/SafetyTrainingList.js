@@ -11,10 +11,7 @@ const SafetyTrainingList = ({ route, navigation }) => {
     const Item = ({ title }) => {
         return (
             <View style={styles.item}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start',overflow:'hidden' }}>
-                    {title.ifTop && <View style={{backgroundColor: "#bf030e", paddingHorizontal: 6, paddingVertical: 3, marginRight: 10, borderRadius: 3, overflow: 'hidden' }}>
-                        <Text style={{ color: '#fff',fontStyle:'italic' }}>置顶</Text>
-                    </View>}
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start',overflow:'hidden' }}>                   
                     <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
                 </View>
                 <View style={styles.view}>
@@ -83,7 +80,7 @@ const SafetyTrainingList = ({ route, navigation }) => {
                 renderItem={renderItem}
                 setParam={setParam}
                 param={param}
-                requsetUrl={Api.notice.noticeList}
+                requsetUrl={Api.duty.trainingList}
             >
             </MyListView>
         </SafeAreaView>
