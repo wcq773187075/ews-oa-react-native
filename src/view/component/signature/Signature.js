@@ -2,18 +2,18 @@ import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View, Image, Dimensio
 import React, { useEffect, useRef, useState } from 'react'
 import SignatureScreen from "react-native-signature-canvas";
 import Toast, { useToast } from 'react-native-toast-hybrid';
-import { apiPost,apiUpLoad } from '../../../request/http';
+import { apiPost, apiUpLoad } from '../../../request/http';
 import Api from '../../../request/api/Api';
 
-const Signature = ({ route, navigation,getSignFile }) => {
+const Signature = ({ route, navigation, getSignFile }) => {
     const toast = useToast();
-
+    const [isSignTip,setIsSignTip] = useState(false)
     const ref = useRef();
     // useEffect(()=>{
     //     ref.current.setOptions({ strokeWidth: 10 })
     // },[])
     const handleOK = async (signature) => {
-        console.log(signature);
+        console.log('1111111111111', signature);
 
         toast.loading('签名生成中')
         let filename = new Date().getTime()
@@ -30,7 +30,7 @@ const Signature = ({ route, navigation,getSignFile }) => {
         if (fileRes.data.file) {
             console.log('fileRes.data.file===图片路径', fileRes.data.file)
             Toast.info('签名生成成功')
-            getSignFile(fileRes.data.file)            
+            getSignFile(fileRes.data.file)
         } else {
             Toast.error('生成签名失败')
         }
@@ -41,8 +41,14 @@ const Signature = ({ route, navigation,getSignFile }) => {
     };
 
     const handleConfirm = () => {
-        console.log("end");
-        ref.current.readSignature();
+        ref.current.readSignature()
+    };
+    const handleEmpty = () => {
+        // Toast.error('请签字！')
+        setIsSignTip(true)
+        setTimeout(()=>{
+            setIsSignTip(false)
+        },2000)
     };
 
 
@@ -52,7 +58,7 @@ const Signature = ({ route, navigation,getSignFile }) => {
         }`;
 
     return (
-        <SafeAreaView edges={['bottom']} style={{ flex: 1 }} >
+        <SafeAreaView edges={['bottom']} style={{ flex: 1,position:'relative' }} >
             <View style={styles.container}>
                 <View style={styles.row}>
                     <TouchableOpacity onPress={handleClear}>
@@ -73,10 +79,11 @@ const Signature = ({ route, navigation,getSignFile }) => {
                         webStyle={style}
                         style={styles.signatureCanvas}
                         minWidth={2.5}
+                        onEmpty={handleEmpty}
                     />
                 </View>
-
             </View>
+            {isSignTip&&<Text style={styles.signTip}>签名不能为空！</Text>}
         </SafeAreaView>
     )
 }
@@ -136,5 +143,13 @@ const styles = StyleSheet.create({
     },
     delete: {
         color: '#ffffff'
+    },
+    signTip:{
+        transform: [{rotate: '90deg'}],
+        fontSize:18,
+        color:"#ff0000",
+        position:'absolute',
+        left:'50%',
+        top:"50%"
     }
 })
