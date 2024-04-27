@@ -939,6 +939,12 @@ function App() {
       <FlowList typeCode={'jscg'} typeName={'教师成果'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
     )
   }
+  // 督导检查
+  function SupervisoryInspectionTabs() {
+    return (
+      <FlowList typeCode={'ddjc'} typeName={'督导检查'} dictName={''} seachFiled={'itemTitle'}></FlowList>
+    );
+  }
 
 
 
@@ -1513,9 +1519,7 @@ function App() {
                     else if (title === '问题上报') {
                       navigation.navigate('ProblemReportTabs')
                     }
-                    // else if(title==='发文拟稿'){
-                    //   navigation.navigate('')
-                    // }
+                    
                     else {
                       navigation.goBack()
                     }
@@ -1827,6 +1831,24 @@ function App() {
                       category: 'cgsb',
                       title: '成果上报',
                       backPath: 'MyInitiatedSchoolStatusApplyTab'
+                    });
+                  }}
+                ><Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}></Stack.Screen>
+          <Stack.Screen
+            name="SupervisoryInspectionTabs"
+            component={SupervisoryInspectionTabs}
+            options={({ navigation }) => ({
+              title: "督导检查",
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('ApplyAdd', {
+                      category: 'ddjc',
+                      title: '督导检查',
+                      backPath: 'SupervisoryInspectionTabs'
                     });
                   }}
                 ><Text style={styles.rightFont}>申请</Text>
