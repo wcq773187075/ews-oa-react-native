@@ -148,9 +148,9 @@ const Table = ({config, onChange = () => {},data}) => {
                   fieldShow = dictField.name
                 }
               })
-              title = title+' | ' + (fieldShow || '--');
+              title = title+' | ' + (String(fieldShow) || '--');
             }else{
-              title = title+' | ' + (item[key] || '--');
+              title = title+' | ' + (String(item[key]) || '--');
             }
 
 
