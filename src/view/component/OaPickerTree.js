@@ -109,7 +109,7 @@ const OaPickerTree = ({
     // 先删除掉父节点
     let checkedIds = [];
     checkedIdss.forEach(item => {
-      if (JSON.parse(item).id.startsWith('parentNode') == false) {
+      if (String(JSON.parse(item).id).startsWith('parentNode') == false) {
         checkedIds.push(JSON.parse(item).id);
       }
     });
