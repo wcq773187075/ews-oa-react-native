@@ -267,7 +267,7 @@ const OaPickerTree = ({
                     }}>
                     <Text
                       style={{fontSize: 18, marginBottom: 10, color: '#ccc'}}>
-                      {placeholder}
+                      {placeholder}{hasMultiple==true?'(多选)':'(单选)'}
                     </Text>
                   </TouchableOpacity>
                 </View>
