@@ -77,6 +77,7 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
       formData.endHalf = typeDate[form.endTime.slice(-2)];
       // 3、时间范围
       formData.duration = form.duration;
+      console.log('formData',formData);
       onConfirm(JSON.stringify(formData));
     }
   }, [form]);
@@ -85,6 +86,7 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
   useEffect(() => {
     if (form.startTime && form.endTime) {
       const totalDays = getDifferenceDay(form.startTime, form.endTime);
+      console.log('totalDays',totalDays);
       setForm({...form, duration: totalDays});
     }
   }, [form.startTime, form.endTime]);
@@ -185,7 +187,8 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
                   duration: text,
                 });
               }}
-              value={form.duration ? String(form.duration) : form.duration}
+              // value={form.duration ? String(form.duration) : form.duration}
+              value={String(form.duration)}
               style={{
                 padding: Platform.OS == 'ios' ? 15 : 10,
                 paddingLeft: 24,
