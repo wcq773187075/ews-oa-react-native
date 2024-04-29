@@ -77,7 +77,6 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
       formData.endHalf = typeDate[form.endTime.slice(-2)];
       // 3、时间范围
       formData.duration = form.duration;
-      console.log('formData',formData);
       onConfirm(JSON.stringify(formData));
     }
   }, [form]);
@@ -86,20 +85,12 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
   useEffect(() => {
     if (form.startTime && form.endTime) {
       const totalDays = getDifferenceDay(form.startTime, form.endTime);
-      console.log('totalDays',totalDays);
       setForm({...form, duration: totalDays});
     }
   }, [form.startTime, form.endTime]);
 
   return (
     <View>
-      {/* <TouchableOpacity
-        onPress={() => {
-          console.log(form);
-          console.log(value);
-        }}>
-        <Text>打印</Text>
-      </TouchableOpacity> */}
       {/* 开始时间 */}
       <View style={[styles.background]}>
         <View style={[styles.label]}>
