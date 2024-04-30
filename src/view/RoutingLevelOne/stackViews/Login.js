@@ -104,8 +104,8 @@ export default function Login({ navigation }) {
                 const deviceCode = DeviceInfo.getUniqueIdSync();
                 if (resData.userInfo.deviceCode) {
                     if (resData.userInfo.deviceCode != deviceCode) {
-                        Alert.alert("注意","您的账号已在"+resData.userInfo.deviceName+"设备上绑定，请在原设备上进行解绑或联系管理员解绑！");
-                        toHome=false;
+                        Alert.alert("注意", "您的账号已在" + resData.userInfo.deviceName + "设备上绑定，请在原设备上进行解绑或联系管理员解绑！");
+                        toHome = false;
                     } else {
                         await Storage.set('userInfo', resData.userInfo)
                     }
@@ -151,18 +151,18 @@ export default function Login({ navigation }) {
 
                 <View style={[styles.cellItem]}>
                     <TextInput style={[styles.inputBox]} placeholderTextColor={'#ccc'}
-                               placeholder="请输入用户名"
-                               onChangeText={_username => setUsername(_username)}
-                               value={_username}
+                        placeholder="请输入用户名"
+                        onChangeText={_username => setUsername(_username)}
+                        value={_username}
                     />
                 </View>
                 {/* <Text style={styles.tipTitle}>密码</Text> */}
                 <View style={[styles.cellItem]}>
                     <TextInput style={[styles.inputBox]} placeholderTextColor={'#ccc'}
-                               secureTextEntry={_secureTextEntry}
-                               placeholder="请输入密码"
-                               onChangeText={_password => setPassword(_password)}
-                               value={_password}
+                        secureTextEntry={_secureTextEntry}
+                        placeholder="请输入密码"
+                        onChangeText={_password => setPassword(_password)}
+                        value={_password}
                     />
                     <TouchableOpacity style={styles.passwordEyes} onPress={onSecureTextEntryChang}>
                         {_secureTextEntry ? (
@@ -178,11 +178,16 @@ export default function Login({ navigation }) {
                     </View>
 
                 </TouchableOpacity>
-
-                <View style={styles.copyRight}>
-                    <Image source={require('../../../assets/img/logo.png')} style={styles.copyRightLogo}></Image>
-                    <Text style={styles.copyRightName}>东营市胜利第一初级中学</Text>
+                <View style={styles.copyRightBox}>
+                    <View style={styles.copyRight}>
+                        <Image source={require('../../../assets/img/logo.png')} style={styles.copyRightLogo}></Image>
+                        <Text style={styles.copyRightName}>东营市胜利第一初级中学</Text>
+                    </View>
+                    <View style={styles.recordBox}>
+                        <Text style={styles.record}>服务备案号:售ICP备2024078647号-3</Text>
+                    </View>                    
                 </View>
+
             </ImageBackground>
         </TouchableWithoutFeedback>
     );
@@ -261,22 +266,40 @@ const styles = StyleSheet.create({
         position: 'absolute',
         right: 5
     },
+    copyRightBox: {
+        position: 'absolute',
+        bottom: 10,
+        zIndex: 1,
+        width: '100%',
+    },
     copyRight: {
         display: 'flex',
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
         width: '100%',
-        position: 'absolute',
-        bottom: 30,
-        zIndex: 1
+        // position: 'absolute',
+        // bottom: 30,
+        // zIndex: 1
     },
     copyRightLogo: {
 
     },
     copyRightName: {
         marginLeft: 5,
-        fontSize: 12
+        fontSize: 12,
+        color:'#999'
+    },
+    recordBox:{
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+    },
+    record:{
+        fontSize:12,
+        color:'#999'
     }
 
 })
