@@ -12,7 +12,7 @@
 //   }
 // import RoutingLevelOneTabs from
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image, TouchableWithoutFeedback, Keyboard } from 'react-native';
 import axios from 'react-native-axios';
 import { BASE_URL, apiGet, apiPost } from '../../../request/http'
@@ -21,9 +21,31 @@ import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
 import { StackActions, NavigationActions } from '@react-navigation/native';
 import DeviceInfo from 'react-native-device-info';
+import { getDictValueList } from '../../../request/api/dict';
 // import Ionicons from 'react-native-vector-icons/Ionicons'
 
 export default function Login({ navigation }) {
+
+    const [isRegister,setIsRegister] =useState(false);
+
+
+    useEffect(()=>{
+        getDict();
+    },[]);
+    const getDict = async () => {
+        //职位、人员类型、性别、 民族、党务职位
+        const dicts = await getDictValueList(["sys_config"])
+
+        console.log(dicts)
+        const registerDict = dicts['sys_config'].filter(e=>e.dictKey=='is_register');
+       
+        console.log(registerDict)
+        if(registerDict&&registerDict[0].value=='1'){
+            setIsRegister(true);
+        }
+    
+      }
+
     const encryptPassword = (password) => {
         const str = CryptoJS.enc.Utf8.parse(password)
         const encryptedData = CryptoJS.AES.encrypt(str, CryptoJS.enc.Utf8.parse('abcdefgabcdeqwer'), {
@@ -170,6 +192,12 @@ export default function Login({ navigation }) {
                         }
                     </TouchableOpacity>
                 </View>
+                {
+                    isRegister&&<TouchableOpacity style={styles.register} onPress={()=>{
+                        navigation.navigate('Register');
+                    }}><Text style={{color:"blue"}}>注册</Text></TouchableOpacity>
+                }
+                
                 <TouchableOpacity style={styles.loginButtonBox} onPress={handleLogin} >
                     <View style={styles.loginButton}>
                         <Text style={{ color: 'white', fontSize: 16 }}>
@@ -184,7 +212,7 @@ export default function Login({ navigation }) {
                         <Text style={styles.copyRightName}>东营市胜利第一初级中学</Text>
                     </View>
                     <View style={styles.recordBox}>
-                       <Text style={styles.record}>服务备案号:鲁ICP备2024078647号-2A</Text>
+                       <Text style={styles.record}>备案号:鲁ICP备2024078647号-2A</Text>
                     </View>                   
                 </View>
 
@@ -194,6 +222,7 @@ export default function Login({ navigation }) {
 };
 
 const styles = StyleSheet.create({
+    register:{alignContent:"flex-end",alignItems:"flex-end"},
     bodyBox: {
         flex: 1,
     },
@@ -296,6 +325,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         width: '100%',
+        marginBottom:10
     },
     record:{
         fontSize:12,

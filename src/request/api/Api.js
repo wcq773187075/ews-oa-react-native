@@ -124,6 +124,7 @@ export default Api = {
         myUpdate: apiPre + 'user/update',
         // 角色get
         role: 'framework/admin/role/combo?type=selected',
+        register: apiPre+'/user/add'
     },
     //我的待办
     todo: {

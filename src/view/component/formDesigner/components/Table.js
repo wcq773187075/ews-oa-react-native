@@ -8,7 +8,6 @@ import {
   Dimensions,
 } from 'react-native';
 import Modal from 'react-native-modal';
-import FormUse from './FormUse';
 import FormUseItem from './FormSelectItem';
 import {apiPost} from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
