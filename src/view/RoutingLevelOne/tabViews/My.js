@@ -128,7 +128,7 @@ export default function My({ navigation }) {
   }
   const outLogin = async () => {
     Storage.clear()
-    navigation.navigate('Login')
+    navigation.replace('Login')
   }
   // 设备解绑
   const phoneUntie = ()=>{
