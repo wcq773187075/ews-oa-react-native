@@ -207,6 +207,7 @@ import ChangeCourse from './src/view/teacher/ChangeCourse';
 import TechActivityDetail from './src/view/RoutingLevelOne/stackViews/teach/activity/TechActivityDetail';
 import TechActivityPeople from './src/view/RoutingLevelOne/stackViews/teach/activity/TechActivityPeople';
 import DocumentSearch from './src/view/RoutingLevelOne/tabViews/DocumentSearch';
+import Register from './src/view/RoutingLevelOne/stackViews/Register';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1362,6 +1363,11 @@ function App() {
             name="Login"
             component={Login}
             options={{ title: '登录', headerShown: false }}
+          />
+           <Stack.Screen
+            name="Register"
+            component={Register}
+            options={{ title: '注册' }}
           />
           <Stack.Screen
             name="Staging"

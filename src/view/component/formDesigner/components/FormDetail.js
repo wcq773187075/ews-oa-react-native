@@ -1,13 +1,11 @@
 import {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
 import {View, ScrollView, TouchableOpacity,Text} from 'react-native';
-import FormUseItem from './FormSelectItem';
 import {RuleOperator} from './formDefStore';
 import Toast from 'react-native-toast-hybrid';
 import {getDictValueList} from '../../../../request/api/dict';
 import {apiGet} from '../../../../request/http';
 import DetailItem from './DetailItem';
 import UploadFileView from './UploadFileView';
-import { getFormatChinese } from '../../../../utils';
 const optionsConfigs= []
 
 // 动态组件
@@ -151,7 +149,6 @@ export default FormDetail = forwardRef((props, ref) => {
         params = params + key+'='+reqData[key]+'&&'
       }
     })
-    // let url = optionsConfig.baseUrl.substring(1) + params
     let url = optionsConfig.baseUrl.substring(1)
     const res = await apiGet(url,{...JSON.parse(JSON.stringify(reqData))});
         if (res.data.success) {
@@ -177,9 +174,7 @@ export default FormDetail = forwardRef((props, ref) => {
       typeof componentConfig.customAttributes == 'string'
         ? JSON.parse(componentConfig.customAttributes)
         : componentConfig.customAttributes;
-    // const customAttributes = JSON.parse(
-    //   JSON.stringify(JSON.parse(componentConfig.customAttributes)),
-    // );
+
     // 拿到childrenRules
     if (!customAttributes) {
       return;
@@ -307,39 +302,7 @@ export default FormDetail = forwardRef((props, ref) => {
     });
     return result;
   };
-  const getValueBykey = (field, key) => {
-    if (field.fieldDef.customAttributes === '' || !key || key === '') {
-      return;
-    }
-    const customAttributes =
-      typeof field.fieldDef.customAttributes == 'string'
-        ? JSON.parse(field.fieldDef.customAttributes)
-        : field.fieldDef.customAttributes;
-    let label = 'name';
-    let value = 'value';
-    let children = 'children';
-    if (customAttributes.optionsType === 'Dynamic') {
-      label = customAttributes.dynamicConfig.label;
-      value = customAttributes.dynamicConfig.value;
-      children = customAttributes.dynamicConfig.children;
-    } else if (customAttributes.optionsType === 'Static') {
-      label = 'label';
-      value = '_value';
-      children = 'children';
-    }
-    let result = convertToMap(
-      customAttributes.options,
-      label,
-      value,
-      children,
-      key,
-    );
 
-    // 直接给表单赋值
-    let keyName = field.fieldDef.name; //拿到该字段的键名
-    let keyValue = formData[keyName];
-    return result[keyValue];
-  };
   // 根据每一项的唯一值，获取到这一项，包括分栏里的。
   const getFieldByCode = (fields, code) => {
     for (let node of fields) {
@@ -355,10 +318,7 @@ export default FormDetail = forwardRef((props, ref) => {
     }
     return null;
   };
-  const handleFormFieldChange = (value, field) => {
-    field.value = value;
-    handleRules(field.fieldDef, value);
-  };
+
   const setFieldItemValueByType = async (parentCode,code, actionItm, fields, value) => {
 
     // 先通过code找到这个定义字段
@@ -410,8 +370,6 @@ export default FormDetail = forwardRef((props, ref) => {
 
           if(!customAttributes.dynamicConfig.hasParam){
             // 如果是动态的，将value放到optionsParam上
-            // customAttributes.dynamicConfig.paramValue = value;
-            // defItem.fieldDef.customAttributes = JSON.stringify(customAttributes);
             defItem.fieldDef = await initSelectOptions(
               defItem.fieldDef,
             );
@@ -425,7 +383,6 @@ export default FormDetail = forwardRef((props, ref) => {
               (item) => item.code === code
             );
 
-            // console.log(2,JSON.stringify(optionsConfigs),parentField);
             if (!parentField || !optionsConfig) {
               // 找不到直接return
               return;
@@ -535,12 +492,6 @@ const initSelectOptions = async fieldDef => {
   if (!_customAttributes.dynamicConfig.hasParam) {
 
         let url = _customAttributes.optionsParam;
-        // if (
-        //   _customAttributes.dynamicConfig.hasParam &&
-        //   !!_customAttributes.dynamicConfig.paramValue
-        // ) {
-        //   url = url + _customAttributes.dynamicConfig.paramValue;
-        // }
       const res = await apiGet(url.substring(1));
       if (res.data.success) {
         if(res.data.data &&res.data.data.length ){
@@ -572,7 +523,6 @@ const initSelectOptions = async fieldDef => {
     }
 
     return fieldDef;
-    // return _customAttributes;
   }
 
   return fieldDef
@@ -599,7 +549,6 @@ const initSelectOptions = async fieldDef => {
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
     if (props.formConfig && props.formConfig.fields) {
-      // setFormConfig(props.formConfig)
       let formConfigs = JSON.parse(JSON.stringify(props.formConfig));
       // 先将canEdit和show全部初始化为true
       formConfigs.fields.forEach(field => {
@@ -631,7 +580,6 @@ const initSelectOptions = async fieldDef => {
         // 2、配置分栏里的
         let result = [];
         for (let field of formConfigs.fields) {
-          // if (field.fieldDef.fieldType.type === 'ColumnLayout') {
             if (field.children && field.children.length > 0) {
               await Promise.all(
                 field.children.map(async item => {
@@ -643,7 +591,6 @@ const initSelectOptions = async fieldDef => {
                 }),
               );
             }
-          // }
           result.push(JSON.parse(JSON.stringify(field)));
         }
         formConfigs.fields = result;
@@ -681,10 +628,8 @@ const initSelectOptions = async fieldDef => {
 
         if(startTime){
           formStartTime = startTime.substring(0, 10) + ' ' + (typeDate[startHalf] || '')
-          // formStartTime = getFormatChinese('startTime',startTime.substring(0, 10))
         }
         if(endTime){
-          // formEndTime = getFormatChinese('endTime',endTime.substring(0, 10))
           formEndTime = endTime.substring(0, 10) + ' ' + (typeDate[endHalf] || '')
         }
 
@@ -704,7 +649,6 @@ const initSelectOptions = async fieldDef => {
     return (
       <View>
 
-        {/* <TouchableOpacity onPress={()=>{console.log(form);}}><Text>打印</Text></TouchableOpacity> */}
         <DetailItem title={'开始时间'} detail={form.startTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
         <DetailItem title={'结束时间'} detail={form.endTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
         <DetailItem title={'范围时长'} detail={form.duration +'天'}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
@@ -730,7 +674,6 @@ const initSelectOptions = async fieldDef => {
       let keys = []
       if(field.children && field.children.length){
         field.children.forEach(item=>{
-          // fieldNameTitle[item.fieldDef.name] = item.fieldDef.title
           fieldNameTitle[item.fieldDef.name] = {
             label:item.fieldDef.title,
             type:item.fieldDef.fieldType.type,
@@ -827,9 +770,6 @@ const initSelectOptions = async fieldDef => {
         {
           tableData.map((item,index)=>{
             return <View key={index}>
-              {/* <TouchableOpacity onPress={()=>{
-                console.log('tableData',JSON.stringify(tableData));
-              }}><Text>打印</Text></TouchableOpacity> */}
             <View style={{backgroundColor:'#f6f9ff',padding:6}}><Text style={{color:'#007cf6'}}>{field.fieldDef.title + (index + 1)}</Text></View>
             {
               keys.map((itemC,indexC)=>{
@@ -862,7 +802,6 @@ const initSelectOptions = async fieldDef => {
       if(JSON.parse(item.fieldDef.attributes).afterText ){
         AfterTextAndValue = AfterTextAndValue +JSON.parse(item.fieldDef.attributes).afterText
       }else{
-        // AfterTextAndValue =(getValueShow(item) || item.value)
         AfterTextAndValue =(getValueShow(item))
       }
       return AfterTextAndValue
@@ -871,13 +810,10 @@ const initSelectOptions = async fieldDef => {
   return (
     <ScrollView
       style={{
-        // paddingVertical:10,
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
-        {/* <TouchableOpacity onPress={()=>{
-          console.log(JSON.stringify(formConfig));
-          }}><Text>打印</Text></TouchableOpacity> */}
+     
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {

@@ -253,7 +253,7 @@ export default function Home({ navigation, route }) {
     if (connectStatus) {
       return;
     }
-    connection = new WebSocket('wss://oaapidev.ewsoftware.cn/message/mobile/' + userInfo.id)
+    connection = new WebSocket('wss://www.dyslyz.cn/message/mobile/' + userInfo.id)
     connection.onopen = (event) => {
       // console.log(event)
       // setConnectStatus(true)

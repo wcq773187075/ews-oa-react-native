@@ -64,7 +64,12 @@ export default function News({ navigation, route }) {
           }
         })
       }else{
-        navigation.navigate(item.mobileRouterPath, item.data)
+        if(item.mobileRouterPath){
+          navigation.navigate(item.mobileRouterPath, item.data)
+        }else{
+          Toast.error("该类型不支持查看");
+        }
+        
       }
     }else{
       if(item.mobileRouterPath){

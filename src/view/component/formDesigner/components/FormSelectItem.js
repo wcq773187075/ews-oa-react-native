@@ -277,7 +277,7 @@ const FormUseItem = ({
                       onChangeText(null);
                     }
                   }}
-                  value={data ? String(data) : ''}
+                  value={(data || data ==0) ? String(data) : ''}
                   style={{
                     padding: Platform.OS == 'ios' ? 15 : 10,
                     paddingLeft: 15,

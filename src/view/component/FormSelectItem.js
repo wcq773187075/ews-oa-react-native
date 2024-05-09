@@ -11,7 +11,7 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
     
     const FormRef = useRef(null);
     useEffect(()=>{
-        if(FormRef.current){
+        if(FormRef!=null&&FormRef.current){
             if(data){
                 if(type == 'num'){
                     FormRef.current.setNativeProps({ text: String(data) })

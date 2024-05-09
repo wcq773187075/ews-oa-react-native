@@ -4,10 +4,12 @@ import Storage from '../Storage';
 // 将此处修改为真正的API服务器地址
 // export const BASE_URL = 'https://oadev.ewsoftware.cn'
 export const BASE_URL = 'https://oaapidev.ewsoftware.cn'
+// export const BASE_URL = 'https://oa_sl.ewsoftware.cn'
 // export const BASE_URL = 'http://10.65.94.38:8090'
 // export const BASE_URL = 'http://10.65.94.183:8090'//辉
 //正式环境
-// export const BASE_URL = 'https://slyz.ewsoftware.cn'
+//  export const BASE_URL = 'https://slyz.ewsoftware.cn'
+// export const BASE_URL = 'https://www.dyslyz.cn'
 
 // 设置公共的请求头信息
 const headersConfig = {
@@ -60,6 +62,8 @@ export const apiPost = async function (url, data) {
       headers: headersConfig,
     });
   } catch (error) {
+    console.log('error url: ', url);
+    console.log("error data:",data);
     console.log('Error in POST request: ', error);
     return {
       data:{
@@ -85,6 +89,7 @@ export const apiUpLoad = async function(formData) {
       },
     });
   } catch (error) {
+    console.log('error url: ', url);
     console.log('Error in POST request: ', error);
     return {
       data:{
