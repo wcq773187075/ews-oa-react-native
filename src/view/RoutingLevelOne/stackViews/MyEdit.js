@@ -18,7 +18,7 @@ export default function MyEdit({ navigation, route }) {
 
   // 获取用户详情
   const getInfo = async (id) => {
-    let url = Api.my.myInfo + '/' + id
+    let url = Api.my.myInfo  + id
     console.log(url)
     let res = await apiGet(url)
     if (res.data.success) {

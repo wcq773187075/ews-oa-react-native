@@ -24,11 +24,11 @@ export default function My({ navigation }) {
   const [subject, setSubject] = useState('')
   const [position, setPosition] = useState('')
   const [avatar, setAvatar] = useState('')
-  const getTags = (userId) => {
+
+  const getTags = (userId) => {   
     apiGet(Api.my.tagList + '?userId=' + userId).then(res => {
-      console.log('标签结果', res)
       if (res.data.success) {
-        console.log('标签结果', res.data.data)
+        // console.log('标签结果', res.data.data)
         setSubject(res.data.data.subject)
         setPosition(res.data.data.position)
       } else {
@@ -43,30 +43,22 @@ export default function My({ navigation }) {
       }
     })
   }
+
   // 获取用户信息
   const getUserInfo = async () => {
     // 职位、人员类型、 政治面貌
     const dictValueList = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
     let userInfoDetail = await Storage.get('userInfo')
     setUserName(userInfoDetail.name)
-
-    let paramsData = {
-      page: 1,
-      size: 1,
-      query: [{ fieldName: 'user.name', operator: 'EQ', value: userInfoDetail.name }]
-    }
-
-    let res = await apiPost(Api.my.myList, paramsData)
-
-    if (res.data.success) {
-      let resData = res.data.data
-      if (resData.result.length > 0) {
-        //用户id  
-        let userId = resData.result[0].id
-
-        setId(userId)
-        getTags(userId)
-        let userInfo = resData.result[0]
+    
+    console.log('用户信息',userInfoDetail.id)
+    let userId = userInfoDetail.id
+    setId(userId)
+    getTags(userId)
+    apiGet(Api.my.myInfo+userId).then(res=>{
+      if(res.data.success){
+        console.log('详情-------',res.data.data)
+        let userInfo = res.data.data
         let position = getDictName(dictValueList['position'], userInfo.position)
         let staffType = getDictName(dictValueList['staffType'], userInfo.staffType)
         let politicalStatus = getDictName(dictValueList['politicalStatus'], userInfo.politicalStatus)
@@ -106,10 +98,8 @@ export default function My({ navigation }) {
           { title: '学位', detail: degree },
         ])
       }
-    }
+    })   
   }
-
-
 
   //数据展示列表 
   const [detailListData, setDetailListData] = useState([])
