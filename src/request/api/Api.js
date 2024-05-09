@@ -123,7 +123,7 @@ export default Api = {
         // 用户信息更新
         myUpdate: apiPre + 'user/update',
         // 角色get
-        role: 'framework/admin/role/combo?type=selected',
+        role: 'framework/admin/role/combo',
         register: apiPre+'/user/add'
     },
     //我的待办

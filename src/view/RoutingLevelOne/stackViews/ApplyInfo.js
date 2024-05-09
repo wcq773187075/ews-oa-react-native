@@ -403,11 +403,13 @@ export default function ApplyInfo({navigation, route}) {
         Toast.info('操作成功');
         if (Platform.OS == 'android') {
           setModalPassVisible(false);
-          navigation.navigate(backPath, {time: new Date().getTime()});
+          // navigation.navigate(backPath, {time: new Date().getTime()});
+          initPage();
         } else {
           setTimeout(() => {
             setModalPassVisible(false);
-            navigation.navigate(backPath, {time: new Date().getTime()});
+            // navigation.navigate(backPath, {time: new Date().getTime()});
+            initPage();
           }, 500);
         }
       } else {
@@ -444,7 +446,8 @@ export default function ApplyInfo({navigation, route}) {
         if (res.data.success) {
           Toast.info('操作成功');
           setModalCancelVisible(false);
-          navigation.navigate(backPath, {time: new Date().getTime()});
+          // navigation.navigate(backPath, {time: new Date().getTime()});
+          initPage();
         } else {
           Alert.alert('提示', '提交失败！', [
             {
