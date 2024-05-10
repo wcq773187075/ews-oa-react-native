@@ -209,7 +209,7 @@ export default function Login({ navigation }) {
                 <View style={styles.copyRightBox}>
                     <View style={styles.copyRight}>
                         <Image source={require('../../../assets/img/logo.png')} style={styles.copyRightLogo}></Image>
-                        <Text style={styles.copyRightName}>东营市胜利第一初级中学</Text>
+                        <Text style={styles.copyRightName}>山东卓智软件股份有限公司</Text>
                     </View>
                     <View style={styles.recordBox}>
                        <Text style={styles.record}>备案号:鲁ICP备2024078647号-2A</Text>
