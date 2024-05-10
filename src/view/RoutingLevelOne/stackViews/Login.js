@@ -195,7 +195,7 @@ export default function Login({ navigation }) {
                 {
                     isRegister&&<TouchableOpacity style={styles.register} onPress={()=>{
                         navigation.navigate('Register');
-                    }}><Text style={{color:"blue"}}>注册</Text></TouchableOpacity>
+                    }}><Text style={{color:"blue"}}>用户注册</Text></TouchableOpacity>
                 }
                 
                 <TouchableOpacity style={styles.loginButtonBox} onPress={handleLogin} >

@@ -141,7 +141,7 @@ export default function Home({ navigation, route }) {
       try {
         await notifee.createChannel({
           id: 'default',
-          name: '智慧校园',
+          name: '胜利第一初级中学',
           importance: AndroidImportance.HIGH,
           vibration: true,
         });
@@ -253,7 +253,8 @@ export default function Home({ navigation, route }) {
     if (connectStatus) {
       return;
     }
-    connection = new WebSocket('wss://www.dyslyz.cn/message/mobile/' + userInfo.id)
+    // connection = new WebSocket('wss://www.dyslyz.cn/message/mobile/' + userInfo.id)
+    connection = new WebSocket('wss://oaapidev.ewsoftware.cn/message/mobile/' + userInfo.id)
     connection.onopen = (event) => {
       // console.log(event)
       // setConnectStatus(true)

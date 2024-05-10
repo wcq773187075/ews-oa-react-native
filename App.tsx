@@ -1367,7 +1367,7 @@ function App() {
            <Stack.Screen
             name="Register"
             component={Register}
-            options={{ title: '注册' }}
+            options={{ title: '用户注册' }}
           />
           <Stack.Screen
             name="Staging"
