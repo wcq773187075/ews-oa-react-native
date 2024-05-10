@@ -141,7 +141,7 @@ export default function Home({ navigation, route }) {
       try {
         await notifee.createChannel({
           id: 'default',
-          name: '胜利第一初级中学',
+          name: '卓智软件',
           importance: AndroidImportance.HIGH,
           vibration: true,
         });
