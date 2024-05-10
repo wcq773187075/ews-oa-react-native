@@ -9,6 +9,7 @@ import { apiGet, apiPost } from '../../../request/http';
 import { getDictName, getDictValueList } from '../../../request/api/dict';
 import { useFocusEffect } from '@react-navigation/native';
 import { Image } from 'react-native-animatable';
+import AvatarUpload from '../../component/AvatarUpload';
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -45,6 +46,7 @@ export default function My({ navigation }) {
   }
 
   // 获取用户信息
+  const [propUserInfo,setPropUserInfo] = useState()
   const getUserInfo = async () => {
     // 职位、人员类型、 政治面貌
     const dictValueList = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
@@ -59,6 +61,7 @@ export default function My({ navigation }) {
       if(res.data.success){
         console.log('详情-------',res.data.data)
         let userInfo = res.data.data
+        setPropUserInfo(userInfo)
         let position = getDictName(dictValueList['position'], userInfo.position)
         let staffType = getDictName(dictValueList['staffType'], userInfo.staffType)
         let politicalStatus = getDictName(dictValueList['politicalStatus'], userInfo.politicalStatus)
@@ -149,15 +152,33 @@ export default function My({ navigation }) {
       },
     ])
   }
+  const [propAvatar,setPropAvatar]= useState('')
+  const [propUserName,setPropUserName]= useState('')
+  useEffect(()=>{
+    setPropAvatar(avatar)
+  },[avatar])
+  useEffect(()=>{
+    setPropUserName(userName)
+  },[userName])
+  useEffect(()=>{
+    setPropUserInfo(propUserInfo)
+  },[propUserInfo])
+
+  // 监听是否更新，重新获取数据
+  const toReUpdateInfo = ()=>{
+    // 获取详情
+    getUserInfo()
+  }
   return (
     <ScrollView style={styles.contentBody}>
       <View style={styles.descTopBox}>
         <View style={styles.nameBox}>
           <View style={styles.leftNameBox}>
             {/* <Text>{avatar}</Text> */}
-            {avatar ?
+           <AvatarUpload  propUserInfo={propUserInfo} onToReUpdateInfo={toReUpdateInfo}></AvatarUpload>
+            {/* {avatar ?
               <View style={{ borderRadius: 10, overflow: 'hidden' }}><Image style={{ width: 45, height: 45, borderColor: '#000' }} source={{ uri: avatar }} /></View>
-              : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>}
+              : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>} */}
             <Text style={styles.name}>{userName}</Text>
           </View>
           <View style={{display:'flex',flexDirection:'row'}}>
@@ -204,6 +225,7 @@ const styles = StyleSheet.create({
   descTopBox: {
     backgroundColor: '#fff',
     paddingHorizontal: 15,
+    flex:1,
   },
   nameBox: {
     display: 'flex',
