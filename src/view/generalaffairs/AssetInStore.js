@@ -1,7 +1,6 @@
 // 资产入库
 import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import ClassWorkUploadSelectItem from '../moralEdu/component/ClassWorkUploadSelectItem'
 import DetailItem from '../component/DetailItem'
 import UploadFileView from '../component/UploadFileView'
 import SpliteLine from '../component/SpliteLine'
@@ -164,7 +163,7 @@ const AssetInStore = ({ navigation, route }) => {
                   setForm({ ...form, model: val })
                 }}></FormSelectItem>
 
-            <ClassWorkUploadSelectItem data={form.type} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyType']} placeholder="请选择" label='资产类别' type='select' require={true} onChange={(val) => {
+            <FormSelectItem data={form.type} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyType']} placeholder="请选择" label='资产类别' type='select' require={true} onChangeText={(val) => {
               setForm({ ...form, type: val })
             }} />
             {requireList.type && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
@@ -206,7 +205,7 @@ const AssetInStore = ({ navigation, route }) => {
 
             {requireList.unit && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
 
-            {isEdit == false ? <ClassWorkUploadSelectItem data={form.status} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChange={(val) => {
+            {isEdit == false ? <FormSelectItem data={form.status} selectStyle={{ paddingLeft: 18 }} items={dictList['propertyStatus']} label='资产状态' type='select' require={true} onChangeText={(val) => {
               setForm({ ...form, status: val })
               console.log(val)
             }} /> : <DetailItem title='资产状态' titleSize={15} detailSize={16} detailStyle={{ paddingLeft: 10 }} titleColor='#000' detail={getDictName(dictList['propertyStatus'], form.status)} style={styles.topItemBox}></DetailItem>

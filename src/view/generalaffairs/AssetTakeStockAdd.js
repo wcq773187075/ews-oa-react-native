@@ -1,7 +1,6 @@
 // 新增资产盘点
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, TextInput, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import ClassWorkUploadSelectItem from '../moralEdu/component/ClassWorkUploadSelectItem'
 import { apiGet, apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
 import DetailItem from '../component/DetailItem'
@@ -173,7 +172,7 @@ const AssetTakeStockAdd = ({ navigation, route }) => {
         <View style={styles.topBox}>
           <View style={styles.selectBox}>
             <View style={{ flex: 1 }}>
-              <ClassWorkUploadSelectItem data={form.name} items={selectData} label='资产名称' type='select' require={true} onChange={(val) => {
+              <FormSelectItem data={form.name} items={selectData} label='资产名称' type='select' require={true} onChangeText={(val) => {
 
                 let propertyObj = selectData.filter((item) => { return item.id == val })
                 console.log('propertyObj', propertyObj)
@@ -202,7 +201,7 @@ const AssetTakeStockAdd = ({ navigation, route }) => {
         </View>
         <View style={styles.empty}></View>
         <View style={styles.topBox}>
-          <ClassWorkUploadSelectItem data={form.checkStatus} items={dictList['propertyCheckStatus']} label='盘点盈亏' type='select' require={true} onChange={(val) => {
+          <FormSelectItem data={form.checkStatus} items={dictList['propertyCheckStatus']} label='盘点盈亏' type='select' require={true} onChangeText={(val) => {
             setForm({ ...form, checkStatus: val })
             console.log('盈亏状态：', val)
             // loss，profit
@@ -215,7 +214,7 @@ const AssetTakeStockAdd = ({ navigation, route }) => {
                 }}></FormSelectItem>
           {requireList.checkNum && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
           <SpliteLine></SpliteLine>
-          <ClassWorkUploadSelectItem data={form.afterStatus} items={dictList['propertyStatus']} label='状态更新' type='select' require={true} onChange={(val) => {
+          <FormSelectItem data={form.afterStatus} items={dictList['propertyStatus']} label='状态更新' type='select' require={true} onChangeText={(val) => {
             setForm({ ...form, afterStatus: val })
             console.log(val)
           }} />

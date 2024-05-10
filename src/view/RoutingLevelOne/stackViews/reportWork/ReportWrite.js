@@ -1,19 +1,12 @@
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Button } from 'react-native'
 import React, { useState, useRef, forwardRef, useImperativeHandle, useEffect } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
-import ClassWorkUploadSelectItem from '../../../moralEdu/component/ClassWorkUploadSelectItem';
-import { Picker } from '@react-native-picker/picker';
-import { getCameraOrImage, getFile, getDate } from '../../../component/upLoadFile';
-import { Badge, Icon } from 'react-native-paper';
-
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
 import { apiGet, apiPost } from '../../../../request/http';
-import EditPicker from '../../../component/picker/EditPicker';
-import { useFocusEffect } from '@react-navigation/native';
 import Api from '../../../../request/api/Api';
 import UploadFileView from '../../../component/UploadFileView';
 import Surname from '../../../component/Surname';
-import Toast from 'react-native-toast-hybrid';
+import FormSelectItem from '../../../component/FormSelectItem';
 
 export default function ReportWrite({ navigation, route }) {
 
@@ -202,7 +195,7 @@ export default function ReportWrite({ navigation, route }) {
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             <ScrollView style={styles.container}>
                 <View style={styles.empty} />
-                <ClassWorkUploadSelectItem data={form.reportWay} items={dictWithLabel(dictList['reportWay'])} onChange={(value) => { setForm({ ...form, reportWay: value }) }} label='汇报形式' type='select' require={true} />
+                <FormSelectItem data={form.reportWay} items={dictWithLabel(dictList['reportWay'])} onChangeText={(value) => { setForm({ ...form, reportWay: value }) }} label='汇报形式' type='select' require={true} />
                 {isReportWay && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报形式</Text>}
                 <View style={styles.empty} />
                 <View style={{ display: 'flex', flexDirection: 'row', paddingVertical: 15, backgroundColor: '#fff' }}>

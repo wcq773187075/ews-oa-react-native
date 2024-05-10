@@ -59,29 +59,29 @@ const updateEditAvatar = (avatar) => {
   }
 
     /**
-     * 
-     * @param {string} path 
+     *
+     * @param {string} path
      * @returns {string|undefined} fileName 文件名称
      */
     const getFileName = (path) => {
-        // 考虑到URL和文件系统中的路径分隔符可能不同，这里我们使用正则表达式来匹配它们  
-        // 正则表达式中的[\/\\]匹配`/`或`\\`  
+        // 考虑到URL和文件系统中的路径分隔符可能不同，这里我们使用正则表达式来匹配它们
+        // 正则表达式中的[\/\\]匹配`/`或`\\`
         var fileName = path.split(/[\/\\]/).pop();
-        // 如果路径以分隔符结束（比如"/path/to/directory/"），pop()将返回空字符串，所以需要检查  
+        // 如果路径以分隔符结束（比如"/path/to/directory/"），pop()将返回空字符串，所以需要检查
         if (fileName === '') {
-            // 在这种情况下，你可能需要返回上一个部分作为"目录名"（如果这是你想要的话）  
-            // 或者可以抛出一个错误，因为路径似乎是不完整的  
-            // 这里我们简单返回undefined表示没有文件名  
+            // 在这种情况下，你可能需要返回上一个部分作为"目录名"（如果这是你想要的话）
+            // 或者可以抛出一个错误，因为路径似乎是不完整的
+            // 这里我们简单返回undefined表示没有文件名
             return undefined;
         }
         return fileName;
     }
     // 调用图片库
     /**
-     * 
+     *
      * @param {boolean} cropit 裁剪
      * @param {boolean} circular 圆形
-     * @param {*} mediaType 
+     * @param {*} mediaType
      */
     const pickSingle = (cropit, circular = false, mediaType) => {
         ImageCropPicker.openPicker({
@@ -126,7 +126,7 @@ const updateEditAvatar = (avatar) => {
                 // Alert.alert(e.message ? e.message : e);
             });
     }
-    //调用相机 
+    //调用相机
     const pickSingleWithCamera = (cropping, mediaType = 'photo') => {
         ImageCropPicker.openCamera({
             cropping: cropping,
@@ -168,9 +168,9 @@ const updateEditAvatar = (avatar) => {
         if (data.status == 'success') {
             let file = data.result.file
             // 更新用户信息
-            updateEditAvatar(file)            
+            updateEditAvatar(file)
 
-        } else {            
+        } else {
             Alert.alert('提示', '上传失败', [
                 {
                     text: '确定',
@@ -193,7 +193,7 @@ const updateEditAvatar = (avatar) => {
                     {
                         avatarFile ?
                             <Image style={{ width: 45, height: 45}} source={{ uri: avatarFile }} />
-                            : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname("张三丰")}</Text></View>
+                            : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>
                     }
                 </View>
             </TouchableOpacity>

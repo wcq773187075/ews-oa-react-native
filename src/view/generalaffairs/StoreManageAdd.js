@@ -5,9 +5,9 @@ import { apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
 import Toast from 'react-native-toast-hybrid'
 import SpliteLine from '../component/SpliteLine'
-import ClassWorkUploadSelectItem from '../moralEdu/component/ClassWorkUploadSelectItem'
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict'
 import DetailItem from '../component/DetailItem'
+import FormSelectItem from '../component/FormSelectItem'
 
 const StoreManageAdd = ({ navigation, route }) => {
     const [dictList, setDictList] = useState([]);
@@ -190,7 +190,7 @@ const StoreManageAdd = ({ navigation, route }) => {
                         <Text style={{ fontFamily: "iconfont", fontSize: 20, color: '#999' }} >{'\ue6ea'}</Text>
                     </TouchableOpacity>
                     <SpliteLine></SpliteLine>
-                    <ClassWorkUploadSelectItem data={form.enable} selectStyle={{ paddingLeft: 18 }} items={dictList['warehouseStatus']} label='仓库状态' type='select' require={true} onChange={(val) => {
+                    <FormSelectItem data={form.enable} selectStyle={{ paddingLeft: 18 }} items={dictList['warehouseStatus']} label='仓库状态' type='select' require={true} onChangeText={(val) => {
                         setForm({ ...form, enable: val })
                         console.log(val)
                     }} />

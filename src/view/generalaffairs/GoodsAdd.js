@@ -5,7 +5,6 @@ import { apiGet, apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
 import Toast from 'react-native-toast-hybrid'
 import SpliteLine from '../component/SpliteLine'
-import ClassWorkUploadSelectItem from '../moralEdu/component/ClassWorkUploadSelectItem'
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict'
 import DetailItem from '../component/DetailItem'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -207,14 +206,14 @@ const StoreManageAdd = ({ navigation, route }) => {
                 }}></FormSelectItem>
           {requireList.goodsSpecs && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
        
-          <ClassWorkUploadSelectItem data={form.goodsType} selectStyle={{ paddingLeft: 18 }} items={dictList['goodsType']} label='物品分类' type='select' require={true} onChange={(val) => {
+          <FormSelectItem data={form.goodsType} selectStyle={{ paddingLeft: 18 }} items={dictList['goodsType']} label='物品分类' type='select' require={true} onChangeText={(val) => {
             setForm({ ...form, goodsType: val })
             console.log(val)
           }} />
           {requireList.goodsType && <View style={{ paddingLeft: 15 }}><Text style={{ color: 'red' }}>必填项</Text></View>}
           <SpliteLine style={{marginHorizontal:15}} ></SpliteLine>
 
-          <ClassWorkUploadSelectItem data={form.warehouseIds} selectStyle={{ paddingLeft: 18 }} items={warehouseCombo} label='存放仓库' type='select' require={true} onChange={(val) => {
+          <FormSelectItem data={form.warehouseIds} selectStyle={{ paddingLeft: 18 }} items={warehouseCombo} label='存放仓库' type='select' require={true} onChangeText={(val) => {
             setForm({ ...form, warehouseIds: [val] })
             console.log(val)
           }} />

@@ -27,27 +27,6 @@ const GoingOutApplicationComponent = lazy(() =>
   import('../../component/flowApplyForm/GoingOutApplication'),
 );
 
-
-
-
-const StudyReportComponent = lazy(() =>
-  import('../../component/flowApplyForm/StudyReport'),
-);
-const OrgApplyComponent = lazy(() =>
-  import('../../component/flowApplyForm/PartyOrgApply'),
-);
-const MemberApplyComponent = lazy(() =>
-  import('../../component/flowApplyForm/MemberApply'),
-);
-const FundApplyComponent = lazy(() =>
-  import('../../component/flowApplyForm/FundApply'),
-);
-const SchoolStatusApplyComponent = lazy(() =>
-  import('../../component/flowApplyForm/SchoolStatusApply'),
-);
-const LaunchBreakApplyComponent = lazy(() =>
-  import('../../component/flowApplyForm/LaunchBreakApply'),
-);
 // 引入动态表单end
 
 // 动态组件
@@ -94,18 +73,6 @@ export default DynamicComponentLoader = forwardRef((props, ref) => {
       return <OvertimeApplicationComponent route={props.route} ref={ComponentRef} />;
       case 'GoingOutApplication'://外出申请
       return <GoingOutApplicationComponent route={props.route} ref={ComponentRef} />;
-    case 'StudyReport':
-      return <StudyReportComponent route={props.route} ref={ComponentRef}/>
-    case 'OrgLeave':
-      return <OrgApplyComponent route={props.route} ref={ComponentRef}/>
-    case 'MemberApply':
-      return <MemberApplyComponent route={props.route} ref={ComponentRef}/>
-    case 'StudentFundingApply':
-      return <FundApplyComponent route={props.route} ref={ComponentRef}/>
-    case 'SchoolStatusApply':
-      return <SchoolStatusApplyComponent route={props.route} ref={ComponentRef}/>
-    case 'LaunchBreakApply':
-      return <LaunchBreakApplyComponent route={props.route} ref={ComponentRef}/>
     default:
       return null;
   }

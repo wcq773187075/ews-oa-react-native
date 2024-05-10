@@ -5,7 +5,6 @@ import { apiGet, apiPost } from '../../request/http'
 import Api from '../../request/api/Api'
 import Toast from 'react-native-toast-hybrid'
 import SpliteLine from '../component/SpliteLine'
-import ClassWorkUploadSelectItem from '../moralEdu/component/ClassWorkUploadSelectItem'
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict'
 import DetailItem from '../component/DetailItem'
 

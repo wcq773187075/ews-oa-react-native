@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Alert,
-  Dimensions,
   Platform,
   StatusBar,
   StyleSheet,
@@ -46,15 +45,6 @@ import ContactEdit from './src/view/RoutingLevelOne/stackViews/address/ContactEd
 import AddressBookSearch from './src/view/RoutingLevelOne/tabViews/AddressBookSearch';
 // 我的
 import MyEdit from './src/view/RoutingLevelOne/stackViews/MyEdit';
-// 教学
-import DelayService from './src/view/RoutingLevelOne/stackViews/teach/DelayService';
-import CourseServiceDetails from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceDetails';
-import CourseServiceStudent from './src/view/RoutingLevelOne/stackViews/teach/CourseServiceStudent';
-import CourseServicePublish from './src/view/RoutingLevelOne/stackViews/teach/CourseServicePublish';
-import InviteTechActivityTab from './src/view/RoutingLevelOne/stackViews/teach/activity/InviteMe';
-import MyInitiatedTechActivityTab from './src/view/RoutingLevelOne/stackViews/teach/activity/MyInitiated';
-import MyParticipatedInTechActivityTab from './src/view/RoutingLevelOne/stackViews/teach/activity/MyParticipatedIn';
-
 // 年级+班级=》学生
 import StudentSelecter from './src/view/component/StudentSelecter';
 // 考勤打卡
@@ -66,28 +56,13 @@ import ClockDetails from './src/view/RoutingLevelOne/stackViews/attendanceClockI
 // 考勤管理
 import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
 import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
-// 组织生活
-import MyInitiatedOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyInitiated';
-import InviteMeOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/InviteMe';
-import MyParticipatedInOrganizationalLifeTab from './src/view/RoutingLevelOne/tabViews/organizationalLifeTabViews/MyParticipatedIn';
+
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
 import SelectPersonnel from './src/view/RoutingLevelOne/stackViews/SelectPersonnel';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
-import OrganizationalActivityDetail from './src/view/RoutingLevelOne/stackViews/party/OrganizationalActivityDetail';
-import SignInPeople from './src/view/RoutingLevelOne/stackViews/party/SignInPeople';
-import LeavePeople from './src/view/RoutingLevelOne/stackViews/party/LeavePeople';
-//志愿服务
-import MyInitiatedVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyInitiated';
-import InviteMeVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/InviteMe';
-import MyParticipatedInVolunteerTab from './src/view/RoutingLevelOne/tabViews/volunteer/MyParticipatedIn';
-//党务公开
-import PartyPublicTab from './src/view/RoutingLevelOne/stackViews/party/PartyPublic';
-import PartyPublicDetail from './src/view/RoutingLevelOne/stackViews/party/PartyPublicDetail';
-//党务学习
-import StudyReport from './src/view/component/flowApplyForm/StudyReport';
-//党务活动请假申请
-import PartyOrgApply from './src/view/component/flowApplyForm/PartyOrgApply';
-import RelationOrg from './src/view/RoutingLevelOne/stackViews/party/RelationOrg';
+
+
+
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonSearch';
@@ -100,32 +75,10 @@ import SelectDepartmentCommon from "./src/view/RoutingLevelOne/stackViews/Select
 // 路由引入end
 
 import Storage from './src/Storage';
-import StudentDetail from './src/view/moralEdu/StudentDetail';
-import StudentEdit from './src/view/moralEdu/StudentEdit';
-import ClassCheckList from './src/view/moralEdu/ClassCheckList';
-import ClassWorkUpload from './src/view/moralEdu/ClassWorkUpload';
-import ClassWorkDetail from './src/view/moralEdu/ClassWorkDetail';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
-import MEActiveList from './src/view/moralEdu/MEActiveList';
-import MEActiveDetail from './src/view/moralEdu/MEActiveDetail';
-import StudentOrgList from './src/view/moralEdu/StudentOrgList';
-import StudentOrgDetail from './src/view/moralEdu/StudentOrgDetail';
-import GraduateList from './src/view/moralEdu/GraduateList';
-import GraduateDetail from './src/view/moralEdu/GraduateDetail';
+
 import { Badge } from 'react-native-paper';
-import MyClass from './src/view/moralEdu/MyClass';
-import MyWork from './src/view/moralEdu/MyWork';
-//团员申请
 
-import MemberApply from './src/view/component/flowApplyForm/MemberApply';
-
-//学籍申请
-
-import SchoolStatusApply from './src/view/component/flowApplyForm/SchoolStatusApply';
-//午休午餐
-import NoonBreakStudent from './src/view/moralEdu/noonbreak/NoonBreakStudent';
-import NoonBreakPeople from './src/view/RoutingLevelOne/stackViews/party/NoonBreakPeople';
-import LaunchBreakApply from './src/view/component/flowApplyForm/LaunchBreakApply';
 // 校园安全-值班信息
 import DutyInformation from './src/view/RoutingLevelOne/stackViews/duty/DutyInformation';
 import DutyClockIn from './src/view/RoutingLevelOne/stackViews/duty/DutyClockIn';
@@ -140,10 +93,6 @@ import SafetyTrainingDetail from './src/view/RoutingLevelOne/stackViews/duty/Saf
 import JobResponsibilityList from './src/view/RoutingLevelOne/stackViews/duty/JobResponsibilityList';
 import JobResponsibilityDetail from './src/view/RoutingLevelOne/stackViews/duty/JobResponsibilityDetail';
 import JobResponsibilitySign from './src/view/RoutingLevelOne/stackViews/duty/JobResponsibilitySign';
-// 教学-学校活动
-import MyInitiatedSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/MyInitiated';
-import InviteMeSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/InviteMe'
-import MyParticipatedSchoolActivityTab from './src/view/RoutingLevelOne/tabViews/SchoolActivityViews/MyParticipatedIn';
 import SchoolActivityDetail from './src/view/RoutingLevelOne/stackViews/duty/SchoolActivityDetail';
 import SchoolActivitySignInPeople from './src/view/RoutingLevelOne/stackViews/duty/SignInPeople';
 import SchoolActivityLeavePeople from './src/view/RoutingLevelOne/stackViews/duty/LeavePeople';
@@ -191,21 +140,13 @@ import RNFetchBlob from 'rn-fetch-blob';
 import { apiGet } from './src/request/http';
 import Api from './src/request/api/Api';
 import Toast from 'react-native-toast-hybrid';
-import TeacherInfo from './src/view/teacher/TeacherInfo';
-import TeacherWorkExperience from './src/view/teacher/TeacherWorkExperience';
+
+
 import AppContext from './src/view/component/AppContext';
-import TeacherResultDetail from './src/view/teacher/TeacherResultDetail';
-import TearcherWork from './src/view/teacher/TeacherWork';
 import FlowList from './src/view/component/FlowList/FlowList';
-import TrainingReport from './src/view/teacher/TrainingReport';
-import TrainingReportDetail from './src/view/teacher/TrainingReportDetail';
-import SelectStudents from './src/view/RoutingLevelOne/stackViews/teach/SelectStudents';
-import TecherTrainingRecordsDetial from './src/view/teacher/TecherTrainingRecordsDetial';
+
 import ScanScreen from './src/view/component/qrCode/ScanScreen';
 import JPush from 'jpush-react-native';
-import ChangeCourse from './src/view/teacher/ChangeCourse';
-import TechActivityDetail from './src/view/RoutingLevelOne/stackViews/teach/activity/TechActivityDetail';
-import TechActivityPeople from './src/view/RoutingLevelOne/stackViews/teach/activity/TechActivityPeople';
 import DocumentSearch from './src/view/RoutingLevelOne/tabViews/DocumentSearch';
 import Register from './src/view/RoutingLevelOne/stackViews/Register';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
@@ -474,292 +415,12 @@ function App() {
       </Tab.Navigator>
     );
   }
-  // 学校活动tabs页面
-  function SchoolActivityTabs() {
-    return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-        <Tab.Screen
-          name="InviteMeSchoolActivityTab"
-          component={InviteMeSchoolActivityTab}
-          options={{
-            title: '邀请我的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="MyParticipatedSchoolActivityTab"
-          component={MyParticipatedSchoolActivityTab}
-          options={{
-            title: '我参加的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue736'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="MyInitiatedSchoolActivityTab"
-          component={MyInitiatedSchoolActivityTab}
-          options={{
-            title: '我发起的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }}
-        />
-      </Tab.Navigator>
-    );
-  }
-  // 组织生活tabs页面
-  function OrganizationalLifeTabs() {
-    return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-        <Tab.Screen
-          name="InviteMeOrganizationalLifeTab"
-          component={InviteMeOrganizationalLifeTab}
-          options={{
-            title: '邀请我的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="MyParticipatedInOrganizationalLifeTab"
-          component={MyParticipatedInOrganizationalLifeTab}
-          options={{
-            title: '我参加的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue736'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="MyInitiatedOrganizationalLifeTab"
-          component={MyInitiatedOrganizationalLifeTab}
-          options={{
-            title: '我发起的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }}
-        />
-      </Tab.Navigator>
-    );
-  }
 
-  // 志愿服务tabs页面
-  function VolunteerTabs() {
-    return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-        <Tab.Screen
-          name="InviteMeVolunteerTab"
-          component={InviteMeVolunteerTab}
-          options={{
-            title: '邀请我的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="MyParticipatedInVolunteerTab"
-          component={MyParticipatedInVolunteerTab}
-          options={{
-            title: '我参加的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue736'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="MyInitiatedVolunteerTab"
-          component={MyInitiatedVolunteerTab}
-          options={{
-            title: '我发起的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }}
-        />
-      </Tab.Navigator>
-    );
-  }
-  function TechActivityTabs() {
-    return (
-      <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
-        <Tab.Screen
-          name="InviteTechActivityTab"
-          component={InviteTechActivityTab}
-          options={{
-            title: '邀请我的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="MyParticipatedInTechActivityTab"
-          component={MyParticipatedInTechActivityTab}
-          options={{
-            title: '我参加的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue736'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="MyInitiatedTechActivityTab"
-          component={MyInitiatedTechActivityTab}
-          options={{
-            title: '我发起的',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }}
-        />
-      </Tab.Navigator>
-    );
-  }
-  // 党务学习tabs页面
-  function PartyStudyTabs() {
-    return (
-      <FlowList typeCode={'xxsb'} typeName={'党务学习'} dictName={'partyStudyType'} seachFiled={'itemTitle'}></FlowList>
-    );
-  }
-  //党务活动请假申请
-  function PartyOrgApplyTabs() {
-    return (
-      <FlowList typeCode={'hdqj'} typeName={'党务活动请假申请'} dictName={'partyLeaveType'} seachFiled={'itemTitle'}></FlowList>
-    );
-  }
-  //团员申请
-  function MembersApplyTabs() {
-    return (
-      <FlowList typeCode={'tysq'} typeName={'团员申请'} dictName={'membersType'} seachFiled={'itemTitle'}></FlowList>
-    );
-  }
-  //资助申请
-  function FundApplyTabs() {
-    return (
-      <FlowList typeCode={'zjzz'} typeName={'资助申请'} dictName={'fundType'} seachFiled={'itemTitle'}></FlowList>
-    );
-  }
   //问题上报
   function ProblemReportTabs() {
     return (
       <FlowList typeCode={'wtsb'} typeName={'问题上报'} dictName={'ProblemType'} seachFiled={'itemTitle'}></FlowList>
     );
-  }
-  //学籍申请
-  function SchoolStatusApplyTabs() {
-    return (
-      <FlowList typeCode={'xjsq'} typeName={'学籍申请'} dictName={'applyType'} seachFiled={'itemTitle'}></FlowList>
-    );
-  }
-
-  // 午休午餐
-  function NoonBreakTabs() {
-    return (
-      <FlowList typeCode={'wxwc'} typeName={'午休午餐申请'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
-    )
   }
   // 资产采购
   function AssetPurchaseTabs() {
@@ -785,170 +446,6 @@ function App() {
       <FlowList typeCode={'zcbx'} typeName={'资产报修'} dictName={'repairType'} seachFiled={'itemTitle'}></FlowList>
     )
   }
-  //德育 班主任工作
-  function ClassWorkTabs() {
-    return (
-      <Tab.Navigator
-        screenOptions={{
-          tabBarActiveTintColor: '#007EFF',
-          tabBarInactiveTintColor: '#999',
-          tabBarLabelStyle: styles.tabFont,
-        }}>
-        <Tab.Screen
-          name="MyClass"
-          component={MyClass}
-          options={{
-            title: '我的班级',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="MyWork"
-          component={MyWork}
-          options={{
-            title: '我的工作',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            ),
-          }}
-        />
-      </Tab.Navigator>
-    );
-  }
-
-  //党务公开
-  function PartyPublicTabs() {
-    return (
-      <TopTab.Navigator
-        screenOptions={{
-          tabBarLabelStyle: { fontSize: 15 },
-          tabBarActiveTintColor: '#007EFF',
-          tabBarInactiveTintColor: '#999',
-          tabBarScrollEnabled: true,
-          tabBarItemStyle: { width: Dimensions.get('window').width * 0.28 }
-        }}>
-        <TopTab.Screen
-          name="党员发展"
-          component={PartyPublicTab}
-          initialParams={{ type: 'develop' }}
-          options={{ title: '党员发展' }}
-        />
-        <TopTab.Screen
-          name="党费收缴"
-          component={PartyPublicTab}
-          initialParams={{ type: 'collection' }}
-          options={{ title: '党费收缴' }}
-        />
-        <TopTab.Screen
-          name="党费使用"
-          component={PartyPublicTab}
-          initialParams={{ type: 'use' }}
-          options={{ title: '党费使用' }}
-        />
-        <TopTab.Screen
-          name="十佳党员"
-          component={PartyPublicTab}
-          initialParams={{ type: 'top' }}
-          options={{ title: '十佳党员' }}
-        />
-        <TopTab.Screen
-          name="民主评议"
-          component={PartyPublicTab}
-          initialParams={{ type: 'democratic' }}
-          options={{ title: '民主评议' }}
-        />
-      </TopTab.Navigator>
-    );
-  }
-
-  //教师模块
-  //教师档案
-  function TeacherInfoTab() {
-    return (
-      <Tab.Navigator
-        screenOptions={{
-          tabBarActiveTintColor: '#007EFF',
-          tabBarInactiveTintColor: '#999',
-          tabBarLabelStyle: styles.tabFont,
-        }}>
-        <Tab.Screen
-          name="TeacherInfo"
-          component={TeacherInfo}
-          options={{
-            title: '档案信息',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue6f5'}
-              </Text>
-            ),
-          }}
-        />
-        <Tab.Screen
-          name="TeacherWork"
-          component={TearcherWork}
-          options={{
-            title: '课程工作',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 23,
-                  color: focused ? '#007EFF' : '#ccc',
-                }}>
-                {'\ue72e'}
-              </Text>
-            ),
-          }}
-        />
-      </Tab.Navigator>
-    );
-  }
-  // 教师培训
-  function TeacherTrainTabs() {
-    return (
-      <FlowList typeCode={'jspx'} typeName={'教师培训'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
-    )
-  }
-  //教师成果
-  function TeacherResultTabs() {
-    return (
-      <FlowList typeCode={'jscg'} typeName={'教师成果'} dictName={'noonBreakType'} seachFiled={'itemTitle'}></FlowList>
-    )
-  }
-  // 督导检查
-  function SupervisoryInspectionTabs() {
-    return (
-      <FlowList typeCode={'ddjc'} typeName={'督导检查'} dictName={''} seachFiled={'itemTitle'}></FlowList>
-    );
-  }
-
-
-
 
   // 考勤打卡tabs页面
   function AattendanceClockInTabs() {
@@ -1178,37 +675,6 @@ function App() {
           <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告' }} />
           {/* 发起申请 */}
           <Stack.Screen name="AllApplyFor" component={AllApplyFor} options={{ title: '发起申请' }} />
-          {/* 组织生活tab页 */}
-          <Stack.Screen
-            name="OrganizationalLifeTabs"
-            component={OrganizationalLifeTabs}
-            options={{ title: '组织生活' }}
-          />
-          <Stack.Screen
-            name="OrganizationalActivityDetail"
-            component={OrganizationalActivityDetail}
-            options={{ title: "" }}
-          />
-          <Stack.Screen
-            name="TechActivityDetail"
-            component={TechActivityDetail}
-            options={{ title: "教学活动" }}
-          />
-          <Stack.Screen
-            name="SignInPeople"
-            component={SignInPeople}
-            options={{ title: '签到人员' }}
-          />
-          <Stack.Screen
-            name="TechActivityPeople"
-            component={TechActivityPeople}
-            options={{ title: '签到人员' }}
-          />
-          <Stack.Screen
-            name="LeavePeople"
-            component={LeavePeople}
-            options={{ title: '请假人员' }}
-          />
           {/* 通讯录 */}
           <Stack.Screen
             name="ContactInfo"
@@ -1225,138 +691,6 @@ function App() {
             name="MyEdit"
             component={MyEdit}
             options={{ title: '编辑资料' }}
-          />
-          {/* 教学：延时服务 */}
-          <Stack.Screen
-            name="DelayService"
-            component={DelayService}
-            options={({ navigation }) => ({
-              title: '延时服务',
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('Home')}
-                >
-                  <Text
-                    style={styles.rightFont}
-                    onPress={() => {
-                      navigation.navigate('CourseServicePublish');
-                    }}>
-                    发布
-                  </Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <Stack.Screen
-            name="CourseServiceDetails"
-            component={CourseServiceDetails}
-            options={{ title: '课程服务' }}
-          />
-          <Stack.Screen
-            name="CourseServiceStudent"
-            component={CourseServiceStudent}
-            options={{ title: '上课学生' }}
-          />
-          <Stack.Screen
-            name="CourseServicePublish"
-            component={CourseServicePublish}
-            options={{ title: '课程发布' }}
-          />
-          <Stack.Screen
-            name="SelectStudents"
-            component={SelectStudents}
-            options={{ title: '选择学生' }}
-          />
-          <Stack.Screen
-            name="StudentSelecter"
-            component={StudentSelecter}
-            options={{ title: '选择学生' }}
-          />
-          {/* 志愿服务tab页 */}
-          <Stack.Screen
-            name="VolunteerTabs"
-            component={VolunteerTabs}
-            options={{ title: '志愿服务' }}
-          />
-          {/* 志愿服务tab页 */}
-          <Stack.Screen
-            name="TechActivityTabs"
-            component={TechActivityTabs}
-            options={{ title: '教学活动' }}
-          />
-          {/* 党务公开tab页 */}
-          <Stack.Screen
-            name="PartyPublicTabs"
-            component={PartyPublicTabs}
-            options={{ title: '党务公开' }}
-          />
-          <Stack.Screen
-            name="PartyPublicDetail"
-            component={PartyPublicDetail}
-            options={{ title: '党务公开详情' }}
-          />
-          {/* 党务学习tab页 */}
-          <Stack.Screen
-            name="PartyStudyTabs"
-            component={PartyStudyTabs}
-            options={({ navigation }) => ({
-              title: '党务学习',
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'xxsb',
-                      title: '学习上报',
-                      backPath: 'MyInitiatedPartyStudyTab',
-                    });
-                  }}
-                >
-
-                  <Text style={styles.rightFont}>上报</Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          {/* 党务活动申请tab页 */}
-          <Stack.Screen
-            name="PartyOrgApplyTabs"
-            component={PartyOrgApplyTabs}
-            options={({ navigation }) => ({
-              title: '党务活动请假',
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'hdqj',
-                      title: '党务活动请假申请',
-                      backPath: 'MyInitiatedPartyOrgApplyTab',
-                    });
-                  }}
-                >
-                  <Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <Stack.Screen
-            name="StudyReport"
-            component={StudyReport}
-            options={{ title: '学习上报' }}
-          />
-          <Stack.Screen
-            name="PartyOrgApply"
-            component={PartyOrgApply}
-            options={{ title: '党务活动请假申请' }}
-          />
-          <Stack.Screen
-            name="RelationOrg"
-            component={RelationOrg}
-            options={{ title: '关联活动' }}
-          />
-          <Stack.Screen
-            name="NoonBreakPeople"
-            component={NoonBreakPeople}
-            options={{ title: '申请学生名单' }}
           />
           {/* 一级路由同级页面 */}
           <Stack.Screen
@@ -1575,195 +909,6 @@ function App() {
             component={SelectLocation}
             options={{ title: '选择地点' }}
           />
-
-          {/* 德育 */}
-          <Stack.Screen
-            name="ClassWork"
-            component={ClassWorkTabs}
-            options={({ navigation }) => ({
-              title: '班级工作'
-            })}></Stack.Screen>
-          <Stack.Screen
-            name="StudentDetail"
-            component={StudentDetail}
-            options={{ title: '学生详情' }}
-          />
-          <Stack.Screen
-            name="StudentEdit"
-            component={StudentEdit}
-            options={{ title: '学生信息' }}
-          />
-          <Stack.Screen
-            name="ClassCheckList"
-            component={ClassCheckList}
-            options={({ navigation }) => ({
-              title: '班级检查',
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('ClassWorkUpload')}
-                >
-                  <Text style={styles.rightFont}>上传</Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <Stack.Screen
-            name="ClassWorkUpload"
-            component={ClassWorkUpload}
-            options={{ title: '上传班级检查' }}></Stack.Screen>
-          <Stack.Screen
-            name="ClassWorkDetail"
-            component={ClassWorkDetail}
-            options={{ title: '班级检查' }}></Stack.Screen>
-          <Stack.Screen
-            name="ClassSelecter"
-            component={ClassSelecter}
-            options={{ title: '选择班级' }}></Stack.Screen>
-          <Stack.Screen
-            name="MEActiveList"
-            component={MEActiveList}
-            options={{ title: '德育活动' }}></Stack.Screen>
-          <Stack.Screen
-            name="MEActiveDetail"
-            component={MEActiveDetail}
-            options={{ title: '德育活动详情' }}></Stack.Screen>
-          <Stack.Screen
-            name="StudentOrgList"
-            component={StudentOrgList}
-            options={{ title: '学生社团' }}></Stack.Screen>
-          <Stack.Screen
-            name="StudentOrgDetail"
-            component={StudentOrgDetail}
-            options={{ title: '社团详情' }}></Stack.Screen>
-
-          <Stack.Screen
-            name="NoonBreakStudent"
-            component={NoonBreakStudent}
-            options={{ title: '申请学生' }}
-          ></Stack.Screen>
-          <Stack.Screen
-            name="NoonBreakTabs"
-            component={NoonBreakTabs}
-            options={({ navigation }) => ({
-              title: "午休午餐",
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'wxwc',
-                      title: '午休午餐申请',
-                      backPath: 'NoonBreakTabs'
-                    });
-                  }}
-
-                ><Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          {/* <Stack.Screen
-            name="NoonBreakDetail"
-            component={NoonBreakDetail}
-            options={{ title: '午餐午休详情' }}></Stack.Screen> */}
-          <Stack.Screen
-            name="GraduateList"
-            component={GraduateList}
-            options={{ title: '毕业生风采' }}></Stack.Screen>
-          <Stack.Screen
-            name="GraduateDetail"
-            component={GraduateDetail}
-            options={{ title: '毕业生详情' }}></Stack.Screen>
-          {/* 团员申请tab页 */}
-          <Stack.Screen name="MembersApplyTabs" component={MembersApplyTabs}
-            options={({ navigation }) => ({
-              title: "团员申请",
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'tysq',
-                      title: '团员申请',
-                      backPath: 'MyInitiatedMembersApplyTab'
-                    });
-                  }}
-
-                ><Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <Stack.Screen
-            name="MemberApply"
-            component={MemberApply}
-            options={{ title: '团员申请' }}
-          />
-          {/* 资金申请 */}
-          <Stack.Screen name="FundApplyTabs" component={FundApplyTabs}
-            options={({ navigation }) => ({
-              title: "资助申请",
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'zjzz',
-                      title: '资助申请',
-                      backPath: 'MyInitiatedFundApplyTab'
-                    });
-                  }}
-
-                ><Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          {/* 问题上报 */}
-          <Stack.Screen name="ProblemReportTabs" component={ProblemReportTabs}
-            options={({ navigation }) => ({
-              title: "问题上报",
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'wtsb',
-                      title: '问题上报',
-                      backPath: 'ProblemReportTabs'
-                    });
-                  }}
-
-                ><Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          {/* 学籍申请 */}
-          <Stack.Screen name="SchoolStatusApplyTabs" component={SchoolStatusApplyTabs}
-            options={({ navigation }) => ({
-              title: "学籍申请",
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'xjsq',
-                      title: '学籍申请',
-                      backPath: 'MyInitiatedSchoolStatusApplyTab'
-                    });
-                  }}
-
-                ><Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <Stack.Screen
-            name="SchoolStatusApply"
-            component={SchoolStatusApply}
-            options={{ title: '学籍申请' }}
-          />
-          <Stack.Screen
-            name="LaunchBreakApply"
-            component={LaunchBreakApply}
-            options={{ title: '午休午餐申请' }}
-          />
           {/* 选择人员通用 */}
           <Stack.Screen
             name="SelectPersonnelCommon"
@@ -1789,106 +934,15 @@ function App() {
             name="RelationApplyFor"
             component={RelationApplyFor}
             options={{ title: '关联申请' }}></Stack.Screen>
-          {/* 教师模块 */}
-          <Stack.Screen
-            name='TeacherInfoTab'
-            component={TeacherInfoTab}
-            options={{ title: '教师档案' }}
-          />
-          {/* 工作经历 */}
-          <Stack.Screen
-            name="TeacherWorkExperience"
-            component={TeacherWorkExperience}
-            options={{ title: '工作经历' }}></Stack.Screen>
-          {/* 成果内容 */}
-          <Stack.Screen
-            name="TeacherResultDetail"
-            component={TeacherResultDetail}
-            options={{ title: '成果内容' }}></Stack.Screen>
 
-          <Stack.Screen
-            name="TeacherTrainTabs"
-            component={TeacherTrainTabs}
-            options={({ navigation }) => ({
-              title: "教师培训",
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'jspx',
-                      title: '教师培训',
-                      backPath: 'MyInitiatedSchoolStatusApplyTab'
-                    });
-                  }}
-
-                ><Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
-            })}></Stack.Screen>
-          <Stack.Screen
-            name="TeacherResultTabs"
-            component={TeacherResultTabs}
-            options={({ navigation }) => ({
-              title: "教师成果",
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'cgsb',
-                      title: '成果上报',
-                      backPath: 'MyInitiatedSchoolStatusApplyTab'
-                    });
-                  }}
-                ><Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
-            })}></Stack.Screen>
-          <Stack.Screen
-            name="SupervisoryInspectionTabs"
-            component={SupervisoryInspectionTabs}
-            options={({ navigation }) => ({
-              title: "督导检查",
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('ApplyAdd', {
-                      category: 'ddjc',
-                      title: '督导检查',
-                      backPath: 'SupervisoryInspectionTabs'
-                    });
-                  }}
-                ><Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
-            })}></Stack.Screen>
-          <Stack.Screen
-            name="TrainingReport"
-            component={TrainingReport}
-            options={{ title: '培训报告' }}></Stack.Screen>
-          <Stack.Screen
-            name="TrainingReportDetail"
-            component={TrainingReportDetail}
-            options={{ title: '培训报告详情' }}></Stack.Screen>
-          <Stack.Screen
-            name="TecherTrainingRecordsDetial"
-            component={TecherTrainingRecordsDetial}
-            options={{ title: '培训记录详情' }}></Stack.Screen>
           <Stack.Screen
             name="ScanScreen"
             component={ScanScreen}
             options={{ title: '扫码' }}></Stack.Screen>
           <Stack.Screen
-            name="ChangeCourse"
-            component={ChangeCourse}
-            options={{ title: '课程调换' }}></Stack.Screen>
-
-          <Stack.Screen
             name="DocumentSearch"
             component={DocumentSearch}
             options={{ title: '文档搜索' }}></Stack.Screen>
-
-
-
 
 
           {/* 校园安全 */}
