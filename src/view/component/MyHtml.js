@@ -30,26 +30,10 @@ const [webViewHeight, setWebViewHeight] = useState(height);
             document.documentElement.offsetHeight,
             document.documentElement.clientHeight
           );
-          window.ReactNativeWebView.postMessage(newContentHeight+200);
+          window.ReactNativeWebView.postMessage(newContentHeight);
         };
       });
     `;
-
-    const script = `
-    document.addEventListener("DOMContentLoaded", function() {
-      var contentHeight = Math.max(
-        document.body.scrollHeight,
-        document.documentElement.scrollHeight,
-        document.body.offsetHeight,
-        document.documentElement.offsetHeight,
-        document.documentElement.clientHeight
-      );
-      window.ReactNativeWebView.postMessage(contentHeight);
-    });
-    
-
-  `;
-    
   return (
 
     <View style={{flex:1}}>

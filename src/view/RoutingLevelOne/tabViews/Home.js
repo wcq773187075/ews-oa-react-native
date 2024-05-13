@@ -63,7 +63,7 @@ export default function Home({ navigation, route }) {
   }
   const initJpush = () => {
     console.log("init", 1)
-    JPush.init({"appKey":"1b30e727e223a9375f76373c","channel":"dev","production":true});
+    JPush.init({"appKey":"7fe1e903983073f4a4c46c98","channel":"dev","production":true});
     console.log("init", 2)
 
     JPush.getRegistrationID((regId) => {

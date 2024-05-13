@@ -115,7 +115,7 @@ export default function Document({ navigation }) {
   const getAlllist = () => {
     apiGet(Api.document + '?pid=' + parentId).then(res => {
       if (res.data.success) {
-        console.log('校园文件', JSON.stringify(res.data.data))
+        console.log('公司文件', JSON.stringify(res.data.data))
         setCallData(res.data.data)
       } else {
         Alert.alert('提示',res.data.msg)

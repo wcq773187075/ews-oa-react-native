@@ -30,7 +30,7 @@ import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail
 // 通知公告
 import NoticeList from './src/view/RoutingLevelOne/stackViews/notice/NoticeList';
 import NoticeDetail from './src/view/RoutingLevelOne/stackViews/notice/NoticeDetail';
-// 校园新闻
+// 公司新闻
 import CampusNews from './src/view/CampusNews';
 import CampusNewsInfo from './src/view/CampusNewsInfo';
 // 工作汇报
@@ -79,17 +79,17 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 
 import { Badge } from 'react-native-paper';
 
-// 校园安全-值班信息
+// 公司安全-值班信息
 import DutyInformation from './src/view/RoutingLevelOne/stackViews/duty/DutyInformation';
 import DutyClockIn from './src/view/RoutingLevelOne/stackViews/duty/DutyClockIn';
 import DutyRecords from './src/view/RoutingLevelOne/stackViews/duty/DutyRecords';
-// 校园安全-值班统计
+// 公司安全-值班统计
 import DutyStatistics from './src/view/RoutingLevelOne/stackViews/duty/DutyStatistics';
-// 校园安全—安全培训
+// 公司安全—安全培训
 import SafetyTrainingList from './src/view/RoutingLevelOne/stackViews/duty/SafetyTrainingList';
 import SafetyTrainingDetail from './src/view/RoutingLevelOne/stackViews/duty/SafetyTrainingDetail';
 
-// 校园安全——岗位职责
+// 公司安全——岗位职责
 import JobResponsibilityList from './src/view/RoutingLevelOne/stackViews/duty/JobResponsibilityList';
 import JobResponsibilityDetail from './src/view/RoutingLevelOne/stackViews/duty/JobResponsibilityDetail';
 import JobResponsibilitySign from './src/view/RoutingLevelOne/stackViews/duty/JobResponsibilitySign';
@@ -572,7 +572,7 @@ function App() {
               path: `${RNFetchBlob.fs.dirs.DownloadDir}/update.apk`,
               addAndroidDownloads: {
                 useDownloadManager: true,
-                title: '智慧校园版本更新',
+                title: '智慧公司版本更新',
                 description: '请及时更新到最新版本！',
                 mime: 'application/vnd.android.package-archive',
                 path: `${RNFetchBlob.fs.dirs.DownloadDir}/app_update.apk`,
@@ -667,9 +667,9 @@ function App() {
             component={AddressBookSearch}
             options={{ title: '通讯录' }}
           />
-          {/* 校园新闻 */}
-          <Stack.Screen name="CampusNews" component={CampusNews} options={{ title: '校园新闻' }} />
-          <Stack.Screen name="CampusNewsInfo" component={CampusNewsInfo} options={{ title: '校园新闻' }} />
+          {/* 公司新闻 */}
+          <Stack.Screen name="CampusNews" component={CampusNews} options={{ title: '公司新闻' }} />
+          <Stack.Screen name="CampusNewsInfo" component={CampusNewsInfo} options={{ title: '公司新闻' }} />
           {/* 通知公告 */}
           <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告' }} />
@@ -945,7 +945,7 @@ function App() {
             options={{ title: '文档搜索' }}></Stack.Screen>
 
 
-          {/* 校园安全 */}
+          {/* 公司安全 */}
           <Stack.Screen
             name="DutyInformation"
             component={DutyInformation}
@@ -983,7 +983,7 @@ function App() {
             component={JobResponsibilitySign}
             options={{ title: '签字' }}></Stack.Screen>
 
-          {/* 校园活动 */}
+          {/* 公司活动 */}
           <Stack.Screen
             name="SchoolActivityDetail"
             component={SchoolActivityDetail}

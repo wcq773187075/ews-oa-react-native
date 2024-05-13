@@ -164,11 +164,11 @@ export default function Login({ navigation }) {
     }
     return (
         <TouchableWithoutFeedback style={styles.bodyBox} onPress={() => { Keyboard.dismiss(); }} >
-            <ImageBackground source={require('../../../assets/img/beijing1.jpg')} style={{ flex: 1, padding: 20, justifyContent: "center" }}>
+            <ImageBackground source={require('../../../assets/img/beijing.jpg')} style={{ flex: 1, padding: 20, justifyContent: "center" }}>
 
                 <View style={styles.titleBox}>
                     <Text style={styles.title}></Text>
-                    <Text style={styles.title}>欢迎使用智慧校园综合服务平台！</Text>
+                    <Text style={styles.title}>欢迎使用卓智软件办公平台！</Text>
                 </View>
 
                 <View style={[styles.cellItem]}>
@@ -208,7 +208,7 @@ export default function Login({ navigation }) {
                 </TouchableOpacity>
                 <View style={styles.copyRightBox}>
                     <View style={styles.copyRight}>
-                        <Image source={require('../../../assets/img/logo.png')} style={styles.copyRightLogo}></Image>
+                        {/* <Image source={require('../../../assets/img/logo.png')} style={styles.copyRightLogo}></Image> */}
                         <Text style={styles.copyRightName}>山东卓智软件股份有限公司</Text>
                     </View>
                     <View style={styles.recordBox}>
@@ -325,7 +325,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         width: '100%',
-        marginBottom:10
+        marginBottom:10,
+        marginTop:5
     },
     record:{
         fontSize:12,

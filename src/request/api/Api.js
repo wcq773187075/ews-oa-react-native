@@ -1,6 +1,6 @@
 const apiPre = 'oa/';
 export default Api = {
-    // 校园新闻
+    // 公司新闻
     campusNews: {
         list: apiPre + 'news/list',
         info: apiPre + 'news/detail/'

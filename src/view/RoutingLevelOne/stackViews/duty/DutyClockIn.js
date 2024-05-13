@@ -656,7 +656,7 @@ export default function DutyClockIn({ navigation }) {
   const getLocationName = async (longitude, latitude) => {
     if (lonLat.longitude && lonLat.latitude) {
       const response = await axios.get(
-        `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=e4d09bce217b8bd8b1d2f682ed5c197a&radius=1000&extensions=all`,
+        `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=5313c99fd0b9720ff3b8233cadcaa017&radius=1000&extensions=all`,
       );
       if (response.data.status == 1) {
         setCurrentLoaction(response.data.regeocode.formatted_address);
@@ -690,7 +690,7 @@ export default function DutyClockIn({ navigation }) {
     if (hasPermission) {
       await new Promise((resolve, reject) => {
         const geo_success = async info => {
-          const locationUrl = `https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=e4d09bce217b8bd8b1d2f682ed5c197a`;
+          const locationUrl = `https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=5313c99fd0b9720ff3b8233cadcaa017`;
           const distanceLocation = await axios.get(locationUrl);
           if (distanceLocation.data.locations) {
             let locations = distanceLocation.data.locations.split(',');

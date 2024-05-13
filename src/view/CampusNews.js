@@ -1,4 +1,4 @@
-// 校园新闻
+// 公司新闻
 import React, { useState, useEffect } from 'react'
 import { Dimensions, View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 import Api from '../request/api/Api';

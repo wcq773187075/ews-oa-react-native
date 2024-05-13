@@ -25,21 +25,6 @@ const NoticeDetail = ({ route }) => {
     useEffect(() => {
         getNewNoticeDetail()
     }, [])
-    const renderersProps = {
-        img: {
-            enableExperimentalPercentWidth: true
-        }
-    };
-    const customHTMLElementModels = {
-        'img': HTMLElementModel.fromCustomModel({
-            tagName: 'img',
-            mixedUAStyles: {
-                width: Dimensions.get('window').width * 0.9,
-                alignSelf: 'center',
-            },
-            contentModel: HTMLContentModel.block
-        })
-    };
     return (
         <SafeAreaView edges={['bottom']}>
             <View style={styles.title}>
