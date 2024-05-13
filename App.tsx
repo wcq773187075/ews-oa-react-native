@@ -337,9 +337,9 @@ function App() {
                           apiGet(Api.message.readAll).then(res => {
                             if (res.data.success) {
                               setNoRead(0);
-                             
+
                                 JPush.setBadge({appBadge:0,badge:0});
-                              
+
                               Toast.info('操作成功');
                               // Alert.alert('提示','操作成功');
                             } else {
@@ -1062,6 +1062,7 @@ function App() {
 
     var versionInfo = await apiGet(Api.appVersion)
     console.log(versionInfo.data)
+      // "https://oadev.ewsoftware.cn/app/app-release.apk", //apk下载地址
     if (versionInfo.data.success && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
       Alert.alert('版本更新', versionInfo.data.description, [
         {
@@ -1084,7 +1085,7 @@ function App() {
               }
             }).fetch(
               'GET',
-              "https://oadev.ewsoftware.cn/app/app-release.apk", //apk下载地址
+              "https://www.dyslyz.cn/app/app-release.apk", //apk下载地址
             ).progress({ interval: 250 }, (received, total) => {
               // setpercent(received / total)// 下载进度
             }).then(res => {
@@ -1525,7 +1526,7 @@ function App() {
                     else if (title === '问题上报') {
                       navigation.navigate('ProblemReportTabs')
                     }
-                    
+
                     else {
                       navigation.goBack()
                     }
