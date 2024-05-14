@@ -44,72 +44,6 @@ export default Api = {
         //我的申请
         myProcess: 'flow/processInstance/myProcess?hasVars=true'
     },
-    party: {
-        //组织生活列表
-        orglifeList: apiPre + 'party/life/partylist',
-        //组织生活详情
-        orglifeDetail: apiPre + 'party/life/detail/',
-        //志愿服务列表
-        volunteerList: apiPre + 'party/volunteer/partylist',
-        //志愿服务详情
-        volunteerDetail: apiPre + 'party/volunteer/detail/',
-        //党务公开列表
-        publicList: apiPre + 'party/public/list',
-        //党务公开详情
-        publicDetail: apiPre + 'party/public/detail/',
-        //党务活动请假关联活动
-        relationOrg: apiPre + 'party/leave/activitylist?type=',
-        //活动签到
-        orgSign: apiPre + 'mobile/party/sign'
-    },
-    moralEdu: {
-        //班级工作
-        classInfo: apiPre + 'class/info/mine',
-        //学生干部
-        studentInfo: apiPre + 'student/mine/list',
-        //班级课表
-        classSchedule: apiPre + 'class/schedule',
-        //学生详情
-        studentDetail: apiPre + 'student/detail/',
-        myWork: apiPre + 'mobile/class/schedule/my/work',
-        //奖励表彰
-        rewardList: apiPre + 'reward/list',
-        //综合评价
-        evaluationList: apiPre + 'quality/evaluation/list',
-        //获取奖励
-        growthList: apiPre + 'growth/files/list',
-        updateStudent: apiPre + 'student/update',
-        //班级检查列表
-        classCheckList: apiPre + 'class/check/list',
-        classCheckAdd: apiPre + 'class/check/add',
-        classCheckDetail: apiPre + 'mobile/class/check/detail/',
-        //德育活动
-        moralActivityList: apiPre + 'moral/activity/list',
-        moralActivityDetail: apiPre + 'moral/activity/view/',
-        //学生社团
-        clubList: apiPre + 'club/achievement/list',
-        clubDetail: apiPre + 'club/achievement/view/',
-
-        //毕业生风采
-        graduateList: apiPre + 'excellent/graduate/list',
-        graduateDetail: apiPre + 'excellent/graduate/detail/',
-        //未毕业班级
-        noFinishedGrade: apiPre + 'grade/combo/type?type=1',
-        //根据年级获取班级
-        gradeClass: apiPre + 'grade/classes?gradeNum=',
-        //根据年级id获取班级
-        gradeClassById: apiPre + 'grade/classes/',
-        //根据班级获取学生信息
-        classStudent: apiPre + 'student/list',
-
-        //团员我发起的
-        myInitMember: apiPre + 'member/apply/mine/list',
-        //资助我发起的
-        myInitFund: apiPre + 'student/funding/mine/list',
-        //班级选择
-        classSelector: apiPre + 'mobile/class/check/queryClassByGrade',
-
-    },
     // 我的
     my: {
         // 根据token，获取用户信息存储本地
@@ -122,6 +56,7 @@ export default Api = {
         myInfo: apiPre + 'user/detail/',
         // 用户信息更新
         myUpdate: apiPre + 'user/update',
+        avatarUpdate: apiPre + 'user/avatar/update',
         // 角色get
         role: 'framework/admin/role/combo',
         register: apiPre+'/user/add'
@@ -176,52 +111,8 @@ export default Api = {
         //设备解绑
         unbindDevice: apiPre+'user/mobile/unbind/device'
     },
-    // 教学
-    edu:{
-        // 延时服务列表
-        delayList:apiPre+'course/publish/list',
-        // 发布延时服务
-        publish:apiPre+'course/publish/create',
-        // 获取课程名称
-        comboList:apiPre+'course/publish/combo',
-        // 获取所有年级和班级 GET
-        allGradeClass:apiPre+'mobile/class/queryAllClass',
-        // 获取班级下的所有学生GET(classId=xx&gradeId=xx)
-        allStudentsByClass:apiPre+'mobile/class/queryStudentByClass?',
-        // 获取延时服务详情{id}
-        publishDetail:apiPre+'course/publish/info/',
-        //教学活动
-        activity: apiPre+'school/activity/page',
-        //教学活动详情
-        activityDetail: apiPre+'school/activity/detail/',
-        //教学签到类型
-        signType: apiPre+'school/activity/sign/type/combo',
-        //教学活动签到
-        activitySign: apiPre+'school/activity/sign',
-        qrSign:apiPre+'school/activity/sign/for/phone'
-    },
-    teacher:{
-        //培训记录
-        trainingReport: apiPre+'training/report/list',
-        trainingReportDetail:apiPre+'training/report/detail/',
-        //教师成果记录详情
-        trainingReportDetail: apiPre+'training/report/detail/',
-        //教师档案
-        teacherInfo:apiPre+'teacher/archive/info?teacherId=',
-        //教师工作记录添加
-        teacherREsumeAdd:apiPre+'resume/add',
-        //积分记录
-        markList: apiPre+'integral/manage/page/records',
-        //培训记录
-        trainingApplyList:apiPre+'training/apply/page',
-        //成果上报
-        reusltRecords:apiPre+'archivement/escalation/page',
-        //教师课程
-        course: apiPre+'teacher/archive/class/schedule',
-        subjects:apiPre+'teacher/archive/combos',
-        courseChange:apiPre+'class/schedule/modify/for/teacher',
 
-    },
+
     //安全
     duty:{
         // 值班信息

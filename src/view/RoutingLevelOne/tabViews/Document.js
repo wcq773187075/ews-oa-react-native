@@ -8,6 +8,7 @@ import { Image } from 'react-native-animatable'
 import RNFetchBlob from 'rn-fetch-blob'
 import FileViewer from "react-native-file-viewer";
 import NoData from '../../component/NoData'
+import SearchInput from '../../component/SearchInput'
 export const downloadFile = async (url, destPath, type) => {
   try {
 
@@ -159,20 +160,9 @@ export default function Document({ navigation }) {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-      <View style={styles.searchBox}>
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          autoFocus={false}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          placeholderTextColor="#999999"
-          underlineColorAndroid='transparent'// 下划线透明
-          onSubmitEditing={() => {
-            toNavSearch();
-          }}
+      <SearchInput 
           onFocus={() => { navigation.navigate('DocumentSearch') }}
-          onChangeText={(inputStr) => { toNavSearch(inputStr) }}
-        />
+          />
        <View style={styles.crumbBox}>
           {
             crumbs ? crumbs.map((item, index) => {
@@ -183,8 +173,6 @@ export default function Document({ navigation }) {
             }) : ''
           }
         </View>
-
-      </View>
       <ScrollView style={[styles.contentBox]}>
         {
           (callData&&callData.length>0) ? callData.map((item, index) => {
@@ -245,7 +233,8 @@ const styles = StyleSheet.create({
   },
   crumbBox: {
     fontSize: 14,
-    marginTop: 10,
+    marginBottom: 10,
+    marginHorizontal:10,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',

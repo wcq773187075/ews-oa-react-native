@@ -254,7 +254,7 @@ export default function Home({ navigation, route }) {
       return;
     }
     // connection = new WebSocket('wss://www.dyslyz.cn/message/mobile/' + userInfo.id)
-    connection = new WebSocket('wss://oaapidev.ewsoftware.cn/message/mobile/' + userInfo.id)
+    connection = new WebSocket('wss://ewsoadev.ewsoftware.cn/message/mobile/' + userInfo.id)
     connection.onopen = (event) => {
       // console.log(event)
       // setConnectStatus(true)
@@ -433,7 +433,7 @@ export default function Home({ navigation, route }) {
       // 获取待办状态
       getToDoList()
       // 自动上班打卡
-      autoClock(displayLocalNotification)
+      // autoClock(displayLocalNotification)
 
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };

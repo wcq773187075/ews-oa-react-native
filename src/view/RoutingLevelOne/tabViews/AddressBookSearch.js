@@ -6,6 +6,7 @@ import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
 import { Image } from 'react-native-animatable'
 import NoData from '../../component/NoData'
+import SearchInput from '../../component/SearchInput'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -44,20 +45,10 @@ export default function AddressBookSearch({ navigation }) {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-      <View style={styles.searchBox}>
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          autoFocus={true}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          placeholderTextColor="#999999"
-          underlineColorAndroid='transparent'// 下划线透明
-          onSubmitEditing={() => {
+      <SearchInput   onSubmitEditing={() => {
             getListByName()
           }}
-          onChangeText={(name) => { setName(name) }}
-        />
-      </View>
+          onChangeText={(name) => { setName(name) }} />
       <ScrollView style={[styles.contentBox]}>
         {
           callData&&callData.length>0 ? callData.map((item, index) => {

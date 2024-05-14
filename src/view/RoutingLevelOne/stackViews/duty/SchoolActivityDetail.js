@@ -10,7 +10,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { getPosition } from '../../../../request/api/position';
 import Toast from 'react-native-toast-hybrid';
 import Storage from '../../../../Storage';
-import { useFocusEffect } from '@react-navigation/native';
 
 const ActivityInfo =(props)=>{
   const [ifShow,setIfShow] = useState(false);
@@ -22,7 +21,7 @@ const ActivityInfo =(props)=>{
   const type = props.route.params.classify;
   const navigation =props.navigation;
 
-    
+
   const getDict = async () => {
     const dicts = await getDictValueList(['partyLeaveType'])
     setDictList(dicts);
@@ -48,7 +47,7 @@ const ActivityInfo =(props)=>{
         let users = [];
         users = obj.userIds;
         let leaves = users.filter(user => 'leave'===user.status)
-        let signs = users.filter(user => 'sign'===user.status) 
+        let signs = users.filter(user => 'sign'===user.status)
         obj.leaves = leaves;
         obj.signs = signs;
         setSignInfoList(signs)
@@ -70,7 +69,7 @@ const ActivityInfo =(props)=>{
         obj.type = type;
         obj.allUsers = users
         setResultData(obj);
-      })  
+      })
   }
   // 传入路由名称，跳转
   const navigationGo = (path, id) => {
@@ -80,14 +79,14 @@ const ActivityInfo =(props)=>{
                 Toast.error("暂无签到人员")
                 return
             }
-            props.navigation.navigate(path, {users:resultData.allUsers, signInfo:resultData.signInfo});    
+            props.navigation.navigate(path, {users:resultData.allUsers, signInfo:resultData.signInfo});
         }
         if(path==='LeavePeople') {
             if(resultData.leaves.length===0){
                 Toast.error("暂无请假人员")
                 return
             }
-            props.navigation.navigate(path, {users:resultData.leaves, leaveInfo:resultData.leaveInfo});    
+            props.navigation.navigate(path, {users:resultData.leaves, leaveInfo:resultData.leaveInfo});
         }
     }
   };
@@ -106,7 +105,7 @@ const ActivityInfo =(props)=>{
       } else{
         Toast.error(res.data.msg)
       }
-    })  
+    })
   }
   return(
     <View  style={{flex:1}}>
@@ -139,15 +138,15 @@ const ActivityInfo =(props)=>{
                 <View style={[styles.container,{paddingLeft:10,paddingRight:10}]}>
                     {signInfoList.length==0?(<View style={styles.studentBox}>
                           <DetailItem title='签到人员' detail={resultData.signInfo} ></DetailItem>
-                          
+
                       </View>):(<TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('SignInPeople', resultData.id) }}>
                           <DetailItem title='签到人员' detail={resultData.signInfo} ></DetailItem>
                           <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
-                      </TouchableOpacity>)}  
+                      </TouchableOpacity>)}
                       <SpliteLine/>
                       {leaveInfoList.length==0?(<View style={styles.studentBox}>
                           <DetailItem title='请假人员' detail={resultData.leaveInfo} ></DetailItem>
-                          
+
                       </View>):(<TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('LeavePeople', resultData.id) }}>
                           <DetailItem title='请假人员' detail={resultData.leaveInfo} ></DetailItem>
                           <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>

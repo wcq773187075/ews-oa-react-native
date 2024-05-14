@@ -6,7 +6,7 @@ export default class Button extends Component {
     static defaultProps = {
         bgColor:'#007EFF',
         fColor:'#fff',
-        size:10
+        size:20
     };
     static propTypes = {
         //文本的样式
@@ -26,20 +26,20 @@ export default class Button extends Component {
     }
     render(){
         let {style,bgColor,fColor,text,accessibilityLabel,size} = this.props
-        let w = size*goldenRatio
-        let h = size - w
+        // let w = size*goldenRatio
+        // let h = size - w
         return (
             <TouchableOpacity onPress={this.props.onPress}>
-                <View style={{ backgroundColor:bgColor,  borderRadius:5,}}>
+                <View style={{ backgroundColor:bgColor, borderRadius:6,}}>
                 <Text style={{
-                    paddingHorizontal:w,
-                    paddingVertical:h,
-                  
+                    paddingHorizontal:20,
+                    paddingVertical:6,
                     // shadowRadius:10,
                     // shadowOpacity:1,
                     // shadowOffset:{width:-5,height:5},
                     // shadowColor:'#999',
                     fontWeight:'bold',
+                    textAlign:'center',
                     color:fColor,
                     ...style}}
                     accessibilityLabel={accessibilityLabel}

@@ -1,6 +1,5 @@
 // 消息
 import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, Dimensions, Image } from 'react-native';
-import Button from '../../component/Button';
 import { useContext, useEffect, useState } from 'react';
 import SpliteLine from '../../component/SpliteLine';
 import Api from '../../../request/api/Api';

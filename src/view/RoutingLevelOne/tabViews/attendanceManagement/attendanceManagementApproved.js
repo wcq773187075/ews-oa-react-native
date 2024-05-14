@@ -8,6 +8,7 @@ import Api from '../../../../request/api/Api';
 import { apiGet, apiPost } from '../../../../request/http';
 import PickerItem from '../../../component/PickerItem';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import SearchInput from '../../../component/SearchInput';
 
 const AttendanceManagementApproved = ({ route, navigation }) => {
 
@@ -245,20 +246,12 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   return (
     <SafeAreaView  style={{ flex: 1 }} edges={['bottom']}>
-      {/* 搜索 */}
-      <View style={styles.search}>
-        <TextInput
-          placeholder="搜索"
-          style={styles.input}
-          clearButtonMode="while-editing"
-          returnKeyType="search"
-          underlineColorAndroid="transparent" // 下划线透明
-          onSubmitEditing={() => {
+  
+      <SearchInput  onSubmitEditing={() => {
             toSearch();
           }}
           onChangeText={(inputValue) => { setExample({...example,itemTitle:inputValue}) }}
-          ></TextInput>
-      </View>
+      ></SearchInput>
       {/* setParam((old) => { old.example = example; return old }) */}
       <View style={[styles.pickers]}>
         {/* setExample({ ...example, instanceStatus: text }); */}

@@ -210,6 +210,8 @@ export const autoClock = async (fn) => {
   isClockSuccess =await toHandleClock(clockInfo);
 
   if(isClockSuccess == true){
-    fn('自动打卡成功','自动打卡成功')
+    let title="自动打卡成功"
+    fn(title,title)
+    Toast.info(title);
   }
 };

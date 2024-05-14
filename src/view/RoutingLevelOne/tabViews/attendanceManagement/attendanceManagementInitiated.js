@@ -174,7 +174,6 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-      {/* 搜索 */}
       <SearchInput
         onChangeText={(text) => {
           let newQuery = [...query]

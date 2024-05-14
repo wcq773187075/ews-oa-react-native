@@ -7,6 +7,7 @@ import Api from '../../../request/api/Api'
 import { Image } from 'react-native-animatable'
 import NoData from '../../component/NoData'
 import { useToast } from 'react-native-toast-hybrid'
+import SearchInput from '../../component/SearchInput'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -82,17 +83,7 @@ export default function AddressBook({ navigation }) {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-      <View style={styles.searchBox}>
-
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          autoFocus={false}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          placeholderTextColor="#999999"
-          underlineColorAndroid='transparent'// 下划线透明       
-          onFocus={() => { navigation.navigate('AddressBookSearch') }}
-        />
+<SearchInput  onFocus={() => { navigation.navigate('AddressBookSearch') }}></SearchInput>
 
         <View style={styles.crumbBox}>
           {
@@ -105,7 +96,7 @@ export default function AddressBook({ navigation }) {
           }
         </View>
 
-      </View>
+
       <ScrollView style={[styles.contentBox]}>
         {
           callData.length > 0 ? callData.map((item, index) => {
@@ -166,6 +157,8 @@ const styles = StyleSheet.create({
   crumbBox: {
     fontSize: 14,
     marginTop: 10,
+    marginBottom:10,
+    marginLeft:10,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',

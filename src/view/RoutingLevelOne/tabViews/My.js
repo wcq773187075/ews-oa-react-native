@@ -26,25 +26,6 @@ export default function My({ navigation }) {
   const [position, setPosition] = useState('')
   const [avatar, setAvatar] = useState('')
 
-  const getTags = (userId) => {   
-    apiGet(Api.my.tagList + '?userId=' + userId).then(res => {
-      if (res.data.success) {
-        // console.log('标签结果', res.data.data)
-        setSubject(res.data.data.subject)
-        setPosition(res.data.data.position)
-      } else {
-        Alert.alert('提示', '获取信息失败', [
-          {
-            text: '确定',
-            onPress: () => { },
-            style: 'default',
-          },
-        ]);
-
-      }
-    })
-  }
-
   // 获取用户信息
   const [propUserInfo,setPropUserInfo] = useState()
   const getUserInfo = async () => {
@@ -56,7 +37,6 @@ export default function My({ navigation }) {
     console.log('用户信息',userInfoDetail.id)
     let userId = userInfoDetail.id
     setId(userId)
-    getTags(userId)
     apiGet(Api.my.myInfo+userId).then(res=>{
       if(res.data.success){
         console.log('详情-------',res.data.data)

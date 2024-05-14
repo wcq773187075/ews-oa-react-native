@@ -6,6 +6,7 @@ import { Icon } from 'react-native-paper';
 import { oaDeptTreeCombo } from '../../../request/api/selectPersonnelCommon'
 import { CommonActions } from '@react-navigation/native';
 import { Image } from 'react-native-animatable';
+import SearchInput from '../../component/SearchInput';
 
 
 function BottomButton(props) {
@@ -197,24 +198,13 @@ export default function AddressBook({ navigation, route }) {
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={styles.searchBox}>
-        <TextInput placeholder='搜索'
-          style={styles.input}
-          autoFocus={false}
-          clearButtonMode='while-editing'
-          returnKeyType='search'
-          placeholderTextColor="#999999"
-          underlineColorAndroid='transparent'// 下划线透明
-          // onSubmitEditing={() => {
-          //   toNavSearch();
-          // }}
-          // onChangeText={(inputStr) => { toNavSearch(inputStr) }}
-          onFocus={() => {
+
+      <SearchInput    onFocus={() => {
             navigation.navigate('SelectDepartmentCommonSearch', {
               to: pageFrom,//返回到那里
               from: 'SelectDepartmentCommon',//从哪里来
             })
-          }}
-        />
+          }}></SearchInput>
         <View style={styles.crumbBox}>
           {
             crumbs ? crumbs.map((item, index) => {

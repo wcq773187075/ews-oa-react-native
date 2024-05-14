@@ -1,5 +1,5 @@
 // 考勤打卡-打卡
-import Toast from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 import {
   View,
   StyleSheet,
@@ -13,7 +13,7 @@ import {
   Dimensions,
   Alert,
 } from 'react-native';
-import {useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import {
   getTodayAttendanceInfo,
   ToClock,
@@ -21,12 +21,12 @@ import {
 } from '../../../../request/api/attendanceClockIn';
 import Geolocation from '@react-native-community/geolocation';
 import axios from 'react-native-axios';
-import {debounce} from '../../../../utils';
-import {parse, isWithinInterval} from 'date-fns';
+import { debounce } from '../../../../utils';
+import { parse, isWithinInterval } from 'date-fns';
 import Storage from '../../../../Storage';
 
 // 底部上班/打卡状态颜色；
-const ClockStatusItem = ({type}) => {
+const ClockStatusItem = ({ type }) => {
   const status = {
     normal: (
       <View style={[styles.bottomDetailItemIconContain]}>
@@ -37,7 +37,7 @@ const ClockStatusItem = ({type}) => {
       <View
         style={[
           styles.bottomDetailItemIconContain,
-          {backgroundColor: '#ff7e00'},
+          { backgroundColor: '#ff7e00' },
         ]}>
         <Text style={styles.bottomDetailItemIcon}>{'\ue6e7'}</Text>
       </View>
@@ -46,7 +46,7 @@ const ClockStatusItem = ({type}) => {
       <View
         style={[
           styles.bottomDetailItemIconContain,
-          {backgroundColor: '#cbcbcb'},
+          { backgroundColor: '#cbcbcb' },
         ]}>
         <Text style={styles.bottomDetailItemIcon}>{'\ue6eb'}</Text>
       </View>
@@ -137,7 +137,7 @@ const ClockLocation = ({
   return currentStatus.color ? (
     <View>
       <View style={styles.prompt}>
-        <Text style={[styles.promptText, {color: currentStatus.color}]}>
+        <Text style={[styles.promptText, { color: currentStatus.color }]}>
           {currentStatus.prompt}
         </Text>
       </View>
@@ -145,11 +145,11 @@ const ClockLocation = ({
         <View
           style={[
             styles.locationIconContain,
-            {backgroundColor: currentStatus.color},
+            { backgroundColor: currentStatus.color },
           ]}>
           <Text style={styles.locationIcon}>{'\ue6eb'}</Text>
         </View>
-        <Text style={[styles.locationText, {color: currentStatus.color}]}>
+        <Text style={[styles.locationText, { color: currentStatus.color }]}>
           {/* 加班打卡不展示位置信息 */}
           {type == 'overtime' ? null : currentLoaction}
         </Text>
@@ -158,7 +158,7 @@ const ClockLocation = ({
   ) : (
     <View>
       <View style={styles.prompt}>
-        <Text style={[styles.promptText, {color: '#676767'}]}>
+        <Text style={[styles.promptText, { color: '#676767' }]}>
           {currentStatus.prompt}
         </Text>
       </View>
@@ -287,7 +287,7 @@ const ClockButton = ({
     return (
       <View style={[styles.clockCompleteImg]}>
         <Image
-          style={{width: 130, height: 130, resizeMode: 'contain'}}
+          style={{ width: 130, height: 130, resizeMode: 'contain' }}
           source={require('../../../../assets/img/clockComplete.png')}
         />
       </View>
@@ -308,7 +308,7 @@ const ClockButton = ({
     const currentTime = parse(time, 'HH:mm:ss', new Date());
 
     // 创建时间范围的区间对象
-    const interval = {start: startTime, end: endTime};
+    const interval = { start: startTime, end: endTime };
 
     // 判断当前时间是否在时间范围内
     const isWithinRange = isWithinInterval(currentTime, interval);
@@ -329,7 +329,7 @@ const ClockButton = ({
     return (
       <View style={[styles.clockCompleteImg]}>
         <Image
-          style={{width: 200, height: 200, resizeMode: 'contain'}}
+          style={{ width: 200, height: 200, resizeMode: 'contain' }}
           source={require('../../../../assets/img/noToClock.png')}
         />
       </View>
@@ -345,18 +345,18 @@ const ClockButton = ({
         return (
           <TouchableOpacity
             activeOpacity={0.7}
-            style={[styles.clockIn, {backgroundColor: currentStatus.color}]}
+            style={[styles.clockIn, { backgroundColor: currentStatus.color }]}
             onPress={() => {
               handleClock(currentTime);
             }}>
             <Text
               style={[
                 styles.clockInText,
-                {paddingBottom: 10, fontWeight: 'bold', fontSize: 24},
+                { paddingBottom: 10, fontWeight: 'bold', fontSize: 24 },
               ]}>
               {currentStatus.label || '数据异常'}
             </Text>
-            <Text style={[styles.clockInText, {fontSize: 18}]}>
+            <Text style={[styles.clockInText, { fontSize: 18 }]}>
               {currentTime}
             </Text>
           </TouchableOpacity>
@@ -366,19 +366,19 @@ const ClockButton = ({
       return (
         <View style={[styles.clockCompleteImg]}>
           <Image
-            style={{width: 170, height: 170, resizeMode: 'contain'}}
+            style={{ width: 170, height: 170, resizeMode: 'contain' }}
             source={require('../../../../assets/img/clockCompleteShow.png')}
           />
 
           {clockTimeList && clockTimeList.length > 0 ? (
             <View
-              style={{display: 'flex', flexDirection: 'row', marginTop: 20}}>
+              style={{ display: 'flex', flexDirection: 'row', marginTop: 20 }}>
               <Text>打卡时间 {realTime}</Text>
               <TouchableOpacity
                 onPress={() => {
                   handleClock(currentTime);
                 }}>
-                <Text style={{color: '#6db0f5', marginLeft: 10}}>更新时间</Text>
+                <Text style={{ color: '#6db0f5', marginLeft: 10 }}>更新时间</Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -391,7 +391,10 @@ const ClockButton = ({
 // 点击打卡时的时间，存起来
 let pressClockTime = '';
 const windowWidth = Dimensions.get('window').width;
-export default function ClockIn({navigation}) {
+export default function ClockIn({ navigation }) {
+
+  const toast =useToast();
+
   // 刚进入页面的时间
   const [pageEntryTime, setPageEntryTime] = useState('');
   // 是否完成打卡,完成显示另一个页面
@@ -442,7 +445,7 @@ export default function ClockIn({navigation}) {
   const [isInRange, setIsInRange] = useState(false);
   useEffect(() => {
     Geolocation.requestAuthorization(
-      () => {},
+      () => { },
       error => {
         console.log('gggggg', error);
       },
@@ -456,6 +459,8 @@ export default function ClockIn({navigation}) {
   const fetchClock = async () => {
     // 关闭早退或迟到打卡提示弹窗
     setModalVisible(false);
+    // toast.loading("数据提交中");
+
     // 点击下班打卡时，如果还不到点，一般要做个提示
     let params = {
       attendanceId: clockInfo.attendanceId,
@@ -466,6 +471,7 @@ export default function ClockIn({navigation}) {
       latitude: lonLat.latitude, //维度
     };
     const res = await ToClock(params);
+    // toast.done()
     if (res.data.success) {
       Toast.info('打卡成功');
       getAttendanceInfo();
@@ -511,7 +517,7 @@ export default function ClockIn({navigation}) {
         if (isPassRes.data.success) {
         } else {
           toggleModal();
-          setModalDetail({...modalDetail, state: 'wcsq'});
+          setModalDetail({ ...modalDetail, state: 'wcsq' });
           return false;
         }
       }
@@ -529,7 +535,7 @@ export default function ClockIn({navigation}) {
         if (isPassRes.data.success) {
         } else {
           toggleModal();
-          setModalDetail({...modalDetail, state: 'wcsq'});
+          setModalDetail({ ...modalDetail, state: 'wcsq' });
           return false;
         }
       }
@@ -544,6 +550,7 @@ export default function ClockIn({navigation}) {
     });
 
     // 打卡接口调用
+   
     fetchClock();
   };
 
@@ -823,7 +830,7 @@ export default function ClockIn({navigation}) {
     }
   };
 
-  
+
   /**
    * 跳转到日统计页面
    */
@@ -845,7 +852,7 @@ export default function ClockIn({navigation}) {
   }, []);
 
   return (
-    <ScrollView style={{flex: 1}} edges={['bottom']}>
+    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
       {/* 打卡完成页面 和  打卡页面 */}
       {isCompleteClock ? (
         <View style={stylesClockComplete.container}>
@@ -877,13 +884,13 @@ export default function ClockIn({navigation}) {
               </Text>
             </TouchableOpacity>
           </View>
-          <Text style={{marginTop: 20}}>
+          <Text style={{ marginTop: 20 }}>
             打卡时间 {preClockStatus.clockTime.substring(0, 5)}
           </Text>
           {/* 展示图片 */}
           <View style={[stylesClockComplete.clockCompleteImg]}>
             <Image
-              style={{width: 150, height: 150, resizeMode: 'contain'}}
+              style={{ width: 150, height: 150, resizeMode: 'contain' }}
               source={require('../../../../assets/img/clockCompleteShow.png')}
             />
           </View>
@@ -891,7 +898,7 @@ export default function ClockIn({navigation}) {
           <TouchableOpacity
             style={stylesClockComplete.bottom}
             onPress={toggleClockPage}>
-            <Text style={{color: '#0f7df1'}}>查看打卡结果</Text>
+            <Text style={{ color: '#0f7df1' }}>查看打卡结果</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -901,7 +908,7 @@ export default function ClockIn({navigation}) {
             <View style={styles.topIcon}>
               <Text style={styles.topIconText}>{clockInfo.username[0]}</Text>
             </View>
-            <View style={{flex: 1}}>
+            <View style={{ flex: 1 }}>
               <View style={styles.topNameAndLocation}>
                 <Text style={styles.topNameText}>{clockInfo.username}</Text>
                 <TouchableOpacity onPress={repeatGetLoacation}>
@@ -944,19 +951,19 @@ export default function ClockIn({navigation}) {
                 <View style={styles.bottomDetails}>
                   {clockInfo.clockTimeList.length
                     ? clockInfo.clockTimeList.map((item, index) => {
-                        return (
-                          <View key={index} style={styles.bottomDetailItem}>
-                            <ClockStatusItem type={item.type}></ClockStatusItem>
-                            <Text
-                              style={[
-                                {color: '#929292', width: 125, paddingLeft: 5},
-                              ]}>
-                              {item.clockName}
-                              {item.time}
-                            </Text>
-                          </View>
-                        );
-                      })
+                      return (
+                        <View key={index} style={styles.bottomDetailItem}>
+                          <ClockStatusItem type={item.type}></ClockStatusItem>
+                          <Text
+                            style={[
+                              { color: '#929292', width: 125, paddingLeft: 5 },
+                            ]}>
+                            {item.clockName}
+                            {item.time}
+                          </Text>
+                        </View>
+                      );
+                    })
                     : null}
                 </View>
               )}
@@ -974,10 +981,10 @@ export default function ClockIn({navigation}) {
         <View style={stylesModal.modalContainer}>
           <View style={stylesModal.modalContent}>
             <View style={stylesModal.modalContentTop}>
-              <Text style={{fontSize: 16, color: '#101010'}}>提示</Text>
+              <Text style={{ fontSize: 16, color: '#101010' }}>提示</Text>
             </View>
             <View style={stylesModal.modalContentMiddle}>
-              <Text style={{fontSize: 14, color: '#101010', lineHeight: 21}}>
+              <Text style={{ fontSize: 14, color: '#101010', lineHeight: 21 }}>
                 {modalDetails[modalDetail.state].contentText}
               </Text>
             </View>
@@ -991,14 +998,14 @@ export default function ClockIn({navigation}) {
                   },
                 ]}
                 onPress={toggleModal}>
-                <Text style={{color: '#1882f1'}}>
+                <Text style={{ color: '#1882f1' }}>
                   {modalDetails[modalDetail.state].cancelButtonText}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[stylesModal.closeButton]}
                 onPress={handleSubmitModal}>
-                <Text style={{color: '#1882f1'}}>
+                <Text style={{ color: '#1882f1' }}>
                   {modalDetails[modalDetail.state].submitButtonText}
                 </Text>
               </TouchableOpacity>
@@ -1117,7 +1124,7 @@ const styles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: 'black',
-        shadowOffset: {width: 0, height: 2},
+        shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.8,
         shadowRadius: 4,
       },

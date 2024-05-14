@@ -10,7 +10,6 @@ import {
   Alert,
   Modal,
   TextInput,
-  Button,
   KeyboardAvoidingView,
   Keyboard,
   Platform,
@@ -31,6 +30,7 @@ import FormUse from '../../component/formDesigner/components/FormUse';
 import {formLink} from '../../../request/api/approvalProcess';
 import DetailItem from '../../component/formDesigner/components/DetailItem';
 import SpliteLine from '../../component/SpliteLine';
+import Button from '../../component/Button';
 
 // 姓
 export const getSurname = str => {
@@ -1013,7 +1013,8 @@ export default function ApplyInfo({navigation, route}) {
 
               <View style={styles.controlBox}>
                 <Button
-                  title="确认拒绝"
+                  text="确认拒绝"
+                  bgColor="#FF7E00"
                   onPress={() => {
                     debounceToReject();
                   }}></Button>
@@ -1067,7 +1068,7 @@ export default function ApplyInfo({navigation, route}) {
               </View>
               <View style={styles.controlBox}>
                 <Button
-                  title="确认同意"
+                  text="确认同意"
                   onPress={() => {
                     debounceToAgree();
                   }}></Button>
@@ -1121,7 +1122,7 @@ export default function ApplyInfo({navigation, route}) {
               </View>
               <View style={styles.controlBox}>
                 <Button
-                  title="确认撤销"
+                  text="确认撤销"
                   onPress={() => {
                     debounceToRevoke();
                   }}></Button>
@@ -1313,6 +1314,7 @@ const styles = StyleSheet.create({
   },
   controlBox: {
     padding: 10,
+    paddingHorizontal:40
   },
 });
 

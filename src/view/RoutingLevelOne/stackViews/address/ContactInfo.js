@@ -20,25 +20,6 @@ export default function ContactInfo({ navigation, route }) {
     const [subject, setSubject] = useState('')
     const [position, setPosition] = useState('')
 
-    const getTags = (userId) => {
-        apiGet(Api.my.tagList + '?userId=' + userId).then(res => {
-            // console.log('标签结果', res)
-            if (res.data.success) {
-                // console.log('标签结果', res.data.data)
-                setSubject(res.data.data.subject)
-                setPosition(res.data.data.position)
-            } else {
-                Alert.alert('提示', '获取信息失败', [
-                    {
-                        text: '确定',
-                        onPress: () => { },
-                        style: 'default',
-                    },
-                ]);
-
-            }
-        })
-    }
     // 所用到的字典
     const [dictList, setDictList] = useState({});
     const getDict = async () => {
@@ -55,14 +36,6 @@ export default function ContactInfo({ navigation, route }) {
         { title: '人员类型', detail: '' },
         { title: '政治面貌', detail: '' },
         { title: '性别', detail: '' },
-        // { title: '籍贯', detail: '' },
-        // { title: '出生日期', detail: '' },
-        // { title: '身份证号', detail: '' },
-        // { title: '民族', detail: '' },
-        // { title: '毕业院校', detail: '' },
-        // { title: '专业', detail: '' },
-        // { title: '学历', detail: '' },
-        // { title: '学位', detail: '' },
     ])
     const updateValue = (data) => {
         let newData = [...detailListData]
@@ -81,25 +54,6 @@ export default function ContactInfo({ navigation, route }) {
         newData[5].detail = getDictName(dictList['politicalStatus'], data.politicalStatus)
         // 性别
         newData[6].detail = getDictName(dictList['sex'], data.sex)
-        // // 籍贯
-        // newData[7].detail = data.birthPlace        
-        // // 出生日期
-        // newData[8].detail = data.birthDate
-        // // 身份证号
-        // newData[9].detail = data.idCard
-        // // 民族
-        // newData[10].detail = getDictName(dictList['nation'], data.nation)
-        // // 毕业院校
-        // newData[11].detail = data.graduationSchool
-        // // 专业
-        // newData[12].detail = data.major
-        // // 学历
-        // newData[13].detail = data.education
-        // // 学位
-        // newData[14].detail = data.degree
-
-
-        // console.log('新的对象数组：', newData)
         setDetailListData(newData)
     }
     const getUserInfo = (id) => {
@@ -132,7 +86,6 @@ export default function ContactInfo({ navigation, route }) {
         console.log(dictList)
         if(dictList['position']){
             getUserInfo(route.params.id)
-            getTags(route.params.id)
         }
         
     }, [dictList])
