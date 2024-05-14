@@ -122,6 +122,7 @@ export default Api = {
         myInfo: apiPre + 'user/detail/',
         // 用户信息更新
         myUpdate: apiPre + 'user/update',
+        avatarUpdate: apiPre + 'user/avatar/update',
         // 角色get
         role: 'framework/admin/role/combo',
         register: apiPre+'/user/add'
@@ -251,7 +252,7 @@ export default Api = {
         // 资产详情[get]+id
         assetInfo:apiPre+'property/detail/',
         // 资产入库[post]
-        assetInAdd:apiPre+'property/add',  
+        assetInAdd:apiPre+'property/add',
         // 资产编辑
         assetUpdate:apiPre+'property/update',
         // 资产盘点

@@ -47,7 +47,7 @@ export default function ReportWrite({ navigation, route }) {
             }
         })
     }
-    // 
+    //
     const [form, setForm] = useState({
         attachments: [], otherItem: '', receiverIds: [], reportTemplate: '', reportway: '',
         reporterId: '', reporterName: '', workPlan: '', workSummary: ''
@@ -99,7 +99,7 @@ export default function ReportWrite({ navigation, route }) {
                 if(res.data.data){
                     let resData = res.data.data
                     setUserList([...resData])
-                }                
+                }
             }
         })
     }
@@ -128,17 +128,17 @@ export default function ReportWrite({ navigation, route }) {
                 setUserList([...newAddUserList])
             } else {
 
-                // 合并数组并去重  
-                // 使用 Set 来存储唯一的 id  
+                // 合并数组并去重
+                // 使用 Set 来存储唯一的 id
                 const uniqueIds = new Set();
                 let oldData = [...userList]
                 const mergedArray = oldData.concat(data).filter(obj => {
-                    // 如果对象的 id 不在 Set 中，则添加到 Set 并返回 true，表示保留该对象  
+                    // 如果对象的 id 不在 Set 中，则添加到 Set 并返回 true，表示保留该对象
                     if (!uniqueIds.has(obj.id)) {
                         uniqueIds.add(obj.id);
                         return true;
                     }
-                    // 如果对象的 id 已经在 Set 中，则返回 false，表示去除该对象  
+                    // 如果对象的 id 已经在 Set 中，则返回 false，表示去除该对象
                     return false;
                 });
                 console.log(mergedArray);
@@ -156,7 +156,7 @@ export default function ReportWrite({ navigation, route }) {
     }, [userList])
     // 删除汇报用户
     const removeUser = (data) => {
-        // 使用 filter() 方法移除指定 id 的对象  
+        // 使用 filter() 方法移除指定 id 的对象
         let oldData = [...userList]
         const updatedArray = oldData.filter(obj => obj.id !== data.id);
         setUserList([...updatedArray])
@@ -169,7 +169,7 @@ export default function ReportWrite({ navigation, route }) {
         if (userList.length == 0) { setIsUserList(true) } else { setIsUserList(false) }
 
         if (form.reportWay && form.reporterName && form.workSummary && userList.length > 0) {
-            // 在这里处理表单提交逻辑，例如发送请求到服务器  
+            // 在这里处理表单提交逻辑，例如发送请求到服务器
             Alert.alert("提示", "确认要保存?", [
                 {
                     text: '确认', onPress: () => {
@@ -237,7 +237,7 @@ export default function ReportWrite({ navigation, route }) {
 
                 <UploadFileView onSuccess={(val) => {
                     console.log('接收到的val:',val)
-                    let files = val.map(e => { return e.file });    
+                    let files = val.map(e => { return e.file });
                     console.log('files数据：',files)
                     setForm({ ...form,attachments: files})
                 }}></UploadFileView>
@@ -248,11 +248,11 @@ export default function ReportWrite({ navigation, route }) {
                     <View style={styles.userList}>
                         {
                             userList && userList.map(item => {
-                                return <View style={stylesPeopleItem.container} key={item.name}>
-                                  
-                                    <Surname name={item.name} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
+                                return <View style={stylesPeopleItem.container} key={item.title}>
+
+                                    <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
                                     {/* <View style={stylesPeopleItem.icon}>
-                                        <Text style={stylesPeopleItem.iconContent}>U</Text>                                    
+                                        <Text style={stylesPeopleItem.iconContent}>U</Text>
                                     </View> */}
                                     <Text
                                         style={stylesPeopleItem.name}
@@ -261,7 +261,7 @@ export default function ReportWrite({ navigation, route }) {
                                         {item.title||item.name}
                                     </Text>
                                     {/* 关闭按钮 */}
-                                    <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>                                        
+                                    <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>
                                         <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue678'}</Text>
                                     </TouchableOpacity>
                                 </View>
@@ -284,7 +284,7 @@ export default function ReportWrite({ navigation, route }) {
                 <View style={styles.editBtn}>
                     <Text style={styles.editBtnFont}>提交</Text>
                 </View>
-            </TouchableOpacity>            
+            </TouchableOpacity>
 
         </SafeAreaView>
     )

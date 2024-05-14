@@ -39,8 +39,8 @@ const AvatarUpload = ({propUserInfo,onToReUpdateInfo}) => {
 // 更新头像
 const updateEditAvatar = (avatar) => {
     let updateData = {...propUserInfo}
-    updateData.user.avatar = avatar
-    apiPost(Api.my.myUpdate, updateData).then(res => {
+    updateData.avatar = avatar
+    apiPost(Api.my.avatarUpdate, updateData).then(res => {
       console.log('更新：', res)
       if (res.data.success) {
         onToReUpdateInfo()
