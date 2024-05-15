@@ -1,6 +1,6 @@
 // 公司新闻
 import React, { useState, useEffect } from 'react'
-import { Dimensions, View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { Dimensions, View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, ActivityIndicator, TouchableOpacity, Image } from 'react-native';
 import Api from '../request/api/Api';
 import SearchInput from './component/SearchInput';
 import MyListView from './component/MyListView';
@@ -8,10 +8,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const CampusNews = ({ route, navigation }) => {
 
-  const Item = ({ title }) => {
+  const Item = ({ item }) => {
     return (
       <View style={styles.item}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', overflow: 'hidden' }}>
+        {/* <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', overflow: 'hidden' }}>
           {title.ifTop && <View style={{ backgroundColor: "#bf030e", paddingHorizontal: 6, paddingVertical: 3, marginRight: 10, borderRadius: 3, overflow: 'hidden' }}>
             <Text style={{ color: '#fff', fontStyle: 'italic' }}>置顶</Text>
           </View>}
@@ -19,7 +19,10 @@ const CampusNews = ({ route, navigation }) => {
         </View>
         <View style={styles.view}>
           <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.created}</Text>
-        </View>
+        </View> */}
+
+        {/* <Image width={100} height={100} source={{uri:item.cover}} /> */}
+        <Text>{JSON.stringify(item)}</Text>
       </View>
     );
   }
@@ -61,7 +64,7 @@ const CampusNews = ({ route, navigation }) => {
         id: item.id,
       })
     }} >
-      <Item title={item} />
+      <Item item={item} />
     </TouchableOpacity>
 
   );
@@ -109,8 +112,6 @@ const styles = StyleSheet.create({
   },
   item: {
     backgroundColor: 'white',
-    padding: 20,
-    height: 90
   },
   title: {
     flex: 1,

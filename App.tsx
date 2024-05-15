@@ -667,11 +667,11 @@ function App() {
             options={{ title: '通讯录' }}
           />
           {/* 公司新闻 */}
-          <Stack.Screen name="CampusNews" component={CampusNews} options={{ title: '公司新闻' }} />
-          <Stack.Screen name="CampusNewsInfo" component={CampusNewsInfo} options={{ title: '公司新闻' }} />
+          <Stack.Screen name="CampusNews" component={CampusNews} options={{ title: '新闻动态' }} />
+          <Stack.Screen name="CampusNewsInfo" component={CampusNewsInfo} options={{ title: '新闻详情' }} />
           {/* 通知公告 */}
           <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
-          <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告' }} />
+          <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告详情' }} />
           {/* 发起申请 */}
           <Stack.Screen name="AllApplyFor" component={AllApplyFor} options={{ title: '发起申请' }} />
           {/* 通讯录 */}
