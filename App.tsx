@@ -134,7 +134,6 @@ import notifee, {
   EventType,
   AuthorizationStatus,
 } from '@notifee/react-native';
-import ClassSelecter from './src/view/component/ClassSelecter';
 import DeviceInfo from 'react-native-device-info';
 import RNFetchBlob from 'rn-fetch-blob';
 import { apiGet } from './src/request/http';

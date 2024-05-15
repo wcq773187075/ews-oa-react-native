@@ -189,7 +189,7 @@ const updateEditAvatar = (avatar) => {
     return (
         <View>
             <TouchableOpacity onPress={() => { setIsPickerVisible(true) }}>
-                <View style={{ width: 45, height: 45, borderRadius: 10, overflow: 'hidden' }}>
+                <View style={{ width: 45, height: 45, borderRadius: 6, overflow: 'hidden' }}>
                     {
                         avatarFile ?
                             <Image style={{ width: 45, height: 45}} source={{ uri: avatarFile }} />

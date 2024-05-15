@@ -8,6 +8,7 @@ import { Image } from 'react-native-animatable'
 import NoData from '../../component/NoData'
 import { useToast } from 'react-native-toast-hybrid'
 import SearchInput from '../../component/SearchInput'
+import Surname from '../../component/Surname'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -103,18 +104,14 @@ export default function AddressBook({ navigation }) {
             if (item.dept) {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toSetCrumb(item) }}>
-                  <Text style={styles.folder} >{'\ue856'}</Text>
+                  <View style={styles.folderView}><Text style={styles.folder} >{'\ue856'}</Text></View>
                   <Text style={styles.nameBox}>{item.name}（{item.num}）</Text>
                 </TouchableOpacity>
               </View>
             } else {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toContactInfo(item) }}>
-                  {
-                    item.avatar ?
-                      <View style={{ width: 30, height: 30, borderRadius: 3 }}><Image source={{ uri: item.avatar }} style={{ width: 30, height: 30, borderRadius: 3 }}></Image></View> :
-                      <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(item.name)}</Text></View>
-                  }
+                  <Surname type='first' name={item.name} avatarUrl={item.avatar} width={40} height={40} fontSize={22}></Surname>
                   <Text style={styles.nameBox}>{item.name}</Text>
                 </TouchableOpacity>
               </View>
@@ -201,18 +198,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#000'
   },
-  folder: {
-    fontFamily: "iconfont",
-    color: "#007EFF",
-    fontSize: 20,
-    backgroundColor: '#E3F1FF',
-    height: 30,
-    width: 30,
-    lineHeight: 30,
-    borderRadius: 4,
+  folderView:{
+    height: 40,
+    width: 40,
+    lineHeight: 40,
+    borderRadius: 6,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     textAlign: 'center',
+    backgroundColor: '#E3F1FF',
+  },
+  folder: {
+    fontFamily: "iconfont",
+    color: "#007EFF",
+    fontSize: 40,
+
+    
   }
 })

@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     typeBtnTouch: {
         width: 100,
         height: 146,
-        borderRadius: 3,
+        borderRadius: 8,
         backgroundColor: '#fff',
         shadowColor: 'rgba(0,0,0,0.3)',
         shadowOffset: {

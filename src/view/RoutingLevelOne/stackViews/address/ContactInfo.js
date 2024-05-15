@@ -5,7 +5,7 @@ import DetailItem from '../../../component/DetailItem'
 import { apiGet } from '../../../../request/http'
 import Api from '../../../../request/api/Api'
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict'
-import { Image } from 'react-native-animatable'
+import Surname from '../../../component/Surname'
 
 export const getSurname = (str) => {
     let surname = str.substring(0, 1)
@@ -34,7 +34,7 @@ export default function ContactInfo({ navigation, route }) {
         { title: '部门', detail: '' },
         { title: '职位', detail: '' },
         { title: '人员类型', detail: '' },
-        { title: '政治面貌', detail: '' },
+        // { title: '政治面貌', detail: '' },
         { title: '性别', detail: '' },
     ])
     const updateValue = (data) => {
@@ -50,10 +50,10 @@ export default function ContactInfo({ navigation, route }) {
         // 人员类型
         newData[4].detail = getDictName(dictList['staffType'], data.staffType)
 
-        // 政治面貌
-        newData[5].detail = getDictName(dictList['politicalStatus'], data.politicalStatus)
+        // // 政治面貌
+        // newData[5].detail = getDictName(dictList['politicalStatus'], data.politicalStatus)
         // 性别
-        newData[6].detail = getDictName(dictList['sex'], data.sex)
+        newData[5].detail = getDictName(dictList['sex'], data.sex)
         setDetailListData(newData)
     }
     const getUserInfo = (id) => {
@@ -96,11 +96,7 @@ export default function ContactInfo({ navigation, route }) {
             <View style={styles.descTopBox}>
                 <View style={styles.nameBox}>
                     <View style={styles.leftNameBox}>
-                        {info.user.avatar ?
-                            <View style={{ width: 30, height: 30, borderRadius: 3 }}>
-                                <Image style={{ width: 30, height: 30, borderRadius: 3 }} source={{ uri: info.user.avatar }}></Image>
-                            </View> : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>
-                        }
+                    <Surname name={userName} type='first' width={50} height={50} avatarUrl={info.user.avatar} fontSize={22}></Surname>
                         <Text style={styles.name}>{userName}</Text>
                     </View>
                 </View>
@@ -120,7 +116,7 @@ export default function ContactInfo({ navigation, route }) {
                 {
                     detailListData ? detailListData.map((item, index) => {
                         return <View style={styles.detailItemBox} key={index}>
-                            <DetailItem title={item.title} detail={item.detail} style={{ fontSize: 16 }}></DetailItem>
+                            <DetailItem title={item.title} detail={item.detail}></DetailItem>
                             {/* <SpliteLine color='#eee'></SpliteLine> */}
                         </View>
                     }) : ''
@@ -165,8 +161,9 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     name: {
-        fontSize: 16,
+        fontSize: 20,
         color: '#000',
+        fontWeight:'bold',
         marginLeft: 10
     },
     editButton: {

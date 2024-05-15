@@ -68,17 +68,17 @@ export default function My({ navigation }) {
           { title: '部门', detail: userInfo.departmentName },
           { title: '职位', detail: position },
           { title: '人员类型', detail: staffType },
-          { title: '政治面貌', detail: politicalStatus },
+          // { title: '政治面貌', detail: politicalStatus },
           // ---------------
-          { title: '籍贯', detail: birthPlace },
+          // { title: '籍贯', detail: birthPlace },
           { title: '性别', detail: sex },
           { title: '出生日期', detail: birthDate },
-          { title: '身份证号', detail: idCard },
-          { title: '民族', detail: nation },
-          { title: '毕业院校', detail: graduationSchool },
-          { title: '专业', detail: major },
-          { title: '学历', detail: education },
-          { title: '学位', detail: degree },
+          // { title: '身份证号', detail: idCard },
+          // { title: '民族', detail: nation },
+          // { title: '毕业院校', detail: graduationSchool },
+          // { title: '专业', detail: major },
+          // { title: '学历', detail: education },
+          // { title: '学位', detail: degree },
         ])
       }
     })   
@@ -186,13 +186,13 @@ export default function My({ navigation }) {
         {
           detailListData && detailListData.map((item, index) => {
             return <View style={styles.detailItemBox} key={index}>
-              <DetailItem title={item.title} detail={item.detail} style={{ fontSize: 16 }}></DetailItem>
+              <DetailItem title={item.title} detail={item.detail} titleSize={16} detailSize={16}></DetailItem>
             </View>
           })
         }
       </View>
       <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
-        <View style={styles.outLoginText}><Text style={{ color: 'white' }} >退出登录</Text></View>
+        <View style={styles.outLoginText}><Text style={{ color: 'white',fontSize:16 }} >退出登录</Text></View>
       </TouchableOpacity>
     </ScrollView>
   )
@@ -234,8 +234,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   name: {
-    fontSize: 16,
+    fontSize: 18,
     color: '#000',
+    fontWeight:'bold',
     marginLeft: 10
   },
   editButton: {

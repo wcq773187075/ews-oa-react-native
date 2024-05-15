@@ -3,8 +3,8 @@ import React, { Component } from 'react'
 import PropTypes from 'prop-types'
 export default class DetailItem extends Component {
   static defaultProps = {
-    titleSize: 14,
-    detailSize:14,
+    titleSize: 16,
+    detailSize:16,
     titleColor:'#666',
     detailColor:'#000',
     style:{},

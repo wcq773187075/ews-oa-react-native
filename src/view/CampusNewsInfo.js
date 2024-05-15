@@ -25,22 +25,6 @@ const CampusNewsInfo = ({ route }) => {
   useEffect(() => {
     getNewNoticeDetail()
   }, [])
-  const renderersProps = {
-    img: {
-      enableExperimentalPercentWidth: true
-    }
-  };
-  const customHTMLElementModels = {
-    'img': HTMLElementModel.fromCustomModel({
-      tagName: 'img',
-      mixedUAStyles: {
-        width: Dimensions.get('window').width * 0.9,
-        alignSelf: 'center',
-      },
-      contentModel: HTMLContentModel.block
-    })
-  };
-
   return (
     <View>
       <View style={styles.title}>
@@ -56,7 +40,7 @@ const CampusNewsInfo = ({ route }) => {
       <SpliteLine style={{ paddingLeft: 10, paddingRight: 10 }}></SpliteLine>
       <ScrollView style={{ marginBottom: 80 }}>
         <View style={styles.detail}>
-        <MyHtml data={infoData.newsContent} height={100}></MyHtml>
+        <MyHtml data={infoData.newsContent} height={0}></MyHtml>
            
           <View>
             {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}
