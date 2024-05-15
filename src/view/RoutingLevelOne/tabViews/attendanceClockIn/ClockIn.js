@@ -589,7 +589,7 @@ export default function ClockIn({ navigation }) {
         setClockInfo(res.data.data);
       }
     } else {
-      Toast.error(res.data.msg);
+      //Toast.error(res.data.msg);
     }
   };
 

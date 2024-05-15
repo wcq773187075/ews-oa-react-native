@@ -52,22 +52,22 @@ export default function My({ navigation }) {
           setAvatar(userAvatar)
         }
         // ---------
-        let birthPlace = userInfo.birthPlace
+        // let birthPlace = userInfo.birthPlace
         let sex = getDictName(dictValueList['sex'], userInfo.sex)
         let birthDate = userInfo.birthDate
-        let idCard = userInfo.idCard
-        let nation = getDictName(dictValueList['nation'], userInfo.nation)
-        let graduationSchool = userInfo.graduationSchool
-        let major = userInfo.major
-        let education = userInfo.education
-        let degree = userInfo.degree
+        // let idCard = userInfo.idCard
+        // let nation = getDictName(dictValueList['nation'], userInfo.nation)
+        // let graduationSchool = userInfo.graduationSchool
+        // let major = userInfo.major
+        // let education = userInfo.education
+        // let degree = userInfo.degree
 
         setDetailListData([
           { title: '手机号', detail: phone },
           { title: '角色', detail: userInfo.roleName },
           { title: '部门', detail: userInfo.departmentName },
           { title: '职位', detail: position },
-          { title: '人员类型', detail: staffType },
+          // { title: '人员类型', detail: staffType },
           // { title: '政治面貌', detail: politicalStatus },
           // ---------------
           // { title: '籍贯', detail: birthPlace },

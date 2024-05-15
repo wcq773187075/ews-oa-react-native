@@ -168,7 +168,7 @@ export default function Login({ navigation }) {
 
                 <View style={styles.titleBox}>
                     <Text style={styles.title}></Text>
-                    <Text style={styles.title}>欢迎使用卓智软件办公平台！</Text>
+                    <Text style={styles.title}>欢迎使用卓智协同办公平台！</Text>
                 </View>
 
                 <View style={[styles.cellItem]}>

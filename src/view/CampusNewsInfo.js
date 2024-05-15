@@ -6,9 +6,12 @@ import { apiGet } from '../request/http';
 import Api from '../request/api/Api';
 import UploadFileView from './component/UploadFileView';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
+import { format } from 'date-fns';
+import { create } from 'react-test-renderer';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const CampusNewsInfo = ({ route }) => {
-  let [infoData, setInfoData] = useState({newsContent:''})
+  let [infoData, setInfoData] = useState({newsContent:'',created:'2024-01-01'})
   let id = route.params.id
   console.log('结果', id)
   const getNewNoticeDetail = () => {
@@ -26,11 +29,11 @@ const CampusNewsInfo = ({ route }) => {
     getNewNoticeDetail()
   }, [])
   return (
-    <View>
+    <SafeAreaView edges={['bottom']}>
       <View style={styles.title}>
         <Text style={styles.titleFont}>{infoData.title}</Text>
         <View style={styles.autorInfo}>
-          <Text style={[styles.titleName, { paddingLeft: 15 }]}>发布：{infoData.publishDept} {infoData.publishPerson}  {infoData.created}</Text>
+          <Text style={[styles.titleName, { paddingLeft: 15 }]}>{infoData.publishDept}  {format(infoData.created,'yy-MM-dd HH:mm')}</Text>
           <View style={styles.reads}>
             <Text style={styles.icon} >{'\ue66c'}</Text>
             <Text style={[styles.titleName, { paddingLeft: 5 }]}>{infoData.clickNumber}</Text>
@@ -47,7 +50,7 @@ const CampusNewsInfo = ({ route }) => {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   )
 }
 

@@ -5,6 +5,7 @@ import Api from '../request/api/Api';
 import SearchInput from './component/SearchInput';
 import MyListView from './component/MyListView';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { format } from 'date-fns';
 
 const CampusNews = ({ route, navigation }) => {
 
@@ -20,9 +21,22 @@ const CampusNews = ({ route, navigation }) => {
         <View style={styles.view}>
           <Text style={styles.word}>发布：{title.publishDept} {title.publishPerson}  {title.created}</Text>
         </View> */}
+        <Text style={{textAlign:'center',fontSize:16,marginBottom:10,color:'#999',}}>{format(item.created,'MM-dd HH:mm')}</Text>
+        <View style={{backgroundColor:'white', borderRadius:8,}}>
+        <Image style={styles.image}
+        source={{uri:item.cover}} />
+        <Text style={{fontSize:16,padding:10,lineHeight:24}}>{item.title}</Text>
 
-        {/* <Image width={100} height={100} source={{uri:item.cover}} /> */}
-        <Text>{JSON.stringify(item)}</Text>
+       <View style={styles.deptView} >
+        <Text style={styles.deptName}>{item.publishDept}</Text>
+        <View style={styles.reads}>
+            <Text style={styles.icon} >{'\ue66c'}</Text>
+            <Text style={[styles.titleName, { paddingLeft: 5 }]}>{item.clickNumber}</Text>
+          </View>
+       </View>
+        </View>
+
+       
       </View>
     );
   }
@@ -90,78 +104,46 @@ const CampusNews = ({ route, navigation }) => {
 }
 
 const styles = StyleSheet.create({
-  search: {
-    backgroundColor: 'white',
-    marginBottom: 5,
-    flexDirection: 'row',
+  titleName: {
+    paddingBottom: 10,
+    fontSize: 13,
+    color: '#8a8a8a'
+  },
+  icon: {
+    fontFamily: "iconfont",
+    color: "#8a8a8a",
+    fontSize: 16,
+    paddingBottom: 10
+  },
+  reads: {
+    flexDirection: "row",
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  input: {
-    height: 45,
-    borderColor: '#F0F0F0',
-    borderWidth: 2,
-    padding: 5,
-    margin: 16,
-    fontSize: 16,
-    flex: 1,
-  },
-  flatListBox: {
-    flex: 1,
-    marginBottom: 10
+    paddingLeft: 15,
+    paddingRight: 15,
+    // flex: 1,
   },
   item: {
-    backgroundColor: 'white',
+    marginHorizontal:15,
+    marginTop:10,
   },
-  title: {
-    flex: 1,
-    fontSize: 16,
-    color: '#101010'
+  image:{
+    borderTopLeftRadius:8,
+    borderTopRightRadius:8,
+    width:'100%',
+    aspectRatio: 2,
   },
   view: {
     marginTop: 15,
   },
-  word: {
-    color: '#7B7B7B',
-    fontSize: 14
+  deptView:{
+    flexDirection:'row',
+    justifyContent:'space-between',
+    paddingHorizontal:10,
+    paddingBottom:5
   },
-  content: {
-    marginTop: 8,
-    fontSize: 15,
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between'
-  },
-  state: {
-    textAlign: 'right',
-    color: 'red'
-  },
-  icon: {
-    padding: 10,
-    marginLeft: 100
-  },
-  input: {
-    height: 45,
-    borderColor: '#F0F0F0',
-    borderWidth: 2,
-    padding: 5,
-    margin: 16,
-    fontSize: 16,
-    flex: 1
-  },
-  separator: {
-    marginLeft: 20,
-    height:1,
-    marginRight: 20
-  },
-  search: {
-    backgroundColor: 'white',
-    marginBottom: 10,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-
+  deptName:{
+    color:"#999"
   }
 });
 export default CampusNews;

@@ -33,7 +33,7 @@ export default function ContactInfo({ navigation, route }) {
         { title: '角色', detail: '' },
         { title: '部门', detail: '' },
         { title: '职位', detail: '' },
-        { title: '人员类型', detail: '' },
+        // { title: '人员类型', detail: '' },
         // { title: '政治面貌', detail: '' },
         { title: '性别', detail: '' },
     ])
@@ -47,13 +47,13 @@ export default function ContactInfo({ navigation, route }) {
         // 职位
         newData[3].detail = getDictName(dictList['position'], data.position)
 
-        // 人员类型
-        newData[4].detail = getDictName(dictList['staffType'], data.staffType)
+        // // 人员类型
+        // newData[4].detail = getDictName(dictList['staffType'], data.staffType)
 
         // // 政治面貌
         // newData[5].detail = getDictName(dictList['politicalStatus'], data.politicalStatus)
         // 性别
-        newData[5].detail = getDictName(dictList['sex'], data.sex)
+        newData[4].detail = getDictName(dictList['sex'], data.sex)
         setDetailListData(newData)
     }
     const getUserInfo = (id) => {
