@@ -5,17 +5,21 @@ import MyHtml from './component/MyHtml';
 import { apiGet } from '../request/http';
 import Api from '../request/api/Api';
 import UploadFileView from './component/UploadFileView';
-import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 import { format } from 'date-fns';
-import { create } from 'react-test-renderer';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useToast } from 'react-native-toast-hybrid';
 
 const CampusNewsInfo = ({ route }) => {
   let [infoData, setInfoData] = useState({newsContent:'',created:'2024-01-01'})
+
+  const toast = useToast();
+
   let id = route.params.id
   console.log('结果', id)
   const getNewNoticeDetail = () => {
+    toast.loading('数据加载中');
     apiGet(Api.campusNews.info + id).then(res => {
+      toast.hide();
       console.log(res)
       if (res.data.success) {
         let data = res.data.data
@@ -23,6 +27,8 @@ const CampusNewsInfo = ({ route }) => {
       } else {
         Alert.alert('提示', res.data.msg);
       }
+    }).catch(e=>{
+      toast.hide();
     })
   }
   useEffect(() => {

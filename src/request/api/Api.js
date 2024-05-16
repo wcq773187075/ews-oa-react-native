@@ -100,7 +100,8 @@ export default Api = {
         //未读条数
         unreadCount: apiPre + 'message/notice/unreadCount',
         //列表
-        list: apiPre + 'message/notice/queryByMonth',
+        list: apiPre + 'mobile/notice/data',
+        unreadType:apiPre+'mobile/notice/unread?type=',
         //单条已读
         readOne: apiPre + 'message/notice/readOne/',
         // 首页展示前两条

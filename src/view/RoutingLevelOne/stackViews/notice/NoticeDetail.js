@@ -5,10 +5,10 @@ import MyHtml from '../../../component/MyHtml';
 import { apiGet } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import UploadFileView from '../../../component/UploadFileView';
-import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { format } from 'date-fns';
 const NoticeDetail = ({ route }) => {
-    let [infoData, setInfoData] = useState({ noticeContent: '' })
+    let [infoData, setInfoData] = useState({ noticeContent: '',created:'2024-01-01'})
     let id = route.params.id
     console.log('结果', id)
     const getNewNoticeDetail = () => {
@@ -30,7 +30,7 @@ const NoticeDetail = ({ route }) => {
             <View style={styles.title}>
                 <Text style={styles.titleFont}>{infoData.title}</Text>
                 <View style={styles.autorInfo}>
-                    <Text style={[styles.titleName, { paddingLeft: 15 }]}>发布：{infoData.publishDept} {infoData.publishPerson}  {infoData.created}</Text>
+                    <Text style={[styles.titleName, { paddingLeft: 15 }]}>{infoData.publishDept}  {format(infoData.created, 'yy-MM-dd HH:mm')}</Text>
                     <View style={styles.reads}>
                         <Text style={styles.icon} >{'\ue66c'}</Text>
                         <Text style={[styles.titleName, { paddingLeft: 5 }]}>{infoData.clickNumber}</Text>
@@ -41,8 +41,6 @@ const NoticeDetail = ({ route }) => {
             <ScrollView style={{ marginBottom: 80 }}>
                 <View style={styles.detail}>
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
-
-
                     <MyHtml data={infoData.noticeContent} height={0}></MyHtml>
 
                     <View>
