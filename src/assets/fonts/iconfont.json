@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "3526773",
+      "name": "感叹号",
+      "font_class": "point",
+      "unicode": "e60f",
+      "unicode_decimal": 58895
+    },
+    {
       "icon_id": "15391382",
       "name": "手电筒_关",
       "font_class": "shoudiantong_guan",

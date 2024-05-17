@@ -60,7 +60,7 @@ export default function News({ navigation, route }) {
        
         <View style={styles.itemText} >
           <Text style={{fontWeight:'bold',marginBottom:10,fontSize:17}}>{item.title}</Text>
-          <Text numberOfLines={1} ellipsizeMode='middle' style={{color:'#9B9B9B'}}>{item.content}</Text>
+          <Text numberOfLines={1} ellipsizeMode='tail' style={{color:'#9B9B9B'}}>{item.content}</Text>
         </View>
         <View  style={styles.itemDate}>
         <Text style={{marginTop:8,color:item.dateColor}}>{item.date}</Text>

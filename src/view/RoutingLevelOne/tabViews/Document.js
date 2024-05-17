@@ -159,7 +159,7 @@ export default function Document({ navigation }) {
   }
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <SearchInput 
           onFocus={() => { navigation.navigate('DocumentSearch') }}
           />
@@ -199,7 +199,7 @@ downloadFile(item.filePath,localFile,'');
           }) : <NoData></NoData>
         }
       </ScrollView>
-    </SafeAreaView>
+    </View>
 
   )
 }

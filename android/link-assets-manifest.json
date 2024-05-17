@@ -7,31 +7,31 @@
     },
     {
       "path": "src/assets/fonts/demo_index.html",
-      "sha1": "b166f3df3f5c5a3c0dd29fbab9a53a1e08ea890e"
+      "sha1": "69f013dc78c17518dbeb5bb60c8407896748f055"
     },
     {
       "path": "src/assets/fonts/iconfont.css",
-      "sha1": "39f11f3800914994d403496bf66bdcdee0505a22"
+      "sha1": "2ec4776424cd494c4c9f7bf09bbf3dbdb84303d2"
     },
     {
       "path": "src/assets/fonts/iconfont.js",
-      "sha1": "83249c3606e7c838cef2a476f76de0f3ab31c22b"
+      "sha1": "443b5259ca4c701a663cea38c22b7ca2dfeb5ea8"
     },
     {
       "path": "src/assets/fonts/iconfont.json",
-      "sha1": "72d04b5b4355e15308e353a251f819d6241aa79f"
+      "sha1": "4fea4dc0562979dbb3548aa5558622c78722a938"
     },
     {
       "path": "src/assets/fonts/iconfont.ttf",
-      "sha1": "09b66825ebc9e83e31a933071c786061b9fa37b6"
+      "sha1": "b9f6f5cbeafe6eadaf0e26157e42e592bc219bb8"
     },
     {
       "path": "src/assets/fonts/iconfont.woff",
-      "sha1": "d8518652f76c5c8c1f72a562904c7dfd2754e886"
+      "sha1": "f4a6623cc3bff66049f3d938959a3f1022b0d952"
     },
     {
       "path": "src/assets/fonts/iconfont.woff2",
-      "sha1": "f7676356fa7f38bb7f4e59d03cf91cac128351b1"
+      "sha1": "473ecc26358c9e0bf15ec92cf3f0029a1d4728e9"
     }
   ]
 }

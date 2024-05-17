@@ -6,6 +6,7 @@ import SearchInput from './component/SearchInput';
 import MyListView from './component/MyListView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
+import { BASE_URL } from '../request/http';
 
 const NewsNoticeView = ({ route, navigation,type }) => {
 
@@ -23,7 +24,7 @@ const NewsNoticeView = ({ route, navigation,type }) => {
         <Text style={{textAlign:'center',fontSize:16,marginBottom:10,color:'#999',}}>{format(item.created,'MM-dd HH:mm')}</Text>
         <View style={{backgroundColor:'white', borderRadius:8,}}>
         <Image style={styles.image}
-        source={{uri:item.cover?item.cover:'https://ewsoadev.ewsoftware.cn/tongzhi.jpg'}} />
+        source={{uri:item.cover?item.cover:BASE_URL+'/tongzhi.jpg'}} />
         <Text style={{fontSize:16,padding:10,lineHeight:24}}>{item.title}</Text>
 
        <View style={styles.deptView} >
@@ -40,13 +41,10 @@ const NewsNoticeView = ({ route, navigation,type }) => {
     );
   }
   const toSearch = (queryTitle) => {
-    console.log('传入参数：', queryTitle)
-    console.log('传入参数：', param.query)
     let prevItems = param.query.map(item => {
       return { ...item, value: queryTitle }
     }
     )
-    console.log(prevItems)
     setParam({ ...param, query: prevItems }
     )
   }
@@ -71,7 +69,7 @@ const NewsNoticeView = ({ route, navigation,type }) => {
       }
     ],
   })
-  const renderItem = ({ item }) => (
+  const renderItem = ({ item}) => (
     <TouchableOpacity onPress={() => {
       navigation.navigate(detailpath, {
         id: item.id,

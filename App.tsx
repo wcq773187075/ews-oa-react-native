@@ -45,8 +45,6 @@ import ContactEdit from './src/view/RoutingLevelOne/stackViews/address/ContactEd
 import AddressBookSearch from './src/view/RoutingLevelOne/tabViews/AddressBookSearch';
 // 我的
 import MyEdit from './src/view/RoutingLevelOne/stackViews/MyEdit';
-// 年级+班级=》学生
-import StudentSelecter from './src/view/component/StudentSelecter';
 // 考勤打卡
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn'; //打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor'; //申请
@@ -148,6 +146,8 @@ import ScanScreen from './src/view/component/qrCode/ScanScreen';
 import JPush from 'jpush-react-native';
 import DocumentSearch from './src/view/RoutingLevelOne/tabViews/DocumentSearch';
 import Register from './src/view/RoutingLevelOne/stackViews/Register';
+import AuditNoticeList from './src/view/RoutingLevelOne/tabViews/news/AuditNoticeList';
+import AttendNoticeList from './src/view/RoutingLevelOne/tabViews/news/AttendNoticeList';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -672,6 +672,9 @@ function App() {
           {/* 通知公告 */}
           <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告详情' }} />
+          <Stack.Screen name='AuditNoticeList' component={AuditNoticeList} options={{title:'审批消息'}} />
+          <Stack.Screen name='AttendNoticeList' component={AttendNoticeList} options={{title:'考勤消息'}} />
+
           {/* 发起申请 */}
           <Stack.Screen name="AllApplyFor" component={AllApplyFor} options={{ title: '发起申请' }} />
           {/* 通讯录 */}
@@ -831,19 +834,7 @@ function App() {
                 <TouchableOpacity
                   onPress={() => {
                     let title = route.params.title;
-                    if (title === '学习上报') {
-                      navigation.navigate('PartyStudyTabs')
-                    } else if (title === '党务活动请假申请') {
-                      navigation.navigate('PartyOrgApplyTabs')
-                    } else if (title === '午休午餐申请') {
-                      navigation.navigate('NoonBreakTabs')
-                    } else if (title === '团员申请') {
-                      navigation.navigate('MembersApplyTabs')
-                    } else if (title === '学生资助申请') {
-                      navigation.navigate('FundApplyTabs')
-                    } else if (title === '学籍申请') {
-                      navigation.navigate('SchoolStatusApplyTabs')
-                    } else if (['请假申请', '销假申请', '补卡申请', '出差申请', '外出申请', '加班申请'].includes(title)) {
+                    if (['请假申请', '销假申请', '补卡申请', '出差申请', '外出申请', '加班申请'].includes(title)) {
                       navigation.navigate('AttendanceManagementTabs')
                     }
                     else if (title === '采购申请') {
@@ -854,11 +845,7 @@ function App() {
                       navigation.navigate('GoodSrecieveTabs')
                     } else if (title === '报修申请') {
                       navigation.navigate('AssetRepairTabs')
-                    }
-                    else if (title === '问题上报') {
-                      navigation.navigate('ProblemReportTabs')
-                    }
-                    
+                    } 
                     else {
                       navigation.goBack()
                     }

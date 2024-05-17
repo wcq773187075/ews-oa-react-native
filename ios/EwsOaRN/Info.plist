@@ -59,7 +59,6 @@
 	<string>$(PRODUCT_NAME) 需要访问</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string>iconfont.ttf</string>
 		<string>AntDesign.ttf</string>
 		<string>Entypo.ttf</string>
 		<string>EvilIcons.ttf</string>
@@ -76,6 +75,7 @@
 		<string>Octicons.ttf</string>
 		<string>Zocial.ttf</string>
 		<string>Fontisto.ttf</string>
+		<string>iconfont.ttf</string>
 	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
