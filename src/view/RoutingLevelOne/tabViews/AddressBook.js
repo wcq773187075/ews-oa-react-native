@@ -111,7 +111,7 @@ export default function AddressBook({ navigation }) {
             } else {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toContactInfo(item) }}>
-                  <Surname type='first' name={item.name} avatarUrl={item.avatar} width={40} height={40} fontSize={22}></Surname>
+                  <Surname type='first' name={item.name} avatarUrl={item.avatar} width={40} height={40} fontSize={18}></Surname>
                   <Text style={styles.nameBox}>{item.name}</Text>
                 </TouchableOpacity>
               </View>
@@ -169,7 +169,8 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   crumb: {
-    color: '#007FFF'
+    color: '#007FFF',
+    fontSize:16,
   },
   crumbIcon: {
     marginHorizontal: 5

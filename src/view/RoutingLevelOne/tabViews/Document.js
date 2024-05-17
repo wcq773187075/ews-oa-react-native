@@ -12,99 +12,86 @@ import SearchInput from '../../component/SearchInput'
 export const downloadFile = async (url, destPath, type) => {
   try {
 
-      console.log(url, destPath)
-      //  const fs = RNFetchBlob.fs;  
+    console.log(url, destPath)
+    //  const fs = RNFetchBlob.fs;  
 
-      // 创建目标目录（如果不存在）  
-      // await fs.dirs.create(RNFetchBlob.fs.dirs.DocumentDir);  
+    // 创建目标目录（如果不存在）  
+    RNFetchBlob.config(
+      {
+        // 'Authorization': 'Bearer YOUR_TOKEN', // 如果需要的话，添加请求头  
+        fileCache: true, // 启用文件缓存  
+        path: destPath, // 指定下载文件的路径 
+        // appendExt : type,
 
-      // 使用 RNFetchBlob 的 fetch 方法下载文件  
+      }).fetch('GET', url)
+      .then((resp) => {
 
-      //   RNFS.downloadFile(options)
-      //     .promise.then(() => FileViewer.open(destPath))
-      //     .then(() => {
-      //         console.log('sssss')
-      //       // success
-      //     })
-      //     .catch((error) => {
-      //       // error
-      //     });
-      RNFetchBlob.config(
-          {
-              // 'Authorization': 'Bearer YOUR_TOKEN', // 如果需要的话，添加请求头  
-              fileCache: true, // 启用文件缓存  
-              path: destPath, // 指定下载文件的路径 
-              // appendExt : type,
-
-          }).fetch('GET', url)
-          .then((resp) => {
-
-              if (Platform.OS == 'ios') {
-                  destPath = 'file://' + destPath;
-              }
-              if (Platform.OS == 'android') {
-                  // destPath='content://'+destPath;
-              }
+        if (Platform.OS == 'ios') {
+          destPath = 'file://' + destPath;
+        }
+        if (Platform.OS == 'android') {
+          // destPath='content://'+destPath;
+        }
 
 
-              console.log(destPath)
-              // let minitype = getMimeTypeFromExtension(type);
-              FileViewer.open(destPath).then(() => {
-                  // success
-                  // console.log("ccc")
-              })
-                  .catch((error) => {
-                      console.log("error", error)
-                      // error
-                  });;
-              console.log('文件下载成功:', resp);
-          })
-          .catch((err) => {
-              console.error('文件下载失败:', err);
-          });
+        console.log(destPath)
+        // let minitype = getMimeTypeFromExtension(type);
+        FileViewer.open(destPath).then(() => {
+          // success
+          // console.log("ccc")
+        })
+          .catch((error) => {
+            console.log("error", error)
+            // error
+          });;
+        console.log('文件下载成功:', resp);
+      })
+      .catch((err) => {
+        console.error('文件下载失败:', err);
+      });
   } catch (error) {
-      console.error('下载文件时发生错误:', error);
+    console.error('下载文件时发生错误:', error);
   }
 };
-  // 判断文件显示格式
- export const FileListByType = ({item}) => {
-    if (item.type === 'pdf') {
-      return <View style={styles.fileBox}>
-        <Image style={styles.folder} source={require('../../../assets/img/pdf.png')}></Image>
-        <Text style={styles.nameBox}>{item.title}</Text>
-      </View>
-    } else if (item.type === 'doc'||item.type === 'docx') {
-      return <View style={styles.fileBox}>
-        <Image style={styles.folder} source={require('../../../assets/img/doc.png')}></Image>
-        <Text style={styles.nameBox}>{item.title}</Text>
-      </View>
-    } else if (item.type === 'jpg'||item.type === 'jpeg') {
-      return <View style={styles.fileBox}>
-        <Image style={styles.folder} source={require('../../../assets/img/jpg.png')}></Image>
-        <Text style={styles.nameBox}>{item.title}</Text>
-      </View>
-    } else if (item.type === 'png') {
-      return <View style={styles.fileBox}>
-        <Image style={styles.folder} source={require('../../../assets/img/png.png')}></Image>
-        <Text style={styles.nameBox}>{item.title}</Text>
-      </View>
-    } else if (item.type === 'ppt'||item.type === 'pptx') {
-      return <View style={styles.fileBox}>
-        <Image style={styles.folder} source={require('../../../assets/img/ppt.png')}></Image>
-        <Text style={styles.nameBox}>{item.title}</Text>
-      </View>
-    } else if (item.type === 'xls'||item.type === 'xlsx') {
-      return <View style={styles.fileBox}>
-        <Image style={styles.folder} source={require('../../../assets/img/excl.png')}></Image>
-        <Text style={styles.nameBox}>{item.title}</Text>
-      </View>
-    }else{
-      return <View style={styles.fileBox}>
+// 判断文件显示格式
+export const FileListByType = ({ item }) => {
+  if (item.type === 'pdf') {
+    return <View style={styles.fileBox}>
+      <Image style={styles.folder} source={require('../../../assets/img/pdf.png')}></Image>
+      <Text style={styles.nameBox}>{item.title}</Text>
+    </View>
+  } else if (item.type === 'doc' || item.type === 'docx') {
+    return <View style={styles.fileBox}>
       <Image style={styles.folder} source={require('../../../assets/img/doc.png')}></Image>
       <Text style={styles.nameBox}>{item.title}</Text>
     </View>
-    }
+  } else if (item.type === 'jpg' || item.type === 'jpeg') {
+    return <View style={styles.fileBox}>
+      <Image style={styles.folder} source={require('../../../assets/img/jpg.png')}></Image>
+      <Text style={styles.nameBox}>{item.title}</Text>
+    </View>
+  } else if (item.type === 'png') {
+    return <View style={styles.fileBox}>
+      <Image style={styles.folder} source={require('../../../assets/img/png.png')}></Image>
+      <Text style={styles.nameBox}>{item.title}</Text>
+    </View>
+  } else if (item.type === 'ppt' || item.type === 'pptx') {
+    return <View style={styles.fileBox}>
+      <Image style={styles.folder} source={require('../../../assets/img/ppt.png')}></Image>
+      <Text style={styles.nameBox}>{item.title}</Text>
+    </View>
+  } else if (item.type === 'xls' || item.type === 'xlsx') {
+    return <View style={styles.fileBox}>
+      <Image style={styles.folder} source={require('../../../assets/img/excl.png')}></Image>
+      <Text style={styles.nameBox}>{item.title}</Text>
+    </View>
+  } else {
+    return <View style={styles.fileBox}>
+      <Image style={styles.folder} source={require('../../../assets/img/doc.png')}></Image>
+      <Text style={styles.nameBox}>{item.title}</Text>
+    </View>
   }
+}
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -119,7 +106,7 @@ export default function Document({ navigation }) {
         console.log('公司文件', JSON.stringify(res.data.data))
         setCallData(res.data.data)
       } else {
-        Alert.alert('提示',res.data.msg)
+        Alert.alert('提示', res.data.msg)
       }
     })
   }
@@ -129,7 +116,7 @@ export default function Document({ navigation }) {
 
   const [callData, setCallData] = useState([])
   const [crumbs, setCrumbs] = useState([
-    { title: '文件', dept: true, num: 0, id: '', }
+    { title: '文档', dept: true, num: 0, id: '', }
   ])
   //点击树节点后，面包屑更改 
   const toSetCrumb = (item) => {
@@ -155,27 +142,27 @@ export default function Document({ navigation }) {
   // 跳转联系人详情页面
   const toContactInfo = (item) => {
     navigation.navigate('ContactInfo', { id: item.id })
-    
+
   }
 
   return (
     <View style={{ flex: 1 }}>
-      <SearchInput 
-          onFocus={() => { navigation.navigate('DocumentSearch') }}
-          />
-       <View style={styles.crumbBox}>
-          {
-            crumbs ? crumbs.map((item, index) => {
-              return <TouchableOpacity key={item.id} onPress={() => { changeDataByCrumb(item) }} style={styles.curmbItem}>
-                <Text style={styles.crumb}>{item.title}</Text>
-                {index !== crumbs.length - 1 && <Text style={styles.crumbIcon}>{'>'}</Text>}
-              </TouchableOpacity>
-            }) : ''
-          }
-        </View>
+      <SearchInput
+        onFocus={() => { navigation.navigate('DocumentSearch') }}
+      />
+      <View style={styles.crumbBox}>
+        {
+          crumbs ? crumbs.map((item, index) => {
+            return <TouchableOpacity key={item.id} onPress={() => { changeDataByCrumb(item) }} style={styles.curmbItem}>
+              <Text style={styles.crumb}>{item.title}</Text>
+              {index !== crumbs.length - 1 && <Text style={styles.crumbIcon}>{'>'}</Text>}
+            </TouchableOpacity>
+          }) : ''
+        }
+      </View>
       <ScrollView style={[styles.contentBox]}>
         {
-          (callData&&callData.length>0) ? callData.map((item, index) => {
+          (callData && callData.length > 0) ? callData.map((item, index) => {
             if (!item.isLeaf) {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toSetCrumb(item) }}>
@@ -187,10 +174,10 @@ export default function Document({ navigation }) {
             } else {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => {
- const localFile = `${Platform.OS == 'ios' ? RNFetchBlob.fs.dirs.CacheDir : RNFetchBlob.fs.dirs.DownloadDir}/${decodeURIComponent(item.title)}`;
-downloadFile(item.filePath,localFile,'');
+                  const localFile = `${Platform.OS == 'ios' ? RNFetchBlob.fs.dirs.CacheDir : RNFetchBlob.fs.dirs.DownloadDir}/${decodeURIComponent(item.title)}`;
+                  downloadFile(item.filePath, localFile, '');
 
-                 }}>
+                }}>
                   <FileListByType item={item}></FileListByType>
                 </TouchableOpacity>
               </View>
@@ -209,7 +196,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     backgroundColor: '#fff',
     padding: 8,
-    marginBottom:5
+    marginBottom: 5
   },
   itemBox: {
     borderBottomWidth: 1,
@@ -234,7 +221,7 @@ const styles = StyleSheet.create({
   crumbBox: {
     fontSize: 14,
     marginBottom: 10,
-    marginHorizontal:10,
+    marginHorizontal: 10,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
@@ -248,7 +235,8 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   crumb: {
-    color: '#007FFF'
+    color: '#007FFF',
+    fontSize:16,
   },
   crumbIcon: {
     marginHorizontal: 5
@@ -259,8 +247,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'center',
     minHeight: 55,
-    paddingRight:20,
-    paddingVertical:5
+    paddingRight: 20,
+    paddingVertical: 5
   },
   surname: {
     width: 30,
@@ -280,12 +268,12 @@ const styles = StyleSheet.create({
     color: '#000'
   },
   folder: {
-    height: 24,
-    width: 24,
+    height: 30,
+    width: 30,
   },
   fileBox: {
     display: 'flex',
-    flex:1,
+    flex: 1,
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
