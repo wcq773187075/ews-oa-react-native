@@ -35,6 +35,7 @@ export default function News({ navigation, route }) {
     console.log(222)
     apiGet(Api.message.list).then(res => {
       if (res.data.success) {
+        console.log(res.data)
         setItems(res.data.data);
       }
     })
@@ -51,7 +52,7 @@ export default function News({ navigation, route }) {
 
           setUnRead(item.type);
           setNoRead(noRead - item.noRead);
-          if(item.mobilePath){
+          if(!item.mobilePath){
             Toast.error("该消息暂不支持查看");
             return;
           }
