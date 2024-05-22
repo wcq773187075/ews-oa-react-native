@@ -101,6 +101,8 @@ export default Api = {
         unreadCount: apiPre + 'message/notice/unreadCount',
         //列表
         list: apiPre + 'mobile/notice/data',
+        //列表
+        typeList: apiPre + '/message/notice/list',
         unreadType:apiPre+'mobile/notice/unread?type=',
         //单条已读
         readOne: apiPre + 'message/notice/readOne/',
@@ -168,6 +170,7 @@ export default Api = {
         goodsUpdate:apiPre+'goods/update',
         // 物品详情
         goodsInfo:apiPre+'goods/detail/'
-    }
+    },
+
 }
 

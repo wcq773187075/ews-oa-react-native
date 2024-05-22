@@ -193,7 +193,7 @@ const updateEditAvatar = (avatar) => {
                     {
                         avatarFile ?
                             <Image style={{ width: 45, height: 45}} source={{ uri: avatarFile }} />
-                            : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>
+                            : <View style={styles.surname}><Text style={{ color: 'white',fontSize:20 }}>{getSurname(userName)}</Text></View>
                     }
                 </View>
             </TouchableOpacity>

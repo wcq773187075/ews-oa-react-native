@@ -10,6 +10,7 @@ import EditInput from '../../component/picker/EditInput';
 import EditPicker from '../../component/picker/EditPicker';
 import NoEditLine from '../../component/picker/NoEditLine';
 import SpliteLine from '../../component/SpliteLine';
+import Toast from 'react-native-toast-hybrid';
 
 
 export default function MyEdit({ navigation, route }) {
@@ -52,13 +53,16 @@ export default function MyEdit({ navigation, route }) {
       if (res.data.success) {
         let id = route.params.id
         getInfo(id)
-        Alert.alert('提示', '更新成功', [
-          {
-            text: '确定',
-            onPress: () => { navigation.navigate('My') },
-            style: 'default',
-          },
-        ]);
+        Toast.info("更新成功");
+        navigation.navigate('My') 
+
+        // Alert.alert('提示', '更新成功', [
+        //   {
+        //     text: '确定',
+        //     onPress: () => { navigation.navigate('My') },
+        //     style: 'default',
+        //   },
+        // ]);
       } else {
         Alert.alert('提示', '更新失败', [
           {
@@ -81,13 +85,13 @@ export default function MyEdit({ navigation, route }) {
         {/* <EditPicker label="部门" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择"  /> */}
         <NoEditLine label="部门" content={form.departmentName}></NoEditLine>
         <NoEditLine label="职位" content={getDictName(dictList['position'], form.position)} ></NoEditLine>
-        <NoEditLine label="人员类型" content={getDictName(dictList['staffType'], form.staffType)} ></NoEditLine>
+        {/* <NoEditLine label="人员类型" content={getDictName(dictList['staffType'], form.staffType)} ></NoEditLine> */}
         {/* <EditPicker label="人员类型" content={form.staffType} onChangeText={(text) => setForm({ ...form, staffType: text })} placeholder="请选择" list={dictWithLabel(dictList['staffType'])} /> */}
-        <NoEditLine label="政治面貌" content={getDictName(dictList['politicalStatus'], form.politicalStatus)} ></NoEditLine>
+        {/* <NoEditLine label="政治面貌" content={getDictName(dictList['politicalStatus'], form.politicalStatus)} ></NoEditLine>
         <NoEditLine label="党务部门" content={form.partyDeptName}></NoEditLine>
-        <NoEditLine label="党务职位" content={getDictName(dictList['partyPosition'], form.partyPosition)}></NoEditLine>
+        <NoEditLine label="党务职位" content={getDictName(dictList['partyPosition'], form.partyPosition)}></NoEditLine> */}
         {/* <EditPicker label="政治面貌" content={form.politicalStatus} onChangeText={(text) => setForm({ ...form, politicalStatus: text })} placeholder="请选择" list={dictWithLabel(dictList['politicalStatus'])} /> */}
-        <EditInput label="籍贯" content={form.birthPlace} onChangeText={(text) => setForm({ ...form, birthPlace: text })} placeholder="请输入" />
+        {/* <EditInput label="籍贯" content={form.birthPlace} onChangeText={(text) => setForm({ ...form, birthPlace: text })} placeholder="请输入" /> */}
         <EditPicker label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={dictWithLabel(dictList['sex'])} />
         <View style={styles.pickItemBox}>
           <Text style={styles.pickTitle}>出生日期</Text>
@@ -100,12 +104,12 @@ export default function MyEdit({ navigation, route }) {
           }} style={styles.pick} fontStyle={{ fontSize: 16, padding: 15,paddingLeft:0 }} />
         </View>
         <View style={{paddingHorizontal:20,backgroundColor:"white"}}><SpliteLine ></SpliteLine></View>
-        <EditInput label="身份证号" content={form.idCard} onChangeText={(text) => setForm({ ...form, idCard: text })} placeholder="请输入" />
+        {/* <EditInput label="身份证号" content={form.idCard} onChangeText={(text) => setForm({ ...form, idCard: text })} placeholder="请输入" />
         <EditPicker label="民族" content={form.nation} onChangeText={(text) => setForm({ ...form, nation: text })} placeholder="请选择" list={dictWithLabel(dictList['nation'])} />
         <EditInput label="毕业院校" content={form.graduationSchool} onChangeText={(text) => setForm({ ...form, graduationSchool: text })} placeholder="请输入" />
         <EditInput label="专业" content={form.major} onChangeText={(text) => setForm({ ...form, major: text })} placeholder="请输入" />
         <EditInput label="学历" content={form.education} onChangeText={(text) => setForm({ ...form, education: text })} placeholder="请输入" />
-        <EditInput label="学位" content={form.degree} onChangeText={(text) => setForm({ ...form, degree: text })} placeholder="请输入" />
+        <EditInput label="学位" content={form.degree} onChangeText={(text) => setForm({ ...form, degree: text })} placeholder="请输入" /> */}
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={styles.controlBox}>
         <TouchableOpacity style={styles.control} onPress={() => { navigation.goBack(); }}>

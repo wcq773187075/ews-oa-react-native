@@ -153,6 +153,10 @@ export default function Home({ navigation, route }) {
   // 定义并显示本地通知
   async function displayLocalNotification(title, content, data) {
 
+    if(!content){
+     content='';
+    }
+
     await createNotificationChannel();
     const notification = {
       title: title.replace(/<[^>]*>/g, ''),

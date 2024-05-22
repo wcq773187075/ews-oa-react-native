@@ -5,19 +5,25 @@ import { Image } from 'react-native-animatable'
 export default class Surname extends Component {
 
     render() {
-        let { name, type,width=30,height=30,avatarUrl='' ,fontSize=14} = this.props
+        let { name, type,width=30,height=30,avatarUrl='' ,fontSize=14,borderRadius=6,} = this.props
         const getSurname = (str) => {
+            if(!str){
+                return '';
+            }
             let surname = str.substring(0, 1)
             return surname
         }
         const getLastWord = (str) => {
+            if(!str){
+                return '';
+            }
             let surname = str.slice(-1)
             return surname
         }
         if(avatarUrl){
-            return (<Image source={{ uri: avatarUrl }} style={{ width: width, height: width, borderRadius: 6 }} />)
+            return (<Image source={{ uri: avatarUrl }} style={{ width: width, height: width, borderRadius: borderRadius }} />)
         }else{
-            return (<View style={[styles.surname,{width:width,height:height}]}><Text style={{color:'white',fontSize:fontSize}} >{type === 'first' ? getSurname(name):getLastWord(name)}</Text></View>)
+            return (<View style={[styles.surname,{width:width,height:height,borderRadius:borderRadius}]}><Text style={{color:'white',fontSize:fontSize}} >{type === 'first' ? getSurname(name):getLastWord(name)}</Text></View>)
         }
 
     }

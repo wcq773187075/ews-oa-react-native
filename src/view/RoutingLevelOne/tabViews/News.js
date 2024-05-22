@@ -65,7 +65,7 @@ export default function News({ navigation, route }) {
             </BadgeView>
 
             <View style={styles.itemText} >
-              <Text style={{ fontWeight: 'bold', marginBottom: 10, fontSize: 16 }}>{item.title}</Text>
+              <Text style={{ fontWeight: 'bold',color:'#101010', marginBottom: 10, fontSize: 15 }}>{item.title}</Text>
               <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: '#9B9B9B' }}>{item.content}</Text>
             </View>
             <View style={styles.itemDate}>
