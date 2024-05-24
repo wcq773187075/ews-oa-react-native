@@ -321,26 +321,153 @@ export default function ApplyInfo({navigation, route}) {
     let formData; //表单一
     let processFormId; //表单一
     let formDataTask; //表单二
+    let formchangeMessage = "";
 
-    // 处理表单二
+
+    // 处理表单
     if (DynamicComponentRef.current) {
       formData = await DynamicComponentRef.current.returnData(isValidate);
+
       if (!formData) {
         formData = false;
       } else {
         const form = await DynamicComponentRef.current.returnForm();
 
-        const formLinkData = await formLink(form);
-        if (formLinkData.data.success) {
-          processFormId = formLinkData.data.data.id;
-        } else {
-          Toast.error(formLinkData.data.msg);
-          return false;
+        formchangeMessage = getFormchangeItem(
+          originDynamicComponentData.fields,
+          form.fields
+        );
+        if (!!formchangeMessage) {
+          // 如果有数据发生变更，删除id等数据
+          const newForm = JSON.parse(JSON.stringify(form));
+          delete newForm.id;
+          delete newForm.version;
+          /**
+           * 遍历树形结构数组并删除每个节点的 id 和 version 属性
+           * @param {Array} tree - 树形结构的数组
+           * @returns {Array} - 处理后的树形结构数组
+           */
+          function removeIdAndVersion(tree) {
+            return tree.map((node) => {
+              // 创建节点的副本，避免直接修改原始数据
+              const { id, version, children, ...rest } = node;
+
+              // 如果有子节点，递归处理
+              if (children && children.length > 0) {
+                rest.children = removeIdAndVersion(children);
+              }
+
+              return rest;
+            });
+          }
+          newForm.fields = removeIdAndVersion(newForm.fields);
+          console.log(newForm, "newForm");
+          // 先调取formLink接口拿到formId
+          const formLinkData = await formLink(newForm);
+          if (formLinkData.data.success) {
+            processFormId = formLinkData.data.data.id;
+          } else {
+            Toast.error(formLinkData.data.msg);
+
+            return;
+          }
+
+
+
+        }else{
+          const formLinkData = await formLink(form);
+          if (formLinkData.data.success) {
+            processFormId = formLinkData.data.data.id;
+          } else {
+            Toast.error(formLinkData.data.msg);
+            return false;
+          }
         }
+
+        
       }
     }
 
-    return {formData, processFormId, formDataTask};
+    return {formData, processFormId, formDataTask,formchangeMessage};
+  };
+
+  function treeToMap(fields, map = new Map()) {
+    for (const node of fields) {
+      map.set(node.fieldDef.id, node);
+      if (node.children && node.children.length > 0) {
+        treeToMap(node.children, map);
+      }
+    }
+    return map;
+  }
+
+  // 对比动态表单在审批的时候，审批人是否修改了表单内容
+  const getFormchangeItem = (oldData, newData) => {
+    const oldDataMap = treeToMap(JSON.parse(JSON.stringify(oldData)));
+    const newDataMap = treeToMap(JSON.parse(JSON.stringify(newData)));
+    let changeMessage = "";
+    newDataMap.forEach((item, key) => {
+      const old = oldDataMap.get(key);
+      if (old.value === item.value) {
+        return;
+      } else {
+        if (item.fieldDef.fieldType.type === "RangePicker") {
+          // 如果是日期区间
+          const newRangePickerValue = JSON.parse(item.value);
+          const oldRangePickerValue = JSON.parse(old.value);
+          /**
+           * 比较两个对象并找出值不同的键
+           * @param {Object} newRangePickerValue - 第一个对象
+           * @param {Object} oldRangePickerValue - 第二个对象
+           * @returns {Array} - 值不同的键数组
+           */
+          function findDifferentKeys(
+            newRangePickerValue,
+            oldRangePickerValue
+          ) {
+            const diffKeys = [];
+  
+            // 获取两个对象的所有键
+            const keys = new Set([
+              ...Object.keys(newRangePickerValue),
+              ...Object.keys(oldRangePickerValue),
+            ]);
+  
+            for (const key of keys) {
+              if (newRangePickerValue[key] !== oldRangePickerValue[key]) {
+                diffKeys.push(key);
+              }
+            }
+  
+            return diffKeys;
+          }
+          const diffKeys = findDifferentKeys(
+            newRangePickerValue,
+            oldRangePickerValue
+          );
+          const key4NameMap = {
+            startTime: "开始时间日期",
+            endTime: "结束时间日期",
+            duration: "时长",
+            startHalf: "开始时间",
+            endHalf: "结束时间",
+          };
+          if (diffKeys && diffKeys.length > 0) {
+            diffKeys.forEach((key) => {
+              changeMessage =
+                changeMessage +
+                '"' +
+                item.fieldDef.title +
+                key4NameMap[key] +
+                '"、';
+            });
+          }
+        } else {
+          changeMessage = changeMessage + '"' + item.fieldDef.title + '"、';
+        }
+      }
+    });
+    return !!changeMessage ? "修改了" + changeMessage.slice(0, -1) : "";
   };
 
   const getParams = async () => {
@@ -348,6 +475,8 @@ export default function ApplyInfo({navigation, route}) {
     let formDataTask = {};
     let processFormId = processDetail.processFormId;
     let taskFormId = processDetail.taskFormId;
+    let formchangeMessage = "";
+
 
     // 处理第二个动态表单的逻辑
     if (dynamicComponentDataTwo && pageType === 'add') {
@@ -365,6 +494,7 @@ export default function ApplyInfo({navigation, route}) {
       const data = await handleFormOne();
       formData = data.formData;
       processFormId = data.processFormId;
+      formchangeMessage = data.formchangeMessage;
       if (!formData) {
         return false;
       }
@@ -378,7 +508,11 @@ export default function ApplyInfo({navigation, route}) {
         ...formData,
         processFormId,
       },
-      taskVariables: {...formDataTask, taskFormId: taskFormId},
+      taskVariables: {
+        ...formDataTask, 
+        taskFormId: taskFormId,
+        changeFormRecord: formchangeMessage,
+      },
     };
 
     return params;
@@ -554,15 +688,16 @@ export default function ApplyInfo({navigation, route}) {
   const DynamicComponentRef = useRef(null);
   const [componentUrl, setComponentUrl] = useState(null); //第一个动态表单名称
   const [dynamicComponentData, setDynamicComponentData] = useState(null); //第一个动态表单名称的数据
+  const [originDynamicComponentData, setOriginDynamicComponentData] = useState(null); //第一个动态表单可编辑时原始数据，用于对照审批者是否修改提交的表单数据，如果修改了，则重新走一遍接口
   const [canEditSubmitForm, setCanEditSubmitForm] = useState('detail'); //设置第一个动态表单是展示新增还是详情
   const [pageTypeOne, setPageTypeOne] = useState('detail'); //设置第一个动态表单是展示新增还是详情（再次发起）
 
   const DynamicFormComponentRef = useRef(null);
   const [formComponentUrl, setFormComponentUrl] = useState(null); //第二个动态表单名称
   const [dynamicComponentDataTwo, setDynamicComponentDataTwo] = useState(null); //第二个动态表单的数据
-  const [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
+  const [pageType, setPageType] = useState('detail'); //设置第二个动态表单是展示新增还是详情
 
-  const [processDetail, setProcessDetail] = useState({}); //表单详情
+  const [processDetail, setProcessDetail] = useState({}); //表单详情  
 
   /**
    * 获取流程表单
@@ -592,10 +727,35 @@ export default function ApplyInfo({navigation, route}) {
         const processFormId = processDetail.processFormId;
         if (processFormId) {
           const formInfoData = await dynamicFromInfo(undefined, processFormId);
+          console.log(548548,formInfoData.data.success == true);
           if (formInfoData.data.success) {
             setDynamicComponentData(formInfoData.data.data);
+            setOriginDynamicComponentData(JSON.parse(
+              JSON.stringify(formInfoData.data.data)
+            ))
             // 可以编辑时渲染formuse组件，否则展示详情（再次发起）
-            setPageTypeOne(detail.canEditSubmitForm ? 'add' : 'detail');
+            // setPageTypeOne(detail.canEditSubmitForm ? 'add' : 'detail');
+
+            let oneFormStatus = 'detail';
+ 
+            if(pageType === "add" || detail.canEditSubmitForm){
+              oneFormStatus = 'add';
+              if(!!processDetail.formOperators){
+                const allReadOnly = processDetail.formOperators.every((item)=>item.readOnly)
+                if(allReadOnly){
+                  oneFormStatus = 'detail';
+                }
+              }
+            }else{
+              oneFormStatus = 'detail';
+            }
+            console.log(111,pageType,detail.canEditSubmitForm,oneFormStatus);
+
+            setPageTypeOne(oneFormStatus);
+
+
+
+
           } else {
             Toast.error(formInfoData.data.msg);
           }
@@ -632,6 +792,7 @@ export default function ApplyInfo({navigation, route}) {
     let routeTaskId = route.params.taskId;
     let routeBackPath = route.params.backPath;
     let pageType = route.params.pageType || 'add';
+    console.log('外边传的pageType',pageType);
     setPageType(pageType);
 
     setId(routeId);
@@ -782,6 +943,7 @@ export default function ApplyInfo({navigation, route}) {
                     ref={DynamicComponentRef}
                     formConfig={dynamicComponentData}
                     processVars={processDetail.processVars}
+                    formOperators={processDetail.formOperators || []}
                   />
                 ) : (
                   <FormDetail
@@ -822,12 +984,6 @@ export default function ApplyInfo({navigation, route}) {
             </View>
 
             {/* 第二个动态组件 */}
-            {/* <View
-              style={{
-                height: dynamicComponentDataTwo ? 10 : 0,
-                backgroundColor: '#f2f2f2',
-              }}></View> */}
-
             {dynamicComponentDataTwo ? (
               <View style={{marginBottom:10}}>
                 {pageType === 'add' ? (

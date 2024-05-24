@@ -680,6 +680,37 @@ export default FormUse = forwardRef((props, ref) => {
     return options
   }
 
+  //将field.fieldDef.canEdit 和 show 初始化;
+const initFieldDefValue = (tree,formOperators)=>{
+  function traverse(node) {
+    if(!!formOperators && formOperators.length > 0){
+      const data = formOperators.find(operator => operator.fieldCode === node.fieldDef.code )
+      if(!!data){
+        node.fieldDef.canEdit = data.canEdit;
+        node.fieldDef.show = !data.hidden;
+      }else{
+        node.fieldDef.canEdit = true;
+        node.fieldDef.show = true;
+      }
+    }else{
+      node.fieldDef.canEdit = true;
+      node.fieldDef.show = true;
+    }
+    if (node['children'] && node['children'].length > 0) {
+      node['children'].forEach((child) => {
+        traverse(child);
+      });
+    }
+  }
+  if(tree && tree.length > 0) {
+    tree.forEach((ele) => {
+      traverse(ele);
+    });
+  }
+
+
+}
+
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
@@ -689,17 +720,21 @@ export default FormUse = forwardRef((props, ref) => {
       //   初始化表单数据绑定的键名和键值
       initFormData(formConfigs.fields);
 
+      console.log('props.formOperators',JSON.stringify(props.formOperators));
+       // 先将canEdit和show全部初始化为true
+        initFieldDefValue(formConfigs.fields,props.formOperators);
+
       // 先将canEdit和show全部初始化为true
-      formConfigs.fields.forEach(field => {
-        field.fieldDef.show = true;
-        field.fieldDef.canEdit = true;
-        if (field.children && field.children.length > 0) {
-          field.children.forEach(childfield => {
-            childfield.fieldDef.canEdit = true;
-            childfield.fieldDef.show = true;
-          });
-        }
-      });
+      // formConfigs.fields.forEach(field => {
+      //   field.fieldDef.show = true;
+      //   field.fieldDef.canEdit = true;
+      //   if (field.children && field.children.length > 0) {
+      //     field.children.forEach(childfield => {
+      //       childfield.fieldDef.canEdit = true;
+      //       childfield.fieldDef.show = true;
+      //     });
+      //   }
+      // });
 
       // 再根据配置规则进行初始化
 
@@ -761,7 +796,7 @@ export default FormUse = forwardRef((props, ref) => {
 
 
     }
-  }, [props.formConfig]);
+  }, [props.formConfig,props.formOperators]);
 
   return (
     <View>
