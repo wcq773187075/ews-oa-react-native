@@ -12,7 +12,7 @@ import Toast from 'react-native-toast-hybrid';
 import DetailItem from '../../../component/DetailItem';
 
 const AttendNoticeList = ({ route, navigation }) => {
-
+    const [isInit, setIsInit] = useState(false);
     const [userInfo, setUserInfo] = useState({ id: null });
     useEffect(() => {
         getUserInfo();
@@ -23,6 +23,14 @@ const AttendNoticeList = ({ route, navigation }) => {
         // console.log('userInfo:', userInfo)
         if (userInfo) {
             setUserInfo(userInfo)
+            let prevItems = param.query.map(item => {
+                if(item.fieldName=='sendUserId'){
+                    return { ...item,value:userInfo.id }
+                }
+                return { ...item }
+              })
+            setParam({...param,query:prevItems});
+            setIsInit(true);
         } else {
             Storage.clear().then(() => {
                 navigation.navigate('Login')
@@ -92,7 +100,11 @@ const AttendNoticeList = ({ route, navigation }) => {
     }
     const toSearch = (queryTitle) => {
         let prevItems = param.query.map(item => {
+            if(item.fieldName=='title'){
+                return { ...item, value: queryTitle }
+            }
             return { ...item, value: queryTitle }
+         
         }
         )
         setParam({ ...param, query: prevItems }
@@ -122,10 +134,18 @@ const AttendNoticeList = ({ route, navigation }) => {
     })
     const renderItem = ({ item, index }) => (
         <TouchableOpacity onPress={() => {
-            navigation.navigate("AattendanceClockInTabs", {
-                screen: 'Statistics',
-                id: item.id,
-            })
+            if(item.data.type == 'clockIn'){
+                navigation.navigate("AattendanceClockInTabs", {
+                    screen: 'Statistics',
+                    id: item.id,
+                })
+            }
+            if(item.data.type=='changeRule'){
+                navigation.navigate("ClockInRule", {
+                    id: item.data.clockRuleInfo.id,
+                })
+            }
+           
         }} >
             <Item item={item} index={index} />
         </TouchableOpacity>

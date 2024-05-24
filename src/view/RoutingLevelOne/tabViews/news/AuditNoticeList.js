@@ -1,6 +1,6 @@
 // 审批消息
 import React, { useState, useEffect } from 'react'
-import { View, StyleSheet, Text, TouchableOpacity, Image, Modal, TextInput } from 'react-native';
+import { View, StyleSheet, Text, TouchableOpacity, Image, Modal, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 import Api from '../../../../request/api/Api';
@@ -8,17 +8,43 @@ import SearchInput from '../../../component/SearchInput';
 import MyListView from '../../../component/MyListView';
 import Button from '../../../component/Button';
 import DetailItem from '../../../component/DetailItem';
-import Toast from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
+import Storage from '../../../../Storage';
+import { apiGet, apiPost } from '../../../../request/http';
 
 const AuditNoticeList = ({ route, navigation }) => {
 
-    const [detailpath, setDetailpath] = useState('');
+    const [isInit, setIsInit] = useState(false);
+    const toast =useToast();
+    const [userInfo, setUserInfo] = useState({ id: null });
     useEffect(() => {
+        getUserInfo();
     }, []);
+    // 获取用户信息
+    const getUserInfo = async () => {
+        let userInfo = await Storage.get('userInfo')
+        // console.log('userInfo:', userInfo)
+        if (userInfo) {
+            setUserInfo(userInfo)
+            let prevItems = param.query.map(item => {
+                if(item.fieldName=='sendUserId'){
+                    return { ...item,value:userInfo.id }
+                }
+                return { ...item }
+              })
+            setParam({...param,query:prevItems});
+            setIsInit(true);
+        } else {
+            Storage.clear().then(() => {
+                navigation.navigate('Login')
+            })
+        }
+    }
 
     const Item = ({ item }) => {
 
-        const [it, setIt] = useState({ ...item, status: 1 });
+        console.log(item)
+        const [it, setIt] = useState({ ...item });
 
         const [modalVisible, setModalVisible] = useState(false);
         const [inputValue, setInputValue] = useState('');
@@ -34,6 +60,10 @@ const AuditNoticeList = ({ route, navigation }) => {
             setIt({...it,status:4});
             setModalVisible(false);
         };
+        const handleAgree = (processId,taskId) => {
+            // 在这里处理确认逻辑，比如将输入的值发送到服务器或更新状态等
+            toAgree(processId,taskId);
+        };
 
         const handleCancel = () => {
             // 关闭弹窗不执行任何操作
@@ -43,37 +73,104 @@ const AuditNoticeList = ({ route, navigation }) => {
         const handleChangeText = (text) => {
             setInputValue(text);
         };
+          // 确认同意
+  const toAgree = async (processId,taskId) => {
+    
+    let params = await getParams(processId,taskId);
+    if (params == false) {
+      return false;
+    }
+
+    // toast.loading('数据提交中');
+    apiPost(Api.applyFlow.complate, [params]).then(res => {
+      toast.hide();
+      if (res.data.success) {
+        Toast.info('操作成功');
+      } else {
+        Alert.alert('提示', '提交失败！'+res.data.msg, [
+          {
+            text: '确定',
+            onPress: () => {},
+            style: 'default',
+          },
+        ]);
+      }
+    });
+  };
+  const getParams = async (processId,taskId) => {
+    let formData = {};
+    let formDataTask = {};
+    let processFormId = processId;
+    let taskFormId = taskId;
+
+    // 处理第二个动态表单的逻辑
+    // if (dynamicComponentDataTwo && pageType === 'add') {
+    //   const data = await handleFormTwo();
+    //   formData = data.formData;
+    //   taskFormId = data.taskFormId;
+    //   formDataTask = data.formDataTask;
+    //   if (!formDataTask) {
+    //     return false;
+    //   }
+    // }
+
+    // 处理第一个动态表单
+    // if (dynamicComponentData && pageTypeOne === 'add') {
+    //   const data = await handleFormOne();
+    //   formData = data.formData;
+    //   processFormId = data.processFormId;
+    //   if (!formData) {
+    //     return false;
+    //   }
+    // }
+
+    let params = {
+      comment: "同意", //默认是同意的
+      taskId: taskId || undefined,
+    //   variables: {
+    //     ...processDetail.processVars,
+    //     ...formData,
+    //     processFormId,
+    //   },
+    //   taskVariables: {...formDataTask, taskFormId: taskFormId},
+    };
+
+    return params;
+  };
 
 
         return (
             <View style={styles.item}>
                 <Text style={{ textAlign: 'center', fontSize: 14, marginBottom: 10, color: '#999', }}>{format(item.created, 'MM-dd HH:mm')}</Text>
-                {it.status<5&&<View style={styles.auditView}>
+                {it.approvalStatus&&<View style={styles.auditView}>
 
-                    <Text style={styles.titleName}>{it.title}</Text>
-                    <DetailItem title="事项类型" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail="事假" style={styles.detail}></DetailItem>
-                    <DetailItem title="开始时间" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail="2024/05/01 上午" style={styles.detail}></DetailItem>
-                    <DetailItem title="结束时间" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail="2024/05/01 上午" style={styles.detail}></DetailItem>
-
+                    <Text style={styles.titleName}>{it.data.itemTitle}{it.title=="催办消息"?"催办消息":""}</Text>
+                    {/* <DetailItem  title={'消息类型'} titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={it.title} style={styles.detail}></DetailItem> */}
+                    {
+                        item.data.form && item.data.form.map((form,index)=>{
+                            return<DetailItem key={index} title={form.name} titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={form.value} style={styles.detail}></DetailItem>
+                        })
+                    }
+                
                     <Text></Text>
 
                     <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
 
-                        {it.status == 1 && <View style={styles.btnView}><Button text="拒绝" onPress={() => {
+                        {it.approvalStatus == 1 && <View style={styles.btnView}><Button text="拒绝" onPress={() => {
                             setModalVisible(true)
 
                         }} style={styles.btn} bgColor='#EDF1F5' fColor='#FF6E82'></Button></View>
                         }
-                        {it.status == 1 && <View style={styles.btnView}><Button text="同意" style={styles.btn} bgColor='#EDF1F5' fColor='#007AF6' onPress={() => {
-                            setIt({ ...it, status: 5 })
-
+                        {it.approvalStatus == 1 && <View style={styles.btnView}><Button text="同意" style={styles.btn} bgColor='#EDF1F5' fColor='#007AF6' onPress={() => {
+                            // setIt({ ...it, status: 5 })
+                            handleAgree(it.data.processInstanceId,it.data.taskId);
                         }} ></Button></View>}
 
-                        {it.status == 2 && <View style={styles.btnView}><Button text="已同意" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        {it.approvalStatus == 2 && <View style={styles.btnView}><Button text="已同意" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
-                        {it.status == 3 && <View style={styles.btnView}><Button text="已拒绝" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        {it.approvalStatus == 3 && <View style={styles.btnView}><Button text="已拒绝" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
-                        {it.status == 4 && <View style={styles.showDetail}>
+                        {it.approvalStatus == 4 && <View style={styles.showDetail}>
                             <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{fontSize:15,color:'#9B9B9B'}}>查看详情</Text><Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
                             </View>
                         }
@@ -135,7 +232,11 @@ const AuditNoticeList = ({ route, navigation }) => {
     }
     const toSearch = (queryTitle) => {
         let prevItems = param.query.map(item => {
+            if(item.fieldName=='title'){
+                return { ...item, value: queryTitle }
+            }
             return { ...item, value: queryTitle }
+         
         }
         )
         setParam({ ...param, query: prevItems }
@@ -150,12 +251,18 @@ const AuditNoticeList = ({ route, navigation }) => {
             "operator": "LIKE",
             "fieldName": "title",
             "value": ''
-        }],
+        },
+        {
+            "operator": "EQ",
+            "fieldName": "messageType",
+            "value": 'approval'
+        }, {
+            "operator": "EQ",
+            "fieldName": "sendUserId",
+            "value": userInfo.id
+        }
+    ],
         sorters: [
-            {
-                "property": "ifTop",
-                "direction": "DESC"
-            },
             {
                 "property": "created",
                 "direction": "DESC"
@@ -164,9 +271,26 @@ const AuditNoticeList = ({ route, navigation }) => {
     })
     const renderItem = ({ item }) => (
         <TouchableOpacity onPress={() => {
-            navigation.navigate(detailpath, {
-                id: item.id,
-            })
+            if(item.data.approvalStatus){
+                apiGet(Api.message.status + item.data.taskId).then(res => {
+                    console.log('===========================', res.data)
+                    if (res.data.success) {
+                      navigation.navigate('ApplyInfo', {
+                        id: item.data.processInstanceId,
+                        taskId: item.data.taskId,
+                        category: 'hdqj',
+                        title: '待办详情',
+                        backPath: 'AuditNoticeList',
+                        // showBtns: res.data.data ? ['refuse', 'agree','initiateAgain'] : []
+                        showBtns:  ['refuse', 'agree','initiateAgain']
+                      })
+                    } else {
+                      // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
+                      Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
+                    }
+                  })
+            }
+            
         }} >
             <Item item={item} />
         </TouchableOpacity>
@@ -180,15 +304,15 @@ const AuditNoticeList = ({ route, navigation }) => {
                 // setQuery({...query,value:inputValue})
                 onChangeText={(inputValue) => { console.log(inputValue); toSearch(inputValue) }}></SearchInput>
 
-            <MyListView
+            {isInit&& <MyListView
                 style={styles.flatListBox}
                 separatorStyle={styles.separator}
                 renderItem={renderItem}
                 setParam={setParam}
                 param={param}
-                requsetUrl={Api.campusNews.list}
+                requsetUrl={Api.message.typeList}
             >
-            </MyListView>
+            </MyListView>}
         </SafeAreaView>
     )
 }

@@ -271,7 +271,7 @@ export default function Home({ navigation, route }) {
       let data = JSON.parse(event.data)
       if (data.type == 'Message') {
         displayLocalNotification(data.title, data.content, { path: data.routerPath });
-        apiGet(Api.message.unreadCount + "?data=" + new Date().getTime()).then(res => {
+        apiGet(Api.message.unreadCount).then(res => {
 
           console.log("sdfrsdf", res.data.data)
           if (res.data.success) {

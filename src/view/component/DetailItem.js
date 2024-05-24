@@ -8,7 +8,8 @@ export default class DetailItem extends Component {
     titleColor:'#666',
     detailColor:'#000',
     style:{},
-    detailStyle:{}
+    detailStyle:{},
+    titleStyle:{}
   };
   static propTypes = {
     //标题
@@ -25,6 +26,7 @@ export default class DetailItem extends Component {
     detailColor:PropTypes.string,
     style:PropTypes.object,
     detailStyle:PropTypes.object,
+    titleStyle:PropTypes.object
   }
   callPhoneNumber = async (phoneNumber) => {  
     try {  
@@ -51,7 +53,7 @@ export default class DetailItem extends Component {
   render() {
     return (
       <View style={[styles.detailItem,this.props.style]}>
-        <Text style={[styles.detailTitle,{fontSize:this.props.titleSize,color:this.props.titleColor}]}>{this.props.title}</Text>
+        <Text style={[styles.detailTitle,{fontSize:this.props.titleSize,color:this.props.titleColor},this.props.titleStyle]}>{this.props.title}</Text>
         {this.props.title!='手机号'&& <Text style={[styles.detailContent,{fontSize:this.props.detailSize,color:this.props.detailColor,lineHeight:26},this.props.detailStyle]}>{this.props.detail}</Text>}
         {this.props.title=='手机号'&& <TouchableOpacity onPress={()=>{this.callPhoneNumber(this.props.detail)}} style={[styles.detailContent,{fontSize:this.props.detailSize,color:this.props.detailColor}]}>
           <Text style={{color:'#007cf6',fontSize: 16,}}>{this.props.detail}</Text></TouchableOpacity>}

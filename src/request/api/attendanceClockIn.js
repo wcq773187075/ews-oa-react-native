@@ -14,8 +14,12 @@ const Api = {
         clockInRuleInfo: 'boot/oa/user/clock/in/info',
         todayInfo:  'oa/attendance/record/today/mine/clockInfo',
         clockIn:  'oa/attendance/record/clock/in',
+        clockRule:'/oa/attendance/clockIn/rule/detail/'
 
     }
+}
+export function getClockRule(id){
+    return apiGet(Api.attend.clockRule+id);
 }
 
 // 获取应用列表

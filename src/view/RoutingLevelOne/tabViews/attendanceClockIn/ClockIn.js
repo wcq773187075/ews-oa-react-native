@@ -11,6 +11,7 @@ import {
   AppState,
   Dimensions,
   Alert,
+  Linking,
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import {
@@ -255,6 +256,18 @@ const ClockButton = ({
 
     currentType = 'positioning';
   }
+  // Toast.info(currentType);
+  if (currentType == 'none') {
+
+    return (
+      <View style={[styles.clockCompleteImg]}>
+        <Image
+          style={{ width: 200, height: 200, resizeMode: 'contain' }}
+          source={require('../../../../assets/img/rest.png')}
+        />
+      </View>
+    );
+  }
 
   const status = {
     in: {
@@ -354,11 +367,11 @@ const ClockButton = ({
   // 判断time是否在range时间范围内
   const getIsWithinRange = (time, range) => {
     // 将字符串拆分为开始时间和结束时间，并转换为Date对象
-    console.log(time, range)
+    // console.log(time, range)
     const [start, end] = range.split('~');
     const startTime = parse(start, 'HH:mm', new Date());
     const endTime = parse(end, 'HH:mm', new Date());
-    console.log(startTime)
+    // console.log(startTime)
 
     // 将时间字符串转换为Date对象
     const currentTime = parse(time, 'HH:mm:ss', new Date());
@@ -371,7 +384,7 @@ const ClockButton = ({
     return isWithinRange;
   };
   let isWithinRange = true; //默认是不在区间范围里的,展示不可打卡
-  console.log(clockTimeList)
+  // console.log(clockTimeList)
   if (clockTimeList && clockTimeList.length && currentTime) {
     // 只要当前时间在任何一个时间区间内，则设为true
     isWithinRange = clockTimeList.some(item => {
@@ -394,9 +407,9 @@ const ClockButton = ({
     );
   } else {
   }
-  console.log(currentType)
+  // console.log(currentType)
   let currentStatus = status[currentType];
-  console.log('0000000', currentStatus)
+  // console.log('0000000', currentStatus)
   if (currentStatus) {
 
     if (['in', 'out'].includes(currentType)) {
@@ -448,7 +461,7 @@ const ClockButton = ({
                   } else if (currentType == 'downoutofrange') {
                     getAttendanceInfo('out');
                   } else {
-                    console.log("===============", currentType)
+                    // console.log("===============", currentType)
                     handleClock(currentTime);
                     // getAttendanceInfo('in');
                   }
@@ -548,7 +561,7 @@ export default function ClockIn({ navigation }) {
       auto: false,
     };
     const res = await ToClock(params);
-     toast.hide()
+    toast.hide()
     if (res.data.success) {
       Toast.info('打卡成功');
       getAttendanceInfo();
@@ -657,6 +670,26 @@ export default function ClockIn({ navigation }) {
     const res = await getTodayAttendanceInfo();
     if (res.data.success) {
       console.log('考勤页面信息', res.data.data);
+
+      if (Math.abs(new Date().getTime() - res.data.data.serverTime) > 1000 * 60 * 5) {
+        Alert.alert('提示', "请校准时间", [{
+          text: '确认', onPress: async () => {
+            const appSettings = Platform.OS === 'ios' ? 'App-Prefs:root' : 'android.settings';
+
+            const canOpen = await Linking.canOpenURL(appSettings);
+
+            if (canOpen) {
+              // 如果可以打开，使用Linking.openURL打开系统设置
+              Linking.openURL(appSettings);
+            } else {
+              navigation.goBack();
+            }
+          }
+        }]);
+      }
+
+
+
       // 计算是否在打卡范围内
 
       const clockInfo = { ...res.data.data }
@@ -706,7 +739,7 @@ export default function ClockIn({ navigation }) {
         // 获取目的地的经纬度
         let punchLon = clockInfo.locations[i].longitude;
         let punchLat = clockInfo.locations[i].latitude;
-        console.log(punchLat, punchLon)
+        // console.log(punchLat, punchLon)
 
         const distanceLocal = (
           distanceInKilometers(
@@ -1023,9 +1056,12 @@ export default function ClockIn({ navigation }) {
                 </TouchableOpacity>
               </View>
               <View>
-                <Text style={styles.topPositionText}>
-                  {clockInfo.clockInRuleName}
-                </Text>
+                <TouchableOpacity onPress={()=>{navigation.navigate('ClockInRule',{id:clockInfo.clockInRuleId})}}>
+                  <Text style={styles.topPositionText}>
+                    {clockInfo.clockInRuleName}
+                  </Text>
+                </TouchableOpacity>
+
               </View>
             </View>
           </View>
@@ -1058,12 +1094,16 @@ export default function ClockIn({ navigation }) {
               <View style={styles.bottomDetails}>
                 {clockInfo.todayClockInfo.length
                   ? clockInfo.todayClockInfo.map((item, index) => {
+                    //缺卡状态
+                    if (item.isMissing) {
+                      item.clockInStatus = 'Missing'
+                    }
                     return (
                       <View key={index} style={styles.bottomDetailItem}>
                         <ClockStatusItem type={item.clockInStatus}></ClockStatusItem>
                         <Text
                           style={[
-                            { color: '#929292', paddingLeft: 5,width:78},
+                            { color: '#929292', paddingLeft: 5, width: 78 },
                           ]}>
                           {item.clockInType == 'On' ? '上班' : '下班'}
                           {item.onWorkTime || item.offWorkTime}
@@ -1074,12 +1114,11 @@ export default function ClockIn({ navigation }) {
                         {
                           item.isEarly && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>早退</Text>
                         }
-                         {
-                          !item.isLate&&!item.isEarly&&item.isOutOfRange && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>范围外</Text>
+                        {
+                          !item.isLate && !item.isEarly && item.isOutOfRange && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>范围外</Text>
                         }
-                        {index % 2 == 0 && <View style={{ borderTopWidth: 1, width: 12, marginHorizontal: 10, borderTopColor: '#bbb' }}></View>
-
-                        }
+                        {/* 中间横线 */}
+                        {index % 2 == 0 && <View style={{ borderTopWidth: 1, width: 12, marginHorizontal: 10, borderTopColor: '#bbb' }}></View>}
                       </View>
                     );
                   })
@@ -1152,11 +1191,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   topIcon: {
-    // width: 42,
-    // height: 42,
-    // backgroundColor: '#007AF6',
-    // borderRadius: 21,
-    // backgroundColor:'red',
     marginLeft: 12,
     marginRight: 12,
   },
@@ -1286,7 +1320,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'center',
     marginTop: 15,
-    paddingHorizontal:10,
+    paddingHorizontal: 10,
     paddingBottom: 10,
   },
   bottomDetailItem: {
