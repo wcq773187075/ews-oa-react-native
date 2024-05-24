@@ -58,6 +58,12 @@ function PeopleItem(props) {
         ellipsizeMode="tail">
         {props.name}
       </Text>
+      {props.staffStatus == 'quit'?(<Text
+        style={{color:'red'}}
+        numberOfLines={1}
+        ellipsizeMode="tail">
+        （已离职）
+      </Text>):null}
       {/* 关闭按钮 */}
       {deleteUserVisible(props.nodeKey) ? (<TouchableOpacity style={stylesPeopleItem.close} onPress={() => props.handleDeleteUser(props.nodeKey, props.id)}>
         {/* <Icon source="close" color="#666666" size={16} /> */}
@@ -159,7 +165,7 @@ export default function ApprovalProcess(props) {
               <View style={[stylesApprovalProcess.itemButtom, { borderLeftWidth: (index == processDefRecord.length - 1 ? 0 : 1) }]}>
                 {getselectUsers(item.nodeKey) ? getselectUsers(item.nodeKey).map(element => {
                   return (
-                    <PeopleItem key={element.id} handleDeleteUser={props.handleDeleteUser} processDefRecord={processDefRecord} name={element.user.name} avatar={element.user.avatar} nodeKey={item.nodeKey} id={element.id} />
+                    <PeopleItem key={element.id} handleDeleteUser={props.handleDeleteUser} processDefRecord={processDefRecord} name={element.user.name} avatar={element.user.avatar} nodeKey={item.nodeKey} id={element.id} staffStatus={element.staffStatus} />
                   )
                 }) : ''}
                 {addUserVisible(item.nodeKey) ? (<AddButton from={props.from} nodeKey={item.nodeKey} handleAddUser={() => { props.handleAddUser(item.nodeKey) }} />) : ''}

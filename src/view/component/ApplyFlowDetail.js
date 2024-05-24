@@ -116,6 +116,7 @@ export default class ApplyFlowDetail extends Component {
 
                         </View>
                         <Text style={styles.signUser}>{subItem.assigneeName}</Text>
+                        {subItem.staffStatus == 'quit'?(<Text style={{color:'red'}}>(已离职)</Text>):null}
                       </View>
 
                       <View style={styles.applySignResultBox}>
