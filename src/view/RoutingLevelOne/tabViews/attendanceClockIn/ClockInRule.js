@@ -6,7 +6,7 @@ import DetailItem from '../../../component/DetailItem';
 import { getClockRule } from '../../../../request/api/attendanceClockIn';
 import Storage from '../../../../Storage';
 
-const ClockInRule = ({ route, navication }) => {
+const ClockInRule = ({ route, navigation }) => {
 
     const [data, setData] = useState({ name: "xx", avatar: null, clockInRuleName: "xxxxx" });
     const [userInfo, setUserInfo] = useState({});

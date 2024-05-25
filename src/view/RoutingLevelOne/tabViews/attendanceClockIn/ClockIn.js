@@ -98,11 +98,6 @@ const ClockLocation = ({
       prompt: '今日休息！',
       location: false
     },
-    clockComplete: {
-      //打卡完成
-      prompt: '今日已打卡完成，好好休息',
-      location: false
-    },
     lateComplete: {
       //打卡完成
       prompt: '上班打卡，迟到',
@@ -120,14 +115,14 @@ const ClockLocation = ({
       prompt: '定位中',
       location: false
     },
-    upComplate: {
+    upComplete: {
       // 上班打卡成功
-      prompt: '上班打卡正常',
+      prompt: '上班打卡 正常',
       location: false,
     },
     downComplete: {
       //下班打卡成功
-      prompt: '下班打卡正常',
+      prompt: '下班打卡 正常',
       location: false
     },
   };
@@ -159,12 +154,12 @@ const ClockLocation = ({
   // inRange和outRange用一种dom结构，none和clockComplete用一种dom结构，现在用是否有color字段区分
 
   // 当今日最后一次打卡已完成，且状态为正常时,展示clockComplete状态(可更新打卡)
-  if (clockTimeList && clockTimeList.length) {
-    if (clockTimeList[clockTimeList.length - 1].type == 'normal') {
-      type = 'clockComplete';
-      currentStatus = status.clockComplete;
-    }
-  }
+  // if (clockTimeList && clockTimeList.length) {
+  //   if (clockTimeList[clockTimeList.length - 1].type == 'normal') {
+  //     type = 'clockComplete';
+  //     currentStatus = status.clockComplete;
+  //   }
+  // }
 
   return currentStatus.location ? (
     <View>
