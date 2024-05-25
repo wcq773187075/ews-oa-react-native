@@ -40,50 +40,48 @@ const AttendNoticeList = ({ route, navigation }) => {
     const Item = ({ item, index }) => {
 
         const [it, setIt] = useState({ ...item });
-        // Toast.info(it.data);
+        console.log("SSS",item.data)
+        console.log("1111",item)
         return (
             <View style={styles.item}>
                 <Text style={{ textAlign: 'center', fontSize: 14, marginBottom: 10, color: '#999', }}>{format(item.created, 'MM-dd HH:mm')}</Text>
-                {it.data.type == 'clockIn' && <View style={styles.auditView}>
+                {item.data.type == 'clockIn' && <View style={styles.auditView}>
                     <View style={{ paddingVertical: 3 }}><Text style={styles.titleName}>打卡结果</Text></View>
                     <SpliteLine></SpliteLine>
                     <View style={{ paddingHorizontal: 5, paddingVertical: 10, flexDirection: 'row' }}>
                         <View style={{justifyContent:"center"}}>
-                            <View style={{ padding: 6, backgroundColor: it.data.data.status == 'Normal'?"#08A71A":'#FF9900', borderRadius: 60 }}><Text style={{ color: 'white', fontFamily: "iconfont", fontSize: 25 }}>{it.data.data.status == 'Normal'?'\ue6eb':'\ue60f'}</Text></View></View>
+                            <View style={{ padding: 6, backgroundColor: item.data.data.status == 'Normal'?"#08A71A":'#FF9900', borderRadius: 60 }}><Text style={{ color: 'white', fontFamily: "iconfont", fontSize: 25 }}>{item.data.data.status == 'Normal'?'\ue6eb':'\ue60f'}</Text></View></View>
                         <View>
-                            <Text style={{ color: "#101010", fontSize: 18, fontWeight: 'bold', paddingLeft: 10 }}>{format(it.data.data.date, 'HH:mm')} {it.data.data.content}</Text>
+                            <Text style={{ color: "#101010", fontSize: 18, fontWeight: 'bold', paddingLeft: 10 }}>{format(item.data.data.date, 'HH:mm')} {item.data.data.content}</Text>
                             <Text style={{ paddingLeft: 12, marginTop: 10, fontSize: 14, color: '#9B9B9B' }}>查看详情</Text>
                         </View>
-
-
-                        {/* {it.data.data.status == 'Normal' && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        {/* {item.data.data.status == 'Normal' && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                             <View style={{ padding: 6, backgroundColor: "#08A71A", borderRadius: 60 }}><Text style={{ color: 'white', fontFamily: "iconfont", fontSize: 25 }}>{'\ue6eb'}</Text></View>
-                            <Text style={{ color: "#101010", fontSize: 18, fontWeight: 'bold', paddingLeft: 10 }}>{format(it.data.data.date, 'HH:mm')} {it.data.data.content} 正常</Text>
+                            <Text style={{ color: "#101010", fontSize: 18, fontWeight: 'bold', paddingLeft: 10 }}>{format(item.data.data.date, 'HH:mm')} {item.data.data.content} 正常</Text>
 
                         </View>}
-                        {it.data.data.status == 'Abnormal' && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        {item.data.data.status == 'Abnormal' && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                             <View style={{ padding: 6, backgroundColor: "#FF9900", borderRadius: 60 }}><Text style={{ color: 'white', fontFamily: "iconfont", fontSize: 25 }}>{'\ue60f'}</Text></View>
-                            
                         </View>} */}
 
                     </View>
 
                 </View>
                 }
-                {it.data.type == 'changeRule' && <View style={styles.auditView}>
+                {item.data.type == 'changeRule' && <View style={styles.auditView}>
                     <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
                     <View style={{ paddingTop: 12 }}>
                         <DetailItem title="规则类型" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={'固定上下班'} style={styles.detail}></DetailItem>
-                        <DetailItem title="打卡时间" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={it.data.clockRuleInfo.clockTimeSummary} style={styles.detail}></DetailItem>
-                        <DetailItem title="打卡位置" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={it.data.clockRuleInfo.locations} style={styles.detail}></DetailItem>
-                        <DetailItem title="生效日期" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={it.data.clockRuleInfo.effectiveDate} style={styles.detail}></DetailItem>
+                        <DetailItem title="打卡时间" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={item.data.clockRuleInfo.clockTimeSummary} style={styles.detail}></DetailItem>
+                        <DetailItem title="打卡位置" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={item.data.clockRuleInfo.locations} style={styles.detail}></DetailItem>
+                        <DetailItem title="生效日期" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={item.data.clockRuleInfo.effectiveDate} style={styles.detail}></DetailItem>
                     </View>
                     <View style={styles.showDetail}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontSize: 15, color: '#9B9B9B' }}>查看详情</Text><Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
                     </View>
                 </View>
                 }
-                {it.data.type == 'changeRule1' && <View style={styles.auditView}>
+                {item.data.type == 'changeRule1' && <View style={styles.auditView}>
                     <Text style={styles.titleName}>审批消息</Text>
                     <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30 }}>
                         <Text style={{ color: '#101010', fontSize: 25, padding: 10, fontWeight: 'bold' }}>3</Text>
@@ -100,18 +98,16 @@ const AttendNoticeList = ({ route, navigation }) => {
     }
     const toSearch = (queryTitle) => {
         let prevItems = param.query.map(item => {
-            if(item.fieldName=='title'){
+            if(item.fieldName=='content'){
                 return { ...item, value: queryTitle }
             }
-            return { ...item, value: queryTitle }
-         
+            return { ...item }
         }
         )
+        console.log("cccccccc",prevItems)
         setParam({ ...param, query: prevItems }
         )
     }
-
-
     const [param, setParam] = useState({
         page: 1,
         size: 10,
@@ -119,7 +115,13 @@ const AttendNoticeList = ({ route, navigation }) => {
             "operator": "EQ",
             "fieldName": "messageType",
             "value": 'kaoqitongji'
-        }, {
+        }, 
+        {
+            "operator": "LIKE",
+            "fieldName": "content",
+            "value": null
+        }, 
+        {
             "operator": "EQ",
             "fieldName": "sendUserId",
             "value": userInfo.id
@@ -159,7 +161,7 @@ const AttendNoticeList = ({ route, navigation }) => {
                 // setQuery({...query,value:inputValue})
                 onChangeText={(inputValue) => { console.log(inputValue); toSearch(inputValue) }}></SearchInput>
 
-            {userInfo.id && <MyListView
+            {isInit && <MyListView
                 style={styles.flatListBox}
                 separatorStyle={styles.separator}
                 renderItem={renderItem}

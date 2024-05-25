@@ -235,7 +235,7 @@ const AuditNoticeList = ({ route, navigation }) => {
             if(item.fieldName=='title'){
                 return { ...item, value: queryTitle }
             }
-            return { ...item, value: queryTitle }
+            return { ...item }
          
         }
         )
