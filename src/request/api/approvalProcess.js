@@ -7,7 +7,17 @@ const Api =  {
     FormLink :'framework/form/form/link',
     ProcessBusTaskList :'flow/processBus/getProcessBusListener',
     GetFromInfo :'framework/form/form/info',
+    isCanApproval :'flow/processInstance/needToApprovalInfo?taskId=',
 
+}
+
+/**
+ * 是否审批时有表单编辑功能
+ * @param taskId 
+ * @returns 
+ */
+export function getIsCanApproval(taskId) {
+    return apiGet(Api.isCanApproval + taskId)
 }
 
 /**
