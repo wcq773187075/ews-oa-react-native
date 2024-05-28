@@ -320,9 +320,6 @@ return false;
       return getIsWithinRange(currentTime, range);
     });
   }
-
-
-
   return isWithinRange
 }
 
