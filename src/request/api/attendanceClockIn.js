@@ -64,6 +64,34 @@ export function getDateAreaClockStatistics(type, date) {
 export function getDayClockRecord(date) {
     return apiPost(Api.DayClockRecord + `${date}`)
 }
+/**
+ * 打卡统计信息-------------------------------------------------------
+ */
+const newApi = {
+    // 个人统计——日历
+    statPersonCanlader:"oa/attendance/stat/person/day_of_month?month=",
+    // 
+    statPersonByDay:"oa/attendance/stat/person/day",
+    //周或月 个人统计总览
+    statPersonBySummary:"oa/attendance/stat/person/summary/date/range",
+    //周或月 个人统计 打卡列表详情
+    statPersonDateRange:"oa/attendance/stat/person/clockIn/stat/date/range",
+    // 周或月 个人统计 假勤列表详情
+    statPersonApplyDateRange:"oa/attendance/stat/person/apply/stat/date/range"
+}
 
-
-
+export function getStatPersonCanlader (yearMonth){
+    return apiGet(newApi.statPersonCanlader+yearMonth)
+}
+export function getStatPersonByDay(dateStr,userId){
+    return apiGet(newApi.statPersonByDay+`?dateStr=${dateStr}&userId=${userId}`)
+}
+export function getStatPersonBySummary(dateStr,userId){
+    return apiGet(newApi.statPersonBySummary+`?dateRange=${dateStr}&userId=${userId}`)
+}
+export function getStatPersonDateRange(dateStr,userId,type){
+    return apiGet(newApi.statPersonDateRange+`?dateRange=${dateStr}&userId=${userId}&type=${type}`)
+}
+export function getStatPersonApplyDateRange(dateStr,userId,type){
+    return apiGet(newApi.statPersonApplyDateRange+`?dateRange=${dateStr}&userId=${userId}&type=${type}`)
+}

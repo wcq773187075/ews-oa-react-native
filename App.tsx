@@ -49,8 +49,10 @@ import MyEdit from './src/view/RoutingLevelOne/stackViews/MyEdit';
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn'; //打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor'; //申请
 import Statistics from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/Statistics'; //统计
+ import StatisticsTeam from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/StatisticsTeam';
 import ApplyAdd from './src/view/RoutingLevelOne/stackViews/ApplyAdd'; //请假申请
 import ClockDetails from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetails';//明细详情
+import ClockDetailsTeam from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetailsTeam';//团队明细详情
 // 考勤管理
 import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
 import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
@@ -149,6 +151,7 @@ import Register from './src/view/RoutingLevelOne/stackViews/Register';
 import AuditNoticeList from './src/view/RoutingLevelOne/tabViews/news/AuditNoticeList';
 import AttendNoticeList from './src/view/RoutingLevelOne/tabViews/news/AttendNoticeList';
 import ClockInRule from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockInRule';
+import StatisticsAll from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/StatisticsAll';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -278,9 +281,9 @@ function App() {
                           apiGet(Api.message.readAll).then(res => {
                             if (res.data.success) {
                               setNoRead(0);
-                             
-                                JPush.setBadge({appBadge:0,badge:0});
-                              
+
+                              JPush.setBadge({ appBadge: 0, badge: 0 });
+
                               Toast.info('操作成功');
                               // Alert.alert('提示','操作成功');
                             } else {
@@ -429,24 +432,24 @@ function App() {
     )
   }
   // 资产处置
-  function AssetsDisposalTabs(){
+  function AssetsDisposalTabs() {
     return (
       <FlowList typeCode={'zccz'} typeName={'资产处置'} dictName={'propertyStatus'} seachFiled={'itemTitle'}></FlowList>
     )
   }
   // 物品领用
-  function GoodSrecieveTabs(){
+  function GoodSrecieveTabs() {
     return (
       <FlowList typeCode={'wply'} typeName={'物品领用'} dictName={''} seachFiled={'itemTitle'}></FlowList>
     )
   }
   // 资产报修
-  function AssetRepairTabs(){
+  function AssetRepairTabs() {
     return (
       <FlowList typeCode={'zcbx'} typeName={'资产报修'} dictName={'repairType'} seachFiled={'itemTitle'}></FlowList>
     )
   }
-
+    
   // 考勤打卡tabs页面
   function AattendanceClockInTabs() {
     return (
@@ -505,7 +508,7 @@ function App() {
               </Text>
             ),
           }}
-        />
+        />        
       </Tab.Navigator>
     );
   }
@@ -673,10 +676,10 @@ function App() {
           {/* 通知公告 */}
           <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告详情' }} />
-          <Stack.Screen name='AuditNoticeList' component={AuditNoticeList} options={{title:'审批消息'}} />
-          <Stack.Screen name='AttendNoticeList' component={AttendNoticeList} options={{title:'考勤消息'}} />
-          <Stack.Screen name='ClockInRule' component={ClockInRule} options={{title:'考勤规则'}} />
-          
+          <Stack.Screen name='AuditNoticeList' component={AuditNoticeList} options={{ title: '审批消息' }} />
+          <Stack.Screen name='AttendNoticeList' component={AttendNoticeList} options={{ title: '考勤消息' }} />
+          <Stack.Screen name='ClockInRule' component={ClockInRule} options={{ title: '考勤规则' }} />
+
 
           {/* 发起申请 */}
           <Stack.Screen name="AllApplyFor" component={AllApplyFor} options={{ title: '发起申请' }} />
@@ -703,7 +706,7 @@ function App() {
             component={Login}
             options={{ title: '登录', headerShown: false }}
           />
-           <Stack.Screen
+          <Stack.Screen
             name="Register"
             component={Register}
             options={{ title: '用户注册' }}
@@ -848,7 +851,7 @@ function App() {
                       navigation.navigate('GoodSrecieveTabs')
                     } else if (title === '报修申请') {
                       navigation.navigate('AssetRepairTabs')
-                    } 
+                    }
                     else {
                       navigation.goBack()
                     }
@@ -959,11 +962,11 @@ function App() {
             name="SafetyTrainingDetail"
             component={SafetyTrainingDetail}
             options={{ title: '安全培训详情' }}></Stack.Screen>
-            <Stack.Screen
+          <Stack.Screen
             name="JobResponsibilityList"
             component={JobResponsibilityList}
             options={{ title: '岗位职责' }}></Stack.Screen>
-            <Stack.Screen
+          <Stack.Screen
             name="JobResponsibilityDetail"
             component={JobResponsibilityDetail}
             options={{ title: '岗位职责' }}></Stack.Screen>

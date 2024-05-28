@@ -8,37 +8,39 @@ import {
   TouchableOpacity,
   Platform,
 } from 'react-native';
-import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
-import React, {useState, useEffect} from 'react';
-import {useNavigation, useRoute} from '@react-navigation/native';
-import {Dimensions, StatusBar} from 'react-native';
-import {getDictValueList} from '../../../../request/api/dict';
-import { getAbnormalClockDetail,getApplyDetail,getOnDutyDetail } from '../../../../request/api/attendanceManagement';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import React, { useState, useEffect } from 'react';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { Dimensions, StatusBar } from 'react-native';
+import { getDictValueList } from '../../../../request/api/dict';
+import { getAbnormalClockDetail, getApplyDetail, getOnDutyDetail } from '../../../../request/api/attendanceManagement';
 import Toast from 'react-native-toast-hybrid';
 import { parse, format } from 'date-fns';
-import {ActivityIndicator} from 'react-native-paper';
+import { ActivityIndicator } from 'react-native-paper';
 import OaPicker from '../../../component/OaPicker';
+import { getStatPersonApplyDateRange, getStatPersonDateRange } from '../../../../request/api/attendanceClockIn';
+import Storage from '../../../../Storage';
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
 const TopTab = createMaterialTopTabNavigator();
 
 // 格式化展示日期
-const formatListDate = (date)=>{
-  const parsedDate = parse(date, 'yyyy-MM-dd', new Date());
-const formattedDate = format(parsedDate, 'M月d日');
-return formattedDate
+const formatListDate = (date) => {
+
+  const formattedDate = format(date, 'MM月dd日');
+  return formattedDate
 }
 
 // 上下班打卡
 function DailyStatistics(props) {
   const navigation = useNavigation();
   const [filterArea, setFilterArea] = useState('all');
-  const [loading,setLoading] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  useEffect(()=>{
+  useEffect(() => {
     fetchList()
-  },[filterArea])
+  }, [filterArea])
   const [list, setList] = useState([]);
   useEffect(() => {
     navigation.navigate(props.route.params.route.params.tabName);
@@ -51,26 +53,53 @@ function DailyStatistics(props) {
     setList([])
     setLoading(true)
     let type = filterArea
-    if(!type){
+    if (!type) {
       type = 'all'
     }
 
-    let date = props.route.params.dateArea.replace(/\./g, "-")
 
-    const res = await getAbnormalClockDetail(date,type)
-    if(res.data.success){
-      console.log('上下班打卡数据',JSON.stringify(res.data.data));
+    let date = props.route.params.dateArea
+    console.log('date1', date)
+    let userInfoDetail = await Storage.get('userInfo')
+    console.log('用户信息', userInfoDetail.id)
+    let userId = userInfoDetail.id
+    const res = await getStatPersonDateRange(date, userId, type)
+    if (res.data.success) {
+      console.log('上下班打卡数据', JSON.stringify(res.data.data));
       setList(res.data.data)
-    }else{
+    } else {
       Toast.error(res.data.msg);
     }
     setLoading(false)
-
   };
 
   // 字典
   const [DictOptions, setDictOptions] = useState({
     clockTypeDict: [
+      {
+        label: '全部',
+        value: 'all',
+      },
+      {
+        label: '迟到',
+        value: 'late',
+      },
+      {
+        label: '早退',
+        value: 'early',
+      },
+      {
+        label: '缺卡',
+        value: 'missing',
+      },
+      {
+        label: '正常',
+        value: 'normal',
+      },
+      {
+        label: '范围外',
+        value: 'outOfRange',
+      },
     ],
   });
 
@@ -79,10 +108,10 @@ function DailyStatistics(props) {
   */
   const initDict = async () => {
     const dictValueList = await getDictValueList(['clockType']);
-    dictValueList['clockType'].forEach(item=>{
+    dictValueList['clockType'].forEach(item => {
       item.label = item.name
     })
-    console.log('请求的字典',dictValueList['clockType']);
+    console.log('请求的字典', dictValueList['clockType']);
 
     setDictOptions({
       ...DictOptions,
@@ -91,33 +120,33 @@ function DailyStatistics(props) {
   };
 
   // 跳转到补卡
-  const goReplaceCard = (data)=>{
+  const goReplaceCard = (data) => {
     navigation.navigate('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
       backPath: 'Home',
-      type:'handleExceptions',
-      exceptionData:{
-        selected:data.date,//当前选中的日期
+      type: 'handleExceptions',
+      exceptionData: {
+        selected: data.date,//当前选中的日期
       },
     });
   }
 
-  useEffect(()=>{
+  useEffect(() => {
     initDict()
     fetchList()
-  },[])
+  }, [])
 
   return (
-    <ScrollView style={{flex: 1}} edges={['bottom']}>
+    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
-          <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
+          <Text style={{ color: '#888888' }}>{props.route.params.dateArea}</Text>
           <View style={{}}>
-          <OaPicker placeholder='请选择' items={DictOptions.clockTypeDict} onChangeText={text=>{
-           setFilterArea(text);
-          }}></OaPicker>
+            <OaPicker placeholder='请选择' items={DictOptions.clockTypeDict} onChangeText={text => {
+              setFilterArea(text);
+            }}></OaPicker>
             {/* <View
               style={{
                 display: 'flex',
@@ -154,33 +183,33 @@ function DailyStatistics(props) {
           </View>
         </View>
         {/* 底部列表 */}
-        {loading?(<ActivityIndicator color="#337df4" style={{marginTop:100}} animating={true} size="large" />):(<View>
+        {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           <View>
-            {list.length?list.map(item=>{
+            {list.length ? list.map(item => {
               return (<View style={stylesDaily.listItem} key={item.date}>
-                <Text style={{color: '#101010',flex:1}} numberOfLines={1} ellipsizeMode='tail'>
+                <Text style={{ color: '#101010', flex: 1 }} numberOfLines={1} ellipsizeMode='tail'>
                   {formatListDate(item.date)}
-                  <Text numberOfLines={1} ellipsizeMode='tail' style={{color: item.type == 'abnormal'?'#ff1313':'black'}}>-{item.info}</Text>
+                  <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: item.info !== '休息' ? '#ff1313' : 'black' }}>-{item.info}</Text>
 
                 </Text>
-                <TouchableOpacity onPress={()=>goReplaceCard(item)}>
-                  {item.type == 'abnormal'?(<View style={{ borderRadius: 4, backgroundColor: '#007af6',alignItems:'center'}}><Text style={stylesDaily.button}>处理</Text></View>):null}
-                  
+                <TouchableOpacity onPress={() => goReplaceCard(item)}>
+                  {item.type == 'abnormal' ? (<View style={{ borderRadius: 4, backgroundColor: '#007af6', alignItems: 'center' }}><Text style={stylesDaily.button}>处理</Text></View>) : null}
+
                 </TouchableOpacity>
               </View>)
-            }):<View
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginTop: 20,
-            }}>
-            <Text style={{fontSize: 16}}>暂无数据</Text>
-          </View>}
-            
+            }) : <View
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: 20,
+              }}>
+              <Text style={{ fontSize: 16 }}>暂无数据</Text>
+            </View>}
+
           </View>
         </View>)}
-        
+
       </View>
     </ScrollView>
   );
@@ -190,10 +219,10 @@ function DailyStatistics(props) {
 function WeeklyStatistics(props) {
   const navigation = useNavigation();
   const [filterArea, setFilterArea] = useState('all');
-  const [loading,setLoading] = useState(false)
-  useEffect(()=>{
+  const [loading, setLoading] = useState(false)
+  useEffect(() => {
     fetchList()
-  },[filterArea])
+  }, [filterArea])
   const [list, setList] = useState([]);
   useEffect(() => {
     navigation.navigate(props.route.params.route.params.tabName);
@@ -207,15 +236,19 @@ function WeeklyStatistics(props) {
     setList([])
 
     let type = filterArea
-    if(!type){
+    if (!type) {
       type = 'all'
     }
-    let date = props.route.params.dateArea.replace(/\./g, "-")
-    const res = await getApplyDetail(date,type)
-    if(res.data.success){
-      console.log('假勤数据',JSON.stringify(res.data.data));
-      setList(res.data.data?res.data.data:[])
-    }else{
+    let date = props.route.params.dateArea
+    console.log('date2', date)
+    let userInfoDetail = await Storage.get('userInfo')
+    console.log('用户信息', userInfoDetail.id)
+    let userId = userInfoDetail.id
+    const res = await getStatPersonApplyDateRange(date, userId, type)
+    if (res.data.success) {
+      console.log('假勤数据', JSON.stringify(res.data.data));
+      setList(res.data.data ? res.data.data : [])
+    } else {
       Toast.error(res.data.msg);
     }
     setLoading(false)
@@ -233,7 +266,7 @@ function WeeklyStatistics(props) {
   */
   const initDict = async () => {
     const dictValueList = await getDictValueList(['personalApplyType']);
-    dictValueList['personalApplyType'].forEach(item=>{
+    dictValueList['personalApplyType'].forEach(item => {
       item.label = item.name
     })
 
@@ -244,21 +277,21 @@ function WeeklyStatistics(props) {
   };
 
 
-  useEffect(()=>{
+  useEffect(() => {
     initDict()
     fetchList()
-  },[])
+  }, [])
 
   return (
-    <ScrollView style={{flex: 1}} edges={['bottom']}>
+    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
-          <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
+          <Text style={{ color: '#888888' }}>{props.route.params.dateArea}</Text>
           <View style={{}}>
-          <OaPicker placeholder='请选择' items={DictOptions.personalApplyTypeict} onChangeText={text=>{
-           setFilterArea(text);
-          }}></OaPicker>
+            <OaPicker placeholder='请选择' items={DictOptions.personalApplyTypeict} onChangeText={text => {
+              setFilterArea(text);
+            }}></OaPicker>
             {/* <View
               style={{
                 display: 'flex',
@@ -295,94 +328,30 @@ function WeeklyStatistics(props) {
           </View>
         </View>
         {/* 底部列表 */}
-        {loading?(<ActivityIndicator color="#337df4" style={{marginTop:100}} animating={true} size="large" />):(<View>
+        {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           {/* 每一项 */}
-          
+
           <View>
-              {list.length?(list.map(item=>{
-              return (<View style={stylesDaily.listItem} key={item.date} ><Text numberOfLines={1} ellipsizeMode='tail' style={{color: '#101010'}}>{formatListDate(item.date)}-{item.info}</Text></View>)
-            })):<View
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginTop: 20,
-            }}>
-            <Text style={{fontSize: 16}}>暂无数据</Text>
-          </View>}
+            {list.length ? (list.map(item => {
+              return (<View style={stylesDaily.listItem} key={item.date} ><Text numberOfLines={1} ellipsizeMode='tail' style={{ color: '#101010' }}>{formatListDate(item.date)}-{item.info}</Text></View>)
+            })) : <View
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: 20,
+              }}>
+              <Text style={{ fontSize: 16 }}>暂无数据</Text>
+            </View>}
           </View>
         </View>)}
-        
+
       </View>
     </ScrollView>
   );
 }
 
-// 值班
-function MonthlyStatistics(props) {
-  const navigation = useNavigation();
- 
-  const [list, setList] = useState([]);
-  useEffect(() => {
-    navigation.navigate(props.route.params.route.params.tabName);
-  }, [props.route.params.route.params.tabName]);
-
-  /**
-  *列表数据
-  */
-  const fetchList = async () => {
-  
-    let date = props.route.params.dateArea.replace(/\./g, "-")
-    const res = await getOnDutyDetail(date)
-    if(res.data.success){
-      console.log('值班数据',JSON.stringify(res.data.data));
-      setList(res.data.data?res.data.data:[])
-    }else{
-      Toast.error(res.data.msg);
-    }
-  };
-
-
-
-
-  useEffect(()=>{
-    fetchList()
-  },[])
-
-  return (
-    <ScrollView style={{flex: 1}} edges={['bottom']}>
-      <View style={stylesDaily.container}>
-        {/* 头部筛选 */}
-        <View style={stylesDaily.top}>
-          <Text style={{color: '#888888'}}>{props.route.params.dateArea}</Text>
-          <View style={{}}></View>
-        </View>
-        {/* 底部列表 */}
-        <View>
-          {/* 每一项 */}
-          <View>
-            {list.length?(list.map((item)=>{
-              return <View key={item.date} style={stylesDaily.listItem}>
-              <Text style={{color: '#101010'}}>{formatListDate(item.date)}-{item.info}</Text>
-            </View>
-            })):<View
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginTop: 20,
-            }}>
-            <Text style={{fontSize: 16}}>暂无数据</Text>
-          </View>}
-            
-          </View>
-        </View>
-      </View>
-    </ScrollView>
-  );
-}
-
-function HomeMaterialTabs({navigation, route, dateArea}) {
+function HomeMaterialTabs({ navigation, route, dateArea }) {
   // useEffect(()=>{
   //   navigation.navigate(route.params.tabName)
   // },[route.params.tabName])
@@ -394,24 +363,19 @@ function HomeMaterialTabs({navigation, route, dateArea}) {
         tabBarInactiveTintColor: '#999',
       }}>
       <TopTab.Screen
-        initialParams={{dateArea: dateArea, route}}
+        initialParams={{ dateArea: dateArea, route }}
         name="上下班打卡"
         component={DailyStatistics}
       />
       <TopTab.Screen
-        initialParams={{dateArea: dateArea, route}}
+        initialParams={{ dateArea: dateArea, route }}
         name="假勤"
         component={WeeklyStatistics}
       />
-      {/* <TopTab.Screen
-        initialParams={{dateArea: dateArea, route}}
-        name="值班"
-        component={MonthlyStatistics}
-      /> */}
     </TopTab.Navigator>
   );
 }
-export default function ClockDetails({navigation, route}) {
+export default function ClockDetails({ navigation, route }) {
   const [dateArea, setDateArea] = useState('');
 
   /**
@@ -460,7 +424,7 @@ const styles = StyleSheet.create({
 
 const stylesDaily = StyleSheet.create({
   container: {
-    minHeight:500,
+    minHeight: 500,
     marginTop: 10,
     backgroundColor: 'white',
   },
@@ -489,7 +453,7 @@ const stylesDaily = StyleSheet.create({
   },
   button: {
     width: 54,
-    paddingVertical:5,
+    paddingVertical: 5,
     textAlign: 'center',
     textAlignVertical: 'center',
     color: 'white',
