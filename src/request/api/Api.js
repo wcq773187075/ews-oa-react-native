@@ -102,7 +102,7 @@ export default Api = {
         //列表
         list: apiPre + 'mobile/notice/data',
         //列表
-        typeList: apiPre + '/message/notice/list',
+        typeList: apiPre + 'message/notice/list',
         unreadType:apiPre+'mobile/notice/unread?type=',
         //单条已读
         readOne: apiPre + 'message/notice/readOne/',

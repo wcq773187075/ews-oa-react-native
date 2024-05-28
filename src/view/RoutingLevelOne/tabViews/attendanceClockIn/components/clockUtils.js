@@ -6,71 +6,180 @@ import {
   isWithinInterval,
 } from 'date-fns';
 
-/**
- * 获取今日考勤信息
- */
-const getAttendanceInfo = async () => {
-  let clockInfo;
-  const res = await getTodayAttendanceInfo();
-  if (res.data.success) {
-    // 计算是否在打卡范围内
-    const clockTimeList = res.data.data.clockTimeList;
-    let currentClockTime = res.data.data.currentClockTime;
-    let currentClockMap = [];
-    if (clockTimeList && clockTimeList.length > 0) {
-      currentClockMap = clockTimeList.filter(it => it.time == currentClockTime);
-    }
-    if (currentClockMap.length > 0 && currentClockMap[0].realTime) {
-      clockInfo = {
-        ...res.data.data,
-        currentType:
-          currentClockMap[0].clockName == '上班'
-            ? 'upComplate'
-            : 'downComplate',
-        currentRealTime: currentClockMap[0].realTime,
-      };
+// /**
+//  * 获取今日考勤信息
+//  */
+// const getAttendanceInfo = async () => {
+//   let clockInfo;
+//   const res = await getTodayAttendanceInfo();
+//   if (res.data.success) {
+//     // 计算是否在打卡范围内
+//     const clockTimeList = res.data.data.clockTimeList;
+//     let currentClockTime = res.data.data.currentClockTime;
+//     let currentClockMap = [];
+//     if (clockTimeList && clockTimeList.length > 0) {
+//       currentClockMap = clockTimeList.filter(it => it.time == currentClockTime);
+//     }
+//     if (currentClockMap.length > 0 && currentClockMap[0].realTime) {
+//       clockInfo = {
+//         ...res.data.data,
+//         currentType:
+//           currentClockMap[0].clockName == '上班'
+//             ? 'upComplate'
+//             : 'downComplate',
+//         currentRealTime: currentClockMap[0].realTime,
+//       };
+//     } else {
+//       clockInfo = res.data.data;
+//     }
+//   } else {
+//     Toast.error(res.data.msg);
+//   }
+//   return clockInfo;
+// };
+  /**
+   * 获取今日考勤信息
+   */
+  const getAttendanceInfo = async () => {
+        let clockInfo;
+    //考勤组
+    const res = await getTodayAttendanceInfo();
+    if (res.data.success) {
+      console.log('考勤页面信息', res.data.data);
+
+      if (Math.abs(new Date().getTime() - res.data.data.serverTime) > 1000 * 60 * 5) {
+        Alert.alert('提示', "请校准时间", [{
+          text: '确认', onPress: async () => {
+            const appSettings = Platform.OS === 'ios' ? 'App-Prefs:root' : 'android.settings';
+
+            const canOpen = await Linking.canOpenURL(appSettings);
+
+            if (canOpen) {
+              // 如果可以打开，使用Linking.openURL打开系统设置
+              Linking.openURL(appSettings);
+            } else {
+              navigation.goBack();
+            }
+          }
+        }]);
+      }
+      // 计算是否在打卡范围内
+
+       clockInfo = { ...res.data.data }
+      // }
     } else {
-      clockInfo = res.data.data;
+      //Toast.error(res.data.msg);
     }
-  } else {
-    Toast.error(res.data.msg);
-  }
-  return clockInfo;
-};
+    return clockInfo;
+  };
 
 /**
  * 打卡接口,返回是否打卡成功
  */
-const fetchClock = async (lonLat,clockInfo) => {
+const fetchClock = async (lonLat,clockInfo,address) => {
   if(!clockInfo || !lonLat){
     return false
   }
   let isClockSuccess = false
   const pressClockTime = formatDate(new Date());
 
-  // 点击下班打卡时，如果还不到点，一般要做个提示
-  let params = {
-    attendanceId: clockInfo.attendanceId,
-    clockTime: clockInfo.currentClockTime,
-    clockType: clockInfo.currentType,
-    realClockTime: pressClockTime.substring(0, 5),
-    longitude: lonLat.longitude, //经度
-    latitude: lonLat.latitude, //维度
-  };
-  const res = await ToClock(params);
-  if (res.data.success) {
-    isClockSuccess = true
-  } else {
-    isClockSuccess = false
-  }
+  // // 点击下班打卡时，如果还不到点，一般要做个提示
+  // let params = {
+  //   attendanceId: clockInfo.attendanceId,
+  //   clockTime: clockInfo.currentClockTime,
+  //   clockType: clockInfo.currentType,
+  //   realClockTime: pressClockTime.substring(0, 5),
+  //   longitude: lonLat.longitude, //经度
+  //   latitude: lonLat.latitude, //维度
+  // };
+  // const res = await ToClock(params);
+  // if (res.data.success) {
+  //   isClockSuccess = true
+  // } else {
+  //   isClockSuccess = false
+  // }
 
-  return isClockSuccess
+  // return isClockSuccess
+
+      // 点击下班打卡时，如果还不到点，一般要做个提示
+      let params = {
+        recordId: clockInfo.currentPeriod.id,
+        // clockTime: clockInfo.currentPeriod,
+        longitude: lonLat.longitude, //经度
+        latitude: lonLat.latitude, //维度
+        address: address,
+        deviceName: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync(),
+        auto: true,
+      };
+      console.log("params",params)
+      const res = await ToClock(params);
+      if (res.data.success) {
+        isClockSuccess = true
+      } else {
+        isClockSuccess = false
+      }
+      console.log(res.data)
+      return isClockSuccess;
 };
+const distanceInKilometers = (lat1, lon1, lat2, lon2) => {
+  const earthRadiusKm = 6371; // 地球半径平均值，单位为公里
 
+  lat1 = toRadians(lat1);
+  lon1 = toRadians(lon1);
+  lat2 = toRadians(lat2);
+  lon2 = toRadians(lon2);
+
+  const dLat = lat2 - lat1;
+  const dLon = lon2 - lon1;
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return earthRadiusKm * c;
+};
+  // 计算是否可以打卡（是否在打卡范围位置内）
+  const computedCanClock = async (clockInfo,lonLat) => {
+    // 只要一个距离在范围内，则方法结束，设置isInRange为true,返回true，否则返回false
+    var canClock = false;
+
+    if (
+      clockInfo.locations &&
+      clockInfo.locations.length &&
+      lonLat.longitude &&
+      lonLat.latitude
+    ) {
+      for (let i = 0; i < clockInfo.locations.length; i++) {
+        // 获取目的地的经纬度
+        let punchLon = clockInfo.locations[i].longitude;
+        let punchLat = clockInfo.locations[i].latitude;
+        // console.log(punchLat, punchLon)
+
+        const distanceLocal = (
+          distanceInKilometers(
+            lonLat.latitude,
+            lonLat.longitude,
+            punchLat,
+            punchLon,
+          ) * 1000
+        ).toFixed(0);
+
+        if (distanceLocal < 5000) {
+          if (distanceLocal <= clockInfo.locations[i].radius) {
+            canClock = true;
+          }
+        }
+      }
+    }
+
+    return canClock;
+  };
 /**
  * 打卡逻辑，返回是否打卡成功
  */
 const toHandleClock = async (clockInfo) => {
+  let isClockSuccess = false
   // 获取最新的当前位置
   const location = await getPosition();
   // 如果拿不到位置则不能打卡
@@ -78,10 +187,14 @@ const toHandleClock = async (clockInfo) => {
     Toast.error('获取位置失败，无法打卡');
     return false;
   }
+  const inRange= computedCanClock(clockInfo,location);
+  if(!inRange){return isClockSuccess;}
+ const address= await getLocationName(location.longitude,location.latitude);
+ console.log("address",address)
 
-  let isClockSuccess = false
+  
   // 打卡接口调用
-  isClockSuccess =await fetchClock(location,clockInfo);
+  isClockSuccess =await fetchClock(location,clockInfo,address);
   return isClockSuccess
 };
 
@@ -89,6 +202,7 @@ const toHandleClock = async (clockInfo) => {
  * 获取当前位置经纬度
  */
 import Geolocation from '@react-native-community/geolocation';
+import DeviceInfo from 'react-native-device-info';
 const getPosition = async () => {
   // // 获取经纬度
   let location = {
@@ -139,6 +253,20 @@ const getPosition = async () => {
   }
   return location;
 };
+  // 根据经纬度获取当前位置名称
+  const getLocationName = async (longitude, latitude) => {
+    if (longitude && latitude) {
+      const response = await axios.get(
+        `https://restapi.amap.com/v3/geocode/regeo?location=${longitude},${latitude}&key=5313c99fd0b9720ff3b8233cadcaa017&radius=1000&extensions=all`,
+      );
+      console.log('高德',response.data)
+      if (response.data.status == 1) {
+        return response.data.regeocode.formatted_address;
+
+      }
+    }
+    return '异常地址';
+  };
 
 // 格式化时间
 const formatDate = date => {
@@ -164,7 +292,7 @@ return false;
   }
   const getIsWithinRange = (time, range) => {
     // 将字符串拆分为开始时间和结束时间，并转换为Date对象
-    const [start, end] = range.split('-');
+    const [start, end] = range.split('~');
     const startTime = parse(start, 'HH:mm', new Date());
     const endTime = parse(end, 'HH:mm', new Date());
 
@@ -183,10 +311,16 @@ return false;
   if (clockTimeList && clockTimeList.length && currentTime) {
     // 只要当前时间在任何一个时间区间内，则设为true
     isWithinRange = clockTimeList.some(item => {
-      if(item.realTime){
-        return false;
+     
+      let range=item.clockInPeriod;
+      if(item.clockInType=='Off'){
+        range=item.offWorkTime+"~"+item.offWorkPermitEndTime;
+      }else{
+        if(item.clockInDate){
+          return false;
+        }
       }
-      return getIsWithinRange(currentTime, item.time);
+      return getIsWithinRange(currentTime, range);
     });
   }
 
@@ -200,7 +334,8 @@ export const autoClock = async (fn) => {
   const clockInfo = await getAttendanceInfo();
   // 先判断是否可以打卡
   
-  const isCanClock = handleIsCanClock(clockInfo.clockTimeList)
+  const isCanClock = handleIsCanClock(clockInfo.todayClockInfo)
+  console.log("isCanClock",isCanClock)
   if(!isCanClock){
     console.log('当前不能打卡');
     return false
@@ -211,7 +346,7 @@ export const autoClock = async (fn) => {
 
   if(isClockSuccess == true){
     let title="自动打卡成功"
-    fn(title,title)
+    // fn(title,title)
     Toast.info(title);
   }
 };

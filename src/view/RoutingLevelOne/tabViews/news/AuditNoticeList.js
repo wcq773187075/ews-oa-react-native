@@ -11,6 +11,7 @@ import DetailItem from '../../../component/DetailItem';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import Storage from '../../../../Storage';
 import { apiGet, apiPost } from '../../../../request/http';
+import { getIsCanApproval } from '../../../../request/api/approvalProcess';
 
 const AuditNoticeList = ({ route, navigation }) => {
 
@@ -48,6 +49,71 @@ const AuditNoticeList = ({ route, navigation }) => {
 
         const [modalVisible, setModalVisible] = useState(false);
         const [inputValue, setInputValue] = useState('');
+        const [approvalParams, setApprovalParams] = useState({});//审批时的请求参数
+        const [ApprovalModalStatus, setApprovalModalStatus] = useState('agree');
+
+
+        // 点击同意和拒绝之前，要调用一个接口，判断是否可以在本页面直接审批（是否审批时有表单编辑功能）
+        // 如果有表单编辑功能则跳转到审批详情页审批，否则走审批接口
+        const isCanApproval = async (processId,taskId)=>{
+            let isApproval = false;
+            let params = {}
+
+            url = Api.todo.flowForm + '?id=' + processId + '&&taskId=' + taskId;
+            const res = await apiGet(url)
+            if (res.data.success) {
+                console.log('res.data.data',JSON.stringify(res.data.data));
+                // 判断是否可以直接审批 start
+                let detail = res.data.data
+                // 1、有taskFormId不能直接审批
+                // 2、formOperators数组里任意一项的canEdit为true则不能直接审批
+                let hasCanEdit = undefined
+                if(detail.formOperators && detail.formOperators.length){
+                     hasCanEdit = detail.formOperators.find(item=>{
+                        return item.canEdit == true
+                    })
+                   
+                }
+                console.log('hasCanEdit',hasCanEdit);
+                if(detail.taskFormId){
+                    isApproval = false
+                }else if(hasCanEdit){
+                    isApproval = false
+                }else {
+                    isApproval = true
+                    // 否则能直接审批
+                    params = {
+                        comment:'',
+                        taskId: taskId,
+                        variables: {
+                        ...detail.processVars,
+                        },
+                    }
+
+                }
+
+                // 判断是否可以直接审批 end
+
+            }else{
+                Toast.error(res.data.msg);
+            }
+
+            // 如果isApproval为false，则跳转到详情页审批
+            if(isApproval == false){
+                navigation.navigate('ApplyInfo', {
+                    id: processId,
+                    taskId: taskId,
+                    title: '待办详情',
+                    pageType:'add',
+                    backPath: 'AuditNoticeList',
+                    showBtns:  ['refuse', 'agree','initiateAgain']
+                  })
+            }else{
+                setApprovalParams({...params})
+                setModalVisible(true)
+            }
+
+        }
 
         const handleConfirm = () => {
             // 在这里处理确认逻辑，比如将输入的值发送到服务器或更新状态等
@@ -57,13 +123,12 @@ const AuditNoticeList = ({ route, navigation }) => {
                 return;
 
             }
-            setIt({...it,status:4});
+            // setIt({...it,status:4});
+            
+            toApproval(inputValue)
             setModalVisible(false);
         };
-        const handleAgree = (processId,taskId) => {
-            // 在这里处理确认逻辑，比如将输入的值发送到服务器或更新状态等
-            toAgree(processId,taskId);
-        };
+    
 
         const handleCancel = () => {
             // 关闭弹窗不执行任何操作
@@ -73,70 +138,38 @@ const AuditNoticeList = ({ route, navigation }) => {
         const handleChangeText = (text) => {
             setInputValue(text);
         };
-          // 确认同意
-  const toAgree = async (processId,taskId) => {
-    
-    let params = await getParams(processId,taskId);
-    if (params == false) {
-      return false;
-    }
+          // 确认审批，同意/拒绝
+        const toApproval = async (comment) => {
+          
+            let params = JSON.parse(JSON.stringify(approvalParams))
 
-    // toast.loading('数据提交中');
-    apiPost(Api.applyFlow.complate, [params]).then(res => {
-      toast.hide();
-      if (res.data.success) {
-        Toast.info('操作成功');
-      } else {
-        Alert.alert('提示', '提交失败！'+res.data.msg, [
-          {
-            text: '确定',
-            onPress: () => {},
-            style: 'default',
-          },
-        ]);
-      }
-    });
-  };
-  const getParams = async (processId,taskId) => {
-    let formData = {};
-    let formDataTask = {};
-    let processFormId = processId;
-    let taskFormId = taskId;
+            // 校验审批意见
+            params.comment = comment
+            console.log('params',JSON.stringify(params));
+            let url;
+            if(ApprovalModalStatus == 'agree'){
+                url = Api.applyFlow.complate
+            }else{
+                url = Api.applyFlow.reject
+            }
+            console.log('ApprovalModalStatus',ApprovalModalStatus);
+            apiPost(url, [params]).then(res => {
+            toast.hide();
+            if (res.data.success) {
+                Toast.info('操作成功');
+                toSearch('')
+            } else {
+                Alert.alert('提示', '提交失败！'+res.data.msg, [
+                {
+                    text: '确定',
+                    onPress: () => {},
+                    style: 'default',
+                },
+                ]);
+            }
+            });
+        };
 
-    // 处理第二个动态表单的逻辑
-    // if (dynamicComponentDataTwo && pageType === 'add') {
-    //   const data = await handleFormTwo();
-    //   formData = data.formData;
-    //   taskFormId = data.taskFormId;
-    //   formDataTask = data.formDataTask;
-    //   if (!formDataTask) {
-    //     return false;
-    //   }
-    // }
-
-    // 处理第一个动态表单
-    // if (dynamicComponentData && pageTypeOne === 'add') {
-    //   const data = await handleFormOne();
-    //   formData = data.formData;
-    //   processFormId = data.processFormId;
-    //   if (!formData) {
-    //     return false;
-    //   }
-    // }
-
-    let params = {
-      comment: "同意", //默认是同意的
-      taskId: taskId || undefined,
-    //   variables: {
-    //     ...processDetail.processVars,
-    //     ...formData,
-    //     processFormId,
-    //   },
-    //   taskVariables: {...formDataTask, taskFormId: taskFormId},
-    };
-
-    return params;
-  };
 
 
         return (
@@ -157,13 +190,22 @@ const AuditNoticeList = ({ route, navigation }) => {
                     <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
 
                         {it.approvalStatus == 1 && <View style={styles.btnView}><Button text="拒绝" onPress={() => {
-                            setModalVisible(true)
+                            setApprovalModalStatus('refuse')
+
+                            setInputValue('')
+                            // setModalVisible(true)
+                            isCanApproval(it.data.processInstanceId,it.data.taskId);
 
                         }} style={styles.btn} bgColor='#EDF1F5' fColor='#FF6E82'></Button></View>
                         }
                         {it.approvalStatus == 1 && <View style={styles.btnView}><Button text="同意" style={styles.btn} bgColor='#EDF1F5' fColor='#007AF6' onPress={() => {
                             // setIt({ ...it, status: 5 })
-                            handleAgree(it.data.processInstanceId,it.data.taskId);
+                            setApprovalModalStatus('agree')
+                            setInputValue('')
+                            isCanApproval(it.data.processInstanceId,it.data.taskId);
+
+
+
                         }} ></Button></View>}
 
                         {it.approvalStatus == 2 && <View style={styles.btnView}><Button text="已同意" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>

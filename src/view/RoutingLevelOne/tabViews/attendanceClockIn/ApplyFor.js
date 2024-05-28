@@ -1,19 +1,10 @@
 // 考勤打卡-申请
 import Toast from 'react-native-toast-hybrid';
 import {
-  SafeAreaView,
   View,
-  FlatList,
   StyleSheet,
   Text,
-  StatusBar,
-  Button,
-  Alert,
-  TextInput,
   ScrollView,
-  Dimensions,
-  Pressable,
-  Platform,
   TouchableOpacity,
 } from 'react-native';
 import {useState, useEffect} from 'react';
@@ -21,12 +12,11 @@ import {
   getApplyList,
   findCategoryByGroupCode,
 } from '../../../../request/api/attendanceClockIn';
-import {getDictValueList} from '../../../../request/api/dict';
 
 export default function ClockIn({navigation}) {
   const [workCard, setWorkCard] = useState([]);
   const getList = async () => {
-    const dictValueList = await findCategoryByGroupCode('jxglCollection');
+    const dictValueList = await findCategoryByGroupCode('rs');
     if (dictValueList.data.success) {
       const requestList = dictValueList.data.data.map(item=>{
         return item.groupCode

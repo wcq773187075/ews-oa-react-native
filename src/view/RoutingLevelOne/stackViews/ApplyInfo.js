@@ -695,14 +695,14 @@ export default function ApplyInfo({navigation, route}) {
   const DynamicFormComponentRef = useRef(null);
   const [formComponentUrl, setFormComponentUrl] = useState(null); //第二个动态表单名称
   const [dynamicComponentDataTwo, setDynamicComponentDataTwo] = useState(null); //第二个动态表单的数据
-  const [pageType, setPageType] = useState('detail'); //设置第二个动态表单是展示新增还是详情
+  const [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
 
   const [processDetail, setProcessDetail] = useState({}); //表单详情  
 
   /**
    * 获取流程表单
    */
-  const getProcessForm = (id, taskId, detail) => {
+  const getProcessForm = (id, taskId, detail,pageType) => {
     let url;
     if (taskId) {
       url = Api.todo.flowForm + '?id=' + id + '&&taskId=' + taskId;
@@ -791,9 +791,10 @@ export default function ApplyInfo({navigation, route}) {
     let routeId = route.params.id;
     let routeTaskId = route.params.taskId;
     let routeBackPath = route.params.backPath;
-    let pageType = route.params.pageType || 'add';
-    console.log('外边传的pageType',pageType);
-    setPageType(pageType);
+    let thePageType = route.params.pageType || 'add';
+    console.log('外边传的pageType',thePageType);
+    // pageType = thePageType
+    setPageType(thePageType);
 
     setId(routeId);
     setTaskId(routeTaskId);
@@ -827,7 +828,7 @@ export default function ApplyInfo({navigation, route}) {
 
         // 获取流程表单
         // 把info放进来，防止setDetail异步更新拿不到数据
-        getProcessForm(routeId, routeTaskId, info);
+        getProcessForm(routeId, routeTaskId, info,thePageType);
       }
     });
     getFlowList(routeId);
