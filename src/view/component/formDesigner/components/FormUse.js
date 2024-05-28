@@ -128,6 +128,8 @@ export default FormUse = forwardRef((props, ref) => {
       typeof fieldDef.customAttributes == 'string'
         ? JSON.parse(fieldDef.customAttributes)
         : fieldDef.customAttributes;
+    let _attributes = JSON.parse(fieldDef.attributes);
+    
 
     // 说明是select组件且是字典或远程数据
     if (_customAttributes.optionsType && _customAttributes.optionsType !== '') {
@@ -151,19 +153,32 @@ export default FormUse = forwardRef((props, ref) => {
 
 
           let url = _customAttributes.optionsParam;
-          // if (
-          //   _customAttributes.dynamicConfig.hasParam &&
-          //   !!_customAttributes.dynamicConfig.paramValue
-          // ) {
-          //   url = url + _customAttributes.dynamicConfig.paramValue;
-          // }
+ 
         const res = await apiGet(url.substring(1));
         if (res.data.success) {
           if(res.data.data &&res.data.data.length ){
-           res.data.data = replaceOptionField(_customAttributes,res.data.data)
+
+            if (fieldDef.fieldType.type === "ToolTip") {
+              if (!!_customAttributes.dynamicConfig.value) {
+                _attributes.toolTipcontent =
+                  res.data.data[_customAttributes.dynamicConfig.value];
+              } else {
+                _attributes.toolTipcontent = res.data.data;
+              }
+              setTheFormData({...formData,[fieldDef.name]:_attributes.toolTipcontent})
+
+              fieldDef.attributes = JSON.stringify(_attributes);
+            } else if (fieldDef.fieldType.type === "Select") {
+              fieldDef.options = replaceOptionField(_customAttributes,res.data.data);
+              // res.data.data = replaceOptionField(_customAttributes,res.data.data)
+
+            }
+
+
+          //  res.data.data = replaceOptionField(_customAttributes,res.data.data)
  
           }
-        fieldDef.options = res.data.data;
+        // fieldDef.options = res.data.data;
 
         }else{
         fieldDef.options = [];
@@ -321,7 +336,7 @@ export default FormUse = forwardRef((props, ref) => {
     return null;
   }
   const setFieldItemValueByType = async (parentCode,code, actionItm, fields, value) => {
-    
+    console.log('fields',JSON.stringify(fields));
     // 先通过code找到这个定义字段
     const defItem = getFieldByCode(fields, code);
     if (!defItem) {
@@ -377,7 +392,6 @@ export default FormUse = forwardRef((props, ref) => {
         }
         break;
       case 'SetOptions':
-
         // 如果不是select类型，不处理
         if (defItem.fieldDef.fieldType.type !== 'Select') {
           return;
@@ -416,12 +430,52 @@ export default FormUse = forwardRef((props, ref) => {
                 // 获取有参数的下拉框的options
                 defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
             }
-
-            
-        
-
-          
         }
+
+        console.log('defItem.fieldDef1',JSON.stringify(defItem.fieldDef));
+        break;
+        case 'SetToolTip':
+          // 如果不是select类型，不处理
+          if(!defItem.fieldDef){return}
+          if (defItem.fieldDef.fieldType.type !== 'ToolTip') {
+            return;
+          }
+          // 是select类型,先判断CustomAttributes
+          if (defItem.fieldDef.customAttributes != '') {
+            const customAttributes = typeof defItem.fieldDef.customAttributes == 'string'?JSON.parse(defItem.fieldDef.customAttributes):defItem.fieldDef.customAttributes
+            if(!customAttributes){
+              return
+            }
+            if (customAttributes.optionsType !== 'Dynamic') {
+              // 如果不是动态的，return
+              return;
+            }
+  
+              // 如果是动态的，将value放到optionsParam上
+              // customAttributes.dynamicConfig.paramValue = value;
+              // defItem.fieldDef.customAttributes = JSON.stringify(customAttributes);
+              if(!customAttributes.dynamicConfig.hasParam){
+                defItem.fieldDef = await initSelectOptions(
+                  defItem.fieldDef,
+                );
+              }else{
+                  // 通过parentCode来查是哪个字段进行了变更
+                  const parentField = getFieldByCode(fields, parentCode);
+                  // 通过code在optionsConfigs找到这个配置
+                  const optionsConfig = optionsConfigs.find(
+                    (item) => item.code === code
+                  );
+                  if (!parentField || !optionsConfig) {
+                    // 找不到直接return
+                    return;
+                  }
+                  // 如果找到进行value的修改
+                  optionsConfig[parentField.fieldDef.name].value = value;
+                  // 获取有参数的下拉框的options
+                  defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
+              }
+          }
+          console.log('defItem.fieldDef2',JSON.stringify(defItem.fieldDef));
 
         break;
       default:
@@ -465,6 +519,8 @@ export default FormUse = forwardRef((props, ref) => {
     delete cacheOptionsConfig.url;
     let flag = false;
     let reqData = {};
+    let _customAttributes = JSON.parse(field.fieldDef.customAttributes);
+    let _attributes = JSON.parse(field.fieldDef.attributes);
     const keys = Object.keys(cacheOptionsConfig);
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
@@ -496,7 +552,32 @@ export default FormUse = forwardRef((props, ref) => {
           let _customAttributes = typeof field.fieldDef.customAttributes == 'string'
             ? JSON.parse(field.fieldDef.customAttributes)
             : field.fieldDef.customAttributes;
-          field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
+
+            if (field.fieldDef.fieldType.type === "Select") {
+              if (Array.isArray(res.data.data)) {
+                field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
+              } else {
+                field.fieldDef.options = [{ name: res.data.data, value: res.data.data }];
+              }
+            }else if (field.fieldDef.fieldType.type === "ToolTip") {
+              // console.log('触发了2');
+              if (!!_customAttributes.dynamicConfig.value) {
+                _attributes.toolTipcontent =
+                  res.data.data[_customAttributes.dynamicConfig.value];
+              } else {
+                _attributes.toolTipcontent = res.data.data;
+              }
+              // 这里和PC端的处理逻辑不一样，直接赋值，只需要新增页面展示，详情页不做逻辑
+              setTheFormData({...formData,[field.fieldDef.name]:_attributes.toolTipcontent})
+              field.fieldDef.attributes = JSON.stringify(_attributes);
+          // console.log('field.fieldDef.optiattributesons',JSON.stringify(field.fieldDef.attributes));
+
+            }
+
+          // field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
 
         } else {
           field.fieldDef.options = [];
@@ -711,6 +792,8 @@ const initFieldDefValue = (tree,formOperators)=>{
 
 }
 
+// 获取表单展示的数据，
+
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
@@ -720,7 +803,6 @@ const initFieldDefValue = (tree,formOperators)=>{
       //   初始化表单数据绑定的键名和键值
       initFormData(formConfigs.fields);
 
-      console.log('props.formOperators',JSON.stringify(props.formOperators));
        // 先将canEdit和show全部初始化为true
         initFieldDefValue(formConfigs.fields,props.formOperators);
 
@@ -802,7 +884,8 @@ const initFieldDefValue = (tree,formOperators)=>{
     <View>
       {/* <TouchableOpacity
         onPress={() => {
-          console.log(JSON.stringify(formData));
+          console.log(JSON.stringify(formConfig.fields));
+          // console.log(JSON.stringify(formData));
           // console.log(JSON.stringify(optionsConfigs));
         }}>
         <Text>打印</Text>

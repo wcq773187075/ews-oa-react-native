@@ -695,7 +695,7 @@ export default function ApplyInfo({navigation, route}) {
   const DynamicFormComponentRef = useRef(null);
   const [formComponentUrl, setFormComponentUrl] = useState(null); //第二个动态表单名称
   const [dynamicComponentDataTwo, setDynamicComponentDataTwo] = useState(null); //第二个动态表单的数据
-  const [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
+  let [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
 
   const [processDetail, setProcessDetail] = useState({}); //表单详情  
 
@@ -772,6 +772,7 @@ export default function ApplyInfo({navigation, route}) {
 
             if (taskFormInfoData.data.success) {
               setDynamicComponentDataTwo(taskFormInfoData.data.data);
+              // 可以编辑时渲染formuse组件，否则展示详情(第二个动态表单展示add/detail的逻辑放在这里)
             } else {
               Toast.error(taskFormInfoData.data.msg);
             }

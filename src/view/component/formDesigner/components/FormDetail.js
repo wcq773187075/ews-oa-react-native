@@ -126,6 +126,8 @@ export default FormDetail = forwardRef((props, ref) => {
     delete cacheOptionsConfig.url;
     let flag = false;
     let reqData = {};
+    let _customAttributes = JSON.parse(field.fieldDef.customAttributes);
+    let _attributes = JSON.parse(field.fieldDef.attributes);
     const keys = Object.keys(cacheOptionsConfig);
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
@@ -155,7 +157,31 @@ export default FormDetail = forwardRef((props, ref) => {
           let _customAttributes = typeof field.fieldDef.customAttributes == 'string'
             ? JSON.parse(field.fieldDef.customAttributes)
             : field.fieldDef.customAttributes;
-          field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
+            if (field.fieldDef.fieldType.type === "Select") {
+              if (Array.isArray(res.data.data)) {
+                field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
+              } else {
+                field.fieldDef.options = [{ name: res.data.data, value: res.data.data }];
+              }
+            }else if (field.fieldDef.fieldType.type === "ToolTip") {
+              // console.log('触发了2');
+              if (!!_customAttributes.dynamicConfig.value) {
+                _attributes.toolTipcontent =
+                  res.data.data[_customAttributes.dynamicConfig.value];
+              } else {
+                _attributes.toolTipcontent = res.data.data;
+              }
+              // 这里和PC端的处理逻辑不一样，直接赋值，只需要新增页面展示，详情页不做逻辑
+              setTheFormData({...formData,[field.fieldDef.name]:_attributes.toolTipcontent})
+              field.fieldDef.attributes = JSON.stringify(_attributes);
+          // console.log('field.fieldDef.optiattributesons',JSON.stringify(field.fieldDef.attributes));
+
+            }
+
+
+          // field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
 
         } else {
           field.fieldDef.options = [];
