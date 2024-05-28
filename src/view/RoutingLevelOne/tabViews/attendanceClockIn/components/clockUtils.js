@@ -311,14 +311,12 @@ return false;
   if (clockTimeList && clockTimeList.length && currentTime) {
     // 只要当前时间在任何一个时间区间内，则设为true
     isWithinRange = clockTimeList.some(item => {
-     
+      if(item.clockInDate){
+        return false;
+      }
       let range=item.clockInPeriod;
       if(item.clockInType=='Off'){
         range=item.offWorkTime+"~"+item.offWorkPermitEndTime;
-      }else{
-        if(item.clockInDate){
-          return false;
-        }
       }
       return getIsWithinRange(currentTime, range);
     });

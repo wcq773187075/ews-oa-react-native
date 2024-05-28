@@ -38,27 +38,27 @@
 		00E356EE1AD99517003FC87E /* EwsOaRNTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EwsOaRNTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00E356F21AD99517003FC87E /* EwsOaRNTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = EwsOaRNTests.m; sourceTree = "<group>"; };
-		0E48FA252C2E4D70B02C8BC9 /* iconfont.json */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.json; path = ../src/assets/fonts/iconfont.json; sourceTree = "<group>"; };
+		0E48FA252C2E4D70B02C8BC9 /* iconfont.json */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.json; path = ../src/assets/fonts/iconfont.json; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* EwsOaRN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EwsOaRN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = EwsOaRN/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = EwsOaRN/AppDelegate.mm; sourceTree = "<group>"; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = EwsOaRN/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = EwsOaRN/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = EwsOaRN/main.m; sourceTree = "<group>"; };
-		1FC800CD330348CBB7A72666 /* iconfont.woff2 */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.woff2; path = ../src/assets/fonts/iconfont.woff2; sourceTree = "<group>"; };
+		1FC800CD330348CBB7A72666 /* iconfont.woff2 */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.woff2; path = ../src/assets/fonts/iconfont.woff2; sourceTree = "<group>"; };
 		23960A5E7B834C8C9CBFDCED /* demo.css */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = demo.css; path = ../src/assets/fonts/demo.css; sourceTree = "<group>"; };
-		278CC45A9AF246968CA30324 /* demo_index.html */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = demo_index.html; path = ../src/assets/fonts/demo_index.html; sourceTree = "<group>"; };
-		2E58690640EF402BBEBA5528 /* iconfont.css */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.css; path = ../src/assets/fonts/iconfont.css; sourceTree = "<group>"; };
-		5CA6022EDDD047E9A81017E5 /* iconfont.woff */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.woff; path = ../src/assets/fonts/iconfont.woff; sourceTree = "<group>"; };
+		278CC45A9AF246968CA30324 /* demo_index.html */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = demo_index.html; path = ../src/assets/fonts/demo_index.html; sourceTree = "<group>"; };
+		2E58690640EF402BBEBA5528 /* iconfont.css */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.css; path = ../src/assets/fonts/iconfont.css; sourceTree = "<group>"; };
+		5CA6022EDDD047E9A81017E5 /* iconfont.woff */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.woff; path = ../src/assets/fonts/iconfont.woff; sourceTree = "<group>"; };
 		5E6CC1022B9872D400ECB459 /* EwsOaRN.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = EwsOaRN.entitlements; path = EwsOaRN/EwsOaRN.entitlements; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = EwsOaRN/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A2AE6EAF62596D474263C622 /* Pods-EwsOaRN.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EwsOaRN.release.xcconfig"; path = "Target Support Files/Pods-EwsOaRN/Pods-EwsOaRN.release.xcconfig"; sourceTree = "<group>"; };
 		AAB6036241B23F1DFFCEBA15 /* Pods-EwsOaRN.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EwsOaRN.debug.xcconfig"; path = "Target Support Files/Pods-EwsOaRN/Pods-EwsOaRN.debug.xcconfig"; sourceTree = "<group>"; };
 		D4223844C57F2FB3EC58B037 /* libPods-EwsOaRN-EwsOaRNTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-EwsOaRN-EwsOaRNTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		DD48F218DA9B4FAEAE5228FA /* iconfont.js */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.js; path = ../src/assets/fonts/iconfont.js; sourceTree = "<group>"; };
+		DD48F218DA9B4FAEAE5228FA /* iconfont.js */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.js; path = ../src/assets/fonts/iconfont.js; sourceTree = "<group>"; };
 		E384FEBBB1A43761C5665D0A /* libPods-EwsOaRN.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-EwsOaRN.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F4CB61C2892C4FF183CE5876 /* iconfont.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.ttf; path = ../src/assets/fonts/iconfont.ttf; sourceTree = "<group>"; };
+		F4CB61C2892C4FF183CE5876 /* iconfont.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = iconfont.ttf; path = ../src/assets/fonts/iconfont.ttf; sourceTree = "<group>"; };
 		F86D7ED49835E3A9BDE88C5E /* Pods-EwsOaRN-EwsOaRNTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EwsOaRN-EwsOaRNTests.release.xcconfig"; path = "Target Support Files/Pods-EwsOaRN-EwsOaRNTests/Pods-EwsOaRN-EwsOaRNTests.release.xcconfig"; sourceTree = "<group>"; };
 		FBE48B854BFEFDB2291B3E36 /* Pods-EwsOaRN-EwsOaRNTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EwsOaRN-EwsOaRNTests.debug.xcconfig"; path = "Target Support Files/Pods-EwsOaRN-EwsOaRNTests/Pods-EwsOaRN-EwsOaRNTests.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -519,7 +519,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = N567K3K2S8;
+				DEVELOPMENT_TEAM = FSP5SH8V5K;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = EwsOaRN/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -532,7 +532,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.oadev;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.oa;
 				PRODUCT_NAME = EwsOaRN;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -551,7 +551,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = N567K3K2S8;
+				DEVELOPMENT_TEAM = FSP5SH8V5K;
 				INFOPLIST_FILE = EwsOaRN/Info.plist;
 				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -564,7 +564,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.oadev;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sdews.oa;
 				PRODUCT_NAME = EwsOaRN;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
