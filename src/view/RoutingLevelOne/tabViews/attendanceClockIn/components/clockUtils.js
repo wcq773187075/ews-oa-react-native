@@ -298,7 +298,6 @@ return false;
 
     // 将时间字符串转换为Date对象
     const currentTime = parse(time, 'HH:mm:ss', new Date());
-
     // 创建时间范围的区间对象
     const interval = {start: startTime, end: endTime};
 
