@@ -142,7 +142,6 @@ const TopTab = createMaterialTopTabNavigator();
 // 日统计流程图
 function FlowProcess({ clockInfoList, selected }) {
   console.log(clockInfoList);
-  clockInfoList.reverse()
   const navigation = useNavigation();
 
   const handleError = data => {  
