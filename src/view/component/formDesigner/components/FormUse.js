@@ -151,7 +151,6 @@ export default FormUse = forwardRef((props, ref) => {
       ) {
     if (!_customAttributes.dynamicConfig.hasParam) {
 
-
           let url = _customAttributes.optionsParam;
  
         const res = await apiGet(url.substring(1));
@@ -186,8 +185,10 @@ export default FormUse = forwardRef((props, ref) => {
         }
 
       }else{
+
         // 如果需要参数，进行处理;//这一步会把数据放到中间变量optionsConfigs里，后续处理规则时使用
         parseUrlToFormat(_customAttributes, fieldDef);
+
       }
       
 
@@ -336,7 +337,6 @@ export default FormUse = forwardRef((props, ref) => {
     return null;
   }
   const setFieldItemValueByType = async (parentCode,code, actionItm, fields, value) => {
-    console.log('fields',JSON.stringify(fields));
     // 先通过code找到这个定义字段
     const defItem = getFieldByCode(fields, code);
     if (!defItem) {
@@ -429,10 +429,10 @@ export default FormUse = forwardRef((props, ref) => {
                 optionsConfig[parentField.fieldDef.name].value = value;
                 // 获取有参数的下拉框的options
                 defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
+
             }
         }
 
-        console.log('defItem.fieldDef1',JSON.stringify(defItem.fieldDef));
         break;
         case 'SetToolTip':
           // 如果不是select类型，不处理
@@ -475,8 +475,6 @@ export default FormUse = forwardRef((props, ref) => {
                   defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
               }
           }
-          console.log('defItem.fieldDef2',JSON.stringify(defItem.fieldDef));
-
         break;
       default:
         break;
@@ -532,7 +530,7 @@ export default FormUse = forwardRef((props, ref) => {
         optionsConfig.url = optionsConfig.url + '/' + cacheOptionsConfig[key].value
       }
       if (flag) {
-        return; // 终止循环
+        return field.fieldDef; // 终止循环
       }
       reqData[key] = cacheOptionsConfig[key].value;
     }
@@ -562,7 +560,6 @@ export default FormUse = forwardRef((props, ref) => {
                 field.fieldDef.options = [{ name: res.data.data, value: res.data.data }];
               }
             }else if (field.fieldDef.fieldType.type === "ToolTip") {
-              // console.log('触发了2');
               if (!!_customAttributes.dynamicConfig.value) {
                 _attributes.toolTipcontent =
                   res.data.data[_customAttributes.dynamicConfig.value];
@@ -572,7 +569,6 @@ export default FormUse = forwardRef((props, ref) => {
               // 这里和PC端的处理逻辑不一样，直接赋值，只需要新增页面展示，详情页不做逻辑
               setTheFormData({...formData,[field.fieldDef.name]:_attributes.toolTipcontent})
               field.fieldDef.attributes = JSON.stringify(_attributes);
-          // console.log('field.fieldDef.optiattributesons',JSON.stringify(field.fieldDef.attributes));
 
             }
 
@@ -582,6 +578,7 @@ export default FormUse = forwardRef((props, ref) => {
         } else {
           field.fieldDef.options = [];
         }
+        console.log('field.fieldDef',JSON.stringify(field.fieldDef))
     return field.fieldDef
   };
 
@@ -832,7 +829,7 @@ const initFieldDefValue = (tree,formOperators)=>{
               field.fieldDef = await initSelectOptions(
                 field.fieldDef,
               );
-            }
+            } 
           }),
         );
         // 2、配置分栏里的
@@ -893,7 +890,7 @@ const initFieldDefValue = (tree,formOperators)=>{
 
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
-            if (item.fieldDef.fieldType.type == 'ColumnLayout') {
+            if (item.fieldDef &&item.fieldDef.fieldType.type == 'ColumnLayout') {
               return (
                 <View key={index +'ColumnLayout'}>
                   {item.children.map((itemC, indexC) => {
@@ -939,6 +936,11 @@ const initFieldDefValue = (tree,formOperators)=>{
                 </View>
               );
             } else {
+              if(!item.fieldDef){
+                return null
+              }else{
+
+              
               return (
                 <View key={index+'Other'}>
                 {( item.fieldDef && item.fieldDef.show == false)?null:(<FormUseItem
@@ -967,9 +969,11 @@ const initFieldDefValue = (tree,formOperators)=>{
                 />)}
                 </View>
               );
+             }
             }
           })
         : null}
     </View>
   );
 });
+ 
