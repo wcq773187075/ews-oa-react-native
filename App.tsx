@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 // 路由引入start
@@ -49,7 +49,7 @@ import MyEdit from './src/view/RoutingLevelOne/stackViews/MyEdit';
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn'; //打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor'; //申请
 import Statistics from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/Statistics'; //统计
- import StatisticsTeam from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/StatisticsTeam';
+import StatisticsTeam from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/StatisticsTeam';
 import ApplyAdd from './src/view/RoutingLevelOne/stackViews/ApplyAdd'; //请假申请
 import ClockDetails from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetails';//明细详情
 import ClockDetailsTeam from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetailsTeam';//团队明细详情
@@ -151,7 +151,6 @@ import Register from './src/view/RoutingLevelOne/stackViews/Register';
 import AuditNoticeList from './src/view/RoutingLevelOne/tabViews/news/AuditNoticeList';
 import AttendNoticeList from './src/view/RoutingLevelOne/tabViews/news/AttendNoticeList';
 import ClockInRule from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockInRule';
-import StatisticsAll from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/StatisticsAll';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -186,16 +185,16 @@ function App() {
       updateApp();
     }
   }, []);
-
+  
   useEffect(() => {
+    console.log("我是APPtsx")
     Storage.get('EWS_Token_RN').then(tokenValue => {
       let isLoggedIn = tokenValue ? true : false;
       Storage.get('userInfo').then(userInfo => {
         if (userInfo) {
-          // 在异步操作完成后设置相应的状态变量
           setIsLoggedIn(isLoggedIn);
           setIsLoading(false);
-        } else {
+        } else {       
           setIsLoading(false);
           setIsLoggedIn(false);
         }
@@ -449,7 +448,7 @@ function App() {
       <FlowList typeCode={'zcbx'} typeName={'资产报修'} dictName={'repairType'} seachFiled={'itemTitle'}></FlowList>
     )
   }
-    
+
   // 考勤打卡tabs页面
   function AattendanceClockInTabs() {
     return (
@@ -508,7 +507,7 @@ function App() {
               </Text>
             ),
           }}
-        />        
+        />
       </Tab.Navigator>
     );
   }
@@ -612,6 +611,8 @@ function App() {
       </View>
     );
   }
+
+  
   return (
 
     <SafeAreaView style={[styles.box]}>
@@ -743,9 +744,15 @@ function App() {
           />
           {/* 考勤打卡相关 */}
           <Stack.Screen
+            name="StatisticsTeam"
+            component={StatisticsTeam}
+            options={{ title: '团队考勤' }}
+          />
+
+          <Stack.Screen
             name="AattendanceClockInTabs"
             component={AattendanceClockInTabs}
-            options={{ title: '考勤打卡' }}
+            options={{ title: '考勤打卡' }}            
           />
           <Stack.Screen
             name="AssetPurchaseTabs"
@@ -867,6 +874,11 @@ function App() {
           <Stack.Screen
             name="ClockDetails"
             component={ClockDetails}
+            options={{ title: '明细详情' }}
+          />
+          <Stack.Screen
+            name="ClockDetailsTeam"
+            component={ClockDetailsTeam}
             options={{ title: '明细详情' }}
           />
           {/* 考勤管理 */}

@@ -70,14 +70,28 @@ export function getDayClockRecord(date) {
 const newApi = {
     // 个人统计——日历
     statPersonCanlader:"oa/attendance/stat/person/day_of_month?month=",
-    // 
+    // 个人日统计 总览
     statPersonByDay:"oa/attendance/stat/person/day",
     //周或月 个人统计总览
     statPersonBySummary:"oa/attendance/stat/person/summary/date/range",
     //周或月 个人统计 打卡列表详情
     statPersonDateRange:"oa/attendance/stat/person/clockIn/stat/date/range",
     // 周或月 个人统计 假勤列表详情
-    statPersonApplyDateRange:"oa/attendance/stat/person/apply/stat/date/range"
+    statPersonApplyDateRange:"oa/attendance/stat/person/apply/stat/date/range",
+    // ---------------------------
+    //团队某天总览统计
+    statTeamByDay:"oa/attendance/stat/team/summary/day?dateStr=" ,
+    // 团队日期范围总览统计
+    statTeamSummaryByRange:"oa/attendance/stat/team/summary/stat/date/range?dateRange=",
+    //团队单天 打卡列表统计
+    statTeamListByDay:"oa/attendance/stat/team/day/clockIn/stat",
+    // 团队日期范围 打卡列表统计
+    statTeamListDateRange : "oa/attendance/stat/team/clockIn/stat/date/range",
+
+    //团队单天 假勤列表统计
+    // statTeamListApplyDate:"oa/attendance/stat/team/apply/stat/date/",
+    //团队日期范围 假勤列表统计
+    statTeamListApplyDateRange :"oa/attendance/stat/team/apply/stat/date/range"
 }
 
 export function getStatPersonCanlader (yearMonth){
@@ -94,4 +108,23 @@ export function getStatPersonDateRange(dateStr,userId,type){
 }
 export function getStatPersonApplyDateRange(dateStr,userId,type){
     return apiGet(newApi.statPersonApplyDateRange+`?dateRange=${dateStr}&userId=${userId}&type=${type}`)
+}
+// ------
+export function getStatTeamByDay(dateStr){
+    return apiGet(newApi.statTeamByDay+`${dateStr}`)
+}
+
+export function getStatTeamSummaryByRange(dateStr){
+    return apiGet(newApi.statTeamSummaryByRange+`${dateStr}`)
+}
+
+export function getStatTeamListByDay(dateStr,type){
+    return apiGet(newApi.statTeamListByDay+`?dateStr=${dateStr}&type=${type}`)
+}
+export function getStatTeamListDateRange(dateStr,type){
+    return apiGet(newApi.statTeamListDateRange+`?dateRange=${dateStr}&type=${type}`)
+}
+
+export function getStatTeamListApplyDateRange(dateStr,type){
+    return apiGet(newApi.statTeamListApplyDateRange+`?dateRange=${dateStr}&type=${type}`)
 }
