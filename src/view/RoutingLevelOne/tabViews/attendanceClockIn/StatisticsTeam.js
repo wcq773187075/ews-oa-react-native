@@ -36,12 +36,15 @@ import {
   getDayClockRecord,
   getStatPersonByDay,
   getStatPersonBySummary,
+  getStatPersonCanlader,
+  getStatTeamByDay,
+  getStatTeamSummaryByRange,
 } from '../../../../request/api/attendanceClockIn';
 import { ActivityIndicator } from 'react-native-paper';
 import Storage from '../../../../Storage';
 import { el } from 'date-fns/locale';
 
-const RingChart = ({ normal, abnormal }) => {
+const RingChart = ({ normal, abnormal,type }) => {
   const [data, setData] = useState([
     {
       key: 2,
@@ -88,9 +91,9 @@ const RingChart = ({ normal, abnormal }) => {
           top: 100,
           left: 80,
         }}>
-        <Text style={{ fontSize: 13, color: '#007AF6' }}>正常天数：{normal}</Text>
+        <Text style={{ fontSize: 13, color: '#007AF6' }}>正常{type}数：{normal}</Text>
         <Text style={{ fontSize: 13, color: '#FF6D6D', marginTop: 5 }}>
-          异常天数：{abnormal}
+          异常{type}数：{abnormal}
         </Text>
       </View>
     </View>
@@ -141,7 +144,6 @@ const TopTab = createMaterialTopTabNavigator();
 // 日统计流程图
 function FlowProcess({ clockInfoList, selected }) {
   console.log(clockInfoList);
-  clockInfoList.reverse()
   const navigation = useNavigation();
 
   const handleError = data => {
@@ -390,6 +392,24 @@ const DailyStatistics = ({ }) => {
 
   const [loading, setLoading] = useState(false);
 
+  const [pageInfo, setPageInfo] = useState({
+    applyStat: {
+      businessTripCount: 0,
+      cardReplaceCount: 0,
+      leaveCount: 0,
+      outsideCount: 0
+    },
+    clockInStat: {
+      abnormalCount: 0,
+      abnormalDate: 0,
+      earlyCount: 0,
+      lateCount: 0,
+      missingCount: 0,
+      normalCount: 0,
+      normalDate: 0,
+      outOfRangeCount: 0
+    }
+  });
   /**
    * 请求日统计数据
    */
@@ -400,41 +420,36 @@ const DailyStatistics = ({ }) => {
     let userInfoDetail = await Storage.get('userInfo')
     console.log('用户信息', userInfoDetail.id)
     let userId = userInfoDetail.id
-    const newRes = await getStatPersonByDay(date, userId)
+    const newRes = await getStatTeamByDay(date)
     if (newRes.data.success) {
       console.log('输出：', newRes.data.data);
-      setClockInfoList(newRes.data.data)
+      setPageInfo(newRes.data.data)
     }
-    setLoading(false);
-    // const res = await getDateAreaClockStatistics('day', date);
-    // console.log('1234456:====',res);
-    // setLoading(false);
 
-    // if (res.data.success) {
-    //   // 1、处理顶部日期正常和异常的展示数据
-    //   const currentDate = new Date();
-    //   // 拿到当前日期之前的那些日期数据
-    //   const beforDates = res.data.data.calendarList.filter(date => {
-    //     let targetDate = new Date(date.date);
-    //     // isBefore 函数返回一个布尔值，用于判断第一个日期是否在第二个日期之后（大于）。通过逻辑或运算符 || 进行判断，如果日期相等也将返回 true。
-    //     const isBeforeOrEqual =
-    //       isBefore(targetDate, currentDate) ||
-    //       format(currentDate, 'yyyy-MM-dd') ===
-    //         format(targetDate, 'yyyy-MM-dd');
-    //     return isBeforeOrEqual;
-    //   });
-    //   let dates = {};
-    //   beforDates.forEach(date => {
-    //     if (date.clockType == 'normal') {
-    //       dates[date.date] = {marked: true, dotColor: '#007af6'};
-    //     } else {
-    //       dates[date.date] = {marked: true, dotColor: '#ff3e3e'};
-    //     }
-    //   });
-    //   setMarkedDates({...dates});
-    // } else {
-    //   Toast.error(res.data.msg);
-    // }
+
+    console.log(format(date, 'yyyy-MM'));
+    const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
+    console.log('1234456:====', res.data.data);
+    setLoading(false);
+
+    if (res.data.success) {
+      let resData = res.data.data
+      // resData
+      // const trueProperties = resData.keys(obj).filter(key => obj[key] === true);
+      // const falseProperties = resData.keys(obj).filter(key => obj[key] === false);
+      let falseDays = Object.keys(resData)
+      let dates = {}
+      falseDays.forEach(item => {
+        if (resData[item]) {
+          dates[item] = { marked: true, dotColor: '#007af6' };
+        } else {
+          dates[item] = { marked: true, dotColor: '#ff3e3e' }
+        }
+      })
+      setMarkedDates({ ...dates });
+    } else {
+      Toast.error(res.data.msg);
+    }
   };
 
 
@@ -456,23 +471,18 @@ const DailyStatistics = ({ }) => {
 
   const currentDate = format(new Date(), 'yyyy-MM-dd');
 
-  // 页面详情信息
-  const [pageInfo, setPageInfo] = useState({
-    applyStat: {
-      businessTripCount: 0,
-      cardReplaceCount: 0,
-      leaveCount: 0,
-      outsideCount: 0
-    },
-    clockInStat: {
-      abnormalCount: 0,
-      earlyCount: 0,
-      lateCount: 0,
-      missingCount: 0,
-      normalCount: 0,
-      outOfRangeCount: 0
-    }
-  });
+  const navigation = useNavigation();
+
+  // 跳转到明细详情页面,routeName
+  const goClockDetails = tabName => {
+    let dateArea = selected
+    let dateOrRangeType = "date"
+    navigation.navigate('ClockDetailsTeam', {
+      dateArea,
+      tabName,
+      dateOrRangeType
+    });
+  };
   return (
     <ScrollView style={{ flex: 1 }} edges={['bottom']}>
       <View>
@@ -523,40 +533,40 @@ const DailyStatistics = ({ }) => {
               <View style={stylesMonthlyStatistics.clockCircle}>
                 <View style={{ width: 240, height: 240 }}>
                   <RingChart
-                    normal={pageInfo.clockInStat.normalCount}
-                    abnormal={pageInfo.clockInStat.abnormalCount}></RingChart>
+                    normal={pageInfo.clockInStat.normalUsers}
+                    abnormal={pageInfo.clockInStat.abnormalUsers} type='人'></RingChart>
                 </View>
               </View>
               {/* 底部统计 */}
               <View style={stylesMonthlyStatistics.clockStatic}>
                 <View style={stylesMonthlyStatistics.clockStaticItem}>
                   <Text style={{ color: '#FF6D6D' }}>
-                    {pageInfo.clockInStat.lateCount}
+                    {pageInfo.clockInStat.lateUsers}
                   </Text>
-                  <Text style={{ color: '#888888' }}>迟到/次</Text>
+                  <Text style={{ color: '#888888' }}>迟到/人</Text>
                 </View>
                 <View style={stylesMonthlyStatistics.clockStaticItem}>
                   <Text style={{ color: '#FF6D6D' }}>
-                    {pageInfo.clockInStat.earlyCount}
+                    {pageInfo.clockInStat.earlyUsers}
                   </Text>
-                  <Text style={{ color: '#888888' }}>早退/次</Text>
+                  <Text style={{ color: '#888888' }}>早退/人</Text>
                 </View>
                 <View style={stylesMonthlyStatistics.clockStaticItem}>
                   <Text style={{ color: '#FF6D6D' }}>
-                    {pageInfo.clockInStat.missingCount}
+                    {pageInfo.clockInStat.missingUsers}
                   </Text>
-                  <Text style={{ color: '#888888' }}>缺卡/次</Text>
+                  <Text style={{ color: '#888888' }}>缺卡/人</Text>
                 </View>
                 <View style={stylesMonthlyStatistics.clockStaticItem}>
                   <Text style={{ color: '#FF6D6D' }}>
-                    {pageInfo.clockInStat.outOfRangeCount}
+                    {pageInfo.clockInStat.outOfRangeUsers}
                   </Text>
-                  <Text style={{ color: '#888888' }}>范围外/次</Text>
+                  <Text style={{ color: '#888888' }}>范围外/人</Text>
                 </View>
               </View>
             </View>
 
-            {/* 假勤/次 */}
+            {/* 假勤/人 */}
             <View style={stylesMonthlyStatistics.rest}>
               {/* 标题 */}
               <TouchableOpacity
@@ -564,7 +574,7 @@ const DailyStatistics = ({ }) => {
                 onPress={() => {
                   goClockDetails('假勤');
                 }}>
-                <Text style={{ color: '#101010' }}>假勤/次</Text>
+                <Text style={{ color: '#101010' }}>假勤/人</Text>
                 <Text style={{ fontFamily: 'iconfont', fontSize: 18 }}>
                   {'\ue6ea'}
                 </Text>
@@ -599,55 +609,6 @@ const DailyStatistics = ({ }) => {
             </View>
           </View>
         )}
-
-        {/* ---------------- */}
-        {loading ? (
-          <ActivityIndicator
-            animating={true}
-            style={{ marginTop: 80 }}
-            color="#337df4"
-            size="large"
-          />
-        ) : (
-          <View style={stylesDaily.container}>
-            {isShowRecord ? (
-              <View>
-                <View style={stylesDaily.header}>
-                  <Text style={stylesDaily.headerText}>
-                    上下班打卡
-                  </Text>
-                </View>
-
-                {clockInfoList && clockInfoList.length ? (
-                  <FlowProcess
-                    selected={selected}
-                    clockInfoList={clockInfoList}
-                  />
-                ) : (
-                  <View
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      marginTop: 20,
-                    }}>
-                    <Text style={{ fontSize: 16 }}>暂无数据</Text>
-                  </View>
-                )}
-              </View>
-            ) : (
-              <View
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  marginTop: 20,
-                }}>
-                <Text style={{ fontSize: 16 }}>暂无数据</Text>
-              </View>
-            )}
-          </View>
-        )}
       </View>
     </ScrollView>
   );
@@ -675,10 +636,12 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
     },
     clockInStat: {
       abnormalCount: 0,
+      abnormalDate: 0,
       earlyCount: 0,
       lateCount: 0,
       missingCount: 0,
       normalCount: 0,
+      normalDate: 0,
       outOfRangeCount: 0
     }
   });
@@ -747,16 +710,18 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   // 跳转到明细详情页面,routeName
   const goClockDetails = tabName => {
     let dateArea;
+    let dateOrRangeType = "range"
     if (type == 'weekly') {
       dateArea = showMonth;
     } else if (type == 'monthly') {
       console.log('showMonth:---', showMonth)
-      dateArea = getMonthDateArea(showMonth).replace(/\-/g, '.');
+      dateArea = getMonthDateArea(showMonth).replace(/\-/g, '.');     
     }
     console.log("跳转打印的时间：", dateArea)
-    navigation.navigate('ClockDetails', {
+    navigation.navigate('ClockDetailsTeam', {
       dateArea,
       tabName,
+      dateOrRangeType
     });
   };
 
@@ -775,10 +740,11 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
     setLoading(true);
     let userInfoDetail = await Storage.get('userInfo')
     let userId = userInfoDetail.id
-    const res = await getStatPersonBySummary(
-      dateArea,
-      userId
+    console.log('111----',dateArea)
+    const res = await getStatTeamSummaryByRange(
+      dateArea
     );
+    console.log("res",res);
     setLoading(false);
 
     if (res.data.success) {
@@ -794,10 +760,12 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
         },
         clockInStat: {
           abnormalCount: 0,
+          abnormalDate: 0,
           earlyCount: 0,
           lateCount: 0,
           missingCount: 0,
           normalCount: 0,
+          normalDate: 0,
           outOfRangeCount: 0
         }
       });
@@ -991,8 +959,8 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
             <View style={stylesMonthlyStatistics.clockCircle}>
               <View style={{ width: 240, height: 240 }}>
                 <RingChart
-                  normal={pageInfo.clockInStat.normalCount}
-                  abnormal={pageInfo.clockInStat.abnormalCount}></RingChart>
+                  normal={pageInfo.clockInStat.normalDate}
+                  abnormal={pageInfo.clockInStat.abnormalDate} type='人'></RingChart>
               </View>
             </View>
             {/* 底部统计 */}
@@ -1001,31 +969,31 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
                 <Text style={{ color: '#007AF6' }}>
                   {pageInfo.clockInStat.normalCount}
                 </Text>
-                <Text style={{ color: '#888888' }}>正常/次</Text>
+                <Text style={{ color: '#888888' }}>正常/人</Text>
               </View> */}
               <View style={stylesMonthlyStatistics.clockStaticItem}>
                 <Text style={{ color: '#FF6D6D' }}>
                   {pageInfo.clockInStat.lateCount}
                 </Text>
-                <Text style={{ color: '#888888' }}>迟到/次</Text>
+                <Text style={{ color: '#888888' }}>迟到/人</Text>
               </View>
               <View style={stylesMonthlyStatistics.clockStaticItem}>
                 <Text style={{ color: '#FF6D6D' }}>
                   {pageInfo.clockInStat.earlyCount}
                 </Text>
-                <Text style={{ color: '#888888' }}>早退/次</Text>
+                <Text style={{ color: '#888888' }}>早退/人</Text>
               </View>
               <View style={stylesMonthlyStatistics.clockStaticItem}>
                 <Text style={{ color: '#FF6D6D' }}>
                   {pageInfo.clockInStat.missingCount}
                 </Text>
-                <Text style={{ color: '#888888' }}>缺卡/次</Text>
+                <Text style={{ color: '#888888' }}>缺卡/人</Text>
               </View>
               <View style={stylesMonthlyStatistics.clockStaticItem}>
                 <Text style={{ color: '#FF6D6D' }}>
                   {pageInfo.clockInStat.outOfRangeCount}
                 </Text>
-                <Text style={{ color: '#888888' }}>范围外/次</Text>
+                <Text style={{ color: '#888888' }}>范围外/人</Text>
               </View>
             </View>
           </View>
@@ -1038,7 +1006,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
               onPress={() => {
                 goClockDetails('假勤');
               }}>
-              <Text style={{ color: '#101010' }}>假勤/次</Text>
+              <Text style={{ color: '#101010' }}>假勤/人</Text>
               <Text style={{ fontFamily: 'iconfont', fontSize: 18 }}>
                 {'\ue6ea'}
               </Text>
@@ -1082,7 +1050,6 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
 function MonthlyStatistics() {
   return <MonthlyOrWeeklyStatistics type="monthly"></MonthlyOrWeeklyStatistics>;
 }
-
 // 顶部tab页
 function HomeMaterialTabs({ navigation, toggleLoadingVisible, route }) {
   return (
@@ -1116,7 +1083,7 @@ function HomeMaterialTabs({ navigation, toggleLoadingVisible, route }) {
   );
 }
 // 页面主体
-export default function StatisticsTeam({ navigation, route }) {
+export default function Statistics({ navigation, route }) {
   const [loading, setLoading] = useState(false);
   const toggleLoadingVisible = value => {
     // setLoading(value)

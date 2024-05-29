@@ -70,7 +70,7 @@ export function getDayClockRecord(date) {
 const newApi = {
     // 个人统计——日历
     statPersonCanlader:"oa/attendance/stat/person/day_of_month?month=",
-    // 
+    // 个人日统计 总览
     statPersonByDay:"oa/attendance/stat/person/day",
     //周或月 个人统计总览
     statPersonBySummary:"oa/attendance/stat/person/summary/date/range",

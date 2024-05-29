@@ -402,9 +402,9 @@ const ClockButton = ({
     );
   } else {
   }
-  console.log(currentType)
+  // console.log(currentType)
   let currentStatus = status[currentType];
-  console.log('0000000', currentStatus)
+  // console.log('0000000', currentStatus)
   if (currentStatus) {
 
     if (['in', 'out'].includes(currentType)) {
