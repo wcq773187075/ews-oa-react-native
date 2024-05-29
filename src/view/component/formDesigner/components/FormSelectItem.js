@@ -345,6 +345,21 @@ const FormUseItem = ({
                   <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
               </View>
           }
+          {type == 'ToolTip' && (
+            <View style={styles.picker}>
+              <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    paddingVertical: 12,
+                    paddingLeft: 15,
+                  }}>
+                  <Text style={{color: '#000', flex: 1, fontSize: 16}}>
+                    {data ? data : '--'}
+                  </Text>
+                </View>
+            </View>
+          )}
         </View>
         {/* 是否展示下划线 */}
         {spliteLine ? <SpliteLine style={styles.line}></SpliteLine> : ''}
