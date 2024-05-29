@@ -839,9 +839,9 @@ const initSelectOptions = async fieldDef => {
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
-        <TouchableOpacity onPress={()=>{
+        {/* <TouchableOpacity onPress={()=>{
           console.log('formConfig.fields',JSON.stringify(formConfig.fields));
-        }}><Text>测试</Text></TouchableOpacity>
+        }}><Text>测试</Text></TouchableOpacity> */}
      
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
