@@ -110,9 +110,13 @@ const ClockLocation = ({
       color: '#FF6D6D',
       location: false
     },
+    noRule:{
+      prompt: '未配置考勤组',
+      location: false
+    },
     positioning: {
       // 定位中
-      prompt: '定位中',
+      prompt: '',
       location: false
     },
     upComplete: {
@@ -240,6 +244,16 @@ const ClockButton = ({
   // 上班打卡、下班打卡、外勤打卡、今日休息、加班打卡
   // 外勤打卡需要是currentType（上班打卡、下班打卡）且不在范围内
   // 获取位置未完成则展示定位中
+  if (currentType == 'noRule') {
+    return (
+      <View style={[styles.clockCompleteImg]}>
+        <Image
+          style={{ width: 150, height: 150, resizeMode: 'contain' }}
+          source={require('../../../../assets/img/biao.png')}
+        />
+      </View>
+    );
+  }
   if (isGetLocation) {
     if (['in', 'out'].includes(currentType)) {
       // if (!isInRange) {
@@ -263,6 +277,7 @@ const ClockButton = ({
       </View>
     );
   }
+
 
   const status = {
     in: {
@@ -296,6 +311,11 @@ const ClockButton = ({
       type: 'out',
     },
     positioning: {
+      color: '#f3f3f3',
+      label: '定位中',
+      type: 'positioning',
+    },
+    noRule: {
       color: '#f3f3f3',
       label: '定位中',
       type: 'positioning',
@@ -355,6 +375,7 @@ const ClockButton = ({
       </View>
     );
   }
+
 
   // 3、如果当前时间不在任何一个打卡区间内，则展示不可打卡
   //   const time = '15:43:20';
@@ -1087,7 +1108,7 @@ export default function ClockIn({ navigation }) {
             {/* 详情 */}
             {clockInfo.currentType == 'none' ? null : (
               <View style={styles.bottomDetails}>
-                {clockInfo.todayClockInfo.length
+                {clockInfo.todayClockInfo&&clockInfo.todayClockInfo.length
                   ? clockInfo.todayClockInfo.map((item, index) => {
                     //缺卡状态
                     if (item.isMissing) {
