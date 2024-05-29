@@ -185,24 +185,16 @@ function App() {
       updateApp();
     }
   }, []);
-  const [isSupervisor, setIsSupervisor] = useState(false)
+  
   useEffect(() => {
     console.log("我是APPtsx")
     Storage.get('EWS_Token_RN').then(tokenValue => {
       let isLoggedIn = tokenValue ? true : false;
       Storage.get('userInfo').then(userInfo => {
         if (userInfo) {
-          console.log('userInfo:---', userInfo);
-          // 在异步操作完成后设置相应的状态变量
-          if (userInfo.isSupervisor) {
-            setIsSupervisor(true)
-          } else {
-            setIsSupervisor(false)
-          }
           setIsLoggedIn(isLoggedIn);
           setIsLoading(false);
-        } else {
-          console.log('userInfo222:---', userInfo);
+        } else {       
           setIsLoading(false);
           setIsLoggedIn(false);
         }
@@ -620,22 +612,7 @@ function App() {
     );
   }
 
-  const StatisticsHeardRight = () => {    
-    if (isSupervisor) {
-      let navigation:any = useNavigation();
-      return <TouchableOpacity
-        onPress={() => {
-          navigation.navigate('StatisticsTeam', {
-            title: '团队考勤',
-            backPath: 'AattendanceClockInTabs'
-          });
-        }}
-      ><Text style={styles.rightFont}>团队</Text>
-      </TouchableOpacity>
-    }else{
-      return null
-    }
-  }
+  
   return (
 
     <SafeAreaView style={[styles.box]}>
@@ -775,10 +752,7 @@ function App() {
           <Stack.Screen
             name="AattendanceClockInTabs"
             component={AattendanceClockInTabs}
-            options={({ navigation }) => ({
-              title: "考勤打卡",
-              headerRight:StatisticsHeardRight,
-            })}
+            options={{ title: '考勤打卡' }}            
           />
           <Stack.Screen
             name="AssetPurchaseTabs"
