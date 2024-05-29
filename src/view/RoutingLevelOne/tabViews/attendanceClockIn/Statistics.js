@@ -42,7 +42,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import Storage from '../../../../Storage';
 import { el } from 'date-fns/locale';
 
-const RingChart = ({ normal, abnormal }) => {
+const RingChart = ({ normal, abnormal,type }) => {
   const [data, setData] = useState([
     {
       key: 2,
@@ -89,9 +89,9 @@ const RingChart = ({ normal, abnormal }) => {
           top: 100,
           left: 80,
         }}>
-        <Text style={{ fontSize: 13, color: '#007AF6' }}>正常天数：{normal}</Text>
+        <Text style={{ fontSize: 13, color: '#007AF6' }}>正常{type}数：{normal}</Text>
         <Text style={{ fontSize: 13, color: '#FF6D6D', marginTop: 5 }}>
-          异常天数：{abnormal}
+          异常{type}数：{abnormal}
         </Text>
       </View>
     </View>
@@ -866,7 +866,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
               <View style={{ width: 240, height: 240 }}>
                 <RingChart
                   normal={pageInfo.clockInStat.normalCount}
-                  abnormal={pageInfo.clockInStat.abnormalCount}></RingChart>
+                  abnormal={pageInfo.clockInStat.abnormalCount} type='次'></RingChart>
               </View>
             </View>
             {/* 底部统计 */}

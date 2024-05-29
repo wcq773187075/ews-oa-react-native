@@ -186,10 +186,19 @@ function DailyStatistics(props) {
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           <View>
             {list.length ? list.map(item => {
+                let customTextColor ="#101010"
+                if(item.info == '正常'){
+                  customTextColor = "#101010"
+                }else if(item.info == '休息'){
+                  customTextColor = "#101010"
+                }else{
+                  customTextColor = "#ff1313"
+                }
               return (<View style={stylesDaily.listItem} key={item.date}>
                 <Text style={{ color: '#101010', flex: 1 }} numberOfLines={1} ellipsizeMode='tail'>
                   {formatListDate(item.date)}
-                  <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: item.info !== '休息' ? '#ff1313' : 'black' }}>-{item.info}</Text>
+                  {/* item.info !== '休息' ? '#ff1313' : 'black'  */}
+                  <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: customTextColor }}>-{item.info}</Text>
 
                 </Text>
                 <TouchableOpacity onPress={() => goReplaceCard(item)}>
