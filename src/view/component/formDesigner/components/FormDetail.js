@@ -139,7 +139,7 @@ export default FormDetail = forwardRef((props, ref) => {
         optionsConfig.url = optionsConfig.url + '/' + cacheOptionsConfig[key].value
       }
       if (flag) {
-        return; // 终止循环
+        return field.fieldDef; // 终止循环
       }
       reqData[key] = cacheOptionsConfig[key].value;
     }
