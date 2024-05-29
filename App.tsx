@@ -835,12 +835,12 @@ function App() {
             name="ApplyAdd"
             component={ApplyAdd}
             options={({ navigation, route }) => ({
-              title: '请假申请',
+              title: '',
               headerRight: () => (
                 <TouchableOpacity
                   onPress={() => {
                     let title = route.params.title;
-                    if (['请假申请', '销假申请', '补卡申请', '出差申请', '外出申请', '加班申请'].includes(title)) {
+                    if (['请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
                       navigation.navigate('AttendanceManagementTabs')
                     }
                     else if (title === '采购申请') {

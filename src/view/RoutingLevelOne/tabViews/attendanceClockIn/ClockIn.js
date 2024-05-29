@@ -318,7 +318,7 @@ const ClockButton = ({
       label: '外勤打卡',
       type: 'outside',
     },
-    upComplate: {
+    upComplete: {
       // 上班打卡成功
       type: null,
       title: '上班',
@@ -402,9 +402,9 @@ const ClockButton = ({
     );
   } else {
   }
-  // console.log(currentType)
+  console.log(currentType)
   let currentStatus = status[currentType];
-  // console.log('0000000', currentStatus)
+  console.log('0000000', currentStatus)
   if (currentStatus) {
 
     if (['in', 'out'].includes(currentType)) {
