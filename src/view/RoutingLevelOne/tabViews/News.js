@@ -52,6 +52,16 @@ export default function News({ navigation, route }) {
 
           setUnRead(item.type);
           setNoRead(noRead - item.noRead);
+          apiGet(Api.message.unreadCount).then((res) => {
+
+            console.log("首页的未读消息", res.data.data)
+            if (res.data.success&&res.data.data!=undefined) {
+              setNoRead(res.data.data);
+              let num=parseInt(res.data.data)
+              JPush.setBadge({appBadge:num,badge:num});
+            }
+      
+          });
           if(!item.mobilePath){
             Toast.error("该消息暂不支持查看");
             return;
