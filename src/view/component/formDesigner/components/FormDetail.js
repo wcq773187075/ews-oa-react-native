@@ -70,7 +70,7 @@ export default FormDetail = forwardRef((props, ref) => {
         // label = 'label';
         // value = '_value';
         // children = 'children';
-      }
+      } 
       let result = convertTreeToMap(
         item.fieldDef.options,
         label,
@@ -85,7 +85,7 @@ export default FormDetail = forwardRef((props, ref) => {
       }
       let keys = attributes.hasMultiple ? JSON.parse(item.value): [item.value];
       let resultArray = keys.map(key => result[key]);
-      return resultArray.join(',') || '';
+      return resultArray.join(',')  || keys.join(",");
     }
     return item.value || '';
   };
@@ -839,6 +839,9 @@ const initSelectOptions = async fieldDef => {
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
+        <TouchableOpacity onPress={()=>{
+          console.log('formConfig.fields',JSON.stringify(formConfig.fields));
+        }}><Text>测试</Text></TouchableOpacity>
      
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
@@ -893,9 +896,13 @@ const initSelectOptions = async fieldDef => {
                       {
                         item.fieldDef.fieldType.type == 'Table' && <TableDetail key={index + 'other'} field={item}/>
                       }
+                       {/* 文字提示组件不展示 */}
+                       {
+                        item.fieldDef.fieldType.type == 'ToolTip' && null
+                      }
                       {/* 其它组件回显 */}
                       {
-                        ['Uploader','RangePicker','Table'].includes(item.fieldDef.fieldType.type) == false &&<DetailItem
+                        ['Uploader','RangePicker','Table','ToolTip'].includes(item.fieldDef.fieldType.type) == false &&<DetailItem
                         key={index + 'other'}
                         title={item.fieldDef.title}
                         detail={
