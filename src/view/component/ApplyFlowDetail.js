@@ -1,5 +1,5 @@
-import { Text, StyleSheet, View, ScrollView } from 'react-native'
-import React, { Component, useEffect } from 'react'
+import { Text, StyleSheet, View, ScrollView,TouchableOpacity } from 'react-native'
+import React, { Component ,useState, useEffect, } from 'react'
 import { getDictValueList, getDictName } from '../../request/api/dict'
 import { format } from 'date-fns'
 import { Image } from 'react-native-animatable'
@@ -40,11 +40,15 @@ const getApprovalStatus = (label, value) => {
 }
 
 
+
 export default class ApplyFlowDetail extends Component {
   constructor(props) {
     super(props);
     this.state = {
       dictList: [],
+      changeModal:{
+        show:false,
+      }
     };
     // this.getDict()
   }
@@ -54,6 +58,8 @@ export default class ApplyFlowDetail extends Component {
     data: [],
     dictList: []
   };
+
+  // 展示修改记录
 
 
 
@@ -71,6 +77,7 @@ export default class ApplyFlowDetail extends Component {
     let { data } = this.props
     return (
       <ScrollView>
+
         {
           data ? data.map((item, index) => {
             return <View style={styles.applyFlowItemBox} key={index}>
@@ -128,6 +135,14 @@ export default class ApplyFlowDetail extends Component {
                       subItem.comment && <Text style={styles.applyOpinion}>
                         {subItem.comment}
                       </Text>
+                    }
+                    {
+                      subItem.changeFlag && 
+                      <TouchableOpacity onPress={()=>{}}>
+                      <Text style={[styles.applyOpinion,{color:'#1890ff'}]}>
+                        {subItem.changeFormRecord}
+                      </Text>
+                      </TouchableOpacity>
                     }
                   </View>
 
