@@ -104,7 +104,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                     id: processId,
                     taskId: taskId,
                     title: '待办详情',
-                    pageType:'add',
+                    pageType:'detail',
                     backPath: 'AuditNoticeList',
                     showBtns:  ['refuse', 'agree','initiateAgain']
                   })
@@ -323,6 +323,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                         category: 'hdqj',
                         title: '待办详情',
                         backPath: 'AuditNoticeList',
+                        pageType:'detail',
                         // showBtns: res.data.data ? ['refuse', 'agree','initiateAgain'] : []
                         showBtns:  ['refuse', 'agree','initiateAgain']
                       })

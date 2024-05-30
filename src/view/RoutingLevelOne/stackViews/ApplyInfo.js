@@ -750,7 +750,7 @@ export default function ApplyInfo({navigation, route}) {
               oneFormStatus = 'detail';
             }
             console.log(111,pageType,detail.canEditSubmitForm,oneFormStatus);
-
+ 
             setPageTypeOne(oneFormStatus);
 
 
@@ -792,6 +792,7 @@ export default function ApplyInfo({navigation, route}) {
     let routeId = route.params.id;
     let routeTaskId = route.params.taskId;
     let routeBackPath = route.params.backPath;
+    // route.params.pageType = 'detail'
     let thePageType = route.params.pageType || 'add';
     console.log('外边传的pageType',thePageType);
     // pageType = thePageType
@@ -821,11 +822,11 @@ export default function ApplyInfo({navigation, route}) {
           return info;
         });
 
-        // 处理第一个表单是否为编辑状态
-        let canEditSubmitForm = res.data.data.canEditSubmitForm
-          ? 'add'
-          : 'detail';
-        setCanEditSubmitForm(canEditSubmitForm);
+        // 处理第一个表单是否为编辑状态（因为是异步更新，所以放到下边的getProcessForm里处理）
+        // let canEditSubmitForm = res.data.data.canEditSubmitForm
+        //   ? 'add'
+        //   : 'detail';
+        // setCanEditSubmitForm(canEditSubmitForm);
 
         // 获取流程表单
         // 把info放进来，防止setDetail异步更新拿不到数据
