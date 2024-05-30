@@ -1039,7 +1039,7 @@ export default function ApplyInfo({navigation, route}) {
       <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
         {/* <View style={styleSubmitButton.container}> */}
         {/* 同意 */}
-        {customBtnsVisible('agree') == true ? (
+        {(customBtnsVisible('agree') == true  && processDetail.canApproval) ? (
           <TouchableOpacity
             style={[styleSubmitButton.button]}
             onPress={() => {
@@ -1059,7 +1059,7 @@ export default function ApplyInfo({navigation, route}) {
         ) : null}
 
         {/* 拒绝 */}
-        {customBtnsVisible('refuse') == true ? (
+        {(customBtnsVisible('refuse') == true && processDetail.canApproval) ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
