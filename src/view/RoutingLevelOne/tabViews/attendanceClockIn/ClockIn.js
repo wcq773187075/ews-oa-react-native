@@ -1115,7 +1115,7 @@ export default function ClockIn({ navigation }) {
                       item.clockInStatus = 'Missing'
                     }
                     return (
-                      <View key={index} style={styles.bottomDetailItem}>
+                      <View key={index} style={[styles.bottomDetailItem,{paddingLeft:index % 2 == 0?25:0,paddingRight:index%2==0?0:25}]}>
                         <ClockStatusItem type={item.clockInStatus}></ClockStatusItem>
                         <Text
                           style={[
@@ -1347,6 +1347,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+
   },
   bottomDetailItemIcon: {
     fontFamily: 'iconfont',
