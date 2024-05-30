@@ -121,6 +121,9 @@ const fetchClock = async (lonLat,clockInfo,address) => {
       console.log(res.data)
       return isClockSuccess;
 };
+const toRadians = degrees => {
+  return (degrees * Math.PI) / 180;
+};
 const distanceInKilometers = (lat1, lon1, lat2, lon2) => {
   const earthRadiusKm = 6371; // 地球半径平均值，单位为公里
 
@@ -310,13 +313,17 @@ return false;
   if (clockTimeList && clockTimeList.length && currentTime) {
     // 只要当前时间在任何一个时间区间内，则设为true
     isWithinRange = clockTimeList.some(item => {
+      console.log("============",item.clockInDate)
       if(item.clockInDate){
         return false;
       }
+      console.log("============",item.clockInType)
+
       let range=item.clockInPeriod;
       if(item.clockInType=='Off'){
         range=item.offWorkTime+"~"+item.offWorkPermitEndTime;
       }
+      console.log("============",range)
       return getIsWithinRange(currentTime, range);
     });
   }

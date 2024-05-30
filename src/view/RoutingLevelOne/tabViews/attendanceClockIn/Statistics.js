@@ -20,7 +20,6 @@ import {
   isBefore,
   startOfMonth,
   endOfMonth,
-  parseISO,
   startOfWeek,
   endOfWeek,
   addDays,
@@ -32,15 +31,12 @@ import {
   addMonths,
 } from 'date-fns';
 import {
-  getDateAreaClockStatistics,
-  getDayClockRecord,
   getStatPersonByDay,
   getStatPersonBySummary,
   getStatPersonCanlader,
 } from '../../../../request/api/attendanceClockIn';
 import { ActivityIndicator } from 'react-native-paper';
 import Storage from '../../../../Storage';
-import { el } from 'date-fns/locale';
 
 
 
@@ -403,6 +399,7 @@ const DailyStatistics = ({ }) => {
     console.log('用户信息', userInfoDetail.id)
     let userId = userInfoDetail.id
     const newRes = await getStatPersonByDay(date, userId)
+    setLoading(false);
     if (newRes.data.success) {
       console.log('输出：', newRes.data.data);
       setClockInfoList(newRes.data.data)
@@ -411,7 +408,7 @@ const DailyStatistics = ({ }) => {
     console.log(format(date, 'yyyy-MM'));
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
     console.log('1234456:====', res.data.data);
-    setLoading(false);
+   
 
     if (res.data.success) {
       let resData = res.data.data
@@ -950,7 +947,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
         </View>
       )}
 
-      <View style={{ height: 50 }}></View>
+      <View style={{ height: 180 }}></View>
     </ScrollView>
   );
 }
