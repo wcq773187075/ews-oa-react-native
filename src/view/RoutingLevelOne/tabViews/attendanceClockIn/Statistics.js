@@ -864,8 +864,8 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
             <View style={stylesMonthlyStatistics.clockCircle}>
               <View style={{ width: 240, height: 240 }}>
                 <RingChart
-                  normal={pageInfo.clockInStat.normalCount}
-                  abnormal={pageInfo.clockInStat.abnormalCount} type='次'></RingChart>
+                  normal={pageInfo.clockInStat.normalDate}
+                  abnormal={pageInfo.clockInStat.abnormalDate} type='天'></RingChart>
               </View>
             </View>
             {/* 底部统计 */}
