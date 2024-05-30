@@ -566,8 +566,11 @@ export default FormUse = forwardRef((props, ref) => {
               } else {
                 _attributes.toolTipcontent = res.data.data;
               }
-              // 这里和PC端的处理逻辑不一样，直接赋值，只需要新增页面展示，详情页不做逻辑
-              setTheFormData({...formData,[field.fieldDef.name]:_attributes.toolTipcontent})
+              // 这里和PC端的处理逻辑不一样，直接赋值，只需要新增页面展示
+              setTheFormData((pre)=>{
+                return {...pre,[field.fieldDef.name]:_attributes.toolTipcontent}
+              })
+              // setTheFormData({...formData,[field.fieldDef.name]:_attributes.toolTipcontent})
               field.fieldDef.attributes = JSON.stringify(_attributes);
 
             }
