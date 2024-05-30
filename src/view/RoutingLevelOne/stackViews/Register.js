@@ -62,13 +62,14 @@ const Register = ({navigation}) => {
 
         <ScrollView style={styles.container}>
       
-            <FormSelectItem type='text' require={true} label={"家长姓名"}   spliteLine={true} onChangeText={(text)=>{setUser({...user,username:text,name:text})}} placeholder={"请输入"} ></FormSelectItem>
+            <FormSelectItem type='text' require={true} label={"姓名"}   spliteLine={true} onChangeText={(text)=>{setUser({...user,username:text,name:text})}} placeholder={"请输入"} ></FormSelectItem>
 
             <FormSelectItem type='num' rightLabel={' '} require={true} label={"手机号"} spliteLine={true} onChangeText={(text)=>{setUser({...user,phone:text})}} placeholder={"请输入"}></FormSelectItem>
             <FormSelectItem type='text' require={true} label={"密码"} spliteLine={true} onChangeText={(text)=>{setUser({...user,password:text})}} placeholder={"大写+特殊字符+数字"}></FormSelectItem>
-            <FormSelectItem type='text' require={true} label={"学生姓名"} spliteLine={true} ></FormSelectItem>
-            <FormSelectItem type='text' require={false} label={"班级"} spliteLine={true}  ></FormSelectItem>
-            <FormSelectItem type='text' require={false} label={"与学生关系"} spliteLine={true}></FormSelectItem>
+            <FormSelectItem type='text' require={true} label={"姓名"} spliteLine={true} ></FormSelectItem>
+            <FormSelectItem type='text' require={false} label={"单位"} spliteLine={true}  ></FormSelectItem>
+            <FormSelectItem type='text' require={false} label={"地址"} spliteLine={true}></FormSelectItem>
+            <FormSelectItem type='text' require={false} label={"性别"} spliteLine={true}></FormSelectItem>
             {/* <FormSelectItem type='text' require={true} label={"职    位"}   spliteLine={true} onChangeText={(text)=>{setData({...data,position:text})}} placeholder={"请输入"} ></FormSelectItem> */}
            
         </ScrollView>
