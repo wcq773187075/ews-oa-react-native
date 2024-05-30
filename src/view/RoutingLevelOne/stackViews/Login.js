@@ -13,7 +13,7 @@
 // import RoutingLevelOneTabs from
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image, TouchableWithoutFeedback, Keyboard, Dimensions } from 'react-native';
 import axios from 'react-native-axios';
 import { BASE_URL, apiGet, apiPost } from '../../../request/http'
 import CryptoJS from "crypto-js"
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         bottom: 10,
         zIndex: 1,
-        width: '100%',
+        width: Dimensions.get('screen').width,
     },
     copyRight: {
         display: 'flex',
