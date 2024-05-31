@@ -169,6 +169,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         taskId: item.taskId,
         category: item.category,
         title: item.itemTitle,
+        pageType:'detail',
         backPath: 'AttendanceManagementApproved',
         showBtns: ['refuse', 'agree','revoke','urging']
       })
