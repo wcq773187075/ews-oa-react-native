@@ -206,6 +206,7 @@ const toHandleClock = async (clockInfo) => {
  */
 import Geolocation from '@react-native-community/geolocation';
 import DeviceInfo from 'react-native-device-info';
+import Storage from '../../../../../Storage';
 const getPosition = async () => {
   // // 获取经纬度
   let location = {
@@ -331,6 +332,15 @@ return false;
 }
 
 export const autoClock = async (fn) => {
+  const key='clockInTime';
+  const preTime=await Storage.get(key);
+  const now =new Date().getTime();
+  if(preTime&&now-preTime<1000*5){
+    return false;
+  }
+
+  Storage.set(key,now);
+
   console.log('执行了打卡');
   const clockInfo = await getAttendanceInfo();
   // 先判断是否可以打卡

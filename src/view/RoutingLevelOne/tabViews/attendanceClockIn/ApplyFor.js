@@ -16,7 +16,7 @@ import {
 export default function ClockIn({navigation}) {
   const [workCard, setWorkCard] = useState([]);
   const getList = async () => {
-    const dictValueList = await findCategoryByGroupCode('rs');
+    const dictValueList = await findCategoryByGroupCode('kq');
     if (dictValueList.data.success) {
       const requestList = dictValueList.data.data.map(item=>{
         return item.groupCode
