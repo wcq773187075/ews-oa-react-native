@@ -108,7 +108,7 @@ export default Api = {
         readOne: apiPre + 'message/notice/readOne/',
         // 首页展示前两条
         twoList: apiPre + 'message/notice/top?size=2',
-        status: '/flow/processInstance/judgeTaskNeedApproval/',
+        status: 'flow/processInstance/judgeTaskNeedApproval/',
         bind: apiPre+'user/mobile/bind/jpush/',
         bindDevice: apiPre+'user/mobile/bind/device',
         //设备解绑

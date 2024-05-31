@@ -207,10 +207,11 @@ const AuditNoticeList = ({ route, navigation }) => {
 
 
                         }} ></Button></View>}
-
+                        {it.approvalStatus == 0 && <View style={styles.btnView}><Button text="已退回" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        }
                         {it.approvalStatus == 2 && <View style={styles.btnView}><Button text="已同意" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
-                        {it.approvalStatus == 3 && <View style={styles.btnView}><Button text="已拒绝" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        {it.approvalStatus == 3 && <View style={styles.btnView}><Button text="已取消" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
                         {it.approvalStatus == 4 && <View style={styles.showDetail}>
                             <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{fontSize:15,color:'#9B9B9B'}}>查看详情</Text><Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
@@ -313,9 +314,15 @@ const AuditNoticeList = ({ route, navigation }) => {
     })
     const renderItem = ({ item }) => (
         <TouchableOpacity onPress={() => {
+            console.log(JSON.stringify(item));
+            if(item.data.approvalStatus == 3){
+                Toast.info('该条记录已被发起者取消');
+                return
+            }
             if(item.data.approvalStatus){
+                console.log('ur::',Api.message.status + item.data.taskId);
                 apiGet(Api.message.status + item.data.taskId).then(res => {
-                    console.log('===========================', res.data)
+                    console.log('===========================res.data', JSON.stringify(res.data))
                     if (res.data.success) {
                       navigation.navigate('ApplyInfo', {
                         id: item.data.processInstanceId,
