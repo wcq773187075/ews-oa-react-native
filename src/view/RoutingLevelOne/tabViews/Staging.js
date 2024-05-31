@@ -152,7 +152,7 @@ export default function Staging({ navigation }) {
     subtract: 'subtract'
   }
   return (
-    <SafeAreaView>
+    <SafeAreaView edges={['bottom']}>
       <ScrollView>
         <View style={styles.commonUseLBox}>
           <Text style={styles.commonUseTitle}>常用</Text>
