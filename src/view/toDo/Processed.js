@@ -10,6 +10,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import MyListView from '../component/MyListView';
 import { ToDoListSearchContext } from '../RoutingLevelOne/stackViews/ToDoList';
 
+
 const SendMe = ({ route, navigation }) => {
 
   const Item = ({ title }) => {
@@ -106,6 +107,16 @@ const SendMe = ({ route, navigation }) => {
 
   const getDict = async () => {
     const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
+    const filterType = await apiGet('flow/group/findAllCategory')
+        if(filterType.data.success){
+            dicts.flowType = filterType.data.data.map(item=>{
+              return {
+                name:item.title,
+                value:item.groupCode,
+                id:item.id
+              }
+            })
+        }
     setDictList(dicts);
   }
 
