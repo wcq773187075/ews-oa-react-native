@@ -1,4 +1,4 @@
-import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View, Image, NativeEventEmitter, NativeModules } from 'react-native'
+import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View, Image, NativeEventEmitter, NativeModules ,Linking,} from 'react-native'
 import React, { useEffect, useState } from 'react'
 import FormSelectItem from './FormSelectItem';
 import {
