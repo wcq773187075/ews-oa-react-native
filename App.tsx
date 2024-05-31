@@ -847,7 +847,7 @@ function App() {
                 <TouchableOpacity
                   onPress={() => {
                     let title = route.params.title;
-                    if (['请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
+                    if (['请假流程', '销假申请', '补卡申请', '出差申请', '外出申请', '加班申请'].includes(title)) {
                       navigation.navigate('AttendanceManagementTabs')
                     }
                     else if (title === '采购申请') {
