@@ -426,7 +426,10 @@ export default FormUse = forwardRef((props, ref) => {
                   return;
                 }
                 // 如果找到进行value的修改
-                optionsConfig[parentField.fieldDef.name].value = value;
+                if(!!optionsConfig[parentField.fieldDef.name]){
+                  // 如果找到进行value的修改
+                  optionsConfig[parentField.fieldDef.name].value = value;
+                }
                 // 获取有参数的下拉框的options
                 defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
 
