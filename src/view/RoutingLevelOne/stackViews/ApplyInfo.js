@@ -1038,25 +1038,7 @@ export default function ApplyInfo({navigation, route}) {
       </ScrollView>
       <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
         {/* <View style={styleSubmitButton.container}> */}
-        {/* 同意 */}
-        {(customBtnsVisible('agree') == true  && processDetail.canApproval) ? (
-          <TouchableOpacity
-            style={[styleSubmitButton.button]}
-            onPress={() => {
-              // 提交直接调接口
-              if (detail.instanceStatus == '0') {
-                debounceToAgree();
-              } else {
-                setModalRevokeVisible(false);
-                setModalCancelVisible(false);
-                setModalPassVisible(true);
-              }
-            }}>
-            <Text style={styleSubmitButton.buttonText}>
-              {detail.instanceStatus == '0' ? '提交' : '同意'}
-            </Text>
-          </TouchableOpacity>
-        ) : null}
+        
 
         {/* 拒绝 */}
         {(customBtnsVisible('refuse') == true && processDetail.canApproval) ? (
@@ -1081,6 +1063,26 @@ export default function ApplyInfo({navigation, route}) {
             </Text>
           </TouchableOpacity>
         ) : null} */}
+
+        {/* 同意 */}
+        {(customBtnsVisible('agree') == true  && processDetail.canApproval) ? (
+          <TouchableOpacity
+            style={[styleSubmitButton.button]}
+            onPress={() => {
+              // 提交直接调接口
+              if (detail.instanceStatus == '0') {
+                debounceToAgree();
+              } else {
+                setModalRevokeVisible(false);
+                setModalCancelVisible(false);
+                setModalPassVisible(true);
+              }
+            }}>
+            <Text style={styleSubmitButton.buttonText}>
+              {detail.instanceStatus == '0' ? '提交' : '同意'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         {/* 撤销 */}
         {customBtnsVisible('revoke') == true ? (
