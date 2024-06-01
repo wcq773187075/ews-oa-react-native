@@ -129,6 +129,11 @@ const ClockLocation = ({
       prompt: '下班打卡 正常',
       location: false
     },
+    clockComplete: {
+      //下班打卡成功
+      prompt: '今日已打卡完成，好好休息',
+      location: false
+    },
   };
 
   let currentStatus = status[type]; //今日休息是none，打卡完成是clockComplete，其余的两个需要自己判断,外加一个定位中
