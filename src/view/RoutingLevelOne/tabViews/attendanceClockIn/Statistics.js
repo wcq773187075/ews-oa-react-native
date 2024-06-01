@@ -170,13 +170,13 @@ function FlowProcess({ clockInfoList, selected }) {
 
     let clockTime = ""//设置的打卡时间
     let clockInType = ""//上下班
-    let clockResult = "正常"//迟到
+    let clockResult = ""//
     let clockInTime = ""//用户打卡的时间
     clockInTime = clockInfo.clockInDate
-    if (clockInfo.onWorkTime) {
+    if (clockInfo.clockInType=='On') {
       clockInType = "上班"
       clockTime = clockInfo.onWorkTime
-    } else if (clockInfo.offWorkTime) {
+    } else if (clockInfo.clockInType=='Off') {
       clockInType = "下班"
       clockTime = clockInfo.offWorkTime
     }
@@ -188,15 +188,21 @@ function FlowProcess({ clockInfoList, selected }) {
       clockResult = "缺卡"
     } else if (clockInfo.isOutOfRange) {
       clockResult = "范围外"
-    } else {
-      clockResult = "正常"
+    }else {
+      if(clockInfo.clockInDate){
+        clockResult = "正常"
+      }      
     }
+
 
     let newClockResult = ""
     if (clockResult == "缺卡") {
       newClockResult = ""
     } else {
-      newClockResult = "(" + format(clockInfo.clockInDate, "HH:mm") + ")"
+      if(clockInfo.clockInDate){
+        newClockResult = "(" + format(clockInfo.clockInDate, "HH:mm") + ")"
+      }
+      
     }
 
     // clockInfo.businessTripId = "111"
@@ -272,7 +278,27 @@ function FlowProcess({ clockInfoList, selected }) {
             </Text>
           </View>
         </View>)
-      } else {
+      } else if (clockResult == "") {
+        return (<View>
+          <View style={stylesFlowProcess.title}>
+            <Text style={[stylesFlowProcess.titleLeft,{color:"#999"}]}>
+              {clockTime}
+            </Text>
+            <Text style={[stylesFlowProcess.titleRight,{color:"#999"}]}>
+              {clockInType}
+            </Text>
+          </View>
+          <View
+            style={[
+              stylesFlowProcess.contain,
+              { borderLeftWidth: hasRightBorder ? 1 : 0 },
+            ]}>
+            <Text style={[stylesFlowProcess.containLeft, { color: '#888888' }]}>
+             
+            </Text>
+          </View>
+        </View>)
+      }else {
         return (<View>
           <View style={stylesFlowProcess.title}>
             <Text style={stylesFlowProcess.titleLeft}>
