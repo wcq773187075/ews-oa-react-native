@@ -320,7 +320,7 @@ function FlowProcess({ clockInfoList, selected }) {
               onPress={() => {
                 handleError(clockInfo);
               }}>
-              <Text style={[stylesFlowProcess.titleRight, { color: '#007AF6' }]}>
+              <Text style={[stylesFlowProcess.titleRight, { color: '#007AF6',fontSize:13,marginLeft:10 }]}>
                 处理异常
               </Text>
             </TouchableOpacity>
@@ -1085,8 +1085,8 @@ const styles = StyleSheet.create({
   },
   toTeamTitle: {
     color: '#000',
-    fontSize: 14,
-    marginLeft:10
+    fontSize: 16,
+    marginLeft:10,
   },
   toTeamTitleIcon: {
     fontFamily: 'iconfont',
@@ -1145,6 +1145,8 @@ const stylesDaily = StyleSheet.create({
   },
   headerText: {
     color: '#101010',
+    fontSize:16,
+    fontWeight:'600'
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
@@ -1164,17 +1166,20 @@ const stylesFlowProcess = StyleSheet.create({
     height: 20,
     display: 'flex',
     flexDirection: 'row',
+    marginBottom:5,
+    marginTop:5
   },
   titleLeft: {
     color: '#101010',
     width: 80,
     marginRight: 10,
-    fontSize: 14,
-    textAlign: 'center'
+    fontSize: 16,
+    textAlign: 'center',
+    fontWeight:'600'
   },
   titleRight: {
     color: '#101010',
-    fontSize: 14,
+    fontSize: 16,
   },
   tagBox: {
     backgroundColor: "#EBF5FF",
@@ -1194,14 +1199,15 @@ const stylesFlowProcess = StyleSheet.create({
     marginLeft: 40,
     display: 'flex',
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
+    alignItems:'flex-start',
     borderLeftWidth: 1,
     borderColor: '#E0E0E0',
     paddingLeft: 40,
     paddingTop: 4,
     paddingRight: 56,
   },
-  containLeft: { marginLeft: 19 },
+  containLeft: { marginLeft: 15,fontSize:13 },
 });
 
 const stylesMonthlyStatistics = StyleSheet.create({
