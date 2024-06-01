@@ -227,13 +227,14 @@ export default function AddressBook({navigation,route}) {
 
   return (
     <SafeAreaView edges={['bottom']} style={{flex:1}}>
-      <View style={styles.searchBox}>
+
         <SearchInput  onFocus={()=>{navigation.navigate('SelectPersonnelCommonSearch',{
             to:pageFrom,//返回到那里
             from:'SelectPersonnelCommon',//从哪里来
           })}}>
 
         </SearchInput>
+
         <View style={styles.crumbBox}>
           {
             crumbs ? crumbs.map((item, index) => {
@@ -245,8 +246,6 @@ export default function AddressBook({navigation,route}) {
           }
           <Text>通讯录</Text>
         </View>
-
-      </View>
       <ScrollView style={[styles.contentBox]}>
         {
           callData ? callData.map((item, index) => {
@@ -343,6 +342,7 @@ const styles = StyleSheet.create({
   crumbBox: {
     fontSize: 14,
     marginTop: 10,
+    marginBottom:10,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',

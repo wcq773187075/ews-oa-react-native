@@ -903,11 +903,11 @@ function App() {
             component={ReleaseActivity}
             options={{ title: '发布活动' }}
           />
-          <Stack.Screen
+          {/* <Stack.Screen
             name="SelectPersonnel"
             component={SelectPersonnel}
             options={{ title: '选择人员' }}
-          />
+          /> */}
           <Stack.Screen
             name="SelectLocation"
             component={SelectLocation}

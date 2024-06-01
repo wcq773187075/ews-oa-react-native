@@ -1115,23 +1115,30 @@ export default function ClockIn({ navigation }) {
                       item.clockInStatus = 'Missing'
                     }
                     return (
-                      <View key={index} style={[styles.bottomDetailItem,{paddingLeft:index % 2 == 0?20:0,paddingRight:index%2==0?0:20}]}>
+                      <View key={index} style={[styles.bottomDetailItem,{paddingLeft:index % 2 == 0&&(!item.isEarly&&!item.isLate&&!item.outRange)?10:0,paddingRight:index%2!=0&&(!item.isEarly&&!item.isLate&&!item.outRange)?10:0}]}>
                         <ClockStatusItem type={item.clockInStatus}></ClockStatusItem>
                         <Text
                           style={[
-                            { color: '#929292', paddingLeft: 5, width: 78 },
+                            { color: '#929292', paddingLeft: 2,paddingRight:2 },
                           ]}>
                           {item.clockInType == 'On' ? '上班' : '下班'}
                           {item.onWorkTime || item.offWorkTime}
                         </Text>
                         {
-                          item.isLate && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>迟</Text>
+                          item.isLate && <View style={{backgroundColor:'#FFF5EB',borderColor: '#FFF5EB', borderRadius: 2,marginLeft: 0,padding:1,paddingHorizontal:3,alignItems:"center",justifyContent:'center' }}>
+                          <Text style={{ color: '#FF7E01', fontSize: 12}}>迟到</Text>
+                          </View>
                         }
                         {
-                          item.isEarly && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>早</Text>
+                          item.isEarly &&<View style={{backgroundColor:'#FFF5EB',borderColor: '#FFF5EB', borderRadius: 2,marginLeft: 0,padding:1,paddingHorizontal:3,alignItems:"center",justifyContent:'center' }}>
+                             <Text style={{ color: '#FF7E01', fontSize: 12}}>早退</Text>
+                             </View>
                         }
                         {
-                          !item.isLate && !item.isEarly && item.isOutOfRange && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>外</Text>
+                          !item.isLate && !item.isEarly && item.isOutOfRange &&
+                          <View style={{backgroundColor:'#FFF5EB',borderColor: '#FFF5EB', borderRadius: 2,marginLeft: 0,padding:1,paddingHorizontal:3,alignItems:"center",justifyContent:'center' }}>
+                          <Text style={{ color: '#FF7E01', fontSize: 12}}>范围外</Text>
+                          </View>
                         }
                         {/* 中间横线 */}
                         {index % 2 == 0 && <View style={{ borderTopWidth: 1, width: 12, marginHorizontal: 5, borderTopColor: '#bbb' }}></View>}
