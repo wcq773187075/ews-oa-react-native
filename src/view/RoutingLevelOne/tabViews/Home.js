@@ -257,7 +257,7 @@ export default function Home({ navigation, route }) {
     if (connectStatus) {
       return;
     }
-    // connection = new WebSocket('wss://www.dyslyz.cn/message/mobile/' + userInfo.id)
+    // connection = new WebSocket('wss://oa.sxqsst.cn/message/mobile/' + userInfo.id)
     connection = new WebSocket('wss://ewsoadev.ewsoftware.cn/message/mobile/' + userInfo.id)
     connection.onopen = (event) => {
       // console.log(event)

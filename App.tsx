@@ -583,7 +583,7 @@ function App() {
               }
             }).fetch(
               'GET',
-              "https://oadev.ewsoftware.cn/app/app-release.apk", //apk下载地址
+              "https://oa.sxqsst.cn/app/app-release.apk", //apk下载地址
             ).progress({ interval: 250 }, (received, total) => {
               // setpercent(received / total)// 下载进度
             }).then(res => {
@@ -847,7 +847,7 @@ function App() {
                 <TouchableOpacity
                   onPress={() => {
                     let title = route.params.title;
-                    if (['请假流程', '销假申请', '补卡申请', '出差申请', '外出申请', '加班申请'].includes(title)) {
+                    if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请','请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
                       navigation.navigate('AttendanceManagementTabs')
                     }
                     else if (title === '采购申请') {
