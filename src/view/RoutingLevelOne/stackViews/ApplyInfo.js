@@ -650,7 +650,6 @@ export default function ApplyInfo({navigation, route}) {
   const handleInitiateAgain = async () => {
     const {id, category} = detail;
     const {itemTitleVisible, backPath, pageTitle} = processDetail.processVars;
-
     // 打开发起申请页面
     navigation.navigate('ApplyAdd', {
       id: id,
@@ -658,6 +657,7 @@ export default function ApplyInfo({navigation, route}) {
       title: pageTitle,
       itemTitleVisible: itemTitleVisible ? 'true' : 'false',
       backPath: backPath,
+      initiateAgain:'true'
     });
   };
   const debounceHandleInitiateAgain = debounce(handleInitiateAgain, 500);

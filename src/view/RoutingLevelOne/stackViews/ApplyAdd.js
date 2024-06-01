@@ -221,10 +221,22 @@ export default function ApplyAdd({navigation, route}) {
     }
 
     let form = DynamicComponentRef.current.returnForm();
+    // 如果再次发起的时候，清空id和formId
+    console.log('重新制空id',initiateAgain);
+
+    if(initiateAgain == 'true'){
+      form.fields.forEach(item=>{
+        item.id = undefined
+        item.version = undefined
+      })
+    }
+
+    // return false
 
     // 先调取formLink接口拿到formId
     let processFormId;
     toast.loading('数据加载中');
+    console.log('提交时的form表单',JSON.stringify(form));
     const formLinkData = await formLink(form);
     toast.hide();
     if (formLinkData.data.success) {
@@ -265,7 +277,7 @@ export default function ApplyAdd({navigation, route}) {
       defRecord: processDefRecord,
       urgencyDegree: dynamicComponentForm.urgencyDegree,
     };
-
+    console.log('请求参数',JSON.stringify(req));
     toast.loading('数据提交中');
     let res = await initiateProcess(req);
     toast.hide();
@@ -369,6 +381,8 @@ export default function ApplyAdd({navigation, route}) {
     });
   };
 
+  const [initiateAgain, setInitiateAgain] = useState('false');
+
   /**
    * 初始化页面，根据路由参数请求处理数据
    */
@@ -377,6 +391,8 @@ export default function ApplyAdd({navigation, route}) {
     let backPath = route.params.backPath || '-1';
     let category = route.params.category;
     let processDetailId = route.params.id;
+    setInitiateAgain(route.params.initiateAgain || 'false')
+    console.log('initiateAgain',initiateAgain);
 
     setPageState({
       ...pageState,
@@ -407,6 +423,7 @@ export default function ApplyAdd({navigation, route}) {
   }, [route.params]);
 
   useEffect(() => {
+    console.log(999999);
     // 页面初始化
     init();
   }, []);
