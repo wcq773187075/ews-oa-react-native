@@ -1115,7 +1115,7 @@ export default function ClockIn({ navigation }) {
                       item.clockInStatus = 'Missing'
                     }
                     return (
-                      <View key={index} style={[styles.bottomDetailItem,{paddingLeft:index % 2 == 0?25:0,paddingRight:index%2==0?0:25}]}>
+                      <View key={index} style={[styles.bottomDetailItem,{paddingLeft:index % 2 == 0?20:0,paddingRight:index%2==0?0:20}]}>
                         <ClockStatusItem type={item.clockInStatus}></ClockStatusItem>
                         <Text
                           style={[
@@ -1125,16 +1125,16 @@ export default function ClockIn({ navigation }) {
                           {item.onWorkTime || item.offWorkTime}
                         </Text>
                         {
-                          item.isLate && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>迟到</Text>
+                          item.isLate && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>迟</Text>
                         }
                         {
-                          item.isEarly && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>早退</Text>
+                          item.isEarly && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>早</Text>
                         }
                         {
-                          !item.isLate && !item.isEarly && item.isOutOfRange && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>范围外</Text>
+                          !item.isLate && !item.isEarly && item.isOutOfRange && <Text style={{ color: '#FF7E01', borderColor: '#FF7E01', marginLeft: 3, marginTop: -1, fontSize: 12, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 9 }}>外</Text>
                         }
                         {/* 中间横线 */}
-                        {index % 2 == 0 && <View style={{ borderTopWidth: 1, width: 12, marginHorizontal: 10, borderTopColor: '#bbb' }}></View>}
+                        {index % 2 == 0 && <View style={{ borderTopWidth: 1, width: 12, marginHorizontal: 5, borderTopColor: '#bbb' }}></View>}
                       </View>
                     );
                   })

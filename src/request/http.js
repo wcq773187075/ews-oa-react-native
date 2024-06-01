@@ -5,7 +5,7 @@ import Storage from '../Storage';
 export const BASE_URL = 'https://ewsoadev.ewsoftware.cn'
 
 //正式环境
-//  export const BASE_URL = 'https://slyz.ewsoftware.cn'
+//  export const BASE_URL = 'https://oa.sxqsst.cn'
 
 // 设置公共的请求头信息
 const headersConfig = {
