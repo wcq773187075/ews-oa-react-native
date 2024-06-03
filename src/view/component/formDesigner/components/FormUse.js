@@ -5,6 +5,7 @@ import {RuleOperator} from './formDefStore';
 import Toast from 'react-native-toast-hybrid';
 import {getDictValueList} from '../../../../request/api/dict';
 import {apiGet} from '../../../../request/http';
+import { useRoute } from '@react-navigation/native';
 const optionsConfigs= []
 
 // 动态组件
@@ -103,7 +104,24 @@ export default FormUse = forwardRef((props, ref) => {
         formDatas[field.fieldDef.name] = field.value;
       }
     });
-    setTheFormData({...formData, ...formDatas});
+    // setTheFormData({...formData, ...formDatas});
+    setTheFormData((pre)=> {
+      // 如果是从处理异常页面来的，则自动填充补卡的日期和时间
+    if (
+      route.params.type == 'handleExceptions' 
+    ) {
+      if(route.params.exceptionData.selected && route.params.exceptionData.workTime){
+        formDatas.replaceDate = route.params.exceptionData.selected
+        formDatas.workTime = route.params.exceptionData.workTime
+        formDatas.clockInRecordId = route.params.exceptionData.clockInRecordId
+        fields[0].value = route.params.exceptionData.selected
+        fields[2].value = route.params.exceptionData.clockInRecordId
+        fields[3].value = route.params.exceptionData.workTime
+        
+      }
+    }
+      return {...pre, ...formDatas}
+    })
   };
 
   //   渲染数据
@@ -111,6 +129,29 @@ export default FormUse = forwardRef((props, ref) => {
   useEffect(()=>{
     // console.log('最后渲染的数据',JSON.stringify(formConfig));
   },[formConfig])
+
+  const route = useRoute();
+  useEffect(() => {
+
+    // 如果是从处理异常页面来的，则自动填充补卡的日期和时间
+    // if (
+    //   route.params.type == 'handleExceptions' 
+    // ) {
+    //   console.log(' route.para7ms',JSON.stringify( route.params));
+    //   if(route.params.exceptionData.selected && route.params.exceptionData.clockTime){
+        
+    //     setTheFormData((pre)=>{
+    //       console.log(999);
+    //       return {...pre,
+    //         replaceDate:route.params.selected,
+    //         clockInRecordId:route.params.selected,
+    //         workTime:route.params.clockTime,
+    //       }
+    //     })
+        
+    //   }
+    // }
+  }, [route.params]);
 
  
   const handleFormFieldChange = (value, field) => {
@@ -164,7 +205,10 @@ export default FormUse = forwardRef((props, ref) => {
               } else {
                 _attributes.toolTipcontent = res.data.data;
               }
-              setTheFormData({...formData,[fieldDef.name]:_attributes.toolTipcontent})
+              // setTheFormData({...formData,[fieldDef.name]:_attributes.toolTipcontent})
+              setTheFormData((pre)=> {
+                return {...pre, [fieldDef.name]:_attributes.toolTipcontent}
+              })
 
               fieldDef.attributes = JSON.stringify(_attributes);
             } else if (fieldDef.fieldType.type === "Select") {
@@ -318,7 +362,10 @@ export default FormUse = forwardRef((props, ref) => {
     // 直接给表单赋值
     let keyName = field.fieldDef.name;//拿到该字段的键名
     let keyValue = formData[keyName]
-    setTheFormData({...formData,[key]:result[keyValue]})
+    // setTheFormData({...formData,[key]:result[keyValue]})
+    setTheFormData((pre)=> {
+      return {...pre, [key]:result[keyValue]}
+    })
     return result[keyValue];
   };
   // 根据每一项的唯一值，获取到这一项，包括分栏里的。
@@ -378,14 +425,20 @@ export default FormUse = forwardRef((props, ref) => {
             handleFormFieldChange(value, defItem);
             // 为了防止多次for循环仅执行最后一次的赋值
             formData[defItem.fieldDef.name] = value
-            setTheFormData({...formData, [defItem.fieldDef.name]:value});
+            // setTheFormData({...formData, [defItem.fieldDef.name]:value});
+            setTheFormData((pre)=> {
+              return {...pre, [defItem.fieldDef.name]:value}
+            })
 
           } else {
           if (defItem.value && !actionItm.value) {
 
             // 为了防止多次for循环仅执行最后一次的赋值
             formData[defItem.fieldDef.name] = value
-            setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
+            // setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
+            setTheFormData((pre)=> {
+              return {...pre, [defItem.fieldDef.name]:actionItm.value}
+            })
           }
             handleFormFieldChange(actionItm.value ?? '', defItem);
           }
@@ -889,8 +942,8 @@ const initFieldDefValue = (tree,formOperators)=>{
     <View>
       {/* <TouchableOpacity
         onPress={() => {
-          console.log(JSON.stringify(formConfig.fields));
-          // console.log(JSON.stringify(formData));
+          // console.log(JSON.stringify(formConfig.fields));
+          console.log(JSON.stringify(formData));
           // console.log(JSON.stringify(optionsConfigs));
         }}>
         <Text>打印</Text>

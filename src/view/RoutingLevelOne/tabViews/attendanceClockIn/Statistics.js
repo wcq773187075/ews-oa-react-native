@@ -150,7 +150,7 @@ function FlowProcess({ clockInfoList, selected }) {
       clockTime = data.offWorkTime
     }
 
-    console.log('data', selected)
+    console.log('data', data)
     navigation.navigate('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
@@ -158,7 +158,8 @@ function FlowProcess({ clockInfoList, selected }) {
       type: 'handleExceptions',
       exceptionData: {
         selected: selected, //当前选中的日期
-        clockTime: clockTime,
+        workTime: data.workTime,
+        clockInRecordId:data.id,
       },
     });
   };
