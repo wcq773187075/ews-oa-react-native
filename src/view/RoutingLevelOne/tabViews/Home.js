@@ -523,6 +523,7 @@ export default function Home({ navigation, route }) {
                       category: 'hdqj',
                       title: '待办详情',
                       backPath: 'News',
+                      pageType:'detail',
                       showBtns: ['refuse', 'agree']
                     })
                   }
