@@ -95,10 +95,17 @@ const TimeItem = ({ title, data, type }) => {
                     const numberToChinese = { '1': '一', '2': '二', '3': '三', '4': '四', '5': '五', '6': '六', '7': '日' };
                     let times = item.commuteTimeConfigs.map(e => e.workTime).join();
                     title = "工作日:"
-                    let days = item.days;
-                    detail = "周" + numberToChinese[item.days]
-                    if (days == '1,2,3,4,5') { detail = "周一至周五" }
-                    if (days == '1,2,3,4,5,6') { detail = "周一至周六" }
+                    let days = item.days.split(',').sort((a, b) => a - b).map(element => {
+                       return  "周" + numberToChinese[element]
+                    });
+                    detail=days.toString();
+                    
+
+                    // if (days == '1,2,3,4,5') { detail = "周一至周五" }
+                    // if (days == '1,2,3,4,5,6') { detail = "周一至周六" }
+
+
+
 
                     return <View key={index}><DetailItem titleStyle={styles.detailTitle} title={title} titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} titleMarginRight={1} detail={detail} style={styles.detail} ></DetailItem>
                         <DetailItem title="打卡时间:" titleStyle={styles.detailTitle} titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} titleMarginRight={1} detail={times} style={styles.detail}></DetailItem>

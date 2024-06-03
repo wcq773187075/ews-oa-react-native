@@ -654,14 +654,19 @@ export default function DutyClockIn({ navigation }) {
 
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
-    if (lonLat.longitude && lonLat.latitude) {
+
+    if (longitude && latitude) {
       const response = await axios.get(
-        `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=5313c99fd0b9720ff3b8233cadcaa017&radius=1000&extensions=all`,
-      );
-      if (response.data.status == 1) {
-        setCurrentLoaction(response.data.regeocode.formatted_address);
-      }
-    }
+        `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${longitude},'lat':${latitude},'ver':1}&type=geocode&tk=60440990046dd69dd05c565bb13d92c6`
+);
+// http://api.tianditu.gov.cn/geocoder?postStr={'lon':116.37304,'lat':39.92594,'ver':1}&type=geocode&tk=
+
+if (response.data.status == '0') {
+  setCurrentLoaction(response.data.result.formatted_address);
+}
+}
+
+return '异常地址';
   };
   /**
    * 获取当前位置经纬度
@@ -690,24 +695,9 @@ export default function DutyClockIn({ navigation }) {
     if (hasPermission) {
       await new Promise((resolve, reject) => {
         const geo_success = async info => {
-          const locationUrl = `https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=5313c99fd0b9720ff3b8233cadcaa017`;
-          const distanceLocation = await axios.get(locationUrl);
-          if (distanceLocation.data.locations) {
-            let locations = distanceLocation.data.locations.split(',');
-
-            if (locations.length == 2) {
-              console.log('获取到了经纬度22');
-              setLonLat({
-                longitude: locations[0],
-                latitude: locations[1],
-              });
-
-              location.longitude = locations[0];
-              location.latitude = locations[1];
-              // Alert.alert('提示',location.latitude+','+location.longitude)
-              resolve();
-            }
-          }
+          location.longitude = info.coords.longitude;
+          location.latitude = info.coords.latitude;
+          resolve();
         };
 
         const geo_error = error => {
