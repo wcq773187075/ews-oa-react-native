@@ -141,16 +141,16 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
      const list=['qjsq','xjsq','bksq','jbsq','ccsq','wcsq','zpxq']
 
     // console.log('字典查询',dicts)
-    const filterType = await apiGet('flow/group/findAllCategory')
+    const filterType = await apiGet('flow/group/findCategoryByGroupCode/kq')
         if(filterType.data.success){
-            let clockInType = filterType.data.data.map(item=>{
+          dicts['clockInType'] = filterType.data.data.map(item=>{
               return {
                 name:item.title,
                 value:item.groupCode,
                 id:item.id
               }
             })
-           dicts['clockInType']=clockInType.filter(e=>list.some(l=>l==e.value));
+          //  dicts['clockInType']=clockInType.filter(e=>list.some(l=>l==e.value));
 
         }
 
