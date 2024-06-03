@@ -154,7 +154,7 @@ export default function ApprovalProcess(props) {
                   {'\ue72d'}
                 </Text>
                 <Text style={stylesApprovalProcess.itemTopName}>{item.name}</Text>
-                {item.multiType ? (<Text style={stylesApprovalProcess.itemTopApprove}>{getDictLabel(
+                {item.multiType && item.showMultiStatus ? (<Text style={stylesApprovalProcess.itemTopApprove}>{getDictLabel(
                   item.multiType,
                   dictData.flowMultiTypeDict,
                   "name"
