@@ -222,9 +222,9 @@ export default function ApplyAdd({navigation, route}) {
 
     let form = DynamicComponentRef.current.returnForm();
     // 如果再次发起的时候，清空id和formId
-    console.log('重新制空id',initiateAgain);
-
     if(initiateAgain == 'true'){
+      form.id = undefined
+      form.version = undefined
       form.fields.forEach(item=>{
         item.id = undefined
         item.version = undefined
@@ -236,7 +236,8 @@ export default function ApplyAdd({navigation, route}) {
     // 先调取formLink接口拿到formId
     let processFormId;
     toast.loading('数据加载中');
-    console.log('提交时的form表单',JSON.stringify(form));
+    console.log('form',JSON.stringify(form));
+    // return false
     const formLinkData = await formLink(form);
     toast.hide();
     if (formLinkData.data.success) {
@@ -423,7 +424,6 @@ export default function ApplyAdd({navigation, route}) {
   }, [route.params]);
 
   useEffect(() => {
-    console.log(999999);
     // 页面初始化
     init();
   }, []);
