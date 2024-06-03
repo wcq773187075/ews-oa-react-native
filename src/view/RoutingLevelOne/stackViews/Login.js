@@ -212,7 +212,7 @@ export default function Login({ navigation }) {
                         <Text style={styles.copyRightName}>山东卓智软件股份有限公司</Text>
                     </View>
                     <View style={styles.recordBox}>
-                       <Text style={styles.record}>备案号:鲁ICP备2024078647号-2A</Text>
+                       <Text style={styles.record}>备案号:鲁ICP备19058909号-3A</Text>
                     </View>                   
                 </View>
 
