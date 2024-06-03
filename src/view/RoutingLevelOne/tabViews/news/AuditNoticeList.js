@@ -50,7 +50,7 @@ const AuditNoticeList = ({ route, navigation }) => {
         const [modalVisible, setModalVisible] = useState(false);
         const [inputValue, setInputValue] = useState('');
         let [approvalParams, setApprovalParams] = useState({});//审批时的请求参数
-        const [ApprovalModalStatus, setApprovalModalStatus] = useState('agree');
+        let [ApprovalModalStatus, setApprovalModalStatus] = useState('agree');
 
 
         // 点击同意和拒绝之前，要调用一个接口，判断是否可以在本页面直接审批（是否审批时有表单编辑功能）
@@ -199,6 +199,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                     <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
 
                         {it.approvalStatus == 1 && <View style={styles.btnView}><Button text="拒绝" onPress={() => {
+                            ApprovalModalStatus = 'refuse'
                             setApprovalModalStatus('refuse')
 
                             setInputValue('')
@@ -209,6 +210,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                         }
                         {it.approvalStatus == 1 && <View style={styles.btnView}><Button text="同意" style={styles.btn} bgColor='#EDF1F5' fColor='#007AF6' onPress={() => {
                             // setIt({ ...it, status: 5 })
+                            ApprovalModalStatus = 'agree'
                             setApprovalModalStatus('agree')
                             setInputValue('')
                             isCanApproval(it.data.processInstanceId,it.data.taskId);
