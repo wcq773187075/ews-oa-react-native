@@ -6,7 +6,7 @@ import Api from '../../../../request/api/Api';
 import BottomLine from '../../../component/BottomLine';
 import PickerItem from '../../../component/PickerItem';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
-import { apiPost } from '../../../../request/http';
+import { apiPost ,apiGet} from '../../../../request/http';
 import NoData from '../../../component/NoData';
 import MyListView from '../../../component/MyListView';
 import { AuditAttendanceSearchContext } from './AuditAttendance';
@@ -56,9 +56,9 @@ const AttendanceApproval = ({ route, navigation }) => {
                 <View style={styles.titleBox}>
                     <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
                     {/* <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text> */}
-                    <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
+                    {/* <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
                         <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{degreeTip}</Text>
-                    </View>
+                    </View> */}
                 </View>
                 <View style={styles.view}>
                     <Text numberOfLines={1} style={{ color: "#888" }} ellipsizeMode='tail'>事项类型：{getDictName(dictList['clockInType'], title.category)}</Text>
@@ -138,11 +138,24 @@ const AttendanceApproval = ({ route, navigation }) => {
 
     const getDict = async () => {
         const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
-        const list = ['qjsq', 'xiaojiasq', 'bksq', 'jbsq', 'ccsq', 'wcsq']
-
-        dicts['clockInType'] = dicts['flowType'].filter(e => list.some(l => l == e.value));
+         const list=['qjsq','xjsq','bksq','jbsq','ccsq','wcsq','zpxq']
+    
+        // console.log('字典查询',dicts)
+        const filterType = await apiGet('flow/group/findAllCategory')
+            if(filterType.data.success){
+                let clockInType = filterType.data.data.map(item=>{
+                  return {
+                    name:item.title,
+                    value:item.groupCode,
+                    id:item.id
+                  }
+                })
+               dicts['clockInType']=clockInType.filter(e=>list.some(l=>l==e.value));
+    
+            }
+    
         setDictList(dicts);
-    }
+      }
 
     useFocusEffect(
         React.useCallback(() => {
@@ -269,7 +282,7 @@ const styles = StyleSheet.create({
     item: {
         backgroundColor: 'white',
         padding: 20,
-        height: 120
+        height: 126
     },
     titleBox: {
         display: 'flex',
