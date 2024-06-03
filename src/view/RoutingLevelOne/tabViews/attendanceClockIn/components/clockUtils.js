@@ -190,7 +190,7 @@ const toHandleClock = async (clockInfo) => {
     Toast.error('获取位置失败，无法打卡');
     return false;
   }
-  const inRange= computedCanClock(clockInfo,location);
+  const inRange= await computedCanClock(clockInfo,location);
   if(!inRange){return isClockSuccess;}
  const address= await getLocationName(location.longitude,location.latitude);
  console.log("address",address)

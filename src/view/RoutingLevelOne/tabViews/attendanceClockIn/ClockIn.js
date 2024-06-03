@@ -112,26 +112,30 @@ const ClockLocation = ({
     },
     noRule:{
       prompt: '未配置考勤组',
+      color: '#000000',
       location: false
     },
     positioning: {
       // 定位中
-      prompt: '',
+      prompt: '定位中',
       location: false
     },
     upComplete: {
       // 上班打卡成功
       prompt: '上班打卡 正常',
+      color: '#000000',
       location: false,
     },
     downComplete: {
       //下班打卡成功
       prompt: '下班打卡 正常',
+      color: '#000000',
       location: false
     },
     clockComplete: {
       //下班打卡成功
       prompt: '今日已打卡完成，好好休息',
+      color: '#000000',
       location: false
     },
   };
@@ -185,7 +189,7 @@ const ClockLocation = ({
           ]}>
           <Text style={styles.locationIcon}>{'\ue6eb'}</Text>
         </View>
-        <Text style={[styles.locationText, { color: currentStatus.color }]}>
+        <Text style={[styles.locationText, { color: currentStatus.color}]} numberOfLines={1}  ellipsizeMode='head' >
           {/* 加班打卡不展示位置信息 */}
           {type == 'overtime' ? null : currentLoaction}
         </Text>
@@ -202,7 +206,7 @@ const ClockLocation = ({
         <View>
           <Text style={styles.locationIcon}></Text>
         </View>
-        <Text style={[styles.locationText]}></Text>
+        <Text ellipsizeMode='middle' style={[styles.locationText]}></Text>
       </View>
     </View>
   );
@@ -545,7 +549,7 @@ export default function ClockIn({ navigation }) {
   useEffect(() => {
     getLocationName();
     computedCanClock();
-  }, [lonLat]);
+  }, [lonLat.longitude]);
   // 当前的位置描述
   const [currentLoaction, setCurrentLoaction] = useState('');
 
@@ -811,14 +815,29 @@ export default function ClockIn({ navigation }) {
 
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
+    console.log(lonLat.longitude,lonLat.latitude)
     if (lonLat.longitude && lonLat.latitude) {
-      const response = await axios.get(
-        `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=5313c99fd0b9720ff3b8233cadcaa017&radius=1000&extensions=all`,
+      // const response = await axios.get(
+      //   `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=5313c99fd0b9720ff3b8233cadcaa017&radius=1000&extensions=all`,
+      // );
+
+      // http://api.tianditu.gov.cn/geocoder?postStr={'lon':116.37304,'lat':39.92594,'ver':1}&type=geocode&tk=
+
+      // if (response.data.status == 1) {
+      //   setCurrentLoaction(response.data.regeocode.formatted_address);
+      //   setLonLat({ ...lonLat, address: response.data.regeocode.formatted_address });
+      // }
+            const response = await axios.get(
+              `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${lonLat.longitude},'lat':${lonLat.latitude},'ver':1}&type=geocode&tk=60440990046dd69dd05c565bb13d92c6`
       );
-      if (response.data.status == 1) {
-        setCurrentLoaction(response.data.regeocode.formatted_address);
-        setLonLat({ ...lonLat, address: response.data.regeocode.formatted_address });
+
+      // http://api.tianditu.gov.cn/geocoder?postStr={'lon':116.37304,'lat':39.92594,'ver':1}&type=geocode&tk=
+
+      if (response.data.status == '0') {
+        setCurrentLoaction(response.data.result.formatted_address);
+        setLonLat({ ...lonLat, address: response.data.result.formatted_address });
       }
+      
     }
   };
   /**
@@ -837,23 +856,25 @@ export default function ClockIn({ navigation }) {
     if (hasPermission) {
       await new Promise((resolve, reject) => {
         const geo_success = async info => {
-          const locationUrl = `https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=5313c99fd0b9720ff3b8233cadcaa017`;
-          const distanceLocation = await axios.get(locationUrl);
-          if (distanceLocation.data.locations) {
-            let locations = distanceLocation.data.locations.split(',');
+          setLonLat({
+            longitude: info.coords.longitude,
+            latitude: info.coords.latitude,
+          });
 
-            if (locations.length == 2) {
-              setLonLat({
-                longitude: locations[0],
-                latitude: locations[1],
-              });
+          location.longitude = info.coords.longitude;
+          location.latitude = info.coords.latitude;
+          // Alert.alert('提示',location.latitude+','+location.longitude)
+          resolve();
 
-              location.longitude = locations[0];
-              location.latitude = locations[1];
-              // Alert.alert('提示',location.latitude+','+location.longitude)
-              resolve();
-            }
-          }
+          // const locationUrl = `https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=5313c99fd0b9720ff3b8233cadcaa017`;
+          // const distanceLocation = await axios.get(locationUrl);
+          // if (distanceLocation.data.locations) {
+          //   let locations = distanceLocation.data.locations.split(',');
+
+          //   if (locations.length == 2) {
+            
+          //   }
+          // }
         };
 
         const geo_error = error => {

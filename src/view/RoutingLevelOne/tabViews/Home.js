@@ -437,7 +437,7 @@ export default function Home({ navigation, route }) {
       // 获取待办状态
       getToDoList()
       // 自动上班打卡
-      autoClock({})
+      // autoClock({})
 
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
