@@ -52,7 +52,7 @@ export default function ApplyInfo({navigation, route}) {
   const [userId, setUserId] = useState('');
   //顶部模块信息
   const [dictList, setDictList] = useState([]);
-  const [detail, setDetail] = useState({initiatorName: ''});
+  const [detail, setDetail] = useState({initiatorName: '',instanceStatus:''});
   const [nameOne, setNameOne] = useState('');
   const [applyFlowData, setApplyFlowData] = useState([]);
   const [id, setId] = useState('');
@@ -101,12 +101,41 @@ export default function ApplyInfo({navigation, route}) {
             showBtns.includes(type) &&
             agreeStatus.includes(detail.instanceStatus) &&
             userId === detail.initiatorId;
-        } else if (detail.instanceStatus === '1') {
+        } 
+        const isInitiator =
+        currentStepInfo.assigneeId ===
+        detail.initiatorId;
+        if (isInitiator && detail.instanceStatus === "1") {
+          // 如果是审批人是发起人
+          // 1、先判断流程是否跳过发起人审批的节点
+          if (!!processDetail?.processVars?.skipNextIsInitiator) {
+            // 如果跳过。发起人自己不能审批
+            visible =
+              showBtns.includes(type) &&
+              agreeStatus.includes(detail.instanceStatus) &&
+              userId !== detail.initiatorId;
+          } else if (
+            !processDetail?.processVars?.skipNextIsInitiator
+          ) {
+            // 如果不跳过。发起人能审批
+            visible =
+              showBtns.includes(type) &&
+              agreeStatus.includes(detail.instanceStatus);
+          }
+        } else if (!isInitiator && detail.instanceStatus === "1") {
+          // 如果是审批人不是发起人
           visible =
             showBtns.includes(type) &&
             agreeStatus.includes(detail.instanceStatus) &&
             userId !== detail.initiatorId;
         }
+        
+        // else if (detail.instanceStatus === '1') {
+        //   visible =
+        //     showBtns.includes(type) &&
+        //     agreeStatus.includes(detail.instanceStatus) &&
+        //     userId !== detail.initiatorId;
+        // }
 
         break;
       case 'initiateAgain':
@@ -786,6 +815,35 @@ export default function ApplyInfo({navigation, route}) {
     });
   };
 
+  // 获取当前审批节点信息
+  const [currentStepInfo,setCurrentStepInfo] = useState({})
+  const getFlowRecord = async()=>{
+    apiGet(Api.todo.flowRecord+route.params.id).then(async res => {
+      if (res.data.success) {
+        if (res.data.data.length) {
+          setCurrentStepInfo(pre =>{return {...res.data.data[0]}})
+        } else {
+          setCurrentStepInfo(pre =>{return {
+            assigneeId: "",
+            taskName: "",
+            createTime: "",
+            finishTime: "",
+            assigneeName: "",
+            taskStatus: "",
+            comment: {
+              comment: "",
+              type: "",
+            },
+          }})
+
+        }
+      }else{
+        Toast.error(res.data.msg);
+      }
+    })
+     
+  }
+
   // 初始化页面
   const initPage = () => {
     // 请求详情接口
@@ -817,7 +875,8 @@ export default function ApplyInfo({navigation, route}) {
         if (info.departmentName) {
           initDept = info.departmentName;
         }
-        detail;
+        // detail;
+        // detail = info
         setDetail(old => {
           return info;
         });
@@ -834,6 +893,8 @@ export default function ApplyInfo({navigation, route}) {
       }
     });
     getFlowList(routeId);
+    // 获取当前审批节点信息
+    getFlowRecord()
   };
 
   //回显详情 -----------------------------------------------------------------

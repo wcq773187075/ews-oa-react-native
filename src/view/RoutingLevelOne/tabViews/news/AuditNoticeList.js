@@ -106,7 +106,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                     title: '待办详情',
                     pageType:'detail',
                     backPath: 'AuditNoticeList',
-                    showBtns:  ['refuse', 'agree','initiateAgain']
+                    showBtns:  ['refuse', 'agree','initiateAgain', 'revoke','urging',]
                   })
             }else{
                 // 同意直接通过，拒绝可以不写意见
@@ -336,6 +336,8 @@ const AuditNoticeList = ({ route, navigation }) => {
                 console.log('ur::',Api.message.status + item.data.taskId);
                 apiGet(Api.message.status + item.data.taskId).then(res => {
                     console.log('===========================res.data', JSON.stringify(res.data))
+                    console.log('item.data.processInstanceId',item.data.processInstanceId);
+                    console.log('item.data.taskId',item.data.taskId);
                     if (res.data.success) {
                       navigation.navigate('ApplyInfo', {
                         id: item.data.processInstanceId,
@@ -345,7 +347,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                         backPath: 'AuditNoticeList',
                         pageType:'detail',
                         // showBtns: res.data.data ? ['refuse', 'agree','initiateAgain'] : []
-                        showBtns:  ['refuse', 'agree','initiateAgain']
+                        showBtns:  ['refuse', 'agree','urging',, 'revoke','initiateAgain']
                       })
                     } else {
                       // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
