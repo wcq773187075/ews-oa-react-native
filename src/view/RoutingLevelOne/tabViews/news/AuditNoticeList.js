@@ -49,7 +49,7 @@ const AuditNoticeList = ({ route, navigation }) => {
 
         const [modalVisible, setModalVisible] = useState(false);
         const [inputValue, setInputValue] = useState('');
-        const [approvalParams, setApprovalParams] = useState({});//审批时的请求参数
+        let [approvalParams, setApprovalParams] = useState({});//审批时的请求参数
         const [ApprovalModalStatus, setApprovalModalStatus] = useState('agree');
 
 
@@ -109,20 +109,29 @@ const AuditNoticeList = ({ route, navigation }) => {
                     showBtns:  ['refuse', 'agree','initiateAgain']
                   })
             }else{
-                setApprovalParams({...params})
-                setModalVisible(true)
+                // 同意直接通过，拒绝可以不写意见
+                if(ApprovalModalStatus == 'agree'){
+                    approvalParams = {...params}
+                    setApprovalParams({...params})
+                    toApproval('')
+
+                }else{
+                    setApprovalParams({...params})
+                    setModalVisible(true)
+                }
+                
             }
 
         }
 
         const handleConfirm = () => {
             // 在这里处理确认逻辑，比如将输入的值发送到服务器或更新状态等
-            console.log('Confirmed:', inputValue);
-            if(!inputValue){
-                Toast.error('请输入审批意见！');
-                return;
+            // console.log('Confirmed:', inputValue);
+            // if(!inputValue){
+            //     Toast.error('请输入审批意见！');
+            //     return;
 
-            }
+            // }
             // setIt({...it,status:4});
             
             toApproval(inputValue)
@@ -213,10 +222,12 @@ const AuditNoticeList = ({ route, navigation }) => {
                         }
                         {it.approvalStatus == 3 && <View style={styles.btnView}><Button text="已取消" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
-                        {it.approvalStatus == 4 && <View style={styles.showDetail}>
+                        {it.approvalStatus == 4 && <View style={styles.btnView}><Button text="已拒绝" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        }
+                        {/* {it.approvalStatus == 4 && <View style={styles.showDetail}>
                             <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{fontSize:15,color:'#9B9B9B'}}>查看详情</Text><Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
                             </View>
-                        }
+                        } */}
                     </View>
                 
 
@@ -348,11 +359,11 @@ const AuditNoticeList = ({ route, navigation }) => {
     );
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-            <SearchInput onSubmitEditing={() => {
+            {/* <SearchInput onSubmitEditing={() => {
                 // toSearch();
             }}
                 // setQuery({...query,value:inputValue})
-                onChangeText={(inputValue) => { console.log(inputValue); toSearch(inputValue) }}></SearchInput>
+                onChangeText={(inputValue) => { console.log(inputValue); toSearch(inputValue) }}></SearchInput> */}
 
             {isInit&& <MyListView
                 style={styles.flatListBox}
