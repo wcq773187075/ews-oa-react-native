@@ -94,7 +94,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   }, {
       fieldName: 'category',
       operator: 'IN',
-      value: 'qjsq,xiaojiasq,bksq,jbsq,ccsq,wcsq'
+      value: 'qjsq,xjsq,bksq,jbsq,ccsq,wcsq'
   }])
 
 

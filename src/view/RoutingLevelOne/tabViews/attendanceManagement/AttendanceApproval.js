@@ -92,7 +92,7 @@ const AttendanceApproval = ({ route, navigation }) => {
     const [query, setQuery] = useState([{
         fieldName: 'category',
         operator: 'IN',
-        value: 'qjsq,xiaojiasq,bksq,jbsq,ccsq,wcsq'
+        value: 'qjsq,xjsq,bksq,jbsq,ccsq,wcsq'
     }, {
         fieldName: 'itemTitle',
         value: '',
