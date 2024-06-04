@@ -1141,6 +1141,21 @@ export default function ClockIn({ navigation }) {
                     if (item.isMissing) {
                       item.clockInStatus = 'Missing'
                     }
+                    let text="";
+                    let textColor="#FF7E01";
+                    let statusColor="#FFF5EB";
+
+                    let showText=false;
+                    if(item.isLate){text="迟到";statusColor="#FFF5EB";textColor="#FF7E01";showText=true;}
+                    if(item.isEarly){text="早退";statusColor="#FFF5EB";textColor="#FF7E01";showText=true;}
+                    if(!item.isLate && !item.isEarly && item.isOutOfRange){text="范围外";statusColor="#FFF5EB";textColor="#FF7E01";showText=true;}
+
+                    if(item.isOutside){text="外出";statusColor="#EBF5FF";textColor="#007AF6";showText=true;item.clockInStatus='Normal'}
+                    if(item.isOnBusiness){text="出差";statusColor="#EBF5FF";textColor="#007AF6";showText=true;item.clockInStatus='Normal'}
+                    if(item.isLeaved&&!item.isCancelLeaved){text="请假";statusColor="#EBF5FF";textColor="#007AF6";showText=true;item.clockInStatus='Normal'}
+                    
+
+
                     return (
                       <View key={index} style={[styles.bottomDetailItem,{paddingLeft:index % 2 == 0&&(!item.isEarly&&!item.isLate&&!item.outRange)?10:0,paddingRight:index%2!=0&&(!item.isEarly&&!item.isLate&&!item.outRange)?10:0}]}>
                         <ClockStatusItem type={item.clockInStatus}></ClockStatusItem>
@@ -1151,22 +1166,10 @@ export default function ClockIn({ navigation }) {
                           {item.clockInType == 'On' ? '上班' : '下班'}
                           {item.onWorkTime || item.offWorkTime}
                         </Text>
-                        {
-                          item.isLate && <View style={{backgroundColor:'#FFF5EB',borderColor: '#FFF5EB', borderRadius: 2,marginLeft: 0,padding:1,paddingHorizontal:3,alignItems:"center",justifyContent:'center' }}>
-                          <Text style={{ color: '#FF7E01', fontSize: 12}}>迟到</Text>
-                          </View>
-                        }
-                        {
-                          item.isEarly &&<View style={{backgroundColor:'#FFF5EB',borderColor: '#FFF5EB', borderRadius: 2,marginLeft: 0,padding:1,paddingHorizontal:3,alignItems:"center",justifyContent:'center' }}>
-                             <Text style={{ color: '#FF7E01', fontSize: 12}}>早退</Text>
-                             </View>
-                        }
-                        {
-                          !item.isLate && !item.isEarly && item.isOutOfRange &&
-                          <View style={{backgroundColor:'#FFF5EB',borderColor: '#FFF5EB', borderRadius: 2,marginLeft: 0,padding:1,paddingHorizontal:3,alignItems:"center",justifyContent:'center' }}>
-                          <Text style={{ color: '#FF7E01', fontSize: 12}}>范围外</Text>
-                          </View>
-                        }
+                      {showText&&<View style={{backgroundColor:statusColor,borderColor: statusColor, borderRadius: 2,marginLeft: 0,padding:1,paddingHorizontal:3,alignItems:"center",justifyContent:'center' }}>
+                          <Text style={{ color: textColor, fontSize: 12}}>{text}</Text>
+                          </View>}
+                        
                         {/* 中间横线 */}
                         {index % 2 == 0 && <View style={{ borderTopWidth: 1, width: 12, marginHorizontal: 5, borderTopColor: '#bbb' }}></View>}
                       </View>

@@ -1,13 +1,9 @@
 // 消息
 import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, Dimensions, Image, ScrollView } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
-import SpliteLine from '../../component/SpliteLine';
 import Api from '../../../request/api/Api';
 import { apiGet, apiPost } from '../../../request/http';
-import { format } from 'date-fns';
 import Toast, { useToast } from 'react-native-toast-hybrid';
-import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
-import MyListView from '../../component/MyListView';
 import AppContext from '../../component/AppContext';
 import JPush from 'jpush-react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -49,19 +45,22 @@ export default function News({ navigation, route }) {
     <ScrollView style={{ flex: 1 }}>
       {items.map(item => {
         return <TouchableOpacity key={item.title} onPress={() => {
-
+          console.log("9999999999xxx",noRead-item.noRead)
           setUnRead(item.type);
-          setNoRead(noRead - item.noRead);
-          apiGet(Api.message.unreadCount).then((res) => {
 
-            console.log("首页的未读消息", res.data.data)
-            if (res.data.success&&res.data.data!=undefined) {
-              setNoRead(res.data.data);
-              let num=parseInt(res.data.data)
-              JPush.setBadge({appBadge:num,badge:num});
-            }
+          console.log("9999999999xxx",noRead-item.noRead)
+          setNoRead(noRead - item.noRead);
+          // apiGet(Api.message.unreadCount).then((res) => {
+
+          //   console.log("未读消息", res.data.data)
+          //   if (res.data.success&&res.data.data!=undefined) {
+          //     setNoRead(res.data.data);
+          //     console.log("9999999999xxx111",noRead-item.noRead)
+          //     let num=parseInt(res.data.data)
+          //     JPush.setBadge({appBadge:num,badge:num});
+          //   }
       
-          });
+          // });
           if(!item.mobilePath){
             Toast.error("该消息暂不支持查看");
             return;

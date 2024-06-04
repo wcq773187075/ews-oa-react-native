@@ -24,7 +24,7 @@ const NewsNoticeView = ({ route, navigation,type }) => {
         <Text style={{textAlign:'center',fontSize:16,marginBottom:10,color:'#999',}}>{format(item.created,'MM-dd HH:mm')}</Text>
         <View style={{backgroundColor:'white', borderRadius:8,}}>
         <Image style={styles.image}
-        source={{uri:item.cover?item.cover:BASE_URL+'/tongzhi.jpg'}} />
+        source={{uri:item.cover?item.cover:'https://'+BASE_URL+'/tongzhi.jpg'}} />
         <Text style={{fontSize:16,padding:10,lineHeight:24}}>{item.title}</Text>
 
        <View style={styles.deptView} >

@@ -58,7 +58,6 @@ import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/a
 import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
 
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
-import SelectPersonnel from './src/view/RoutingLevelOne/stackViews/SelectPersonnel';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 
 

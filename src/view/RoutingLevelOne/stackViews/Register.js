@@ -18,7 +18,7 @@ const Register = ({navigation}) => {
         console.log(res)
         if(res.data.success&&res.data.data){
             console.log('3333')
-           const roles= res.data.data.filter(e=>e.nickname=='家长');
+           const roles= res.data.data.filter(e=>e.nickname=='游客');
            if(roles){
             console.log(roles)
             setRoleId(roles[0].id);
@@ -33,7 +33,7 @@ const Register = ({navigation}) => {
             { text: '确认', onPress: () => {
                 user.roleId=roleId;
                 data['user']=user;
-                data['position']='家长';
+                data['position']='游客';
                 // data['roleId']=roleId;
                 console.log(data)
                 apiPost(Api.my.register,data).then(res=>{
