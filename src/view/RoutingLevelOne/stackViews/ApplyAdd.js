@@ -288,7 +288,7 @@ export default function ApplyAdd({navigation, route}) {
         id: res.data.data.id,
         taskId: res.data.data.taskId,
         backPath: 'Home',
-        showBtns: ['refuse', 'agree', 'revoke', 'urging', 'initiateAgain'],
+        showBtns: ['refuse', 'agree', 'revoke'],
         pageType: 'detail',
       });
     } else {
