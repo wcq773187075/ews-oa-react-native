@@ -5,6 +5,7 @@ import { apiGet, apiPost } from '../../../request/http';
 import Api from '../../../request/api/Api';
 import Toast from 'react-native-toast-hybrid';
 import FormSelectItem from '../../component/FormSelectItem';
+import { da } from 'date-fns/locale';
 
 const Register = ({navigation}) => {
 
@@ -34,6 +35,7 @@ const Register = ({navigation}) => {
                 user.roleId=roleId;
                 data['user']=user;
                 data['position']='游客';
+                data['staffStatus']='service';
                 // data['roleId']=roleId;
                 console.log(data)
                 apiPost(Api.my.register,data).then(res=>{
