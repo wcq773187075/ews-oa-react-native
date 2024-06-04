@@ -266,6 +266,9 @@ export default function AddressBook({navigation,route}) {
                   {item.avatar?<Image source={{ uri: item.avatar }} style={{ width: 30, height: 30, borderRadius: 4 }} />:<View style={styles.surname}><Text style={{color:'white'}} >{getSurname(item.title)}</Text></View>}
                   </View>
                   <Text style={styles.nameBox}>{item.title}</Text>
+                  {item.staffStatus == 'quit'?(
+                    <Text style={{color:'red'}}>{'(已离职)'}</Text>
+                    ):null}
                 </TouchableOpacity>
               </View>
             }

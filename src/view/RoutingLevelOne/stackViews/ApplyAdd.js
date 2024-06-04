@@ -330,6 +330,7 @@ export default function ApplyAdd({navigation, route}) {
       ) {
         defRecord.selectUsers.push({
           id: user.id,
+          staffStatus:user.staffStatus,
           user: {
             name: user.title,
             id: user.id,

@@ -84,6 +84,9 @@ export default function SelectPersonnelCommonSearch({ navigation,route }) {
               <Surname name={item.name} type='last' width={30} height={30} avatarUrl={item.avatar}></Surname>
                 {/* <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(item.name)}</Text></View> */}
                 <Text style={styles.nameBox}>{item.name}</Text>
+                {item.staffStatus == 'quit'?(
+                <Text style={{color:'red'}}>{'(已离职)'}</Text>
+                ):null}
               </TouchableOpacity>
             </View>
           }) : ''
