@@ -33,7 +33,7 @@ export default function My({ navigation }) {
     const dictValueList = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
     let userInfoDetail = await Storage.get('userInfo')
     setUserName(userInfoDetail.name)
-    
+
     console.log('用户信息',userInfoDetail.id)
     let userId = userInfoDetail.id
     setId(userId)
@@ -81,24 +81,24 @@ export default function My({ navigation }) {
           // { title: '学位', detail: degree },
         ])
       }
-    })   
+    })
   }
 
-  //数据展示列表 
+  //数据展示列表
   const [detailListData, setDetailListData] = useState([])
 
   useFocusEffect(
-    React.useCallback(() => {
-      // 获取详情
-      getUserInfo()
-      // 返回一个清理函数，这里不需要所以返回空函数
-      return () => { };
-    }, [])
+      React.useCallback(() => {
+        // 获取详情
+        getUserInfo()
+        // 返回一个清理函数，这里不需要所以返回空函数
+        return () => { };
+      }, [])
   )
 
   // useFocusEffect(
   //   React.useCallback(() => {
-  //     getTags(userId)   
+  //     getTags(userId)
   //     // 返回一个清理函数，这里不需要所以返回空函数
   //     return () => { };
   //   }, [id]
@@ -118,7 +118,7 @@ export default function My({ navigation }) {
     Alert.alert('设备解绑','确定解绑当前设备吗？',[
       {
         text: '确定',
-        onPress: () => { 
+        onPress: () => {
           apiPost(Api.message.unbindDevice).then((res)=>{
             if(res.data.success){
               outLogin()
@@ -150,51 +150,51 @@ export default function My({ navigation }) {
     getUserInfo()
   }
   return (
-    <ScrollView style={styles.contentBody}>
-      <View style={styles.descTopBox}>
-        <View style={styles.nameBox}>
-          <View style={styles.leftNameBox}>
-            {/* <Text>{avatar}</Text> */}
-           <AvatarUpload  propUserInfo={propUserInfo} onToReUpdateInfo={toReUpdateInfo}></AvatarUpload>
-            {/* {avatar ?
+      <ScrollView style={styles.contentBody}>
+        <View style={styles.descTopBox}>
+          <View style={styles.nameBox}>
+            <View style={styles.leftNameBox}>
+              {/* <Text>{avatar}</Text> */}
+              <AvatarUpload  propUserInfo={propUserInfo} onToReUpdateInfo={toReUpdateInfo}></AvatarUpload>
+              {/* {avatar ?
               <View style={{ borderRadius: 10, overflow: 'hidden' }}><Image style={{ width: 45, height: 45, borderColor: '#000' }} source={{ uri: avatar }} /></View>
               : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>} */}
-            <Text style={styles.name}>{userName}</Text>
-          </View>
-          <View style={{display:'flex',flexDirection:'row'}}>
-            <TouchableOpacity onPress={() => { phoneUntie()}}>
-              <Text style={[styles.editButton,{borderColor:'#ff0000',color:'#ff0000',marginRight:15}]}>设备解绑</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => { toEditContact(id) }}>
-              <Text style={styles.editButton}>编辑资料</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-        <SpliteLine color='#eee'></SpliteLine>
-        <View style={styles.flagBox}>
-          {subject && <View style={styles.flagItem}>
-            <Text style={styles.flagIcon} >{'\ue855'}</Text>
-            <Text style={styles.flagTitle}>{subject}</Text>
-          </View>}
-          {position && <View style={styles.flagItem}>
-            <Text style={styles.flagIcon} >{'\ue855'}</Text>
-            <Text style={styles.flagTitle}>{position}</Text>
-          </View>}
-        </View>
-      </View>
-      <View style={styles.detailBox}>
-        {
-          detailListData && detailListData.map((item, index) => {
-            return <View style={styles.detailItemBox} key={index}>
-              <DetailItem title={item.title} detail={item.detail} titleSize={16} detailSize={16}></DetailItem>
+              <Text style={styles.name}>{userName}</Text>
             </View>
-          })
-        }
-      </View>
-      <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
-        <View style={styles.outLoginText}><Text style={{ color: 'white',fontSize:16 }} >退出登录</Text></View>
-      </TouchableOpacity>
-    </ScrollView>
+            <View style={{display:'flex',flexDirection:'row'}}>
+              <TouchableOpacity onPress={() => { phoneUntie()}}>
+                <Text style={[styles.editButton,{borderColor:'#ff0000',color:'#ff0000',marginRight:15}]}>设备解绑</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { toEditContact(id) }}>
+                <Text style={styles.editButton}>编辑资料</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <SpliteLine color='#eee'></SpliteLine>
+          <View style={styles.flagBox}>
+            {subject && <View style={styles.flagItem}>
+              <Text style={styles.flagIcon} >{'\ue855'}</Text>
+              <Text style={styles.flagTitle}>{subject}</Text>
+            </View>}
+            {position && <View style={styles.flagItem}>
+              <Text style={styles.flagIcon} >{'\ue855'}</Text>
+              <Text style={styles.flagTitle}>{position}</Text>
+            </View>}
+          </View>
+        </View>
+        <View style={styles.detailBox}>
+          {
+              detailListData && detailListData.map((item, index) => {
+                return <View style={styles.detailItemBox} key={index}>
+                  <DetailItem title={item.title} detail={item.detail} titleSize={16} detailSize={16}></DetailItem>
+                </View>
+              })
+          }
+        </View>
+        <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
+          <View style={styles.outLoginText}><Text style={{ color: 'white',fontSize:16 }} >退出登录</Text></View>
+        </TouchableOpacity>
+      </ScrollView>
   )
 }
 

@@ -50,9 +50,12 @@ import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/Clock
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor'; //申请
 import Statistics from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/Statistics'; //统计
 import StatisticsTeam from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/StatisticsTeam';
+import StatisticsSubordinate from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/StatisticsSubordinate';
+
 import ApplyAdd from './src/view/RoutingLevelOne/stackViews/ApplyAdd'; //请假申请
 import ClockDetails from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetails';//明细详情
 import ClockDetailsTeam from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetailsTeam';//团队明细详情
+import ClockDetailsSubordinate from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetailsSubordinate';
 // 考勤管理
 import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
 import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
@@ -186,19 +189,17 @@ function App() {
   }, []);
   
   useEffect(() => {
-    console.log("我是APPtsx")
     Storage.get('EWS_Token_RN').then(tokenValue => {
       let isLoggedIn = tokenValue ? true : false;
       Storage.get('userInfo').then(userInfo => {
         if (userInfo) {
           setIsLoggedIn(isLoggedIn);
           setIsLoading(false);
-        } else {       
+        } else {
           setIsLoading(false);
           setIsLoggedIn(false);
         }
       });
-
     });
   }, []);
 
@@ -351,23 +352,24 @@ function App() {
               ),
             }}
           />
-          <Tab.Screen
-            name="My"
-            component={My}
-            options={{
-              title: '我的',
-              tabBarIcon: ({ focused }) => (
-                <Text
-                  style={{
-                    fontFamily: 'iconfont',
-                    fontSize: 23,
-                    color: focused ? '#007EFF' : '#ccc',
-                  }}>
-                  {'\ue72d'}
-                </Text>
-              ),
-            }}
-          />
+            <Tab.Screen
+                name="My"
+                component={My}
+                options={{
+                    title: '我的',
+                    tabBarIcon: ({ focused }) => (
+                        <Text
+                            style={{
+                                fontFamily: 'iconfont',
+                                fontSize: 23,
+                                color: focused ? '#007EFF' : '#ccc',
+                            }}>
+                            {'\ue72d'}
+                        </Text>
+                    ),
+                }}
+            />
+       
         </Tab.Navigator>
       </AppContext.Provider>
     );
@@ -747,11 +749,15 @@ function App() {
             component={StatisticsTeam}
             options={{ title: '团队考勤' }}
           />
-
+          <Stack.Screen
+            name="StatisticsSubordinate"
+            component={StatisticsSubordinate}
+            options={{ title: '统计' }}
+          />
           <Stack.Screen
             name="AattendanceClockInTabs"
             component={AattendanceClockInTabs}
-            options={{ title: '考勤打卡' }}            
+            options={{ title: '考勤打卡' }}
           />
           <Stack.Screen
             name="AssetPurchaseTabs"
@@ -880,6 +886,12 @@ function App() {
             component={ClockDetailsTeam}
             options={{ title: '明细详情' }}
           />
+          <Stack.Screen
+            name="ClockDetailsSubordinate"
+            component={ClockDetailsSubordinate}
+            options={{ title: '明细详情' }}
+          />
+          
           {/* 考勤管理 */}
           <Stack.Screen
             name="AttendanceManagementTabs"

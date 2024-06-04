@@ -1,5 +1,10 @@
 const apiPre = 'oa/';
 export default Api = {
+    // 设置
+    setting:{
+        ticket: '/framework/admin/user/ticket',//修改密码票据
+        updatePwd: '/framework/admin/user/resetPwd',
+    },
     // 公司新闻
     campusNews: {
         list: apiPre + 'news/list',

@@ -36,16 +36,21 @@ const formatListDate = (date) => {
 // 上下班打卡
 function DailyStatistics(props) {
   const navigation = useNavigation();
-  const [filterArea, setFilterArea] = useState('all');
+  const [filterArea, setFilterArea] = useState('');
   const [loading, setLoading] = useState(false)
+  const [list, setList] = useState([]);
+
+  useEffect(() => {
+    navigation.navigate(props.route.params.route.params.tabName);
+  }, [props.route.params.route.params.tabName]);
+
+  useEffect(() => {
+    setFilterArea(props.route.params.clockType)
+  }, [props.route.params.clockType]);
 
   useEffect(() => {
     fetchList()
   }, [filterArea])
-  const [list, setList] = useState([]);
-  useEffect(() => {
-    navigation.navigate(props.route.params.route.params.tabName);
-  }, [props.route.params.route.params.tabName]);
 
   /**
   *列表数据
@@ -53,33 +58,30 @@ function DailyStatistics(props) {
   const fetchList = async () => {
     setList([])
     setLoading(true)
-    let type = filterArea
-    if (!type) {
-      type = 'all'
+    if (filterArea) {
+
+
+      let type = filterArea
+      let searchDateOrRangeType = props.route.params.dateOrRangeType
+      let date = props.route.params.dateArea
+      console.log("searchDateOrRangeType:", searchDateOrRangeType)
+      console.log("date:", date)
+      let res;
+      if (searchDateOrRangeType == "date") {
+        res = await getStatTeamListByDay(date, type)
+        console.log('result111:-------', res.data.data)
+      } else {
+        res = await getStatTeamListDateRange(date, type)
+        console.log('result222:-------', res.data.data)
+      }
+      if (res.data.success) {
+        setList(res.data.data)
+      } else {
+        Toast.error(res.data.msg);
+      }
     }
 
-    let searchDateOrRangeType = props.route.params.dateOrRangeType
-    let date = props.route.params.dateArea
-    console.log("searchDateOrRangeType:", searchDateOrRangeType)
-    console.log("date:", date)
-    let res;
-    if (searchDateOrRangeType == "date") {
-      res = await getStatTeamListByDay(date, type)
-      console.log('result111:-------', res.data.data)
-      setList(res.data.data)
-    } else if (searchDateOrRangeType == "range") {
-      res = await getStatTeamListDateRange(date, type)
-      console.log('result222:-------', res.data.data)
-      setList(res.data.data)
-    }
 
-
-    // if (res.data.success) {
-    //   console.log('上下班打卡数据', JSON.stringify(res.data.data));
-    //   setList(res.data.data)
-    // } else {
-    //   Toast.error(res.data.msg);
-    // }
     setLoading(false)
   };
 
@@ -143,27 +145,30 @@ function DailyStatistics(props) {
           <View style={{}}>
             <OaPicker placeholder='请选择' items={DictOptions.clockTypeDict} onChangeText={text => {
               setFilterArea(text);
-            }}></OaPicker>
+            }} value={props.route.params.route.params.clockType}></OaPicker>
           </View>
         </View>
         {/* 底部列表 */}
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           {list.length ? list.map((item, index) => {
             return (
-              <View style={[stylesDaily.listItemTeam]} key={index}>
-                <View style={[stylesDaily.listItem]}>
-                  <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
-                  <View style={stylesDaily.nameBox}>
-                    <Text style={stylesDaily.name}>{item.name}</Text>
-                    <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+              // console.log('类型：', props.route.params.dateOrRangeType);
+              //  console.log('userId：', item.userId); 
+              //  console.log('日期：', props.route.params.dateArea) 
+              <TouchableOpacity onPress={() => { navigation.navigate('StatisticsSubordinate', { dateOrRangeType: props.route.params.dateOrRangeType, userId: item.userId, dateArea: props.route.params.dateArea,name:item.name }) }}>
+                <View style={[stylesDaily.listItemTeam]} key={index}>
+                  <View style={[stylesDaily.listItem]}>
+                    <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
+                    <View style={stylesDaily.nameBox}>
+                      <Text style={stylesDaily.name}>{item.name}</Text>
+                      <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+                    </View>
                   </View>
+                  <Text>
+                  {item.info !== '正常' && item.info !== '休息' ? (<View style={{ borderRadius: 4, backgroundColor: '#007af6', alignItems: 'center' }}></View>) : null}
+                  </Text>
                 </View>
-                <Text>
-                  {
-                    item.info == "正常" ? <Text style={{ color: '#007AF6' }}>{item.info}</Text> : <Text style={{ color: '#FF0404' }}> 异常{item.info}</Text>
-                  }
-                </Text>
-              </View>
+              </TouchableOpacity>
             )
           }) : <View
             style={{
@@ -186,7 +191,7 @@ function DailyStatistics(props) {
 // 假勤
 function WeeklyStatistics(props) {
   const navigation = useNavigation();
-  const [filterArea, setFilterArea] = useState('all');
+  const [filterArea, setFilterArea] = useState('');
   const [loading, setLoading] = useState(false)
   useEffect(() => {
     fetchList()
@@ -195,42 +200,37 @@ function WeeklyStatistics(props) {
   useEffect(() => {
     navigation.navigate(props.route.params.route.params.tabName);
   }, [props.route.params.route.params.tabName]);
-
+  useEffect(() => {
+    setFilterArea(props.route.params.jiaQinType)
+  }, [props.route.params.jiaQinType]);
   /**
   *列表数据
   */
   const fetchList = async () => {
     setLoading(true)
     setList([])
+    if (filterArea) {
+      let type = filterArea
+      // if (!type) {
+      //   type = 'all'
+      // }
 
-    let type = filterArea
-    if (!type) {
-      type = 'all'
+      let searchDateOrRangeType = props.route.params.dateOrRangeType
+      let date = props.route.params.dateArea
+      console.log("searchDateOrRangeType:", searchDateOrRangeType)
+      console.log("date:", date)
+      let res;
+      if (searchDateOrRangeType == "date") {
+        let newDate = date + "~" + date
+        res = await getStatTeamListApplyDateRange(newDate.replace(/\-/g, '.'), type)
+        console.log('result333:-------', res.data.data)
+        setList(res.data.data)
+      } else {
+        res = await getStatTeamListApplyDateRange(date, type)
+        console.log('result444:-------', res.data.data)
+        setList(res.data.data)
+      }
     }
-
-    let searchDateOrRangeType = props.route.params.dateOrRangeType
-    let date = props.route.params.dateArea
-    console.log("searchDateOrRangeType:", searchDateOrRangeType)
-    console.log("date:", date)
-    let res;
-    if (searchDateOrRangeType == "date") {
-      let newDate = date + "~" + date
-      res = await getStatTeamListApplyDateRange(newDate.replace(/\-/g, '.'), type)
-      console.log('result333:-------', res.data.data)
-      setList(res.data.data)
-    } else if (searchDateOrRangeType == "range") {
-      res = await getStatTeamListApplyDateRange(date, type)
-      console.log('result444:-------', res.data.data)
-      setList(res.data.data)
-    }
-
-    // const res = await getStatPersonApplyDateRange(date, userId, type)
-    // if (res.data.success) {
-    //   console.log('假勤数据', JSON.stringify(res.data.data));
-    //   setList(res.data.data ? res.data.data : [])
-    // } else {
-    //   Toast.error(res.data.msg);
-    // }
     setLoading(false)
 
   };
@@ -271,34 +271,28 @@ function WeeklyStatistics(props) {
           <View style={{}}>
             <OaPicker placeholder='请选择' items={DictOptions.personalApplyTypeict} onChangeText={text => {
               setFilterArea(text);
-            }}></OaPicker>
+            }} value={props.route.params.route.params.jiaQinType}></OaPicker>
           </View>
         </View>
         {/* 底部列表 */}
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           {/* 每一项 */}
-
-
-
           <View>
             {list.length ? (list.map((item, index) => {
               return (
-                // <View style={stylesDaily.listItem} key={index} >
-                //   <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: '#101010' }}>
-                //     {item.name}-{item.info}
-                //   </Text>
-                // </View>)
-
-                <View style={[stylesDaily.listItemTeam]} key={index}>
-                  <View style={[stylesDaily.listItem]}>
-                    <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
-                    <View style={stylesDaily.nameBox}>
-                      <Text style={stylesDaily.name}>{item.name}</Text>
-                      <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+                <TouchableOpacity onPress={() => { navigation.navigate('StatisticsSubordinate', { dateOrRangeType: props.route.params.dateOrRangeType, userId: item.userId, dateArea: props.route.params.dateArea,name:item.name }) }}>
+                  <View style={[stylesDaily.listItemTeam]} key={index}>
+                    <View style={[stylesDaily.listItem]}>
+                      <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
+                      <View style={stylesDaily.nameBox}>
+                        <Text style={stylesDaily.name}>{item.name}</Text>
+                        <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+                      </View>
                     </View>
+                    <Text>{item.info}</Text>
                   </View>
-                  <Text>{item.info}</Text>
-                </View>)
+                </TouchableOpacity>
+              )
 
 
 
@@ -319,7 +313,7 @@ function WeeklyStatistics(props) {
   );
 }
 
-function HomeMaterialTabs({ navigation, route, dateArea, dateOrRangeType }) {
+function HomeMaterialTabs({ navigation, route, dateArea, dateOrRangeType, clockType, jiaQinType }) {
   // useEffect(()=>{
   //   navigation.navigate(route.params.tabName)
   // },[route.params.tabName])
@@ -331,12 +325,12 @@ function HomeMaterialTabs({ navigation, route, dateArea, dateOrRangeType }) {
         tabBarInactiveTintColor: '#999',
       }}>
       <TopTab.Screen
-        initialParams={{ dateArea: dateArea, route, dateOrRangeType: dateOrRangeType }}
+        initialParams={{ dateArea: dateArea, route, dateOrRangeType: dateOrRangeType, clockType: clockType }}
         name="上下班打卡"
         component={DailyStatistics}
       />
       <TopTab.Screen
-        initialParams={{ dateArea: dateArea, route, dateOrRangeType: dateOrRangeType }}
+        initialParams={{ dateArea: dateArea, route, dateOrRangeType: dateOrRangeType, jiaQinType: jiaQinType }}
         name="假勤"
         component={WeeklyStatistics}
       />
@@ -346,6 +340,8 @@ function HomeMaterialTabs({ navigation, route, dateArea, dateOrRangeType }) {
 export default function ClockDetailsTeam({ navigation, route }) {
   const [dateArea, setDateArea] = useState('');
   const [dateOrRangeType, setDateOrRangeType] = useState('')
+  const [clockType, setClockType] = useState("all")
+  const [jiaQinType, setJiaQinType] = useState('all')
 
 
   /**
@@ -360,6 +356,8 @@ export default function ClockDetailsTeam({ navigation, route }) {
     if (route && route.params.dateArea && route.params.dateOrRangeType) {
       setDateArea(route.params.dateArea);
       setDateOrRangeType(route.params.dateOrRangeType)
+      setClockType(route.params.clockType);
+      setJiaQinType(route.params.jiaQinType);
       initPage();
     }
   }, []);
@@ -372,6 +370,8 @@ export default function ClockDetailsTeam({ navigation, route }) {
           <HomeMaterialTabs
             dateArea={dateArea}
             dateOrRangeType={dateOrRangeType}
+            clockType={clockType}
+            jiaQinType={jiaQinType}
             navigation={navigation}
             route={route}></HomeMaterialTabs>
         ) : null}

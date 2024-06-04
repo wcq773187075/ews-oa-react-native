@@ -1,0 +1,430 @@
+// 考勤打卡-明细详情
+import {
+  Text,
+  View,
+  Button,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Platform,
+} from 'react-native';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import React, { useState, useEffect } from 'react';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { Dimensions, StatusBar } from 'react-native';
+import { getDictValueList } from '../../../../request/api/dict';
+import { getAbnormalClockDetail, getApplyDetail, getOnDutyDetail } from '../../../../request/api/attendanceManagement';
+import Toast from 'react-native-toast-hybrid';
+import { parse, format } from 'date-fns';
+import { ActivityIndicator } from 'react-native-paper';
+import OaPicker from '../../../component/OaPicker';
+import { getStatPersonApplyDateRange, getStatPersonDateRange } from '../../../../request/api/attendanceClockIn';
+import Storage from '../../../../Storage';
+
+const statusBarHeight = StatusBar.currentHeight || 0;
+const screenHeight = Dimensions.get('window').height - statusBarHeight;
+const TopTab = createMaterialTopTabNavigator();
+
+// 格式化展示日期
+const formatListDate = (date) => {
+
+  const formattedDate = format(date, 'MM月dd日');
+  return formattedDate
+}
+
+// 上下班打卡
+function DailyStatistics(props) {
+  const navigation = useNavigation();
+  const [filterArea, setFilterArea] = useState('');
+  const [loading, setLoading] = useState(false)
+  const [list, setList] = useState([]);
+  useEffect(() => {
+    navigation.navigate(props.route.params.route.params.tabName);
+  }, [props.route.params.route.params.tabName]);
+
+  useEffect(() => {
+    setFilterArea(props.route.params.clockType)
+  }, [props.route.params.clockType]);
+
+  useEffect(() => {
+    fetchList()
+    // Toast.error(filterArea)
+  }, [filterArea])
+  /**
+  *列表数据
+  */
+  const fetchList = async () => {
+    setList([])
+    setLoading(true)
+    if (filterArea) {
+      let type = filterArea
+      // if (!type) {
+      //   type = 'all'
+      // }
+      console.log('筛选的type', type);
+      let date = props.route.params.dateArea
+      console.log('date1', date)
+      let userId = props.route.params.userId
+      const res = await getStatPersonDateRange(date, userId, type)
+      if (res.data.success) {
+        console.log('上下班打卡数据', JSON.stringify(res.data.data));
+        setList(res.data.data)
+      } else {
+        Toast.error(res.data.msg);
+      }
+    }
+    setLoading(false)
+  };
+
+  // 字典
+  const [DictOptions, setDictOptions] = useState({
+    clockTypeDict: [
+      {
+        label: '全部',
+        value: 'all',
+      },
+      {
+        label: '迟到',
+        value: 'late',
+      },
+      {
+        label: '早退',
+        value: 'early',
+      },
+      {
+        label: '缺卡',
+        value: 'missing',
+      },
+      {
+        label: '正常',
+        value: 'normal',
+      },
+      {
+        label: '范围外',
+        value: 'outOfRange',
+      },
+    ],
+  });
+
+  /**
+  *字典
+  */
+  const initDict = async () => {
+    const dictValueList = await getDictValueList(['clockType']);
+    dictValueList['clockType'].forEach(item => {
+      item.label = item.name
+    })
+    console.log('请求的字典', dictValueList['clockType']);
+
+    setDictOptions({
+      ...DictOptions,
+      clockTypeDict: dictValueList['clockType'],
+    });
+  };
+
+  // 跳转到补卡
+  const goReplaceCard = (data) => {
+    console.log(data)
+    navigation.navigate('ApplyAdd', {
+      category: 'bksq',
+      title: '补卡申请',
+      backPath: 'Home',
+      type: 'handleExceptions',
+      exceptionData: {
+        selected: data.date,//当前选中的日期
+      },
+    });
+  }
+
+  useEffect(() => {
+    initDict()
+    fetchList()
+  }, [])
+
+  return (
+    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
+      <View style={stylesDaily.container}>
+        {/* 头部筛选 */}
+        <View style={stylesDaily.top}>
+          <Text style={{ color: '#888888' }}>{props.route.params.dateArea}</Text>
+          <View style={{}}>
+            <OaPicker placeholder='请选择' items={DictOptions.clockTypeDict} onChangeText={text => {
+              setFilterArea(text);
+            }} value={props.route.params.route.params.clockType}></OaPicker>
+          </View>
+        </View>
+        {/* 底部列表 */}
+        {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
+          <View>
+            {list.length ? list.map(item => {
+              let customTextColor = "#101010"
+              if (item.info == '正常') {
+                customTextColor = "#101010"
+              } else if (item.info == '休息') {
+                customTextColor = "#101010"
+              } else {
+                customTextColor = "#ff1313"
+              }
+              return (<View style={stylesDaily.listItem} key={item.date}>
+                <Text style={{ color: '#101010', flex: 1 }} numberOfLines={1} ellipsizeMode='tail'>
+                  {formatListDate(item.date)}
+                  <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: customTextColor }}>-{item.info}</Text>
+                </Text>
+                <TouchableOpacity onPress={() => goReplaceCard(item)}>
+                  {item.info !== '正常' && item.info !== '休息' ? (<View style={{ borderRadius: 4, backgroundColor: '#007af6', alignItems: 'center' }}></View>) : null}
+                </TouchableOpacity>
+              </View>)
+            }) : <View
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: 20,
+              }}>
+              <Text style={{ fontSize: 16 }}>暂无数据</Text>
+            </View>}
+
+          </View>
+        </View>)}
+
+      </View>
+    </ScrollView>
+  );
+}
+
+// 假勤
+function WeeklyStatistics(props) {
+  const navigation = useNavigation();
+  const [filterArea, setFilterArea] = useState('');
+  const [loading, setLoading] = useState(false)
+  useEffect(() => {
+    fetchList()
+  }, [filterArea])
+  const [list, setList] = useState([]);
+  useEffect(() => {
+    navigation.navigate(props.route.params.route.params.tabName);
+  }, [props.route.params.route.params.tabName]);
+
+  useEffect(() => {
+    setFilterArea(props.route.params.jiaQinType)
+  }, [props.route.params.jiaQinType]);
+
+  /**
+  *列表数据
+  */
+  const fetchList = async () => {
+    setLoading(true)
+    setList([])
+    if (filterArea) {
+      let type = filterArea
+      // if (!type) {
+      //   type = 'all'
+      // }
+      console.log('filterArea--------',filterArea);
+      let date = props.route.params.dateArea
+      console.log('date2', date)
+      let userId = props.route.params.userId
+      const res = await getStatPersonApplyDateRange(date, userId, type)
+      if (res.data.success) {
+        console.log('假勤数据', JSON.stringify(res.data.data));
+        setList(res.data.data ? res.data.data : [])
+      } else {
+        Toast.error(res.data.msg);
+      }
+    }
+    setLoading(false)
+
+  };
+
+  // 字典
+  const [DictOptions, setDictOptions] = useState({
+    personalApplyTypeict: [
+    ],
+  });
+
+  /**
+  *字典
+  */
+  const initDict = async () => {
+    const dictValueList = await getDictValueList(['personalApplyType']);
+    console.log('假勤字典：--', dictValueList)
+    dictValueList['personalApplyType'].forEach(item => {
+      item.label = item.name
+    })
+
+    setDictOptions({
+      ...DictOptions,
+      personalApplyTypeict: dictValueList['personalApplyType'],
+    });
+  };
+
+
+  useEffect(() => {
+    initDict()
+    fetchList()
+  }, [])
+
+  return (
+    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
+      <View style={stylesDaily.container}>
+        {/* 头部筛选 */}
+        <View style={stylesDaily.top}>
+          <Text style={{ color: '#888888' }}>{props.route.params.dateArea}</Text>
+          <View style={{}}>
+            <OaPicker placeholder='请选择' items={DictOptions.personalApplyTypeict} onChangeText={text => {
+              setFilterArea(text);
+            }} value={props.route.params.route.params.jiaQinType}></OaPicker>            
+          </View>
+        </View>
+        {/* 底部列表 */}
+        {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
+          {/* 每一项 */}
+
+          <View>
+            {list.length ? (list.map(item => {
+              return (<View style={stylesDaily.listItem} key={item.date} ><Text numberOfLines={1} ellipsizeMode='tail' style={{ color: '#101010' }}>{formatListDate(item.date)}-{item.info}</Text></View>)
+            })) : <View
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: 20,
+              }}>
+              <Text style={{ fontSize: 16 }}>暂无数据</Text>
+            </View>}
+          </View>
+        </View>)}
+
+      </View>
+    </ScrollView>
+  );
+}
+
+function HomeMaterialTabs({ navigation, route, dateArea, clockType, jiaQinType,userId }) {
+  // useEffect(()=>{
+  //   navigation.navigate(route.params.tabName)
+  // },[route.params.tabName])
+  return (
+    <TopTab.Navigator
+      screenOptions={{
+        tabBarScrollEnabled: false,
+        tabBarActiveTintColor: '#007EFF',
+        tabBarInactiveTintColor: '#999',
+      }}>
+      <TopTab.Screen
+        initialParams={{ dateArea: dateArea, route, clockType: clockType,userId:userId }}
+        name="上下班打卡"
+        component={DailyStatistics}
+      />
+      <TopTab.Screen
+        initialParams={{ dateArea: dateArea, route, jiaQinType: jiaQinType,userId:userId }}
+        name="假勤"
+        component={WeeklyStatistics}
+      />
+    </TopTab.Navigator>
+  );
+}
+export default function ClockDetailsSubordinate({ navigation, route }) {
+  const [dateArea, setDateArea] = useState('');
+  const [userId,setUserId] = useState('')
+  const [clockType, setClockType] = useState("all")
+  const [jiaQinType, setJiaQinType] = useState('all')
+  /**
+   * 初始化页面
+   */
+  const initPage = () => {
+    // beOnDuty fakeAttendance clockIn
+  };
+
+  useEffect(() => {
+    console.log('路由参数', JSON.stringify(route));
+    setDateArea(route.params.dateArea);
+    setUserId(route.params.userId);
+    setClockType(route.params.clockType);
+    setJiaQinType(route.params.jiaQinType);
+    initPage();
+    navigation.setOptions( {title:`${route.params.name}的考勤明细`} )
+
+    // if (route && route.params.dateArea) {
+    //   setDateArea(route.params.dateArea);
+    //   initPage();
+    // }
+  }, []);
+  return (
+    <View>
+      {/* <ScrollView style={(flex = 1)}> */}
+
+      <View style={[styles.topControl, styles.bottomBox]}>
+        {dateArea ? (
+          <HomeMaterialTabs
+            dateArea={dateArea}
+            clockType={clockType}
+            jiaQinType={jiaQinType}
+            userId={userId}
+            navigation={navigation}
+            route={route}></HomeMaterialTabs>
+        ) : null}
+      </View>
+      {/* </ScrollView> */}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  topControl: {
+    // height: 195,
+    minHeight: screenHeight - 84,
+    backgroundColor: '#fff',
+    borderRadius: 5,
+    marginBottom: 10,
+  },
+  bottomBox: {
+    marginBottom: 30,
+  },
+});
+
+const stylesDaily = StyleSheet.create({
+  container: {
+    minHeight: 500,
+    marginTop: 10,
+    backgroundColor: 'white',
+  },
+  top: {
+    height: 48,
+    borderBottomColor: '#F5F5F5',
+    borderBottomWidth: 1,
+    borderColor: '#F5F5F5',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingLeft: 15,
+    paddingRight: 15,
+  },
+  listItem: {
+    height: 50,
+    borderBottomColor: '#F5F5F5',
+    borderBottomWidth: 1,
+    marginLeft: 26,
+    marginRight: 26,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  button: {
+    width: 54,
+    paddingVertical: 5,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    color: 'white',
+  },
+});
+
+const pickerSelectStyles = {
+  inputAndroid: {
+    color: '#888888', // 设置选中后文本颜色为黑色
+    fontSize: 15,
+    padding: 10,
+  },
+};

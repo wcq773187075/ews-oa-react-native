@@ -35,40 +35,45 @@ const formatListDate = (date) => {
 // 上下班打卡
 function DailyStatistics(props) {
   const navigation = useNavigation();
-  const [filterArea, setFilterArea] = useState('all');
+  const [filterArea, setFilterArea] = useState('');
   const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    fetchList()
-  }, [filterArea])
   const [list, setList] = useState([]);
   useEffect(() => {
     navigation.navigate(props.route.params.route.params.tabName);
   }, [props.route.params.route.params.tabName]);
 
+  useEffect(() => {
+    setFilterArea(props.route.params.clockType)
+  }, [props.route.params.clockType]);
+
+  useEffect(() => {
+    fetchList()
+    // Toast.error(filterArea)
+  }, [filterArea])
   /**
   *列表数据
   */
   const fetchList = async () => {
     setList([])
     setLoading(true)
-    let type = filterArea
-    if (!type) {
-      type = 'all'
-    }
-
-
-    let date = props.route.params.dateArea
-    console.log('date1', date)
-    let userInfoDetail = await Storage.get('userInfo')
-    console.log('用户信息', userInfoDetail.id)
-    let userId = userInfoDetail.id
-    const res = await getStatPersonDateRange(date, userId, type)
-    if (res.data.success) {
-      console.log('上下班打卡数据', JSON.stringify(res.data.data));
-      setList(res.data.data)
-    } else {
-      Toast.error(res.data.msg);
+    if (filterArea) {
+      let type = filterArea
+      // if (!type) {
+      //   type = 'all'
+      // }
+      console.log('筛选的type', type);
+      let date = props.route.params.dateArea
+      console.log('date1', date)
+      let userInfoDetail = await Storage.get('userInfo')
+      console.log('用户信息', userInfoDetail.id)
+      let userId = userInfoDetail.id
+      const res = await getStatPersonDateRange(date, userId, type)
+      if (res.data.success) {
+        console.log('上下班打卡数据', JSON.stringify(res.data.data));
+        setList(res.data.data)
+      } else {
+        Toast.error(res.data.msg);
+      }
     }
     setLoading(false)
   };
@@ -147,61 +152,28 @@ function DailyStatistics(props) {
           <View style={{}}>
             <OaPicker placeholder='请选择' items={DictOptions.clockTypeDict} onChangeText={text => {
               setFilterArea(text);
-            }}></OaPicker>
-            {/* <View
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}>
-              <RNPickerSelect
-                placeholder={{
-                  label: '请选择',
-                  value: null,
-                  color: '#ccc',
-                }}
-                value={filterArea}
-                showPicker={true}
-                doneText="确认"
-                placeholderTextColor={'#9EA0A4'}
-                onValueChange={text => {
-                  setFilterArea(text);
-                }}
-                items={DictOptions.clockTypeDict}
-                useNativeAndroidPickerStyle={false}
-                style={pickerSelectStyles}
-              />
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 18,
-                  color: '#888888',
-                }}>
-                {'\ue6e8'}
-              </Text>
-            </View> */}
+            }} value={props.route.params.route.params.clockType}></OaPicker>
           </View>
         </View>
         {/* 底部列表 */}
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           <View>
             {list.length ? list.map(item => {
-                let customTextColor ="#101010"
-                if(item.info == '正常'){
-                  customTextColor = "#101010"
-                }else if(item.info == '休息'){
-                  customTextColor = "#101010"
-                }else{
-                  customTextColor = "#ff1313"
-                }
+              let customTextColor = "#101010"
+              if (item.info == '正常') {
+                customTextColor = "#101010"
+              } else if (item.info == '休息') {
+                customTextColor = "#101010"
+              } else {
+                customTextColor = "#ff1313"
+              }
               return (<View style={stylesDaily.listItem} key={item.date}>
                 <Text style={{ color: '#101010', flex: 1 }} numberOfLines={1} ellipsizeMode='tail'>
                   {formatListDate(item.date)}
                   <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: customTextColor }}>-{item.info}</Text>
                 </Text>
                 <TouchableOpacity onPress={() => goReplaceCard(item)}>
-                  {item.info !== '正常'&&item.info !== '休息' ? (<View style={{ borderRadius: 4, backgroundColor: '#007af6', alignItems: 'center' }}><Text style={stylesDaily.button}>处理</Text></View>) : null}
+                  {item.info !== '正常' && item.info !== '休息' ? (<View style={{ borderRadius: 4, backgroundColor: '#007af6', alignItems: 'center' }}><Text style={stylesDaily.button}>处理</Text></View>) : null}
                 </TouchableOpacity>
               </View>)
             }) : <View
@@ -225,7 +197,7 @@ function DailyStatistics(props) {
 // 假勤
 function WeeklyStatistics(props) {
   const navigation = useNavigation();
-  const [filterArea, setFilterArea] = useState('all');
+  const [filterArea, setFilterArea] = useState('');
   const [loading, setLoading] = useState(false)
   useEffect(() => {
     fetchList()
@@ -235,28 +207,34 @@ function WeeklyStatistics(props) {
     navigation.navigate(props.route.params.route.params.tabName);
   }, [props.route.params.route.params.tabName]);
 
+  useEffect(() => {
+    setFilterArea(props.route.params.jiaQinType)
+  }, [props.route.params.jiaQinType]);
+
   /**
   *列表数据
   */
   const fetchList = async () => {
     setLoading(true)
     setList([])
-
-    let type = filterArea
-    if (!type) {
-      type = 'all'
-    }
-    let date = props.route.params.dateArea
-    console.log('date2', date)
-    let userInfoDetail = await Storage.get('userInfo')
-    console.log('用户信息', userInfoDetail.id)
-    let userId = userInfoDetail.id
-    const res = await getStatPersonApplyDateRange(date, userId, type)
-    if (res.data.success) {
-      console.log('假勤数据', JSON.stringify(res.data.data));
-      setList(res.data.data ? res.data.data : [])
-    } else {
-      Toast.error(res.data.msg);
+    if (filterArea) {
+      let type = filterArea
+      // if (!type) {
+      //   type = 'all'
+      // }
+      console.log('filterArea--------',filterArea);
+      let date = props.route.params.dateArea
+      console.log('date2', date)
+      let userInfoDetail = await Storage.get('userInfo')
+      console.log('用户信息', userInfoDetail.id)
+      let userId = userInfoDetail.id
+      const res = await getStatPersonApplyDateRange(date, userId, type)
+      if (res.data.success) {
+        console.log('假勤数据', JSON.stringify(res.data.data));
+        setList(res.data.data ? res.data.data : [])
+      } else {
+        Toast.error(res.data.msg);
+      }
     }
     setLoading(false)
 
@@ -273,6 +251,7 @@ function WeeklyStatistics(props) {
   */
   const initDict = async () => {
     const dictValueList = await getDictValueList(['personalApplyType']);
+    console.log('假勤字典：--', dictValueList)
     dictValueList['personalApplyType'].forEach(item => {
       item.label = item.name
     })
@@ -298,40 +277,7 @@ function WeeklyStatistics(props) {
           <View style={{}}>
             <OaPicker placeholder='请选择' items={DictOptions.personalApplyTypeict} onChangeText={text => {
               setFilterArea(text);
-            }}></OaPicker>
-            {/* <View
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}>
-              <RNPickerSelect
-                placeholder={{
-                  label: '请选择',
-                  value: null,
-                  color: '#ccc',
-                }}
-                value={filterArea}
-                showPicker={true}
-                doneText="确认"
-                placeholderTextColor={'#9EA0A4'}
-                onValueChange={text => {
-                  setFilterArea(text);
-                }}
-                items={DictOptions.personalApplyTypeict}
-                useNativeAndroidPickerStyle={false}
-                style={pickerSelectStyles}
-              />
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  fontSize: 18,
-                  color: '#888888',
-                }}>
-                {'\ue6e8'}
-              </Text>
-            </View> */}
+            }} value={props.route.params.route.params.jiaQinType}></OaPicker>            
           </View>
         </View>
         {/* 底部列表 */}
@@ -358,7 +304,7 @@ function WeeklyStatistics(props) {
   );
 }
 
-function HomeMaterialTabs({ navigation, route, dateArea }) {
+function HomeMaterialTabs({ navigation, route, dateArea, clockType, jiaQinType }) {
   // useEffect(()=>{
   //   navigation.navigate(route.params.tabName)
   // },[route.params.tabName])
@@ -370,12 +316,12 @@ function HomeMaterialTabs({ navigation, route, dateArea }) {
         tabBarInactiveTintColor: '#999',
       }}>
       <TopTab.Screen
-        initialParams={{ dateArea: dateArea, route }}
+        initialParams={{ dateArea: dateArea, route, clockType: clockType }}
         name="上下班打卡"
         component={DailyStatistics}
       />
       <TopTab.Screen
-        initialParams={{ dateArea: dateArea, route }}
+        initialParams={{ dateArea: dateArea, route, jiaQinType: jiaQinType }}
         name="假勤"
         component={WeeklyStatistics}
       />
@@ -384,7 +330,8 @@ function HomeMaterialTabs({ navigation, route, dateArea }) {
 }
 export default function ClockDetails({ navigation, route }) {
   const [dateArea, setDateArea] = useState('');
-
+  const [clockType, setClockType] = useState("all")
+  const [jiaQinType, setJiaQinType] = useState('all')
   /**
    * 初始化页面
    */
@@ -394,10 +341,16 @@ export default function ClockDetails({ navigation, route }) {
 
   useEffect(() => {
     console.log('路由参数', JSON.stringify(route));
-    if (route && route.params.dateArea) {
-      setDateArea(route.params.dateArea);
-      initPage();
-    }
+    setDateArea(route.params.dateArea);
+    setClockType(route.params.clockType);
+    setJiaQinType(route.params.jiaQinType);
+    initPage();
+
+
+    // if (route && route.params.dateArea) {
+    //   setDateArea(route.params.dateArea);
+    //   initPage();
+    // }
   }, []);
   return (
     <View>
@@ -407,6 +360,8 @@ export default function ClockDetails({ navigation, route }) {
         {dateArea ? (
           <HomeMaterialTabs
             dateArea={dateArea}
+            clockType={clockType}
+            jiaQinType={jiaQinType}
             navigation={navigation}
             route={route}></HomeMaterialTabs>
         ) : null}
