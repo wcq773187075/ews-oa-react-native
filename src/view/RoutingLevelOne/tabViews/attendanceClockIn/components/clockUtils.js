@@ -276,7 +276,7 @@ const getPosition = async () => {
     // console.log(lonLat.longitude,lonLat.latitude)
     if (longitude && latitude) {
             const response = await axios.get(
-              `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${longitude},'lat':${latitude},'ver':1}&type=geocode&tk=60440990046dd69dd05c565bb13d92c6`
+              `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${longitude},'lat':${latitude},'ver':1}&type=geocode&tk=e8d481b294471db88e37ed6f1b4812db`
       );
       // http://api.tianditu.gov.cn/geocoder?postStr={'lon':116.37304,'lat':39.92594,'ver':1}&type=geocode&tk=
 

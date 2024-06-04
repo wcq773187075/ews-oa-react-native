@@ -5,7 +5,7 @@ import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
-import { apiPost } from '../../../request/http';
+import { BASE_URL, apiPost } from '../../../request/http';
 import { autoClock } from './attendanceClockIn/components/clockUtils';
 import DeviceInfo from 'react-native-device-info';
 
@@ -258,7 +258,7 @@ export default function Home({ navigation, route }) {
       return;
     }
     // connection = new WebSocket('wss://oa.sxqsst.cn/message/mobile/' + userInfo.id)
-    connection = new WebSocket('wss://ewsoadev.ewsoftware.cn/message/mobile/' + userInfo.id)
+    connection = new WebSocket(`wss://${BASE_URL}/message/mobile/${userInfo.id}`)
     connection.onopen = (event) => {
       // console.log(event)
       // setConnectStatus(true)
@@ -437,7 +437,7 @@ export default function Home({ navigation, route }) {
       // 获取待办状态
       getToDoList()
       // 自动上班打卡
-      // autoClock({})
+      autoClock({})
 
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };

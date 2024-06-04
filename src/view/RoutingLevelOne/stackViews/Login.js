@@ -108,7 +108,7 @@ export default function Login({ navigation }) {
         // 在这里处理用户名密码验证等操作
         const res = await axios({
             method: 'POST',
-            url: `${BASE_URL}/${url}`,
+            url: `https://${BASE_URL}/${url}`,
             data,
             headers: headersConfig,
         });

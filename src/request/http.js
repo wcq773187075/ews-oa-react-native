@@ -2,10 +2,10 @@ import axios from 'react-native-axios';
 import Storage from '../Storage';
 
 // 将此处修改为真正的API服务器地址
-export const BASE_URL = 'https://ewsoadev.ewsoftware.cn'
+export const BASE_URL = 'ewsoadev.ewsoftware.cn'
 
 //正式环境
-//  export const BASE_URL = 'https://oa.sxqsst.cn'
+//  export const BASE_URL = 'oa.sxqsst.cn'
 
 // 设置公共的请求头信息
 const headersConfig = {
@@ -29,7 +29,7 @@ export const apiGet = async function (url, params) {
     setAuthHeader(await Storage.get('EWS_Token_RN'))
     return await axios({
       method: 'get',
-      url: `${BASE_URL}/${url}`,
+      url: `https://${BASE_URL}/${url}`,
       params,
       headers: headersConfig,
     });
@@ -53,7 +53,7 @@ export const apiPost = async function (url, data) {
     setAuthHeader(await Storage.get('EWS_Token_RN'))
     return await axios({
       method: 'post',
-      url: `${BASE_URL}/${url}`,
+      url: `https://${BASE_URL}/${url}`,
       data:data,
       headers: headersConfig,
     });
@@ -78,7 +78,7 @@ export const apiUpLoad = async function(formData) {
   try {
     return await axios({
       method: 'post',
-      url: `${BASE_URL}/framework/boot/file/upload`,
+      url: `https://${BASE_URL}/framework/boot/file/upload`,
       data:formData,
       headers: {
         'Content-Type': 'multipart/form-data',

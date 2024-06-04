@@ -7,9 +7,10 @@ import Api from '../../../../request/api/Api';
 import { getDictName,getDictValueList } from '../../../../request/api/dict';
 import HTML from 'react-native-render-html';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getPosition } from '../../../../request/api/position';
+
 import Toast from 'react-native-toast-hybrid';
 import Storage from '../../../../Storage';
+import { getPosition } from '../../../../request/api/position';
 
 const ActivityInfo =(props)=>{
   const [ifShow,setIfShow] = useState(false);

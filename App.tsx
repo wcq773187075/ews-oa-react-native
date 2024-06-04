@@ -136,7 +136,7 @@ import notifee, {
 } from '@notifee/react-native';
 import DeviceInfo from 'react-native-device-info';
 import RNFetchBlob from 'rn-fetch-blob';
-import { apiGet } from './src/request/http';
+import { apiGet, BASE_URL } from './src/request/http';
 import Api from './src/request/api/Api';
 import Toast from 'react-native-toast-hybrid';
 
@@ -583,7 +583,7 @@ function App() {
               }
             }).fetch(
               'GET',
-              "https://oa.sxqsst.cn/app/app-release.apk", //apk下载地址
+              `https://${BASE_URL}/app/app-release.apk`, //apk下载地址
             ).progress({ interval: 250 }, (received, total) => {
               // setpercent(received / total)// 下载进度
             }).then(res => {

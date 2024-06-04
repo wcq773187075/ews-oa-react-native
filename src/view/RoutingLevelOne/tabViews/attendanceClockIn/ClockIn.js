@@ -477,8 +477,8 @@ const ClockButton = ({
 
           {clockTimeList && clockTimeList.length > 0 ? (
             <View
-              style={{ display: 'flex', flexDirection: 'row', marginTop: 20 }}>
-              <Text>打卡时间 {realTime ? format(realTime, "HH:mm") : ''}</Text>
+              style={{ display: 'flex', flexDirection: 'row', marginTop: 20}}>
+              <Text style={{color:'#101010'}}>打卡时间 {realTime ? format(realTime, "HH:mm") : ''}</Text>
               <TouchableOpacity
                 onPress={() => {
                   if (currentType == 'inoutofrange') {
@@ -815,7 +815,7 @@ export default function ClockIn({ navigation }) {
 
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
-    console.log(lonLat.longitude,lonLat.latitude)
+    console.log("xxxx",lonLat.longitude+","+lonLat.latitude)
     if (lonLat.longitude && lonLat.latitude) {
       // const response = await axios.get(
       //   `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=5313c99fd0b9720ff3b8233cadcaa017&radius=1000&extensions=all`,
@@ -828,11 +828,12 @@ export default function ClockIn({ navigation }) {
       //   setLonLat({ ...lonLat, address: response.data.regeocode.formatted_address });
       // }
             const response = await axios.get(
-              `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${lonLat.longitude},'lat':${lonLat.latitude},'ver':1}&type=geocode&tk=60440990046dd69dd05c565bb13d92c6`
+              `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${lonLat.longitude},'lat':${lonLat.latitude},'ver':1}&type=geocode&tk=e8d481b294471db88e37ed6f1b4812db`
       );
 
       // http://api.tianditu.gov.cn/geocoder?postStr={'lon':116.37304,'lat':39.92594,'ver':1}&type=geocode&tk=
 
+      console.log("xxx",response.data)
       if (response.data.status == '0') {
         setCurrentLoaction(response.data.result.formatted_address);
         setLonLat({ ...lonLat, address: response.data.result.formatted_address });
@@ -1065,7 +1066,7 @@ export default function ClockIn({ navigation }) {
               </Text>
             </TouchableOpacity>
           </View>
-          <Text style={{ marginTop: 20 }}>
+          <Text style={{ marginTop: 20,color:'#101010'}}>
             打卡时间 {preClockStatus.clockTime.substring(0, 5)}
           </Text>
           {/* 展示图片 */}
