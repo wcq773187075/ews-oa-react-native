@@ -58,9 +58,6 @@ const SendMe = ({ route, navigation }) => {
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
           {/* <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text> */}
-          <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
-            <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{degreeTip}</Text>
-          </View>
         </View>
         <View style={styles.view}>
           <Text numberOfLines={1} style={{color:"#888"}} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>

@@ -100,6 +100,7 @@ export default function ApplyInfo({navigation, route}) {
             showBtns.includes(type) &&
             agreeStatus.includes(detail.instanceStatus) &&
             userId === detail.initiatorId;
+
         } 
         const isInitiator =
         currentStepInfo.assigneeId ===
@@ -128,6 +129,8 @@ export default function ApplyInfo({navigation, route}) {
             agreeStatus.includes(detail.instanceStatus) &&
             userId !== detail.initiatorId;
         }
+
+
         
         // else if (detail.instanceStatus === '1') {
         //   visible =
@@ -401,7 +404,6 @@ export default function ApplyInfo({navigation, route}) {
             });
           }
           newForm.fields = removeIdAndVersion(newForm.fields);
-          console.log(newForm, "newForm");
           // 先调取formLink接口拿到formId
           const formLinkData = await formLink(newForm);
           if (formLinkData.data.success) {
@@ -767,7 +769,6 @@ export default function ApplyInfo({navigation, route}) {
         const processFormId = processDetail.processFormId;
         if (processFormId) {
           const formInfoData = await dynamicFromInfo(undefined, processFormId);
-          console.log(548548,formInfoData.data.success == true);
           if (formInfoData.data.success) {
             setDynamicComponentData(formInfoData.data.data);
             setOriginDynamicComponentData(JSON.parse(
@@ -789,7 +790,6 @@ export default function ApplyInfo({navigation, route}) {
             }else{
               oneFormStatus = 'detail';
             }
-            console.log(111,pageType,detail.canEditSubmitForm,oneFormStatus);
  
             setPageTypeOne(oneFormStatus);
 
@@ -863,7 +863,6 @@ export default function ApplyInfo({navigation, route}) {
     let routeBackPath = route.params.backPath;
     // route.params.pageType = 'detail'
     let thePageType = route.params.pageType || 'add';
-    console.log('外边传的pageType',thePageType);
     // pageType = thePageType
     setPageType(thePageType);
 
