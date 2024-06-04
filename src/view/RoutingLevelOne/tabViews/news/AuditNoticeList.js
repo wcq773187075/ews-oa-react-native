@@ -106,7 +106,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                     title: '待办详情',
                     pageType:'detail',
                     backPath: 'AuditNoticeList',
-                    showBtns:  ['refuse', 'agree','initiateAgain', 'revoke','urging',]
+                    showBtns:  ['refuse', 'agree','revoke']
                   })
             }else{
                 // 同意直接通过，拒绝可以不写意见
@@ -225,6 +225,8 @@ const AuditNoticeList = ({ route, navigation }) => {
                         {it.approvalStatus == 3 && <View style={styles.btnView}><Button text="已取消" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
                         {it.approvalStatus == 4 && <View style={styles.btnView}><Button text="已拒绝" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        }
+                        {it.approvalStatus == 6 && <View style={styles.btnView}><Button text="已提交" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
                         {/* {it.approvalStatus == 4 && <View style={styles.showDetail}>
                             <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{fontSize:15,color:'#9B9B9B'}}>查看详情</Text><Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
@@ -346,8 +348,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                         title: '待办详情',
                         backPath: 'AuditNoticeList',
                         pageType:'detail',
-                        // showBtns: res.data.data ? ['refuse', 'agree','initiateAgain'] : []
-                        showBtns:  ['refuse', 'agree','urging',, 'revoke','initiateAgain']
+                        showBtns:  ['refuse', 'agree','revoke']
                       })
                     } else {
                       // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');

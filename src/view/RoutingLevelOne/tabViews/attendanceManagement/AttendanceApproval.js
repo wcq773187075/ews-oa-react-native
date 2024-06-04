@@ -207,9 +207,10 @@ const AttendanceApproval = ({ route, navigation }) => {
                     category: item.category,
                     title: item.itemTitle,
                     backPath: 'AuditAttendance',
-                    showBtns: ['refuse', 'agree', 'revoke', 'urging']
+                    showBtns: ['refuse', 'agree','revoke']
                 })
-            } else {
+            } 
+            else {
                 navigation.navigate('ApplyInfo', {
                     id: item.id,
                     taskId: item.taskId,

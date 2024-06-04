@@ -89,8 +89,7 @@ export default function ApplyInfo({navigation, route}) {
         const refuseStatus = ['1'];
         visible =
           showBtns.includes(type) &&
-          refuseStatus.includes(detail.instanceStatus) &&
-          userId !== detail.initiatorId;
+          refuseStatus.includes(detail.instanceStatus);
         break;
       case 'agree':
         // before-该规则弃用，只做记录使用：同意显示规则:showBtns必须有同意且状态必须是待审批且发起人不是当前登录用户
@@ -153,6 +152,18 @@ export default function ApplyInfo({navigation, route}) {
           showBtns.includes(type) &&
           revokeStatus.includes(detail.instanceStatus) &&
           userId === detail.initiatorId;
+          // 移动端独有的逻辑(如果不是从我发起的页面来的),判断当前流程状态是不是已退回，如果是，就展示出来
+          if(!showBtns.includes('myInitiated')){
+            if(detail.instanceStatus == '0'){
+              visible =
+              showBtns.includes(type) &&
+              revokeStatus.includes(detail.instanceStatus) &&
+              userId === detail.initiatorId;
+            }else{
+              visible = false
+            }
+          }
+          
         break;
       case 'urging':
         // 催办显示规则：showBtns必须有催办且状态必须是待审批（审批中）且发起人必须是当前登录用户
@@ -973,6 +984,13 @@ export default function ApplyInfo({navigation, route}) {
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
+        {/* <TouchableOpacity onPress={()=>{
+          console.log(customBtnsVisible('agree'));
+          console.log(processDetail.canApproval);
+        }}>
+        <Text>测试</Text>
+
+        </TouchableOpacity> */}
         <View>
           <View style={styles.topBox}>
             {detail.initiatorAvatar ? (

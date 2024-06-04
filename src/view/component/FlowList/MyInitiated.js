@@ -90,7 +90,7 @@ const MyInitiated = ({ navigation ,route}) => {
       category: typeCode,
       title: typeName,
       backPath: 'MyInitiated',
-      showBtns: ['refuse', 'agree', 'revoke', 'urging','initiateAgain']
+      showBtns: [ 'revoke', 'urging','initiateAgain','myInitiated']
     })
   };
   const renderItem = ({ item }) => (

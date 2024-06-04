@@ -524,7 +524,7 @@ export default function Home({ navigation, route }) {
                       title: '待办详情',
                       backPath: 'News',
                       pageType:'detail',
-                      showBtns: ['refuse', 'agree']
+                      showBtns: ['refuse', 'agree','revoke']
                     })
                   }
 
