@@ -453,17 +453,18 @@ const DailyStatistics = ({ routeParams }) => {
    * 初始化日统计
    */
   const initPage = async () => {
-    if (routeParams.dateArea) {
-      console.log('当前日期传入：', routeParams.dateArea);
-      setSelected(routeParams.dateArea)
-      await fetchDayStatic(routeParams.dateArea);
-    } else {
+    if(routeParams.dateOrRangeType =='date'){
+      if (routeParams.dateArea) {
+        console.log('当前日期传入11111：', routeParams.dateArea);
+        setSelected(routeParams.dateArea)
+        await fetchDayStatic(routeParams.dateArea);
+      }
+    }else{
       const currentDate = new Date();
       const formattedCurrentDate = format(currentDate, 'yyyy-MM-dd');
-      console.log('当前日期：', formattedCurrentDate);
+      console.log('当前日期日统计：', formattedCurrentDate);
       setSelected(formattedCurrentDate);
       await fetchDayStatic(formattedCurrentDate);
-
     }
   };
 
@@ -675,10 +676,19 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
 
 
   useEffect(() => {
+    // if (type == 'weekly') {
+    //   setShowMonth('2024.01.01~2024.01.07');
+    // } else if (type == 'monthly') {
+    //   setShowMonth('2024.01');
+    // }
     if (type == 'weekly') {
-      setShowMonth('2024.01.01~2024.01.07');
+      setShowMonth(getWeekDateArea(new Date()));
+      fetchDateAreaStatic(getWeekDateArea(new Date()).replace(/\-/g, '.'));
     } else if (type == 'monthly') {
-      setShowMonth('2024.01');
+      // setShowMonth(format(new Date(), 'yyyy.MM'));
+      let formattedDate = format(new Date(), 'yyyy.MM');
+      setShowMonth(formattedDate);
+      fetchDateAreaStatic(getMonthDateArea(formattedDate).replace(/\-/g, '.'));
     }
   }, [type]);
 
