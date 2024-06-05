@@ -46,8 +46,56 @@ export default function MyEdit({ navigation, route }) {
     getDict()
   }, [])
 
+  const validateToPhone = (value)=>{
+    let pass = true
+    if(value){
+      const reg1 = /^\d{3}-\d{7,8}|\d{4}-\d{7,8}$/
+      const reg2 = /(^(1[3-9])\d{9}$)/
+      if (reg1.test(value) || reg2.test(value)) {
+        pass = true
+    } else {
+        Toast.error('请输入有效的手机或座机号码')
+        pass = false
+
+    }
+    }
+    return pass
+  }
+  const validateToEmail = (value)=>{
+    let pass = true
+    if(value){
+      const reg = /(^[A-Za-z0-9\u4e00-\u9fa5]+@[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)+$)/
+
+      if (reg.test(value)) {
+        pass = true
+    } else {
+        Toast.error('请输入有效的邮箱地址')
+        pass = false
+
+    }
+    }
+    return pass
+  }
+  
+
   // 更新
   const updateEdit = () => {
+    let pass = true
+    // 1、手机号校验
+    if(form.user.phone){
+      pass = validateToPhone(form.user.phone)
+      if(!pass){
+        return
+      }
+    }
+    // 2、邮箱校验
+    if(form.user.email){
+      pass = validateToEmail(form.user.email)
+      if(!pass){
+        return
+      }
+    }
+
     apiPost(Api.my.myUpdate, form).then(res => {
       console.log('更新：', res)
       if (res.data.success) {
@@ -79,12 +127,15 @@ export default function MyEdit({ navigation, route }) {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView style={styles.contentBody}>
-        <NoEditLine label="姓名" content={form.user.name}></NoEditLine>
+        <EditPicker label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={dictWithLabel(dictList['sex'])} />
+        {/* <NoEditLine label="姓名" content={form.user.name}></NoEditLine> */}
         <EditInput label="手机号" content={form.user.phone} onChangeText={(text) => setForm({ ...form, user: { ...form.user, phone: text } })} placeholder="请输入" />
+        <EditInput label="地址" content={form.user.address} onChangeText={(text) => setForm({ ...form, user: { ...form.user, address: text } })} placeholder="请输入" />
+        <EditInput label="邮箱" content={form.user.email} onChangeText={(text) => setForm({ ...form, user: { ...form.user, email: text } })} placeholder="请输入" />
         {/* <EditPicker list={dictWithLabel(dictList['flowStatus'])} label="角色" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={sex} /> */}
         {/* <EditPicker label="部门" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择"  /> */}
         <NoEditLine label="部门" content={form.departmentName}></NoEditLine>
-        <NoEditLine label="职位" content={getDictName(dictList['position'], form.position)} ></NoEditLine>
+                {/* <NoEditLine label="职位" content={getDictName(dictList['position'], form.position)} ></NoEditLine> */}
         {/* <NoEditLine label="人员类型" content={getDictName(dictList['staffType'], form.staffType)} ></NoEditLine> */}
         {/* <EditPicker label="人员类型" content={form.staffType} onChangeText={(text) => setForm({ ...form, staffType: text })} placeholder="请选择" list={dictWithLabel(dictList['staffType'])} /> */}
         {/* <NoEditLine label="政治面貌" content={getDictName(dictList['politicalStatus'], form.politicalStatus)} ></NoEditLine>
@@ -92,7 +143,6 @@ export default function MyEdit({ navigation, route }) {
         <NoEditLine label="党务职位" content={getDictName(dictList['partyPosition'], form.partyPosition)}></NoEditLine> */}
         {/* <EditPicker label="政治面貌" content={form.politicalStatus} onChangeText={(text) => setForm({ ...form, politicalStatus: text })} placeholder="请选择" list={dictWithLabel(dictList['politicalStatus'])} /> */}
         {/* <EditInput label="籍贯" content={form.birthPlace} onChangeText={(text) => setForm({ ...form, birthPlace: text })} placeholder="请输入" /> */}
-        <EditPicker label="性别" content={form.sex} onChangeText={(text) => setForm({ ...form, sex: text })} placeholder="请选择" list={dictWithLabel(dictList['sex'])} />
         <View style={styles.pickItemBox}>
           <Text style={styles.pickTitle}>出生日期</Text>
           <MyDatePicker mode='date'  formatt='yyyy-MM-dd' placeholder="请选择" value={form.birthDate} showRightIcon={true}  isRightIconAndRow={true} onConfirm={(date) => {
@@ -103,6 +153,7 @@ export default function MyEdit({ navigation, route }) {
             })
           }} style={styles.pick} fontStyle={{ fontSize: 16, padding: 15,paddingLeft:0 }} />
         </View>
+        <EditInput label="毕业院校" content={form.graduationSchool} onChangeText={(text) => setForm({ ...form, graduationSchool: text })} placeholder="请输入" />
         <View style={{paddingHorizontal:20,backgroundColor:"white"}}><SpliteLine ></SpliteLine></View>
         {/* <EditInput label="身份证号" content={form.idCard} onChangeText={(text) => setForm({ ...form, idCard: text })} placeholder="请输入" />
         <EditPicker label="民族" content={form.nation} onChangeText={(text) => setForm({ ...form, nation: text })} placeholder="请选择" list={dictWithLabel(dictList['nation'])} />

@@ -57,25 +57,27 @@ export default function My({ navigation }) {
         let birthDate = userInfo.birthDate
         // let idCard = userInfo.idCard
         // let nation = getDictName(dictValueList['nation'], userInfo.nation)
-        // let graduationSchool = userInfo.graduationSchool
+        let graduationSchool = userInfo.graduationSchool
         // let major = userInfo.major
         // let education = userInfo.education
         // let degree = userInfo.degree
 
         setDetailListData([
+          { title: '性别', detail: sex },
           { title: '手机号', detail: phone },
-          { title: '角色', detail: userInfo.roleName },
+          { title: '地址', detail: userInfo.user.address },
+          { title: '邮箱', detail: userInfo.user.email },
+          // { title: '角色', detail: userInfo.roleName },
           { title: '部门', detail: userInfo.departmentName },
-          { title: '职位', detail: position },
+          // { title: '职位', detail: position },
           // { title: '人员类型', detail: staffType },
           // { title: '政治面貌', detail: politicalStatus },
           // ---------------
           // { title: '籍贯', detail: birthPlace },
-          { title: '性别', detail: sex },
           { title: '出生日期', detail: birthDate },
           // { title: '身份证号', detail: idCard },
           // { title: '民族', detail: nation },
-          // { title: '毕业院校', detail: graduationSchool },
+          { title: '毕业院校', detail: graduationSchool },
           // { title: '专业', detail: major },
           // { title: '学历', detail: education },
           // { title: '学位', detail: degree },
@@ -135,7 +137,7 @@ export default function My({ navigation }) {
   const [propAvatar,setPropAvatar]= useState('')
   const [propUserName,setPropUserName]= useState('')
   useEffect(()=>{
-      setPropAvatar(avatar)
+    setPropAvatar(avatar)
   },[avatar])
   useEffect(()=>{
     setPropUserName(userName)
@@ -159,27 +161,37 @@ export default function My({ navigation }) {
               {/* {avatar ?
               <View style={{ borderRadius: 10, overflow: 'hidden' }}><Image style={{ width: 45, height: 45, borderColor: '#000' }} source={{ uri: avatar }} /></View>
               : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>} */}
+              <View>
               <Text style={styles.name}>{userName}</Text>
+              <Text style={styles.companyPosition}>{userName}</Text>
+              </View>
+              
             </View>
-            <View style={{display:'flex',flexDirection:'row'}}>
-              <TouchableOpacity onPress={() => { phoneUntie()}}>
+            <View style={{display:'flex',height:40}}>
+              {/* <TouchableOpacity onPress={() => { phoneUntie()}}>
                 <Text style={[styles.editButton,{borderColor:'#ff0000',color:'#ff0000',marginRight:15}]}>设备解绑</Text>
-              </TouchableOpacity>
+              </TouchableOpacity> */}
               <TouchableOpacity onPress={() => { toEditContact(id) }}>
-                <Text style={styles.editButton}>编辑资料</Text>
+                <Text style={styles.editButton}>{'\ue704'}{' 编辑资料'}</Text>
               </TouchableOpacity>
             </View>
           </View>
-          <SpliteLine color='#eee'></SpliteLine>
+          <SpliteLine color='#efefef'></SpliteLine>
+          <View style={{height:1,backgroundColor:'#efefef'}}></View>
           <View style={styles.flagBox}>
-            {subject && <View style={styles.flagItem}>
+            {/* {subject && <View style={styles.flagItem}>
               <Text style={styles.flagIcon} >{'\ue855'}</Text>
               <Text style={styles.flagTitle}>{subject}</Text>
             </View>}
             {position && <View style={styles.flagItem}>
               <Text style={styles.flagIcon} >{'\ue855'}</Text>
               <Text style={styles.flagTitle}>{position}</Text>
-            </View>}
+            </View>} */}
+            <View style={{display:'flex',flexDirection:'row'}}>
+      <Image style={{height:20,width:20}} source={require('../../../assets/img/companyLeft.png')}></Image>
+      <Text style={{color:'#101010',marginLeft:10}}>山东卓智股份有限公司</Text>
+
+            </View>
           </View>
         </View>
         <View style={styles.detailBox}>
@@ -200,12 +212,13 @@ export default function My({ navigation }) {
 
 const styles = StyleSheet.create({
   contentBody: {
-
+    padding:10,
   },
   descTopBox: {
     backgroundColor: '#fff',
     paddingHorizontal: 15,
     flex:1,
+    borderRadius:4,
   },
   nameBox: {
     display: 'flex',
@@ -219,7 +232,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   surname: {
     width: 30,
@@ -239,16 +252,21 @@ const styles = StyleSheet.create({
     fontWeight:'bold',
     marginLeft: 10
   },
+  companyPosition: {
+    marginLeft: 10
+  },
   editButton: {
     width: 80,
-    height: 30,
-    lineHeight: 30,
+    height: 24,
+    lineHeight: 24,
     verticalAlign: 'middle',
     borderWidth: 1,
-    borderColor: '#007FFF',
-    color: '#007FFF',
+    borderColor: '#e6e6e6',
+    color: '#909090',
     textAlign: 'center',
-    borderRadius: 4
+    borderRadius: 4,
+    fontSize:12,
+    fontFamily: 'iconfont',
   },
   flagBox: {
     paddingHorizontal: 15,
@@ -257,7 +275,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    flexWrap: 'wrap'
+    height:40,
+        
   },
   flagItem: {
     paddingTop: 7,
@@ -279,7 +298,10 @@ const styles = StyleSheet.create({
     color: '#000'
   },
   detailBox: {
-    marginVertical: 15
+    marginVertical: 10,
+    borderRadius:4,
+    paddingHorizontal:10,
+    backgroundColor:'white'
   },
   detailItemBox: {
     backgroundColor: '#fff',

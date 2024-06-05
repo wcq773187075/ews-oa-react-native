@@ -20,6 +20,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import OaPicker from '../../../component/OaPicker';
 import { getStatPersonApplyDateRange, getStatPersonDateRange } from '../../../../request/api/attendanceClockIn';
 import Storage from '../../../../Storage';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
@@ -142,7 +143,7 @@ function DailyStatistics(props) {
   }, [])
 
   return (
-    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
+    <SafeAreaView style={{flex:1}}  edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
@@ -153,6 +154,7 @@ function DailyStatistics(props) {
             }} value={props.route.params.route.params.clockType}></OaPicker>
           </View>
         </View>
+        <ScrollView style={{flex:1}}>
         {/* 底部列表 */}
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           <View>
@@ -186,9 +188,9 @@ function DailyStatistics(props) {
 
           </View>
         </View>)}
-
+        </ScrollView>
       </View>
-    </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -265,7 +267,7 @@ function WeeklyStatistics(props) {
   }, [])
 
   return (
-    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
+    <SafeAreaView style={{flex:1}}  edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
@@ -276,6 +278,7 @@ function WeeklyStatistics(props) {
             }} value={props.route.params.route.params.jiaQinType}></OaPicker>            
           </View>
         </View>
+        <ScrollView style={{flex:1}}>
         {/* 底部列表 */}
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           {/* 每一项 */}
@@ -294,9 +297,9 @@ function WeeklyStatistics(props) {
             </View>}
           </View>
         </View>)}
-
+        </ScrollView>
       </View>
-    </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -385,8 +388,9 @@ const styles = StyleSheet.create({
 
 const stylesDaily = StyleSheet.create({
   container: {
-    minHeight: 500,
+    // minHeight: 500,
     marginTop: 10,
+    flex:1,
     backgroundColor: 'white',
   },
   top: {

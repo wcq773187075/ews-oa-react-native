@@ -274,7 +274,7 @@ function WeeklyStatistics(props) {
   }, [])
 
   return (
-    <View  edges={['bottom']}>
+    <SafeAreaView style={{flex:1}}  edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
@@ -285,7 +285,7 @@ function WeeklyStatistics(props) {
             }} value={props.route.params.route.params.jiaQinType}></OaPicker>            
           </View>
         </View>
-        <ScrollView style={{height:Dimensions.get('window').height-StatusBar.currentHeight-190}}>
+        <ScrollView style={{flex:1}}>
         {/* 底部列表 */}
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           {/* 每一项 */}
@@ -306,7 +306,7 @@ function WeeklyStatistics(props) {
         </View>)}
         </ScrollView>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -360,8 +360,6 @@ export default function ClockDetails({ navigation, route }) {
   }, []);
   return (
     <View>
-      {/* <ScrollView style={(flex = 1)}> */}
-
       <View style={[styles.topControl, styles.bottomBox]}>
         {dateArea ? (
           <HomeMaterialTabs
@@ -372,7 +370,6 @@ export default function ClockDetails({ navigation, route }) {
             route={route}></HomeMaterialTabs>
         ) : null}
       </View>
-      {/* </ScrollView> */}
     </View>
   );
 }
