@@ -144,7 +144,7 @@ function DailyStatistics(props) {
   }, [])
 
   return (
-    <View style={{ flex: 1 }} edges={['bottom']}>
+    <View  edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
@@ -273,7 +273,7 @@ function WeeklyStatistics(props) {
   }, [])
 
   return (
-    <View style={{ flex: 1 }} edges={['bottom']}>
+    <View  edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
