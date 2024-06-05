@@ -128,7 +128,7 @@ export default function Login({ navigation }) {
                 const checkResult = await apiGet(Api.message.checkDevice, { code: deviceCode, name: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync() });
                
                 if(checkResult.data.success){
-                    await Storage.set('userInfo', resData.userInfo)
+                    await Storage.set('userInfo',resData.userInfo)
                 }else{
                     Alert.alert("注意",checkResult.data.msg);
                     toHome = false;

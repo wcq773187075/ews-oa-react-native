@@ -42,6 +42,7 @@ export default function Home({ navigation, route }) {
     const userRes = await apiGet(Api.my.myUserInfo, {})
     if (userRes.data.success) {
       let resData = userRes.data.data
+      await Storage.set('userInfo',resData.userInfo);
       const deviceCode = DeviceInfo.getUniqueIdSync();
       console.log('resData.userInfo.deviceCode：', resData.userInfo.deviceCode);
       console.log('deviceCode:', deviceCode)
