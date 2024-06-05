@@ -76,7 +76,7 @@ import {
 /**
  * 打卡接口,返回是否打卡成功
  */
-const fetchClock = async (lonLat,clockInfo,address) => {
+const fetchClock = async (lonLat,clockInfo,address,mocked) => {
   if(!clockInfo || !lonLat){
     return false
   }
@@ -110,6 +110,8 @@ const fetchClock = async (lonLat,clockInfo,address) => {
         address: address,
         deviceName: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync(),
         auto: true,
+        mocked:mocked,
+        appVersion:DeviceInfo.getVersion()
       };
       console.log("params",params)
       const res = await ToClock(params);
@@ -186,6 +188,7 @@ const toHandleClock = async (clockInfo) => {
   // 获取最新的当前位置
   const location = await getPosition();
   // 如果拿不到位置则不能打卡
+  Toast.info(location.mocked);
   if (!location.longitude || !location.latitude) {
     Toast.error('获取位置失败，无法打卡');
     return false;
@@ -212,6 +215,7 @@ const getPosition = async () => {
   let location = {
     longitude: '',
     latitude: '',
+    mocked:null,
   };
   // 获取权限
   let hasPermission = true;
@@ -220,6 +224,7 @@ const getPosition = async () => {
   if (hasPermission) {
     await new Promise((resolve, reject) => {
       const geo_success = async info => {
+        Toast.info("模拟定位："+info.mocked);
         // const locationUrl = `https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=5313c99fd0b9720ff3b8233cadcaa017`;
         // const distanceLocation = await axios.get(locationUrl);
         // if (distanceLocation.data.locations) {
@@ -231,12 +236,14 @@ const getPosition = async () => {
         //     resolve();
         //   }
         // }
+        location.mocked=info.mocked;
         location.longitude = info.coords.longitude;
         location.latitude = info.coords.latitude;
         resolve();
       };
 
       const geo_error = error => {
+      
         console.log('获取经纬度失败--clockin', error);
           if(error.code==1){
             console.log("定位失败，请到系统设置中进行授权")
@@ -255,7 +262,7 @@ const getPosition = async () => {
         timeout: 15000,
         maximumAge: 15000,
         distanceFilter: 5,
-        enableHighAccuracy:true
+        // enableHighAccuracy:true
       });
     });
   }

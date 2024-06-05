@@ -20,6 +20,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import OaPicker from '../../../component/OaPicker';
 import { getStatPersonApplyDateRange, getStatPersonDateRange } from '../../../../request/api/attendanceClockIn';
 import Storage from '../../../../Storage';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
@@ -144,7 +145,7 @@ function DailyStatistics(props) {
   }, [])
 
   return (
-    <View  edges={['bottom']}>
+    <SafeAreaView style={{flex:1}}  edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
@@ -155,7 +156,7 @@ function DailyStatistics(props) {
             }} value={props.route.params.route.params.clockType}></OaPicker>
           </View>
         </View>
-        <ScrollView style={{height:Dimensions.get('window').height-StatusBar.currentHeight-190}}>
+        <ScrollView style={{flex:1}}>
           
         {/* 底部列表 */}
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
@@ -190,11 +191,11 @@ function DailyStatistics(props) {
 
           </View>
         </View>)}
-        {/* <View style={{height:800,borderWidth:3,marginBottom:200}}></View> */}
+       
         </ScrollView>
-
+        {/* <View style={{height:100,backgroundColor:'red'}}></View> */}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -393,6 +394,7 @@ const stylesDaily = StyleSheet.create({
   container: {
     // minHeight:Dimensions.get('window').height,
     marginTop: 10,
+    flex:1,
     backgroundColor: 'white',
   },
   top: {

@@ -544,7 +544,8 @@ export default function ClockIn({ navigation }) {
   const [lonLat, setLonLat] = useState({
     longitude: '',
     latitude: '',
-    address: ''
+    address: '',
+    mocked:null,
   });
   useEffect(() => {
     getLocationName();
@@ -558,6 +559,7 @@ export default function ClockIn({ navigation }) {
   // 是否可以打卡(在打卡范围内)
   const [isInRange, setIsInRange] = useState(false);
   useEffect(() => {
+    Toast.info("dd"+DeviceInfo.getVersion());
     Geolocation.requestAuthorization(
       () => { },
       error => {
@@ -584,6 +586,8 @@ export default function ClockIn({ navigation }) {
       address: lonLat.address,
       deviceName: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync(),
       auto: false,
+      mocked:lonLat.mocked,
+      appVersion:DeviceInfo.getVersion()
     };
     const res = await ToClock(params);
     toast.hide()
@@ -849,6 +853,7 @@ export default function ClockIn({ navigation }) {
     let location = {
       longitude: '',
       latitude: '',
+      mocked:null,
     };
     // 获取权限
     let hasPermission = true;
@@ -860,10 +865,12 @@ export default function ClockIn({ navigation }) {
           setLonLat({
             longitude: info.coords.longitude,
             latitude: info.coords.latitude,
+            mocked:info.mocked
           });
 
           location.longitude = info.coords.longitude;
           location.latitude = info.coords.latitude;
+          location.mocked=info.mocked;
           // Alert.alert('提示',location.latitude+','+location.longitude)
           resolve();
 
@@ -897,7 +904,7 @@ export default function ClockIn({ navigation }) {
           timeout: 15000,
           maximumAge: 15000,
           distanceFilter: 5,
-          enableHighAccuracy:true
+          // enableHighAccuracy:true
         });
       });
     }
@@ -1004,7 +1011,10 @@ export default function ClockIn({ navigation }) {
    * 重新定位
    */
   const repeatGetLoacation = async () => {
+    toast.loading('定位中');
     const data = await getPosition();
+    toast.hide();
+    // Toast.info("模拟定位："+data.mocked);
     if (data.longitude && data.latitude) {
       Toast.info('重新定位成功');
     } else {
@@ -1157,11 +1167,15 @@ export default function ClockIn({ navigation }) {
 
 
                     return (
-                      <View key={index} style={[styles.bottomDetailItem,{paddingLeft:index % 2 == 0&&(!item.isEarly&&!item.isLate&&!item.outRange)?10:0,paddingRight:index%2!=0&&(!item.isEarly&&!item.isLate&&!item.outRange)?10:0}]}>
+                      <View key={index} style={[styles.bottomDetailItem,
+                        
+                      {maxWidth:Dimensions.get('screen').width/2,
+                        marginLeft:index % 2 == 0&&(!item.isEarly&&!item.isLate&&!item.outRange)?20:0,
+                      marginRight:index%2!=0&&(!item.isEarly&&!item.isLate&&!item.outRange)?20:0}]}>
                         <ClockStatusItem type={item.clockInStatus}></ClockStatusItem>
                         <Text
                           style={[
-                            { color: '#929292', paddingLeft: 2,paddingRight:2 },
+                            { color: '#929292', width:74, paddingLeft: 2,paddingRight:2 },
                           ]}>
                           {item.clockInType == 'On' ? '上班' : '下班'}
                           {item.onWorkTime || item.offWorkTime}

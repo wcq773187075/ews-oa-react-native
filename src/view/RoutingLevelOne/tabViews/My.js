@@ -135,7 +135,7 @@ export default function My({ navigation }) {
   const [propAvatar,setPropAvatar]= useState('')
   const [propUserName,setPropUserName]= useState('')
   useEffect(()=>{
-    setPropAvatar(avatar)
+      setPropAvatar(avatar)
   },[avatar])
   useEffect(()=>{
     setPropUserName(userName)
