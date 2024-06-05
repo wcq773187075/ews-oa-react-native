@@ -43,6 +43,7 @@ export default function My({ navigation }) {
         let userInfo = res.data.data
         setPropUserInfo(userInfo)
         let position = getDictName(dictValueList['position'], userInfo.position)
+        setPosition(position)
         let staffType = getDictName(dictValueList['staffType'], userInfo.staffType)
         let politicalStatus = getDictName(dictValueList['politicalStatus'], userInfo.politicalStatus)
         let phone = userInfo['user'].phone
@@ -163,7 +164,7 @@ export default function My({ navigation }) {
               : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>} */}
               <View>
               <Text style={styles.name}>{userName}</Text>
-              <Text style={styles.companyPosition}>{userName}</Text>
+              <Text style={styles.companyPosition}>{position}</Text>
               </View>
               
             </View>
@@ -198,7 +199,7 @@ export default function My({ navigation }) {
           {
               detailListData && detailListData.map((item, index) => {
                 return <View style={styles.detailItemBox} key={index}>
-                  <DetailItem title={item.title} detail={item.detail} titleSize={16} detailSize={16}></DetailItem>
+                  <DetailItem title={item.title} detail={item.detail} titleSize={16} detailSize={16} detailStyle={{marginLeft:-20}}></DetailItem>
                 </View>
               })
           }

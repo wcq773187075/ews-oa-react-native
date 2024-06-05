@@ -57,6 +57,7 @@ const stylesDetail = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginVertical: 10,
+    minHeight:40
   },
   detailTitle: {
     fontSize: 16,
