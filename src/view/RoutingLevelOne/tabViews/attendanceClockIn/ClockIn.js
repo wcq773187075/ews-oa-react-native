@@ -897,7 +897,7 @@ export default function ClockIn({ navigation }) {
           timeout: 15000,
           maximumAge: 15000,
           distanceFilter: 5,
-          // enableHighAccuracy:true
+          enableHighAccuracy:true
         });
       });
     }

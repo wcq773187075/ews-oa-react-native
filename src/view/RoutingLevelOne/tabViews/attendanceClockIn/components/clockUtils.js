@@ -255,6 +255,7 @@ const getPosition = async () => {
         timeout: 15000,
         maximumAge: 15000,
         distanceFilter: 5,
+        enableHighAccuracy:true
       });
     });
   }
