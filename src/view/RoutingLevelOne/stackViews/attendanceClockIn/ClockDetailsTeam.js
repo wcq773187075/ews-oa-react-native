@@ -21,6 +21,7 @@ import OaPicker from '../../../component/OaPicker';
 import { getStatPersonApplyDateRange, getStatPersonDateRange, getStatTeamListApplyDateRange, getStatTeamListByDay, getStatTeamListDateRange } from '../../../../request/api/attendanceClockIn';
 import Storage from '../../../../Storage';
 import Surname from '../../../component/Surname';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const statusBarHeight = StatusBar.currentHeight || 0;
 const screenHeight = Dimensions.get('window').height - statusBarHeight;
@@ -137,7 +138,7 @@ function DailyStatistics(props) {
   }, [])
 
   return (
-    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
+    <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
@@ -148,43 +149,42 @@ function DailyStatistics(props) {
             }} value={props.route.params.route.params.clockType}></OaPicker>
           </View>
         </View>
-        {/* 底部列表 */}
-        {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
-          {list.length ? list.map((item, index) => {
-            return (
-              // console.log('类型：', props.route.params.dateOrRangeType);
-              //  console.log('userId：', item.userId); 
-              //  console.log('日期：', props.route.params.dateArea) 
-              <TouchableOpacity onPress={() => { navigation.navigate('StatisticsSubordinate', { dateOrRangeType: props.route.params.dateOrRangeType, userId: item.userId, dateArea: props.route.params.dateArea,name:item.name }) }}>
-                <View style={[stylesDaily.listItemTeam]} key={index}>
-                  <View style={[stylesDaily.listItem]}>
-                    <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
-                    <View style={stylesDaily.nameBox}>
-                      <Text style={stylesDaily.name}>{item.name}</Text>
-                      <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+        <ScrollView style={{ flex: 1 }}>
+          {/* 底部列表 */}
+          {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
+            {list.length ? list.map((item, index) => {
+              return (
+                // console.log('类型：', props.route.params.dateOrRangeType);
+                //  console.log('userId：', item.userId); 
+                //  console.log('日期：', props.route.params.dateArea) 
+                <TouchableOpacity onPress={() => { navigation.navigate('StatisticsSubordinate', { dateOrRangeType: props.route.params.dateOrRangeType, userId: item.userId, dateArea: props.route.params.dateArea, name: item.name }) }}>
+                  <View style={[stylesDaily.listItemTeam]} key={index}>
+                    <View style={[stylesDaily.listItem]}>
+                      <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
+                      <View style={stylesDaily.nameBox}>
+                        <Text style={stylesDaily.name}>{item.name}</Text>
+                        <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+                      </View>
                     </View>
+                    <Text>
+                      {item.info !== '正常' && item.info !== '休息' ? (<View style={{ borderRadius: 4, backgroundColor: '#007af6', alignItems: 'center' }}></View>) : null}
+                    </Text>
                   </View>
-                  <Text>
-                  {item.info !== '正常' && item.info !== '休息' ? (<View style={{ borderRadius: 4, backgroundColor: '#007af6', alignItems: 'center' }}></View>) : null}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            )
-          }) : <View
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginTop: 20,
-            }}>
-            <Text style={{ fontSize: 16 }}>暂无数据</Text>
-          </View>}
-
-
-        </View>)}
-
+                </TouchableOpacity>
+              )
+            }) : <View
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: 20,
+              }}>
+              <Text style={{ fontSize: 16 }}>暂无数据</Text>
+            </View>}
+          </View>)}
+        </ScrollView>
       </View>
-    </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -263,7 +263,8 @@ function WeeklyStatistics(props) {
   }, [])
 
   return (
-    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
+    <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
+
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
@@ -274,42 +275,43 @@ function WeeklyStatistics(props) {
             }} value={props.route.params.route.params.jiaQinType}></OaPicker>
           </View>
         </View>
-        {/* 底部列表 */}
-        {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
-          {/* 每一项 */}
-          <View>
-            {list.length ? (list.map((item, index) => {
-              return (
-                <TouchableOpacity onPress={() => { navigation.navigate('StatisticsSubordinate', { dateOrRangeType: props.route.params.dateOrRangeType, userId: item.userId, dateArea: props.route.params.dateArea,name:item.name }) }}>
-                  <View style={[stylesDaily.listItemTeam]} key={index}>
-                    <View style={[stylesDaily.listItem]}>
-                      <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
-                      <View style={stylesDaily.nameBox}>
-                        <Text style={stylesDaily.name}>{item.name}</Text>
-                        <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+        <ScrollView style={{ flex: 1 }}>
+          {/* 底部列表 */}
+          {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
+            {/* 每一项 */}
+            <View>
+              {list.length ? (list.map((item, index) => {
+                return (
+                  <TouchableOpacity onPress={() => { navigation.navigate('StatisticsSubordinate', { dateOrRangeType: props.route.params.dateOrRangeType, userId: item.userId, dateArea: props.route.params.dateArea, name: item.name }) }}>
+                    <View style={[stylesDaily.listItemTeam]} key={index}>
+                      <View style={[stylesDaily.listItem]}>
+                        <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
+                        <View style={stylesDaily.nameBox}>
+                          <Text style={stylesDaily.name}>{item.name}</Text>
+                          <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+                        </View>
                       </View>
+                      <Text>{item.info}</Text>
                     </View>
-                    <Text>{item.info}</Text>
-                  </View>
-                </TouchableOpacity>
-              )
+                  </TouchableOpacity>
+                )
 
 
 
-            })) : <View
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: 20,
-              }}>
-              <Text style={{ fontSize: 16 }}>暂无数据</Text>
-            </View>}
-          </View>
-        </View>)}
-
+              })) : <View
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginTop: 20,
+                }}>
+                <Text style={{ fontSize: 16 }}>暂无数据</Text>
+              </View>}
+            </View>
+          </View>)}
+        </ScrollView>
       </View>
-    </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -396,8 +398,8 @@ const styles = StyleSheet.create({
 
 const stylesDaily = StyleSheet.create({
   container: {
-    minHeight: 500,
     marginTop: 10,
+    flex:1,
     backgroundColor: 'white',
   },
   top: {
