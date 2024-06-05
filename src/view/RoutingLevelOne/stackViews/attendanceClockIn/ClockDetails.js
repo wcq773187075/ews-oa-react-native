@@ -155,7 +155,7 @@ function DailyStatistics(props) {
             }} value={props.route.params.route.params.clockType}></OaPicker>
           </View>
         </View>
-        <ScrollView style={{height:Dimensions.get('window').height-StatusBar.currentHeight}}>
+        <ScrollView style={{height:Dimensions.get('window').height-StatusBar.currentHeight-190}}>
           
         {/* 底部列表 */}
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
@@ -190,7 +190,9 @@ function DailyStatistics(props) {
 
           </View>
         </View>)}
+        {/* <View style={{height:800,borderWidth:3,marginBottom:200}}></View> */}
         </ScrollView>
+
       </View>
     </View>
   );
@@ -271,7 +273,7 @@ function WeeklyStatistics(props) {
   }, [])
 
   return (
-    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
+    <View style={{ flex: 1 }} edges={['bottom']}>
       <View style={stylesDaily.container}>
         {/* 头部筛选 */}
         <View style={stylesDaily.top}>
@@ -282,6 +284,7 @@ function WeeklyStatistics(props) {
             }} value={props.route.params.route.params.jiaQinType}></OaPicker>            
           </View>
         </View>
+        <ScrollView style={{height:Dimensions.get('window').height-StatusBar.currentHeight-190}}>
         {/* 底部列表 */}
         {loading ? (<ActivityIndicator color="#337df4" style={{ marginTop: 100 }} animating={true} size="large" />) : (<View>
           {/* 每一项 */}
@@ -300,9 +303,9 @@ function WeeklyStatistics(props) {
             </View>}
           </View>
         </View>)}
-
+        </ScrollView>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
@@ -388,7 +391,7 @@ const styles = StyleSheet.create({
 
 const stylesDaily = StyleSheet.create({
   container: {
-    minHeight:Dimensions.get('window').height,
+    // minHeight:Dimensions.get('window').height,
     marginTop: 10,
     backgroundColor: 'white',
   },
