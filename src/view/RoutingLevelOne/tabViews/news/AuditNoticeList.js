@@ -356,7 +356,7 @@ const AuditNoticeList = ({ route, navigation }) => {
 
     useFocusEffect(
         React.useCallback(() => {
-            toSearch('')
+            getUserInfo()
           return () => { };
         }, [])
       );

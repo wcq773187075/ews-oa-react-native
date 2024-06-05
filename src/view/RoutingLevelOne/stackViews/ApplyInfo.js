@@ -562,10 +562,10 @@ export default function ApplyInfo({navigation, route}) {
 
   // 确认同意
   const toAgree = async () => {
-    if (!passOpinion && pageTypeOne == 'detail') {
-      Toast.error('请输入意见');
-      return false;
-    }
+    // if (!passOpinion && pageTypeOne == 'detail') {
+    //   Toast.error('请输入意见');
+    //   return false;
+    // }
 
     let params = await getParams();
     if (params == false) {
@@ -603,11 +603,10 @@ export default function ApplyInfo({navigation, route}) {
 
   // 确认拒绝
   const toReject = async () => {
-    if (!cancelOpinion) {
-      Toast.error('请输入意见');
-      return false;
-    }
-    if (cancelOpinion) {
+    // if (!cancelOpinion) {
+    //   Toast.error('请输入意见');
+    //   return false;
+    // }
       setCancelOpinionTip(false);
 
       let params = await getParams();
@@ -634,9 +633,7 @@ export default function ApplyInfo({navigation, route}) {
           ]);
         }
       });
-    } else {
-      setCancelOpinionTip(true);
-    }
+    
   };
   const debounceToReject = debounce(toReject, 500);
 
@@ -1148,13 +1145,15 @@ export default function ApplyInfo({navigation, route}) {
             style={[styleSubmitButton.button]}
             onPress={() => {
               // 提交直接调接口
-              if (detail.instanceStatus == '0') {
-                debounceToAgree();
-              } else {
-                setModalRevokeVisible(false);
-                setModalCancelVisible(false);
-                setModalPassVisible(true);
-              }
+              // if (detail.instanceStatus == '0') {
+              //   debounceToAgree();
+              // } else {
+              //   setModalRevokeVisible(false);
+              //   setModalCancelVisible(false);
+              //   setModalPassVisible(true);
+              // }
+              // 改了，同意的时候不需要已将
+              debounceToAgree();
             }}>
             <Text style={styleSubmitButton.buttonText}>
               {detail.instanceStatus == '0' ? '提交' : '同意'}
