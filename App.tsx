@@ -45,6 +45,9 @@ import ContactEdit from './src/view/RoutingLevelOne/stackViews/address/ContactEd
 import AddressBookSearch from './src/view/RoutingLevelOne/tabViews/AddressBookSearch';
 // 我的
 import MyEdit from './src/view/RoutingLevelOne/stackViews/MyEdit';
+import MySetting from './src/view/RoutingLevelOne/stackViews/MySetting';
+import MyChangePassword from './src/view/RoutingLevelOne/stackViews/MyChangePassword';
+import MyCommonEquipment from './src/view/RoutingLevelOne/stackViews/MyCommonEquipment';
 // 考勤打卡
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn'; //打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor'; //申请
@@ -355,36 +358,39 @@ function App() {
             <Tab.Screen
                 name="My"
                 component={My}
-                options={{
-                    title: '我的',
+                options={
+                  ({ navigation }) => ({
+                    title: "我的",
                     tabBarIcon: ({ focused }) => (
-                        <Text
-                            style={{
-                                fontFamily: 'iconfont',
-                                fontSize: 23,
-                                color: focused ? '#007EFF' : '#ccc',
-                            }}>
-                            {'\ue72d'}
-                        </Text>
-                    ),
-                    headerRight: () => (
-                      <TouchableOpacity
-                        onPress={() => {
-      
-                  
-                        }}
-                      >
-                        <Text
-                            style={{
-                                fontFamily: 'iconfont',
-                                fontSize: 23,
-                                paddingRight:16
-                            }}>
-                            {'\ue6d1'}
-                        </Text>
-                      </TouchableOpacity>
-                    ),
-                }}
+                      <Text
+                          style={{
+                              fontFamily: 'iconfont',
+                              fontSize: 23,
+                              color: focused ? '#007EFF' : '#ccc',
+                          }}>
+                          {'\ue72d'}
+                      </Text>
+                  ),
+                  headerRight: () => (
+                    <TouchableOpacity
+                      onPress={() => {
+                        navigation.navigate('MySetting', {  });
+    
+                
+                      }}
+                    >
+                      <Text
+                          style={{
+                              fontFamily: 'iconfont',
+                              fontSize: 23,
+                              paddingRight:16
+                          }}>
+                          {'\ue6d1'}
+                      </Text>
+                    </TouchableOpacity>
+                  ),
+                  })
+                  }
             />
        
         </Tab.Navigator>
@@ -718,6 +724,21 @@ function App() {
             name="MyEdit"
             component={MyEdit}
             options={{ title: '编辑资料' }}
+          />
+          <Stack.Screen
+            name="MySetting"
+            component={MySetting}
+            options={{ title: '设置' }}
+          />
+          <Stack.Screen
+            name="MyChangePassword"
+            component={MyChangePassword}
+            options={{ title: '修改密码' }}
+          />
+          <Stack.Screen
+            name="MyCommonEquipment"
+            component={MyCommonEquipment}
+            options={{ title: '常用设备' }}
           />
           {/* 一级路由同级页面 */}
           <Stack.Screen
