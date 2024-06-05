@@ -367,6 +367,23 @@ function App() {
                             {'\ue72d'}
                         </Text>
                     ),
+                    headerRight: () => (
+                      <TouchableOpacity
+                        onPress={() => {
+      
+                  
+                        }}
+                      >
+                        <Text
+                            style={{
+                                fontFamily: 'iconfont',
+                                fontSize: 23,
+                                paddingRight:16
+                            }}>
+                            {'\ue6d1'}
+                        </Text>
+                      </TouchableOpacity>
+                    ),
                 }}
             />
        
