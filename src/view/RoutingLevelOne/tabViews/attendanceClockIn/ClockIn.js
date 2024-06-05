@@ -559,7 +559,6 @@ export default function ClockIn({ navigation }) {
   // 是否可以打卡(在打卡范围内)
   const [isInRange, setIsInRange] = useState(false);
   useEffect(() => {
-    Toast.info("dd"+DeviceInfo.getVersion());
     Geolocation.requestAuthorization(
       () => { },
       error => {

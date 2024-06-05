@@ -123,20 +123,16 @@ export default function Login({ navigation }) {
                 let resData = userRes.data.data
                 console.log('结果：', resData.userInfo);
                 let toHome = true;
-                const deviceCode = DeviceInfo.getUniqueIdSync();
-                if (resData.userInfo.deviceCode) {
-                    if (resData.userInfo.deviceCode != deviceCode) {
-                        Alert.alert("注意", "您的账号已在" + resData.userInfo.deviceName + "设备上绑定，请在原设备上进行解绑或联系管理员解绑！");
-                        toHome = false;
-                    } else {
-                        await Storage.set('userInfo', resData.userInfo)
-                    }
-                } else {
-                    await Storage.set('userInfo', resData.userInfo)
-                    //bind
-                    const bindResult = await apiPost(Api.message.bindDevice, { code: deviceCode, name: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync() });
-                }
 
+                const deviceCode = DeviceInfo.getUniqueIdSync();
+                const checkResult = await apiGet(Api.message.checkDevice, { code: deviceCode, name: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync() });
+               
+                if(checkResult.data.success){
+                    await Storage.set('userInfo', resData.userInfo)
+                }else{
+                    Alert.alert("注意",checkResult.data.msg);
+                    toHome = false;
+                }
 
                 if (toHome) {
 
