@@ -427,8 +427,7 @@ const DailyStatistics = ({ }) => {
     let userInfoDetail = await Storage.get('userInfo')
     console.log('用户信息', userInfoDetail.id)
     let userId = userInfoDetail.id
-    const newRes = await getStatPersonByDay(date, userId)
-    setLoading(false);
+    const newRes = await getStatPersonByDay(date, userId)    
     if (newRes.data.success) {
       console.log('输出：', newRes.data.data);
       setClockInfoList(newRes.data.data)
@@ -438,7 +437,7 @@ const DailyStatistics = ({ }) => {
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
     console.log('1234456:====', res.data.data);
 
-
+    setLoading(false);
     if (res.data.success) {
       let resData = res.data.data
       // resData
