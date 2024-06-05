@@ -49,7 +49,9 @@ export default function News({ navigation, route }) {
           setUnRead(item.type);
 
           console.log("9999999999xxx",noRead-item.noRead)
-          setNoRead(noRead - item.noRead);
+          let nums=noRead - item.noRead;
+          setNoRead(nums);
+          JPush.setBadge({appBadge:nums,badge:nums});
           // apiGet(Api.message.unreadCount).then((res) => {
 
           //   console.log("未读消息", res.data.data)

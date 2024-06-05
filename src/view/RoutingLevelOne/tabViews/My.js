@@ -189,7 +189,7 @@ export default function My({ navigation }) {
             </View>} */}
             <View style={{display:'flex',flexDirection:'row'}}>
       <Image style={{height:20,width:20}} source={require('../../../assets/img/companyLeft.png')}></Image>
-      <Text style={{color:'#101010',marginLeft:10}}>山东卓智股份有限公司</Text>
+      <Text style={{color:'#101010',marginLeft:10}}>山东卓智软件股份有限公司</Text>
 
             </View>
           </View>

@@ -188,7 +188,6 @@ const toHandleClock = async (clockInfo) => {
   // 获取最新的当前位置
   const location = await getPosition();
   // 如果拿不到位置则不能打卡
-  Toast.info(location.mocked);
   if (!location.longitude || !location.latitude) {
     Toast.error('获取位置失败，无法打卡');
     return false;
@@ -200,7 +199,7 @@ const toHandleClock = async (clockInfo) => {
 
   
   // 打卡接口调用
-  isClockSuccess =await fetchClock(location,clockInfo,address);
+  isClockSuccess =await fetchClock(location,clockInfo,address,location.mocked);
   return isClockSuccess
 };
 
@@ -224,7 +223,7 @@ const getPosition = async () => {
   if (hasPermission) {
     await new Promise((resolve, reject) => {
       const geo_success = async info => {
-        Toast.info("模拟定位："+info.mocked);
+        // Toast.info("模拟定位："+info.mocked);
         // const locationUrl = `https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=5313c99fd0b9720ff3b8233cadcaa017`;
         // const distanceLocation = await axios.get(locationUrl);
         // if (distanceLocation.data.locations) {
@@ -236,6 +235,8 @@ const getPosition = async () => {
         //     resolve();
         //   }
         // }
+        let version=DeviceInfo.getSystemVersion();
+        console.log(version,version)
         location.mocked=info.mocked;
         location.longitude = info.coords.longitude;
         location.latitude = info.coords.latitude;

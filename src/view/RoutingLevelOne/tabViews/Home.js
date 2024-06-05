@@ -48,7 +48,7 @@ export default function Home({ navigation, route }) {
       console.log('deviceCode:', deviceCode)
       if (resData.userInfo.deviceCode) {
         if (resData.userInfo.deviceCode != deviceCode) {
-          let tip = "您的账号已在" + resData.userInfo.deviceName + "设备上已登录，请在原设备上进行解绑或联系管理员解绑！"
+          let tip = "您的账号已在" + resData.userInfo.deviceName + "设备上已登录，请在新设备上登录或联系管理员解绑！"
           Alert.alert("提示", tip, [{
             text: '确定',
             onPress: () => {
