@@ -1,4 +1,4 @@
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, Dimensions, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { apiGet } from '../../request/http';
 import Api from '../../request/api/Api';
@@ -13,7 +13,6 @@ export default function HomeMaterialTabs({ navigation }) {
                // console.log('全部', JSON.stringify(res.data.data))
                 // 获取所有标题
                 // let data = [...res.data.data]
-
             } else {
                 Alert.alert(res.data.msg)
             }
@@ -22,9 +21,19 @@ export default function HomeMaterialTabs({ navigation }) {
     useEffect(() => {
         getAllApplication()
     }, [])
+    const [scrollEnabled, setScrollEnabled] = useState(false);
+    useEffect(() => {
+       if(allList&&allList.length>0){
+
+        if(allList.length*65>Dimensions.get('screen').width){
+            setScrollEnabled(true)
+        }
+
+       }
+    }, [allList.length])
     return (
         <View style={{ marginBottom: 20 }}>
-            <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} style={{ backgroundColor: '#fff', height: 44, borderBottomWidth: 1, borderBottomColor: '#eeeeee'}}>
+            <ScrollView  scrollEnabled={scrollEnabled} horizontal={true} showsHorizontalScrollIndicator={false} style={{ backgroundColor: '#fff', height: 44, borderBottomWidth: 1, borderBottomColor: '#eeeeee'}}>
                 {allList && allList.map((item, index) => {
                     return <TouchableOpacity key={index} onPress={() => { setSelectedIndex(index) }}>
                         <View style={[{ height: 43, width: 65, justifyContent: "center" }, selectedIndex == index ? { borderBottomWidth: 2, borderBottomColor: '#007BF6' } : {}]}>
