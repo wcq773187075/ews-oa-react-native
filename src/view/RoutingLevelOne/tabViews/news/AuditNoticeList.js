@@ -12,6 +12,7 @@ import Toast, { useToast } from 'react-native-toast-hybrid';
 import Storage from '../../../../Storage';
 import { apiGet, apiPost } from '../../../../request/http';
 import { getIsCanApproval } from '../../../../request/api/approvalProcess';
+import { useFocusEffect } from '@react-navigation/native'
 
 const AuditNoticeList = ({ route, navigation }) => {
 
@@ -44,7 +45,6 @@ const AuditNoticeList = ({ route, navigation }) => {
 
     const Item = ({ item }) => {
 
-        console.log(item)
         const [it, setIt] = useState({ ...item });
 
         const [modalVisible, setModalVisible] = useState(false);
@@ -62,7 +62,6 @@ const AuditNoticeList = ({ route, navigation }) => {
             url = Api.todo.flowForm + '?id=' + processId + '&&taskId=' + taskId;
             const res = await apiGet(url)
             if (res.data.success) {
-                console.log('res.data.data',JSON.stringify(res.data.data));
                 // 判断是否可以直接审批 start
                 let detail = res.data.data
                 // 1、有taskFormId不能直接审批
@@ -74,7 +73,6 @@ const AuditNoticeList = ({ route, navigation }) => {
                     })
                    
                 }
-                console.log('hasCanEdit',hasCanEdit);
                 if(detail.taskFormId){
                     isApproval = false
                 }else if(hasCanEdit){
@@ -154,14 +152,12 @@ const AuditNoticeList = ({ route, navigation }) => {
 
             // 校验审批意见
             params.comment = comment
-            console.log('params',JSON.stringify(params));
             let url;
             if(ApprovalModalStatus == 'agree'){
                 url = Api.applyFlow.complate
             }else{
                 url = Api.applyFlow.reject
             }
-            console.log('ApprovalModalStatus',ApprovalModalStatus);
             apiPost(url, [params]).then(res => {
             toast.hide();
             if (res.data.success) {
@@ -329,17 +325,12 @@ const AuditNoticeList = ({ route, navigation }) => {
     })
     const renderItem = ({ item }) => (
         <TouchableOpacity onPress={() => {
-            console.log(JSON.stringify(item));
-            if(item.data.approvalStatus == 3){
-                Toast.info('该条记录已被发起者取消');
-                return
-            }
+            // if(item.data.approvalStatus == 3){
+            //     Toast.info('该条记录已被发起者取消');
+            //     return
+            // }
             if(item.data.approvalStatus){
-                console.log('ur::',Api.message.status + item.data.taskId);
                 apiGet(Api.message.status + item.data.taskId).then(res => {
-                    console.log('===========================res.data', JSON.stringify(res.data))
-                    console.log('item.data.processInstanceId',item.data.processInstanceId);
-                    console.log('item.data.taskId',item.data.taskId);
                     if (res.data.success) {
                       navigation.navigate('ApplyInfo', {
                         id: item.data.processInstanceId,
@@ -362,6 +353,13 @@ const AuditNoticeList = ({ route, navigation }) => {
         </TouchableOpacity>
 
     );
+
+    useFocusEffect(
+        React.useCallback(() => {
+            toSearch('')
+          return () => { };
+        }, [])
+      );
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
             {/* <SearchInput onSubmitEditing={() => {
