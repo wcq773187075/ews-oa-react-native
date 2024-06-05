@@ -388,12 +388,14 @@ const DailyStatistics = ({ routeParams }) => {
       console.log('format(lastMonthDate,yyyy-MM-01)：', format(lastMonthDate, 'yyyy-MM-01'))
       const formattedLastMonthDate = format(lastMonthDate, 'yyyy-MM-01');
       setSelected(formattedLastMonthDate);
+      setCurrentTime(formattedLastMonthDate)
       fetchDayStatic(formattedLastMonthDate);
     } else {
       // 下个月的日期
       const nextMonthDate = addMonths(givenDate, 1);
       const formattedNextMonthDate = format(nextMonthDate, 'yyyy-MM-01');
       setSelected(formattedNextMonthDate);
+      setCurrentTime(formattedNextMonthDate)
       fetchDayStatic(formattedNextMonthDate);
     }
   };
@@ -457,6 +459,7 @@ const DailyStatistics = ({ routeParams }) => {
       if (routeParams.dateArea) {
         console.log('当前日期传入11111：', routeParams.dateArea);
         setSelected(routeParams.dateArea)
+        setCurrentTime(routeParams.dateArea)
         await fetchDayStatic(routeParams.dateArea);
       }
     }else{
@@ -464,6 +467,7 @@ const DailyStatistics = ({ routeParams }) => {
       const formattedCurrentDate = format(currentDate, 'yyyy-MM-dd');
       console.log('当前日期日统计：', formattedCurrentDate);
       setSelected(formattedCurrentDate);
+      setCurrentTime(formattedCurrentDate)
       await fetchDayStatic(formattedCurrentDate);
     }
   };

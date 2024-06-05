@@ -390,12 +390,14 @@ const DailyStatistics = ({ }) => {
       const lastMonthDate = subMonths(givenDate, 1);
       const formattedLastMonthDate = format(lastMonthDate, 'yyyy-MM-01');
       setSelected(formattedLastMonthDate);
+      setCurrentTime(formattedLastMonthDate)
       fetchDayStatic(formattedLastMonthDate);
     } else {
       // 下个月的日期
       const nextMonthDate = addMonths(givenDate, 1);
       const formattedNextMonthDate = format(nextMonthDate, 'yyyy-MM-01');
       setSelected(formattedNextMonthDate);
+      setCurrentTime(formattedNextMonthDate)
       fetchDayStatic(formattedNextMonthDate);
     }
   };
@@ -467,6 +469,7 @@ const DailyStatistics = ({ }) => {
     console.log('当前日期：', formattedCurrentDate);
     await fetchDayStatic(formattedCurrentDate);
     setSelected(formattedCurrentDate);
+    setCurrentTime(formattedCurrentDate)
   };
 
   // 初始化
