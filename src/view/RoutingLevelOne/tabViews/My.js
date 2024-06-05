@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     color: '#000'
   },
   detailBox: {
-    marginVertical: 15,
+    marginVertical: 10,
     borderRadius:4,
     paddingHorizontal:10,
     backgroundColor:'white'
