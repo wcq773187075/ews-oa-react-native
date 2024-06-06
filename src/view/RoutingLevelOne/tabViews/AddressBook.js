@@ -40,43 +40,40 @@ export default function AddressBook({ navigation }) {
     { name: '通讯录', dept: true, num: 0, id: '', }
   ])
 
- 
 
-  // useEffect(()=>{
-  //     console.log('当前：----',crumbs)   
-  //     const handleBackPress = () => {  
-  //       // 这里可以添加你的条件逻辑  
-  //       // 如果条件不满足，返回 true 来消费这个事件  
-  //       // 如果条件满足或者你想让默认的返回行为发生，返回 false 或不返回任何值  
-  //       console.log('当前的crumbs：——————————',crumbs)
-  //       console.log('当前的crumbs长度：——————————',crumbs.length)
-  //       if (crumbs.length>1) {  
-  //         console.log('点击的crumbs：',crumbs[crumbs.length-2])
-  //         changeDataByCrumb(crumbs[crumbs.length-2])
-  //         //返回 true 来阻止默认行为  
-  //         Toast.info('老子就是不让你退出')
-  //         return true; // 阻止默认行为  
-  //       }  
-
-  //       // if (crumbs.length>1){
-  //       //   if(crumbs[crumbs.length-2] != {"dept": true, "id": "", "name": "通讯录", "num": 0}){
-  //       //     changeDataByCrumb(crumbs[crumbs.length-2])
-
-  //       //   }else{
-  //       //     return true; // 阻止默认行为
-  //       //   }
-  //       // }
-
-  //       // 默认情况下不阻止返回行为  
-  //       return false; // 或者不返回任何值，相当于返回 false  
-  //     };
-
-  //   // 添加事件监听器  
-  //   const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);  
-
-  //   // 清除事件监听器  
-  //   return () => BackHandler.removeEventListener('hardwareBackPress', backHandler);  
-  // },[])
+  let handleBackPress = () => {
+    // 这里可以添加你的条件逻辑  
+    // 如果条件不满足，返回 true 来消费这个事件  
+    // 如果条件满足或者你想让默认的返回行为发生，返回 false 或不返回任何值  
+    // console.log('当前的crumbs：——————————',crumbs)
+    // console.log('当前的crumbs长度：——————————',crumbs.length)
+    // if (crumbs.length>1) {  
+    //   console.log('点击的crumbs：',crumbs[crumbs.length-2])
+    //   changeDataByCrumb(crumbs[crumbs.length-2])
+    //   //返回 true 来阻止默认行为  
+    //   Toast.info('老子就是不让你退出')
+    //   return true; // 阻止默认行为  
+    // }  
+    // // 默认情况下不阻止返回行为  
+    // return false; // 或者不返回任何值，相当于返回 false 
+    console.log('当前的crumbs：——————————', crumbs)
+    if (crumbs.length>1){
+      changeDataByCrumb(crumbs[crumbs.length-2])
+      return true
+    } else{
+      return false
+    }
+    
+  };
+  useEffect(() => {
+    // 添加事件监听器  
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
+    // 在组件卸载时，确保移除事件监听器
+    return () => backHandler.remove();
+  }, [crumbs])
+  // useEffect(() => {
+  //   console.log('监听变化crumbs：', crumbs)
+  // }, [crumbs])
 
   //点击树节点后，面包屑更改 
   const toSetCrumb = (item) => {
