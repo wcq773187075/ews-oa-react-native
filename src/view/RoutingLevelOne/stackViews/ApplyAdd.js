@@ -218,6 +218,7 @@ export default function ApplyAdd({navigation, route}) {
     let dynamicComponentForm = DynamicComponentRef.current.returnData();
     // 如果返回的是false
     if (dynamicComponentForm == false) {
+      canSubmit = true
       return false;
     }
 
@@ -245,6 +246,7 @@ export default function ApplyAdd({navigation, route}) {
       processFormId = formLinkData.data.data.id;
     } else {
       Toast.error(formLinkData.data.msg);
+      canSubmit = true
       return false;
     }
 
@@ -263,6 +265,7 @@ export default function ApplyAdd({navigation, route}) {
 
     if (!pass) {
       pageState.loading = false;
+      canSubmit = true
       return;
     }
 
