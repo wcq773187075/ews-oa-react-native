@@ -372,13 +372,13 @@ export default function Home({ navigation, route }) {
         //  console.log('消息通知结果：', res.data.data)
         setMessageList(res.data.data)
       } else {
-        Alert.alert('提示', '更新失败', [
-          {
-            text: '确定',
-            onPress: () => { },
-            style: 'default',
-          },
-        ])
+        // Alert.alert('提示', '更新失败', [
+        //   {
+        //     text: '确定',
+        //     onPress: () => { },
+        //     style: 'default',
+        //   },
+        // ])
       }
     })
   }

@@ -625,8 +625,9 @@ export default function ClockIn({ navigation }) {
       // 获取最新的打卡范围，是否在打卡范围内
       let isInRange = await computedCanClock();
       doCheck();
-
+     
     } else {
+    
       // 用进入页面时存储的位置
       doCheck();
     }
@@ -637,7 +638,6 @@ export default function ClockIn({ navigation }) {
     // 如果不在范围内，并且不是加班打卡，就是外勤打卡
 
     const date = new Date().getTime();
-
     if (clockInfo.currentPeriod && clockInfo.currentPeriod.clockInType == 'Off') {
 
       const startDate = new Date(clockInfo.currentPeriod.clockInDateStr + " " + clockInfo.currentPeriod.offWorkTime).getTime();
