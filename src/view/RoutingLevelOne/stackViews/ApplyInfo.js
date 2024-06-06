@@ -202,7 +202,9 @@ export default function ApplyInfo({navigation, route}) {
   // 获取流程展示
   const getFlowList = id => {
     let url = Api.applyFlow.flowList + id;
+    toast.loading('数据加载中');
     apiGet(url).then(res => {
+    toast.hide();
       if (res.data.success) {
         let data = res.data.data;
         setApplyFlowData(old => {
@@ -826,7 +828,10 @@ export default function ApplyInfo({navigation, route}) {
   // 获取当前审批节点信息
   const [currentStepInfo,setCurrentStepInfo] = useState({})
   const getFlowRecord = async()=>{
+    toast.loading('数据加载中');
     apiGet(Api.todo.flowRecord+route.params.id).then(async res => {
+    toast.hide();
+
       if (res.data.success) {
         if (res.data.data.length) {
           setCurrentStepInfo(pre =>{return {...res.data.data[0]}})
@@ -854,6 +859,7 @@ export default function ApplyInfo({navigation, route}) {
 
   // 初始化页面
   const initPage = () => {
+    
     // 请求详情接口
     let routeId = route.params.id;
     let routeTaskId = route.params.taskId;
@@ -873,7 +879,10 @@ export default function ApplyInfo({navigation, route}) {
     getDict();
     let url = Api.todo.detail + routeId;
     // 获取详情数据
+    toast.loading('数据加载中');
     apiGet(url, {taskId: routeTaskId || undefined}).then(async res => {
+    toast.hide();
+
       if (res.data.success) {
         let info = res.data.data;
         if (info.initiatorName) {
@@ -902,6 +911,7 @@ export default function ApplyInfo({navigation, route}) {
     getFlowList(routeId);
     // 获取当前审批节点信息
     getFlowRecord()
+
   };
 
   //回显详情 -----------------------------------------------------------------

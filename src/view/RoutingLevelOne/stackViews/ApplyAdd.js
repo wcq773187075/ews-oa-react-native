@@ -395,12 +395,12 @@ export default function ApplyAdd({navigation, route}) {
    * 初始化页面，根据路由参数请求处理数据
    */
   const init = async () => {
+    toast.loading('数据加载中');
     let title = route.params.title || '新增申请';
     let backPath = route.params.backPath || '-1';
     let category = route.params.category;
     let processDetailId = route.params.id;
     setInitiateAgain(route.params.initiateAgain || 'false')
-    console.log('initiateAgain',initiateAgain);
 
     setPageState({
       ...pageState,
@@ -415,6 +415,7 @@ export default function ApplyAdd({navigation, route}) {
       // 获取字典
       initDict();
     }
+      toast.hide();
   };
 
   /**
