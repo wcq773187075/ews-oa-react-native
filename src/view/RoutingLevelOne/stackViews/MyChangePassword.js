@@ -24,7 +24,7 @@ export default function MyEdit({ navigation, route }) {
       props.onChangeText(password)
 
     },[password])
-    const [secureTextEntry,setSecureTextEntry] = useState(false)
+    const [secureTextEntry,setSecureTextEntry] = useState(true)
     return (
       <View>
         <Text style={{fontSize:16,color:'black',marginLeft:8}}>{props.title}</Text>
