@@ -16,24 +16,31 @@ import notifee, {
   AndroidImportance,
   EventType
 } from '@notifee/react-native';
+import Swiper from 'react-native-swiper'
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns'
 import AppContext from '../../component/AppContext';
+
 let connection = null;
 let connectStatus = false;
 export default function Home({ navigation, route }) {
 
+  const carouselData = [
+    { id: '1', url: require('../../../assets/img/carousel/banner1.jpg') },
+    { id: '2', url: require('../../../assets/img/carousel/banner2.jpg') },
+    { id: '3', url: require('../../../assets/img/carousel/banner3.jpg') },
+  ]
   useEffect(() => {
     getPhoneVsUser();
     initJpush();
     apiGet(Api.message.unreadCount).then((res) => {
 
       console.log("首页的未读消息", res.data.data)
-      if (res.data.success&&res.data.data!=undefined) {
+      if (res.data.success && res.data.data != undefined) {
         setNoRead(res.data.data);
-        let num=parseInt(res.data.data)
-        JPush.setBadge({appBadge:num,badge:num});
+        let num = parseInt(res.data.data)
+        JPush.setBadge({ appBadge: num, badge: num });
       }
 
     });
@@ -42,7 +49,7 @@ export default function Home({ navigation, route }) {
     const userRes = await apiGet(Api.my.myUserInfo, {})
     if (userRes.data.success) {
       let resData = userRes.data.data
-      await Storage.set('userInfo',resData.userInfo);
+      await Storage.set('userInfo', resData.userInfo);
       const deviceCode = DeviceInfo.getUniqueIdSync();
       console.log('resData.userInfo.deviceCode：', resData.userInfo.deviceCode);
       console.log('deviceCode:', deviceCode)
@@ -64,13 +71,13 @@ export default function Home({ navigation, route }) {
   }
   const initJpush = () => {
     console.log("init", 1)
-    JPush.init({"appKey":"7fe1e903983073f4a4c46c98","channel":"dev","production":true});
+    JPush.init({ "appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": true });
     console.log("init", 2)
 
     JPush.getRegistrationID((regId) => {
       console.log('regId', regId)
-      if(regId.registerID){
-        apiGet(Api.message.bind+regId.registerID).then(reg=>{
+      if (regId.registerID) {
+        apiGet(Api.message.bind + regId.registerID).then(reg => {
           // console.log(reg)
         });
       }
@@ -154,8 +161,8 @@ export default function Home({ navigation, route }) {
   // 定义并显示本地通知
   async function displayLocalNotification(title, content, data) {
 
-    if(!content){
-     content='';
+    if (!content) {
+      content = '';
     }
 
     await createNotificationChannel();
@@ -222,8 +229,8 @@ export default function Home({ navigation, route }) {
           navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
           // Linking.openURL('/MyWork').catch(err => console.error('An error occurred', err));
 
-          let resultData = JSON.stringify( detail.notification);
-          if(resultData.notificationEventType){
+          let resultData = JSON.stringify(detail.notification);
+          if (resultData.notificationEventType) {
             switch (resultData.notificationEventType) {
               //打开通知
               case 'notificationOpened':
@@ -309,11 +316,11 @@ export default function Home({ navigation, route }) {
   const getUserInfo = async () => {
     let userInfo = await Storage.get('userInfo')
     // console.log('userInfo:', userInfo)
-    if(userInfo){
+    if (userInfo) {
       setUserInfo(userInfo)
       initWebsocket(userInfo);
-    }else{
-      Storage.clear().then(()=>{
+    } else {
+      Storage.clear().then(() => {
         navigation.navigate('Login')
       })
     }
@@ -403,7 +410,7 @@ export default function Home({ navigation, route }) {
         setCommonList(res.data.data.result)
         // console.log('常用', res.data.data.result)
       } else {
-        Alert.alert('提示',res.data.msg)
+        Alert.alert('提示', res.data.msg)
       }
     })
   }
@@ -447,13 +454,19 @@ export default function Home({ navigation, route }) {
   return (
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
-        
         <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
-
-        <Image
-          style={styles.bannerImg}
-          source={ImageData[0].url}
-        />
+        <Swiper style={styles.wrapper} showsButtons={false} loop={true} autoplay={true} showsPagination={false} autoplayTimeout={5}>
+          {
+            carouselData.map((item) => {
+              return(<View style={styles.slide}>
+                <Image
+                  style={styles.bannerImg}
+                  source={item.url}
+                />
+              </View>)
+            })
+          }
+        </Swiper>
 
         {/* 公告 */}
         <View style={styles.noticeBox}>
@@ -515,17 +528,17 @@ export default function Home({ navigation, route }) {
           {/* 消息 */}
           <View style={styles.msgBox}>
             {
-              messageList && messageList.map((item,index) => {
+              messageList && messageList.map((item, index) => {
                 return <TouchableOpacity key={index} onPress={() => {
-                  if(item.data){
+                  if (item.data) {
                     navigation.navigate('ApplyInfo', {
                       id: item.data.processInstanceId,
                       taskId: item.data.taskId,
                       category: 'hdqj',
                       title: '待办详情',
                       backPath: 'News',
-                      pageType:'detail',
-                      showBtns: ['refuse', 'agree','revoke']
+                      pageType: 'detail',
+                      showBtns: ['refuse', 'agree', 'revoke']
                     })
                   }
 
@@ -607,6 +620,15 @@ const styles = StyleSheet.create({
     color: '#000000',
     marginBottom: 10,
     marginLeft: 21,
+  },
+  wrapper: {
+    height: 146
+  },
+  slide: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#9DD6EB'
   },
   bannerImg: {
     width: '100%',
