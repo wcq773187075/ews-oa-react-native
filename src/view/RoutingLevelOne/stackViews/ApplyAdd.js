@@ -204,11 +204,12 @@ export default function ApplyAdd({navigation, route}) {
       }
     });
   };
-
+  let canSubmit = true
   /**
    * 提交整个表单
    */
   const handleSubmit = async () => {
+    canSubmit = false
     // 隐藏键盘
     Keyboard.dismiss();
     // 如果不需要填写itemTitle且有returnTitle方法
@@ -217,6 +218,7 @@ export default function ApplyAdd({navigation, route}) {
     let dynamicComponentForm = DynamicComponentRef.current.returnData();
     // 如果返回的是false
     if (dynamicComponentForm == false) {
+      canSubmit = true
       return false;
     }
 
@@ -244,6 +246,7 @@ export default function ApplyAdd({navigation, route}) {
       processFormId = formLinkData.data.data.id;
     } else {
       Toast.error(formLinkData.data.msg);
+      canSubmit = true
       return false;
     }
 
@@ -262,6 +265,7 @@ export default function ApplyAdd({navigation, route}) {
 
     if (!pass) {
       pageState.loading = false;
+      canSubmit = true
       return;
     }
 
@@ -300,8 +304,10 @@ export default function ApplyAdd({navigation, route}) {
         },
       ]);
     }
+    canSubmit = true
+
   };
-  const debounceHandleSubmit = debounce(handleSubmit, 500);
+  const debounceHandleSubmit = debounce(handleSubmit, 1000);
 
   // 当前点击新增用户时，这一级的nodeKey，用于选择用户回来方便查找
   const [nodeKey, setNodeKey] = useState('');
@@ -464,7 +470,11 @@ export default function ApplyAdd({navigation, route}) {
         <View style={styleSubmitButton.container}>
           <TouchableOpacity
             style={styleSubmitButton.button}
-            onPress={() => debounceHandleSubmit()}>
+            onPress={() => {
+              if(canSubmit){
+                debounceHandleSubmit()
+              }
+              }}>
             <Text style={styleSubmitButton.buttonText}>提交</Text>
           </TouchableOpacity>
         </View>

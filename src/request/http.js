@@ -2,10 +2,10 @@ import axios from 'react-native-axios';
 import Storage from '../Storage';
 
 // 将此处修改为真正的API服务器地址
-// export const BASE_URL = 'ewsoadev.ewsoftware.cn'
+export const BASE_URL = 'ewsoadev.ewsoftware.cn'
 
 //正式环境
- export const BASE_URL = 'oa.sxqsst.cn'
+//  export const BASE_URL = 'oa.sxqsst.cn'
 
 // 设置公共的请求头信息
 const headersConfig = {

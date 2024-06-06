@@ -1,16 +1,35 @@
+import Storage from './Storage';
 
  /**
    * 防抖通用
    */
  export function debounce(func, delay) {
-    let timeoutId;
 
-    return function (...args) {
-      clearTimeout(timeoutId);
-
-      timeoutId = setTimeout(() => {
+    return async function  (...args) {
+      let date = new Date().getTime()
+      let preTime=await Storage.get('preTime');
+     
+       if(!preTime){
+        console.log("xxx")
+        preTime=date;
+        Storage.set('preTime',preTime);
         func.apply(this, args);
-      }, delay);
+       }else{
+        console.log(date,preTime,date-preTime)
+        
+        if(date-preTime>1000){
+          func.apply(this, args);
+        }
+        Storage.set('preTime',date);
+       }
+
+      
+
+      // clearTimeout(timeoutId);
+
+      // timeoutId = setTimeout(() => {
+      //   func.apply(this, args);
+      // }, delay);
     };
   }
 
