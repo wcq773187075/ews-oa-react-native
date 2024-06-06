@@ -45,6 +45,7 @@ import Storage from '../../../../Storage';
 import { el } from 'date-fns/locale';
 
 const RingChart = ({ normal, abnormal, type }) => {
+
   const [data, setData] = useState([
     {
       key: 2,
@@ -61,16 +62,22 @@ const RingChart = ({ normal, abnormal, type }) => {
   ]);
 
   useEffect(() => {
+    let normalCount = normal
+    let abnormalCount = abnormal
+    if (!normal && !abnormal) {
+      normalCount = 1
+      abnormalCount = 1
+    }
     setData([
       {
         key: 2,
-        value: normal,
+        value: normalCount,
         svg: { fill: '#007af6' },
         arc: { cornerRadius: 5 },
       },
       {
         key: 1,
-        value: abnormal,
+        value: abnormalCount,
         svg: { fill: '#ff6d6d' },
         arc: { cornerRadius: 5 },
       },
@@ -238,7 +245,7 @@ const DailyStatistics = ({ }) => {
       setPageInfo(newRes.data.data)
     }
 
-    console.log('date:',date);
+    console.log('date:', date);
     console.log(format(date, 'yyyy-MM'));
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
     console.log('1234456:====', res.data.data);
@@ -468,12 +475,17 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
     clockInStat: {
       abnormalCount: 0,
       abnormalDate: 0,
+      abnormalUsers: 0,
       earlyCount: 0,
+      earlyUsers: 0,
       lateCount: 0,
       missingCount: 0,
+      missingUsers: 0,
       normalCount: 0,
       normalDate: 0,
-      outOfRangeCount: 0
+      normalUsers: 0,
+      outOfRangeCount: 0,
+      outOfRangeUsers: 0,
     }
   });
 
@@ -596,12 +608,17 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
         clockInStat: {
           abnormalCount: 0,
           abnormalDate: 0,
+          abnormalUsers: 0,
           earlyCount: 0,
+          earlyUsers: 0,
           lateCount: 0,
           missingCount: 0,
+          missingUsers: 0,
           normalCount: 0,
           normalDate: 0,
-          outOfRangeCount: 0
+          normalUsers: 0,
+          outOfRangeCount: 0,
+          outOfRangeUsers: 0,
         }
       });
       Toast.error(res.data.msg);
@@ -793,43 +810,43 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
             <View style={stylesMonthlyStatistics.clockCircle}>
               <View style={{ width: 240, height: 240 }}>
                 <RingChart
-                  normal={pageInfo.clockInStat.normalDate}
-                  abnormal={pageInfo.clockInStat.abnormalDate} type='人'></RingChart>
+                  normal={pageInfo.clockInStat.normalUsers}
+                  abnormal={pageInfo.clockInStat.abnormalUsers} type='人'></RingChart>
               </View>
             </View>
             {/* 底部统计 */}
             <View style={stylesMonthlyStatistics.clockStatic}>
               <TouchableOpacity onPress={() => { goClockDetails('上下班打卡', "late", "all"); }}>
-              <View style={stylesMonthlyStatistics.clockStaticItem}>
-                <Text style={{ color: '#FF6D6D' }}>
-                  {pageInfo.clockInStat.lateCount}
-                </Text>
-                <Text style={{ color: '#888888' }}>迟到/人</Text>
-              </View>
+                <View style={stylesMonthlyStatistics.clockStaticItem}>
+                  <Text style={{ color: '#FF6D6D' }}>
+                    {pageInfo.clockInStat.lateUsers}
+                  </Text>
+                  <Text style={{ color: '#888888' }}>迟到/人</Text>
+                </View>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { goClockDetails('上下班打卡', "early", "all"); }}>
-              <View style={stylesMonthlyStatistics.clockStaticItem}>
-                <Text style={{ color: '#FF6D6D' }}>
-                  {pageInfo.clockInStat.earlyCount}
-                </Text>
-                <Text style={{ color: '#888888' }}>早退/人</Text>
-              </View>
+                <View style={stylesMonthlyStatistics.clockStaticItem}>
+                  <Text style={{ color: '#FF6D6D' }}>
+                    {pageInfo.clockInStat.earlyUsers}
+                  </Text>
+                  <Text style={{ color: '#888888' }}>早退/人</Text>
+                </View>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { goClockDetails('上下班打卡', "missing", "all"); }}>
-              <View style={stylesMonthlyStatistics.clockStaticItem}>
-                <Text style={{ color: '#FF6D6D' }}>
-                  {pageInfo.clockInStat.missingCount}
-                </Text>
-                <Text style={{ color: '#888888' }}>缺卡/人</Text>
-              </View>
+                <View style={stylesMonthlyStatistics.clockStaticItem}>
+                  <Text style={{ color: '#FF6D6D' }}>
+                    {pageInfo.clockInStat.missingUsers}
+                  </Text>
+                  <Text style={{ color: '#888888' }}>缺卡/人</Text>
+                </View>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { goClockDetails('上下班打卡', "outOfRange", "all"); }}>
-              <View style={stylesMonthlyStatistics.clockStaticItem}>
-                <Text style={{ color: '#FF6D6D' }}>
-                  {pageInfo.clockInStat.outOfRangeCount}
-                </Text>
-                <Text style={{ color: '#888888' }}>范围外/人</Text>
-              </View>
+                <View style={stylesMonthlyStatistics.clockStaticItem}>
+                  <Text style={{ color: '#FF6D6D' }}>
+                    {pageInfo.clockInStat.outOfRangeUsers}
+                  </Text>
+                  <Text style={{ color: '#888888' }}>范围外/人</Text>
+                </View>
               </TouchableOpacity>
             </View>
           </View>

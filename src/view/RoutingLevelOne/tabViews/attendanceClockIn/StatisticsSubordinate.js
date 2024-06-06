@@ -57,16 +57,22 @@ const RingChart = ({ normal, abnormal, type }) => {
   ]);
 
   useEffect(() => {
+    let normalCount = normal
+    let abnormalCount = abnormal
+    if (!normal && !abnormal) {
+      normalCount = 1
+      abnormalCount = 1
+    }
     setData([
       {
         key: 2,
-        value: normal,
+        value: normalCount,
         svg: { fill: '#007af6' },
         arc: { cornerRadius: 5 },
       },
       {
         key: 1,
-        value: abnormal,
+        value: abnormalCount,
         svg: { fill: '#ff6d6d' },
         arc: { cornerRadius: 5 },
       },

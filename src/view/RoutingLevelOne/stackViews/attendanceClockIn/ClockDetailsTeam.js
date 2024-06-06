@@ -163,11 +163,11 @@ function DailyStatistics(props) {
                       <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
                       <View style={stylesDaily.nameBox}>
                         <Text style={stylesDaily.name}>{item.name}</Text>
-                        <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+                        <Text style={stylesDaily.deptRuleName}  numberOfLines={1} ellipsizeMode="tail" >{item.deptRuleName}</Text>
                       </View>
                     </View>
                     <Text>
-                      {item.info == '正常'||item.info == '休息' ? (<Text style={{ }}>{item.info}</Text>) : (<Text style={{color:'#ff0000' }}>异常{item.info}</Text>)}
+                      {item.info == '正常' || item.info == '休息' ? (<Text  style={{color:"#101010"}}>{item.info}</Text>) : (<Text style={{ color: '#ff0000' }}>异常{item.info}</Text>)}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -283,16 +283,29 @@ function WeeklyStatistics(props) {
               {list.length ? (list.map((item, index) => {
                 return (
                   <TouchableOpacity onPress={() => { navigation.navigate('StatisticsSubordinate', { dateOrRangeType: props.route.params.dateOrRangeType, userId: item.userId, dateArea: props.route.params.dateArea, name: item.name }) }}>
-                    <View style={[stylesDaily.listItemTeam]} key={index}>
-                      <View style={[stylesDaily.listItem]}>
-                        <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
-                        <View style={stylesDaily.nameBox}>
-                          <Text style={stylesDaily.name}>{item.name}</Text>
-                          <Text style={stylesDaily.deptRuleName}>{item.deptRuleName}</Text>
+                    
+                      <View style={[stylesDaily.listItemTeam]}  key={index} >
+                        <View style={[stylesDaily.listItem]}>
+                          <Surname width={42} borderRadius={42} height={42} fontSize={16} name={item.name} avatarUrl={''}></Surname>
+                          <View style={stylesDaily.nameBox}>
+                            <Text style={stylesDaily.name}>{item.name}</Text>                            
+                            <Text style={stylesDaily.deptRuleName} numberOfLines={1} ellipsizeMode="tail" >{item.deptRuleName}</Text>                            
+                          </View>
+                        </View>
+                        <View>
+                        {
+                          filterArea != 'leave' && <Text style={{color:"#101010"}}>{item.info}</Text>
+                        }
+                        {
+                          filterArea == 'leave'&&item.info.split('、').map((subItem)=>{
+                            return(<View style={{display:'flex',justifyContent:'flex-end',alignItems:'flex-end',marginVertical:5}}>
+                              <Text style={{color:'#333'}}>{subItem}</Text>
+                            </View>)
+                          })
+                          // filterArea != 'leave' && <Text>{JSON.stringify(item.info.split('、'))}</Text>
+                        }
                         </View>
                       </View>
-                      <Text>{item.info}</Text>
-                    </View>
                   </TouchableOpacity>
                 )
 
@@ -399,7 +412,7 @@ const styles = StyleSheet.create({
 const stylesDaily = StyleSheet.create({
   container: {
     marginTop: 10,
-    flex:1,
+    flex: 1,
     backgroundColor: 'white',
   },
   top: {
@@ -414,17 +427,17 @@ const stylesDaily = StyleSheet.create({
     paddingLeft: 15,
     paddingRight: 15,
   },
-  listItemTeam: {
-    marginLeft: 23,
-    marginRight: 23,
+  listItemTeam: {  
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomColor: '#F5F5F5',
+    marginLeft: 23,
+    marginRight: 23,
     borderBottomWidth: 1,
     paddingVertical: 10,
-    paddingHorizontal: 5
+    paddingHorizontal: 5,
+    borderBottomColor: '#F5F5F5',
   },
   listItem: {
     // marginLeft: 26,
@@ -443,7 +456,8 @@ const stylesDaily = StyleSheet.create({
   },
   deptRuleName: {
     fontSize: 13,
-    color: "#999"
+    color: "#999",
+    width:150
   },
   button: {
     width: 54,
