@@ -586,7 +586,7 @@ function App() {
     var versionInfo = await apiGet(Api.appVersion)
     console.log(versionInfo.data)
     if (versionInfo.data.success && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
-      Alert.alert('版本更新', versionInfo.data.description, [
+      Alert.alert('版本更新', versionInfo.data.data.description, [
         {
           text: '确定',
           onPress: () => {
@@ -598,7 +598,7 @@ function App() {
               path: `${RNFetchBlob.fs.dirs.DownloadDir}/update.apk`,
               addAndroidDownloads: {
                 useDownloadManager: true,
-                title: '智慧公司版本更新',
+                title: '卓智软件'+versionInfo.data.versionName,
                 description: '请及时更新到最新版本！',
                 mime: 'application/vnd.android.package-archive',
                 path: `${RNFetchBlob.fs.dirs.DownloadDir}/app_update.apk`,
