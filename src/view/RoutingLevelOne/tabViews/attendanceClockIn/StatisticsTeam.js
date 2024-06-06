@@ -210,6 +210,7 @@ const DailyStatistics = ({ }) => {
   };
 
   const [loading, setLoading] = useState(false);
+  const [userInfoDetail,setUserInfoDetail] =useState({});
 
   const [pageInfo, setPageInfo] = useState({
     applyStat: {
@@ -232,25 +233,27 @@ const DailyStatistics = ({ }) => {
   /**
    * 请求日统计数据
    */
+  const initUser = async () => {
+    let userInfoDetail = await Storage.get('userInfo')
+    setUserInfoDetail(userInfoDetail);
+  }
   const fetchDayStatic = async date => {
     setLoading(true);
     // setClockInfoList([]);
     // setWorkHours('');
-    let userInfoDetail = await Storage.get('userInfo')
-    console.log('用户信息', userInfoDetail.id)
+  
     let userId = userInfoDetail.id
     const newRes = await getStatTeamByDay(date)
     if (newRes.data.success) {
       console.log('输出：', newRes.data.data);
       setPageInfo(newRes.data.data)
     }
-
+    setLoading(false);
     console.log('date:', date);
     console.log(format(date, 'yyyy-MM'));
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
     console.log('1234456:====', res.data.data);
-    setLoading(false);
-
+   
     if (res.data.success) {
       let resData = res.data.data
       // resData
@@ -271,7 +274,6 @@ const DailyStatistics = ({ }) => {
     }
   };
 
-
   /**
    * 初始化日统计
    */
@@ -285,8 +287,16 @@ const DailyStatistics = ({ }) => {
   };
 
   // 初始化
+  useEffect(()=>{
+    if(userInfoDetail.id){
+
+      initPage();
+    }
+  },[userInfoDetail.id]);
+
+  // 初始化
   useEffect(() => {
-    initPage();
+    initUser();
   }, []);
 
   const currentDate = format(new Date(), 'yyyy-MM-dd');
@@ -463,7 +473,7 @@ function WeeklyStatistics({ route }) {
 
 function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   const [loading, setLoading] = useState(false);
-
+  const [userInfoDetail,setUserInfoDetail] =useState({});
   // 页面详情信息
   const [pageInfo, setPageInfo] = useState({
     applyStat: {
@@ -583,9 +593,12 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   /**
    * 请求某个时间范围的数据
    */
+  const initUser = async () => {
+    let userInfoDetail = await Storage.get('userInfo')
+    setUserInfoDetail(userInfoDetail);
+  }
   const fetchDateAreaStatic = async dateArea => {
     setLoading(true);
-    let userInfoDetail = await Storage.get('userInfo')
     let userId = userInfoDetail.id
     console.log('111----', dateArea)
     const res = await getStatTeamSummaryByRange(
@@ -732,8 +745,16 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   };
 
 
+  // 初始化
+  useEffect(()=>{
+    if(userInfoDetail.id){
+      initPage();
+    }
+  },[userInfoDetail.id]);
+
+  // 初始化
   useEffect(() => {
-    initPage();
+    initUser();
   }, []);
 
   // 右侧箭头

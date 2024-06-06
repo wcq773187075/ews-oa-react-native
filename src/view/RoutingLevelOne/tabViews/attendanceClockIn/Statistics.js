@@ -384,6 +384,9 @@ const DailyStatistics = ({ }) => {
 
     return;
   };
+  const [currentTime, setCurrentTime] = useState(
+    format(new Date(), 'yyyy-MM-dd'),
+  );
   /**
    * 切换月
    */
@@ -408,9 +411,7 @@ const DailyStatistics = ({ }) => {
     }
   };
 
-  const [currentTime, setCurrentTime] = useState(
-    format(new Date(), 'yyyy-MM-dd'),
-  );
+  
 
   const theme = {
     selectedDayBackgroundColor: '#357ef7', // 选中日期的背景颜色
@@ -434,12 +435,11 @@ const DailyStatistics = ({ }) => {
     console.log('用户信息', userInfoDetail.id)
     let userId = userInfoDetail.id
     const newRes = await getStatPersonByDay(date, userId)   
-    setLoading(false); 
     if (newRes.data.success) {
       console.log('输出：', newRes.data.data);
       setClockInfoList(newRes.data.data)
     }
-
+    setLoading(false); 
     console.log(format(date, 'yyyy-MM'));
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
     console.log('1234456:====', res.data.data);
@@ -588,7 +588,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   const [jiaQinType, setJiaQinType] = useState("all")
 
   const [loading, setLoading] = useState(false);
-
+  const [userInfoDetail,setUserInfoDetail] =useState({});
   // 页面详情信息
   const [pageInfo, setPageInfo] = useState({
     applyStat: {
@@ -828,6 +828,10 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   /**
    * 初始化页面
    */
+  const initUser = async () => {
+    let userInfoDetail = await Storage.get('userInfo')
+    setUserInfoDetail(userInfoDetail);
+  }
   const initPage = async () => {
     const currentDate = new Date();
     let formattedDate;
@@ -840,11 +844,18 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
       fetchDateAreaStatic(getWeekDateArea(new Date()).replace(/\-/g, '.'));
     }
   };
+  useEffect(()=>{
+    if(userInfoDetail.id){
 
+      initPage();
+    }
+  },[userInfoDetail.id]);
 
+  // 初始化
   useEffect(() => {
-    initPage();
+    initUser();
   }, []);
+
 
   // 右侧箭头
   const getRightArrow = () => {

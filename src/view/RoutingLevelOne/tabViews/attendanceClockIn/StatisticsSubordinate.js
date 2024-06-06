@@ -435,10 +435,10 @@ const DailyStatistics = ({ routeParams }) => {
     console.log('请求日期：', date)
     console.log('请求userId：', userId)
     const newRes = await getStatPersonByDay(date, userId)
-    setLoading(false);
     if (newRes.data.success) {
       setClockInfoList(newRes.data.data)
     }
+    setLoading(false);
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
 
     if (res.data.success) {
