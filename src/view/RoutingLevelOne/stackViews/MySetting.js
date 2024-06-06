@@ -155,6 +155,7 @@ export default function MyEdit({navigation, route}) {
     const res = await apiPost('oa/user/delete',[userInfoDetail.id])
     toast.hide();
     if(res.data.success){
+      Storage.clear();
       toggleModal()
       Toast.info('操作成功')
       navigation.navigate('Login')
