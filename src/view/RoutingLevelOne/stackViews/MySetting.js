@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   Alert,
+  Modal,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import SpliteLine from '../../component/SpliteLine';
@@ -14,6 +15,10 @@ import {Switch} from 'react-native-paper';
 import Storage from '../../../Storage';
 import DeviceInfo from 'react-native-device-info';
 import { apiGet, apiPost } from '../../../request/http';
+import { getDictValueList } from '../../../request/api/dict';
+
+
+const windowWidth = Dimensions.get('window').width;
 
 
 const DetailItem = props => {
@@ -118,8 +123,51 @@ export default function MyEdit({navigation, route}) {
     });
   }
 
+  const [isRegister,setIsRegister] =useState(false);
+  const getDict = async () => {
+    //职位、人员类型、性别、 民族、党务职位
+    const dicts = await getDictValueList(["sys_config"])
+    const registerDict = dicts['sys_config'].filter(e=>e.dictKey=='is_register');
+   
+    console.log(registerDict)
+    if(registerDict&&registerDict[0].value=='1'){
+        setIsRegister(true);
+    }
+
+  }
+  const [isModalVisible, setModalVisible] = useState(false);
+  /**
+   * 关闭弹窗
+   */
+  const toggleModal = () => {
+    setModalVisible(!isModalVisible);
+  };
+  /**
+   * 删除用户调用
+   */
+  const handleDeleteUser = async()=>{
+
+
+    const userInfoDetail =await Storage.get('userInfo')
+    
+    let params = {ids:[userInfoDetail.id]}
+    toast.loading('数据提交中');
+    const res = await apiPost('oa/user/delete',[userInfoDetail.id])
+    toast.hide();
+    if(res.data.success){
+      Storage.clear();
+      toggleModal()
+      Toast.info('操作成功')
+      navigation.navigate('Login')
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
+
+
   useEffect(()=>{
     initPage()
+    getDict()
   },[])
 
 
@@ -139,7 +187,7 @@ export default function MyEdit({navigation, route}) {
         {/* 底部 */}
         <View style={styles.bottomCard}>
           <TouchableOpacity onPress={() => {
-            // navigation.navigate('MyChangePassword', {});
+            navigation.navigate('MyChangePassword', {});
           }}>
             <DetailItem
               title={'修改密码'}
@@ -148,7 +196,7 @@ export default function MyEdit({navigation, route}) {
           </TouchableOpacity>
           <SpliteLine></SpliteLine>
           <TouchableOpacity onPress={() => {
-            // navigation.navigate('MyCommonEquipment', {});
+            navigation.navigate('MyCommonEquipment', {});
           }}>
             <DetailItem
               title={'常用设备'}
@@ -159,6 +207,53 @@ export default function MyEdit({navigation, route}) {
           <SpliteLine></SpliteLine>
           <DetailItem title={'版本号'} detail={DeviceInfo.getVersion()}></DetailItem>
         </View>
+        {isRegister?(
+          <TouchableOpacity onPress={()=>{toggleModal()}} style={styles.outLoginBox}>
+          <View style={styles.outLoginText}><Text style={{ color: 'white',fontSize:16 }} >删除账户</Text></View>
+        </TouchableOpacity>
+        ):null}
+        
+        {/* 弹窗 */}
+      <Modal
+        // animationType="slide"
+        visible={isModalVisible}
+        onRequestClose={toggleModal}
+        transparent={true}>
+        <View style={stylesModal.modalContainer}>
+          <View style={stylesModal.modalContent}>
+            <View style={stylesModal.modalContentTop}>
+              <Text style={{ color: '#F67A00', fontFamily: "iconfont", fontSize: 50 }}>{'\ue7a7'}</Text>
+            </View>
+            <View style={stylesModal.modalContentMiddle}>
+              <Text style={{ fontSize: 16, color: '#F67A00', lineHeight: 21 }}>
+                确认要删除账户吗
+              </Text>
+            </View>
+            <View style={stylesModal.modalContentButtom}>
+              <TouchableOpacity
+                style={[
+                  stylesModal.closeButton,
+                  {
+                    borderRightWidth: 1,
+                    borderColor: '#ECECEC',
+                  },
+                ]}
+                onPress={toggleModal}>
+                <Text style={{ color: '#1882f1', fontSize: 15 }}>
+                  取消
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[stylesModal.closeButton]}
+                onPress={()=>{handleDeleteUser()}}>
+                <Text style={{ color: '#1882f1', fontSize: 15 }}>
+                  确认
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
       </ScrollView>
     </View>
   );
@@ -182,5 +277,69 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     margin: 10,
     paddingHorizontal: 10,
+  },
+  outLoginBox: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20
+  },
+  outLoginText: {
+    height: 40,
+    lineHeight: 32,
+    width: '80%',
+    color: '#fff',
+    backgroundColor: 'red',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    textAlign: 'center',
+    borderRadius: 8,
+  }
+});
+
+
+const stylesModal = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+  },
+  modalContent: {
+    height: 200,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  modalContentTop: {
+
+    flex: 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContentMiddle: {
+    alignItems: 'center',
+    flex: 1
+  },
+  modalContentButtom: {
+    height: 60,
+    width: windowWidth * 0.8,
+    borderTopColor: '#ECECEC',
+    borderTopWidth: 1,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  closeButton: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flex: 1,
+    height: 60,
   },
 });

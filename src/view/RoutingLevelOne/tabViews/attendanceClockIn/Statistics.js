@@ -145,6 +145,7 @@ const TopTab = createMaterialTopTabNavigator();
 
 // 日统计流程图
 function FlowProcess({ clockInfoList, selected }) {
+  console.log(clockInfoList);
   const navigation = useNavigation();
 
   const handleError = data => {
@@ -155,6 +156,7 @@ function FlowProcess({ clockInfoList, selected }) {
       clockTime = data.offWorkTime
     }
 
+    console.log('data', data)
     navigation.navigate('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
@@ -229,9 +231,6 @@ function FlowProcess({ clockInfoList, selected }) {
     }
     if (clockInfo.isReplaced) {
       descTaglist.push("补卡")
-    }
-    if(clockInfo.adminAdjusted){
-      descTaglist.push("管理员校准")
     }
 
     if (descTaglist.length > 0) {
@@ -324,8 +323,7 @@ function FlowProcess({ clockInfoList, selected }) {
             <Text style={[stylesFlowProcess.containLeft, { color: '#FF0404' }]}>
               {clockResult}{newClockResult}
             </Text>
-            {
-              !clockInfo.hasSubmitReplaced&&<TouchableOpacity
+            <TouchableOpacity
               onPress={() => {
                 handleError(clockInfo);
               }}>
@@ -333,15 +331,6 @@ function FlowProcess({ clockInfoList, selected }) {
                 处理异常
               </Text>
             </TouchableOpacity>
-            }
-            {/* <TouchableOpacity
-              onPress={() => {
-                handleError(clockInfo);
-              }}>
-              <Text style={[stylesFlowProcess.titleRight, { color: '#007AF6', fontSize: 13, marginLeft: 10 }]}>
-                处理异常
-              </Text>
-            </TouchableOpacity> */}
           </View>
         </View>)
       }
@@ -433,7 +422,7 @@ const DailyStatistics = ({ }) => {
   };
 
   const [loading, setLoading] = useState(false);
-
+ const [userInfoDetail,setUserInfoDetail] =useState({});
   /**
    * 请求日统计数据
    */
@@ -441,10 +430,11 @@ const DailyStatistics = ({ }) => {
     setLoading(true);
     // setClockInfoList([]);
     // setWorkHours('');
-    let userInfoDetail = await Storage.get('userInfo')
+    
     console.log('用户信息', userInfoDetail.id)
     let userId = userInfoDetail.id
-    const newRes = await getStatPersonByDay(date, userId)    
+    const newRes = await getStatPersonByDay(date, userId)   
+    setLoading(false); 
     if (newRes.data.success) {
       console.log('输出：', newRes.data.data);
       setClockInfoList(newRes.data.data)
@@ -454,7 +444,6 @@ const DailyStatistics = ({ }) => {
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
     console.log('1234456:====', res.data.data);
 
-    setLoading(false);
     if (res.data.success) {
       let resData = res.data.data
       // resData
@@ -479,6 +468,10 @@ const DailyStatistics = ({ }) => {
   /**
    * 初始化日统计
    */
+  const initUser = async () => {
+    let userInfoDetail = await Storage.get('userInfo')
+    setUserInfoDetail(userInfoDetail);
+  }
   const initPage = async () => {
     const currentDate = new Date();
     const formattedCurrentDate = format(currentDate, 'yyyy-MM-dd');
@@ -487,10 +480,16 @@ const DailyStatistics = ({ }) => {
     setSelected(formattedCurrentDate);
     setCurrentTime(formattedCurrentDate)
   };
+  useEffect(()=>{
+    if(userInfoDetail.id){
+
+      initPage();
+    }
+  },[userInfoDetail.id]);
 
   // 初始化
   useEffect(() => {
-    initPage();
+    initUser();
   }, []);
 
   const currentDate = format(new Date(), 'yyyy-MM-dd');
@@ -522,7 +521,7 @@ const DailyStatistics = ({ }) => {
         {/* 记录 */}
         {loading ? (
           <ActivityIndicator
-            animating={true}
+            animating={loading}
             style={{ marginTop: 80 }}
             color="#337df4"
             size="large"
