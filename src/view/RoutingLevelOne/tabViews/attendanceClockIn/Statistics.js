@@ -139,7 +139,6 @@ const TopTab = createMaterialTopTabNavigator();
 
 // 日统计流程图
 function FlowProcess({ clockInfoList, selected }) {
-  console.log(clockInfoList);
   const navigation = useNavigation();
 
   const handleError = data => {
@@ -150,7 +149,6 @@ function FlowProcess({ clockInfoList, selected }) {
       clockTime = data.offWorkTime
     }
 
-    console.log('data', data)
     navigation.navigate('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
@@ -225,6 +223,9 @@ function FlowProcess({ clockInfoList, selected }) {
     }
     if (clockInfo.isReplaced) {
       descTaglist.push("补卡")
+    }
+    if(clockInfo.adminAdjusted){
+      descTaglist.push("管理员校准")
     }
 
     if (descTaglist.length > 0) {
@@ -317,7 +318,8 @@ function FlowProcess({ clockInfoList, selected }) {
             <Text style={[stylesFlowProcess.containLeft, { color: '#FF0404' }]}>
               {clockResult}{newClockResult}
             </Text>
-            <TouchableOpacity
+            {
+              !clockInfo.hasSubmitReplaced&&<TouchableOpacity
               onPress={() => {
                 handleError(clockInfo);
               }}>
@@ -325,6 +327,15 @@ function FlowProcess({ clockInfoList, selected }) {
                 处理异常
               </Text>
             </TouchableOpacity>
+            }
+            {/* <TouchableOpacity
+              onPress={() => {
+                handleError(clockInfo);
+              }}>
+              <Text style={[stylesFlowProcess.titleRight, { color: '#007AF6', fontSize: 13, marginLeft: 10 }]}>
+                处理异常
+              </Text>
+            </TouchableOpacity> */}
           </View>
         </View>)
       }

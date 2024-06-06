@@ -6,6 +6,7 @@ import { apiGet } from '../../../../request/http'
 import Api from '../../../../request/api/Api'
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict'
 import Surname from '../../../component/Surname'
+import { Image } from 'react-native-animatable'
 
 export const getSurname = (str) => {
     let surname = str.substring(0, 1)
@@ -16,8 +17,7 @@ export const getSurname = (str) => {
 export default function ContactInfo({ navigation, route }) {
     const [userName, setUserName] = useState('')
     const [info, setInfo] = useState({ user: {} })
-    // 获取用户标签
-    const [subject, setSubject] = useState('')
+    const [isQuit, setIsQuit] = useState(false)
     const [position, setPosition] = useState('')
 
     // 所用到的字典
@@ -29,32 +29,38 @@ export default function ContactInfo({ navigation, route }) {
         // console.log('获取字典：', dictList)
     }
     const [detailListData, setDetailListData] = useState([
-        { title: '手机号', detail: '' },
-        { title: '角色', detail: '' },
-        { title: '部门', detail: '' },
-        { title: '职位', detail: '' },
-        // { title: '人员类型', detail: '' },
-        // { title: '政治面貌', detail: '' },
         { title: '性别', detail: '' },
+        { title: '手机号', detail: '' },
+        { title: '地址', detail: '' },
+        { title: '邮箱', detail: '' },
+        { title: '部门', detail: '' },
+        { title: '出生日期', detail: '' },
+        { title: '毕业院校', detail: '' },
+
     ])
     const updateValue = (data) => {
+       let isQuit = data.staffStatus=="quit"?true:false
+        setIsQuit(isQuit)
+        
         let newData = [...detailListData]
-        newData[0].detail = data.user.phone
-        newData[1].detail = data.roleName
-        newData[2].detail = data.departmentName
-
-        // console.log('ddddd', dictList)
-        // 职位
-        newData[3].detail = getDictName(dictList['position'], data.position)
-
-        // // 人员类型
-        // newData[4].detail = getDictName(dictList['staffType'], data.staffType)
-
-        // // 政治面貌
-        // newData[5].detail = getDictName(dictList['politicalStatus'], data.politicalStatus)
         // 性别
-        newData[4].detail = getDictName(dictList['sex'], data.sex)
+        newData[0].detail = getDictName(dictList['sex'], data.sex)
+        // 手机号
+        newData[1].detail = data.user.phone
+        // 地址
+        newData[2].detail =data.user.address
+        // 邮箱
+        newData[3].detail = data.user.email
+        // 部门
+        newData[4].detail = data.departmentName
+        // 出生日期
+        newData[5].detail = data.birthDate
+        // 毕业院校
+        newData[6].detail = data.graduationSchool
         setDetailListData(newData)
+
+        let positionName = getDictName(dictList['position'], data.position)
+        setPosition(positionName)
     }
     const getUserInfo = (id) => {
         apiGet(Api.my.myInfo + id).then(res => {
@@ -84,10 +90,10 @@ export default function ContactInfo({ navigation, route }) {
     useEffect(() => {
         // console.log('获取到的用户id:', route.params.id)
         console.log(dictList)
-        if(dictList['position']){
+        if (dictList['position']) {
             getUserInfo(route.params.id)
         }
-        
+
     }, [dictList])
 
 
@@ -96,30 +102,33 @@ export default function ContactInfo({ navigation, route }) {
             <View style={styles.descTopBox}>
                 <View style={styles.nameBox}>
                     <View style={styles.leftNameBox}>
-                    <Surname name={userName} type='first' width={50} height={50} avatarUrl={info.user.avatar} fontSize={22}></Surname>
-                        <Text style={styles.name}>{userName}</Text>
+                        <Surname name={userName} type='first' width={50} height={50} avatarUrl={info.user.avatar} fontSize={22}></Surname>
+                        <View>
+                            <View style={styles.nameTagBox}>
+                                <Text style={styles.name}>{userName}</Text>
+                                {isQuit&&<View style={styles.quitTag}><Text style={styles.quitText}>离职</Text></View>}
+                            </View>
+                            <Text style={styles.companyPosition}>{position}</Text>
+                        </View>
                     </View>
                 </View>
-                <SpliteLine color='#eee'></SpliteLine>
+                <SpliteLine color='#efefef'></SpliteLine>
+                <View style={{ height: 1, backgroundColor: '#efefef' }}></View>
                 <View style={styles.flagBox}>
-                    {subject && <View style={styles.flagItem}>
-                        <Text style={styles.flagIcon} >{'\ue855'}</Text>
-                        <Text style={styles.flagTitle}>{subject}</Text>
-                    </View>}
-                    {position && <View style={styles.flagItem}>
-                        <Text style={styles.flagIcon} >{'\ue855'}</Text>
-                        <Text style={styles.flagTitle}>{position}</Text>
-                    </View>}
+                    <View style={{ display: 'flex', flexDirection: 'row' }}>
+                        <Image style={{ height: 20, width: 20 }} source={require('../../../../assets/img/companyLeft.png')}></Image>
+                        <Text style={{ color: '#101010', marginLeft: 10 }}>山东卓智软件股份有限公司</Text>
+
+                    </View>
                 </View>
             </View>
             <View style={styles.detailBox}>
                 {
-                    detailListData ? detailListData.map((item, index) => {
+                    detailListData && detailListData.map((item, index) => {
                         return <View style={styles.detailItemBox} key={index}>
-                            <DetailItem title={item.title} detail={item.detail}></DetailItem>
-                            {/* <SpliteLine color='#eee'></SpliteLine> */}
+                            <DetailItem title={item.title} detail={item.detail?item.detail:'--'} titleSize={16} detailSize={16}></DetailItem>
                         </View>
-                    }) : ''
+                    })
                 }
             </View>
         </ScrollView>
@@ -128,11 +137,13 @@ export default function ContactInfo({ navigation, route }) {
 
 const styles = StyleSheet.create({
     contentBody: {
-
+        padding: 10,
     },
     descTopBox: {
         backgroundColor: '#fff',
         paddingHorizontal: 15,
+        flex: 1,
+        borderRadius: 4,
     },
     nameBox: {
         display: 'flex',
@@ -146,7 +157,7 @@ const styles = StyleSheet.create({
         display: 'flex',
         flexDirection: 'row',
         justifyContent: 'flex-start',
-        alignItems: 'center'
+        alignItems: 'center',
     },
     surname: {
         width: 30,
@@ -161,21 +172,26 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     name: {
-        fontSize: 20,
+        fontSize: 18,
         color: '#000',
-        fontWeight:'bold',
+        fontWeight: 'bold',
+        marginLeft: 10
+    },
+    companyPosition: {
         marginLeft: 10
     },
     editButton: {
         width: 80,
-        height: 30,
-        lineHeight: 30,
+        height: 24,
+        lineHeight: 24,
         verticalAlign: 'middle',
         borderWidth: 1,
-        borderColor: '#007FFF',
-        color: '#007FFF',
+        borderColor: '#e6e6e6',
+        color: '#909090',
         textAlign: 'center',
-        borderRadius: 4
+        borderRadius: 4,
+        fontSize: 12,
+        fontFamily: 'iconfont',
     },
     flagBox: {
         paddingHorizontal: 15,
@@ -184,7 +200,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'flex-start',
         alignItems: 'center',
-        flexWrap: 'wrap'
+        height: 40,
+
     },
     flagItem: {
         paddingTop: 7,
@@ -206,7 +223,10 @@ const styles = StyleSheet.create({
         color: '#000'
     },
     detailBox: {
-        marginVertical: 15
+        marginVertical: 10,
+        borderRadius: 4,
+        paddingHorizontal: 10,
+        backgroundColor: 'white'
     },
     detailItemBox: {
         backgroundColor: '#fff',
@@ -217,7 +237,44 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         borderBottomWidth: 1,
         borderBottomColor: '#eee',
-    }
+    },
+    outLoginBox: {
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 20
+    },
+    outLoginText: {
+        height: 40,
+        lineHeight: 32,
+        width: '80%',
+        color: '#fff',
+        backgroundColor: '#007FFF',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        textAlign: 'center',
+        borderRadius: 8,
+    },
+    nameTagBox:{
+        flexDirection:'row',
+        alignItems:"center",
+        justifyContent:'flex-start'
+    },
+    quitTag:{
+        width:45,
+        height:20,
+        display:'flex',
+        justifyContent:'center',
+        alignItems:'center',
+        backgroundColor:'#FFEFD6',
+        marginLeft:7
+      },
+      quitText:{
+        color:'#FF7E01',
+        fontSize:12
+      }
 
 
 })
+

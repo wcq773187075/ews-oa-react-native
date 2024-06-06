@@ -225,7 +225,9 @@ function FlowProcess({ clockInfoList, selected }) {
     if (clockInfo.isReplaced) {
       descTaglist.push("补卡")
     }
-
+    if(clockInfo.adminAdjusted){
+      descTaglist.push("管理员校准")
+    }
     if (descTaglist.length > 0) {
       return (<View>
         <View style={stylesFlowProcess.title}>

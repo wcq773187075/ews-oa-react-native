@@ -59,6 +59,9 @@ export default function AddressBookSearch({ navigation }) {
                 <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(item.name)}</Text></View>
               }
                 <Text style={styles.nameBox}>{item.name}</Text>
+                {
+                    item.staffStatus=="quit"&&<View style={styles.quitTag}><Text style={styles.quitText}>离职</Text></View>
+                  }
               </TouchableOpacity>
             </View>
           }) : <NoData></NoData>
@@ -153,5 +156,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     textAlign: 'center',
+  },
+  quitTag:{
+    width:45,
+    height:20,
+    display:'flex',
+    justifyContent:'center',
+    alignItems:'center',
+    backgroundColor:'#FFEFD6',
+    marginLeft:7
+  },
+  quitText:{
+    color:'#FF7E01',
+    fontSize:12
   }
 })
