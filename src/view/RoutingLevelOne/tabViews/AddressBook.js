@@ -41,39 +41,38 @@ export default function AddressBook({ navigation }) {
   ])
 
 
-  let handleBackPress = () => {
-    // 这里可以添加你的条件逻辑  
-    // 如果条件不满足，返回 true 来消费这个事件  
-    // 如果条件满足或者你想让默认的返回行为发生，返回 false 或不返回任何值  
-    // console.log('当前的crumbs：——————————',crumbs)
-    // console.log('当前的crumbs长度：——————————',crumbs.length)
-    // if (crumbs.length>1) {  
-    //   console.log('点击的crumbs：',crumbs[crumbs.length-2])
-    //   changeDataByCrumb(crumbs[crumbs.length-2])
-    //   //返回 true 来阻止默认行为  
-    //   Toast.info('老子就是不让你退出')
-    //   return true; // 阻止默认行为  
-    // }  
-    // // 默认情况下不阻止返回行为  
+  let handleBackPress = () => { 
     // return false; // 或者不返回任何值，相当于返回 false 
     console.log('当前的crumbs：——————————', crumbs)
     if (crumbs.length>1){
       changeDataByCrumb(crumbs[crumbs.length-2])
+      // 阻止默认行为
       return true
     } else{
+      //不阻止返回行为
       return false
-    }
-    
+    }    
   };
+  let backHandler = null
   useEffect(() => {
     // 添加事件监听器  
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
+    backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
     // 在组件卸载时，确保移除事件监听器
     return () => backHandler.remove();
   }, [crumbs])
-  // useEffect(() => {
-  //   console.log('监听变化crumbs：', crumbs)
-  // }, [crumbs])
+  useFocusEffect(  
+    React.useCallback(() => {  
+      // 当组件获得焦点时执行的代码  
+      console.log('组件显示在屏幕上');    
+      // 返回一个清理函数，当组件失去焦点时会被调用  
+      return () => {          
+        backHandler.remove() 
+        console.log('组件不再显示在屏幕上'); 
+      };  
+    }, [])  
+  );  
+
+  
 
   //点击树节点后，面包屑更改 
   const toSetCrumb = (item) => {

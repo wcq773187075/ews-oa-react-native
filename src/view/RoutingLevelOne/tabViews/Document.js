@@ -1,5 +1,5 @@
 // 文档
-import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Platform } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Platform, BackHandler } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPost, apiGet } from '../../../request/http'
@@ -9,6 +9,7 @@ import RNFetchBlob from 'rn-fetch-blob'
 import FileViewer from "react-native-file-viewer";
 import NoData from '../../component/NoData'
 import SearchInput from '../../component/SearchInput'
+import { useFocusEffect } from '@react-navigation/native'
 export const downloadFile = async (url, destPath, type) => {
   try {
 
@@ -118,6 +119,37 @@ export default function Document({ navigation }) {
   const [crumbs, setCrumbs] = useState([
     { title: '文档', dept: true, num: 0, id: '', }
   ])
+  let handleBackPress = () => { 
+    // return false; // 或者不返回任何值，相当于返回 false 
+    console.log('当前的crumbs：——————————', crumbs)
+    if (crumbs.length>1){
+      changeDataByCrumb(crumbs[crumbs.length-2])
+      // 阻止默认行为
+      return true
+    } else{
+      //不阻止返回行为
+      return false
+    }    
+  };
+  let backHandler = null
+  useEffect(() => {
+    // 添加事件监听器  
+    backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
+    // 在组件卸载时，确保移除事件监听器
+    return () => backHandler.remove();
+  }, [crumbs])
+  useFocusEffect(  
+    React.useCallback(() => {  
+      // 当组件获得焦点时执行的代码  
+      console.log('组件显示在屏幕上');    
+      // 返回一个清理函数，当组件失去焦点时会被调用  
+      return () => {          
+        backHandler.remove() 
+        console.log('组件不再显示在屏幕上'); 
+      };  
+    }, [])  
+  );
+  
   //点击树节点后，面包屑更改 
   const toSetCrumb = (item) => {
     const index = crumbs.findIndex(obj => obj.id === item.id);
