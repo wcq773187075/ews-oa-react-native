@@ -57,7 +57,7 @@ const RingChart = ({ normal, abnormal, type }) => {
   ]);
 
   useEffect(() => {
-    let normalCount = normal 
+    let normalCount = normal
     let abnormalCount = abnormal
     if(!normal && !abnormal ){
       normalCount=1
@@ -323,7 +323,8 @@ function FlowProcess({ clockInfoList, selected }) {
             <Text style={[stylesFlowProcess.containLeft, { color: '#FF0404' }]}>
               {clockResult}{newClockResult}
             </Text>
-            <TouchableOpacity
+            {
+              !clockInfo.hasSubmitReplaced&&<TouchableOpacity
               onPress={() => {
                 handleError(clockInfo);
               }}>
@@ -331,6 +332,7 @@ function FlowProcess({ clockInfoList, selected }) {
                 处理异常
               </Text>
             </TouchableOpacity>
+            }
           </View>
         </View>)
       }
@@ -411,7 +413,7 @@ const DailyStatistics = ({ }) => {
     }
   };
 
-  
+
 
   const theme = {
     selectedDayBackgroundColor: '#357ef7', // 选中日期的背景颜色
@@ -431,15 +433,15 @@ const DailyStatistics = ({ }) => {
     setLoading(true);
     // setClockInfoList([]);
     // setWorkHours('');
-    
+
     console.log('用户信息', userInfoDetail.id)
     let userId = userInfoDetail.id
-    const newRes = await getStatPersonByDay(date, userId)   
+    const newRes = await getStatPersonByDay(date, userId)
     if (newRes.data.success) {
       console.log('输出：', newRes.data.data);
       setClockInfoList(newRes.data.data)
     }
-    setLoading(false); 
+    setLoading(false);
     console.log(format(date, 'yyyy-MM'));
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
     console.log('1234456:====', res.data.data);
@@ -1312,7 +1314,7 @@ const stylesMonthlyStatistics = StyleSheet.create({
     backgroundColor: 'white',
     margin: 10,
     marginTop: 0,
-    
+
   },
   restTop: {
     height: 58,
@@ -1339,7 +1341,7 @@ const stylesMonthlyStatistics = StyleSheet.create({
     justifyContent: 'center',
     height: 60,
     paddingLeft: 15,
-    paddingRight: 15,    
+    paddingRight: 15,
   },
   // 值班
   beOnDuty: {
