@@ -15,7 +15,7 @@ export const getSurname = (str) => {
   let surname = str.substring(0, 1)
   return surname
 }
-export default function AddressBook({ navigation }) {
+export default function AddressBook({ navigation,route }) {
   const [parentId, setParentId] = useState('')
   const [name, setName] = useState('')
   const toast = useToast();
@@ -42,6 +42,7 @@ export default function AddressBook({ navigation }) {
 
 
   let handleBackPress = () => { 
+    console.log(route)
     // return false; // 或者不返回任何值，相当于返回 false 
     console.log('当前的crumbs：——————————', crumbs)
     if (crumbs.length>1){
@@ -67,6 +68,10 @@ export default function AddressBook({ navigation }) {
       // 返回一个清理函数，当组件失去焦点时会被调用  
       return () => {          
         backHandler.remove() 
+        setCrumbs([
+          { name: '通讯录', dept: true, num: 0, id: '', }
+        ])
+        setParentId('')
         console.log('组件不再显示在屏幕上'); 
       };  
     }, [])  

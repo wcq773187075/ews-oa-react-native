@@ -145,6 +145,10 @@ export default function Document({ navigation }) {
       // 返回一个清理函数，当组件失去焦点时会被调用  
       return () => {          
         backHandler.remove() 
+        setCrumbs([
+          { title: '文档', dept: true, num: 0, id: '', }
+        ])
+        setParentId('')
         console.log('组件不再显示在屏幕上'); 
       };  
     }, [])  
