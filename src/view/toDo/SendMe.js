@@ -104,7 +104,10 @@ const SendMe = ({ route, navigation }) => {
   const { inputStr } = useContext(ToDoListSearchContext);
   useEffect(() => {
       console.log('子页面结果', inputStr)
-      setParam({...param,example:{...param.example,itemTitle: inputStr}})
+      // setParam({...param,example:{...param.example,itemTitle: inputStr}})
+      let params = {...param,example:{...param.example,itemTitle: inputStr}};
+      setParam(params)
+      paramsRef.current=params;
 
   },[inputStr]);
 
