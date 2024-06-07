@@ -122,6 +122,7 @@ const FormUseItem = ({
     return (
       <DateRangeJsonStr
         placeholder={placeholder || '请选择'}
+        disabled={disabled}
         value={data}
         formatt={'yyyy-MM-dd'}
         onConfirm={date => {

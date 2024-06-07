@@ -1,8 +1,8 @@
-import {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
+import React, {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
 import {View, TouchableOpacity, Text} from 'react-native';
 import FormUseItem from './FormSelectItem';
 import {RuleOperator} from './formDefStore';
-import Toast from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 import {getDictValueList} from '../../../../request/api/dict';
 import {apiGet} from '../../../../request/http';
 import { useRoute } from '@react-navigation/native';
@@ -10,6 +10,8 @@ const optionsConfigs= []
 
 // 动态组件
 export default FormUse = forwardRef((props, ref) => {
+
+  const toast = useToast();
   /**
    * 表单校验,校验不通过不更新数据
    */
@@ -79,7 +81,6 @@ export default FormUse = forwardRef((props, ref) => {
         });
       }
     });
-
     return formConfig;
   };
 
@@ -127,7 +128,7 @@ export default FormUse = forwardRef((props, ref) => {
   //   渲染数据
   const [formConfig, setFormConfig] = useState({});
   useEffect(()=>{
-    // console.log('最后渲染的数据',JSON.stringify(formConfig));
+    console.log('最后渲染的数据',JSON.stringify(formConfig));
   },[formConfig])
 
   const route = useRoute();
@@ -157,6 +158,7 @@ export default FormUse = forwardRef((props, ref) => {
   const handleFormFieldChange = (value, field) => {
     field.value = value;
     handleRules(field.fieldDef, value);
+    toast.hide();
   };
 
   // 初始化select的options,最后一定返回fieldDef，却别是是否有过修改
@@ -855,6 +857,7 @@ const initFieldDefValue = (tree,formOperators)=>{
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
+   
     if (props.formConfig && props.formConfig.fields) {
       let formConfigs = JSON.parse(JSON.stringify(props.formConfig));
 
@@ -936,10 +939,22 @@ const initFieldDefValue = (tree,formOperators)=>{
 
 
     }
+    // toast.hide();
   }, [props.formConfig,props.formOperators]);
 
+
+  const myComponentRef = React.useRef(null);
+
+  useEffect(() => {
+    // 假设我们监听的是组件的某种自定义事件
+     toast.loading("数据加载中");
+     setTimeout(() => {
+      toast.hide();
+    }, 3000);
+  }, []);
+
   return (
-    <View>
+    <View ref={myComponentRef}>
       {/* <TouchableOpacity
         onPress={() => {
           // console.log(JSON.stringify(formConfig.fields));
@@ -951,6 +966,10 @@ const initFieldDefValue = (tree,formOperators)=>{
 
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
+          if(index==formConfig.fields.legnth-1){
+            toast.hide();
+
+          }
             if (item.fieldDef &&item.fieldDef.fieldType.type == 'ColumnLayout') {
               return (
                 <View key={index +'ColumnLayout'}>
