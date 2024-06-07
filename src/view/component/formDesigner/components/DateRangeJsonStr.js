@@ -12,7 +12,7 @@ import MyDateHalfPicker from './MyDateHalfPicker';
 import SpliteLine from '../../SpliteLine';
 import {getDifferenceDay} from '../../../../utils';
 
-const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
+const DateRangeJsonStr = ({value, placeholder, onConfirm, format,disabled}) => {
   const [form, setForm] = useState({
     startTime: '', //2024-03-25 下午
     endTime: '',
@@ -91,6 +91,9 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
 
   return (
     <View>
+      {/* <TouchableOpacity onPress={()=>{
+        console.log(disabled);
+      }}><Text>测试</Text></TouchableOpacity> */}
       {/* 开始时间 */}
       <View style={[styles.background]}>
         <View style={[styles.label]}>
@@ -110,6 +113,7 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
                 });
               }}
               style={{flex: 1}}
+              disabled={disabled}
               fontStyle={{fontSize: 16, padding: 15, paddingLeft: 24}}
             />
 
@@ -145,6 +149,7 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
                   endTime: date,
                 });
               }}
+              disabled={disabled}
               style={{flex: 1}}
               fontStyle={{fontSize: 16, padding: 15, paddingLeft: 24}}
             />
@@ -172,6 +177,7 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format}) => {
           </View>
           <View style={styles.picker}>
             <TextInput
+            editable={!disabled}
               onChangeText={text => {
                 setForm({
                   ...form,
