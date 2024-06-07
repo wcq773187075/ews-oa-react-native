@@ -906,8 +906,8 @@ export default function ApplyInfo({navigation, route}) {
         // 获取流程表单
         // 把info放进来，防止setDetail异步更新拿不到数据
         await getProcessForm(routeId, routeTaskId, info,thePageType);
-        toast.hide
-      }
+            }
+            toast.hide();
     // });
     getFlowList(routeId);
     // 获取当前审批节点信息

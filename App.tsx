@@ -584,8 +584,8 @@ function App() {
   const updateApp = async () => {
 
     var versionInfo = await apiGet(Api.appVersion)
-    console.log(versionInfo.data)
-    if (versionInfo.data.success && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
+    console.log("versionInfo",versionInfo.data)
+    if (versionInfo.data.success&&versionInfo.data.data&& DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
       Alert.alert('版本更新', versionInfo.data.data.description, [
         {
           text: '确定',
