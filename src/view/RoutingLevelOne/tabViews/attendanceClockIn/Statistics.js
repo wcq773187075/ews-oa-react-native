@@ -59,9 +59,9 @@ const RingChart = ({ normal, abnormal, type }) => {
   useEffect(() => {
     let normalCount = normal
     let abnormalCount = abnormal
-    if(!normal && !abnormal ){
-      normalCount=1
-      abnormalCount=1
+    if (!normal && !abnormal) {
+      normalCount = 1
+      abnormalCount = 1
     }
     setData([
       {
@@ -165,7 +165,7 @@ function FlowProcess({ clockInfoList, selected }) {
       exceptionData: {
         selected: selected, //当前选中的日期
         workTime: data.workTime,
-        clockInRecordId:data.id,
+        clockInRecordId: data.id,
       },
     });
   };
@@ -324,14 +324,14 @@ function FlowProcess({ clockInfoList, selected }) {
               {clockResult}{newClockResult}
             </Text>
             {
-              !clockInfo.hasSubmitReplaced&&<TouchableOpacity
-              onPress={() => {
-                handleError(clockInfo);
-              }}>
-              <Text style={[stylesFlowProcess.titleRight, { color: '#007AF6', fontSize: 13, marginLeft: 10 }]}>
-                处理异常
-              </Text>
-            </TouchableOpacity>
+              !clockInfo.hasSubmitReplaced && <TouchableOpacity
+                onPress={() => {
+                  handleError(clockInfo);
+                }}>
+                <Text style={[stylesFlowProcess.titleRight, { color: '#007AF6', fontSize: 13, marginLeft: 10 }]}>
+                  处理异常
+                </Text>
+              </TouchableOpacity>
             }
           </View>
         </View>)
@@ -381,8 +381,12 @@ const DailyStatistics = ({ }) => {
    * 点击日
    */
   const handleDayPress = day => {
-    setSelected(day.dateString);
-    fetchDayStatic(day.dateString);
+    console.log('点击的日期：', new Date(day.dateString).getTime())
+    if (new Date().getTime() > new Date(day.dateString).getTime()) {
+      setSelected(day.dateString);
+      setCurrentTime(day.dateString)
+      fetchDayStatic(day.dateString);
+    }
 
     return;
   };
@@ -394,22 +398,34 @@ const DailyStatistics = ({ }) => {
    */
   const handleMonthChange = type => {
     // 给定日期
-    const givenDate = new Date(selected);
-
+    // const givenDate = new Date(selected);
+    // const currentYearMonth = format(new Date(), 'yyyy-MM')
     if (type == 'left') {
       // 上个月的日期
-      const lastMonthDate = subMonths(givenDate, 1);
-      const formattedLastMonthDate = format(lastMonthDate, 'yyyy-MM-01');
-      setSelected(formattedLastMonthDate);
-      setCurrentTime(formattedLastMonthDate)
-      fetchDayStatic(formattedLastMonthDate);
+      // const lastMonthDate = subMonths(givenDate, 1);
+      // const formattedLastMonthDate = format(lastMonthDate, 'yyyy-MM-01');
+      // setSelected(formattedLastMonthDate);
+      // setCurrentTime(formattedLastMonthDate)
+      // fetchDayStatic(formattedLastMonthDate);
     } else {
+
+
       // 下个月的日期
-      const nextMonthDate = addMonths(givenDate, 1);
-      const formattedNextMonthDate = format(nextMonthDate, 'yyyy-MM-01');
-      setSelected(formattedNextMonthDate);
-      setCurrentTime(formattedNextMonthDate)
-      fetchDayStatic(formattedNextMonthDate);
+      // const nextMonthDate = addMonths(givenDate, 1);
+      // const nextYearMonth = format(nextMonthDate, 'yyyy-MM');
+      // console.log(currentYearMonth)
+      // console.log(new Date(currentYearMonth).getTime())
+      // console.log(nextYearMonth)
+      // console.log(new Date(nextYearMonth).getTime())
+      // if (new Date(currentYearMonth).getTime() > new Date(nextYearMonth).getTime()) {
+      //   console.log('111111111')
+      //   const formattedNextMonthDate = format(nextMonthDate, 'yyyy-MM-01');
+      //   setSelected(formattedNextMonthDate);
+      //   setCurrentTime(formattedNextMonthDate)
+      //   fetchDayStatic(formattedNextMonthDate);
+      // }
+
+
     }
   };
 
@@ -425,7 +441,7 @@ const DailyStatistics = ({ }) => {
   };
 
   const [loading, setLoading] = useState(false);
- const [userInfoDetail,setUserInfoDetail] =useState({});
+  const [userInfoDetail, setUserInfoDetail] = useState({});
   /**
    * 请求日统计数据
    */
@@ -443,7 +459,7 @@ const DailyStatistics = ({ }) => {
     }
     setLoading(false);
     console.log(format(date, 'yyyy-MM'));
-    const res = await getStatPersonCanlader(format(date, 'yyyy-MM'),userId);
+    const res = await getStatPersonCanlader(format(date, 'yyyy-MM'), userId);
     console.log('1234456:====', res.data.data);
 
     if (res.data.success) {
@@ -482,35 +498,50 @@ const DailyStatistics = ({ }) => {
     setSelected(formattedCurrentDate);
     setCurrentTime(formattedCurrentDate)
   };
-  useEffect(()=>{
-    if(userInfoDetail.id){
+  useEffect(() => {
+    if (userInfoDetail.id) {
 
       initPage();
     }
-  },[userInfoDetail.id]);
+  }, [userInfoDetail.id]);
 
   // 初始化
   useEffect(() => {
     initUser();
   }, []);
-
-  const currentDate = format(new Date(), 'yyyy-MM-dd');
-
+  // 最大日期为当前日期
+  const [currentDate, setCurrentDate] = useState(
+    format(new Date(), 'yyyy-MM-dd'),
+  );
   return (
     <ScrollView style={{ flex: 1 }} edges={['bottom']}>
       <View>
-        <CalendarProvider date={currentTime}>
+        <CalendarProvider date={currentTime}
+          onDateChanged={(e) => { console.log('日期更改', e) }}
+          onMonthChange={(e) => { console.log('月份更改', e) }}
+        >
           <ExpandableCalendar
-            maxDate={currentDate}
-            allowShadow={false}
-            firstDay={1}
-            markedDates={markedDates}
-            onDayPress={handleDayPress}
+            theme={theme}
+            disablePan={false} //是否禁用平移手势并关闭日历的打开和关闭（initialPosition 将持续存在）
+            initialPosition="close"//默认是关闭的，收起的.'closed'、'open'
+            hideKnob={false}//隐藏展开、关闭按钮
+            disableWeekScroll={true}//是否禁用关闭位置的周滚动
+            closeOnDayPress={false}//是否在按日新闻时关闭日历
+            futureScrollRange={0}//可查看未来月份数
+            maxDate={currentDate} //最大日期                    
+            firstDay={1}// 一周从星期一开始
+            markedDates={markedDates}//必须标记的日期集合
+            hideExtraDays={false}//是否在月份页面中隐藏其他月份的天数
+            disableMonthChange={false}//是否在点击其他月份的天数时禁用更改月份（当 hideExtraDays 为 false 时）
+            enableSwipeMonths={false}//是否在月份之间滑动的选项----不好使
+            showScrollIndicator={false} //是否启用或禁用垂直/水平滚动指示器
+
+            onCalendarToggled={(e) => { console.log('打开或者关闭', e) }}
+            // onDayPress={handleDayPress}//在日间按下执行的处理程序
+            disableArrowLeft={false} //是否禁用向左箭头
+            disableArrowRight={false}//是否禁用向右箭头
             onPressArrowLeft={() => handleMonthChange('left')}
             onPressArrowRight={() => handleMonthChange('right')}
-            theme={theme}
-            initialPosition="closed"
-            closeOnDayPress={false}
             renderArrow={direction =>
               direction === 'left' ? (
                 <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
@@ -518,6 +549,7 @@ const DailyStatistics = ({ }) => {
                 <Text style={{ fontFamily: 'iconfont' }}>{'\ue6ea'}</Text>
               )
             }
+
           />
         </CalendarProvider>
         {/* 记录 */}
@@ -590,7 +622,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   const [jiaQinType, setJiaQinType] = useState("all")
 
   const [loading, setLoading] = useState(false);
-  const [userInfoDetail,setUserInfoDetail] =useState({});
+  const [userInfoDetail, setUserInfoDetail] = useState({});
   // 页面详情信息
   const [pageInfo, setPageInfo] = useState({
     applyStat: {
@@ -846,12 +878,12 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
       fetchDateAreaStatic(getWeekDateArea(new Date()).replace(/\-/g, '.'));
     }
   };
-  useEffect(()=>{
-    if(userInfoDetail.id){
+  useEffect(() => {
+    if (userInfoDetail.id) {
 
       initPage();
     }
-  },[userInfoDetail.id]);
+  }, [userInfoDetail.id]);
 
   // 初始化
   useEffect(() => {
@@ -1332,8 +1364,8 @@ const stylesMonthlyStatistics = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     flexDirection: 'row',
-    marginBottom:15,
-    paddingHorizontal:15
+    marginBottom: 15,
+    paddingHorizontal: 15
   },
   restContentItem: {
     display: 'flex',
