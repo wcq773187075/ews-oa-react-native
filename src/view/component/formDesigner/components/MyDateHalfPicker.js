@@ -23,6 +23,9 @@ const MyDateHalfPicker = ({ value, placeholder, onConfirm, style, fontStyle, tim
             }else{
                 setSelectedTime('上午');
             };
+        }else{
+            setShowDate('')
+            setShowDate('')
         }
     }
 

@@ -46,6 +46,12 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format,disabled}) => {
           });
         }
       }
+    }else{
+      setForm({
+        startTime: '',
+        endTime: '',
+        duration: '',
+      });
     }
   }, [value]);
 
