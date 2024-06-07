@@ -79,6 +79,8 @@ const newApi = {
     // 周或月 个人统计 假勤列表详情
     statPersonApplyDateRange:"oa/attendance/stat/person/apply/stat/date/range",
     // ---------------------------
+    // 团队统计——日历
+    statTeamCanlader:"oa/attendance/stat/team/day_of_month?month=",
     //团队某天总览统计
     statTeamByDay:"oa/attendance/stat/team/summary/day?dateStr=" ,
     // 团队日期范围总览统计
@@ -94,8 +96,11 @@ const newApi = {
     statTeamListApplyDateRange :"oa/attendance/stat/team/apply/stat/date/range"
 }
 
-export function getStatPersonCanlader (yearMonth){
-    return apiGet(newApi.statPersonCanlader+yearMonth)
+export function getStatTeamCanlader(yearMonth,userId){
+    return apiGet(newApi.statTeamCanlader+yearMonth+'&userId='+userId)
+}
+export function getStatPersonCanlader (yearMonth,userId){
+    return apiGet(newApi.statPersonCanlader+yearMonth+'&userId='+userId)
 }
 export function getStatPersonByDay(dateStr,userId){
     return apiGet(newApi.statPersonByDay+`?dateStr=${dateStr}&userId=${userId}`)

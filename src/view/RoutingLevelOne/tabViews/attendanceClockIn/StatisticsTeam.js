@@ -36,7 +36,7 @@ import {
   getDayClockRecord,
   getStatPersonByDay,
   getStatPersonBySummary,
-  getStatPersonCanlader,
+  getStatTeamCanlader,
   getStatTeamByDay,
   getStatTeamSummaryByRange,
 } from '../../../../request/api/attendanceClockIn';
@@ -251,7 +251,7 @@ const DailyStatistics = ({ }) => {
     setLoading(false);
     console.log('date:', date);
     console.log(format(date, 'yyyy-MM'));
-    const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
+    const res = await getStatTeamCanlader(format(date, 'yyyy-MM'),userId);
     console.log('1234456:====', res.data.data);
    
     if (res.data.success) {

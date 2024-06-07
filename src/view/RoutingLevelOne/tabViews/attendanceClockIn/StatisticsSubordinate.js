@@ -439,7 +439,7 @@ const DailyStatistics = ({ routeParams }) => {
       setClockInfoList(newRes.data.data)
     }
     setLoading(false);
-    const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
+    const res = await getStatPersonCanlader(format(date, 'yyyy-MM'),userId);
 
     if (res.data.success) {
       let resData = res.data.data

@@ -443,7 +443,7 @@ const DailyStatistics = ({ }) => {
     }
     setLoading(false);
     console.log(format(date, 'yyyy-MM'));
-    const res = await getStatPersonCanlader(format(date, 'yyyy-MM'));
+    const res = await getStatPersonCanlader(format(date, 'yyyy-MM'),userId);
     console.log('1234456:====', res.data.data);
 
     if (res.data.success) {

@@ -458,7 +458,7 @@ export default function Home({ navigation, route }) {
         <Swiper style={styles.wrapper} showsButtons={false} loop={true} autoplay={true} showsPagination={false} autoplayTimeout={5}>
           {
             carouselData.map((item) => {
-              return(<View style={styles.slide}>
+              return(<View style={styles.slide} key={item.id}>
                 <Image
                   style={styles.bannerImg}
                   source={item.url}
