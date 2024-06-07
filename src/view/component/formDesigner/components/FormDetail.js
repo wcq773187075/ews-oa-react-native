@@ -1,7 +1,7 @@
 import {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
 import {View, ScrollView, TouchableOpacity,Text} from 'react-native';
 import {RuleOperator} from './formDefStore';
-import Toast from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 import {getDictValueList} from '../../../../request/api/dict';
 import {apiGet} from '../../../../request/http';
 import DetailItem from './DetailItem';
@@ -837,6 +837,7 @@ const initSelectOptions = async fieldDef => {
       return AfterTextAndValue
     }
 
+
   return (
     <ScrollView
       style={{
@@ -846,9 +847,13 @@ const initSelectOptions = async fieldDef => {
         {/* <TouchableOpacity onPress={()=>{
           console.log('formConfig.fields',JSON.stringify(formConfig.fields));
         }}><Text>测试</Text></TouchableOpacity> */}
-     
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
+          console.log(index);
+           
+          if(index==formConfig.fields.length-1){
+            // toast.hide();
+          }
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {
               return (
                 <View key={index + 'ColumnLayout'}>
@@ -922,7 +927,8 @@ const initSelectOptions = async fieldDef => {
               );
             }
           })
-        : null}
+        : 
+          <View></View>}
     </ScrollView>
   );
 });
