@@ -743,14 +743,14 @@ export default function ApplyInfo({navigation, route}) {
   /**
    * 获取流程表单
    */
-  const getProcessForm = (id, taskId, detail,pageType) => {
+  const getProcessForm = async (id, taskId, detail,pageType) => {
     let url;
     if (taskId) {
       url = Api.todo.flowForm + '?id=' + id + '&&taskId=' + taskId;
     } else {
       url = Api.todo.flowForm + '?id=' + id;
     }
-    apiGet(url).then(async res => {
+     let res=await apiGet(url)
       if (res.data.success) {
         let processDetail = res.data.data;
         processDetail.processVars.initName = initName;
@@ -822,7 +822,7 @@ export default function ApplyInfo({navigation, route}) {
       } else {
         Toast.error(res.data.msg);
       }
-    });
+  
   };
 
   // 获取当前审批节点信息
@@ -858,7 +858,7 @@ export default function ApplyInfo({navigation, route}) {
   }
 
   // 初始化页面
-  const initPage = () => {
+  const initPage = async() => {
     
     // 请求详情接口
     let routeId = route.params.id;
@@ -880,8 +880,8 @@ export default function ApplyInfo({navigation, route}) {
     let url = Api.todo.detail + routeId;
     // 获取详情数据
     toast.loading('数据加载中');
-    apiGet(url, {taskId: routeTaskId || undefined}).then(async res => {
-    toast.hide();
+    let res= await apiGet(url, {taskId: routeTaskId || undefined})
+    // toast.hide();
 
       if (res.data.success) {
         let info = res.data.data;
@@ -905,9 +905,10 @@ export default function ApplyInfo({navigation, route}) {
 
         // 获取流程表单
         // 把info放进来，防止setDetail异步更新拿不到数据
-        getProcessForm(routeId, routeTaskId, info,thePageType);
+        await getProcessForm(routeId, routeTaskId, info,thePageType);
+        toast.hide
       }
-    });
+    // });
     getFlowList(routeId);
     // 获取当前审批节点信息
     getFlowRecord()
@@ -986,7 +987,12 @@ export default function ApplyInfo({navigation, route}) {
       </View>
     );
   };
-
+  // useEffect(()=>{
+  //   toast.loading('数据加载中');
+  //   setTimeout(() => {
+  //     toast.hide();
+  //   }, 1500);
+  // },[]);
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
@@ -1038,13 +1044,14 @@ export default function ApplyInfo({navigation, route}) {
                     formConfig={dynamicComponentData}
                     processVars={processDetail.processVars}></FormDetail>
                 )}
-                <View
+              
+              </View>
+            ) : null}
+              <View
               style={{
                 height: 10,
                 backgroundColor: '#f2f2f2',
               }}></View>
-              </View>
-            ) : null}
             {/* 处理记录 */}
             <View style={{backgroundColor: 'white'}}>
               {processDetail.historyTaskForms &&
