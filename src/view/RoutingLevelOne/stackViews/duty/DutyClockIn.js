@@ -706,9 +706,9 @@ return '异常地址';
           resolve();
         };
         Geolocation.getCurrentPosition(geo_success, geo_error, {
-          timeout: 10000,
+          timeout: 15000,
           maximumAge: 1000,
-          distanceFilter: 5,
+          distanceFilter: 1,
         });
       });
     }
