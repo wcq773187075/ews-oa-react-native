@@ -167,7 +167,7 @@ function DailyStatistics(props) {
                       </View>
                     </View>
                     <Text>
-                      {item.info == '正常' || item.info == '休息'|| item.info == '核算中' ? (<Text  style={{color:"#101010"}}>{item.info}</Text>) : (<Text style={{ color: '#ff0000' }}>异常{item.info}</Text>)}
+                      {item.info == '正常' || item.info == '休息'|| item.info == '核算中' ? (<Text  style={{color:"#101010"}}>{item.info}</Text>) : (<Text style={{ color: '#ff0000' }}>{item.info}</Text>)}
                     </Text>
                   </View>
                 </TouchableOpacity>

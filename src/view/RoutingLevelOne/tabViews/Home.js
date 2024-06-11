@@ -455,7 +455,7 @@ export default function Home({ navigation, route }) {
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
         <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
-        <Swiper style={styles.wrapper} showsButtons={false} loop={true} autoplay={true} showsPagination={false} autoplayTimeout={5}>
+        <Swiper style={styles.wrapper} showsButtons={false} loop={true} autoplay={true} showsPagination={false} autoplayTimeout={3}>
           {
             carouselData.map((item) => {
               return(<View style={styles.slide} key={item.id}>
@@ -628,11 +628,15 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#9DD6EB'
+    backgroundColor: '#9DD6EB',
+    borderRadius:10,
+    overflow:'hidden'
   },
   bannerImg: {
     width: '100%',
-    height: 146
+    height: 146,
+    borderRadius:7,
+    overflow:'hidden'
   },
   noticeBox: {
     flex: 1,
