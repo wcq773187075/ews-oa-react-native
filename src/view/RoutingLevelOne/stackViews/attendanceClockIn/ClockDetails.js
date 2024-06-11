@@ -170,8 +170,8 @@ function DailyStatistics(props) {
               }
               return (<View style={stylesDaily.listItem} key={item.date}>
                 <Text style={{ color: '#101010', flex: 1 }} numberOfLines={1} ellipsizeMode='tail'>
-                  {formatListDate(item.date)}
-                  <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: customTextColor }}>-{item.info}</Text>
+                  {formatListDate(item.date)}-
+                  <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: customTextColor }}>{item.info}</Text>
                 </Text>
                 <TouchableOpacity onPress={() => goReplaceCard(item)}>
                   {item.info !== '正常' && item.info !== '休息' ? (<View style={{ borderRadius: 4, backgroundColor: '#007af6', alignItems: 'center' }}><Text style={stylesDaily.button}>处理</Text></View>) : null}
