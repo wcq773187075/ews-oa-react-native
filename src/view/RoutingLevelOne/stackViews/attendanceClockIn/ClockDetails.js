@@ -163,11 +163,9 @@ function DailyStatistics(props) {
           <View>
             {list.length ? list.map(item => {
               let customTextColor = "#101010"
-              if (item.info == '正常') {
+              if (item.info == '正常' ||item.info == '休息'||item.info == '核算中') {
                 customTextColor = "#101010"
-              } else if (item.info == '休息') {
-                customTextColor = "#101010"
-              } else {
+              }else {
                 customTextColor = "#ff1313"
               }
               return (<View style={stylesDaily.listItem} key={item.date}>
