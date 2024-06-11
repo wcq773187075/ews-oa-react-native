@@ -355,13 +355,13 @@ const DailyStatistics = ({ routeParams }) => {
   const [selected, setSelected] = useState(''); //当前选中的日期
   const [isShowRecord, setIsShowRecord] = useState(false); //是否展示下边的统计，超过当前日期不展示
 
-  useEffect(() => {
-    if (isBefore(new Date(selected), new Date())) {
-      setIsShowRecord(true);
-    } else {
-      setIsShowRecord(false);
-    }
-  }, [selected]);
+  // useEffect(() => {
+  //   if (isBefore(new Date(selected), new Date())) {
+  //     setIsShowRecord(true);
+  //   } else {
+  //     setIsShowRecord(false);
+  //   }
+  // }, [selected]);
   // 日历上的标记
   const [markedDates, setMarkedDates] = useState({});
   // 当前日期的上下班工时
@@ -468,15 +468,12 @@ const DailyStatistics = ({ routeParams }) => {
         console.log('当前日期传入11111：', routeParams.dateArea);
         setSelected(routeParams.dateArea)
         setCurrentTime(routeParams.dateArea)
-        await fetchDayStatic(routeParams.dateArea);
       }
     }else{
       const currentDate = new Date();
       const formattedCurrentDate = format(currentDate, 'yyyy-MM-dd');
       console.log('当前日期日统计：', formattedCurrentDate);
       setSelected(formattedCurrentDate);
-      setCurrentTime(formattedCurrentDate)
-      await fetchDayStatic(formattedCurrentDate);
     }
   };
 
@@ -485,23 +482,84 @@ const DailyStatistics = ({ routeParams }) => {
     initPage();
   }, []);
 
-  const currentDate = format(new Date(), 'yyyy-MM-dd');
+  // 最大日期为当前日期
+ const [currentDate, setCurrentDate] = useState(
+  format(new Date(), 'yyyy-MM-dd'),
+);
+// 是否展示向右的箭头
+const [isDisableArrowRight, setIsDisableArrowRight] = useState(false)
+const dateChange = (e) => {
+  console.log('日期更改', e)
+  setSelected(e)
+}
+const monthChange = (e) => {
+  console.log('月份更改', e)
+}
+const [isOpen, setIsOpen] = useState(false)
+useEffect(() => {
+  if (isOpen) {
+    console.log('展开状态',selected)
+    if (selected) {
+      if (format(new Date(), 'yyyy-MM') == format(new Date(selected), 'yyyy-MM')) {
+        setIsDisableArrowRight(true)
+      } else {
+        setIsDisableArrowRight(false)
+      }
+    }
+  } else {
+    console.log('关闭状态',selected)
+    if (selected) {
+      let sevenDaysInMilliseconds = 7 * 24 * 60 * 60 * 1000; // 7天 * 24小时/天 * 60分钟/小时 * 60秒/分钟 * 1000毫秒/秒
+      if (new Date(selected).getTime() + sevenDaysInMilliseconds > new Date().getTime()) {
+        setIsDisableArrowRight(true)
+      } else {
+        setIsDisableArrowRight(false)
+      }
+    }
+  }
+}, [selected, isOpen])
+
+
+useEffect(()=>{
+  if (isBefore(new Date(selected), new Date())) {
+    setIsShowRecord(true);
+  } else {
+    setIsShowRecord(false);
+  }
+
+  if(selected){
+    fetchDayStatic(selected);
+  }
+},[selected])
 
   return (
     <ScrollView style={{ flex: 1 }} edges={['bottom']}>
       <View>
-        <CalendarProvider date={currentTime}>
+      <CalendarProvider date={currentTime}
+          onDateChanged={(e) => { dateChange(e) }}
+          onMonthChange={(e) => { monthChange(e.dateString) }}
+        >
           <ExpandableCalendar
-            maxDate={currentDate}
-            allowShadow={false}
-            firstDay={1}
-            markedDates={markedDates}
-            onDayPress={handleDayPress}
-            onPressArrowLeft={() => handleMonthChange('left')}
-            onPressArrowRight={() => handleMonthChange('right')}
             theme={theme}
-            initialPosition="closed"
-            closeOnDayPress={false}
+            disablePan={false} //是否禁用平移手势并关闭日历的打开和关闭（initialPosition 将持续存在）
+            initialPosition={'closed'}//默认是关闭的，收起的.'closed'、'open'
+            hideKnob={false}//隐藏展开、关闭按钮
+            disableWeekScroll={true}//是否禁用关闭位置的周滚动
+            closeOnDayPress={false}//是否在按日新闻时关闭日历
+            futureScrollRange={0}//可查看未来月份数
+            maxDate={currentDate} //最大日期                    
+            firstDay={1}// 一周从星期一开始
+            markedDates={markedDates}//必须标记的日期集合
+            hideExtraDays={false}//是否在月份页面中隐藏其他月份的天数
+            disableMonthChange={true}//是否在点击其他月份的天数时禁用更改月份（当 hideExtraDays 为 false 时）
+            enableSwipeMonths={false}//是否在月份之间滑动的选项----不好使
+            showScrollIndicator={false} //是否启用或禁用垂直/水平滚动指示器
+            onCalendarToggled={(e) => { console.log('打开或者关闭', e); setIsOpen(e) }}
+            // onDayPress={handleDayPress}//在日间按下执行的处理程序
+            disableArrowLeft={false} //是否禁用向左箭头
+            disableArrowRight={isDisableArrowRight}//是否禁用向右箭头
+            // onPressArrowLeft={() => handleMonthChange('left')}
+            // onPressArrowRight={() => handleMonthChange('right')}
             renderArrow={direction =>
               direction === 'left' ? (
                 <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
@@ -542,7 +600,7 @@ const DailyStatistics = ({ routeParams }) => {
                       alignItems: 'center',
                       marginTop: 20,
                     }}>
-                    <Text style={{ fontSize: 16 }}>暂无数据</Text>
+                    <Text style={{ fontSize: 16 }}>今日休息</Text>
                   </View>
                 )}
               </View>
@@ -554,7 +612,7 @@ const DailyStatistics = ({ routeParams }) => {
                   alignItems: 'center',
                   marginTop: 20,
                 }}>
-                <Text style={{ fontSize: 16 }}>暂无数据</Text>
+                <Text style={{ fontSize: 16 }}>今日休息</Text>
               </View>
             )}
           </View>

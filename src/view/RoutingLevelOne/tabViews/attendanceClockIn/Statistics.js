@@ -501,7 +501,7 @@ const DailyStatistics = ({ }) => {
     } else {
       setIsShowRecord(false);
     }
-    
+
     if(selected){
       fetchDayStatic(selected);
     }
@@ -530,7 +530,6 @@ const DailyStatistics = ({ }) => {
             disableMonthChange={true}//是否在点击其他月份的天数时禁用更改月份（当 hideExtraDays 为 false 时）
             enableSwipeMonths={false}//是否在月份之间滑动的选项----不好使
             showScrollIndicator={false} //是否启用或禁用垂直/水平滚动指示器
-
             onCalendarToggled={(e) => { console.log('打开或者关闭', e); setIsOpen(e) }}
             // onDayPress={handleDayPress}//在日间按下执行的处理程序
             disableArrowLeft={false} //是否禁用向左箭头
@@ -544,7 +543,6 @@ const DailyStatistics = ({ }) => {
                 <Text style={{ fontFamily: 'iconfont' }}>{'\ue6ea'}</Text>
               )
             }
-
           />
         </CalendarProvider>
         {/* 记录 */}
