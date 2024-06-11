@@ -902,7 +902,7 @@ export default function ClockIn({ navigation }) {
         Geolocation.getCurrentPosition(geo_success, geo_error, {
           timeout: 15000,
           maximumAge: 15000,
-          distanceFilter: 5,
+          distanceFilter: 1,
           // enableHighAccuracy:true
         });
       });
