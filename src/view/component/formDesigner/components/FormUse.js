@@ -89,7 +89,7 @@ export default FormUse = forwardRef((props, ref) => {
     returnForm,
   }));
 
-  //   表单的数据
+  //   表单的数据 
   const [formData, setTheFormData] = useState({});
 
   //   初始化表单数据
@@ -128,7 +128,6 @@ export default FormUse = forwardRef((props, ref) => {
   //   渲染数据
   const [formConfig, setFormConfig] = useState({});
   useEffect(()=>{
-    console.log('最后渲染的数据',JSON.stringify(formConfig));
   },[formConfig])
 
   const route = useRoute();
@@ -416,35 +415,47 @@ export default FormUse = forwardRef((props, ref) => {
         break;
       case 'Set':
         // 1.先通过setType判断
-        if (actionItm.setType) {
-          const targetField = getFieldByCode(fields, actionItm.dynamicTarget);
-          if (actionItm.setType === 'Dynamic') {
-            // 通过dynamicTarget查到依赖字段
-            if (targetField.fieldDef.fieldType.type !== 'Select') {
-              return;
+        if(defItem.isInitiateAgain == true){
+          console.log('wei清空数据',defItem.isInitiateAgain,JSON.stringify(defItem));
+          // 当再次发起时，第一次执行规则先不清空值
+          defItem.isInitiateAgain = false
+          
+        }else{
+          console.log('清空数据',JSON.stringify(defItem));
+          if (actionItm.setType) {
+            const targetField = getFieldByCode(fields, actionItm.dynamicTarget);
+            if (actionItm.setType === 'Dynamic') {
+              // 通过dynamicTarget查到依赖字段
+              if (targetField.fieldDef.fieldType.type !== 'Select') {
+                return;
+              }
+              const value = getValueBykey(targetField, actionItm.value);
+              handleFormFieldChange(value, defItem);
+              // 为了防止多次for循环仅执行最后一次的赋值
+              formData[defItem.fieldDef.name] = value
+              // setTheFormData({...formData, [defItem.fieldDef.name]:value});
+              setTheFormData((pre)=> {
+                return {...pre, [defItem.fieldDef.name]:value}
+              })
+  
+            } else {
+            if (defItem.value && !actionItm.value) {
+  
+              // 为了防止多次for循环仅执行最后一次的赋值
+              formData[defItem.fieldDef.name] = value
+              // setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
+              setTheFormData((pre)=> {
+                return {...pre, [defItem.fieldDef.name]:actionItm.value}
+              })
             }
-            const value = getValueBykey(targetField, actionItm.value);
-            handleFormFieldChange(value, defItem);
-            // 为了防止多次for循环仅执行最后一次的赋值
-            formData[defItem.fieldDef.name] = value
-            // setTheFormData({...formData, [defItem.fieldDef.name]:value});
-            setTheFormData((pre)=> {
-              return {...pre, [defItem.fieldDef.name]:value}
-            })
-
-          } else {
-          if (defItem.value && !actionItm.value) {
-
-            // 为了防止多次for循环仅执行最后一次的赋值
-            formData[defItem.fieldDef.name] = value
-            // setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
-            setTheFormData((pre)=> {
-              return {...pre, [defItem.fieldDef.name]:actionItm.value}
-            })
-          }
-            handleFormFieldChange(actionItm.value ?? '', defItem);
+              handleFormFieldChange(actionItm.value ?? '', defItem);
+            }
           }
         }
+        defItem.isInitiateAgain = false
+
+        
+
         break;
       case 'SetOptions':
         // 如果不是select类型，不处理
@@ -641,7 +652,6 @@ export default FormUse = forwardRef((props, ref) => {
         } else {
           field.fieldDef.options = [];
         }
-        console.log('field.fieldDef',JSON.stringify(field.fieldDef))
     return field.fieldDef
   };
 
@@ -957,7 +967,7 @@ const initFieldDefValue = (tree,formOperators)=>{
     <View ref={myComponentRef}>
       {/* <TouchableOpacity
         onPress={() => {
-          // console.log(JSON.stringify(formConfig.fields));
+          console.log(JSON.stringify(formConfig.fields));
           console.log(JSON.stringify(formData));
           // console.log(JSON.stringify(optionsConfigs));
         }}>

@@ -86,6 +86,14 @@ export default function ApplyAdd({navigation, route}) {
     const res = await dynamicFromInfo(processFormDefId, formId);
 
     if (res && res.data.data) {
+      if(formId){
+        console.log('当前是再次发起');
+        res.data.data.fields.forEach(item=>{
+          item.isInitiateAgain = true
+        })
+      }else{
+        console.log('当前是第一次发起');
+      }
       setFormData(res.data.data);
     } else {
       Toast.error('请求动态表单数据出错');
@@ -124,7 +132,6 @@ export default function ApplyAdd({navigation, route}) {
 
       // 获取审批流
       if (process.data.data.id) {
-        fetchFormData(process.data.data.processFormDefId);
         fetchProcessDefRecord(process.data.data.id);
         fetchProcessListeners(process.data.data.id);
       }
@@ -135,6 +142,9 @@ export default function ApplyAdd({navigation, route}) {
         const processFormId = res.data.data.processFormId;
         // 通过processFormId拿数据
         fetchFormData(undefined, processFormId);
+      }else{
+        // 如果不是再次发起，再请求正常的流程，防止再次发起时，调用两次fetchFormData
+        fetchFormData(process.data.data.processFormDefId);
       }
     } else {
       Toast.error(process.data.msg);
