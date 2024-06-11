@@ -25,7 +25,7 @@ export default function HomeMaterialTabs({ navigation }) {
     useEffect(() => {
        if(allList&&allList.length>0){
 
-        if(allList.length*65>Dimensions.get('screen').width){
+        if(allList.length*65>Dimensions.get('screen').width-16){
             setScrollEnabled(true)
         }
 
