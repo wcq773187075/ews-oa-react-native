@@ -105,7 +105,7 @@ export default FormUse = forwardRef((props, ref) => {
         formDatas[field.fieldDef.name] = field.value;
       }
     });
-    // setTheFormData({...formData, ...formDatas});
+
     setTheFormData((pre)=> {
       // 如果是从处理异常页面来的，则自动填充补卡的日期和时间
     if (
@@ -115,9 +115,19 @@ export default FormUse = forwardRef((props, ref) => {
         formDatas.replaceDate = route.params.exceptionData.selected
         formDatas.workTime = route.params.exceptionData.workTime
         formDatas.clockInRecordId = route.params.exceptionData.clockInRecordId
+        
+
+
         fields[0].value = route.params.exceptionData.selected
         fields[2].value = route.params.exceptionData.clockInRecordId
         fields[3].value = route.params.exceptionData.workTime
+        // 从异常处理来的，第一次赋值防止删掉数据
+        fields[3].isFirst = true;
+
+    
+
+        // handleFormFieldChange(formDatas.clockInRecordId,fields[2])
+        // handleFormFieldChange(formDatas.workTime,fields[3])
         
       }
     }
@@ -416,12 +426,12 @@ export default FormUse = forwardRef((props, ref) => {
       case 'Set':
         // 1.先通过setType判断
         if(defItem.isInitiateAgain == true){
-          console.log('wei清空数据',defItem.isInitiateAgain,JSON.stringify(defItem));
+          // console.log('wei清空数据',defItem.isInitiateAgain,JSON.stringify(defItem));
           // 当再次发起时，第一次执行规则先不清空值
           defItem.isInitiateAgain = false
           
         }else{
-          console.log('清空数据',JSON.stringify(defItem));
+          // console.log('清空数据',JSON.stringify(defItem));
           if (actionItm.setType) {
             const targetField = getFieldByCode(fields, actionItm.dynamicTarget);
             if (actionItm.setType === 'Dynamic') {
@@ -439,11 +449,17 @@ export default FormUse = forwardRef((props, ref) => {
               })
   
             } else {
+              // 移动端单独处理从统计的处理异常过来时，补卡时间字段的逻辑start
+              if(defItem.isFirst == true){
+                defItem.value = route.params.exceptionData.workTime
+                defItem.isFirst == false
+              }
+              // 移动端单独处理从统计的处理异常过来时，补卡时间字段的逻辑end
+
             if (defItem.value && !actionItm.value) {
   
               // 为了防止多次for循环仅执行最后一次的赋值
               formData[defItem.fieldDef.name] = value
-              // setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
               setTheFormData((pre)=> {
                 return {...pre, [defItem.fieldDef.name]:actionItm.value}
               })
@@ -941,6 +957,7 @@ const initFieldDefValue = (tree,formOperators)=>{
           handleRules(field.fieldDef, field.value);
         }
         initFormData(formConfigs.fields);
+        console.log('formConfigs.fields',JSON.stringify(formConfigs.fields));
         
 
       };
@@ -968,7 +985,7 @@ const initFieldDefValue = (tree,formOperators)=>{
       {/* <TouchableOpacity
         onPress={() => {
           console.log(JSON.stringify(formConfig.fields));
-          console.log(JSON.stringify(formData));
+          // console.log(JSON.stringify(formData));
           // console.log(JSON.stringify(optionsConfigs));
         }}>
         <Text>打印</Text>
