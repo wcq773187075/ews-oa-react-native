@@ -62,7 +62,7 @@ const MyDateHalfPicker = ({ value, placeholder, onConfirm, style, fontStyle, tim
             {/* 显示触发日期选择器的按钮 */}
             <TouchableOpacity onPress={showDatePicker}>
                 {!showDate && <Text style={{ ...fontStyle, ...style, color: '#ccc' }}>{placeholder}</Text>}
-                {showDate && <Text style={{ ...fontStyle, color: disabled?'#ccc':'#101010' }}>{showDate} {selectedTime}</Text>}
+                {showDate && <Text style={{ ...fontStyle, color: disabled?'#666666':'#101010' }}>{showDate} {selectedTime}</Text>}
             </TouchableOpacity>
 
             {/* 使用Modal包裹日期选择器 */}

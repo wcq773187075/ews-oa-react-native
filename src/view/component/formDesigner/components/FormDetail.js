@@ -686,6 +686,49 @@ const initSelectOptions = async fieldDef => {
     )
   }
 
+  const RangePickerDetailHours = ({value})=>{
+    useEffect(()=>{
+      if(value && JSON.parse(value)){
+        let formData = JSON.parse(value)
+        const {startTime, endTime, startHalf, endHalf, duration} = formData;
+        let formStartTime = ''
+        let formEndTime = ''
+
+        let typeDate = {
+          '1': '上午',
+          '2': '下午',
+        };
+
+        if(startTime){
+          formStartTime = startTime.substring(0, 10) + ' ' + (startHalf || '')
+        }
+        if(endTime){
+          formEndTime = endTime.substring(0, 10) + ' ' + (endHalf|| '')
+        }
+
+        setForm({
+          startTime:formStartTime,
+          endTime:formEndTime,
+          duration:String(duration),
+        })
+      }
+    },[value])
+    const [form,setForm] = useState({
+      startTime: '', //2024-03-25 下午
+      endTime: '',
+      duration: '', //10
+    })
+
+    return (
+      <View>
+
+        <DetailItem title={'开始时间'} detail={form.startTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+        <DetailItem title={'结束时间'} detail={form.endTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+        <DetailItem title={'范围时长'} detail={form.duration +'小时'}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+      </View>
+    )
+  }
+
   const TableDetail = ({field})=>{
     const [rowItem,setRowItem] = useState({})// {propertyName:'资产名称'} 回显用 => {propertyName:{label:'资产名称',type:'Uploader'}}
     const [tableData,setTableData] = useState([])
@@ -899,7 +942,11 @@ const initSelectOptions = async fieldDef => {
                       }
                       {/* 时间范围组件 */}
                       {
-                        item.fieldDef.fieldType.type == 'RangePicker' && <RangePickerDetail key={index + 'other'} value={item.value}/>
+                        (item.fieldDef.fieldType.type == 'RangePicker' && JSON.parse(item.fieldDef.attributes).timeScale != 'hours') && <RangePickerDetail key={index + 'other'} value={item.value}/>
+                      }
+                      {/* 时间范围组件_小时 */}
+                      {
+                        (item.fieldDef.fieldType.type == 'RangePicker' && JSON.parse(item.fieldDef.attributes).timeScale == 'hours') && <RangePickerDetailHours key={index + 'other'} value={item.value}/>
                       }
                       {/* 表格组件 */}
                       {

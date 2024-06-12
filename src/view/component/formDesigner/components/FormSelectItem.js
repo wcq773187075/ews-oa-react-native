@@ -6,6 +6,7 @@ import OaPicker from './OaPicker';
 import OaPickerTree from '../../OaPickerTree';
 import UploadFileView from './UploadFileView';
 import DateRangeJsonStr from './DateRangeJsonStr';
+import DateRangeJsonStrHours from './DateRangeJsonStrHours';
 import Table from './Table';
 import MyFilePicker from '../../MyFilePicker';
 
@@ -18,6 +19,7 @@ const componentName = {
   Number: '数字',
   TextArea: '多行文本',
   RangePicker: '日期范围选择组件',
+  RangePickerHours: '日期范围选择-小时组件',
 };
 
 const FormUseItem = ({
@@ -121,6 +123,21 @@ const FormUseItem = ({
   if (type == 'RangePicker') {
     return (
       <DateRangeJsonStr
+        placeholder={placeholder || '请选择'}
+        disabled={disabled}
+        value={data}
+        formatt={'yyyy-MM-dd'}
+        onConfirm={date => {
+          onChangeText(date);
+        }}
+        style={{flex: 1}}
+        fontStyle={{fontSize: 16, padding: 15, paddingLeft: 20}}
+      />
+    );
+  }
+  if (type == 'RangePickerHours') {
+    return (
+      <DateRangeJsonStrHours
         placeholder={placeholder || '请选择'}
         disabled={disabled}
         value={data}

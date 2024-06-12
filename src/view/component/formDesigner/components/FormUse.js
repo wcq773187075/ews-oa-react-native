@@ -805,6 +805,7 @@ export default FormUse = forwardRef((props, ref) => {
   // 获取渲染的表单项类型
   const getItemType = (fieldDef)=>{
     let type = fieldDef.fieldType.type
+
     if(type == 'Select'){
       let customAttributes = typeof fieldDef.customAttributes == 'string'?JSON.parse(fieldDef.customAttributes):fieldDef.customAttributes
       let attributes = typeof fieldDef.attributes == 'string'?JSON.parse(fieldDef.attributes):fieldDef.attributes
@@ -819,6 +820,9 @@ export default FormUse = forwardRef((props, ref) => {
         // 单选
         type = 'SelectSingleChoice'
       }
+    }
+    if(type == 'RangePicker' && JSON.parse(fieldDef.attributes).timeScale == 'hours'){
+      type = 'RangePickerHours'
     }
 
     return type
@@ -957,7 +961,6 @@ const initFieldDefValue = (tree,formOperators)=>{
           handleRules(field.fieldDef, field.value);
         }
         initFormData(formConfigs.fields);
-        console.log('formConfigs.fields',JSON.stringify(formConfigs.fields));
         
 
       };

@@ -50,7 +50,7 @@ const OaPicker = ({ placeholder, items, onChangeText = () => {},position='center
                 }
             }}>
                 <View style={[style,{ flexDirection: 'row', justifyContent: position, alignItems: position }]}>
-                    <Text style={{ color:disabled?'#ccc': pickerColor, fontSize: 16, textAlign: 'right' }} >{(disabled && pickerContent == placeholder)?'已禁用':pickerContent}</Text>
+                    <Text style={{ color:disabled?'#666666': pickerColor, fontSize: 16, textAlign: 'right' }} >{(disabled && pickerContent == placeholder)?'已禁用':pickerContent}</Text>
                    {showIcon&&<Text style={{ fontFamily: "iconfont", color: '#999', fontSize: 17 }}>&#xe669;</Text>}
                 </View>
                 {showRightIcon&& <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>}

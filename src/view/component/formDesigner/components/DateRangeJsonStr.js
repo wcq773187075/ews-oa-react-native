@@ -197,6 +197,7 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format,disabled}) => {
                 paddingLeft: 24,
                 flex: 1,
                 fontSize: 16,
+                color:disabled?'#666666':null
               }}
               placeholder={'请填写'}
               placeholderTextColor={'#ccc'}
