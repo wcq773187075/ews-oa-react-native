@@ -188,14 +188,18 @@ function FlowProcess({ clockInfoList, selected }) {
       clockTime = clockInfo.offWorkTime
     }
     if (clockInfo.isEarly) {
-      clockResult = "早退"
-    } else if (clockInfo.isLate) {
-      clockResult = "迟到"
-    } else if (clockInfo.isMissing) {
-      clockResult = "缺卡"
-    } else if (clockInfo.isOutOfRange) {
-      clockResult = "范围外"
-    } else {
+      clockResult += "早退 "
+    } 
+     if (clockInfo.isLate) {
+      clockResult += "迟到 "
+    } 
+     if (clockInfo.isMissing) {
+      clockResult += "缺卡 "
+    } 
+     if (clockInfo.isOutOfRange) {
+      clockResult += "范围外 "
+    } 
+    if (!clockInfo.isEarly && !clockInfo.isLate && !clockInfo.isMissing && !clockInfo.isOutOfRange) {
       if (clockInfo.clockInDate) {
         clockResult = "正常"
       }
@@ -281,7 +285,7 @@ function FlowProcess({ clockInfoList, selected }) {
               { borderLeftWidth: hasRightBorder ? 1 : 0 },
             ]}>
             <Text style={[stylesFlowProcess.containLeft, { color: '#888888' }]}>
-              正常{newClockResult}
+              正常 {newClockResult}
             </Text>
           </View>
         </View>)
