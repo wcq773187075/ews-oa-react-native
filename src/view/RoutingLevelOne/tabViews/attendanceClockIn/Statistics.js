@@ -523,7 +523,7 @@ const DailyStatistics = ({ }) => {
             disableWeekScroll={true}//是否禁用关闭位置的周滚动
             closeOnDayPress={false}//是否在按日新闻时关闭日历
             futureScrollRange={0}//可查看未来月份数
-            maxDate={currentDate} //最大日期                    
+            maxDate={currentDate} //最大日期
             firstDay={1}// 一周从星期一开始
             markedDates={markedDates}//必须标记的日期集合
             hideExtraDays={false}//是否在月份页面中隐藏其他月份的天数
@@ -576,7 +576,7 @@ const DailyStatistics = ({ }) => {
                       alignItems: 'center',
                       marginTop: 20,
                     }}>
-                    <Text style={{ fontSize: 16 }}>今日休息</Text>
+                    {/*<Text style={{ fontSize: 16 }}>今日休息</Text>*/}
                   </View>
                 )}
               </View>
@@ -588,7 +588,7 @@ const DailyStatistics = ({ }) => {
                   alignItems: 'center',
                   marginTop: 20,
                 }}>
-                <Text style={{ fontSize: 16 }}>今日休息</Text>
+                {/*<Text style={{ fontSize: 16 }}>今日休息</Text>*/}
               </View>
             )}
           </View>
