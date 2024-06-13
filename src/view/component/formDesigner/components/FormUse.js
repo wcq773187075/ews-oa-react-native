@@ -141,16 +141,25 @@ export default FormUse = forwardRef((props, ref) => {
   },[formConfig])
 
   const route = useRoute();
-  useEffect(() => {
+  // useEffect(() => {
 
-    // 如果是从关联审批单页面来的
-    if (
-      route.params.type == 'associatedApproval' 
-    ) {
-      console.log('回来了');
-      console.log(JSON.stringify(route.params));
-    }
-  }, [route.params]);
+  //   // 如果是从关联审批单页面来的
+  //   if (
+  //     route.params.type == 'associatedApproval' 
+  //   ) {
+  //     console.log('回来了');
+  //     console.log(JSON.stringify(route.params));
+  //     const filedName = route.params.fieldName
+  //     setTheFormData(pre=>{
+  //       {
+  //         return {
+  //           ...pre,
+  //         }
+
+  //       }
+  //     })
+  //   }
+  // }, [route.params]);
 
  
   const handleFormFieldChange = (value, field) => {

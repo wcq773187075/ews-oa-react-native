@@ -7,6 +7,7 @@ import OaPickerTree from '../../OaPickerTree';
 import UploadFileView from './UploadFileView';
 import DateRangeJsonStr from './DateRangeJsonStr';
 import DateRangeJsonStrHours from './DateRangeJsonStrHours';
+import ApprovalFormComponent from './ApprovalFormComponent';
 import Table from './Table';
 import MyFilePicker from '../../MyFilePicker';
 
@@ -138,6 +139,23 @@ const FormUseItem = ({
   if (type == 'RangePickerHours') {
     return (
       <DateRangeJsonStrHours
+        placeholder={placeholder || '请选择'}
+        disabled={disabled}
+        value={data}
+        formatt={'yyyy-MM-dd'}
+        onConfirm={date => {
+          onChangeText(date);
+        }}
+        style={{flex: 1}}
+        fontStyle={{fontSize: 16, padding: 15, paddingLeft: 20}}
+      />
+    );
+  }
+
+  if (type == 'ApprovalForm') {
+    return (
+      <ApprovalFormComponent
+        filedName={itemData.fieldDef.name}
         placeholder={placeholder || '请选择'}
         disabled={disabled}
         value={data}
