@@ -24,6 +24,7 @@ import RelationApplyFor from './src/view/RoutingLevelOne/stackViews/RelationAppl
 import Document from './src/view/RoutingLevelOne/tabViews/Document';
 import My from './src/view/RoutingLevelOne/tabViews/My';
 import ToDoList from './src/view/RoutingLevelOne/stackViews/ToDoList';
+
 import ToDoDetail from './src/view/RoutingLevelOne/stackViews/ToDoDetail';
 import ApplyInfo from './src/view/RoutingLevelOne/stackViews/ApplyInfo';
 import ApprovalDetail from './src/view/RoutingLevelOne/stackViews/ApprovalDetail';
@@ -66,7 +67,8 @@ import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManag
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 
-
+// 动态表单关联申请组件页面
+import ToDoListComponentPage from './src/view/component/formDesigner/components/ToDoListComponentPage';
 
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
@@ -760,6 +762,11 @@ function App() {
             name="ToDoList"
             component={ToDoList}
             options={{ title: '待办事项' }}
+          />
+          <Stack.Screen
+            name="ToDoListComponentPage"
+            component={ToDoListComponentPage}
+            options={{ title: '关联审批单' }}
           />
           <Stack.Screen
             name="ToDoDetail"

@@ -449,6 +449,17 @@ export default function ApplyAdd({navigation, route}) {
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
+      {/* <TouchableOpacity
+        onPress={() => {
+          // console.log(JSON.stringify(formConfig.fields));
+          // console.log(JSON.stringify(formData));
+          // console.log(JSON.stringify(optionsConfigs));
+          navigation.navigate('ToDoListComponentPage', {
+            fieldsName:'fieldName1'
+          });
+        }}>
+        <Text>关联申请</Text>
+      </TouchableOpacity> */}
         {/* 表单start */}
 
         <View

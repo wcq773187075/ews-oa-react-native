@@ -143,24 +143,13 @@ export default FormUse = forwardRef((props, ref) => {
   const route = useRoute();
   useEffect(() => {
 
-    // 如果是从处理异常页面来的，则自动填充补卡的日期和时间
-    // if (
-    //   route.params.type == 'handleExceptions' 
-    // ) {
-    //   console.log(' route.para7ms',JSON.stringify( route.params));
-    //   if(route.params.exceptionData.selected && route.params.exceptionData.clockTime){
-        
-    //     setTheFormData((pre)=>{
-    //       console.log(999);
-    //       return {...pre,
-    //         replaceDate:route.params.selected,
-    //         clockInRecordId:route.params.selected,
-    //         workTime:route.params.clockTime,
-    //       }
-    //     })
-        
-    //   }
-    // }
+    // 如果是从关联审批单页面来的
+    if (
+      route.params.type == 'associatedApproval' 
+    ) {
+      console.log('回来了');
+      console.log(JSON.stringify(route.params));
+    }
   }, [route.params]);
 
  
