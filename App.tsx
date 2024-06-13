@@ -600,7 +600,7 @@ function App() {
               path: `${RNFetchBlob.fs.dirs.DownloadDir}/update.apk`,
               addAndroidDownloads: {
                 useDownloadManager: true,
-                title: '卓智软件'+versionInfo.data.versionName,
+                title: '卓智软件'+versionInfo.data.data.versionName,
                 description: '请及时更新到最新版本！',
                 mime: 'application/vnd.android.package-archive',
                 path: `${RNFetchBlob.fs.dirs.DownloadDir}/app_update.apk`,
