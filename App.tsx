@@ -13,6 +13,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 // 路由引入start
 import Home from './src/view/RoutingLevelOne/tabViews/Home';
 import Login from './src/view/RoutingLevelOne/stackViews/Login';
+import AppPrivacy from './src/view/RoutingLevelOne/stackViews/AppPrivacy';
 import Staging from './src/view/RoutingLevelOne/tabViews/Staging';
 import News from './src/view/RoutingLevelOne/tabViews/News';
 import NewsDetail from './src/view/RoutingLevelOne/stackViews/NewsDetail';
@@ -747,6 +748,11 @@ function App() {
             name="Login"
             component={Login}
             options={{ title: '登录', headerShown: false }}
+          />
+          <Stack.Screen
+            name="AppPrivacy"
+            component={AppPrivacy}
+            options={{ title: '《App隐私保护指引》' }}
           />
           <Stack.Screen
             name="Register"

@@ -13,7 +13,7 @@
 // import RoutingLevelOneTabs from
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground, Image, TouchableWithoutFeedback, Keyboard, Dimensions } from 'react-native';
+import { View,Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, ImageBackground,Modal, Image, TouchableWithoutFeedback, Keyboard, Dimensions } from 'react-native';
 import axios from 'react-native-axios';
 import { BASE_URL, apiGet, apiPost } from '../../../request/http'
 import CryptoJS from "crypto-js"
@@ -23,6 +23,7 @@ import { StackActions, NavigationActions } from '@react-navigation/native';
 import DeviceInfo from 'react-native-device-info';
 import { getDictValueList } from '../../../request/api/dict';
 // import Ionicons from 'react-native-vector-icons/Ionicons'
+const windowWidth = Dimensions.get('window').width;
 
 export default function Login({ navigation }) {
 
@@ -31,6 +32,9 @@ export default function Login({ navigation }) {
 
     useEffect(()=>{
         getDict();
+        // 获取是否同意阅读过隐私正常
+        handleGetIsAgree()
+
     },[]);
     const getDict = async () => {
         //职位、人员类型、性别、 民族、党务职位
@@ -99,6 +103,11 @@ export default function Login({ navigation }) {
             )
             return
         }
+        // 校验是否同意隐私正常
+        if (!isAgree) {
+            setModalVisible(true)
+            return
+        }
 
         let url = 'framework/boot/user/login'
         const data = {
@@ -158,6 +167,54 @@ export default function Login({ navigation }) {
             )
         }
     }
+
+    const [isModalVisible, setModalVisible] = useState(false);
+    let [isAgree, setIsAgree] = useState(false);
+    useEffect(()=>{
+        handleSetIsAgree()
+    },[isAgree])
+
+
+    const handleSetIsAgree = async()=>{
+       await Storage.set('isAgreePrivacy',isAgree)
+
+    }
+
+    const handleGetIsAgree = async()=>{
+        const info  = await Storage.get('isAgreePrivacy')
+        console.log('info',info);
+        if(info){
+            setIsAgree(true)
+        }else{
+            setIsAgree(false)
+        }
+    }
+
+    /**
+     * 关闭弹窗
+     */
+    const toggleModal = () => {
+      setModalVisible(!isModalVisible);
+    };
+
+    const toggleAgree = () => {
+        setIsAgree(!isAgree);
+      };
+    const handleAgreeAndGo = async()=>{
+        setModalVisible(false)
+       await Storage.set('isAgreePrivacy',true)
+
+        isAgree = true
+        setIsAgree(pre=>{
+        handleLogin()
+            return true
+        });
+
+        
+    }
+
+
+
     return (
         <TouchableWithoutFeedback style={styles.bodyBox} onPress={() => { Keyboard.dismiss(); }} >
             <ImageBackground source={require('../../../assets/img/beijing.jpg')} style={{ flex: 1, padding: 20, justifyContent: "center" }}>
@@ -188,6 +245,7 @@ export default function Login({ navigation }) {
                         }
                     </TouchableOpacity>
                 </View>
+                
                 {
                     isRegister&&<TouchableOpacity style={styles.register} onPress={()=>{
                         navigation.navigate('Register');
@@ -202,6 +260,21 @@ export default function Login({ navigation }) {
                     </View>
 
                 </TouchableOpacity>
+                {/* 用户隐私说明 */}
+                <View style={{display:'flex',flexDirection:'row',justifyContent:'center',alignItems:'center',marginTop:20}}>
+                <TouchableOpacity  onPress={()=>{toggleAgree()}} >
+                    {isAgree?(<Text style={styles.actived}>{'\ue6cc'}</Text>):(<View style={styles.notActive}></View>)}
+                    
+                </TouchableOpacity>
+                <View style={{display:'flex',flexDirection:'row',justifyContent:'center',alignItems:'center'}}>
+                <Text >我已阅读同意 </Text>
+                <TouchableOpacity  onPress={()=>{
+                    navigation.navigate('AppPrivacy')
+                }} ><Text  style={{color:'#007eff'}}>《App隐私保护指引》</Text></TouchableOpacity>
+               
+                </View>
+                </View>
+
                 <View style={styles.copyRightBox}>
                     <View style={styles.copyRight}>
                         {/* <Image source={require('../../../assets/img/logo.png')} style={styles.copyRightLogo}></Image> */}
@@ -212,7 +285,57 @@ export default function Login({ navigation }) {
                     </View>                   
                 </View>
 
+                {/* 弹窗 */}
+      <Modal
+        // animationType="slide"
+        visible={isModalVisible}
+        onRequestClose={toggleModal}
+        transparent={true}>
+        <View style={stylesModal.modalContainer}>
+          <View style={stylesModal.modalContent}>
+            <View style={stylesModal.modalContentTop}>
+              {/* <Text style={{ color: '#F67A00', fontFamily: "iconfont", fontSize: 50 }}>{'\ue7a7'}</Text> */}
+            </View>
+            <View style={stylesModal.modalContentMiddle}>
+              <Text style={{ fontSize: 16,  lineHeight: 21 }}>
+              登录前请您先阅读并同意
+              </Text>
+              <TouchableOpacity  onPress={()=>{
+                setModalVisible(false)
+                    navigation.navigate('AppPrivacy')
+                }} >
+              <Text style={{ fontSize: 16, color: '#007eff', lineHeight: 21 }}>《App隐私保护指引》</Text>
+
+                </TouchableOpacity>
+            </View>
+            <View style={stylesModal.modalContentButtom}>
+              <TouchableOpacity
+                style={[
+                  stylesModal.closeButton,
+                  {
+                    borderRightWidth: 1,
+                    borderColor: '#ECECEC',
+                  },
+                ]}
+                onPress={toggleModal}>
+                <Text style={{ color: '#1882f1', fontSize: 15 }}>
+                  不同意
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[stylesModal.closeButton]}
+                onPress={()=>{handleAgreeAndGo()}}>
+                <Text style={{ color: '#1882f1', fontSize: 15 }}>
+                  同意并继续
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
             </ImageBackground>
+            
         </TouchableWithoutFeedback>
     );
 };
@@ -327,6 +450,73 @@ const styles = StyleSheet.create({
     record:{
         fontSize:12,
         color:'#999'
-    }
+    },
+    // 拒绝或同意隐私政策按钮
+    notActive:{
+        width:16,
+        height:16,
+        backgroundColor:'#f9f9f9',
+        borderWidth:2,
+        borderColor:'#E2E2E2',
+        marginRight:10,
+    },
+    actived:{
+        width:16,
+        height:16,
+        backgroundColor:'#007cfd',
+        marginRight:10,
+        fontFamily: 'iconfont',
+        color:'white',
+        textAlignVertical:'center',
+        textAlign:'center'
+    },
 
 })
+
+const stylesModal = StyleSheet.create({
+    modalContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+    },
+    modalContent: {
+      height: 200,
+      backgroundColor: 'white',
+      borderRadius: 10,
+      alignItems: 'center',
+    },
+    modalContentTop: {
+  
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    modalContentMiddle: {
+      alignItems: 'center',
+      flex: 1
+    },
+    modalContentButtom: {
+      height: 60,
+      width: windowWidth * 0.8,
+      borderTopColor: '#ECECEC',
+      borderTopWidth: 1,
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      flexDirection: 'row',
+    },
+    overlay: {
+      ...StyleSheet.absoluteFillObject,
+    },
+    closeButton: {
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      flex: 1,
+      height: 60,
+    },
+  });
+
+
+
