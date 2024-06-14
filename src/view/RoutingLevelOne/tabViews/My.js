@@ -124,11 +124,21 @@ export default function My({ navigation }) {
 
   //数据展示列表
   const [detailListData, setDetailListData] = useState([])
-
+  const [company, setCompany] = useState('')
+  
+  const getCompany = async()=>{
+    apiGet('/oa/unit/config/info').then(res=>{
+      if(res.data.success){
+        setCompany(res.data.data.name)
+      }
+    })
+  }
   useFocusEffect(
       React.useCallback(() => {
         // 获取详情
         getUserInfo()
+        // 获取所在企业
+        getCompany()
         // 返回一个清理函数，这里不需要所以返回空函数
         return () => { };
       }, [])
@@ -225,7 +235,7 @@ export default function My({ navigation }) {
             </View>} */}
             <View style={{display:'flex',flexDirection:'row'}}>
       <Image style={{height:20,width:20}} source={require('../../../assets/img/companyLeft.png')}></Image>
-      <Text style={{color:'#101010',marginLeft:10}}>山东卓智软件股份有限公司</Text>
+      <Text style={{color:'#101010',marginLeft:10}}>{company}</Text>
 
             </View>
           </View>
@@ -243,7 +253,7 @@ export default function My({ navigation }) {
         <View style={[styles.detailBox,{marginTop:0}]}>
         <View style={{ paddingTop:10}} >
           <View style={{paddingLeft:16}}>
-          <DetailItem title={'所在企业'} detail={'山东卓智软件股份有限公司'} titleSize={16} detailSize={16} detailStyle={{marginLeft:-20}}></DetailItem>
+          <DetailItem title={'所在企业'} detail={company} titleSize={16} detailSize={16} detailStyle={{marginLeft:-20}}></DetailItem>
 
           </View>
           <SpliteLine color='#efefef' lineHeight={1}></SpliteLine>
