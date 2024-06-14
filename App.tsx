@@ -50,6 +50,9 @@ import MyEdit from './src/view/RoutingLevelOne/stackViews/MyEdit';
 import MySetting from './src/view/RoutingLevelOne/stackViews/MySetting';
 import MyChangePassword from './src/view/RoutingLevelOne/stackViews/MyChangePassword';
 import MyCommonEquipment from './src/view/RoutingLevelOne/stackViews/MyCommonEquipment';
+import AllCompanyInvoices from './src/view/RoutingLevelOne/stackViews/AllCompanyInvoices';
+import CurrentCompanyInvoices from './src/view/RoutingLevelOne/stackViews/CurrentCompanyInvoices';
+
 // 考勤打卡
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn'; //打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor'; //申请
@@ -732,6 +735,16 @@ function App() {
             name="MySetting"
             component={MySetting}
             options={{ title: '设置' }}
+          />
+          <Stack.Screen
+            name="AllCompanyInvoices"
+            component={AllCompanyInvoices}
+            options={{ title: '公司发票' }}
+          />
+          <Stack.Screen
+            name="CurrentCompanyInvoices"
+            component={CurrentCompanyInvoices}
+            options={{ title: '发票抬头' }}
           />
           <Stack.Screen
             name="MyChangePassword"

@@ -16,6 +16,41 @@ export const getSurname = (str) => {
   return surname
 }
 
+const DetailItemTwo = props => {
+  if (props.type == 'switch') {
+    return (
+      <View style={[stylesDetail.detailItem]}>
+        <Text style={[stylesDetail.detailTitle]}>{props.title}</Text>
+        <Text style={[stylesDetail.detailContent, {lineHeight: 24}]}>
+          <Switch
+            color="#00e266"
+            onValueChange={props.onSwitchChange}
+            value={props.switchValue}
+          />
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[stylesDetail.detailItem]}>
+      <Text style={[stylesDetail.detailTitle]}>{props.title}</Text>
+      <Text style={[stylesDetail.detailContent]}>{props.detail}</Text>
+      {props.rightLabel ? (
+        <Text
+          style={{
+            fontFamily: 'iconfont',
+            color: '#333',
+            fontSize: 16,
+            marginLeft: 10,
+          }}>
+          {'\ue66b'}
+        </Text>
+      ) : null}
+    </View>
+  );
+};
+
 
 export default function My({ navigation }) {
   const [userName, setUserName] = useState('')
@@ -204,12 +239,60 @@ export default function My({ navigation }) {
               })
           }
         </View>
+        {/* 公司和发票 */}
+        <View style={[styles.detailBox,{marginTop:0}]}>
+        <View style={{ paddingTop:10}} >
+          <View style={{paddingLeft:16}}>
+          <DetailItem title={'所在企业'} detail={'山东卓智软件股份有限公司'} titleSize={16} detailSize={16} detailStyle={{marginLeft:-20}}></DetailItem>
+
+          </View>
+          <SpliteLine color='#efefef' lineHeight={1}></SpliteLine>
+
+        <TouchableOpacity onPress={() => {
+            navigation.navigate('AllCompanyInvoices', {});
+          }}>
+          <View style={{paddingLeft:16}}>
+
+            <DetailItemTwo
+              title={'发票抬头'}
+              detail={''}
+              rightLabel={true}></DetailItemTwo>
+          </View>
+              
+          </TouchableOpacity>
+        </View>
+
+        </View>
         <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
           <View style={styles.outLoginText}><Text style={{ color: 'white',fontSize:16 }} >退出登录</Text></View>
         </TouchableOpacity>
       </ScrollView>
   )
 }
+
+const stylesDetail = StyleSheet.create({
+  detailItem: {
+    // flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 10,
+    minHeight:30
+  },
+  detailTitle: {
+    fontSize: 16,
+    color: '#666',
+    marginRight: 24,
+    width: 80,
+  },
+  detailContent: {
+    flex: 1,
+    fontSize: 16,
+    color: '#000',
+    lineHeight: 21,
+    textAlign: 'right',
+  },
+});
 
 const styles = StyleSheet.create({
   contentBody: {
