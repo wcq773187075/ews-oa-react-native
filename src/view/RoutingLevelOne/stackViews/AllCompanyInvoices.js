@@ -66,9 +66,8 @@ const stylesDetail = StyleSheet.create({
   },
   detailTitle: {
     fontSize: 16,
-    color: '#666',
+    color: '#101010',
     marginRight: 24,
-    width: 80,
   },
   detailContent: {
     flex: 1,
@@ -80,180 +79,64 @@ const stylesDetail = StyleSheet.create({
 });
 
 export default function MyEdit({navigation, route}) {
-  const toast = useToast();
-  const [info,setInfo] = useState({
-    deviceName:'',
-    deviceVersion:'',
-    autoClock:false,
-  })
 
-  const handleAutoClock = async(value)=>{
-    toast.loading('数据提交中');
-    const res = await apiGet('oa/mobile/device/auto/clock?auto='+value)
-    toast.hide();
-    if(res.data.success){
-      reInitUserInfo()
-
-    }else{
-      Toast.error(res.data.msg)
-    }
-
+  const [data,setData] = useState([])
+ 
+  const getCompanys = async()=>{
+    apiPost('oa/invoice/list',{page:1,size:999}).then(res=>{
+      if(res.data.success){
+        setData(res.data.data.result)
+      }else{
+        Toast.error(res.data.msg)
+      }
+    })
   }
-  const reInitUserInfo = async()=>{
-    const userRes = await apiGet(Api.my.myUserInfo, {})
-    if (userRes.data.success) {
-      let resData = userRes.data.data
-      await Storage.set('userInfo',resData.userInfo);
-      initPage()
-    }else{
-      Toast.error(res.data.msg)
-    }
-  }
+
 
   const initPage = ()=>{
-    Storage.get('userInfo').then(userInfoDetail => {
-      setInfo(pre=>{
-        return {
-          ...pre,
-          deviceName:userInfoDetail.deviceName,
-          autoClock:userInfoDetail.autoClock,
-        }
-
-      })
-    });
+    getCompanys()
   }
 
-  const [isRegister,setIsRegister] =useState(false);
-  const getDict = async () => {
-    //职位、人员类型、性别、 民族、党务职位
-    const dicts = await getDictValueList(["sys_config"])
-    const registerDict = dicts['sys_config'].filter(e=>e.dictKey=='is_register');
-   
-    console.log(registerDict)
-    if(registerDict&&registerDict[0].value=='1'){
-        setIsRegister(true);
-    }
-
-  }
-  const [isModalVisible, setModalVisible] = useState(false);
-  /**
-   * 关闭弹窗
-   */
-  const toggleModal = () => {
-    setModalVisible(!isModalVisible);
-  };
-  /**
-   * 删除用户调用
-   */
-  const handleDeleteUser = async()=>{
-
-
-    const userInfoDetail =await Storage.get('userInfo')
-    
-    let params = {ids:[userInfoDetail.id]}
-    toast.loading('数据提交中');
-    const res = await apiPost('oa/user/delete',[userInfoDetail.id])
-    toast.hide();
-    if(res.data.success){
-      Storage.clear();
-      toggleModal()
-      Toast.info('操作成功')
-      navigation.navigate('Login')
-    }else{
-      Toast.error(res.data.msg)
-    }
-  }
 
 
   useEffect(()=>{
     initPage()
-    getDict()
   },[])
 
 
   return (
     <View style={{flex: 1}}>
       <ScrollView style={styles.contentBody}>
-        {/* 顶部自动打卡 */}
-        <View style={styles.topCard}>
-          <DetailItem
-            title={'自动打卡'}
-            type={'switch'}
-            switchValue={info.autoClock}
-            onSwitchChange={value => {
-              handleAutoClock(value)
-            }}></DetailItem>
-        </View>
+    
         {/* 底部 */}
         <View style={styles.bottomCard}>
-          <TouchableOpacity onPress={() => {
-            navigation.navigate('MyChangePassword', {});
-          }}>
-            <DetailItem
-              title={'修改密码'}
-              detail={''}
-              rightLabel={true}></DetailItem>
-          </TouchableOpacity>
-          <SpliteLine></SpliteLine>
-          <TouchableOpacity onPress={() => {
-            navigation.navigate('MyCommonEquipment', {});
-          }}>
-            <DetailItem
-              title={'常用设备'}
-              detail={info.deviceName}
-              rightLabel={true}></DetailItem>
-          </TouchableOpacity>
-
-          <SpliteLine></SpliteLine>
-          <DetailItem title={'版本号'} detail={DeviceInfo.getVersion()}></DetailItem>
-        </View>
-        {isRegister?(
-          <TouchableOpacity onPress={()=>{toggleModal()}} style={styles.outLoginBox}>
-          <View style={styles.outLoginText}><Text style={{ color: 'white',fontSize:16 }} >删除账户</Text></View>
-        </TouchableOpacity>
-        ):null}
+          {data.length?(<View>
+            {data.map(item=>{
+              return (<View key={item.id}>
+                <TouchableOpacity onPress={() => {
+                  navigation.navigate('CurrentCompanyInvoices', {
+                    id:item.id
+                  });
+                }}>
+                  <DetailItem
+                    title={item.unitName}
+                    detail={''}
+                    rightLabel={true}
+                    ></DetailItem>
+                </TouchableOpacity>
+                <SpliteLine></SpliteLine>
+              </View>)
+            })}
+          </View>):null}
+          
+          
         
-        {/* 弹窗 */}
-      <Modal
-        // animationType="slide"
-        visible={isModalVisible}
-        onRequestClose={toggleModal}
-        transparent={true}>
-        <View style={stylesModal.modalContainer}>
-          <View style={stylesModal.modalContent}>
-            <View style={stylesModal.modalContentTop}>
-              <Text style={{ color: '#F67A00', fontFamily: "iconfont", fontSize: 50 }}>{'\ue7a7'}</Text>
-            </View>
-            <View style={stylesModal.modalContentMiddle}>
-              <Text style={{ fontSize: 16, color: '#F67A00', lineHeight: 21 }}>
-                确认要删除账户吗
-              </Text>
-            </View>
-            <View style={stylesModal.modalContentButtom}>
-              <TouchableOpacity
-                style={[
-                  stylesModal.closeButton,
-                  {
-                    borderRightWidth: 1,
-                    borderColor: '#ECECEC',
-                  },
-                ]}
-                onPress={toggleModal}>
-                <Text style={{ color: '#1882f1', fontSize: 15 }}>
-                  取消
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[stylesModal.closeButton]}
-                onPress={()=>{handleDeleteUser()}}>
-                <Text style={{ color: '#1882f1', fontSize: 15 }}>
-                  确认
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+   
+
         </View>
-      </Modal>
+    
+        
+     
       </ScrollView>
     </View>
   );
