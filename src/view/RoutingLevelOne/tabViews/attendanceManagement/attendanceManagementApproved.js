@@ -8,6 +8,7 @@ import Api from '../../../../request/api/Api';
 import { apiGet, apiPost } from '../../../../request/http';
 import PickerItem from '../../../component/PickerItem';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import SearchInput from '../../../component/SearchInput';
 
 const AttendanceManagementApproved = ({ route, navigation }) => {
 
@@ -93,7 +94,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   }, {
     fieldName: 'category',
     operator: 'IN',
-    value: 'qjsq,"xiaojiasq,bksq,jbsq,ccsq,wcsq'
+    value: 'qjsq,"xjsq,bksq,jbsq,ccsq,wcsq'
 }])
   const updateQuery = (queryTitle) => {
     console.log('传入参数：',queryTitle)
@@ -168,6 +169,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         taskId: item.taskId,
         category: item.category,
         title: item.itemTitle,
+        pageType:'detail',
         backPath: 'AttendanceManagementApproved',
         showBtns: ['refuse', 'agree','revoke','urging']
       })
@@ -245,20 +247,12 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   return (
     <SafeAreaView  style={{ flex: 1 }} edges={['bottom']}>
-      {/* 搜索 */}
-      <View style={styles.search}>
-        <TextInput
-          placeholder="搜索"
-          style={styles.input}
-          clearButtonMode="while-editing"
-          returnKeyType="search"
-          underlineColorAndroid="transparent" // 下划线透明
-          onSubmitEditing={() => {
+  
+      <SearchInput  onSubmitEditing={() => {
             toSearch();
           }}
           onChangeText={(inputValue) => { setExample({...example,itemTitle:inputValue}) }}
-          ></TextInput>
-      </View>
+      ></SearchInput>
       {/* setParam((old) => { old.example = example; return old }) */}
       <View style={[styles.pickers]}>
         {/* setExample({ ...example, instanceStatus: text }); */}

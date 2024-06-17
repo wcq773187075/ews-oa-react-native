@@ -11,6 +11,7 @@ import NoData from '../component/NoData';
 import MyListView from '../component/MyListView';
 import { ToDoListSearchContext } from '../RoutingLevelOne/stackViews/ToDoList';
 
+
 const SendMe = ({ route, navigation }) => {
 
   const Item = ({ title }) => {
@@ -57,9 +58,6 @@ const SendMe = ({ route, navigation }) => {
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
           {/* <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text> */}
-          <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
-            <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{degreeTip}</Text>
-          </View>
         </View>
         <View style={styles.view}>
           <Text numberOfLines={1} style={{color:"#888"}} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
@@ -106,12 +104,25 @@ const SendMe = ({ route, navigation }) => {
   const { inputStr } = useContext(ToDoListSearchContext);
   useEffect(() => {
       console.log('子页面结果', inputStr)
-      setParam({...param,example:{...param.example,itemTitle: inputStr}})
+      // setParam({...param,example:{...param.example,itemTitle: inputStr}})
+      let params = {...param,example:{...param.example,itemTitle: inputStr}};
+      setParam(params)
+      paramsRef.current=params;
 
   },[inputStr]);
 
   const getDict = async () => {
     const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
+    const filterType = await apiGet('flow/group/findAllCategory')
+        if(filterType.data.success){
+            dicts.flowType = filterType.data.data.map(item=>{
+              return {
+                name:item.title,
+                value:item.groupCode,
+                id:item.id
+              }
+            })
+        }
     setDictList(dicts);
   }
 

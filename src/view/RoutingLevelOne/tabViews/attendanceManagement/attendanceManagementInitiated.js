@@ -59,9 +59,9 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
           {/* <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text> */}
-          <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
+          {/* <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
             <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{degreeTip}</Text>
-          </View>
+          </View> */}
         </View>
         <View style={styles.view}>
           <Text numberOfLines={1} style={{ color: "#888" }} ellipsizeMode='tail'>事项类型：{getDictName(dictList['clockInType'], title.category)}</Text>
@@ -94,7 +94,7 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
   }, {
       fieldName: 'category',
       operator: 'IN',
-      value: 'qjsq,xiaojiasq,bksq,jbsq,ccsq,wcsq'
+      value: 'qjsq,xjsq,bksq,jbsq,ccsq,wcsq'
   }])
 
 
@@ -132,19 +132,28 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
     }, [])
 )
   const reloadData = () => {
-    console.log(paramsRef.current)
     setParam({ ...paramsRef.current, example: { ...paramsRef.current.example, id: null }, })
-    console.log("useFocusEffect")
 }
 
 
   const getDict = async () => {
     const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
-     const list=['qjsq','xiaojiasq','bksq','jbsq','ccsq','wcsq']
+     const list=['qjsq','xjsq','bksq','jbsq','ccsq','wcsq','zpxq']
 
-    dicts['clockInType']=dicts['flowType'].filter(e=>list.some(l=>l==e.value));
-    console.log("xxxxxxx",dicts['clockInType'])
     // console.log('字典查询',dicts)
+    const filterType = await apiGet('flow/group/findCategoryByGroupCode/jxglCollection')
+        if(filterType.data.success){
+          dicts['clockInType'] = filterType.data.data.map(item=>{
+              return {
+                name:item.title,
+                value:item.groupCode,
+                id:item.id
+              }
+            })
+          //  dicts['clockInType']=clockInType.filter(e=>list.some(l=>l==e.value));
+
+        }
+
     setDictList(dicts);
   }
 
@@ -156,14 +165,14 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      console.log('item数据', item);
       navigation.navigate('ApplyInfo', {
         id: item.id,
         taskId: item.taskId,
         category: item.category,
         title: item.itemTitle,
+        pageType:'detail',
         backPath: 'AttendanceManagementTabs',
-        showBtns: ['refuse', 'agree', 'revoke', 'urging','initiateAgain']
+        showBtns: [  'revoke', 'urging','initiateAgain','myInitiated']
       })
     }} >
       <Item title={item} />
@@ -174,7 +183,6 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-      {/* 搜索 */}
       <SearchInput
         onChangeText={(text) => {
           let newQuery = [...query]
@@ -254,13 +262,13 @@ const styles = StyleSheet.create({
   item: {
     backgroundColor: 'white',
     padding: 20,
-    height: 120
+    height: 126
   },
   titleBox: {
     display: 'flex',
     flex: 1,
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   title: {
     flex: 1,
@@ -286,7 +294,7 @@ const styles = StyleSheet.create({
     width: '100%',
     display: 'flex',
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   state: {
     textAlign: 'right',

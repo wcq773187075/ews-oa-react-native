@@ -9,6 +9,8 @@ import MyListView from '../component/MyListView';
 import { ToDoListSearchContext } from '../RoutingLevelOne/stackViews/ToDoList';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { tr } from 'date-fns/locale';
+import { apiPost,apiGet } from '../../request/http';
+
 
 const MyToDoList = ({ route, navigation }) => {
 
@@ -103,6 +105,18 @@ const MyToDoList = ({ route, navigation }) => {
 
   const getDict = async () => {
     const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
+
+    const filterType = await apiGet('flow/group/findAllCategory')
+        if(filterType.data.success){
+            dicts.flowType = filterType.data.data.map(item=>{
+              return {
+                name:item.title,
+                value:item.groupCode,
+                id:item.id
+              }
+            })
+        }
+
     setDictList(dicts);
   }
 

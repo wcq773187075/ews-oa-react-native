@@ -1,5 +1,5 @@
 // 代办事项-列表
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState,useRef } from 'react'
 import { View, FlatList, StyleSheet, Text, StatusBar, Alert, TextInput, Dimensions, ActivityIndicator, TouchableOpacity } from 'react-native';
 import BottomLine from '../component/BottomLine';
 import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/dict';
@@ -9,6 +9,7 @@ import PickerItem from '../component/PickerItem';
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import MyListView from '../component/MyListView';
 import { ToDoListSearchContext } from '../RoutingLevelOne/stackViews/ToDoList';
+
 
 const SendMe = ({ route, navigation }) => {
 
@@ -57,9 +58,6 @@ const SendMe = ({ route, navigation }) => {
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
           {/* <Text style={[{ color: degreeColor, backgroundColor: degreeBgColor }, styles.degree]} > {degreeTip}  </Text> */}
-          <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
-            <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{degreeTip}</Text>
-          </View>
         </View>
         <View style={styles.view}>
           <Text numberOfLines={1} style={{color:"#888"}} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
@@ -83,8 +81,8 @@ const SendMe = ({ route, navigation }) => {
     category: '',//事项类型
     urgencyDegree: '',//紧急程度
   })
-  const [param, setParam] = useState({
-    page: page,
+  const paramObj={
+    page: 1,
     size: 10,
     query: [],
     sorters: [
@@ -93,19 +91,38 @@ const SendMe = ({ route, navigation }) => {
         direction: 'DESC'
       }
     ],
-    example: example
-  })
+    example:{ itemTitle: '',//标题
+    instanceStatus: '',//审批状态
+    category: '',//事项类型
+    urgencyDegree: '',//紧急程度
+  }
+  }
+  const [param, setParam] = useState(paramObj)
+  const paramsRef = useRef(paramObj);
+
 
   const { inputStr } = useContext(ToDoListSearchContext);
   useEffect(()=>{
       // console.log('子页面收到的：', inputStr)
-        setParam({...param,example:{...param.example,itemTitle: inputStr}})
-        console.log("------------------------------")
+        // setParam({...param,example:{...param.example,itemTitle: inputStr}})
+    let params = {...param,example:{...param.example,itemTitle: inputStr}};
+        setParam(params)
+        paramsRef.current=params;
         // toSearch()
   },[inputStr])
 
   const getDict = async () => {
     const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
+    const filterType = await apiGet('flow/group/findAllCategory')
+        if(filterType.data.success){
+            dicts.flowType = filterType.data.data.map(item=>{
+              return {
+                name:item.title,
+                value:item.groupCode,
+                id:item.id
+              }
+            })
+        }
     setDictList(dicts);
   }
 
@@ -113,11 +130,16 @@ const SendMe = ({ route, navigation }) => {
     getDict();
   }, [])
 
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //       getDict();
-  //   }, [])
-  // );
+  const reloadData=()=>{
+          setParam({...paramsRef.current,example:{...paramsRef.current.example,id:null},})
+    }
+
+  useFocusEffect(
+    React.useCallback(() => {
+      reloadData()
+      
+    }, [])
+  );
 
 
   const renderItem = ({ item }) => (
@@ -147,13 +169,20 @@ const SendMe = ({ route, navigation }) => {
         {/* setExample({ ...example, instanceStatus: text }); */}
         {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
         <PickerItem list={dictWithLabel(dictList['flowStatus'])} label='审批状态'  fontSize={14} placeholder='审批状态' onChangeText={text => {
-          setParam({...param,example:{...param.example,instanceStatus: text}})
+         let params= {...param,example:{...param.example,instanceStatus: text}}
+         setParam(params)
+         paramsRef.current=params;
+          
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['flowType'])} label='事项类型'  fontSize={14} placeholder='事项类型' onChangeText={text => {
-          setParam({...param,example:{...param.example, category: text}})
+           let params= {...param,example:{...param.example,category: text}}
+           setParam(params)
+           paramsRef.current=params;
         }}></PickerItem>
         <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'  fontSize={14} placeholder='紧急程度' onChangeText={text => {
-          setParam({...param,example:{...param.example, urgencyDegree: text}})
+          let params= {...param,example:{...param.example,urgencyDegree: text}}
+          setParam(params)
+          paramsRef.current=params;
         }}></PickerItem>
       </View>
       
