@@ -61,8 +61,13 @@ import StudentSelecter from './src/view/component/StudentSelecter';
 import ClockIn from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockIn'; //打卡
 import ApplyFor from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ApplyFor'; //申请
 import Statistics from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/Statistics'; //统计
+import StatisticsTeam from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/StatisticsTeam';
+import StatisticsSubordinate from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/StatisticsSubordinate';
+
 import ApplyAdd from './src/view/RoutingLevelOne/stackViews/ApplyAdd'; //请假申请
 import ClockDetails from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetails';//明细详情
+import ClockDetailsTeam from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetailsTeam';//团队明细详情
+import ClockDetailsSubordinate from './src/view/RoutingLevelOne/stackViews/attendanceClockIn/ClockDetailsSubordinate';
 // 考勤管理
 import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
 import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
@@ -1401,6 +1406,16 @@ function App() {
           />
           {/* 考勤打卡相关 */}
           <Stack.Screen
+            name="StatisticsTeam"
+            component={StatisticsTeam}
+            options={{ title: '团队考勤' }}
+          />
+          <Stack.Screen
+            name="StatisticsSubordinate"
+            component={StatisticsSubordinate}
+            options={{ title: '统计' }}
+          />
+          <Stack.Screen
             name="AattendanceClockInTabs"
             component={AattendanceClockInTabs}
             options={{ title: '考勤打卡' }}
@@ -1541,6 +1556,16 @@ function App() {
           <Stack.Screen
             name="ClockDetails"
             component={ClockDetails}
+            options={{ title: '明细详情' }}
+          />
+          <Stack.Screen
+            name="ClockDetailsTeam"
+            component={ClockDetailsTeam}
+            options={{ title: '明细详情' }}
+          />
+          <Stack.Screen
+            name="ClockDetailsSubordinate"
+            component={ClockDetailsSubordinate}
             options={{ title: '明细详情' }}
           />
           {/* 考勤管理 */}
