@@ -187,6 +187,7 @@ export default function Login({ navigation }) {
             setIsAgree(true)
         }else{
             setIsAgree(false)
+            setModalVisible(true)
         }
     }
 
