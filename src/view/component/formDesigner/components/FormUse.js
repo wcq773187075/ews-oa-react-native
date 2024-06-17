@@ -1,14 +1,17 @@
-import {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
+import React, {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
 import {View, TouchableOpacity, Text} from 'react-native';
 import FormUseItem from './FormSelectItem';
 import {RuleOperator} from './formDefStore';
-import Toast from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 import {getDictValueList} from '../../../../request/api/dict';
 import {apiGet} from '../../../../request/http';
+import { useRoute } from '@react-navigation/native';
 const optionsConfigs= []
 
 // 动态组件
 export default FormUse = forwardRef((props, ref) => {
+
+  const toast = useToast();
   /**
    * 表单校验,校验不通过不更新数据
    */
@@ -78,7 +81,6 @@ export default FormUse = forwardRef((props, ref) => {
         });
       }
     });
-
     return formConfig;
   };
 
@@ -87,7 +89,7 @@ export default FormUse = forwardRef((props, ref) => {
     returnForm,
   }));
 
-  //   表单的数据
+  //   表单的数据 
   const [formData, setTheFormData] = useState({});
 
   //   初始化表单数据
@@ -103,19 +105,67 @@ export default FormUse = forwardRef((props, ref) => {
         formDatas[field.fieldDef.name] = field.value;
       }
     });
-    setTheFormData({...formData, ...formDatas});
+
+    setTheFormData((pre)=> {
+      // 如果是从处理异常页面来的，则自动填充补卡的日期和时间
+    if (
+      route.params.type == 'handleExceptions' 
+    ) {
+      if(route.params.exceptionData.selected && route.params.exceptionData.workTime){
+        formDatas.replaceDate = route.params.exceptionData.selected
+        formDatas.workTime = route.params.exceptionData.workTime
+        formDatas.clockInRecordId = route.params.exceptionData.clockInRecordId
+        
+
+
+        fields[0].value = route.params.exceptionData.selected
+        fields[2].value = route.params.exceptionData.clockInRecordId
+        fields[3].value = route.params.exceptionData.workTime
+        // 从异常处理来的，第一次赋值防止删掉数据
+        fields[3].isFirst = true;
+
+    
+
+        // handleFormFieldChange(formDatas.clockInRecordId,fields[2])
+        // handleFormFieldChange(formDatas.workTime,fields[3])
+        
+      }
+    }
+      return {...pre, ...formDatas}
+    })
   };
 
   //   渲染数据
   const [formConfig, setFormConfig] = useState({});
   useEffect(()=>{
-    // console.log('最后渲染的数据',JSON.stringify(formConfig));
   },[formConfig])
+
+  const route = useRoute();
+  // useEffect(() => {
+
+  //   // 如果是从关联审批单页面来的
+  //   if (
+  //     route.params.type == 'associatedApproval' 
+  //   ) {
+  //     console.log('回来了');
+  //     console.log(JSON.stringify(route.params));
+  //     const filedName = route.params.fieldName
+  //     setTheFormData(pre=>{
+  //       {
+  //         return {
+  //           ...pre,
+  //         }
+
+  //       }
+  //     })
+  //   }
+  // }, [route.params]);
 
  
   const handleFormFieldChange = (value, field) => {
     field.value = value;
     handleRules(field.fieldDef, value);
+    toast.hide();
   };
 
   // 初始化select的options,最后一定返回fieldDef，却别是是否有过修改
@@ -128,6 +178,8 @@ export default FormUse = forwardRef((props, ref) => {
       typeof fieldDef.customAttributes == 'string'
         ? JSON.parse(fieldDef.customAttributes)
         : fieldDef.customAttributes;
+    let _attributes = JSON.parse(fieldDef.attributes);
+    
 
     // 说明是select组件且是字典或远程数据
     if (_customAttributes.optionsType && _customAttributes.optionsType !== '') {
@@ -149,21 +201,36 @@ export default FormUse = forwardRef((props, ref) => {
       ) {
     if (!_customAttributes.dynamicConfig.hasParam) {
 
-
           let url = _customAttributes.optionsParam;
-          // if (
-          //   _customAttributes.dynamicConfig.hasParam &&
-          //   !!_customAttributes.dynamicConfig.paramValue
-          // ) {
-          //   url = url + _customAttributes.dynamicConfig.paramValue;
-          // }
+ 
         const res = await apiGet(url.substring(1));
         if (res.data.success) {
           if(res.data.data &&res.data.data.length ){
-           res.data.data = replaceOptionField(_customAttributes,res.data.data)
+
+            if (fieldDef.fieldType.type === "ToolTip") {
+              if (!!_customAttributes.dynamicConfig.value) {
+                _attributes.toolTipcontent =
+                  res.data.data[_customAttributes.dynamicConfig.value];
+              } else {
+                _attributes.toolTipcontent = res.data.data;
+              }
+              // setTheFormData({...formData,[fieldDef.name]:_attributes.toolTipcontent})
+              setTheFormData((pre)=> {
+                return {...pre, [fieldDef.name]:_attributes.toolTipcontent}
+              })
+
+              fieldDef.attributes = JSON.stringify(_attributes);
+            } else if (fieldDef.fieldType.type === "Select") {
+              fieldDef.options = replaceOptionField(_customAttributes,res.data.data);
+              // res.data.data = replaceOptionField(_customAttributes,res.data.data)
+
+            }
+
+
+          //  res.data.data = replaceOptionField(_customAttributes,res.data.data)
  
           }
-        fieldDef.options = res.data.data;
+        // fieldDef.options = res.data.data;
 
         }else{
         fieldDef.options = [];
@@ -171,8 +238,10 @@ export default FormUse = forwardRef((props, ref) => {
         }
 
       }else{
+
         // 如果需要参数，进行处理;//这一步会把数据放到中间变量optionsConfigs里，后续处理规则时使用
         parseUrlToFormat(_customAttributes, fieldDef);
+
       }
       
 
@@ -302,7 +371,10 @@ export default FormUse = forwardRef((props, ref) => {
     // 直接给表单赋值
     let keyName = field.fieldDef.name;//拿到该字段的键名
     let keyValue = formData[keyName]
-    setTheFormData({...formData,[key]:result[keyValue]})
+    // setTheFormData({...formData,[key]:result[keyValue]})
+    setTheFormData((pre)=> {
+      return {...pre, [key]:result[keyValue]}
+    })
     return result[keyValue];
   };
   // 根据每一项的唯一值，获取到这一项，包括分栏里的。
@@ -321,7 +393,6 @@ export default FormUse = forwardRef((props, ref) => {
     return null;
   }
   const setFieldItemValueByType = async (parentCode,code, actionItm, fields, value) => {
-    
     // 先通过code找到这个定义字段
     const defItem = getFieldByCode(fields, code);
     if (!defItem) {
@@ -352,32 +423,55 @@ export default FormUse = forwardRef((props, ref) => {
         break;
       case 'Set':
         // 1.先通过setType判断
-        if (actionItm.setType) {
-          const targetField = getFieldByCode(fields, actionItm.dynamicTarget);
-          if (actionItm.setType === 'Dynamic') {
-            // 通过dynamicTarget查到依赖字段
-            if (targetField.fieldDef.fieldType.type !== 'Select') {
-              return;
+        if(defItem.isInitiateAgain == true){
+          // console.log('wei清空数据',defItem.isInitiateAgain,JSON.stringify(defItem));
+          // 当再次发起时，第一次执行规则先不清空值
+          defItem.isInitiateAgain = false
+          
+        }else{
+          // console.log('清空数据',JSON.stringify(defItem));
+          if (actionItm.setType) {
+            const targetField = getFieldByCode(fields, actionItm.dynamicTarget);
+            if (actionItm.setType === 'Dynamic') {
+              // 通过dynamicTarget查到依赖字段
+              if (targetField.fieldDef.fieldType.type !== 'Select') {
+                return;
+              }
+              const value = getValueBykey(targetField, actionItm.value);
+              handleFormFieldChange(value, defItem);
+              // 为了防止多次for循环仅执行最后一次的赋值
+              formData[defItem.fieldDef.name] = value
+              // setTheFormData({...formData, [defItem.fieldDef.name]:value});
+              setTheFormData((pre)=> {
+                return {...pre, [defItem.fieldDef.name]:value}
+              })
+  
+            } else {
+              // 移动端单独处理从统计的处理异常过来时，补卡时间字段的逻辑start
+              if(defItem.isFirst == true){
+                defItem.value = route.params.exceptionData.workTime
+                defItem.isFirst == false
+              }
+              // 移动端单独处理从统计的处理异常过来时，补卡时间字段的逻辑end
+
+            if (defItem.value && !actionItm.value) {
+  
+              // 为了防止多次for循环仅执行最后一次的赋值
+              formData[defItem.fieldDef.name] = value
+              setTheFormData((pre)=> {
+                return {...pre, [defItem.fieldDef.name]:actionItm.value}
+              })
             }
-            const value = getValueBykey(targetField, actionItm.value);
-            handleFormFieldChange(value, defItem);
-            // 为了防止多次for循环仅执行最后一次的赋值
-            formData[defItem.fieldDef.name] = value
-            setTheFormData({...formData, [defItem.fieldDef.name]:value});
-
-          } else {
-          if (defItem.value && !actionItm.value) {
-
-            // 为了防止多次for循环仅执行最后一次的赋值
-            formData[defItem.fieldDef.name] = value
-            setTheFormData({...formData, [defItem.fieldDef.name]:actionItm.value});
-          }
-            handleFormFieldChange(actionItm.value ?? '', defItem);
+              handleFormFieldChange(actionItm.value ?? '', defItem);
+            }
           }
         }
+        defItem.isInitiateAgain = false
+
+        
+
         break;
       case 'SetOptions':
-
         // 如果不是select类型，不处理
         if (defItem.fieldDef.fieldType.type !== 'Select') {
           return;
@@ -412,17 +506,60 @@ export default FormUse = forwardRef((props, ref) => {
                   return;
                 }
                 // 如果找到进行value的修改
-                optionsConfig[parentField.fieldDef.name].value = value;
+                if(!!optionsConfig[parentField.fieldDef.name]){
+                  // 如果找到进行value的修改
+                  optionsConfig[parentField.fieldDef.name].value = value;
+                }
                 // 获取有参数的下拉框的options
                 defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
+
             }
-
-            
-        
-
-          
         }
 
+        break;
+        case 'SetToolTip':
+          // 如果不是select类型，不处理
+          if(!defItem.fieldDef){return}
+          if (defItem.fieldDef.fieldType.type !== 'ToolTip') {
+            return;
+          }
+          // 是select类型,先判断CustomAttributes
+          if (defItem.fieldDef.customAttributes != '') {
+            const customAttributes = typeof defItem.fieldDef.customAttributes == 'string'?JSON.parse(defItem.fieldDef.customAttributes):defItem.fieldDef.customAttributes
+            if(!customAttributes){
+              return
+            }
+            if (customAttributes.optionsType !== 'Dynamic') {
+              // 如果不是动态的，return
+              return;
+            }
+  
+              // 如果是动态的，将value放到optionsParam上
+              // customAttributes.dynamicConfig.paramValue = value;
+              // defItem.fieldDef.customAttributes = JSON.stringify(customAttributes);
+              if(!customAttributes.dynamicConfig.hasParam){
+                defItem.fieldDef = await initSelectOptions(
+                  defItem.fieldDef,
+                );
+              }else{
+                  // 通过parentCode来查是哪个字段进行了变更
+                  const parentField = getFieldByCode(fields, parentCode);
+                  // 通过code在optionsConfigs找到这个配置
+                  const optionsConfig = optionsConfigs.find(
+                    (item) => item.code === code
+                  );
+                  if (!parentField || !optionsConfig) {
+                    // 找不到直接return
+                    return;
+                  }
+                  if(!!optionsConfig[parentField.fieldDef.name]){
+                    // 如果找到进行value的修改
+                    optionsConfig[parentField.fieldDef.name].value = value;
+                  }
+                  // 获取有参数的下拉框的options
+                  defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
+              }
+          }
         break;
       default:
         break;
@@ -465,6 +602,8 @@ export default FormUse = forwardRef((props, ref) => {
     delete cacheOptionsConfig.url;
     let flag = false;
     let reqData = {};
+    let _customAttributes = JSON.parse(field.fieldDef.customAttributes);
+    let _attributes = JSON.parse(field.fieldDef.attributes);
     const keys = Object.keys(cacheOptionsConfig);
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
@@ -476,7 +615,7 @@ export default FormUse = forwardRef((props, ref) => {
         optionsConfig.url = optionsConfig.url + '/' + cacheOptionsConfig[key].value
       }
       if (flag) {
-        return; // 终止循环
+        return field.fieldDef; // 终止循环
       }
       reqData[key] = cacheOptionsConfig[key].value;
     }
@@ -496,7 +635,33 @@ export default FormUse = forwardRef((props, ref) => {
           let _customAttributes = typeof field.fieldDef.customAttributes == 'string'
             ? JSON.parse(field.fieldDef.customAttributes)
             : field.fieldDef.customAttributes;
-          field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
+
+            if (field.fieldDef.fieldType.type === "Select") {
+              if (Array.isArray(res.data.data)) {
+                field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
+              } else {
+                field.fieldDef.options = [{ name: res.data.data, value: res.data.data }];
+              }
+            }else if (field.fieldDef.fieldType.type === "ToolTip") {
+              if (!!_customAttributes.dynamicConfig.value) {
+                _attributes.toolTipcontent =
+                  res.data.data[_customAttributes.dynamicConfig.value];
+              } else {
+                _attributes.toolTipcontent = res.data.data;
+              }
+              // 这里和PC端的处理逻辑不一样，直接赋值，只需要新增页面展示
+              setTheFormData((pre)=>{
+                return {...pre,[field.fieldDef.name]:_attributes.toolTipcontent}
+              })
+              // setTheFormData({...formData,[field.fieldDef.name]:_attributes.toolTipcontent})
+              field.fieldDef.attributes = JSON.stringify(_attributes);
+
+            }
+
+          // field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
 
         } else {
           field.fieldDef.options = [];
@@ -638,6 +803,7 @@ export default FormUse = forwardRef((props, ref) => {
   // 获取渲染的表单项类型
   const getItemType = (fieldDef)=>{
     let type = fieldDef.fieldType.type
+
     if(type == 'Select'){
       let customAttributes = typeof fieldDef.customAttributes == 'string'?JSON.parse(fieldDef.customAttributes):fieldDef.customAttributes
       let attributes = typeof fieldDef.attributes == 'string'?JSON.parse(fieldDef.attributes):fieldDef.attributes
@@ -652,6 +818,9 @@ export default FormUse = forwardRef((props, ref) => {
         // 单选
         type = 'SelectSingleChoice'
       }
+    }
+    if(type == 'RangePicker' && JSON.parse(fieldDef.attributes).timeScale == 'hours'){
+      type = 'RangePickerHours'
     }
 
     return type
@@ -680,26 +849,63 @@ export default FormUse = forwardRef((props, ref) => {
     return options
   }
 
+  //将field.fieldDef.canEdit 和 show 初始化;
+const initFieldDefValue = (tree,formOperators)=>{
+  function traverse(node) {
+    if(!!formOperators && formOperators.length > 0){
+      const data = formOperators.find(operator => operator.fieldCode === node.fieldDef.code )
+      if(!!data){
+        node.fieldDef.canEdit = data.canEdit;
+        node.fieldDef.show = !data.hidden;
+      }else{
+        node.fieldDef.canEdit = true;
+        node.fieldDef.show = true;
+      }
+    }else{
+      node.fieldDef.canEdit = true;
+      node.fieldDef.show = true;
+    }
+    if (node['children'] && node['children'].length > 0) {
+      node['children'].forEach((child) => {
+        traverse(child);
+      });
+    }
+  }
+  if(tree && tree.length > 0) {
+    tree.forEach((ele) => {
+      traverse(ele);
+    });
+  }
+
+
+}
+
+// 获取表单展示的数据，
+
 
   //   拿到了渲染表单的数据,开始处理
   useEffect(() => {
+   
     if (props.formConfig && props.formConfig.fields) {
       let formConfigs = JSON.parse(JSON.stringify(props.formConfig));
 
       //   初始化表单数据绑定的键名和键值
       initFormData(formConfigs.fields);
 
+       // 先将canEdit和show全部初始化为true
+        initFieldDefValue(formConfigs.fields,props.formOperators);
+
       // 先将canEdit和show全部初始化为true
-      formConfigs.fields.forEach(field => {
-        field.fieldDef.show = true;
-        field.fieldDef.canEdit = true;
-        if (field.children && field.children.length > 0) {
-          field.children.forEach(childfield => {
-            childfield.fieldDef.canEdit = true;
-            childfield.fieldDef.show = true;
-          });
-        }
-      });
+      // formConfigs.fields.forEach(field => {
+      //   field.fieldDef.show = true;
+      //   field.fieldDef.canEdit = true;
+      //   if (field.children && field.children.length > 0) {
+      //     field.children.forEach(childfield => {
+      //       childfield.fieldDef.canEdit = true;
+      //       childfield.fieldDef.show = true;
+      //     });
+      //   }
+      // });
 
       // 再根据配置规则进行初始化
 
@@ -715,7 +921,7 @@ export default FormUse = forwardRef((props, ref) => {
               field.fieldDef = await initSelectOptions(
                 field.fieldDef,
               );
-            }
+            } 
           }),
         );
         // 2、配置分栏里的
@@ -761,13 +967,26 @@ export default FormUse = forwardRef((props, ref) => {
 
 
     }
-  }, [props.formConfig]);
+    // toast.hide();
+  }, [props.formConfig,props.formOperators]);
+
+
+  const myComponentRef = React.useRef(null);
+
+  useEffect(() => {
+    // 假设我们监听的是组件的某种自定义事件
+     toast.loading("数据加载中");
+     setTimeout(() => {
+      toast.hide();
+    }, 3000);
+  }, []);
 
   return (
-    <View>
+    <View ref={myComponentRef}>
       {/* <TouchableOpacity
         onPress={() => {
-          console.log(JSON.stringify(formData));
+          console.log(JSON.stringify(formConfig.fields));
+          // console.log(JSON.stringify(formData));
           // console.log(JSON.stringify(optionsConfigs));
         }}>
         <Text>打印</Text>
@@ -775,7 +994,11 @@ export default FormUse = forwardRef((props, ref) => {
 
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
-            if (item.fieldDef.fieldType.type == 'ColumnLayout') {
+          if(index==formConfig.fields.legnth-1){
+            toast.hide();
+
+          }
+            if (item.fieldDef &&item.fieldDef.fieldType.type == 'ColumnLayout') {
               return (
                 <View key={index +'ColumnLayout'}>
                   {item.children.map((itemC, indexC) => {
@@ -821,6 +1044,11 @@ export default FormUse = forwardRef((props, ref) => {
                 </View>
               );
             } else {
+              if(!item.fieldDef){
+                return null
+              }else{
+
+              
               return (
                 <View key={index+'Other'}>
                 {( item.fieldDef && item.fieldDef.show == false)?null:(<FormUseItem
@@ -849,9 +1077,11 @@ export default FormUse = forwardRef((props, ref) => {
                 />)}
                 </View>
               );
+             }
             }
           })
         : null}
     </View>
   );
 });
+ 

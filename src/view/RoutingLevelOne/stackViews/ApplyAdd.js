@@ -86,6 +86,14 @@ export default function ApplyAdd({navigation, route}) {
     const res = await dynamicFromInfo(processFormDefId, formId);
 
     if (res && res.data.data) {
+      if(formId){
+        console.log('当前是再次发起');
+        res.data.data.fields.forEach(item=>{
+          item.isInitiateAgain = true
+        })
+      }else{
+        console.log('当前是第一次发起');
+      }
       setFormData(res.data.data);
     } else {
       Toast.error('请求动态表单数据出错');
@@ -124,7 +132,6 @@ export default function ApplyAdd({navigation, route}) {
 
       // 获取审批流
       if (process.data.data.id) {
-        fetchFormData(process.data.data.processFormDefId);
         fetchProcessDefRecord(process.data.data.id);
         fetchProcessListeners(process.data.data.id);
       }
@@ -135,6 +142,9 @@ export default function ApplyAdd({navigation, route}) {
         const processFormId = res.data.data.processFormId;
         // 通过processFormId拿数据
         fetchFormData(undefined, processFormId);
+      }else{
+        // 如果不是再次发起，再请求正常的流程，防止再次发起时，调用两次fetchFormData
+        fetchFormData(process.data.data.processFormDefId);
       }
     } else {
       Toast.error(process.data.msg);
@@ -204,11 +214,12 @@ export default function ApplyAdd({navigation, route}) {
       }
     });
   };
-
+  let canSubmit = true
   /**
    * 提交整个表单
    */
   const handleSubmit = async () => {
+    canSubmit = false
     // 隐藏键盘
     Keyboard.dismiss();
     // 如果不需要填写itemTitle且有returnTitle方法
@@ -217,20 +228,35 @@ export default function ApplyAdd({navigation, route}) {
     let dynamicComponentForm = DynamicComponentRef.current.returnData();
     // 如果返回的是false
     if (dynamicComponentForm == false) {
+      canSubmit = true
       return false;
     }
 
     let form = DynamicComponentRef.current.returnForm();
+    // 如果再次发起的时候，清空id和formId
+    if(initiateAgain == 'true'){
+      form.id = undefined
+      form.version = undefined
+      form.fields.forEach(item=>{
+        item.id = undefined
+        item.version = undefined
+      })
+    }
+
+    // return false
 
     // 先调取formLink接口拿到formId
     let processFormId;
     toast.loading('数据加载中');
+    console.log('form',JSON.stringify(form));
+    // return false
     const formLinkData = await formLink(form);
     toast.hide();
     if (formLinkData.data.success) {
       processFormId = formLinkData.data.data.id;
     } else {
       Toast.error(formLinkData.data.msg);
+      canSubmit = true
       return false;
     }
 
@@ -249,6 +275,7 @@ export default function ApplyAdd({navigation, route}) {
 
     if (!pass) {
       pageState.loading = false;
+      canSubmit = true
       return;
     }
 
@@ -265,7 +292,7 @@ export default function ApplyAdd({navigation, route}) {
       defRecord: processDefRecord,
       urgencyDegree: dynamicComponentForm.urgencyDegree,
     };
-
+    console.log('请求参数',JSON.stringify(req));
     toast.loading('数据提交中');
     let res = await initiateProcess(req);
     toast.hide();
@@ -275,7 +302,7 @@ export default function ApplyAdd({navigation, route}) {
         id: res.data.data.id,
         taskId: res.data.data.taskId,
         backPath: 'Home',
-        showBtns: ['refuse', 'agree', 'revoke', 'urging', 'initiateAgain'],
+        showBtns: ['refuse', 'agree', 'revoke'],
         pageType: 'detail',
       });
     } else {
@@ -287,8 +314,10 @@ export default function ApplyAdd({navigation, route}) {
         },
       ]);
     }
+    canSubmit = true
+
   };
-  const debounceHandleSubmit = debounce(handleSubmit, 500);
+  const debounceHandleSubmit = debounce(handleSubmit, 1000);
 
   // 当前点击新增用户时，这一级的nodeKey，用于选择用户回来方便查找
   const [nodeKey, setNodeKey] = useState('');
@@ -317,6 +346,7 @@ export default function ApplyAdd({navigation, route}) {
       ) {
         defRecord.selectUsers.push({
           id: user.id,
+          staffStatus:user.staffStatus,
           user: {
             name: user.title,
             id: user.id,
@@ -369,14 +399,18 @@ export default function ApplyAdd({navigation, route}) {
     });
   };
 
+  const [initiateAgain, setInitiateAgain] = useState('false');
+
   /**
    * 初始化页面，根据路由参数请求处理数据
    */
   const init = async () => {
+    toast.loading('数据加载中');
     let title = route.params.title || '新增申请';
     let backPath = route.params.backPath || '-1';
     let category = route.params.category;
     let processDetailId = route.params.id;
+    setInitiateAgain(route.params.initiateAgain || 'false')
 
     setPageState({
       ...pageState,
@@ -391,6 +425,7 @@ export default function ApplyAdd({navigation, route}) {
       // 获取字典
       initDict();
     }
+      toast.hide();
   };
 
   /**
@@ -414,6 +449,17 @@ export default function ApplyAdd({navigation, route}) {
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
+      {/* <TouchableOpacity
+        onPress={() => {
+          // console.log(JSON.stringify(formConfig.fields));
+          // console.log(JSON.stringify(formData));
+          // console.log(JSON.stringify(optionsConfigs));
+          navigation.navigate('ToDoListComponentPage', {
+            fieldsName:'fieldName1'
+          });
+        }}>
+        <Text>关联申请</Text>
+      </TouchableOpacity> */}
         {/* 表单start */}
 
         <View
@@ -446,7 +492,11 @@ export default function ApplyAdd({navigation, route}) {
         <View style={styleSubmitButton.container}>
           <TouchableOpacity
             style={styleSubmitButton.button}
-            onPress={() => debounceHandleSubmit()}>
+            onPress={() => {
+              if(canSubmit){
+                debounceHandleSubmit()
+              }
+              }}>
             <Text style={styleSubmitButton.buttonText}>提交</Text>
           </TouchableOpacity>
         </View>

@@ -1,7 +1,7 @@
 import {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
 import {View, ScrollView, TouchableOpacity,Text} from 'react-native';
 import {RuleOperator} from './formDefStore';
-import Toast from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 import {getDictValueList} from '../../../../request/api/dict';
 import {apiGet} from '../../../../request/http';
 import DetailItem from './DetailItem';
@@ -70,7 +70,7 @@ export default FormDetail = forwardRef((props, ref) => {
         // label = 'label';
         // value = '_value';
         // children = 'children';
-      }
+      } 
       let result = convertTreeToMap(
         item.fieldDef.options,
         label,
@@ -85,7 +85,7 @@ export default FormDetail = forwardRef((props, ref) => {
       }
       let keys = attributes.hasMultiple ? JSON.parse(item.value): [item.value];
       let resultArray = keys.map(key => result[key]);
-      return resultArray.join(',') || '';
+      return resultArray.join(',')  || keys.join(",");
     }
     return item.value || '';
   };
@@ -126,6 +126,8 @@ export default FormDetail = forwardRef((props, ref) => {
     delete cacheOptionsConfig.url;
     let flag = false;
     let reqData = {};
+    let _customAttributes = JSON.parse(field.fieldDef.customAttributes);
+    let _attributes = JSON.parse(field.fieldDef.attributes);
     const keys = Object.keys(cacheOptionsConfig);
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
@@ -137,7 +139,7 @@ export default FormDetail = forwardRef((props, ref) => {
         optionsConfig.url = optionsConfig.url + '/' + cacheOptionsConfig[key].value
       }
       if (flag) {
-        return; // 终止循环
+        return field.fieldDef; // 终止循环
       }
       reqData[key] = cacheOptionsConfig[key].value;
     }
@@ -155,7 +157,31 @@ export default FormDetail = forwardRef((props, ref) => {
           let _customAttributes = typeof field.fieldDef.customAttributes == 'string'
             ? JSON.parse(field.fieldDef.customAttributes)
             : field.fieldDef.customAttributes;
-          field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
+            if (field.fieldDef.fieldType.type === "Select") {
+              if (Array.isArray(res.data.data)) {
+                field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
+
+              } else {
+                field.fieldDef.options = [{ name: res.data.data, value: res.data.data }];
+              }
+            }else if (field.fieldDef.fieldType.type === "ToolTip") {
+              // console.log('触发了2');
+              if (!!_customAttributes.dynamicConfig.value) {
+                _attributes.toolTipcontent =
+                  res.data.data[_customAttributes.dynamicConfig.value];
+              } else {
+                _attributes.toolTipcontent = res.data.data;
+              }
+              // 这里和PC端的处理逻辑不一样，直接赋值，只需要新增页面展示，详情页不做逻辑
+              setTheFormData({...formData,[field.fieldDef.name]:_attributes.toolTipcontent})
+              field.fieldDef.attributes = JSON.stringify(_attributes);
+          // console.log('field.fieldDef.optiattributesons',JSON.stringify(field.fieldDef.attributes));
+
+            }
+
+
+          // field.fieldDef.options = replaceOptionField(_customAttributes,res.data.data)
 
         } else {
           field.fieldDef.options = [];
@@ -388,7 +414,11 @@ export default FormDetail = forwardRef((props, ref) => {
               return;
             }
             // 如果找到进行value的修改
-            optionsConfig[parentField.fieldDef.name].value = value;
+            // optionsConfig[parentField.fieldDef.name].value = value;
+            if(!!optionsConfig[parentField.fieldDef.name]){
+              // 如果找到进行value的修改
+              optionsConfig[parentField.fieldDef.name].value = value;
+            }
             // 获取有参数的下拉框的options
             defItem.fieldDef = await getHasParamFieldOptions(optionsConfig, defItem);
           }
@@ -656,6 +686,49 @@ const initSelectOptions = async fieldDef => {
     )
   }
 
+  const RangePickerDetailHours = ({value})=>{
+    useEffect(()=>{
+      if(value && JSON.parse(value)){
+        let formData = JSON.parse(value)
+        const {startTime, endTime, startHalf, endHalf, duration} = formData;
+        let formStartTime = ''
+        let formEndTime = ''
+
+        let typeDate = {
+          '1': '上午',
+          '2': '下午',
+        };
+
+        if(startTime){
+          formStartTime = startTime.substring(0, 10) + ' ' + (startHalf || '')
+        }
+        if(endTime){
+          formEndTime = endTime.substring(0, 10) + ' ' + (endHalf|| '')
+        }
+
+        setForm({
+          startTime:formStartTime,
+          endTime:formEndTime,
+          duration:String(duration),
+        })
+      }
+    },[value])
+    const [form,setForm] = useState({
+      startTime: '', //2024-03-25 下午
+      endTime: '',
+      duration: '', //10
+    })
+
+    return (
+      <View>
+
+        <DetailItem title={'开始时间'} detail={form.startTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+        <DetailItem title={'结束时间'} detail={form.endTime}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+        <DetailItem title={'范围时长'} detail={form.duration +'小时'}  detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}></DetailItem>
+      </View>
+    )
+  }
+
   const TableDetail = ({field})=>{
     const [rowItem,setRowItem] = useState({})// {propertyName:'资产名称'} 回显用 => {propertyName:{label:'资产名称',type:'Uploader'}}
     const [tableData,setTableData] = useState([])
@@ -807,15 +880,23 @@ const initSelectOptions = async fieldDef => {
       return AfterTextAndValue
     }
 
+
   return (
     <ScrollView
       style={{
         paddingHorizontal: 15,
         backgroundColor: '#fff',
       }}>
-     
+        {/* <TouchableOpacity onPress={()=>{
+          console.log('formConfig.fields',JSON.stringify(formConfig.fields));
+        }}><Text>测试</Text></TouchableOpacity> */}
       {formConfig.fields
         ? formConfig.fields.map((item, index) => {
+          console.log(index);
+           
+          if(index==formConfig.fields.length-1){
+            // toast.hide();
+          }
             if (item.fieldDef.fieldType.type == 'ColumnLayout') {
               return (
                 <View key={index + 'ColumnLayout'}>
@@ -861,15 +942,23 @@ const initSelectOptions = async fieldDef => {
                       }
                       {/* 时间范围组件 */}
                       {
-                        item.fieldDef.fieldType.type == 'RangePicker' && <RangePickerDetail key={index + 'other'} value={item.value}/>
+                        (item.fieldDef.fieldType.type == 'RangePicker' && JSON.parse(item.fieldDef.attributes).timeScale != 'hours') && <RangePickerDetail key={index + 'other'} value={item.value}/>
+                      }
+                      {/* 时间范围组件_小时 */}
+                      {
+                        (item.fieldDef.fieldType.type == 'RangePicker' && JSON.parse(item.fieldDef.attributes).timeScale == 'hours') && <RangePickerDetailHours key={index + 'other'} value={item.value}/>
                       }
                       {/* 表格组件 */}
                       {
                         item.fieldDef.fieldType.type == 'Table' && <TableDetail key={index + 'other'} field={item}/>
                       }
+                       {/* 文字提示组件不展示 */}
+                       {
+                        item.fieldDef.fieldType.type == 'ToolTip' && null
+                      }
                       {/* 其它组件回显 */}
                       {
-                        ['Uploader','RangePicker','Table'].includes(item.fieldDef.fieldType.type) == false &&<DetailItem
+                        ['Uploader','RangePicker','Table','ToolTip'].includes(item.fieldDef.fieldType.type) == false &&<DetailItem
                         key={index + 'other'}
                         title={item.fieldDef.title}
                         detail={
@@ -885,7 +974,8 @@ const initSelectOptions = async fieldDef => {
               );
             }
           })
-        : null}
+        : 
+          <View></View>}
     </ScrollView>
   );
 });

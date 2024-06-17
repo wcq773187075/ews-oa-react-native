@@ -4,7 +4,7 @@ import DatePicker from 'react-native-date-picker';
 import Modal from 'react-native-modal';
 import { format } from 'date-fns';
 
-const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,showRightIcon=false,maximumDate,minimumDate}) => {
+const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,showRightIcon=false,maximumDate,minimumDate,disabled}) => {
     const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
     const [selectedDate, setSelectedDate] = useState(value?new Date(value):new Date());
     const [showDate, setShowDate] = useState(value);
@@ -19,6 +19,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,
       }, [value]);
 
     const showDatePicker = () => {
+        if(disabled){return false}
         setIsDatePickerVisible(true);
     };
 
@@ -45,7 +46,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,
             {/* 显示触发日期选择器的按钮 */}
             <TouchableOpacity onPress={showDatePicker} style={{flexDirection:showRightIcon?"row":'column',alignItems:'center'}}>
                {!showDate&& <Text style={{...fontStyle,...style,color:'#ccc',flex:1}}>{placeholder}</Text>}
-               {showDate&& <Text style={{...fontStyle,color:'#101010',flex:1}}>{showDate}</Text>}
+               {showDate&& <Text style={{...fontStyle,color:disabled?'#666666':'#101010',flex:1}}>{showDate}</Text>}
 
                {showRightIcon&&<Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>}
             </TouchableOpacity>

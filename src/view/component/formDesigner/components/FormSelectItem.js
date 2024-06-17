@@ -6,6 +6,8 @@ import OaPicker from './OaPicker';
 import OaPickerTree from '../../OaPickerTree';
 import UploadFileView from './UploadFileView';
 import DateRangeJsonStr from './DateRangeJsonStr';
+import DateRangeJsonStrHours from './DateRangeJsonStrHours';
+import ApprovalFormComponent from './ApprovalFormComponent';
 import Table from './Table';
 import MyFilePicker from '../../MyFilePicker';
 
@@ -18,6 +20,7 @@ const componentName = {
   Number: '数字',
   TextArea: '多行文本',
   RangePicker: '日期范围选择组件',
+  RangePickerHours: '日期范围选择-小时组件',
 };
 
 const FormUseItem = ({
@@ -122,6 +125,7 @@ const FormUseItem = ({
     return (
       <DateRangeJsonStr
         placeholder={placeholder || '请选择'}
+        disabled={disabled}
         value={data}
         formatt={'yyyy-MM-dd'}
         onConfirm={date => {
@@ -131,6 +135,61 @@ const FormUseItem = ({
         fontStyle={{fontSize: 16, padding: 15, paddingLeft: 20}}
       />
     );
+  }
+  if (type == 'RangePickerHours') {
+    return (
+      <DateRangeJsonStrHours
+        placeholder={placeholder || '请选择'}
+        disabled={disabled}
+        value={data}
+        formatt={'yyyy-MM-dd'}
+        onConfirm={date => {
+          onChangeText(date);
+        }}
+        style={{flex: 1}}
+        fontStyle={{fontSize: 16, padding: 15, paddingLeft: 20}}
+      />
+    );
+  }
+
+  if (type == 'ApprovalForm') {
+    return (
+      <ApprovalFormComponent
+        filedName={itemData.fieldDef.name}
+        placeholder={placeholder || '请选择'}
+        disabled={disabled}
+        value={data}
+        formatt={'yyyy-MM-dd'}
+        onConfirm={date => {
+          onChangeText(date);
+        }}
+        style={{flex: 1}}
+        fontStyle={{fontSize: 16, padding: 15, paddingLeft: 20}}
+      />
+    );
+  }
+
+
+  if(type == 'ToolTip'){  
+
+    return (
+      <View>
+        {data?(<View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingVertical: 12,
+            paddingLeft: 15,
+            backgroundColor:'white',
+          }}>
+          <Text style={{color: '#868686', flex: 1, fontSize: 14}}>
+            {data}
+          </Text>
+        </View>):null}
+      </View>
+      
+    )
+    
   }
 
   return (
@@ -345,6 +404,21 @@ const FormUseItem = ({
                   <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text>
               </View>
           }
+          {/* {type == 'ToolTip' && (
+            <View style={styles.picker}>
+              <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    paddingVertical: 12,
+                    paddingLeft: 15,
+                  }}>
+                  <Text style={{color: '#000', flex: 1, fontSize: 16}}>
+                    {data ? data : '--'}
+                  </Text>
+                </View>
+            </View>
+          )} */}
         </View>
         {/* 是否展示下划线 */}
         {spliteLine ? <SpliteLine style={styles.line}></SpliteLine> : ''}

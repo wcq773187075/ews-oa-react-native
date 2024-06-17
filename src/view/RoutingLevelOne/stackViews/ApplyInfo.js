@@ -10,7 +10,6 @@ import {
   Alert,
   Modal,
   TextInput,
-  Button,
   KeyboardAvoidingView,
   Keyboard,
   Platform,
@@ -31,6 +30,7 @@ import FormUse from '../../component/formDesigner/components/FormUse';
 import {formLink} from '../../../request/api/approvalProcess';
 import DetailItem from '../../component/formDesigner/components/DetailItem';
 import SpliteLine from '../../component/SpliteLine';
+import Button from '../../component/Button';
 
 // 姓
 export const getSurname = str => {
@@ -52,7 +52,7 @@ export default function ApplyInfo({navigation, route}) {
   const [userId, setUserId] = useState('');
   //顶部模块信息
   const [dictList, setDictList] = useState([]);
-  const [detail, setDetail] = useState({initiatorName: ''});
+  const [detail, setDetail] = useState({initiatorName: '',instanceStatus:''});
   const [nameOne, setNameOne] = useState('');
   const [applyFlowData, setApplyFlowData] = useState([]);
   const [id, setId] = useState('');
@@ -89,8 +89,7 @@ export default function ApplyInfo({navigation, route}) {
         const refuseStatus = ['1'];
         visible =
           showBtns.includes(type) &&
-          refuseStatus.includes(detail.instanceStatus) &&
-          userId !== detail.initiatorId;
+          refuseStatus.includes(detail.instanceStatus);
         break;
       case 'agree':
         // before-该规则弃用，只做记录使用：同意显示规则:showBtns必须有同意且状态必须是待审批且发起人不是当前登录用户
@@ -101,12 +100,44 @@ export default function ApplyInfo({navigation, route}) {
             showBtns.includes(type) &&
             agreeStatus.includes(detail.instanceStatus) &&
             userId === detail.initiatorId;
-        } else if (detail.instanceStatus === '1') {
+
+        } 
+        const isInitiator =
+        currentStepInfo.assigneeId ===
+        detail.initiatorId;
+        if (isInitiator && detail.instanceStatus === "1") {
+          // 如果是审批人是发起人
+          // 1、先判断流程是否跳过发起人审批的节点
+          if (!!processDetail?.processVars?.skipNextIsInitiator) {
+            // 如果跳过。发起人自己不能审批
+            visible =
+              showBtns.includes(type) &&
+              agreeStatus.includes(detail.instanceStatus) &&
+              userId !== detail.initiatorId;
+          } else if (
+            !processDetail?.processVars?.skipNextIsInitiator
+          ) {
+            // 如果不跳过。发起人能审批
+            visible =
+              showBtns.includes(type) &&
+              agreeStatus.includes(detail.instanceStatus);
+          }
+        } else if (!isInitiator && detail.instanceStatus === "1") {
+          // 如果是审批人不是发起人
           visible =
             showBtns.includes(type) &&
             agreeStatus.includes(detail.instanceStatus) &&
             userId !== detail.initiatorId;
         }
+
+
+        
+        // else if (detail.instanceStatus === '1') {
+        //   visible =
+        //     showBtns.includes(type) &&
+        //     agreeStatus.includes(detail.instanceStatus) &&
+        //     userId !== detail.initiatorId;
+        // }
 
         break;
       case 'initiateAgain':
@@ -124,6 +155,18 @@ export default function ApplyInfo({navigation, route}) {
           showBtns.includes(type) &&
           revokeStatus.includes(detail.instanceStatus) &&
           userId === detail.initiatorId;
+          // 移动端独有的逻辑(如果不是从我发起的页面来的),判断当前流程状态是不是已退回，如果是，就展示出来
+          if(!showBtns.includes('myInitiated')){
+            if(detail.instanceStatus == '0'){
+              visible =
+              showBtns.includes(type) &&
+              revokeStatus.includes(detail.instanceStatus) &&
+              userId === detail.initiatorId;
+            }else{
+              visible = false
+            }
+          }
+          
         break;
       case 'urging':
         // 催办显示规则：showBtns必须有催办且状态必须是待审批（审批中）且发起人必须是当前登录用户
@@ -159,7 +202,9 @@ export default function ApplyInfo({navigation, route}) {
   // 获取流程展示
   const getFlowList = id => {
     let url = Api.applyFlow.flowList + id;
+    toast.loading('数据加载中');
     apiGet(url).then(res => {
+    toast.hide();
       if (res.data.success) {
         let data = res.data.data;
         setApplyFlowData(old => {
@@ -321,26 +366,152 @@ export default function ApplyInfo({navigation, route}) {
     let formData; //表单一
     let processFormId; //表单一
     let formDataTask; //表单二
+    let formchangeMessage = "";
 
-    // 处理表单二
+
+    // 处理表单
     if (DynamicComponentRef.current) {
       formData = await DynamicComponentRef.current.returnData(isValidate);
+
       if (!formData) {
         formData = false;
       } else {
         const form = await DynamicComponentRef.current.returnForm();
 
-        const formLinkData = await formLink(form);
-        if (formLinkData.data.success) {
-          processFormId = formLinkData.data.data.id;
-        } else {
-          Toast.error(formLinkData.data.msg);
-          return false;
+        formchangeMessage = getFormchangeItem(
+          originDynamicComponentData.fields,
+          form.fields
+        );
+        if (!!formchangeMessage) {
+          // 如果有数据发生变更，删除id等数据
+          const newForm = JSON.parse(JSON.stringify(form));
+          delete newForm.id;
+          delete newForm.version;
+          /**
+           * 遍历树形结构数组并删除每个节点的 id 和 version 属性
+           * @param {Array} tree - 树形结构的数组
+           * @returns {Array} - 处理后的树形结构数组
+           */
+          function removeIdAndVersion(tree) {
+            return tree.map((node) => {
+              // 创建节点的副本，避免直接修改原始数据
+              const { id, version, children, ...rest } = node;
+
+              // 如果有子节点，递归处理
+              if (children && children.length > 0) {
+                rest.children = removeIdAndVersion(children);
+              }
+
+              return rest;
+            });
+          }
+          newForm.fields = removeIdAndVersion(newForm.fields);
+          // 先调取formLink接口拿到formId
+          const formLinkData = await formLink(newForm);
+          if (formLinkData.data.success) {
+            processFormId = formLinkData.data.data.id;
+          } else {
+            Toast.error(formLinkData.data.msg);
+
+            return;
+          }
+
+
+
+        }else{
+          const formLinkData = await formLink(form);
+          if (formLinkData.data.success) {
+            processFormId = formLinkData.data.data.id;
+          } else {
+            Toast.error(formLinkData.data.msg);
+            return false;
+          }
         }
+
+        
       }
     }
 
-    return {formData, processFormId, formDataTask};
+    return {formData, processFormId, formDataTask,formchangeMessage};
+  };
+
+  function treeToMap(fields, map = new Map()) {
+    for (const node of fields) {
+      map.set(node.fieldDef.id, node);
+      if (node.children && node.children.length > 0) {
+        treeToMap(node.children, map);
+      }
+    }
+    return map;
+  }
+
+  // 对比动态表单在审批的时候，审批人是否修改了表单内容
+  const getFormchangeItem = (oldData, newData) => {
+    const oldDataMap = treeToMap(JSON.parse(JSON.stringify(oldData)));
+    const newDataMap = treeToMap(JSON.parse(JSON.stringify(newData)));
+    let changeMessage = "";
+    newDataMap.forEach((item, key) => {
+      const old = oldDataMap.get(key);
+      if (old.value === item.value) {
+        return;
+      } else {
+        if (item.fieldDef.fieldType.type === "RangePicker") {
+          // 如果是日期区间
+          const newRangePickerValue = JSON.parse(item.value);
+          const oldRangePickerValue = JSON.parse(old.value);
+          /**
+           * 比较两个对象并找出值不同的键
+           * @param {Object} newRangePickerValue - 第一个对象
+           * @param {Object} oldRangePickerValue - 第二个对象
+           * @returns {Array} - 值不同的键数组
+           */
+          function findDifferentKeys(
+            newRangePickerValue,
+            oldRangePickerValue
+          ) {
+            const diffKeys = [];
+  
+            // 获取两个对象的所有键
+            const keys = new Set([
+              ...Object.keys(newRangePickerValue),
+              ...Object.keys(oldRangePickerValue),
+            ]);
+  
+            for (const key of keys) {
+              if (newRangePickerValue[key] !== oldRangePickerValue[key]) {
+                diffKeys.push(key);
+              }
+            }
+  
+            return diffKeys;
+          }
+          const diffKeys = findDifferentKeys(
+            newRangePickerValue,
+            oldRangePickerValue
+          );
+          const key4NameMap = {
+            startTime: "开始时间日期",
+            endTime: "结束时间日期",
+            duration: "时长",
+            startHalf: "开始时间",
+            endHalf: "结束时间",
+          };
+          if (diffKeys && diffKeys.length > 0) {
+            diffKeys.forEach((key) => {
+              changeMessage =
+                changeMessage +
+                '"' +
+                item.fieldDef.title +
+                key4NameMap[key] +
+                '"、';
+            });
+          }
+        } else {
+          changeMessage = changeMessage + '"' + item.fieldDef.title + '"、';
+        }
+      }
+    });
+    return !!changeMessage ? "修改了" + changeMessage.slice(0, -1) : "";
   };
 
   const getParams = async () => {
@@ -348,6 +519,8 @@ export default function ApplyInfo({navigation, route}) {
     let formDataTask = {};
     let processFormId = processDetail.processFormId;
     let taskFormId = processDetail.taskFormId;
+    let formchangeMessage = "";
+
 
     // 处理第二个动态表单的逻辑
     if (dynamicComponentDataTwo && pageType === 'add') {
@@ -365,6 +538,7 @@ export default function ApplyInfo({navigation, route}) {
       const data = await handleFormOne();
       formData = data.formData;
       processFormId = data.processFormId;
+      formchangeMessage = data.formchangeMessage;
       if (!formData) {
         return false;
       }
@@ -378,7 +552,11 @@ export default function ApplyInfo({navigation, route}) {
         ...formData,
         processFormId,
       },
-      taskVariables: {...formDataTask, taskFormId: taskFormId},
+      taskVariables: {
+        ...formDataTask, 
+        taskFormId: taskFormId,
+        changeFormRecord: formchangeMessage,
+      },
     };
 
     return params;
@@ -386,10 +564,10 @@ export default function ApplyInfo({navigation, route}) {
 
   // 确认同意
   const toAgree = async () => {
-    if (!passOpinion && pageTypeOne == 'detail') {
-      Toast.error('请输入意见');
-      return false;
-    }
+    // if (!passOpinion && pageTypeOne == 'detail') {
+    //   Toast.error('请输入意见');
+    //   return false;
+    // }
 
     let params = await getParams();
     if (params == false) {
@@ -427,11 +605,10 @@ export default function ApplyInfo({navigation, route}) {
 
   // 确认拒绝
   const toReject = async () => {
-    if (!cancelOpinion) {
-      Toast.error('请输入意见');
-      return false;
-    }
-    if (cancelOpinion) {
+    // if (!cancelOpinion) {
+    //   Toast.error('请输入意见');
+    //   return false;
+    // }
       setCancelOpinionTip(false);
 
       let params = await getParams();
@@ -458,9 +635,7 @@ export default function ApplyInfo({navigation, route}) {
           ]);
         }
       });
-    } else {
-      setCancelOpinionTip(true);
-    }
+    
   };
   const debounceToReject = debounce(toReject, 500);
 
@@ -516,7 +691,6 @@ export default function ApplyInfo({navigation, route}) {
   const handleInitiateAgain = async () => {
     const {id, category} = detail;
     const {itemTitleVisible, backPath, pageTitle} = processDetail.processVars;
-
     // 打开发起申请页面
     navigation.navigate('ApplyAdd', {
       id: id,
@@ -524,6 +698,7 @@ export default function ApplyInfo({navigation, route}) {
       title: pageTitle,
       itemTitleVisible: itemTitleVisible ? 'true' : 'false',
       backPath: backPath,
+      initiateAgain:'true'
     });
   };
   const debounceHandleInitiateAgain = debounce(handleInitiateAgain, 500);
@@ -554,27 +729,28 @@ export default function ApplyInfo({navigation, route}) {
   const DynamicComponentRef = useRef(null);
   const [componentUrl, setComponentUrl] = useState(null); //第一个动态表单名称
   const [dynamicComponentData, setDynamicComponentData] = useState(null); //第一个动态表单名称的数据
+  const [originDynamicComponentData, setOriginDynamicComponentData] = useState(null); //第一个动态表单可编辑时原始数据，用于对照审批者是否修改提交的表单数据，如果修改了，则重新走一遍接口
   const [canEditSubmitForm, setCanEditSubmitForm] = useState('detail'); //设置第一个动态表单是展示新增还是详情
   const [pageTypeOne, setPageTypeOne] = useState('detail'); //设置第一个动态表单是展示新增还是详情（再次发起）
 
   const DynamicFormComponentRef = useRef(null);
   const [formComponentUrl, setFormComponentUrl] = useState(null); //第二个动态表单名称
   const [dynamicComponentDataTwo, setDynamicComponentDataTwo] = useState(null); //第二个动态表单的数据
-  const [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
+  let [pageType, setPageType] = useState('add'); //设置第二个动态表单是展示新增还是详情
 
-  const [processDetail, setProcessDetail] = useState({}); //表单详情
+  const [processDetail, setProcessDetail] = useState({}); //表单详情  
 
   /**
    * 获取流程表单
    */
-  const getProcessForm = (id, taskId, detail) => {
+  const getProcessForm = async (id, taskId, detail,pageType) => {
     let url;
     if (taskId) {
       url = Api.todo.flowForm + '?id=' + id + '&&taskId=' + taskId;
     } else {
       url = Api.todo.flowForm + '?id=' + id;
     }
-    apiGet(url).then(async res => {
+     let res=await apiGet(url)
       if (res.data.success) {
         let processDetail = res.data.data;
         processDetail.processVars.initName = initName;
@@ -594,8 +770,31 @@ export default function ApplyInfo({navigation, route}) {
           const formInfoData = await dynamicFromInfo(undefined, processFormId);
           if (formInfoData.data.success) {
             setDynamicComponentData(formInfoData.data.data);
+            setOriginDynamicComponentData(JSON.parse(
+              JSON.stringify(formInfoData.data.data)
+            ))
             // 可以编辑时渲染formuse组件，否则展示详情（再次发起）
-            setPageTypeOne(detail.canEditSubmitForm ? 'add' : 'detail');
+            // setPageTypeOne(detail.canEditSubmitForm ? 'add' : 'detail');
+
+            let oneFormStatus = 'detail';
+ 
+            if(pageType === "add" || detail.canEditSubmitForm){
+              oneFormStatus = 'add';
+              if(!!processDetail.formOperators){
+                const allReadOnly = processDetail.formOperators.every((item)=>item.readOnly)
+                if(allReadOnly){
+                  oneFormStatus = 'detail';
+                }
+              }
+            }else{
+              oneFormStatus = 'detail';
+            }
+ 
+            setPageTypeOne(oneFormStatus);
+
+
+
+
           } else {
             Toast.error(formInfoData.data.msg);
           }
@@ -612,6 +811,7 @@ export default function ApplyInfo({navigation, route}) {
 
             if (taskFormInfoData.data.success) {
               setDynamicComponentDataTwo(taskFormInfoData.data.data);
+              // 可以编辑时渲染formuse组件，否则展示详情(第二个动态表单展示add/detail的逻辑放在这里)
             } else {
               Toast.error(taskFormInfoData.data.msg);
             }
@@ -622,17 +822,52 @@ export default function ApplyInfo({navigation, route}) {
       } else {
         Toast.error(res.data.msg);
       }
-    });
+  
   };
 
+  // 获取当前审批节点信息
+  const [currentStepInfo,setCurrentStepInfo] = useState({})
+  const getFlowRecord = async()=>{
+    toast.loading('数据加载中');
+    apiGet(Api.todo.flowRecord+route.params.id).then(async res => {
+    toast.hide();
+
+      if (res.data.success) {
+        if (res.data.data.length) {
+          setCurrentStepInfo(pre =>{return {...res.data.data[0]}})
+        } else {
+          setCurrentStepInfo(pre =>{return {
+            assigneeId: "",
+            taskName: "",
+            createTime: "",
+            finishTime: "",
+            assigneeName: "",
+            taskStatus: "",
+            comment: {
+              comment: "",
+              type: "",
+            },
+          }})
+
+        }
+      }else{
+        Toast.error(res.data.msg);
+      }
+    })
+     
+  }
+
   // 初始化页面
-  const initPage = () => {
+  const initPage = async() => {
+    
     // 请求详情接口
     let routeId = route.params.id;
     let routeTaskId = route.params.taskId;
     let routeBackPath = route.params.backPath;
-    let pageType = route.params.pageType || 'add';
-    setPageType(pageType);
+    // route.params.pageType = 'detail'
+    let thePageType = route.params.pageType || 'add';
+    // pageType = thePageType
+    setPageType(thePageType);
 
     setId(routeId);
     setTaskId(routeTaskId);
@@ -644,7 +879,10 @@ export default function ApplyInfo({navigation, route}) {
     getDict();
     let url = Api.todo.detail + routeId;
     // 获取详情数据
-    apiGet(url, {taskId: routeTaskId || undefined}).then(async res => {
+    toast.loading('数据加载中');
+    let res= await apiGet(url, {taskId: routeTaskId || undefined})
+    // toast.hide();
+
       if (res.data.success) {
         let info = res.data.data;
         if (info.initiatorName) {
@@ -653,23 +891,28 @@ export default function ApplyInfo({navigation, route}) {
         if (info.departmentName) {
           initDept = info.departmentName;
         }
-        detail;
+        // detail;
+        // detail = info
         setDetail(old => {
           return info;
         });
 
-        // 处理第一个表单是否为编辑状态
-        let canEditSubmitForm = res.data.data.canEditSubmitForm
-          ? 'add'
-          : 'detail';
-        setCanEditSubmitForm(canEditSubmitForm);
+        // 处理第一个表单是否为编辑状态（因为是异步更新，所以放到下边的getProcessForm里处理）
+        // let canEditSubmitForm = res.data.data.canEditSubmitForm
+        //   ? 'add'
+        //   : 'detail';
+        // setCanEditSubmitForm(canEditSubmitForm);
 
         // 获取流程表单
         // 把info放进来，防止setDetail异步更新拿不到数据
-        getProcessForm(routeId, routeTaskId, info);
-      }
-    });
+        await getProcessForm(routeId, routeTaskId, info,thePageType);
+            }
+            toast.hide();
+    // });
     getFlowList(routeId);
+    // 获取当前审批节点信息
+    getFlowRecord()
+
   };
 
   //回显详情 -----------------------------------------------------------------
@@ -744,10 +987,22 @@ export default function ApplyInfo({navigation, route}) {
       </View>
     );
   };
-
+  // useEffect(()=>{
+  //   toast.loading('数据加载中');
+  //   setTimeout(() => {
+  //     toast.hide();
+  //   }, 1500);
+  // },[]);
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
+        {/* <TouchableOpacity onPress={()=>{
+          console.log(customBtnsVisible('agree'));
+          console.log(processDetail.canApproval);
+        }}>
+        <Text>测试</Text>
+
+        </TouchableOpacity> */}
         <View>
           <View style={styles.topBox}>
             {detail.initiatorAvatar ? (
@@ -782,19 +1037,21 @@ export default function ApplyInfo({navigation, route}) {
                     ref={DynamicComponentRef}
                     formConfig={dynamicComponentData}
                     processVars={processDetail.processVars}
+                    formOperators={processDetail.formOperators || []}
                   />
                 ) : (
                   <FormDetail
                     formConfig={dynamicComponentData}
                     processVars={processDetail.processVars}></FormDetail>
                 )}
-                <View
+              
+              </View>
+            ) : null}
+              <View
               style={{
                 height: 10,
                 backgroundColor: '#f2f2f2',
               }}></View>
-              </View>
-            ) : null}
             {/* 处理记录 */}
             <View style={{backgroundColor: 'white'}}>
               {processDetail.historyTaskForms &&
@@ -822,12 +1079,6 @@ export default function ApplyInfo({navigation, route}) {
             </View>
 
             {/* 第二个动态组件 */}
-            {/* <View
-              style={{
-                height: dynamicComponentDataTwo ? 10 : 0,
-                backgroundColor: '#f2f2f2',
-              }}></View> */}
-
             {dynamicComponentDataTwo ? (
               <View style={{marginBottom:10}}>
                 {pageType === 'add' ? (
@@ -879,28 +1130,10 @@ export default function ApplyInfo({navigation, route}) {
       </ScrollView>
       <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
         {/* <View style={styleSubmitButton.container}> */}
-        {/* 同意 */}
-        {customBtnsVisible('agree') == true ? (
-          <TouchableOpacity
-            style={[styleSubmitButton.button]}
-            onPress={() => {
-              // 提交直接调接口
-              if (detail.instanceStatus == '0') {
-                debounceToAgree();
-              } else {
-                setModalRevokeVisible(false);
-                setModalCancelVisible(false);
-                setModalPassVisible(true);
-              }
-            }}>
-            <Text style={styleSubmitButton.buttonText}>
-              {detail.instanceStatus == '0' ? '提交' : '同意'}
-            </Text>
-          </TouchableOpacity>
-        ) : null}
+        
 
         {/* 拒绝 */}
-        {customBtnsVisible('refuse') == true ? (
+        {(customBtnsVisible('refuse') == true && processDetail.canApproval) ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
@@ -922,6 +1155,28 @@ export default function ApplyInfo({navigation, route}) {
             </Text>
           </TouchableOpacity>
         ) : null} */}
+
+        {/* 同意 */}
+        {(customBtnsVisible('agree') == true  && processDetail.canApproval) ? (
+          <TouchableOpacity
+            style={[styleSubmitButton.button]}
+            onPress={() => {
+              // 提交直接调接口
+              // if (detail.instanceStatus == '0') {
+              //   debounceToAgree();
+              // } else {
+              //   setModalRevokeVisible(false);
+              //   setModalCancelVisible(false);
+              //   setModalPassVisible(true);
+              // }
+              // 改了，同意的时候不需要已将
+              debounceToAgree();
+            }}>
+            <Text style={styleSubmitButton.buttonText}>
+              {detail.instanceStatus == '0' ? '提交' : '同意'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         {/* 撤销 */}
         {customBtnsVisible('revoke') == true ? (
@@ -1013,7 +1268,8 @@ export default function ApplyInfo({navigation, route}) {
 
               <View style={styles.controlBox}>
                 <Button
-                  title="确认拒绝"
+                  text="确认拒绝"
+                  bgColor="#FF7E00"
                   onPress={() => {
                     debounceToReject();
                   }}></Button>
@@ -1067,7 +1323,7 @@ export default function ApplyInfo({navigation, route}) {
               </View>
               <View style={styles.controlBox}>
                 <Button
-                  title="确认同意"
+                  text="确认同意"
                   onPress={() => {
                     debounceToAgree();
                   }}></Button>
@@ -1121,7 +1377,7 @@ export default function ApplyInfo({navigation, route}) {
               </View>
               <View style={styles.controlBox}>
                 <Button
-                  title="确认撤销"
+                  text="确认撤销"
                   onPress={() => {
                     debounceToRevoke();
                   }}></Button>
@@ -1313,6 +1569,7 @@ const styles = StyleSheet.create({
   },
   controlBox: {
     padding: 10,
+    paddingHorizontal:40
   },
 });
 

@@ -748,7 +748,7 @@ export default function ClockIn({ navigation }) {
       setClockInfo(clockInfo);
       // }
     } else {
-      console.log('考勤页面信息报错');
+      console.log('考勤页面信息报错',res.data);
       //Toast.error(res.data.msg);
     }
   };
