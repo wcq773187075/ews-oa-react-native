@@ -213,6 +213,10 @@ import TechActivityDetail from './src/view/RoutingLevelOne/stackViews/teach/acti
 import TechActivityPeople from './src/view/RoutingLevelOne/stackViews/teach/activity/TechActivityPeople';
 import DocumentSearch from './src/view/RoutingLevelOne/tabViews/DocumentSearch';
 import Register from './src/view/RoutingLevelOne/stackViews/Register';
+
+
+import ClockInRule from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockInRule';
+
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1181,6 +1185,8 @@ function App() {
           {/* 通知公告 */}
           <Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告' }} />
+          <Stack.Screen name='ClockInRule' component={ClockInRule} options={{ title: '考勤规则' }} />
+
           {/* 发起申请 */}
           <Stack.Screen name="AllApplyFor" component={AllApplyFor} options={{ title: '发起申请' }} />
           {/* 组织生活tab页 */}
