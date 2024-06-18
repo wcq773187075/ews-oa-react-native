@@ -128,7 +128,7 @@ export default function MyEdit({navigation, route}) {
     //职位、人员类型、性别、 民族、党务职位
     const dicts = await getDictValueList(["sys_config"])
     const registerDict = dicts['sys_config'].filter(e=>e.dictKey=='is_register');
-   
+
     console.log(registerDict)
     if(registerDict&&registerDict[0].value=='1'){
         setIsRegister(true);
@@ -149,7 +149,7 @@ export default function MyEdit({navigation, route}) {
 
 
     const userInfoDetail =await Storage.get('userInfo')
-    
+
     let params = {ids:[userInfoDetail.id]}
     toast.loading('数据提交中');
     const res = await apiPost('oa/user/delete',[userInfoDetail.id])
@@ -206,13 +206,23 @@ export default function MyEdit({navigation, route}) {
 
           <SpliteLine></SpliteLine>
           <DetailItem title={'版本号'} detail={DeviceInfo.getVersion()}></DetailItem>
+
+          <SpliteLine></SpliteLine>
+          <TouchableOpacity onPress={() => {
+              navigation.navigate('AppPrivacy')
+            }}>
+              <DetailItem
+                  title={'隐私策略'}
+                  detail={''}
+                  rightLabel={true}></DetailItem>
+            </TouchableOpacity>
         </View>
         {isRegister?(
           <TouchableOpacity onPress={()=>{toggleModal()}} style={styles.outLoginBox}>
           <View style={styles.outLoginText}><Text style={{ color: 'white',fontSize:16 }} >删除账户</Text></View>
         </TouchableOpacity>
         ):null}
-        
+
         {/* 弹窗 */}
       <Modal
         // animationType="slide"
