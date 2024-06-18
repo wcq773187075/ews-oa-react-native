@@ -1268,6 +1268,7 @@ export default function ApplyInfo({navigation, route}) {
 
               <View style={styles.controlBox}>
                 <Button
+                  style={{textAlign:'center',height:40,textAlignVertical:'center'}}
                   text="确认拒绝"
                   bgColor="#FF7E00"
                   onPress={() => {
@@ -1323,6 +1324,8 @@ export default function ApplyInfo({navigation, route}) {
               </View>
               <View style={styles.controlBox}>
                 <Button
+                  style={{textAlign:'center',height:40,textAlignVertical:'center'}}
+
                   text="确认同意"
                   onPress={() => {
                     debounceToAgree();
@@ -1377,6 +1380,8 @@ export default function ApplyInfo({navigation, route}) {
               </View>
               <View style={styles.controlBox}>
                 <Button
+                  style={{textAlign:'center',height:40,textAlignVertical:'center'}}
+
                   text="确认撤销"
                   onPress={() => {
                     debounceToRevoke();
@@ -1569,7 +1574,8 @@ const styles = StyleSheet.create({
   },
   controlBox: {
     padding: 10,
-    paddingHorizontal:40
+    paddingHorizontal:40,
+
   },
 });
 
@@ -1598,5 +1604,6 @@ const styleSubmitButton = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     fontSize: 16,
+    
   },
 });
