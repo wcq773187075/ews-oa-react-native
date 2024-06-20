@@ -68,6 +68,8 @@ import ClockDetailsSubordinate from './src/view/RoutingLevelOne/stackViews/atten
 import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
 import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
 
+
+
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 
@@ -140,6 +142,13 @@ import AssetRepair from './src/view/generalaffairs/AssetRepair';
 import GoodsInStore from './src/view/generalaffairs/GoodsInStore';
 // 物品详情页
 import GoodsInfo from './src/view/generalaffairs/GoodsInfo';
+
+// 财务模块start
+import FeeApplication from './src/view/financeModule/FeeApplication';//费用申请
+// 费用申请列表
+import FeeApplicationInitiated from './src/view/financeModule/FeeApplicationList/FeeApplicationInitiated';
+import AuditFeeApplication from './src/view/financeModule/FeeApplicationList/AuditFeeApplication';
+// 财务模块end
 
 import notifee, {
   EventType,
@@ -547,8 +556,8 @@ function App() {
     return (
       <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
         <Tab.Screen
-          name="AttendanceManagementInitiated"
-          component={AttendanceManagementInitiated}
+          name="FeeApplicationInitiated"
+          component={FeeApplicationInitiated}
           options={{
             title: '我发起的',
             headerShown: false,
@@ -565,8 +574,8 @@ function App() {
           }}
         />
         <Tab.Screen
-          name="AuditAttendance"
-          component={AuditAttendance}
+          name="AuditFeeApplication"
+          component={AuditFeeApplication}
           options={{
             title: '我审批的',
             headerShown: false,
@@ -585,6 +594,50 @@ function App() {
       </Tab.Navigator>
     );
   }
+
+    // 费用申请tabs页面
+    function FeeApplicationTabs() {
+      return (
+        <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+          <Tab.Screen
+            name="AttendanceManagementInitiated"
+            component={AttendanceManagementInitiated}
+            options={{
+              title: '我发起的',
+              headerShown: false,
+              tabBarIcon: ({ focused }) => (
+                <Text
+                  style={{
+                    fontFamily: 'iconfont',
+                    fontSize: 23,
+                    color: focused ? '#007EFF' : '#ccc',
+                  }}>
+                  {'\ue73e'}
+                </Text>
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="AuditAttendance"
+            component={AuditAttendance}
+            options={{
+              title: '我审批的',
+              headerShown: false,
+              tabBarIcon: ({ focused }) => (
+                <Text
+                  style={{
+                    fontFamily: 'iconfont',
+                    fontSize: 23,
+                    color: focused ? '#007EFF' : '#ccc',
+                  }}>
+                  {'\ue737'}
+                </Text>
+              ),
+            }}
+          />
+        </Tab.Navigator>
+      );
+    }
 
 
   const updateApp = async () => {
@@ -1181,6 +1234,28 @@ function App() {
             component={AssetRepair}
             options={{ title: '资产报修' }}
           />
+          {/* 财务模块start */}
+          <Stack.Screen
+            name="FeeApplication"
+            component={FeeApplication}
+            options={{ title: '费用申请' }}
+          />
+          {/* 费用申请列表页 */}
+          <Stack.Screen
+            name="FeeApplicationTabs"
+            component={FeeApplicationTabs}
+            options={({ navigation }) => ({
+              title: '费用申请',
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('FeeApplication')}
+                >
+                  <Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
+          {/* 财务模块end */}
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>
