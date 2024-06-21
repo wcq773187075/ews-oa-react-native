@@ -263,10 +263,10 @@ const AttendanceManagementApproved = ({ route, navigation }) => {
         <PickerItem list={dictWithLabel(dictList['clockInType'])} label='事项类型' placeholder='事项类型' onChangeText={text => {
           setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
-        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
+        {/* <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
            updateQuery(text);
           // setExample({ ...example, urgencyDegree: text }); toSearch()
-        }}></PickerItem>
+        }}></PickerItem> */}
       </View>
 
       <FlatList
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   },
   pickers: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     alignItems: 'center',
     backgroundColor: 'white',
     marginBottom: 5

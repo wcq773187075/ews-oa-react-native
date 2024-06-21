@@ -558,8 +558,8 @@ function App() {
     return (
       <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
         <Tab.Screen
-          name="FeeApplicationInitiated"
-          component={FeeApplicationInitiated}
+          name="AttendanceManagementInitiated"
+          component={AttendanceManagementInitiated}
           options={{
             title: '我发起的',
             headerShown: false,
@@ -576,8 +576,8 @@ function App() {
           }}
         />
         <Tab.Screen
-          name="AuditFeeApplication"
-          component={AuditFeeApplication}
+          name="AuditAttendance"
+          component={AuditAttendance}
           options={{
             title: '我审批的',
             headerShown: false,
@@ -602,8 +602,8 @@ function App() {
       return (
         <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
           <Tab.Screen
-            name="AttendanceManagementInitiated"
-            component={AttendanceManagementInitiated}
+            name="FeeApplicationInitiated"
+            component={FeeApplicationInitiated}
             options={{
               title: '我发起的',
               headerShown: false,
@@ -620,8 +620,8 @@ function App() {
             }}
           />
           <Tab.Screen
-            name="AuditAttendance"
-            component={AuditAttendance}
+            name="AuditFeeApplication"
+            component={AuditFeeApplication}
             options={{
               title: '我审批的',
               headerShown: false,
