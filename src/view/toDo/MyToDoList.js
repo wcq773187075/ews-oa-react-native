@@ -57,9 +57,9 @@ const MyToDoList = ({ route, navigation }) => {
       <View style={styles.item} >
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.itemTitle}</Text>
-          {degreeTip&&<View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
+          {/* {degreeTip&&<View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
             <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{degreeTip}</Text>
-          </View>}
+          </View>} */}
         </View>
         <View style={styles.view}>
           <Text numberOfLines={1} style={{ color: "#888" }} ellipsizeMode='tail'>事项类型：{getDictName(dictList['flowType'], title.category)}</Text>
@@ -195,12 +195,12 @@ const MyToDoList = ({ route, navigation }) => {
 
           // setExample({ ...example, category: text }); toSearch()
         }}></PickerItem>
-        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'   content={param.example.urgencyDegree} fontSize={14}  placeholder='紧急程度' onChangeText={text => {
+        {/* <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'   content={param.example.urgencyDegree} fontSize={14}  placeholder='紧急程度' onChangeText={text => {
 
            let params= {...param,example:{...param.example,urgencyDegree: text}}
            setParam(params)
            paramsRef.current=params;
-        }}></PickerItem>
+        }}></PickerItem> */}
       </View>
       
       <MyListView
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   },
   pickers: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     alignItems: 'center',
     backgroundColor: 'white',
     marginBottom: 5,

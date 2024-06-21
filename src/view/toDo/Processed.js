@@ -179,11 +179,11 @@ const SendMe = ({ route, navigation }) => {
            setParam(params)
            paramsRef.current=params;
         }}></PickerItem>
-        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'  fontSize={14} placeholder='紧急程度' onChangeText={text => {
+        {/* <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度'  fontSize={14} placeholder='紧急程度' onChangeText={text => {
           let params= {...param,example:{...param.example,urgencyDegree: text}}
           setParam(params)
           paramsRef.current=params;
-        }}></PickerItem>
+        }}></PickerItem> */}
       </View>
       
       <MyListView
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   },
   pickers: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     alignItems: 'center',
     backgroundColor: 'white',
     marginBottom: 5,
