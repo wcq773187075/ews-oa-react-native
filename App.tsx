@@ -148,6 +148,8 @@ import FeeApplication from './src/view/financeModule/FeeApplication';//费用申
 // 费用申请列表
 import FeeApplicationInitiated from './src/view/financeModule/FeeApplicationList/FeeApplicationInitiated';
 import AuditFeeApplication from './src/view/financeModule/FeeApplicationList/AuditFeeApplication';
+import ApplyAddFinance from './src/view/financeModule/ApplicationProcess/ApplyAddFinance';
+import ApplyInfoFinance from './src/view/financeModule/ApplicationProcess/ApplyInfoFinance';
 // 财务模块end
 
 import notifee, {
@@ -1254,6 +1256,46 @@ function App() {
                 </TouchableOpacity>
               ),
             })}
+          />
+          {/* 财务流程新增页面 */}
+          <Stack.Screen
+            name="ApplyAddFinance"
+            component={ApplyAddFinance}
+            options={({ navigation, route }) => ({
+              title: '',
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    let title = route.params.title;
+                    if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请','请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
+                      navigation.navigate('AttendanceManagementTabs')
+                    }
+                    else if (title === '采购申请') {
+                      navigation.navigate('AssetPurchaseTabs')
+                    } else if (title === '资产处置') {
+                      navigation.navigate('AssetsDisposalTabs')
+                    } else if (title === '物品领用') {
+                      navigation.navigate('GoodSrecieveTabs')
+                    } else if (title === '报修申请') {
+                      navigation.navigate('AssetRepairTabs')
+                    }
+                    else {
+                      navigation.goBack()
+                    }
+                    // navigation.goBack()
+                  }}
+                  style={{ marginRight: 15 }}>
+                  <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 25 }} >&#xe796;</Text>
+                </TouchableOpacity>
+              ),
+            })}
+
+          />
+          {/* 财务流程审批页面 */}
+          <Stack.Screen
+            name="ApplyInfoFinance"
+            component={ApplyInfoFinance}
+            options={{ title: '财务审批详情' }}
           />
           {/* 财务模块end */}
         </Stack.Navigator>
