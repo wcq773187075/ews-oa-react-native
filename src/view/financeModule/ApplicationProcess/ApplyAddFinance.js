@@ -29,6 +29,9 @@ import FormUse from '../../component/formDesigner/components/FormUse';
 import ApprovalProcess from '../../component/ApprovalProcess';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
+// 引入财务组件
+import TravelReimbursement from './TravelReimbursement';
+
 // 页面主体
 export default function ApplyAddFinance({navigation, route}) {
   const [formData, setFormData] = useState({});
@@ -405,7 +408,7 @@ export default function ApplyAddFinance({navigation, route}) {
    * 初始化页面，根据路由参数请求处理数据
    */
   const init = async () => {
-    toast.loading('数据加载中');
+    // toast.loading('数据加载中');
     let title = route.params.title || '新增申请';
     let backPath = route.params.backPath || '-1';
     let category = route.params.category;
@@ -433,12 +436,15 @@ export default function ApplyAddFinance({navigation, route}) {
    */
   useEffect(() => {
     // 如果是从选择人员页面返回
-    if (
-      route.params.from == 'SelectPersonnelCommon' ||
-      route.params.from == 'SelectPersonnelCommonSearch'
-    ) {
-      handleSelectUser(route.params.data.userList);
+    if(route.params){
+      if (
+        route.params.from == 'SelectPersonnelCommon' ||
+        route.params.from == 'SelectPersonnelCommonSearch'
+      ) {
+        handleSelectUser(route.params.data.userList);
+      }
     }
+    
   }, [route.params]);
 
   useEffect(() => {
@@ -468,12 +474,15 @@ export default function ApplyAddFinance({navigation, route}) {
             minHeight: Dimensions.get('window').height * 0.8,
           }}>
           {/* 动态组件 */}
-          <FormUse
+          {/* <FormUse
             ref={DynamicComponentRef}
             processVars={processDetail.processVars || {}}
             formConfig={formData}
             route={route}
-          />
+          /> */}
+          {/* 财务模块组件start */}
+          <TravelReimbursement/>
+          {/* 财务模块组件end */}
 
           <View style={{marginTop: 10}}></View>
 

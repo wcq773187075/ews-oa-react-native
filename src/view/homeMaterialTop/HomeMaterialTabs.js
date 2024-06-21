@@ -47,7 +47,7 @@ export default function HomeMaterialTabs({ navigation }) {
                 <View style={styles.commonUseContent}>
                     {
                         allList[selectedIndex]&&allList[selectedIndex].children ? allList[selectedIndex].children.map(item => {
-                            return (<TouchableOpacity key={item.routerPath} onPress={() => { navigation.navigate(item.routerPath) }} style={styles.commonUseItem}>
+                            return (<TouchableOpacity key={item.routerPath} onPress={() => { navigation.navigate('ApplyAddFinance') }} style={styles.commonUseItem}>
                                 <View style={[styles.appModuleLogo, { backgroundColor: item.menuColor }]}>
                                     <Text style={styles.appModuleImg} >{String.fromCharCode(parseInt(item.menuIcon, 16))}</Text>
                                 </View>
