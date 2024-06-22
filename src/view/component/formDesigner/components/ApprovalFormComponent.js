@@ -39,7 +39,7 @@ const ApprovalFormComponent = ({
 
     // 如果是从关联审批单页面来的
     if (
-      route.params.type == 'associatedApproval' 
+      route.params&&route.params.type == 'associatedApproval' 
     ) {
       // 防止有多个关联审批的情况
       if(filedName == route.params.fieldName){
@@ -106,7 +106,7 @@ const ApprovalFormComponent = ({
       <View style={[styles.background]}>
         <View style={[styles.label]}>
           <View style={{marginRight: 30, flexDirection: 'row'}}>
-            <Text style={styles.lableFont}>关联审批</Text>
+            <Text style={styles.lableFont}>关联申请</Text>
             <Text style={{color: 'red', width: 8}}>{'*'}</Text>
           </View>
           <TouchableOpacity

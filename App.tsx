@@ -68,6 +68,8 @@ import ClockDetailsSubordinate from './src/view/RoutingLevelOne/stackViews/atten
 import AttendanceManagementInitiated from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
 import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
 
+
+
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 
@@ -140,6 +142,15 @@ import AssetRepair from './src/view/generalaffairs/AssetRepair';
 import GoodsInStore from './src/view/generalaffairs/GoodsInStore';
 // 物品详情页
 import GoodsInfo from './src/view/generalaffairs/GoodsInfo';
+
+// 财务模块start
+import FeeApplication from './src/view/financeModule/FeeApplication';//费用申请
+// 费用申请列表
+import FeeApplicationInitiated from './src/view/financeModule/FeeApplicationList/FeeApplicationInitiated';
+import AuditFeeApplication from './src/view/financeModule/FeeApplicationList/AuditFeeApplication';
+import ApplyAddFinance from './src/view/financeModule/ApplicationProcess/ApplyAddFinance';
+import ApplyInfoFinance from './src/view/financeModule/ApplicationProcess/ApplyInfoFinance';
+// 财务模块end
 
 import notifee, {
   EventType,
@@ -586,6 +597,50 @@ function App() {
       </Tab.Navigator>
     );
   }
+
+    // 费用申请tabs页面
+    function FeeApplicationTabs() {
+      return (
+        <Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+          <Tab.Screen
+            name="FeeApplicationInitiated"
+            component={FeeApplicationInitiated}
+            options={{
+              title: '我发起的',
+              headerShown: false,
+              tabBarIcon: ({ focused }) => (
+                <Text
+                  style={{
+                    fontFamily: 'iconfont',
+                    fontSize: 23,
+                    color: focused ? '#007EFF' : '#ccc',
+                  }}>
+                  {'\ue73e'}
+                </Text>
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="AuditFeeApplication"
+            component={AuditFeeApplication}
+            options={{
+              title: '我审批的',
+              headerShown: false,
+              tabBarIcon: ({ focused }) => (
+                <Text
+                  style={{
+                    fontFamily: 'iconfont',
+                    fontSize: 23,
+                    color: focused ? '#007EFF' : '#ccc',
+                  }}>
+                  {'\ue737'}
+                </Text>
+              ),
+            }}
+          />
+        </Tab.Navigator>
+      );
+    }
 
 
   const updateApp = async () => {
@@ -1182,6 +1237,68 @@ function App() {
             component={AssetRepair}
             options={{ title: '资产报修' }}
           />
+          {/* 财务模块start */}
+          <Stack.Screen
+            name="FeeApplication"
+            component={FeeApplication}
+            options={{ title: '费用申请' }}
+          />
+          {/* 费用申请列表页 */}
+          <Stack.Screen
+            name="FeeApplicationTabs"
+            component={FeeApplicationTabs}
+            options={({ navigation }) => ({
+              title: '费用申请',
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('FeeApplication')}
+                >
+                  <Text style={styles.rightFont}>申请</Text>
+                </TouchableOpacity>
+              ),
+            })}
+          />
+          {/* 财务流程新增页面 */}
+          <Stack.Screen
+            name="ApplyAddFinance"
+            component={ApplyAddFinance}
+            options={({ navigation, route }) => ({
+              title: '',
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={() => {
+                    let title = route.params.title;
+                    if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请','请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
+                      navigation.navigate('AttendanceManagementTabs')
+                    }
+                    else if (title === '采购申请') {
+                      navigation.navigate('AssetPurchaseTabs')
+                    } else if (title === '资产处置') {
+                      navigation.navigate('AssetsDisposalTabs')
+                    } else if (title === '物品领用') {
+                      navigation.navigate('GoodSrecieveTabs')
+                    } else if (title === '报修申请') {
+                      navigation.navigate('AssetRepairTabs')
+                    }
+                    else {
+                      navigation.goBack()
+                    }
+                    // navigation.goBack()
+                  }}
+                  style={{ marginRight: 15 }}>
+                  <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 25 }} >&#xe796;</Text>
+                </TouchableOpacity>
+              ),
+            })}
+
+          />
+          {/* 财务流程审批页面 */}
+          <Stack.Screen
+            name="ApplyInfoFinance"
+            component={ApplyInfoFinance}
+            options={{ title: '财务审批详情' }}
+          />
+          {/* 财务模块end */}
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>
