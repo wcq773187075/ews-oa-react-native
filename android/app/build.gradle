@@ -83,8 +83,17 @@ android {
         versionCode 2
         versionName "1.0.1"
         manifestPlaceholders = [
+                JPUSH_PKGNAME : applicationId,
                 JPUSH_APPKEY: "7fe1e903983073f4a4c46c98",         //在此替换你的APPKey
-                JPUSH_CHANNEL: "dev"        //在此替换你的channel
+                JPUSH_CHANNEL: "dev",      //在此替换你的channel
+                XIAOMI_APPID : "2882303761520323678",
+                XIAOMI_APPKEY : "5412032324678",
+                OPPO_APPKEY : "4ae37dd73f11405c8e6c625d8b9cc5a5",
+                OPPO_APPID : "31770617",
+                OPPO_APPSECRET : "354aa2c0d93740f6919a5713e0505f96",
+                VIVO_APPKEY : "795423ba79afb9c3b7fdac28d60ca699",
+                VIVO_APPID : "105765421",
+                HONOR_APPID : "104449697"
         ]
     }
     signingConfigs {
@@ -115,14 +124,38 @@ repositories {
         maven { url = uri("https://maven.aliyun.com/repository/jcenter/") }
         maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
         maven { url = uri("https://maven.aliyun.com/repository/public") }
+//        maven { url= uri('https://maven.jpushoa.com/nexus/conte/groups/public') }
+//        maven{ url= uri('https://maven.aliyun.com/nexus/content/repositories/jcenter')}
+    flatDir {
+        dirs 'libs'
+    }
 
 }
 dependencies {
+    api fileTree(dir: 'libs', include: ['*.jar'])
+    compileOnly fileTree(dir: 'libs', include: ["*.aar"])
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation("com.facebook.react:flipper-integration")
     implementation project(':jpush-react-native')  // 添加 jpush 依赖
     implementation project(':jcore-react-native')  // 添加 jcore 依赖
+    // 接入 VIVO 厂商
+    implementation 'cn.jiguang.sdk.plugin:vivo:5.0.0'
+    // 接入小米厂商
+    implementation 'cn.jiguang.sdk.plugin:xiaomi:5.0.0'
+    // 接入 OPPO 厂商
+    implementation 'cn.jiguang.sdk.plugin:oppo:5.0.0'
+    // JPush Android SDK v4.6.0 开始，需要单独引入 oppo 厂商 aar ，请下载官网 SDK 包并把 jpush-android-xxx-release/third-push/oppo/libs 下的 aar 文件单独拷贝一份到应用 module/libs 下
+    implementation(name: 'com.heytap.msp_3.4.0', ext: 'aar')
+
+    //以下为 OPPO 3.1.0 aar需要依赖
+    implementation 'com.google.code.gson:gson:2.6.2'
+    implementation 'commons-codec:commons-codec:1.6'
+    implementation 'androidx.annotation:annotation:1.1.0'
+    // 接入荣耀厂商
+    implementation 'cn.jiguang.sdk.plugin:honor:5.0.0'
+    //需要单独引入荣耀厂商 aar ，请下载官网 SDK 包并把 jpush-android-xxx-release/third-push/honor/libs 下的 aar 文件单独拷贝一份到应用 module/libs 下
+    implementation(name: 'HiPushSDK-7.0.61.302', ext: 'aar')
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

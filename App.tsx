@@ -389,6 +389,7 @@ function App() {
                           style={{
                               fontFamily: 'iconfont',
                               fontSize: 23,
+                              color:'#101010',
                               paddingRight:16
                           }}>
                           {'\ue6d1'}
