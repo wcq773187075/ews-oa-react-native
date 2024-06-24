@@ -1,3 +1,4 @@
+// 表单——差旅报销
 import FormSelectItem from '../../component/formDesigner/components/FormSelectItem';
 import React, {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
 import {View, TouchableOpacity, Text} from 'react-native';
@@ -122,6 +123,7 @@ export default FormUse = forwardRef((props, ref) => {
                     setTheFormData({...formData, ['title']: text});
                   }}
                 />
+                <View style={{marginVertical:10}}>
                 <FormSelectItem
                   itemData={{}}
                   data={formData['title']}
@@ -135,6 +137,28 @@ export default FormUse = forwardRef((props, ref) => {
                   placeholder={'请输入'}
                   rightLabel={''}
                   type={'Uploader'}
+                  require={true}
+                  spliteLine={true}
+                  onChangeText={text => {
+                    setTheFormData({...formData, ['title']: text});
+                  }}
+                />
+                </View>
+                
+                {/* 费用明细 */}
+                <FormSelectItem
+                  itemData={{}}
+                  data={formData['title']}
+                  disabled={false}
+                  hasMultiple={false}
+                  items={
+          
+                    []
+                  }
+                  label={'费用明细'}
+                  placeholder={'请输入'}
+                  rightLabel={''}
+                  type={'CostDetails'}
                   require={true}
                   spliteLine={true}
                   onChangeText={text => {

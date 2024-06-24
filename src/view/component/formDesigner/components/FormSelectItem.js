@@ -10,6 +10,7 @@ import DateRangeJsonStrHours from './DateRangeJsonStrHours';
 import ApprovalFormComponent from './ApprovalFormComponent';
 import Table from './Table';
 import MyFilePicker from '../../MyFilePicker';
+import CostDetailsComponent from '../../../financeModule/ApplicationProcess/CostDetailsComponent';
 
 const componentName = {
   Uploader: '上传组件',
@@ -72,6 +73,19 @@ const FormUseItem = ({
 
     return {formatType, mode};
   };
+
+  // 费用明细组件
+  if (type == 'CostDetails') {
+    return (
+      <CostDetailsComponent
+        label={label}
+        config={itemData}
+        data={data || []}
+        onChange={val => {
+          onChangeText(val);
+        }}></CostDetailsComponent>
+    );
+  }
 
   //   Table组件
   if (type == 'Table') {

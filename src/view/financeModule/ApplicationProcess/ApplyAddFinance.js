@@ -30,7 +30,7 @@ import ApprovalProcess from '../../component/ApprovalProcess';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 // 引入财务组件
-import TravelReimbursement from './TravelReimbursement';
+import FormTravelReimbursement from './FormTravelReimbursement';
 
 // 页面主体
 export default function ApplyAddFinance({navigation, route}) {
@@ -481,7 +481,7 @@ export default function ApplyAddFinance({navigation, route}) {
             route={route}
           /> */}
           {/* 财务模块组件start */}
-          <TravelReimbursement/>
+          <FormTravelReimbursement/>
           {/* 财务模块组件end */}
 
           <View style={{marginTop: 10}}></View>
