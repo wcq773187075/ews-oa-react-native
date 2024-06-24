@@ -10,6 +10,7 @@ import {
 import SpliteLine from '../../component/SpliteLine';
 import {useNavigation} from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
+import CostDetailsComponents from './components/CostDetailsComponents';
 
 const CostDetailsComponent = ({
   value,
@@ -23,7 +24,7 @@ const CostDetailsComponent = ({
   const navigation = useNavigation();
   const route = useRoute();
 
-  const [data, setData] = useState([]);
+  const [data, setData] = useState([{},{},{}]);
 
 
   //   双向绑定55
@@ -144,7 +145,6 @@ const CostDetailsComponent = ({
         <View style={[styles.label]}>
           <View style={{marginRight: 30, flexDirection: 'row'}}>
             <Text style={[styles.lableFont,{color:'#101010',fontWeight:700}]}>合计总额</Text>
-            <Text style={{color: 'red', width: 8}}>{'*'}</Text>
           </View>
           <View
             style={styles.picker}
@@ -164,7 +164,8 @@ const CostDetailsComponent = ({
                 paddingVertical:6,
                 textAlignVertical:'center',
                 color:'#F77B01',
-                fontWeight:700
+                fontWeight:700,
+                fontSize:16
               }}>
               140.00元
             </Text>
@@ -174,12 +175,10 @@ const CostDetailsComponent = ({
 
         {/* 选中的数据 */}
           {data.length?(
-            <View style={{paddingHorizontal:20,paddingBottom:20}}>
-              {data.map(item=>{
-                return (
-                  <ApprovalItem item={item}></ApprovalItem>
-                )
-              })}
+            <View>
+                {data.map((item,index)=>{
+                    return (<CostDetailsComponents key={index}/>)
+                })}
             </View>
           ):null}
         {/* 是否展示下划线 */}
@@ -204,6 +203,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     flex: 1,
+    height:60,
   },
   picker: {
     flexDirection: 'row',
