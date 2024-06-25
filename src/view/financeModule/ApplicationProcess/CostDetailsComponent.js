@@ -32,8 +32,7 @@ const CostDetailsComponent = ({
 
 
   const handleToSelect = () => {
-    navigation.navigate('ToDoListComponentPage', {
-      fieldsName: filedName,
+    navigation.navigate('CostType', {
     });
   };
 

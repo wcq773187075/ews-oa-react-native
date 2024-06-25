@@ -150,6 +150,8 @@ import FeeApplicationInitiated from './src/view/financeModule/FeeApplicationList
 import AuditFeeApplication from './src/view/financeModule/FeeApplicationList/AuditFeeApplication';
 import ApplyAddFinance from './src/view/financeModule/ApplicationProcess/ApplyAddFinance';
 import ApplyInfoFinance from './src/view/financeModule/ApplicationProcess/ApplyInfoFinance';
+import ConsumptionDetails from './src/view/financeModule/ApplicationProcess/ConsumptionDetails';
+import CostType from './src/view/financeModule/ApplicationProcess/CostType';
 // 财务模块end
 
 import notifee, {
@@ -1297,6 +1299,16 @@ function App() {
             name="ApplyInfoFinance"
             component={ApplyInfoFinance}
             options={{ title: '财务审批详情' }}
+          />
+          <Stack.Screen
+            name="ConsumptionDetails"
+            component={ConsumptionDetails}
+            options={{ title: '费用明细' }}
+          />
+          <Stack.Screen
+            name="CostType"
+            component={CostType}
+            options={{ title: '费用类型' }}
           />
           {/* 财务模块end */}
         </Stack.Navigator>
