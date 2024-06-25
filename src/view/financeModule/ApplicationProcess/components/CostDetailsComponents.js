@@ -12,18 +12,14 @@ import {useNavigation} from '@react-navigation/native';
 import {useRoute} from '@react-navigation/native';
 
 const CostDetailsComponents = ({
-  value,
-  placeholder,
-  onConfirm,
-  format,
-  disabled,
-  filedName,
-  label,
+  data,
+  onHandleDelete = () => {},
 }) => {
+
   const TypeDetails = ({}) => {
     return (
       <View style={typeStyles.contain}>
-        <TouchableOpacity style={{width: 30}} onPress={() => {}}>
+        <TouchableOpacity style={{width: 30}} onPress={() => {console.log(999);}}>
           <View
             style={{
               width: 26,
@@ -68,7 +64,7 @@ const CostDetailsComponents = ({
       <View style={styles.contain}>
         <TouchableOpacity
           style={{width: 20, paddingTop: 3, marginTop: 8}}
-          onPress={() => {}}>
+          onPress={() => {onHandleDelete(data)}}>
           <Text
             style={{
               fontSize: 20,

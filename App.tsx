@@ -1265,32 +1265,7 @@ function App() {
             name="ApplyAddFinance"
             component={ApplyAddFinance}
             options={({ navigation, route }) => ({
-              title: '',
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    let title = route.params.title;
-                    if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请','请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
-                      navigation.navigate('AttendanceManagementTabs')
-                    }
-                    else if (title === '采购申请') {
-                      navigation.navigate('AssetPurchaseTabs')
-                    } else if (title === '资产处置') {
-                      navigation.navigate('AssetsDisposalTabs')
-                    } else if (title === '物品领用') {
-                      navigation.navigate('GoodSrecieveTabs')
-                    } else if (title === '报修申请') {
-                      navigation.navigate('AssetRepairTabs')
-                    }
-                    else {
-                      navigation.goBack()
-                    }
-                    // navigation.goBack()
-                  }}
-                  style={{ marginRight: 15 }}>
-                  <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 25 }} >&#xe796;</Text>
-                </TouchableOpacity>
-              ),
+              title: '费用申请',
             })}
 
           />

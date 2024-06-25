@@ -25,6 +25,9 @@ const CostDetailsComponent = ({
   const route = useRoute();
 
   const [data, setData] = useState([{},{},{}]);
+  // TODO
+  // 1、自动计算合集总额（监听data）
+  // 2、删除功能
 
 
   //   双向绑定55
@@ -68,39 +71,15 @@ const CostDetailsComponent = ({
 
   // 删除选中
   const handleDelete = (item)=>{
-    setData(pre=>{
-      return [...pre.filter(itemC=>{
-        return item.id != itemC.id
-      })]
-    })
+    // TODO，有数据了做上删除操作
+    // setData(pre=>{
+    //   return [...pre.filter(itemC=>{
+    //     return item.id != itemC.id
+    //   })]
+    // })
   }
 
 
-  const ApprovalItem = ({item})=>{
-    const handleToDetail = ()=>{
-      navigation.navigate('ApplyInfo', {
-        id: item.id,
-        taskId: item.taskId,
-        category: item.category,
-        title:item.itemTitle,
-        backPath: 'ApplyAdd',
-        pageType:'detail',
-      })
-    }
-    return (<TouchableOpacity style={stylesApprol.contain} onPress={()=>{handleToDetail()}}>
-      <Text numberOfLines={1} ellipsizeMode="tail" style={stylesApprol.title}>{item.itemTitle}</Text>
-      <Text style={{}}></Text>
-      <TouchableOpacity onPress={()=>{handleDelete(item)}}><Text
-              style={{
-                fontSize: 16,
-                paddingRight: 10,
-                paddingLeft: 15,
-                fontFamily: 'iconfont',
-              }}>
-              {'\ue678'}
-            </Text></TouchableOpacity>
-    </TouchableOpacity>)
-  }
 
   return (
     <View>
@@ -176,7 +155,9 @@ const CostDetailsComponent = ({
           {data.length?(
             <View>
                 {data.map((item,index)=>{
-                    return (<CostDetailsComponents key={index}/>)
+                    return (<CostDetailsComponents key={index} onHandleDelete={(value)=>{
+                      handleDelete(value)
+                    }}/>)
                 })}
             </View>
           ):null}
