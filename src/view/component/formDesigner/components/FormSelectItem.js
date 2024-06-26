@@ -12,6 +12,7 @@ import Table from './Table';
 import MyFilePicker from '../../MyFilePicker';
 import CostDetailsComponent from '../../../financeModule/ApplicationProcess/CostDetailsComponent';
 import CostTypeComponent from '../../../financeModule/ApplicationProcess/components/CostTypeComponent';
+import AddInvoiceComponent from '../../../financeModule/ApplicationProcess/components/AddInvoiceComponent';
 
 const componentName = {
   Uploader: '上传组件',
@@ -101,6 +102,19 @@ const FormUseItem = ({
         onChange={val => {
           onChangeText(val);
         }}></CostTypeComponent>
+    );
+  }
+
+  // 添加发票组件
+  if (type == 'AddInvoice') {
+    return (
+      <AddInvoiceComponent
+        label={label}
+        config={itemData}
+        data={data || []}
+        onChange={val => {
+          onChangeText(val);
+        }}></AddInvoiceComponent>
     );
   }
 

@@ -10,6 +10,8 @@ import {
 import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import SpliteLine from '../../component/SpliteLine';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
+import { BackHandler } from 'react-native';
 
 export default function CostType({navigation, route}) {
   const TypeItem = () => {
@@ -18,7 +20,7 @@ export default function CostType({navigation, route}) {
         <TouchableOpacity
         style={itemStyles.contain}
         onPress={() => {
-          navigation.navigate('ConsumptionDetails', {});
+          navigation.replace('ConsumptionDetails', {});
         }}>
         <View style={itemStyles.iconLeft}>
           <Text
@@ -49,7 +51,34 @@ export default function CostType({navigation, route}) {
     );
   };
 
+  let currentLevel = 1
   const [data, setData] = useState([{}, {},{}, {},{}, {}]);
+  const isFocused = useIsFocused();
+  useEffect(() => {
+    const backAction = () => {
+      console.log('User pressed back!');
+
+      // 在此添加你希望执行的逻辑，例如弹出确认对话框等
+
+      // 返回false以允许默认的返回行为
+      if(currentLevel == 1){
+        return false
+      }
+      // 如果不在第一级则查询上一级的接口，并且不可以返回上一页
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+
+    // 当页面失去焦点时，移除返回事件监听器
+    return () => {
+      backHandler.remove();
+    };
+  }, [isFocused]); // 使用isFocused作为依赖项以确保页面焦点变化时重新注册或移除事件监听器
+
+  const goToNextScreen = () => {
+    navigation.navigate('NextScreen'); // 使用navigate进行页面跳转
+  };
 
   return (
     <View style={{flex: 1}}>
@@ -62,18 +91,7 @@ export default function CostType({navigation, route}) {
           </View>
         ) : null}
       </ScrollView>
-      <SafeAreaView edges={['bottom']} style={styles.controlBox}>
-        <TouchableOpacity
-          style={styles.control}
-          onPress={() => {
-            navigation.goBack();
-          }}>
-          <Text style={styles.cancel}>取消</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.control} onPress={() => {}}>
-          <Text style={styles.save}>保存</Text>
-        </TouchableOpacity>
-      </SafeAreaView>
+
     </View>
   );
 }

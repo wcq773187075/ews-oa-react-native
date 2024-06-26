@@ -83,7 +83,7 @@ export default function ConsumptionDetails({ navigation, route }) {
                   label={'发票'}
                   placeholder={'请选择'}
                   rightLabel={''}
-                  type={'SelectSingleChoice'}
+                  type={'AddInvoice'}
                   require={true}
                   spliteLine={true}
                   onChangeText={text => {
