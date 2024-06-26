@@ -35,7 +35,7 @@ const CostDetailsComponent = ({
 
 
   const handleToSelect = () => {
-    navigation.navigate('CostType', {
+    navigation.navigate('ConsumptionDetails', {
     });
   };
 

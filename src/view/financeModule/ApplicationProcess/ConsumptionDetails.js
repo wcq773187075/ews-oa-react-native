@@ -1,20 +1,190 @@
 import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Dimensions, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
+import FormSelectItem from '../../component/formDesigner/components/FormSelectItem';
 
 
 
 export default function ConsumptionDetails({ navigation, route }) {
+  const [formData, setTheFormData] = useState({title:''});
+  const [pageState, setPageState] = useState('edit');//add edit
+
     return (
     <View style={{ flex: 1 }}>
-         <ScrollView style={styles.contentBody}></ScrollView>
-<SafeAreaView edges={['bottom']} style={styles.controlBox}>
-        <TouchableOpacity style={styles.control} onPress={() => { navigation.goBack(); }}>
-          <Text style={styles.cancel}>取消</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.control} onPress={() => { }}>
-          <Text style={styles.save}>保存</Text>
-        </TouchableOpacity>
+         <ScrollView style={styles.contentBody}>
+         <View>
+       <FormSelectItem
+                  itemData={{}}
+                  data={formData['title']}
+                  disabled={false}
+                  hasMultiple={false}
+                  items={
+          
+                    []
+                  }
+                  label={'费用类型'}
+                  placeholder={'请选择'}
+                  rightLabel={''}
+                  type={'CostType'}
+                  require={true}
+                  spliteLine={true}
+                  onChangeText={text => {
+                    setTheFormData({...formData, ['title']: text});
+                  }}
+                />
+     
+                <FormSelectItem
+                  itemData={{}}
+                  data={formData['title']}
+                  disabled={false}
+                  hasMultiple={false}
+                  items={
+          
+                    []
+                  }
+                  label={'费用金额'}
+                  rightLabel={'元'}
+                  placeholder={'请输入'}
+                  type={'Text'}
+                  require={true}
+                  spliteLine={true}
+                  onChangeText={text => {
+                    setTheFormData({...formData, ['title']: text});
+                  }}
+                />
+                <FormSelectItem
+                  itemData={{}}
+                  data={formData['title']}
+                  disabled={false}
+                  hasMultiple={false}
+                  items={
+          
+                    []
+                  }
+                  label={'消费日期'}
+                  placeholder={'请选择'}
+                  rightLabel={''}
+                  type={'DatePicker'}
+                  require={true}
+                  spliteLine={true}
+                  onChangeText={text => {
+                    setTheFormData({...formData, ['title']: text});
+                  }}
+                />
+                <FormSelectItem
+                  itemData={{}}
+                  data={formData['title']}
+                  disabled={false}
+                  hasMultiple={false}
+                  items={
+          
+                    []
+                  }
+                  label={'发票'}
+                  placeholder={'请选择'}
+                  rightLabel={''}
+                  type={'SelectSingleChoice'}
+                  require={true}
+                  spliteLine={true}
+                  onChangeText={text => {
+                    setTheFormData({...formData, ['title']: text});
+                  }}
+                />
+                <FormSelectItem
+                  itemData={{}}
+                  data={formData['title']}
+                  disabled={false}
+                  hasMultiple={false}
+                  items={
+          
+                    []
+                  }
+                  label={'消费事由'}
+                  placeholder={'请输入'}
+                  rightLabel={''}
+                  type={'TextArea'}
+                  require={true}
+                  spliteLine={true}
+                  onChangeText={text => {
+                    setTheFormData({...formData, ['title']: text});
+                  }}
+                />
+                <View style={{marginVertical:10}}>
+                <FormSelectItem
+                  itemData={{}}
+                  data={formData['title']}
+                  disabled={false}
+                  hasMultiple={false}
+                  items={
+          
+                    []
+                  }
+                  label={'说明附件'}
+                  placeholder={'请输入'}
+                  rightLabel={''}
+                  type={'Uploader'}
+                  require={true}
+                  spliteLine={true}
+                  onChangeText={text => {
+                    setTheFormData({...formData, ['title']: text});
+                  }}
+                />
+                </View>
+                
+                <FormSelectItem
+                  itemData={{}}
+                  data={formData['title']}
+                  disabled={false}
+                  hasMultiple={false}
+                  items={
+          
+                    []
+                  }
+                  label={'敏感说明'}
+                  placeholder={'请输入'}
+                  rightLabel={''}
+                  type={'TextArea'}
+                  require={true}
+                  spliteLine={true}
+                  onChangeText={text => {
+                    setTheFormData({...formData, ['title']: text});
+                  }}
+                />
+   
+                
+                </View>
+         </ScrollView>
+{/* 提交按钮 */}
+<SafeAreaView style={{backgroundColor: 'white'}} edges={['bottom']}>
+  {pageState=='add'?(<View style={styleSubmitButton.container}>
+          <TouchableOpacity
+            style={styleSubmitButton.button}
+            onPress={() => {
+              
+              }}>
+            <Text style={styleSubmitButton.buttonText}>保存</Text>
+          </TouchableOpacity>
+        </View> ):(<View style={styleSubmitButton.containerEdit}>
+          <TouchableOpacity
+            style={styleSubmitButton.cancelButton}
+            onPress={() => {
+              
+              }}>
+            <Text style={styleSubmitButton.cancelButtonText}>取消</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styleSubmitButton.saveButton}
+            onPress={() => {
+              
+              }}>
+            <Text style={styleSubmitButton.saveButtonText}>保存</Text>
+          </TouchableOpacity>
+        </View>)}
+                  {/* 新增的样式 */}
+        
+
+        {/* 编辑时的样式 */}
+        
       </SafeAreaView>
     </View>
     )
@@ -51,4 +221,64 @@ const styles = StyleSheet.create({
     fontSize: 15
   }
 })
+const styleSubmitButton = StyleSheet.create({
+  container: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: 'white',
+    shadowOpacity: 0.1,
+    elevation: 5,
+  },
+  button: {
+    backgroundColor: '#007eff',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
 
+  // 编辑时的样式(取消,保存)
+  containerEdit: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: 'white',
+    shadowOpacity: 0.1,
+    elevation: 5,
+    display:'flex',
+    flexDirection:'row',
+    justifyContent:'space-between',
+  },
+  cancelButton:{
+    width:136,
+    height:40,
+    borderWidth:1,
+    borderColor:'#BBBBBB',
+    borderRadius:4,
+    justifyContent:'center'
+  },
+  cancelButtonText:{
+    color: '#888888',
+    fontWeight: 'bold',
+    textAlign: 'center',
+    fontSize:16,
+  },
+  saveButton:{
+    width:136,
+    height:40,
+    borderWidth:1,
+    borderColor:'#007EFF',
+    borderRadius:4,
+    justifyContent:'center',
+    backgroundColor:'#007EFF',
+  },
+  saveButtonText:{
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center',
+    fontSize:16,
+  },
+});

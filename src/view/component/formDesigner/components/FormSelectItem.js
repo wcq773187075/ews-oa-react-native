@@ -11,6 +11,7 @@ import ApprovalFormComponent from './ApprovalFormComponent';
 import Table from './Table';
 import MyFilePicker from '../../MyFilePicker';
 import CostDetailsComponent from '../../../financeModule/ApplicationProcess/CostDetailsComponent';
+import CostTypeComponent from '../../../financeModule/ApplicationProcess/components/CostTypeComponent';
 
 const componentName = {
   Uploader: '上传组件',
@@ -55,17 +56,20 @@ const FormUseItem = ({
     let formatType = 'yyyy-MM-dd';
     let mode = 'date';
     let customAttributes;
-    if (itemData.fieldDef.customAttributes) {
-      customAttributes =
-        typeof itemData.fieldDef.customAttributes == 'string'
-          ? JSON.parse(itemData.fieldDef.customAttributes)
-          : itemData.fieldDef.customAttributes;
+    if(itemData.fieldDef){
+      if (itemData.fieldDef.customAttributes) {
+        customAttributes =
+          typeof itemData.fieldDef.customAttributes == 'string'
+            ? JSON.parse(itemData.fieldDef.customAttributes)
+            : itemData.fieldDef.customAttributes;
+      }
+      if (customAttributes && customAttributes.formatType) {
+        formatType = customAttributes.formatType
+          .replace('YYYY', 'yyyy')
+          .replace('DD', 'dd');
+      }
     }
-    if (customAttributes && customAttributes.formatType) {
-      formatType = customAttributes.formatType
-        .replace('YYYY', 'yyyy')
-        .replace('DD', 'dd');
-    }
+   
     // 如果有小时，则mode为datetime
     if (formatType.includes('HH') || formatType.includes('hh')) {
       mode = 'datetime';
@@ -84,6 +88,19 @@ const FormUseItem = ({
         onChange={val => {
           onChangeText(val);
         }}></CostDetailsComponent>
+    );
+  }
+
+  // 费用类型组件
+  if (type == 'CostType') {
+    return (
+      <CostTypeComponent
+        label={label}
+        config={itemData}
+        data={data || []}
+        onChange={val => {
+          onChangeText(val);
+        }}></CostTypeComponent>
     );
   }
 
