@@ -33,7 +33,7 @@ export default function Login({ navigation }) {
     useEffect(()=>{
         getDict();
         // 获取是否同意阅读过隐私正常
-        handleGetIsAgree()
+        handleGetIsAgree(true)
 
     },[]);
     const getDict = async () => {
@@ -180,14 +180,16 @@ export default function Login({ navigation }) {
 
     }
 
-    const handleGetIsAgree = async()=>{
+    const handleGetIsAgree = async(isFirst)=>{
         const info  = await Storage.get('isAgreePrivacy')
         console.log('info',info);
         if(info){
             setIsAgree(true)
         }else{
             setIsAgree(false)
-            setModalVisible(true)
+            if(!isFirst){
+                setModalVisible(true)
+            }
         }
     }
 
