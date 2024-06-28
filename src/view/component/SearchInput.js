@@ -1,10 +1,10 @@
 import { StyleSheet, TextInput, View } from 'react-native'
 import React from 'react'
 
-const SearchInput = ({onChangeText=()=>{},onSubmitEditing=()=>{},onFocus=()=>{}}) => {
+const SearchInput = ({onChangeText=()=>{},onSubmitEditing=()=>{},onFocus=()=>{},placeholder}) => {
   return (
     <View style={styles.searchBox}>
-    <TextInput placeholder='搜索'
+    <TextInput placeholder={placeholder||'搜索'}
       style={styles.input}
       autoFocus={false}
       clearButtonMode='while-editing'
