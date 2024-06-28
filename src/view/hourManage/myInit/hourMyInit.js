@@ -2,8 +2,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { apiGet } from '../../request/http'
-import Toast from 'react-native-toast-hybrid'
 import { useFocusEffect } from '@react-navigation/native'
 import SearchInput from '../../component/SearchInput'
 import MyListView from '../../component/formDesigner/components/MyListView'
@@ -15,13 +13,29 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../../request/a
 
 const HourMyInit = ({ navigation, route }) => {
   const Item = ({ title }) => {
+    let degreeBgColor="";
+    let degreeColor="";
+    if (title.statusName === '待审批') {
+      degreeColor = '#007EFF'
+      degreeBgColor = '#E4F1FF'
+    } else {
+      degreeColor = '#06B02B'
+      degreeBgColor = '#EEFFF2'
+    }
     return (
       <View >
-        <View style={{paddingLeft:20,paddingRight:20,height:25}}><Text style={{fontSize:14}}>{title.workDate.substring(0,10)}</Text></View>
+        <View style={{paddingLeft:20,paddingRight:20,paddingBottom:5,paddingTop:5}}>
+          <Text style={{fontSize:14}}>{title.created.substring(0,10)}</Text>
+        </View>
         <View style={{backgroundColor:'white',paddingLeft:20,paddingRight:20}}>
-          <View style={{flexDirection:'row', justifyContent:'space-between',paddingBottom:5,paddingTop:10}}>
-            <Text style={{fontSize:16,color:'#101010'}} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
-            <Text>{title.workDate.substring(11,19)}</Text>
+          <View style={{flexDirection:'row', justifyContent:'space-between',paddingBottom:10,paddingTop:15}}>
+            <View style={{flexDirection:'row'}}>
+              <Text style={{fontSize:16,color:'#101010'}} numberOfLines={1} ellipsizeMode='tail'>{title.title} </Text>
+              <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
+                <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{title.statusName}</Text>
+              </View>
+              </View>
+            <Text>{title.created.substring(11,19)}</Text>
           </View>
           {
           title.workHours ? title.workHours.map((item, index) => {
@@ -139,22 +153,18 @@ const HourMyInit = ({ navigation, route }) => {
     console.log(paramsRef.current)
     setParam({ ...paramsRef.current, example: { id: null }, })
     console.log("useFocusEffect")
-    setSelectData([])
   }
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
       navigation.navigate('HourInfo', {
-        id: item.id,
+        item: item,
       })
     }} >
-<Item title={item} />
+      <Item title={item} />
     </TouchableOpacity>
   );
-  // 物品管理列表数据
-  const [callData, setCallData] = useState([])
-  // 选中的物品
-  const [selectData, setSelectData] = useState([])
+  
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
@@ -205,7 +215,6 @@ const HourMyInit = ({ navigation, route }) => {
           setParam={setParam}
           param={param}
           requsetUrl={Api.hour.myInitList}
-          
         >
         </MyListView>
       </View>
@@ -222,37 +231,11 @@ const styles = StyleSheet.create({
   },
   item: {
     backgroundColor: 'white',
-    // padding: 20,
-    // height: 90
   },
   title: {
     flex: 1,
     fontSize: 16,
     color: '#101010'
-  },
-  view: {
-    marginBottom: 10
-  },
-  word: {
-    color: '#7B7B7B',
-    fontSize: 14,
-    lineHeight: 30,
-    textAlign: 'left'
-  },
-  word1: {
-    color: '#7B7B7B',
-    fontSize: 14,
-    lineHeight: 30,
-    // width: '40%',
-    textAlign: 'left'
-  },
-  word2: {
-    marginLeft: '3%',
-    color: '#7B7B7B',
-    fontSize: 14,
-    lineHeight: 30,
-    width: '57%',
-    textAlign: 'left'
   },
   content: {
     // marginTop: 8,
@@ -262,11 +245,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between'
   },
-  line: {
-    borderTopColor: '#ebebeb',
-    borderTopWidth: 1,
-    opacity: 0.7,
-  },
   pickers: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -275,92 +253,4 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     marginTop: 5
   },
-  empty: {
-    height: 10
-  },
-  controlBox: {
-    backgroundColor: '#fff',
-    height: 50,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center'
-  },
-  controlText: {
-    color: '#007CF6',
-    fontSize: 16,
-    textAlign: 'center'
-  },
-  // 选择---
-  checkBox: {
-    height: 63,
-    // backgroundColor:'yellow',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingRight: 10
-  },
-  radioNoActive: {
-    width: 24,
-    height: 24,
-    borderWidth: 1,
-    borderColor: '#BBBBBB',
-    borderRadius: 12,
-    marginRight: 10,
-  },
-  radioOnActive: {
-    width: 24,
-    height: 24,
-    borderColor: '#BBBBBB',
-    borderRadius: 12,
-    marginRight: 10,
-    backgroundColor: '#287eee',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  // item样式
-  itemListBox: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 10
-  },
-  itemRightBox: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'flex-start'
-  },
-  inStoreBox: {
-    width: 55,
-    height: 55,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 3
-  },
-  itemDescBox: {
-    flex: 1,
-    justifyContent: 'space-around',
-    paddingLeft: 10
-  },
-  topBox: {
-    flexDirection: 'row',
-    justifyContent: 'space-between'
-  },
-  safeBox: { backgroundColor: '#E9F1FF' },
-  safe: { color: '#357EF7' },
-  noSafeBox: { backgroundColor: '#FFEBEB' },
-  noSafe: { color: '#FF0000' },
-  titleBox: {
-    display: 'flex',
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  title: {
-    flex: 1,
-    fontSize: 16,
-    color: '#101010'
-  },
-
 })
