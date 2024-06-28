@@ -16,32 +16,36 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../../request/a
 const HourMyInit = ({ navigation, route }) => {
   const Item = ({ title }) => {
     return (
-      <View style={styles.item}>
-        <View style={styles.itemListBox}>
-          <TouchableOpacity style={styles.checkBox} onPress={() => { changeSelectStatus(title) }}>
-            {title.selected ?
-              (<View style={styles.radioOnActive}><Text style={{ fontFamily: "iconfont", fontSize: 20, paddingRight: 2, paddingLeft: 2, color: 'white' }} >{'\ue6cc'}</Text></View>) :
-              (<View style={styles.radioNoActive}></View>)
-            }
-          </TouchableOpacity>
-          <View style={styles.itemRightBox}>
-            {title.isSafe == 'safe' ? (<View style={[styles.inStoreBox, styles.safeBox]}>
-              <Text style={styles.safe}>库存</Text>
-              <Text style={styles.safe}>{title.currentInventory}{title.unit}</Text>
-            </View>) : (<View style={[styles.inStoreBox, styles.noSafeBox]}>
-              <Text style={styles.noSafe}>库存</Text>
-              <Text style={styles.noSafe}>{title.currentInventory}{title.unit}</Text>
-            </View>)}
-            <View style={styles.itemDescBox}>
-              <View style={styles.topBox}>
-                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#101010' }} >{title.goodsName}</Text>
-                <Text>{getDictName(dictList['goodsType'], title.goodsType)}</Text>
-              </View>
-              <Text>所在仓库：{title.warehouseName}</Text>
-            </View>
+      <View >
+        <View style={{paddingLeft:20,paddingRight:20,height:25}}><Text style={{fontSize:14}}>{title.workDate.substring(0,10)}</Text></View>
+        <View style={{backgroundColor:'white',paddingLeft:20,paddingRight:20}}>
+          <View style={{flexDirection:'row', justifyContent:'space-between',paddingBottom:5,paddingTop:10}}>
+            <Text style={{fontSize:16,color:'#101010'}} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
+            <Text>{title.workDate.substring(11,19)}</Text>
           </View>
+          {
+          title.workHours ? title.workHours.map((item, index) => {
+            if(index==0){
+              return <View style={{paddingBottom:5,paddingTop:5}}>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>项目：{item.projectName}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>内容：{item.jobContent}</Text>
+            </View>
+            } else{
+              return <View><SpliteLine></SpliteLine>
+              <View style={{paddingBottom:10,paddingTop:5}}>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>项目：{item.projectName}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>内容：{item.jobContent}</Text>
+            </View>
+              </View> 
+            }
+
+            
+            
+          }) : ''
+        }
         </View>
-        <SpliteLine></SpliteLine>
       </View>
     );
   }
@@ -144,31 +148,13 @@ const HourMyInit = ({ navigation, route }) => {
         id: item.id,
       })
     }} >
-
+<Item title={item} />
     </TouchableOpacity>
   );
   // 物品管理列表数据
   const [callData, setCallData] = useState([])
   // 选中的物品
   const [selectData, setSelectData] = useState([])
-  const listDataChange = (data) => {
-    if (data.length > 0) {
-      let newCallData = [...data]
-      console.log('newCallData---------', newCallData)
-      // 改变状态
-      callData.forEach((item, index) => {
-        selectData.forEach((goodsItem, goodsIndex) => {
-          // 判断点击的item
-          if (item.id == goodsItem.id) {
-            // selectData中存在
-            newCallData[index].selected = true
-          }
-        })
-      })
-      setCallData([...newCallData])
-    }
-    // console.log('callData--------', data)
-  }
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
@@ -218,8 +204,8 @@ const HourMyInit = ({ navigation, route }) => {
           renderItem={renderItem}
           setParam={setParam}
           param={param}
-          requsetUrl={Api.asset.goodsList}
-          onListChange={listDataChange}
+          requsetUrl={Api.hour.myInitList}
+          
         >
         </MyListView>
       </View>
@@ -364,6 +350,17 @@ const styles = StyleSheet.create({
   safeBox: { backgroundColor: '#E9F1FF' },
   safe: { color: '#357EF7' },
   noSafeBox: { backgroundColor: '#FFEBEB' },
-  noSafe: { color: '#FF0000' }
+  noSafe: { color: '#FF0000' },
+  titleBox: {
+    display: 'flex',
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  title: {
+    flex: 1,
+    fontSize: 16,
+    color: '#101010'
+  },
 
 })
