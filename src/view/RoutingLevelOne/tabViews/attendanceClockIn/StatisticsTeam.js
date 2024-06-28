@@ -276,6 +276,31 @@ const monthChange = (e) => {
   console.log('月份更改', e)
 }
 const [isOpen, setIsOpen] = useState(false)
+const getWeekNumber = (myDate) => {
+  // 获取当前日期
+  const now = new Date(myDate);
+
+  // 获取当前年的第一天
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+
+  // 调整到周一（如果1月1日不是周一）
+  const dayOfWeek = startOfYear.getDay() || 7; // 如果是周日，则视为7
+  startOfYear.setDate(startOfYear.getDate() + (1 - dayOfWeek));
+
+  // 计算今天与今年第一天之间的天数差
+  const diffDays = (now - startOfYear) / 86400000; // 毫秒转天
+
+  // 计算今天是今年的第几周
+  const weekNumber = Math.ceil(diffDays / 7) + (startOfYear.getDay() > 4 ? 1 : 0);
+  console.log('当前日所在周：---------', weekNumber)
+  return weekNumber;
+}
+
+const getYear = (myDate) => {
+  const currentYear = new Date(myDate).getFullYear();
+  console.log('输出当前年份:---------', currentYear); // 输出当前年份
+  return currentYear
+}
 useEffect(() => {
   if (isOpen) {
     console.log('展开状态',selected)
@@ -289,13 +314,30 @@ useEffect(() => {
   } else {
     console.log('关闭状态',selected)
     if (selected) {
-      let sevenDaysInMilliseconds = 7 * 24 * 60 * 60 * 1000; // 7天 * 24小时/天 * 60分钟/小时 * 60秒/分钟 * 1000毫秒/秒
-      if (new Date(selected).getTime() + sevenDaysInMilliseconds > new Date().getTime()) {
-        setIsDisableArrowRight(true)
-      } else {
+      let currentDayWeek = getWeekNumber(new Date())
+      let currentDayYear = getYear(new Date())
+      let selectedDayWeek = getWeekNumber(selected)
+      let selectedDayYear = getYear(selected)
+      if (currentDayYear == selectedDayYear) {
+        if (selectedDayWeek < currentDayWeek) {
+          setIsDisableArrowRight(false)
+        } else {
+          setIsDisableArrowRight(true)
+        }
+      } else if (currentDayYear > selectedDayYear) {
         setIsDisableArrowRight(false)
+      } else {
+        setIsDisableArrowRight(true)
       }
     }
+    // if (selected) {
+    //   let sevenDaysInMilliseconds = 7 * 24 * 60 * 60 * 1000; // 7天 * 24小时/天 * 60分钟/小时 * 60秒/分钟 * 1000毫秒/秒
+    //   if (new Date(selected).getTime() + sevenDaysInMilliseconds > new Date().getTime()) {
+    //     setIsDisableArrowRight(true)
+    //   } else {
+    //     setIsDisableArrowRight(false)
+    //   }
+    // }
   }
 }, [selected, isOpen])
 

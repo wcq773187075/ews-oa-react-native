@@ -37,6 +37,7 @@ import {
 } from '../../../../request/api/attendanceClockIn';
 import { ActivityIndicator } from 'react-native-paper';
 import Storage from '../../../../Storage';
+import { el } from 'date-fns/locale';
 
 
 
@@ -189,16 +190,16 @@ function FlowProcess({ clockInfoList, selected }) {
     }
     if (clockInfo.isEarly) {
       clockResult += "早退 "
-    } 
-     if (clockInfo.isLate) {
+    }
+    if (clockInfo.isLate) {
       clockResult += "迟到 "
-    } 
-     if (clockInfo.isMissing) {
+    }
+    if (clockInfo.isMissing) {
       clockResult += "缺卡 "
-    } 
-     if (clockInfo.isOutOfRange) {
+    }
+    if (clockInfo.isOutOfRange) {
       clockResult += "范围外 "
-    } 
+    }
     if (!clockInfo.isEarly && !clockInfo.isLate && !clockInfo.isMissing && !clockInfo.isOutOfRange) {
       if (clockInfo.clockInDate) {
         clockResult = "正常"
@@ -475,9 +476,36 @@ const DailyStatistics = ({ }) => {
     console.log('月份更改', e)
   }
   const [isOpen, setIsOpen] = useState(false)
+
+  const getWeekNumber = (myDate) => {
+    // 获取当前日期
+    const now = new Date(myDate);
+
+    // 获取当前年的第一天
+    const startOfYear = new Date(now.getFullYear(), 0, 1);
+
+    // 调整到周一（如果1月1日不是周一）
+    const dayOfWeek = startOfYear.getDay() || 7; // 如果是周日，则视为7
+    startOfYear.setDate(startOfYear.getDate() + (1 - dayOfWeek));
+
+    // 计算今天与今年第一天之间的天数差
+    const diffDays = (now - startOfYear) / 86400000; // 毫秒转天
+
+    // 计算今天是今年的第几周
+    const weekNumber = Math.ceil(diffDays / 7) + (startOfYear.getDay() > 4 ? 1 : 0);
+    console.log('当前日所在周：---------', weekNumber)
+    return weekNumber;
+  }
+
+  const getYear = (myDate) => {
+    const currentYear = new Date(myDate).getFullYear();
+    console.log('输出当前年份:---------', currentYear); // 输出当前年份
+    return currentYear
+  }
+
   useEffect(() => {
     if (isOpen) {
-      console.log('展开状态',selected)
+      console.log('展开状态', selected)
       if (selected) {
         if (format(new Date(), 'yyyy-MM') == format(new Date(selected), 'yyyy-MM')) {
           setIsDisableArrowRight(true)
@@ -486,30 +514,51 @@ const DailyStatistics = ({ }) => {
         }
       }
     } else {
-      console.log('关闭状态',selected)
+      console.log('关闭状态', selected)
+      // if (selected) {
+      //   let sevenDaysInMilliseconds = 7 * 24 * 60 * 60 * 1000; // 7天 * 24小时/天 * 60分钟/小时 * 60秒/分钟 * 1000毫秒/秒
+      //   if (new Date(selected).getTime() + sevenDaysInMilliseconds > new Date().getTime()) {
+      //     setIsDisableArrowRight(true)
+      //   } else {
+      //     setIsDisableArrowRight(false)
+      //   }
+      // }
+
       if (selected) {
-        let sevenDaysInMilliseconds = 7 * 24 * 60 * 60 * 1000; // 7天 * 24小时/天 * 60分钟/小时 * 60秒/分钟 * 1000毫秒/秒
-        if (new Date(selected).getTime() + sevenDaysInMilliseconds > new Date().getTime()) {
-          setIsDisableArrowRight(true)
-        } else {
+        let currentDayWeek = getWeekNumber(new Date())
+        let currentDayYear = getYear(new Date())
+        let selectedDayWeek = getWeekNumber(selected)
+        let selectedDayYear = getYear(selected)
+        if (currentDayYear == selectedDayYear) {
+          if (selectedDayWeek < currentDayWeek) {
+            setIsDisableArrowRight(false)
+          } else {
+            setIsDisableArrowRight(true)
+          }
+        } else if (currentDayYear > selectedDayYear) {
           setIsDisableArrowRight(false)
+        } else {
+          setIsDisableArrowRight(true)
         }
       }
+
+
+
     }
   }, [selected, isOpen])
 
 
-  useEffect(()=>{
+  useEffect(() => {
     if (isBefore(new Date(selected), new Date())) {
       setIsShowRecord(true);
     } else {
       setIsShowRecord(false);
     }
 
-    if(selected){
+    if (selected) {
       fetchDayStatic(selected);
     }
-  },[selected])
+  }, [selected])
   // 展开时：当前月份 == 选中月份，右击按钮隐藏
   // 关闭时：当前日期 < 选中日期，右击按钮隐藏
   return (
