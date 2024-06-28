@@ -175,6 +175,8 @@ import Register from './src/view/RoutingLevelOne/stackViews/Register';
 import AuditNoticeList from './src/view/RoutingLevelOne/tabViews/news/AuditNoticeList';
 import AttendNoticeList from './src/view/RoutingLevelOne/tabViews/news/AttendNoticeList';
 import ClockInRule from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockInRule';
+//工时
+import HourMyInit from './src/view/hourManage/myInit/hourMyInit';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1286,6 +1288,12 @@ function App() {
             options={{ title: '费用类型' }}
           />
           {/* 财务模块end */}
+          {/* 工时模块*/}
+          <Stack.Screen
+            name="HourMyInit"
+            component={HourMyInit}
+            options={{ title: '我发起的' }}
+          />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>
