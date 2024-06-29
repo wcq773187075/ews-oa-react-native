@@ -18,9 +18,12 @@ const HourMyInit = ({ navigation, route }) => {
     if (title.statusName === '待审批') {
       degreeColor = '#007EFF'
       degreeBgColor = '#E4F1FF'
-    } else {
+    } else if(title.statusName === '已拒绝'){
       degreeColor = '#06B02B'
       degreeBgColor = '#EEFFF2'
+    } else{
+      degreeColor = '#E83B3B'
+      degreeBgColor = '#FFF4F4'
     }
     return (
       <View >
@@ -54,9 +57,6 @@ const HourMyInit = ({ navigation, route }) => {
             </View>
               </View> 
             }
-
-            
-            
           }) : ''
         }
         </View>
