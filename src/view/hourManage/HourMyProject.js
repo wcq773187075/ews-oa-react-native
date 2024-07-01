@@ -12,69 +12,56 @@ import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {oaDeptTreeComboByTitle} from '../../request/api/selectPersonnelCommon';
 import SearchInput from '../component/SearchInput';
+import {getMyContract,deleteMyContract} from '../../request/api/workHour';
+import Toast, {useToast} from 'react-native-toast-hybrid';
 
-function BottomButton(props) {
-  return (
-    <SafeAreaView edges={['bottom']} style={styleSubmitButton.container}>
-      <View style={styleSubmitButton.containerEdit}>
-      <Text>共4个项目</Text>
-      <TouchableOpacity
-        style={styleSubmitButton.buttonEdit}
-        onPress={() => {
-          props.toSubmit();
-        }}>
-        <Text style={styleSubmitButton.buttonText}>编辑</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styleSubmitButton.buttonEdit}
-        onPress={() => {
-          props.toSubmit();
-        }}>
-        <Text style={styleSubmitButton.buttonText}>添加</Text>
-      </TouchableOpacity>
-      </View>
-      
-    </SafeAreaView>
-  );
-}
 
-function BottomButtonShow(props) {
-  return (
-    <SafeAreaView edges={['bottom']} style={styleSubmitButton.container}>
-      <TouchableOpacity
-        style={styleSubmitButton.button}
-        onPress={() => {
-          props.toSubmit();
-        }}>
-        <Text style={styleSubmitButton.buttonText}>完成</Text>
-      </TouchableOpacity>
-    </SafeAreaView>
-  );
-}
+
+
 
 export default function HourMyProject({navigation, route}) {
+
+  const toast = useToast();
+
   const [name, setName] = useState('');
 
   // 输入框查询
   const getListByName = async name => {
-    // let res = await oaDeptTreeComboByTitle(name)
-    // if (res.data.success) {
-    //   setCallData(res.data.data)
-    // } else {
-    //   Alert.alert('提示', res.data.msg)
-    // }
+    let params = {
+      page:1,
+      size:999,
+      query: [
+        {
+           fieldName: 'contractName',
+           value: name,
+           operator: 'LIKE',
+         },
+         {
+           fieldName: 'contractCode',
+           value: name,
+           operator: 'LIKE',
+         },
+       ],
+    }
+    let res = await getMyContract(params)
+    if (res.data.success) {
+      console.log(JSON.stringify(res.data.data.result));
+      setCallData(res.data.data.result)
+    } else {
+      Alert.alert('提示', res.data.msg)
+    }
   };
 
   useEffect(() => {
     getListByName(name);
   }, [name]);
 
-  const [callData, setCallData] = useState([{id: 1},{id: 2},{id: 3}]);
+  const [callData, setCallData] = useState([]);
 
   // 返回到哪个页面
   const [pageTo, setPageTo] = useState('');
   // 页面有两个状态，展示和编辑 show  edit
-  const [pageState, setPageState] = useState('edit');
+  const [pageState, setPageState] = useState('show');
  
 
   // 初始化页面
@@ -103,6 +90,85 @@ export default function HourMyProject({navigation, route}) {
     navigation.replace('HourMyProjectAdd', {});
   }
 
+  // 点击编辑
+  const handleEdit = ()=>{
+    setPageState('edit')
+  }
+
+  // 点击删除
+  const [deleteDatas,setDeleteDatas]=useState([])
+
+  const handleSetDeletes = (item)=>{
+    setCallData(pre=>{
+      return pre.filter(itemC=>{
+        return itemC.id != item.id
+      })
+    })
+    setDeleteDatas(pre=>{
+      return [...pre,{...item}]
+    })
+  }
+  
+  const handleSubmit = async()=>{
+    console.log(deleteDatas);
+    if(!deleteDatas.length){
+      setPageState('show')
+      return 
+    }
+    let params = deleteDatas.map(item=>{
+      return item.id
+    })
+
+    toast.loading('提交中');
+      const res = await deleteMyContract(params);
+      toast.hide();
+      if (res.data.success) {
+        Toast.info('操作成功');
+        setPageState('show')
+        getListByName(name)
+      } else {
+        Toast.error(res.data.msg);
+      }
+  }
+
+  function BottomButtonShow(props) {
+    return (
+      <SafeAreaView edges={['bottom']} style={styleSubmitButton.container}>
+        <TouchableOpacity
+          style={styleSubmitButton.button}
+          onPress={() => {
+            handleSubmit()
+          }}>
+          <Text style={styleSubmitButton.buttonText}>完成</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+  
+  function BottomButton(props) {
+    return (
+      <SafeAreaView edges={['bottom']} style={styleSubmitButton.container}>
+        <View style={styleSubmitButton.containerEdit}>
+        <Text>共{callData.length}个项目</Text>
+        <TouchableOpacity
+          style={styleSubmitButton.buttonEdit}
+          onPress={() => {
+            handleEdit()
+          }}>
+          <Text style={styleSubmitButton.buttonText}>编辑</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styleSubmitButton.buttonEdit}
+          onPress={() => {
+            handleTouchItem()
+          }}>
+          <Text style={styleSubmitButton.buttonText}>添加</Text>
+        </TouchableOpacity>
+        </View>
+        
+      </SafeAreaView>
+    );
+  }
   return (
     <SafeAreaView edges={['bottom']} style={{flex: 1}}>
       <SearchInput
@@ -122,16 +188,17 @@ export default function HourMyProject({navigation, route}) {
                   <View style={{display:'flex',flexDirection:'row'}}>
                     <View style={{paddingTop:6}}>
                       {/* 如果是编辑，则展示删除图标 */}
-                      {pageState=='edit'?(<View style={{width:18,height:18,borderRadius:9,backgroundColor:'#FF5C5C',marginRight:8}}><Text style={{textAlign:'center',color:'white',lineHeight:16}}>-</Text></View>):null}
+                      {pageState=='edit'?(<TouchableOpacity onPress={()=>{
+                        handleSetDeletes(item)
+                      }}  style={{width:18,height:18,borderRadius:9,backgroundColor:'#FF5C5C',marginRight:8}}><Text style={{textAlign:'center',color:'white',lineHeight:16}}>-</Text></TouchableOpacity>):null}
                       
                     </View>
-                    <TouchableOpacity onPress={()=>{handleTouchItem()}} style={{flex:1}}>
+                    <TouchableOpacity onPress={()=>{}} style={{flex:1}}>
                     <Text style={{fontSize: 15, color: '#101010',lineHeight:30}} numberOfLines={1} ellipsizeMode="tail">
-                      东营市胜利第一初级中学智慧校园总和服务平台
-                      东营市胜利第一初级中学智慧校园总和服务平台
+                      {item.contractName}
                     </Text>
                     <Text style={{fontSize: 14, color: '#7B7B7B',lineHeight:28}}>
-                      ews-sd001
+                    {item.contractCode != 'null' ? item.contractCode : '---'}
                     </Text>
                     </TouchableOpacity>
                   
@@ -141,6 +208,7 @@ export default function HourMyProject({navigation, route}) {
               );
             })
           : ''}
+          <View style={{height:100}}></View>
       </ScrollView>
       {pageState=='edit'?<BottomButtonShow/>:<BottomButton
         toSubmit={() => {

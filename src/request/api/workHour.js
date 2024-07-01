@@ -2,7 +2,9 @@
 import {apiUpLoad,apiGet,apiPost} from '../../request/http';
 const Api =  {
     AllContract : 'oa/workhour/project/contracts',
-    AddProject:'oa/workhour/project/batch/add'
+    MyContract : 'oa/workhour/project/list',
+    AddProject:'oa/workhour/project/batch/add',
+    DeleteProject:'oa/workhour/project/delete'
 }
 
 
@@ -12,6 +14,20 @@ const Api =  {
  */
 export function getAllContract(params){
     return apiPost(Api.AllContract,params)
+}
+
+/**
+ * @description 获取我的合同
+ */
+export function getMyContract(params){
+    return apiPost(Api.MyContract,params)
+}
+
+/**
+ * @description 删除我的合同
+ */
+export function deleteMyContract(params){
+    return apiPost(Api.DeleteProject,params)
 }
 
 /**
