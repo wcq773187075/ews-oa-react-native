@@ -144,7 +144,8 @@ export default Api = {
         jobDutyAdd:apiPre+'job/duty/sign'
     },
     hour:{
-        myInitList:apiPre+'workhour/job/unit/list'
+        myInitList:apiPre+'workhour/job/unit/list',
+        dict: apiPre+'workhour/job/unit/status/combo'
     },
     // 资产
     asset:{

@@ -1,5 +1,5 @@
 // 物品管理
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View,Dimensions } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native'
@@ -10,6 +10,8 @@ import SpliteLine from '../../component/SpliteLine'
 
 import PickerItem from '../../component/PickerItem'
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict'
+import { apiGet } from '../../../request/http'
+import OaPicker from '../../component/OaPicker'
 
 const HourMyInit = ({ navigation, route }) => {
   const Item = ({ title }) => {
@@ -64,29 +66,31 @@ const HourMyInit = ({ navigation, route }) => {
     );
   }
 
-  const [dictList, setDictList] = useState([]);
+  const [statusList, setStatusList] = useState([]);
+  const [week, setWeek] = useState([])
+  const [auditorName, setAuditorName] = useState('')
   const [param, setParam] = useState({
     page: 1,
     size: 10,
     query: [
       {
         "operator": "LIKE",
-        "fieldName": "hourName",
+        "fieldName": "title",
         "value": null
       },
       {
         "operator": "LIKE",
-        "fieldName": "hourType",
+        "fieldName": "status",
+        "value": null
+      },
+      {
+        "operator": "BT",
+        "fieldName": "workDate",
         "value": null
       },
       {
         "operator": "EQ",
-        "fieldName": "weekTime",
-        "value": null
-      },
-      {
-        "operator": "EQ",
-        "fieldName": "spr",
+        "fieldName": "auditorName",
         "value": null
       },
     ],
@@ -104,22 +108,22 @@ const HourMyInit = ({ navigation, route }) => {
     query: [
       {
         "operator": "LIKE",
-        "fieldName": "hourName",
+        "fieldName": "title",
         "value": null
       },
       {
         "operator": "LIKE",
-        "fieldName": "hourType",
+        "fieldName": "status",
+        "value": null
+      },
+      {
+        "operator": "BT",
+        "fieldName": "workDate",
         "value": null
       },
       {
         "operator": "EQ",
-        "fieldName": "weekTime",
-        "value": null
-      },
-      {
-        "operator": "EQ",
-        "fieldName": "spr",
+        "fieldName": "auditorName",
         "value": null
       },
     ],
@@ -133,13 +137,31 @@ const HourMyInit = ({ navigation, route }) => {
   })
 
   const getDict = async () => {
-    const dicts = await getDictValueList(["goodsType", "isSafeType"])
-    // console.log(dicts)
-    setDictList(dicts);
+    res=await apiGet(Api.hour.dict);
+    res.data.data.map(re =>{
+      re.visible = true;
+    })
+    setStatusList(res.data.data);
+    const lastSevenDays = sevenDays();
+    setWeek(lastSevenDays);
   }
   useEffect(() => {
     getDict();
   }, [])
+
+  useEffect(() => {
+    if (route.params&&route.params.from&&route.params.from == 'SelectPersonnelCommon') {
+      let data = [...route.params.data.userList]
+      if(data[0]) {
+        setAuditorName(data[0].title)
+        let query = [...param.query]
+        query[3].value = data[0].title;
+        let params = { ...param, query: [...query] }
+        setParam(params)
+        paramsRef.current = params;
+      }
+    }
+  }, [route.params])
 
   useFocusEffect(
     React.useCallback(() => {
@@ -164,7 +186,29 @@ const HourMyInit = ({ navigation, route }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-  
+  const sevenDays =  () =>{
+    // 获取当前日期
+    const today = new Date();
+    // 获取最近7天的日期
+    const recentDates = [];
+    for(let i = 0; i < 7; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+      recentDates.push(date);
+    }
+    const sevenDays = [];
+    // 将日期转换为字符串格式
+    const recentDatesStr = recentDates.map(date => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const sevenObj = {};
+      sevenObj.name=`${year}-${month}-${day}`;
+      sevenObj.value =`${year}-${month}-${day}`;
+      sevenDays.push(sevenObj);
+    });
+    return sevenDays;
+  }
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
@@ -180,32 +224,32 @@ const HourMyInit = ({ navigation, route }) => {
           }}
         >
         </SearchInput>
-        {/* <Text>{JSON.stringify(selectData)}</Text> */}
 
         <View style={[styles.pickers]}>
-          {/* setExample({ ...example, instanceStatus: text }); */}
-          {/* setExample((old)=>{ old.instanceStatus=text;return old}); */}
-          <PickerItem list={dictWithLabel(dictList['goodsType'])} label='所有状态' content={param.query[1].value} fontSize={14} placeholder='所有状态' onChangeText={text => {
+          <PickerItem list={dictWithLabel(statusList)} label='所有状态' content={param.query[1].value} fontSize={14} placeholder='所有状态' onChangeText={text => {
             let query = [...param.query]
             query[1].value = text
             let params = { ...param, query: [...query] }
             setParam(params)
             paramsRef.current = params;
           }}></PickerItem>
-          <PickerItem list={dictWithLabel(dictList['goodsType'])} label='一周内' content={param.query[2].value} fontSize={14} placeholder='一周内' onChangeText={text => {
+          <PickerItem list={dictWithLabel(week)} label='一周内' content={param.query[2].value} fontSize={14} placeholder='一周内' onChangeText={text => {
             let query = [...param.query]
-            query[2].value = text
+            query[2].value = text+' 00:00:00~'+text+' 23:59:59';
             let params = { ...param, query: [...query] }
             setParam(params)
             paramsRef.current = params;
           }}></PickerItem>
-          <PickerItem list={dictWithLabel(dictList['isSafeType'])} label='审批人' content={param.query[3].value} fontSize={14} placeholder='审批人' onChangeText={text => {
-            let query = [...param.query]
-            query[3].value = text
-            let params = { ...param, query: [...query] }
-            setParam(params)
-            paramsRef.current = params;
-          }}></PickerItem>
+          <View style={{display: 'flex',flex:1, width: Dimensions.get('window').width / 3,}}>
+            <TouchableOpacity style={{paddingVertical: 10}} onPress={() => {
+                  navigation.navigate('SelectPersonnelCommon', {from: 'HourMyInit',})}}>
+                <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
+                    {!auditorName&&<Text style={{ color: '#ccc', fontSize: 16, textAlign: 'right' }} >审批人</Text>}
+                    {auditorName&&<Text style={{ color: '#101010', fontSize: 16, textAlign: 'right' }} >{auditorName}</Text>}
+                    <Text style={{ fontFamily: "iconfont", color: '#999', fontSize: 17 }}>&#xe669;</Text>
+                </View>
+            </TouchableOpacity>
+          </View>
         </View>
 
         <MyListView

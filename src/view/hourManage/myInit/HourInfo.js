@@ -15,12 +15,15 @@ const HouseInfo = ({navigation,route})=>{
     let degreeBgColor="";
     let degreeColor="";
     if (hourInfo.statusName === '待审批') {
-      degreeColor = '#007EFF'
-      degreeBgColor = '#E4F1FF'
-    } else {
-      degreeColor = '#06B02B'
-      degreeBgColor = '#EEFFF2'
-    }
+        degreeColor = '#007EFF'
+        degreeBgColor = '#E4F1FF'
+      } else if(hourInfo.statusName === '已拒绝'){
+        degreeColor = '#06B02B'
+        degreeBgColor = '#EEFFF2'
+      } else{
+        degreeColor = '#E83B3B'
+        degreeBgColor = '#FFF4F4'
+      }
     return (
         <SafeAreaView edges={['bottom']}  style={{ flex: 1 }}>
         <ScrollView style={{flex:1,marginBottom:10}}>
@@ -71,7 +74,7 @@ const HouseInfo = ({navigation,route})=>{
         </View>
     </ScrollView>
     <View>
-        {   (hourInfo.statusName=='待审批'||info.statusName=='已拒绝')&&<View  style={styles.controlBox}>
+        {   (hourInfo.statusName=='待审批'||hourInfo.statusName=='驳回')&&<View  style={styles.controlBox}>
             <TouchableOpacity style={{backgroundColor:'#007EFF',width:140,height:40,borderRadius:4,marginLeft:20}} onPress={() => { toSubmit() }}>
                 <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>修改</Text></TouchableOpacity>
             <TouchableOpacity style={{backgroundColor:'white',width:140,height:40,borderColor:'#BBBBBB',borderWidth:1,borderRadius:4,marginRight:20}} 
@@ -80,8 +83,8 @@ const HouseInfo = ({navigation,route})=>{
         }
         {
             (hourInfo.statusName=='已通过')&&<View  style={styles.controlBox}>
-            <TouchableOpacity style={{backgroundColor:'#007EFF',width:140,height:40,borderRadius:4,marginLeft:20}} onPress={() => { callBack(); }}>
-                <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>修改</Text></TouchableOpacity>
+            <TouchableOpacity style={{backgroundColor:'#007EFF',width:250,height:40,borderRadius:4}} onPress={() => { callBack(); }}>
+                <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>返回</Text></TouchableOpacity>
             </View>
         }
   </View>
