@@ -74,7 +74,7 @@ export default function HourMyProject({navigation, route}) {
   // 返回到哪个页面
   const [pageTo, setPageTo] = useState('');
   // 页面有两个状态，展示和编辑 show  edit
-  const [pageState, setPageState] = useState('show');
+  const [pageState, setPageState] = useState('edit');
  
 
   // 初始化页面
@@ -99,6 +99,10 @@ export default function HourMyProject({navigation, route}) {
     });
   };
 
+  const handleTouchItem =()=>{
+    navigation.replace('HourMyProjectAdd', {});
+  }
+
   return (
     <SafeAreaView edges={['bottom']} style={{flex: 1}}>
       <SearchInput
@@ -121,7 +125,7 @@ export default function HourMyProject({navigation, route}) {
                       {pageState=='edit'?(<View style={{width:18,height:18,borderRadius:9,backgroundColor:'#FF5C5C',marginRight:8}}><Text style={{textAlign:'center',color:'white',lineHeight:16}}>-</Text></View>):null}
                       
                     </View>
-                    <TouchableOpacity style={{flex:1}}>
+                    <TouchableOpacity onPress={()=>{handleTouchItem()}} style={{flex:1}}>
                     <Text style={{fontSize: 15, color: '#101010',lineHeight:30}} numberOfLines={1} ellipsizeMode="tail">
                       东营市胜利第一初级中学智慧校园总和服务平台
                       东营市胜利第一初级中学智慧校园总和服务平台
@@ -138,7 +142,7 @@ export default function HourMyProject({navigation, route}) {
             })
           : ''}
       </ScrollView>
-      {pageState=='show'?<BottomButtonShow/>:<BottomButton
+      {pageState=='edit'?<BottomButtonShow/>:<BottomButton
         toSubmit={() => {
           toSubmit();
         }}
