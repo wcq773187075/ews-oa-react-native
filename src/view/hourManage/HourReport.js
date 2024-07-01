@@ -6,92 +6,409 @@ import {
   TouchableOpacity,
   Dimensions,
   Alert,
+  FlatList,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import FormSelectItem from '../component/formDesigner/components/FormSelectItem';
 import SpliteLine from '../component/SpliteLine';
+import DatePicker from 'react-native-date-picker';
+import Modal from 'react-native-modal';
+import {format} from 'date-fns';
+import {getMyContract} from '../../request/api/workHour';
+import { useNavigation } from '@react-navigation/native';
+
+const {width, height} = Dimensions.get('window');
 
 export default function ConsumptionDetails({navigation, route}) {
   const [formData, setTheFormData] = useState({title: ''});
+  const [formList, setFormList] = useState([{id:Math.random()}]);
   const [pageState, setPageState] = useState('add'); //add edit
 
-  const ReportItem = ()=>{
-    return <View>
-             <View style={[styles.label]}>
-            <View style={{marginRight: 30, flexDirection: 'row'}}>
-              <Text style={styles.lableFont}>关联项目</Text>
-              <Text style={{color: 'red', width: 8}}>{'*'}</Text>
-            </View>
-            <TouchableOpacity style={styles.picker} onPress={() => {}}>
+  const [myProjects, setMyProjects] = useState([]);
+
+  const ReportItem = ({handleDelete = () => {}, item}) => {
+    const [form, setForm] = useState({
+      startTime: '',
+      endTime: '',
+    });
+    const [seletType, setSeletType] = useState(null); //当前正在给哪个时间选择（startTime，endTime）
+    const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
+    const [selectedDate, setSelectedDate] = useState(new Date());
+    const hideDatePicker = () => {
+      setIsDatePickerVisible(false);
+    };
+    const confirm = () => {
+      setIsDatePickerVisible(false);
+    };
+    const onDateChange = newDate => {
+      setSelectedDate(newDate);
+
+      if (seletType == 'startTime') {
+        setForm(pre => {
+          return {
+            ...pre,
+            startTime: format(newDate, 'HH:mm'),
+          };
+        });
+      } else {
+        setForm(pre => {
+          return {
+            ...pre,
+            endTime: format(newDate, 'HH:mm'),
+          };
+        });
+      }
+    };
+
+    const handleStartTime = newDate => {
+      setSeletType('startTime');
+      setIsDatePickerVisible(true);
+    };
+
+    const handleEndTime = newDate => {
+      setSeletType('endTime');
+      setIsDatePickerVisible(true);
+    };
+    // 选择关联项目
+    const [pickerShow, setPickerShow] = useState(false);
+    const handleSelectProject = () => {
+      setPickerShow(true);
+    };
+    const renderItemPicker = ({item, index}) => (
+      <TouchableOpacity
+        onPress={() => {
+          setPickerShow(false);
+        }}>
+        <View
+          style={{
+            justifyContent: 'center',
+            alignItems: 'left',
+            paddingLeft: 10,
+            borderBottomWidth:
+              myProjects.length > 0 && index == myProjects.length - 1 ? 0 : 1,
+            marginHorizontal: 20,
+            borderBottomColor: '#EAEAEA',
+          }}>
+          <Text style={{fontSize: 16, paddingVertical: 15, color: '#101010'}}>
+            {item.contractName}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    );
+
+    return (
+      <View>
+        <View style={[styles.label]}>
+          <View style={{marginRight: 30, flexDirection: 'row'}}>
+            <Text style={styles.lableFont}>关联项目</Text>
+            <Text style={{color: 'red', width: 8}}>{'*'}</Text>
+          </View>
+          <View style={styles.picker} onPress={() => {}}>
+            <Text
+              style={{
+                padding: Platform.OS == 'ios' ? 15 : 10,
+                paddingLeft: 56,
+                flex: 1,
+                fontSize: 16,
+                color: '#ccc',
+              }}></Text>
+            <TouchableOpacity
+              onPress={() => {
+                handleDelete(item);
+              }}
+              style={{
+                width: 18,
+                height: 18,
+                borderRadius: 9,
+                backgroundColor: 'white',
+                marginRight: 8,
+                borderWidth: 1,
+                borderColor: '#FF5C5C',
+              }}>
               <Text
-                style={{
-                  padding: Platform.OS == 'ios' ? 15 : 10,
-                  paddingLeft: 56,
-                  flex: 1,
-                  fontSize: 16,
-                  color: '#ccc',
-                }}></Text>
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  color: '#999999',
-                  fontSize: 20,
-                  marginRight: 10,
-                }}>
-                {'\ue6ea'}
+                style={{textAlign: 'center', color: '#FF5C5C', lineHeight: 16}}>
+                -
               </Text>
             </TouchableOpacity>
           </View>
-          <TouchableOpacity style={styles.addButtonView}>
-            <Text style={styles.addButton}>+ 点击选择所属项目</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.addButtonView}
+          onPress={() => {
+            handleSelectProject();
+          }}>
+          <Text style={styles.addButton}>+ 点击选择所属项目</Text>
+        </TouchableOpacity>
+        <SpliteLine style={styles.line}></SpliteLine>
+        {/* 工作时长 */}
+        <View style={[styles.label]}>
+          <View style={{marginRight: 30, flexDirection: 'row'}}>
+            <Text style={styles.lableFont}>工作时长</Text>
+            <Text style={{color: 'red', width: 8}}>{'*'}</Text>
+          </View>
+          <View style={styles.picker} onPress={() => {}}>
+            <View
+              style={{
+                flex: 1,
+                flexDirection: 'row',
+              }}>
+              <TouchableOpacity
+                style={{flex: 1}}
+                onPress={() => {
+                  handleStartTime();
+                }}>
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: form.startTime ? '#101010' : '#ccc',
+                  }}>
+                  {form.startTime ? form.startTime : '请选择'}
+                </Text>
+              </TouchableOpacity>
+
+              <Text style={{flex: 1}}>到</Text>
+              <TouchableOpacity
+                style={{flex: 1}}
+                onPress={() => {
+                  handleEndTime();
+                }}>
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: form.endTime ? '#101010' : '#ccc',
+                  }}>
+                  {form.endTime ? form.endTime : '请选择'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+        {/* 工作内容 */}
+        <FormSelectItem
+          itemData={{}}
+          data={formData['title']}
+          disabled={false}
+          hasMultiple={false}
+          items={[]}
+          label={'工作内容'}
+          placeholder={'请输入详细的工作内容'}
+          rightLabel={''}
+          type={'TextArea'}
+          require={true}
+          spliteLine={true}
+          onChangeText={text => {
+            setTheFormData({...formData, ['title']: text});
+          }}
+        />
+        {/* 使用Modal包裹日期选择器 */}
+        <Modal
+          isVisible={isDatePickerVisible}
+          onBackdropPress={() => {}}
+          style={{margin: 0}}>
+          <View
+            style={{
+              backgroundColor: '#fff',
+              padding: 0,
+              position: 'absolute',
+              bottom: 0,
+              right: 0,
+              left: 0,
+            }}>
+            <View
+              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              <TouchableOpacity onPress={hideDatePicker} style={{padding: 15}}>
+                <Text style={{color: '#999', fontSize: 15}}>取消</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={confirm} style={{padding: 15}}>
+                <Text style={{color: '#007EFF', fontSize: 15}}>确定</Text>
+              </TouchableOpacity>
+            </View>
+            <DatePicker
+              style={{
+                height: 260,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              mode={'time'}
+              date={selectedDate}
+              locale="zh-CN"
+              androidVariant="nativeAndroid"
+              theme="light"
+              is24hourSource="device"
+              onDateChange={onDateChange}
+            />
+          </View>
+        </Modal>
+
+        {/* 所属项目选择 */}
+        <Modal
+          animationType="none"
+          transparent={true}
+          visible={pickerShow}
+          onRequestClose={() => {
+            setPickerShow(!pickerShow);
+          }}>
+          <TouchableOpacity
+            onPress={() => {
+              setPickerShow(false);
+            }}>
+            <View
+              style={{width, height, position: 'relative', marginLeft: -20}}>
+              <View
+                style={{
+                  position: 'absolute',
+                  width,
+                  height,
+                  backgroundColor: 'rgba(0,0,0,.5)',
+                }}
+              />
+              <View style={[pickerStyles.centeredView]}>
+                <View style={pickerStyles.modalView}>
+                  <View
+                    style={{
+                      borderBottomWidth: 1,
+                      borderBottomColor: '#EAEAEA',
+                    }}>
+                    <TouchableOpacity
+                      style={{
+                        paddingTop: 20,
+                        paddingLeft: 30,
+                        borderTopLeftRadius: 15,
+                        borderTopRightRadius: 15,
+                      }}
+                      onPress={() => {
+                        setPickerShow(false);
+                      }}>
+                      <Text
+                        style={{fontSize: 18, marginBottom: 10, color: '#ccc'}}>
+                        请选择
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                  <FlatList
+                    data={myProjects}
+                    keyExtractor={item => item.id}
+                    renderItem={renderItemPicker}
+                  />
+                </View>
+              </View>
+            </View>
           </TouchableOpacity>
-          <SpliteLine style={styles.line}></SpliteLine>
-          {/* 工作时长 */}
-          <View style={[styles.label]}>
-            <View style={{marginRight: 30, flexDirection: 'row'}}>
-              <Text style={styles.lableFont}>工作时长</Text>
-              <Text style={{color: 'red', width: 8}}>{'*'}</Text>
-            </View>
-            <TouchableOpacity style={styles.picker} onPress={() => {}}>
-              <Text
-                style={{
-                  padding: Platform.OS == 'ios' ? 15 : 10,
-                  paddingLeft: 56,
-                  flex: 1,
-                  fontSize: 16,
-                  color: '#ccc',
-                }}></Text>
-              <Text
-                style={{
-                  fontFamily: 'iconfont',
-                  color: '#999999',
-                  fontSize: 20,
-                  marginRight: 10,
-                }}>
-                {'\ue6ea'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-          {/* 工作内容 */}
-          <FormSelectItem
-            itemData={{}}
-            data={formData['title']}
-            disabled={false}
-            hasMultiple={false}
-            items={[]}
-            label={'工作内容'}
-            placeholder={'请输入'}
-            rightLabel={''}
-            type={'TextArea'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setTheFormData({...formData, ['title']: text});
-            }}
-          />
-    </View>
+        </Modal>
+      </View>
+    );
+  };
+
+  // 新增工时
+  const addNewHour = () => {
+    setFormList(pre => {
+      return [...pre, {id: Math.random()}];
+    });
+  };
+
+  // 删除工时
+  const handleDeleteHour = (item)=>{
+    if(formList.length==1){
+      return
+    }
+    setFormList(pre => {
+      return pre.filter(itemC=>{
+        return itemC.id != item.id
+      })
+    });
   }
+
+  // 获取我的项目
+  const getMyProjects = async () => {
+    let params = {
+      page: 1,
+      size: 999,
+    };
+    let res = await getMyContract(params);
+    if (res.data.success) {
+      setMyProjects(res.data.data.result);
+    } else {
+      Alert.alert('提示', res.data.msg);
+    }
+  };
+
+  const init = async () => {
+    getMyProjects();
+  };
+
+
+  // 审批人
+  
+function AddButton(props) {
+  const navigation = useNavigation();
+  const toSelectPersonnel = () => {
+    // props.handleAddUser(props.nodeKey)
+    navigation.navigate('SelectPersonnelCommon', {
+      from: props.from,
+    });
+  }
+  return (
+    <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => { toSelectPersonnel() }}>
+      {/* <Icon source="plus" color="#0079F6" size={20} /> */}
+      <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
+    </TouchableOpacity>
+  );
+}
+
+
+function PeopleItem(props) {
+  const { processDefRecord } = props
+
+
+  return (
+    <View style={stylesPeopleItem.container}>
+      <View style={stylesPeopleItem.icon}>
+        {
+          props.avatar ? (<Image source={{ uri: props.avatar }} style={{ width: 24, height: 24, borderRadius: 3 }} />) : (
+            <Text style={stylesPeopleItem.iconContent}>{props.name.substring(0, 1)}</Text>
+          )
+        }
+      </View>
+      <Text
+        style={stylesPeopleItem.name}
+        numberOfLines={1}
+        ellipsizeMode="tail">
+        {props.name}
+      </Text>
+      
+      {/* 关闭按钮 */}
+      <TouchableOpacity style={stylesPeopleItem.close} onPress={() => props.handleDeleteUser(props.nodeKey, props.id)}>
+        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center',padding:5 }} >{'\ue678'}</Text>
+
+      </TouchableOpacity>
+
+    </View>
+  );
+}
+  const ApprovalPerson = ()=>{
+    return (<View style={{backgroundColor:'white',paddingLeft:16,paddingTop:16}}>
+      <View style={stylesApprovalProcess.processItem} >
+              {/* 顶部 */}
+              <View style={stylesApprovalProcess.itemTop}>
+                <Text style={stylesApprovalProcess.itemTopIcon}>
+                  {'\ue72d'}
+                </Text>
+                <Text style={stylesApprovalProcess.itemTopName}>审批人<Text style={{color: 'red', width: 8}}>{'*'}</Text></Text>
+
+              </View>
+              {/* 底部 */}
+              <View style={[stylesApprovalProcess.itemButtom, { borderLeftWidth: 0}]}>
+              <PeopleItem key={1} handleDeleteUser={()=>{}} processDefRecord={{}} name={'张三'} avatar={null} nodeKey={null} id={48}  />
+              <AddButton from={{}} nodeKey={9} handleAddUser={() => {  }} />
+              </View>
+            </View>
+    </View>)
+  }
+
+  useEffect(() => {
+    init();
+  }, []);
 
   return (
     <View style={{flex: 1}}>
@@ -117,11 +434,57 @@ export default function ConsumptionDetails({navigation, route}) {
             注：默认扣除午休时间，如中午加班，请自行后延时间。
           </Text>
 
-          <ReportItem/>
+          {formList.length ? (
+            <View>
+              {formList.map((item, index) => {
+                return (
+                  <View key={index} style={{marginVertical: 10}}>
+                    <ReportItem item={item} handleDelete={handleDeleteHour} />
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
+        </View>
 
-   
+        {/* 审批人 */}
+          <ApprovalPerson/>
+        {/* 添加新项目 */}
+        <View
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+            marginTop: 20,
+          }}>
+          <TouchableOpacity
+            onPress={() => {
+              addNewHour();
+            }}
+            style={{
+              width: 48,
+              height: 48,
+              backgroundColor: '#007EFF',
+              borderRadius: 24,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: 20,
+              marginBottom: 20,
+            }}>
+            <Text
+              style={{
+                fontSize: 38,
+                color: 'white',
+                textAlign: 'center',
+                alignItems: 'center',
+                marginTop: -4,
+              }}>
+              +
+            </Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
+
       {/* 提交按钮 */}
       <SafeAreaView style={{backgroundColor: 'white'}} edges={['bottom']}>
         {pageState == 'add' ? (
@@ -286,5 +649,166 @@ const styleSubmitButton = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     fontSize: 16,
+  },
+});
+const pickerStyles = StyleSheet.create({
+  centeredView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalView: {
+    width: width * 0.8,
+    minHeight: height * 0.15,
+    maxHeight: height * 0.8,
+    margin: 1,
+    backgroundColor: 'white',
+    borderRadius: 15,
+    paddingTop: 0,
+    paddingBottom: 20,
+    //   alignItems: 'flex-start',
+    //   shadowColor: "#000",
+    //   shadowOffset: {
+    //     width: 0,
+    //     height: 2
+    //   },
+    //   shadowOpacity: 0.25,
+    //   shadowRadius: 3.84,
+    //   elevation: 5
+  },
+});
+const stylesApprovalProcess = StyleSheet.create({
+  container: {
+    backgroundColor: 'white',
+    paddingLeft: 20,
+    paddingRight: 20,
+    paddingTop: 20,
+    paddingBottom: 20,
+  },
+  processTitle: {
+    color: '#101010',
+    fontSize: 16,
+  },
+  processDesc: {
+    color: '#999999',
+    fontSize: 14,
+  },
+  processContain: {
+    marginTop: 20,
+  },
+  processItem: {},
+  itemTop: {
+    height: 20,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  itemTopIcon: {
+    width: 16,
+    height: 16,
+    backgroundColor: '#cccccc',
+    borderRadius: 8,
+    fontFamily: 'iconfont',
+    lineHeight: 16,
+    color: 'white',
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  itemTopName: {
+    color: '#101010',
+    fontSize: 14,
+    marginLeft: 10,
+  },
+  itemTopApprove: {
+    fontSize: 12,
+
+    borderWidth: 1,
+    borderColor: '#0079f6',
+    color: '#0079f6',
+    marginLeft: 10,
+    textAlign: 'center',
+    borderRadius: 3,
+    paddingLeft: 2,
+    paddingRight: 2,
+    height: 20,
+    lineHeight: 20,
+  },
+  itemButtom: {
+    paddingTop: 10,
+    marginLeft: 8,
+    minHeight: 60,
+    borderLeftColor: '#EDEEF0',
+    borderLeftWidth: 1,
+    display: 'flex',
+    flexDirection: 'row',
+    paddingLeft: 12,
+    flexWrap: 'wrap',
+  },
+});
+const stylesAddButton = StyleSheet.create({
+  container: {
+    height: 34,
+    lineHeight: 34,
+    width: 34,
+    backgroundColor: '#dfefff',
+    marginTop: 6,
+    marginLeft: 6,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center'
+  },
+});
+
+const stylesPeopleItem = StyleSheet.create({
+  container: {
+    maxWidth: 200,
+    backgroundColor: '#f0f0f0',
+    height: 34,
+    lineHeight: 34,
+    marginTop: 6,
+    marginLeft: 6,
+    padding: 2,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden'
+  },
+  icon: {
+    marginLeft: 4,
+    height: 24,
+    lineHeight: 24,
+    width: 24,
+    backgroundColor: '#0079f6',
+    borderRadius: 3,
+    flexShrink: 0,
+  },
+  iconContent: {
+    fontFamily: 'iconfont',
+    height: 24,
+    lineHeight: 24,
+    color: 'white',
+    width: 24,
+    textAlign: 'center',
+  },
+  name: {
+    marginLeft: 10,
+    marginRight: 10,
+    color: '#101010',
+    height: 30,
+    lineHeight: 30,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    maxWidth: 120,
+  },
+  close: {
+    height: 30,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+
   },
 });
