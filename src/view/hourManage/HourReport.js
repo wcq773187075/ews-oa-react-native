@@ -693,7 +693,7 @@ export default function HourReport({navigation, route}) {
               setTheFormData({...formData, ['workDate']: text});
             }}
           />
-          <Text style={{paddingHorizontal: 16, paddingVertical: 10}}>
+          <Text style={{paddingHorizontal: 16, paddingVertical: 10,fontSize:12}}>
             注：默认扣除午休时间，如中午加班，请自行后延时间。
           </Text>
 
