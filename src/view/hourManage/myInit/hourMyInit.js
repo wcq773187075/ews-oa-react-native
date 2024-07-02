@@ -181,6 +181,7 @@ const HourMyInit = ({ navigation, route }) => {
     <TouchableOpacity onPress={() => {
       navigation.navigate('HourInfo', {
         item: item,
+        type:'init'
       })
     }} >
       <Item title={item} />

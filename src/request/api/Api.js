@@ -145,7 +145,9 @@ export default Api = {
     },
     hour:{
         myInitList:apiPre+'workhour/job/unit/list',
-        dict: apiPre+'workhour/job/unit/status/combo'
+        dict: apiPre+'workhour/job/unit/status/combo',
+        pass:apiPre+'workhour/job/unit/audit?id=',
+        reject:apiPre+'workhour/job/unit/reject'
     },
     // 资产
     asset:{

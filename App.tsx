@@ -177,6 +177,7 @@ import AttendNoticeList from './src/view/RoutingLevelOne/tabViews/news/AttendNot
 import ClockInRule from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockInRule';
 //工时
 import HourMyInit from './src/view/hourManage/myInit/HourMyInit';
+import HourMyReceived from './src/view/hourManage/myReceived/HourMyReceived';
 import HourInfo from './src/view/hourManage/myInit/HourInfo';
 import HourReport from './src/view/hourManage/HourReport';
 import HourMyProjectAdd from './src/view/hourManage/HourMyProjectAdd';
@@ -1302,6 +1303,11 @@ function App() {
             name="HourInfo"
             component={HourInfo}
             options={{ title: '工时详情' }}
+          />
+          <Stack.Screen
+            name="HourMyReceived"
+            component={HourMyReceived}
+            options={{ title: '我收到的' }}
           />
           <Stack.Screen
             name="HourReport"

@@ -1,17 +1,127 @@
 import React, { useState,useEffect } from 'react'
-import {TouchableOpacity, View, Text, StyleSheet, ScrollView} from 'react-native';
+import {TouchableOpacity, View,Modal, Text, StyleSheet, ScrollView,KeyboardAvoidingView,TextInput,} from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { apiGet, apiPost } from '../../../request/http';
+import Api from '../../../request/api/Api';
+import { useToast } from 'react-native-toast-hybrid';
+import Button from '../../component/Button';
+import { getDictValueList } from '../../../request/api/dict';
+import { debounce } from '../../../utils';
+
+
 
 const HouseInfo = ({navigation,route})=>{
+    const toast = useToast();
+    const [modalRevokeVisible, setModalRevokeVisible] = useState(false);
+    const [revokeOpinion, setRevokeOpinion] = useState('');
+    const [modalPassVisible, setModalPassVisible] = useState(false);
+    const [modalCancelVisible, setModalCancelVisible] = useState(false);
+    const [dictList, setDictList] = useState([]);
+    const [cancelOpinion, setCancelOpinion] = useState('');
     const hourInfo = route.params.item;
+    const type = route.params.type;
     const totalQuantity = hourInfo.workHours.reduce((total, item) => {  
         return total + parseFloat(item.workTime);  
       }, 0); 
     hourInfo.totalTime = totalQuantity;
+    const MaskBox = () => {
+        return modalPassVisible || modalCancelVisible || modalRevokeVisible ? (
+          <View style={styles.mask}></View>
+        ) : (
+          ''
+        );
+      };
+    // 确认撤销
+    const toRevoke = async () => {
+    if (!revokeOpinion) {
+      toast.error('请输入意见');
+      return false;
+    }
+    if (revokeOpinion) {
+      hourInfo.rejectReason = revokeOpinion;
+      toast.loading('数据提交中');
+      apiPost(Api.hour.reject, hourInfo).then(res => {
+        toast.hide();
+        if (res.data.success) {
+          setModalRevokeVisible(false);
+
+          toast.info('操作成功');
+          navigation.navigate('HourMyReceived')
+        } else {
+          toast.error('操作失败')
+        }
+      });
+    }
+  };
+  
     const callBack = ()=>{
         navigation.goBack();
     }
+    useEffect(() => {
+        getDict();
+      }, []);
+    // 获取字典
+    const getDict = async () => {
+        const dicts = await getDictValueList([
+        'flowType',
+        'urgencyDegree',
+        'flowStatus',
+        'flowMultiType',
+        'flowTaskStatus',
+        'rejectComment',
+        'agreeComment',
+        'cancelComment',
+        'rejectComment',
+        ]);
+        // cancelComment暂不使用
+        setDictList(dicts);
+    };
+    const hourEdit = ()=>{
+        navigation.navigate('HourReport', {
+            hourId:hourInfo.id
+          })
+    }
+    const RevokeTextView = () => {
+        let listData = dictList['rejectComment'];
+        let optionListViews = listData
+          ? listData.map((item, index) => {
+              return (
+                <TouchableOpacity
+                  key={index}
+                  onPress={() => {
+                    addRevokeOption(item.name);
+                  }}>
+                  <Text style={styles.opinionItem}>{item.name}</Text>
+                </TouchableOpacity>
+              );
+            })
+          : '';
+        return optionListViews;
+      };
+    // 添加同意词汇
+    const addRevokeOption = item => {
+        let str = revokeOpinion + item;
+        setRevokeOpinion(str);
+    };
+    // 关闭弹窗
+    const closeModal = () => {
+        setModalPassVisible(false);
+        setModalCancelVisible(false);
+        setModalRevokeVisible(false);
+        setCancelOpinion('');
+    };
+    const hourPassed= async (id)=>{
+        await apiGet(Api.hour.pass+id).then((res) => {
+            if (res.data.success) {
+              toast.info("通过")
+              navigation.navigate('HourMyReceived')
+            } else {
+              toast.error(res.data.msg)
+            }
+          })
+    }
+    const debounceToRevoke = debounce(toRevoke, 500);
     let degreeBgColor="";
     let degreeColor="";
     if (hourInfo.statusName === '待审批') {
@@ -24,6 +134,7 @@ const HouseInfo = ({navigation,route})=>{
         degreeColor = '#E83B3B'
         degreeBgColor = '#FFF4F4'
       }
+    
     return (
         <SafeAreaView edges={['bottom']}  style={{ flex: 1 }}>
         <ScrollView style={{flex:1,marginBottom:10}}>
@@ -74,21 +185,96 @@ const HouseInfo = ({navigation,route})=>{
         </View>
     </ScrollView>
     <View>
-        {   (hourInfo.statusName=='待审批'||hourInfo.statusName=='驳回')&&<View  style={styles.controlBox}>
-            <TouchableOpacity style={{backgroundColor:'#007EFF',width:140,height:40,borderRadius:4,marginLeft:20}} onPress={() => { toSubmit() }}>
+        {   type=='init'&&(hourInfo.statusName=='待审批'||hourInfo.statusName=='驳回')&&<View  style={styles.controlBoxx}>
+            <TouchableOpacity style={{backgroundColor:'#007EFF',width:140,height:40,borderRadius:4,marginLeft:20}} onPress={() => { hourEdit() }}>
                 <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>修改</Text></TouchableOpacity>
             <TouchableOpacity style={{backgroundColor:'white',width:140,height:40,borderColor:'#BBBBBB',borderWidth:1,borderRadius:4,marginRight:20}} 
             onPress={() => { callBack(); }}>
                 <Text style={{color: '#999999',fontSize: 16,textAlign: 'center',paddingTop:8}}>返回</Text></TouchableOpacity></View>
         }
+        {   type=='receive'&&(hourInfo.statusName=='待审批')&&<View  style={styles.controlBoxx}>
+                <TouchableOpacity style={{backgroundColor:'white',width:140,height:40,borderColor:'#FF9900',borderWidth:1,borderRadius:4,marginLeft:20}} 
+                    onPress={() => {
+                        setModalPassVisible(false);
+                        setModalRevokeVisible(true);
+                        setModalCancelVisible(false);
+                      }}>
+                    <Text style={{color: '#FF9900',fontSize: 16,textAlign: 'center',paddingTop:8}}>驳回</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={{backgroundColor:'#007EFF',width:140,height:40,borderRadius:4,marginRight:20}} onPress={() => { hourPassed(hourInfo.id) }}>
+                    <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>通过</Text>
+                </TouchableOpacity>
+            </View>
+        }
         {
-            (hourInfo.statusName=='已通过')&&<View  style={styles.controlBox}>
+            type=='init'&&(hourInfo.statusName=='已通过')&&<View  style={styles.controlBoxx}>
+            <TouchableOpacity style={{backgroundColor:'#007EFF',width:250,height:40,borderRadius:4}} onPress={() => { callBack(); }}>
+                <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>返回</Text></TouchableOpacity>
+            </View>
+        }
+        {
+            type=='receive'&&(hourInfo.statusName=='已通过'||hourInfo.statusName=='驳回')&&<View  style={styles.controlBoxx}>
             <TouchableOpacity style={{backgroundColor:'#007EFF',width:250,height:40,borderRadius:4}} onPress={() => { callBack(); }}>
                 <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>返回</Text></TouchableOpacity>
             </View>
         }
   </View>
+  <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalRevokeVisible}
+        onRequestClose={() => {
+          setModalRevokeVisible(!modalRevokeVisible);
+        }}>
+        <View style={styles.centeredView}>
+          <TouchableOpacity
+            onPress={() => {
+              Keyboard.dismiss();
+            }}
+            style={{flex: 1}}>
+            <View style={{flex: 1}}></View>
+          </TouchableOpacity>
+
+          <KeyboardAvoidingView behavior="padding" style={styles.modalView}>
+            <View style={styles.modalTitleBox}>
+              <TouchableOpacity
+                onPress={() => closeModal()}
+                style={styles.modalCloseBox}>
+                <Text style={styles.modalClose}>{'\ue678'}</Text>
+              </TouchableOpacity>
+              <Text style={styles.modalTitle}>确认驳回</Text>
+            </View>
+            <View style={{width: '100%', padding: 5}}>
+              <TextInput
+                multiline={true}
+                onChangeText={text => setRevokeOpinion(text)}
+                value={revokeOpinion}
+                placeholder="请输入意见"
+                style={{
+                  flex: 1,
+                  minHeight: 150,
+                  borderBottomWidth: 1,
+                  borderBottomColor: '#eeeeee',
+                }}
+              />
+              <View style={styles.opinionTextBox}>
+                <RevokeTextView></RevokeTextView>
+              </View>
+              <View style={styles.controlBox}>
+                <Button
+                  text="确认驳回"
+                  onPress={() => {
+                    debounceToRevoke();
+                  }}></Button>
+              </View>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
+      </Modal>
+{/* 遮罩 */}
+<MaskBox></MaskBox>
   </SafeAreaView>      
+  
     )
 }
 
@@ -115,12 +301,93 @@ const styles = StyleSheet.create({
         marginRight:10,
         color:'#B0B0B0'
     },
-    controlBox: {
+    controlBoxx: {
         backgroundColor: '#fff',
         height: 60,
         flexDirection: 'row',
         justifyContent:'space-evenly',
         alignItems: 'center'
+      },
+      centeredView: {
+        flex: 1,
+      },
+      modalView: {
+        flex: 0.3,
+        position: 'relative',
+        minHeight: 200,
+        backgroundColor: '#ffffff',
+        borderWidth: 1,
+        borderColor: '#eeeeee',
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: {
+          width: 0,
+          height: 12,
+        },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+        elevation: 5,
+      },
+      modalTitleBox: {
+        position: 'relative',
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 49,
+        borderBottomWidth: 1,
+        borderBottomColor: '#ccc',
+      },
+      modalCloseBox: {
+        position: 'absolute',
+        left: 20,
+        top: 15,
+      },
+      modalClose: {
+        fontFamily: 'iconfont',
+        color: '#000',
+        fontSize: 20,
+      },
+      modalTitle: {
+        fontSize: 16,
+        color: '#000',
+      },
+      // 推荐回复
+      opinionTextBox: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'flex-start',
+        alignItems: 'center',
+        paddingTop: 15,
+        paddingHorizontal: 23,
+      },
+      opinionItem: {
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        backgroundColor: '#E6F3FF',
+        fontSize: 14,
+        color: '#1E79D5',
+        marginRight: 10,
+        marginBottom: 15,
+        borderRadius: 2,
+        borderWidth: 1,
+        borderColor: '#AED5FD',
+      },
+      controlBox: {
+        padding: 10,
+        paddingHorizontal:40
+      },
+      mask: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        zIndex: 1,
       },
 })
 export default HouseInfo;
