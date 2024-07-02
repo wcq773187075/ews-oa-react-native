@@ -159,6 +159,7 @@ export default function My({ navigation }) {
   }
   const outLogin = async () => {
     Storage.clear()
+    Storage.set('isAgreePrivacy',true)
     navigation.replace('Login')
   }
   // 设备解绑
