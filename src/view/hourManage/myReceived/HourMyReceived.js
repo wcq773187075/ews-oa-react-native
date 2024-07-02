@@ -9,11 +9,13 @@ import Api from '../../../request/api/Api'
 import SpliteLine from '../../component/SpliteLine'
 import PickerItem from '../../component/PickerItem'
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict'
-import { apiGet } from '../../../request/http'
+import { apiGet, apiPost } from '../../../request/http'
 import Storage from '../../../Storage'
+import { useToast } from 'react-native-toast-hybrid';
 
 const HourMyReceived = ({ navigation, route }) => {
   const [userId,setUserId] = useState(null)
+  const toast = useToast()
   const getUser=async()=>{
     await Storage.get('userInfo').then(userInfoDetail => {
       let query = [...param.query]
@@ -24,6 +26,20 @@ const HourMyReceived = ({ navigation, route }) => {
       setUserId(userInfoDetail.id)
     });
   }
+  const [checkedItems, setCheckedItems] = useState({});  
+  
+  const toggleCheck = (title) => {  
+    const id = title.id
+    if(title.statusName!='待审批') {
+      toast.info("请选择待审批工时")
+      return;
+    }
+    // 更新状态，切换项目的选中状态  
+    setCheckedItems(prev => ({  
+      ...prev,  
+      [id]: !prev[id],  
+    }));  
+  };   
   const Item = ({ title }) => {
     let degreeBgColor="";
     let degreeColor="";
@@ -44,6 +60,17 @@ const HourMyReceived = ({ navigation, route }) => {
         </View>
         <View style={{backgroundColor:'white',paddingLeft:20,paddingRight:20}}>
           <View style={{flexDirection:'row', justifyContent:'space-between',paddingBottom:10,paddingTop:15}}>
+            {ifshow&&<TouchableOpacity
+              style={{paddingTop: 3}}
+              onPress={() => {
+                toggleCheck(title);
+              }}>
+              {(checkedItems[title.id]||false) ? (
+                <Text style={styles.actived}>{'\ue6cc'}</Text>
+              ) : (
+                <View style={styles.notActive}></View>
+              )}
+            </TouchableOpacity>}
             <View style={{flexDirection:'row'}}>
               <Text style={{fontSize:16,color:'#101010'}} numberOfLines={1} ellipsizeMode='tail'>{title.title} </Text>
               <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
@@ -79,6 +106,8 @@ const HourMyReceived = ({ navigation, route }) => {
   const [statusList, setStatusList] = useState([]);
   const [week, setWeek] = useState([])
   const [auditorName, setAuditorName] = useState('')
+  const [ifshow, setIfshow] = useState(false)
+  const [ifAll,setIfAll] = useState(false);
   const [param, setParam] = useState({
     page: 1,
     size: 10,
@@ -168,9 +197,17 @@ const HourMyReceived = ({ navigation, route }) => {
   useEffect(() => {
     getUser();
     getDict();
+    setCheckedItems([])
   }, [])
-
+  useEffect(()=>{
+    setIfAll(false);
+    setIfshow(false);
+    setCheckedItems([])
+  },[route])
   useEffect(() => {
+    setIfAll(false);
+    setIfshow(false)
+    setCheckedItems([])
     if (route.params&&route.params.from&&route.params.from == 'SelectPersonnelCommon') {
       let data = [...route.params.data.userList]
       if(data[0]) {
@@ -231,6 +268,34 @@ const HourMyReceived = ({ navigation, route }) => {
     });
     return sevenDays;
   }
+  const batchSp=()=>{
+    setIfshow(true)
+  }
+  const allCheck = ()=>{
+    setIfAll(!ifAll);
+  }
+  const allPass=()=>{
+    let ids = [];
+    Object.entries(checkedItems).map((key,value)=>{
+      if(key[1]) {
+        ids.push(key[0]);
+      }
+    })
+    
+    toast.loading('数据提交中');
+    apiPost(Api.hour.batch, ids).then(res => {
+      toast.hide();
+      if (res.data.success) {
+        setIfshow(false)
+        setIfAll(false)
+        setCheckedItems([])
+        toast.info('操作成功');
+        navigation.navigate('HourMyReceived')
+      } else {
+        toast.error('操作失败')
+      }
+    });
+  }
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
@@ -284,6 +349,25 @@ const HourMyReceived = ({ navigation, route }) => {
         >
         </MyListView>}
       </View>
+      {!ifshow&&<View  style={styles.controlBoxx}>
+        <TouchableOpacity style={{backgroundColor:'#007EFF',width:270,height:40,borderRadius:4}} onPress={() => { batchSp(); }}>
+        <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>批量审批</Text></TouchableOpacity>
+      </View>}
+      {ifshow&&<View style={{backgroundColor: '#fff',height: 60,flexDirection: 'row',alignItems:'center'}}><TouchableOpacity
+              style={{paddingLeft:20}}
+              onPress={() => {
+                allCheck();
+              }}>
+              {ifAll ? (
+                <Text style={styles.actived}>{'\ue6cc'}</Text>
+              ) : (
+                <View style={styles.notActive}></View>
+              )}
+            </TouchableOpacity>
+            <Text style={{fontSize:15,color:'#101010'}}> 全选</Text>
+            <TouchableOpacity style={{backgroundColor:'#007EFF',width:220,height:40,borderRadius:4,marginLeft:30}} onPress={() => { allPass(); }}>
+              <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>全部通过</Text></TouchableOpacity>
+        </View>}
     </SafeAreaView>
   )
 }
@@ -318,5 +402,30 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     marginBottom: 5,
     marginTop: 5
+  },
+  notActive: {
+    width: 16,
+    height: 16,
+    backgroundColor: '#f9f9f9',
+    borderWidth: 2,
+    borderColor: '#E2E2E2',
+    marginRight: 3,
+  },
+  actived: {
+    width: 16,
+    height: 16,
+    backgroundColor: '#007cfd',
+    marginRight: 3,
+    fontFamily: 'iconfont',
+    color: 'white',
+    textAlignVertical: 'center',
+    textAlign: 'center',
+  },
+  controlBoxx: {
+    backgroundColor: '#fff',
+    height: 60,
+    flexDirection: 'row',
+    justifyContent:'space-evenly',
+    alignItems: 'center'
   },
 })

@@ -1,5 +1,5 @@
 import React, { useState,useEffect } from 'react'
-import {TouchableOpacity, View,Modal, Text, StyleSheet, ScrollView,KeyboardAvoidingView,TextInput,} from 'react-native';
+import {TouchableOpacity, View,Modal, Text, StyleSheet, ScrollView,KeyboardAvoidingView,TextInput,Keyboard} from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiGet, apiPost } from '../../../request/http';
@@ -78,7 +78,7 @@ const HouseInfo = ({navigation,route})=>{
         setDictList(dicts);
     };
     const hourEdit = ()=>{
-        navigation.navigate('HourReport', {
+        navigation.replace('HourReport', {
             hourId:hourInfo.id
           })
     }
