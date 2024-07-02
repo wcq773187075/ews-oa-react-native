@@ -5,10 +5,18 @@ const Api =  {
     MyContract : 'oa/workhour/project/list',
     AddProject:'oa/workhour/project/batch/add',
     DeleteProject:'oa/workhour/project/delete',
-    AddHour:'oa/workhour/job/unit/submit'
+    AddHour:'oa/workhour/job/unit/submit',
+    UpdateHour:'oa/workhour/job/unit/update/unit',
+    HourDetail:'oa/workhour/job/unit/info?id=',
 }
 
 
+/**
+ * @description 获取工时详情
+ */
+export function getHourDetail(id){
+    return apiGet(Api.HourDetail+id)
+}
 
 /**
  * @description 获取所有合同
@@ -29,6 +37,13 @@ export function getMyContract(params){
  */
 export function addHours(params){
     return apiPost(Api.AddHour,params)
+}
+
+/**
+ * @description 编辑工时
+ */
+export function updateHours(params){
+    return apiPost(Api.UpdateHour,params)
 }
 
 /**

@@ -15,7 +15,7 @@ import SpliteLine from '../component/SpliteLine';
 import DatePicker from 'react-native-date-picker';
 import Modal from 'react-native-modal';
 import {format, parse, isAfter} from 'date-fns';
-import {getMyContract, addHours} from '../../request/api/workHour';
+import {getMyContract, addHours,getHourDetail,updateHours} from '../../request/api/workHour';
 import {useNavigation, validatePathConfig} from '@react-navigation/native';
 // import { useRoute } from '@react-navigation/native';
 import Toast, {useToast} from 'react-native-toast-hybrid';
@@ -35,6 +35,20 @@ export default function HourReport({navigation, route}) {
 
   const [myProjects, setMyProjects] = useState([]);
 
+
+  // 修改调用详情接口
+  const getDetail = async(id)=>{
+    let res = await getHourDetail(id);
+    if (res.data.success) {
+      setTheFormData(res.data.data)
+      setFormList(pre=>{
+        return res.data.data.workHours
+      })
+    } else {
+      Alert.alert('提示', res.data.msg);
+    }
+  }
+
   useEffect(() => {
     if (
       route.params &&
@@ -52,6 +66,12 @@ export default function HourReport({navigation, route}) {
         });
       }
     }
+
+    if(route.params&&route.params.hourId){
+      // 设置页面状态为编辑
+      setPageState('edit')
+      getDetail(route.params.hourId)
+    }
   }, [route.params]);
 
   const ReportItem = ({
@@ -68,6 +88,7 @@ export default function HourReport({navigation, route}) {
       ...item,
     });
     useEffect(() => {
+      console.log(999,form);
       handleUpdate(form, item.id);
     }, [form]);
     const [seletType, setSeletType] = useState(null); //当前正在给哪个时间选择（startTime，endTime）
@@ -178,24 +199,27 @@ export default function HourReport({navigation, route}) {
                 fontSize: 16,
                 color: '#ccc',
               }}></Text>
-            <TouchableOpacity
-              onPress={() => {
-                handleDelete(item);
-              }}
-              style={{
-                width: 18,
-                height: 18,
-                borderRadius: 9,
-                backgroundColor: 'white',
-                marginRight: 8,
-                borderWidth: 1,
-                borderColor: '#FF5C5C',
-              }}>
-              <Text
-                style={{textAlign: 'center', color: '#FF5C5C', lineHeight: 16}}>
-                -
-              </Text>
-            </TouchableOpacity>
+              {
+                formList.length>1?(<TouchableOpacity
+                  onPress={() => {
+                    handleDelete(item);
+                  }}
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 9,
+                    backgroundColor: 'white',
+                    marginRight: 8,
+                    borderWidth: 1,
+                    borderColor: '#FF5C5C',
+                  }}>
+                  <Text
+                    style={{textAlign: 'center', color: '#FF5C5C', lineHeight: 16}}>
+                    -
+                  </Text>
+                </TouchableOpacity>):null
+              }
+            
           </View>
         </View>
         <TouchableOpacity
@@ -374,7 +398,7 @@ export default function HourReport({navigation, route}) {
   // 新增工时
   const addNewHour = () => {
     setFormList(pre => {
-      return [...pre, {id: Math.random()}];
+      return [...pre, {id: Math.random(),startTime:pre[pre.length-1].endTime?(pre[pre.length-1].endTime):''}];
     });
   };
 
@@ -604,9 +628,21 @@ export default function HourReport({navigation, route}) {
       ...formData,
       workHours: JSON.parse(JSON.stringify(formList)),
     };
-    console.log('params', JSON.stringify(params));
+
     toast.loading('提交中');
-    let res = await addHours(params);
+    let res;
+    if(pageState=='add'){
+      params.workHours.forEach(item=>{
+        item.id = undefined
+      })
+      res = await addHours(params);
+    }else{
+      // 如果是驳回状态status=1，改为0
+      if(params.status=='1'){
+        params.status = '0'
+      }
+      res = await updateHours(params);
+    }
     toast.hide();
     if (res.data.success) {
       Toast.info(res.data.data);
@@ -728,12 +764,16 @@ export default function HourReport({navigation, route}) {
           <View style={styleSubmitButton.containerEdit}>
             <TouchableOpacity
               style={styleSubmitButton.cancelButton}
-              onPress={() => {}}>
+              onPress={() => {
+                navigation.goBack()
+              }}>
               <Text style={styleSubmitButton.cancelButtonText}>取消</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styleSubmitButton.saveButton}
-              onPress={() => {}}>
+              onPress={() => {
+                handleSubmit();
+              }}>
               <Text style={styleSubmitButton.saveButtonText}>保存</Text>
             </TouchableOpacity>
           </View>
@@ -860,7 +900,6 @@ const styleSubmitButton = StyleSheet.create({
   },
   cancelButtonText: {
     color: '#888888',
-    fontWeight: 'bold',
     textAlign: 'center',
     fontSize: 16,
   },
@@ -875,7 +914,6 @@ const styleSubmitButton = StyleSheet.create({
   },
   saveButtonText: {
     color: 'white',
-    fontWeight: 'bold',
     textAlign: 'center',
     fontSize: 16,
   },
