@@ -7,13 +7,23 @@ import SearchInput from '../../component/SearchInput'
 import MyListView from '../../component/formDesigner/components/MyListView'
 import Api from '../../../request/api/Api'
 import SpliteLine from '../../component/SpliteLine'
-
 import PickerItem from '../../component/PickerItem'
 import { dictWithLabel, getDictName, getDictValueList } from '../../../request/api/dict'
 import { apiGet } from '../../../request/http'
-import OaPicker from '../../component/OaPicker'
+import Storage from '../../../Storage'
 
 const HourMyReceived = ({ navigation, route }) => {
+  const [userId,setUserId] = useState(null)
+  const getUser=async()=>{
+    await Storage.get('userInfo').then(userInfoDetail => {
+      let query = [...param.query]
+      query[4].value = userInfoDetail.id
+      let params = { ...param, query: [...query] }
+      setParam(params)
+      paramsRef.current = params;
+      setUserId(userInfoDetail.id)
+    });
+  }
   const Item = ({ title }) => {
     let degreeBgColor="";
     let degreeColor="";
@@ -93,6 +103,11 @@ const HourMyReceived = ({ navigation, route }) => {
         "fieldName": "auditorName",
         "value": null
       },
+      {
+        "operator": "EQ",
+        "fieldName": "auditorId",
+        "value": null
+      },
     ],
     example: {},
     sorters: [
@@ -126,6 +141,11 @@ const HourMyReceived = ({ navigation, route }) => {
         "fieldName": "auditorName",
         "value": null
       },
+      {
+        "operator": "EQ",
+        "fieldName": "auditorId",
+        "value": null
+      },
     ],
     example: {},
     sorters: [
@@ -146,6 +166,7 @@ const HourMyReceived = ({ navigation, route }) => {
     setWeek(lastSevenDays);
   }
   useEffect(() => {
+    getUser();
     getDict();
   }, [])
 
@@ -253,7 +274,7 @@ const HourMyReceived = ({ navigation, route }) => {
           </View>
         </View>
 
-        <MyListView
+        {userId&&<MyListView
           style={styles.flatListBox}
           separatorStyle={styles.separator}
           renderItem={renderItem}
@@ -261,7 +282,7 @@ const HourMyReceived = ({ navigation, route }) => {
           param={param}
           requsetUrl={Api.hour.myInitList}
         >
-        </MyListView>
+        </MyListView>}
       </View>
     </SafeAreaView>
   )
