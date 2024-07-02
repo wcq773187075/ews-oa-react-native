@@ -4,7 +4,8 @@ const Api =  {
     AllContract : 'oa/workhour/project/contracts',
     MyContract : 'oa/workhour/project/list',
     AddProject:'oa/workhour/project/batch/add',
-    DeleteProject:'oa/workhour/project/delete'
+    DeleteProject:'oa/workhour/project/delete',
+    AddHour:'oa/workhour/job/unit/submit'
 }
 
 
@@ -21,6 +22,13 @@ export function getAllContract(params){
  */
 export function getMyContract(params){
     return apiPost(Api.MyContract,params)
+}
+
+/**
+ * @description 新增工时
+ */
+export function addHours(params){
+    return apiPost(Api.AddHour,params)
 }
 
 /**

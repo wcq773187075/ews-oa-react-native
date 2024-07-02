@@ -14,24 +14,62 @@ import FormSelectItem from '../component/formDesigner/components/FormSelectItem'
 import SpliteLine from '../component/SpliteLine';
 import DatePicker from 'react-native-date-picker';
 import Modal from 'react-native-modal';
-import {format} from 'date-fns';
-import {getMyContract} from '../../request/api/workHour';
-import { useNavigation } from '@react-navigation/native';
+import {format, parse, isAfter} from 'date-fns';
+import {getMyContract, addHours} from '../../request/api/workHour';
+import {useNavigation, validatePathConfig} from '@react-navigation/native';
+// import { useRoute } from '@react-navigation/native';
+import Toast, {useToast} from 'react-native-toast-hybrid';
 
 const {width, height} = Dimensions.get('window');
 
-export default function ConsumptionDetails({navigation, route}) {
-  const [formData, setTheFormData] = useState({title: ''});
-  const [formList, setFormList] = useState([{id:Math.random()}]);
+export default function HourReport({navigation, route}) {
+  const [formData, setTheFormData] = useState({
+    workDate: '',
+    auditorId: '',
+    auditorName: '',
+    workHours: [],
+  });
+  // 每一条工时的数据
+  const [formList, setFormList] = useState([{id: Math.random()}]);
   const [pageState, setPageState] = useState('add'); //add edit
 
   const [myProjects, setMyProjects] = useState([]);
 
-  const ReportItem = ({handleDelete = () => {}, item}) => {
+  useEffect(() => {
+    if (
+      route.params &&
+      (route.params.from == 'SelectPersonnelCommon' ||
+        route.params.from == 'SelectPersonnelCommonSearch')
+    ) {
+      if (route.params.data.userList.length) {
+        let person = route.params.data.userList[0];
+        setTheFormData(pre => {
+          return {
+            ...pre,
+            auditorId: person.id,
+            auditorName: person.title,
+          };
+        });
+      }
+    }
+  }, [route.params]);
+
+  const ReportItem = ({
+    handleDelete = () => {},
+    item,
+    handleUpdate = () => {},
+  }) => {
     const [form, setForm] = useState({
       startTime: '',
       endTime: '',
+      projectId: '',
+      projectName: '',
+      jobContent: '',
+      ...item,
     });
+    useEffect(() => {
+      handleUpdate(form, item.id);
+    }, [form]);
     const [seletType, setSeletType] = useState(null); //当前正在给哪个时间选择（startTime，endTime）
     const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
     const [selectedDate, setSelectedDate] = useState(new Date());
@@ -40,22 +78,30 @@ export default function ConsumptionDetails({navigation, route}) {
     };
     const confirm = () => {
       setIsDatePickerVisible(false);
+      onDateChange();
     };
-    const onDateChange = newDate => {
-      setSelectedDate(newDate);
+
+    // 记录暂时的选择时间
+    const handleTempDate = date => {
+      setSelectedDate(date);
+    };
+
+    // 点击确定操作
+    const onDateChange = () => {
+      // setSelectedDate(newDate);
 
       if (seletType == 'startTime') {
         setForm(pre => {
           return {
             ...pre,
-            startTime: format(newDate, 'HH:mm'),
+            startTime: format(selectedDate, 'HH:mm'),
           };
         });
       } else {
         setForm(pre => {
           return {
             ...pre,
-            endTime: format(newDate, 'HH:mm'),
+            endTime: format(selectedDate, 'HH:mm'),
           };
         });
       }
@@ -72,6 +118,18 @@ export default function ConsumptionDetails({navigation, route}) {
     };
     // 选择关联项目
     const [pickerShow, setPickerShow] = useState(false);
+    // 关联项目名称回显
+    const getMyProjects = value => {
+      let myProjectsArr = JSON.parse(JSON.stringify(myProjects));
+      let findProject = myProjectsArr.find(item => {
+        return item.contractId == value;
+      });
+      if (findProject) {
+        return findProject.contractName;
+      } else {
+        return value;
+      }
+    };
     const handleSelectProject = () => {
       setPickerShow(true);
     };
@@ -79,6 +137,13 @@ export default function ConsumptionDetails({navigation, route}) {
       <TouchableOpacity
         onPress={() => {
           setPickerShow(false);
+          setForm(pre => {
+            return {
+              ...pre,
+              projectId: item.contractId,
+              projectName: item.contractName,
+            };
+          });
         }}>
         <View
           style={{
@@ -138,7 +203,13 @@ export default function ConsumptionDetails({navigation, route}) {
           onPress={() => {
             handleSelectProject();
           }}>
-          <Text style={styles.addButton}>+ 点击选择所属项目</Text>
+          {form.projectId ? (
+            <Text style={{paddingHorizontal: 16, textAlign: 'left', flex: 1}}>
+              {getMyProjects(form.projectId)}
+            </Text>
+          ) : (
+            <Text style={styles.addButton}>+ 点击选择所属项目</Text>
+          )}
         </TouchableOpacity>
         <SpliteLine style={styles.line}></SpliteLine>
         {/* 工作时长 */}
@@ -187,7 +258,7 @@ export default function ConsumptionDetails({navigation, route}) {
         {/* 工作内容 */}
         <FormSelectItem
           itemData={{}}
-          data={formData['title']}
+          data={form['jobContent']}
           disabled={false}
           hasMultiple={false}
           items={[]}
@@ -198,7 +269,7 @@ export default function ConsumptionDetails({navigation, route}) {
           require={true}
           spliteLine={true}
           onChangeText={text => {
-            setTheFormData({...formData, ['title']: text});
+            setForm({...form, jobContent: text});
           }}
         />
         {/* 使用Modal包裹日期选择器 */}
@@ -236,7 +307,7 @@ export default function ConsumptionDetails({navigation, route}) {
               androidVariant="nativeAndroid"
               theme="light"
               is24hourSource="device"
-              onDateChange={onDateChange}
+              onDateChange={handleTempDate}
             />
           </View>
         </Modal>
@@ -308,16 +379,38 @@ export default function ConsumptionDetails({navigation, route}) {
   };
 
   // 删除工时
-  const handleDeleteHour = (item)=>{
-    if(formList.length==1){
-      return
+  const handleDeleteHour = item => {
+    if (formList.length == 1) {
+      return;
     }
     setFormList(pre => {
-      return pre.filter(itemC=>{
-        return itemC.id != item.id
-      })
+      return pre.filter(itemC => {
+        return itemC.id != item.id;
+      });
     });
-  }
+  };
+
+  // 更新工时
+  const handleUpdateHour = (data, id) => {
+    let newArr = JSON.parse(JSON.stringify(formList));
+    let findIndex;
+    newArr.forEach((item, index) => {
+      if (item.id == id) {
+        findIndex = index;
+      }
+    });
+    if (String(findIndex)) {
+      newArr[findIndex] = {...newArr[findIndex], ...data};
+    }
+    if (
+      JSON.stringify(formList[findIndex]) !=
+      JSON.stringify({...newArr[findIndex], ...data})
+    ) {
+      setFormList(pre => {
+        return newArr;
+      });
+    }
+  };
 
   // 获取我的项目
   const getMyProjects = async () => {
@@ -327,6 +420,7 @@ export default function ConsumptionDetails({navigation, route}) {
     };
     let res = await getMyContract(params);
     if (res.data.success) {
+      console.log('所有的项目', JSON.stringify(res.data.data.result));
       setMyProjects(res.data.data.result);
     } else {
       Alert.alert('提示', res.data.msg);
@@ -337,74 +431,190 @@ export default function ConsumptionDetails({navigation, route}) {
     getMyProjects();
   };
 
-
   // 审批人
-  
-function AddButton(props) {
-  const navigation = useNavigation();
-  const toSelectPersonnel = () => {
-    // props.handleAddUser(props.nodeKey)
-    navigation.navigate('SelectPersonnelCommon', {
-      from: props.from,
-    });
-  }
-  return (
-    <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => { toSelectPersonnel() }}>
-      {/* <Icon source="plus" color="#0079F6" size={20} /> */}
-      <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
-    </TouchableOpacity>
-  );
-}
 
-
-function PeopleItem(props) {
-  const { processDefRecord } = props
-
-
-  return (
-    <View style={stylesPeopleItem.container}>
-      <View style={stylesPeopleItem.icon}>
-        {
-          props.avatar ? (<Image source={{ uri: props.avatar }} style={{ width: 24, height: 24, borderRadius: 3 }} />) : (
-            <Text style={stylesPeopleItem.iconContent}>{props.name.substring(0, 1)}</Text>
-          )
-        }
-      </View>
-      <Text
-        style={stylesPeopleItem.name}
-        numberOfLines={1}
-        ellipsizeMode="tail">
-        {props.name}
-      </Text>
-      
-      {/* 关闭按钮 */}
-      <TouchableOpacity style={stylesPeopleItem.close} onPress={() => props.handleDeleteUser(props.nodeKey, props.id)}>
-        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center',padding:5 }} >{'\ue678'}</Text>
-
+  function AddButton(props) {
+    const navigation = useNavigation();
+    const toSelectPersonnel = () => {
+      // props.handleAddUser(props.nodeKey)
+      navigation.navigate('SelectPersonnelCommon', {
+        from: 'HourReport',
+        to: 'HourReport',
+      });
+    };
+    return (
+      <TouchableOpacity
+        activeOpacity={0.5}
+        style={stylesAddButton.container}
+        onPress={() => {
+          toSelectPersonnel();
+        }}>
+        {/* <Icon source="plus" color="#0079F6" size={20} /> */}
+        <Text
+          style={{
+            fontFamily: 'iconfont',
+            color: '#0079F6',
+            fontSize: 20,
+            textAlign: 'center',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          {'\ue664'}
+        </Text>
       </TouchableOpacity>
-
-    </View>
-  );
-}
-  const ApprovalPerson = ()=>{
-    return (<View style={{backgroundColor:'white',paddingLeft:16,paddingTop:16}}>
-      <View style={stylesApprovalProcess.processItem} >
-              {/* 顶部 */}
-              <View style={stylesApprovalProcess.itemTop}>
-                <Text style={stylesApprovalProcess.itemTopIcon}>
-                  {'\ue72d'}
-                </Text>
-                <Text style={stylesApprovalProcess.itemTopName}>审批人<Text style={{color: 'red', width: 8}}>{'*'}</Text></Text>
-
-              </View>
-              {/* 底部 */}
-              <View style={[stylesApprovalProcess.itemButtom, { borderLeftWidth: 0}]}>
-              <PeopleItem key={1} handleDeleteUser={()=>{}} processDefRecord={{}} name={'张三'} avatar={null} nodeKey={null} id={48}  />
-              <AddButton from={{}} nodeKey={9} handleAddUser={() => {  }} />
-              </View>
-            </View>
-    </View>)
+    );
   }
+
+  function PeopleItem(props) {
+    const {processDefRecord} = props;
+
+    return (
+      <View style={stylesPeopleItem.container}>
+        <View style={stylesPeopleItem.icon}>
+          {props.avatar ? (
+            <Image
+              source={{uri: props.avatar}}
+              style={{width: 24, height: 24, borderRadius: 3}}
+            />
+          ) : (
+            <Text style={stylesPeopleItem.iconContent}>
+              {props.name.substring(0, 1)}
+            </Text>
+          )}
+        </View>
+        <Text
+          style={stylesPeopleItem.name}
+          numberOfLines={1}
+          ellipsizeMode="tail">
+          {props.name}
+        </Text>
+
+        {/* 关闭按钮 */}
+        <TouchableOpacity
+          style={stylesPeopleItem.close}
+          onPress={() => props.handleDeleteUser(props.nodeKey, props.id)}>
+          <Text
+            style={{
+              fontFamily: 'iconfont',
+              color: '#666666',
+              fontSize: 16,
+              textAlign: 'center',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: 5,
+            }}>
+            {'\ue678'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+  const ApprovalPerson = ({
+    auditorId,
+    auditorName,
+    deletePerson = () => {},
+  }) => {
+    return (
+      <View style={{backgroundColor: 'white', paddingLeft: 16, paddingTop: 16}}>
+        <View style={stylesApprovalProcess.processItem}>
+          {/* 顶部 */}
+          <View style={stylesApprovalProcess.itemTop}>
+            <Text style={stylesApprovalProcess.itemTopIcon}>{'\ue72d'}</Text>
+            <Text style={stylesApprovalProcess.itemTopName}>
+              审批人<Text style={{color: 'red', width: 8}}>{'*'}</Text>
+            </Text>
+          </View>
+          {/* 底部 */}
+          <View
+            style={[stylesApprovalProcess.itemButtom, {borderLeftWidth: 0}]}>
+            {auditorId ? (
+              <PeopleItem
+                key={1}
+                handleDeleteUser={() => {
+                  deletePerson();
+                }}
+                processDefRecord={{}}
+                name={auditorName}
+                avatar={null}
+                nodeKey={null}
+                id={48}
+              />
+            ) : null}
+            {auditorId ? null : (
+              <AddButton from={{}} nodeKey={9} handleAddUser={() => {}} />
+            )}
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+  // 提交
+  const toast = useToast();
+
+  // 校验
+  const validateParams = () => {
+    let isPass = true;
+    // 工作日期和审批人必填
+    if (!formData.workDate) {
+      Toast.info('请选择工作日期');
+      return false;
+    }
+    if (!formData.auditorId) {
+      Toast.info('请选择审批人');
+      return false;
+    }
+    // 每一个项目里的所有字段都是必填的
+    for (let i = 0; i < formList.length; i++) {
+      if (!formList[i].projectId) {
+        Toast.info('请选择关联项目');
+        return false;
+      }
+      if (!formList[i].startTime || !formList[i].endTime) {
+        Toast.info('请选择工作时长');
+        return false;
+      }
+      // 工作时长的开始时间不能大于结束时间
+      // 将时间字符串解析为 Date 对象，假设时间格式为 HH:mm
+      const parsedStartTime = parse(formList[i].startTime, 'HH:mm', new Date());
+      const parsedEndTime = parse(formList[i].endTime, 'HH:mm', new Date());
+
+      if (isAfter(parsedStartTime, parsedEndTime)) {
+        Toast.info('开始时间不能晚于结束时间');
+        return false;
+      }
+
+      if (!formList[i].jobContent) {
+        Toast.info('请填写工作内容');
+        return false;
+      }
+    }
+
+    return isPass;
+  };
+
+  const handleSubmit = async () => {
+    // 校验
+    let isPass = validateParams();
+    if (!isPass) {
+      return;
+    }
+
+    const params = {
+      ...formData,
+      workHours: JSON.parse(JSON.stringify(formList)),
+    };
+    console.log('params', JSON.stringify(params));
+    toast.loading('提交中');
+    let res = await addHours(params);
+    toast.hide();
+    if (res.data.success) {
+      Toast.info(res.data.data);
+      navigation.goBack();
+    } else {
+      Toast.error(res.data.msg);
+    }
+  };
 
   useEffect(() => {
     init();
@@ -416,7 +626,7 @@ function PeopleItem(props) {
         <View>
           <FormSelectItem
             itemData={{}}
-            data={formData['title']}
+            data={formData['workDate']}
             disabled={false}
             hasMultiple={false}
             items={[]}
@@ -427,7 +637,7 @@ function PeopleItem(props) {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setTheFormData({...formData, ['title']: text});
+              setTheFormData({...formData, ['workDate']: text});
             }}
           />
           <Text style={{paddingHorizontal: 16, paddingVertical: 10}}>
@@ -439,7 +649,11 @@ function PeopleItem(props) {
               {formList.map((item, index) => {
                 return (
                   <View key={index} style={{marginVertical: 10}}>
-                    <ReportItem item={item} handleDelete={handleDeleteHour} />
+                    <ReportItem
+                      item={item}
+                      handleDelete={handleDeleteHour}
+                      handleUpdate={handleUpdateHour}
+                    />
                   </View>
                 );
               })}
@@ -448,7 +662,20 @@ function PeopleItem(props) {
         </View>
 
         {/* 审批人 */}
-          <ApprovalPerson/>
+        <ApprovalPerson
+          auditorId={formData.auditorId}
+          auditorName={formData.auditorName}
+          deletePerson={() => {
+            console.log(6666);
+            setTheFormData(pre => {
+              return {
+                ...pre,
+                auditorId: null,
+                auditorName: null,
+              };
+            });
+          }}
+        />
         {/* 添加新项目 */}
         <View
           style={{
@@ -491,7 +718,9 @@ function PeopleItem(props) {
           <View style={styleSubmitButton.container}>
             <TouchableOpacity
               style={styleSubmitButton.button}
-              onPress={() => {}}>
+              onPress={() => {
+                handleSubmit();
+              }}>
               <Text style={styleSubmitButton.buttonText}>提交</Text>
             </TouchableOpacity>
           </View>
@@ -756,7 +985,7 @@ const stylesAddButton = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    textAlign: 'center'
+    textAlign: 'center',
   },
 });
 
@@ -773,7 +1002,7 @@ const stylesPeopleItem = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden'
+    overflow: 'hidden',
   },
   icon: {
     marginLeft: 4,
@@ -809,6 +1038,5 @@ const stylesPeopleItem = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-
   },
 });
