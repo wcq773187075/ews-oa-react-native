@@ -39,13 +39,12 @@ const HouseInfo = ({navigation,route})=>{
       return false;
     }
     if (revokeOpinion) {
-      hourInfo.rejectReason = revokeOpinion;
+      hourInfo.reason = revokeOpinion;
       toast.loading('数据提交中');
       apiPost(Api.hour.reject, hourInfo).then(res => {
         toast.hide();
         if (res.data.success) {
           setModalRevokeVisible(false);
-
           toast.info('操作成功');
           navigation.navigate('HourMyReceived')
         } else {
@@ -167,8 +166,8 @@ const HouseInfo = ({navigation,route})=>{
                             <View style={{paddingTop:10}}>
                                 <View style={{flexDirection:'row',alignItems:'center'}}>
                                     <View style={{width:10,height:10,backgroundColor: '#007EFF',borderRadius: 20}}/>
-                                <Text style={{fontSize:15,color:"#101010"}} numberOfLines={1} ellipsizeMode='tail'> {item.projectName}</Text>
-                                </View>
+                                      <Text style={{fontSize:15,color:"#101010"}} numberOfLines={1} ellipsizeMode='tail'> {item.projectName}</Text>
+                                    </View>
                                 <Text style={{paddingTop:5}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
                                 <Text style={{paddingTop:5,paddingBottom:8}}>{item.jobContent}</Text>
                             </View>
@@ -181,8 +180,23 @@ const HouseInfo = ({navigation,route})=>{
             <View style={{borderTopWidth:1,borderColor:'#EAEAEA',paddingLeft:20,paddingRight:20,paddingTop:10,paddingBottom:10}}>
                 <Text style={{fontSize:15,color:'#101010'}}>已汇报给：{hourInfo.auditorName}</Text>
             </View>
-            
         </View>
+        {hourInfo.statusName!='待审批'&&
+          <View style={{backgroundColor:'white',marginTop:10,minHeight:50}}>
+              {hourInfo.statusName=='已通过'&&<View style={{flexDirection:'row',paddingLeft:20,paddingTop:15,alignItems:'center',paddingBottom:12}}>
+                <View style={{width:10,height:10,backgroundColor: '#06B02B',borderRadius: 20}}/>
+              <Text style={{fontSize:15,color:'#101010'}}> {hourInfo.auditorName} </Text><Text style={{fontSize:15}}>通过</Text>
+              </View>
+              }
+              {hourInfo.statusName=='已通过'&&<SpliteLine/>}
+
+              <View style={{flexDirection:'row',paddingLeft:20,paddingTop:15,alignItems:'center'}}>
+                <View style={{width:10,height:10,backgroundColor: '#FF9900',borderRadius: 20}}/>
+                <Text style={{fontSize:15,color:'#101010'}}> {hourInfo.auditorName} </Text><Text style={{fontSize:15}}>驳回</Text>
+              </View>
+              <Text style={{paddingLeft:33,paddingTop:5,fontSize:15,color:'#101010',paddingBottom:12}}>原因：{hourInfo.rejectReason=='null'?'':hourInfo.rejectReason}</Text>
+          </View>
+            }
     </ScrollView>
     <View>
         {   type=='init'&&(hourInfo.statusName=='待审批'||hourInfo.statusName=='驳回')&&<View  style={styles.controlBoxx}>
