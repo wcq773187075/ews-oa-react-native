@@ -36,7 +36,7 @@ export default function HourReport({navigation, route}) {
     workHours: [],
   });
   // 每一条工时的数据
-  const [formList, setFormList] = useState([{id: Math.random(),startTime:'08:00'}]);
+  const [formList, setFormList] = useState([{id: Math.random()}]);
   const [pageState, setPageState] = useState('add'); //add edit
 
   const [myProjects, setMyProjects] = useState([]);
@@ -652,6 +652,16 @@ export default function HourReport({navigation, route}) {
         Toast.info('开始时间不能晚于结束时间');
         return false;
       }
+
+      // 每一条的开始时间，不能小于上一条的结束时间
+      if(i>0){
+        const preParsedEndTime =  parse(formList[i-1].endTime, 'HH:mm', new Date());
+        if (isAfter(preParsedEndTime, parsedStartTime)) {
+          Toast.info('开始时间不能早于上一条的结束时间');
+          return false;
+        }
+      }
+      
 
       if (!formList[i].jobContent) {
         Toast.info('请填写工作内容');
