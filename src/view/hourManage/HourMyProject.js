@@ -14,6 +14,7 @@ import {oaDeptTreeComboByTitle} from '../../request/api/selectPersonnelCommon';
 import SearchInput from '../component/SearchInput';
 import {getMyContract,deleteMyContract} from '../../request/api/workHour';
 import Toast, {useToast} from 'react-native-toast-hybrid';
+import Storage from '../../Storage';
 
 
 
@@ -27,6 +28,8 @@ export default function HourMyProject({navigation, route}) {
 
   // 输入框查询
   const getListByName = async name => {
+    const userInfoDetail = await Storage.get('userInfo');
+    const userId = userInfoDetail.id;
     let params = {
       page:1,
       size:999,
@@ -41,6 +44,11 @@ export default function HourMyProject({navigation, route}) {
            value: name,
            operator: 'LIKE',
          },
+         {
+          fieldName: 'userId',
+          value: userId,
+          operator: 'EQ',
+        },
        ],
     }
     let res = await getMyContract(params)
