@@ -126,7 +126,7 @@ const HouseInfo = ({navigation,route})=>{
     if (hourInfo.statusName === '待审批') {
         degreeColor = '#007EFF'
         degreeBgColor = '#E4F1FF'
-      } else if(hourInfo.statusName === '已拒绝'){
+      } else if(hourInfo.statusName === '已通过'){
         degreeColor = '#06B02B'
         degreeBgColor = '#EEFFF2'
       } else{
@@ -145,7 +145,7 @@ const HouseInfo = ({navigation,route})=>{
                         <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{hourInfo.statusName}</Text>
                     </View>
                 </View>
-                <Text style={{fontSize:14,paddingTop:5,paddingLeft:20,paddingRight:20,paddingBottom:10}}>{hourInfo.workDate}</Text>
+                <Text style={{fontSize:14,paddingTop:5,paddingLeft:20,paddingRight:20,paddingBottom:10}}>{hourInfo.created}</Text>
             </View>
 
 
@@ -188,48 +188,47 @@ const HouseInfo = ({navigation,route})=>{
               <Text style={{fontSize:15,color:'#101010'}}> {hourInfo.auditorName} </Text><Text style={{fontSize:15}}>通过</Text>
               </View>
               }
-              {hourInfo.statusName=='已通过'&&<SpliteLine/>}
-
-              <View style={{flexDirection:'row',paddingLeft:20,paddingTop:15,alignItems:'center'}}>
+              {hourInfo.statusName=='已通过'&&hourInfo.rejectReason&&<SpliteLine/>}
+              {hourInfo.rejectReason&&<View><View style={{flexDirection:'row',paddingLeft:20,paddingTop:15,alignItems:'center'}}>
                 <View style={{width:10,height:10,backgroundColor: '#FF9900',borderRadius: 20}}/>
                 <Text style={{fontSize:15,color:'#101010'}}> {hourInfo.auditorName} </Text><Text style={{fontSize:15}}>驳回</Text>
               </View>
-              <Text style={{paddingLeft:33,paddingTop:5,fontSize:15,color:'#101010',paddingBottom:12}}>原因：{hourInfo.rejectReason=='null'?'':hourInfo.rejectReason}</Text>
+              <Text style={{paddingLeft:33,paddingTop:5,fontSize:15,color:'#101010',paddingBottom:12}}>原因：{hourInfo.rejectReason=='null'?'':hourInfo.rejectReason}</Text></View>}
           </View>
             }
     </ScrollView>
     <View>
         {   type=='init'&&(hourInfo.statusName=='待审批'||hourInfo.statusName=='驳回')&&<View  style={styles.controlBoxx}>
-            <TouchableOpacity style={{backgroundColor:'#007EFF',width:140,height:40,borderRadius:4,marginLeft:20}} onPress={() => { hourEdit() }}>
-                <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>修改</Text></TouchableOpacity>
-            <TouchableOpacity style={{backgroundColor:'white',width:140,height:40,borderColor:'#BBBBBB',borderWidth:1,borderRadius:4,marginRight:20}} 
+            <TouchableOpacity style={{backgroundColor:'#007EFF',width:140,height:40,borderRadius:4,marginLeft:20,justifyContent:'center'}} onPress={() => { hourEdit() }}>
+                <Text style={{color: 'white',fontSize: 16,textAlign: 'center'}}>修改</Text></TouchableOpacity>
+            <TouchableOpacity style={{backgroundColor:'white',width:140,height:40,borderColor:'#BBBBBB',borderWidth:1,borderRadius:4,marginRight:20,justifyContent:'center'}} 
             onPress={() => { callBack(); }}>
-                <Text style={{color: '#999999',fontSize: 16,textAlign: 'center',paddingTop:8}}>返回</Text></TouchableOpacity></View>
+                <Text style={{color: '#999999',fontSize: 16,textAlign: 'center'}}>返回</Text></TouchableOpacity></View>
         }
         {   type=='receive'&&(hourInfo.statusName=='待审批')&&<View  style={styles.controlBoxx}>
-                <TouchableOpacity style={{backgroundColor:'white',width:140,height:40,borderColor:'#FF9900',borderWidth:1,borderRadius:4,marginLeft:20}} 
+                <TouchableOpacity style={{backgroundColor:'white',width:140,height:40,borderColor:'#FF9900',borderWidth:1,borderRadius:4,marginLeft:20,justifyContent:'center'}} 
                     onPress={() => {
                         setModalPassVisible(false);
                         setModalRevokeVisible(true);
                         setModalCancelVisible(false);
                       }}>
-                    <Text style={{color: '#FF9900',fontSize: 16,textAlign: 'center',paddingTop:8}}>驳回</Text>
+                    <Text style={{color: '#FF9900',fontSize: 16,textAlign: 'center'}}>驳回</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={{backgroundColor:'#007EFF',width:140,height:40,borderRadius:4,marginRight:20}} onPress={() => { hourPassed(hourInfo.id) }}>
-                    <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>通过</Text>
+                <TouchableOpacity style={{backgroundColor:'#007EFF',width:140,height:40,borderRadius:4,marginRight:20,justifyContent:'center',alignItems:'center'}} onPress={() => { hourPassed(hourInfo.id) }}>
+                    <Text style={{color: 'white',fontSize: 16,textAlign: 'center',}}>通过</Text>
                 </TouchableOpacity>
             </View>
         }
         {
             type=='init'&&(hourInfo.statusName=='已通过')&&<View  style={styles.controlBoxx}>
-            <TouchableOpacity style={{backgroundColor:'#007EFF',width:250,height:40,borderRadius:4}} onPress={() => { callBack(); }}>
-                <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>返回</Text></TouchableOpacity>
+            <TouchableOpacity style={{backgroundColor:'#007EFF',width:250,height:40,borderRadius:4,justifyContent:'center'}} onPress={() => { callBack(); }}>
+                <Text style={{color: 'white',fontSize: 16,textAlign: 'center'}}>返回</Text></TouchableOpacity>
             </View>
         }
         {
             type=='receive'&&(hourInfo.statusName=='已通过'||hourInfo.statusName=='驳回')&&<View  style={styles.controlBoxx}>
-            <TouchableOpacity style={{backgroundColor:'#007EFF',width:250,height:40,borderRadius:4}} onPress={() => { callBack(); }}>
-                <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>返回</Text></TouchableOpacity>
+            <TouchableOpacity style={{backgroundColor:'#007EFF',width:250,height:40,borderRadius:4,justifyContent:'center'}} onPress={() => { callBack(); }}>
+                <Text style={{color: 'white',fontSize: 16,textAlign: 'center'}}>返回</Text></TouchableOpacity>
             </View>
         }
   </View>
