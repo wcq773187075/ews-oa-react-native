@@ -16,6 +16,9 @@ import { useToast } from 'react-native-toast-hybrid';
 const HourMyReceived = ({ navigation, route }) => {
   const [userId,setUserId] = useState(null)
   const toast = useToast()
+  const [allItems, setAllItems] = useState([])
+
+
   const getUser=async()=>{
     await Storage.get('userInfo').then(userInfoDetail => {
       let query = [...param.query]
@@ -38,8 +41,8 @@ const HourMyReceived = ({ navigation, route }) => {
     setCheckedItems(prev => ({  
       ...prev,  
       [id]: !prev[id],  
-    }));  
-  };   
+    }));
+  };
   const Item = ({ title }) => {
     let degreeBgColor="";
     let degreeColor="";
@@ -53,6 +56,7 @@ const HourMyReceived = ({ navigation, route }) => {
       degreeColor = '#E83B3B'
       degreeBgColor = '#FFF4F4'
     }
+    allItems.push(title);
     return (
       <View >
         <View style={{paddingLeft:20,paddingRight:20,paddingBottom:5,paddingTop:5}}>
@@ -72,7 +76,7 @@ const HourMyReceived = ({ navigation, route }) => {
               )}
             </TouchableOpacity>}
             <View style={{flexDirection:'row'}}>
-              <Text style={{fontSize:16,color:'#101010'}} numberOfLines={1} ellipsizeMode='tail'>{title.title} </Text>
+              <Text style={{fontSize:16,color:'#101010',maxWidth:195}} numberOfLines={1} ellipsizeMode='tail'>{title.title} </Text>
               <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
                 <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{title.statusName}</Text>
               </View>
@@ -234,7 +238,7 @@ const HourMyReceived = ({ navigation, route }) => {
     setParam({ ...paramsRef.current, example: { id: null }, })
     console.log("useFocusEffect")
   }
-
+  
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
       navigation.navigate('HourInfo', {
@@ -269,10 +273,26 @@ const HourMyReceived = ({ navigation, route }) => {
     return sevenDays;
   }
   const batchSp=()=>{
+    setCheckedItems([])
+    // let query = [...param.query]
+    // query[1].value = '0'
+    // let params = { ...param, query: [...query] }
+    // setParam(params)
+    // paramsRef.current = params;
     setIfshow(true)
   }
   const allCheck = ()=>{
     setIfAll(!ifAll);
+    allItems.forEach((title=>{
+      const id = title.id
+      if(title.statusName=='待审批') {
+        // 更新状态，切换项目的选中状态  
+        setCheckedItems(prev => ({  
+          ...prev,  
+          [id]: true,  
+        }));  
+      }
+    }))
   }
   const allPass=()=>{
     let ids = [];
