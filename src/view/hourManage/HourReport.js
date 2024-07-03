@@ -948,7 +948,7 @@ const styleSubmitButton = StyleSheet.create({
   // 编辑时的样式(取消,保存)
   containerEdit: {
     paddingVertical: 10,
-    paddingHorizontal: 20,
+    paddingHorizontal: 33,
     backgroundColor: 'white',
     shadowOpacity: 0.1,
     elevation: 5,
@@ -957,7 +957,7 @@ const styleSubmitButton = StyleSheet.create({
     justifyContent: 'space-between',
   },
   cancelButton: {
-    width: 136,
+    width: 140,
     height: 40,
     borderWidth: 1,
     borderColor: '#BBBBBB',
@@ -970,7 +970,7 @@ const styleSubmitButton = StyleSheet.create({
     fontSize: 16,
   },
   saveButton: {
-    width: 136,
+    width: 140,
     height: 40,
     borderWidth: 1,
     borderColor: '#007EFF',
