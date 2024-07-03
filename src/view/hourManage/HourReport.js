@@ -239,13 +239,16 @@ export default function HourReport({navigation, route}) {
               {getMyProjects(form.projectId)}
             </Text>
           ) : (
+            <View style={styles.addButtonContent}>
             <Text style={styles.addButton}>+ 点击选择所属项目</Text>
+            </View>
+            
           )}
         </TouchableOpacity>
         <SpliteLine style={styles.line}></SpliteLine>
         {/* 工作时长 */}
         <View style={[styles.label]}>
-          <View style={{marginRight: 30, flexDirection: 'row'}}>
+          <View style={{marginRight: 10, flexDirection: 'row'}}>
             <Text style={styles.lableFont}>工作时长</Text>
             <Text style={{color: 'red', width: 8}}>{'*'}</Text>
           </View>
@@ -256,7 +259,7 @@ export default function HourReport({navigation, route}) {
                 flexDirection: 'row',
               }}>
               <TouchableOpacity
-                style={{flex: 1}}
+                style={{alignItems:'flex-end',paddingRight:20,paddingLeft:10}}
                 onPress={() => {
                   handleStartTime();
                 }}>
@@ -269,9 +272,9 @@ export default function HourReport({navigation, route}) {
                 </Text>
               </TouchableOpacity>
 
-              <Text style={{flex: 1}}>到</Text>
+              <Text style={{}}>到</Text>
               <TouchableOpacity
-                style={{flex: 1}}
+                style={{alignItems:'flex-start',paddingLeft:20}}
                 onPress={() => {
                   handleEndTime();
                 }}>
@@ -283,9 +286,11 @@ export default function HourReport({navigation, route}) {
                   {form.endTime ? form.endTime : '请选择'}
                 </Text>
               </TouchableOpacity>
+            
             </View>
           </View>
         </View>
+        <SpliteLine style={styles.line}></SpliteLine>
         {/* 工作内容 */}
         <FormSelectItem
           itemData={{}}
@@ -298,7 +303,7 @@ export default function HourReport({navigation, route}) {
           rightLabel={''}
           type={'TextArea'}
           require={true}
-          spliteLine={true}
+          spliteLine={false}
           onChangeText={text => {
             setForm({...form, jobContent: text});
           }}
@@ -700,12 +705,12 @@ export default function HourReport({navigation, route}) {
             rightLabel={''}
             type={'DatePicker'}
             require={true}
-            spliteLine={true}
+            spliteLine={false}
             onChangeText={text => {
               setTheFormData({...formData, ['workDate']: text});
             }}
           />
-          <Text style={{paddingHorizontal: 16, paddingVertical: 10,fontSize:12}}>
+          <Text style={{paddingHorizontal: 16, paddingVertical: 10,fontSize:12,color:'#939594'}}>
             注：默认扣除午休时间，如中午加班，请自行后延时间。
           </Text>
 
@@ -748,7 +753,8 @@ export default function HourReport({navigation, route}) {
         />
       </ScrollView>
       {/* 添加新项目 */}
-      <View
+      <SafeAreaView
+      edges={['bottom']}
         style={{
           position: 'absolute',
           right: 0,
@@ -779,7 +785,7 @@ export default function HourReport({navigation, route}) {
             +
           </Text>
         </TouchableOpacity>
-      </View>
+      </SafeAreaView>
       {/* 提交按钮 */}
       <SafeAreaView style={{backgroundColor: 'white'}} edges={['bottom']}>
         {pageState == 'add' ? (
@@ -834,7 +840,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    minHeight: 30,
+    minHeight: 20,
   },
   background: {
     backgroundColor: 'white',
@@ -877,14 +883,19 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingBottom:10,
     backgroundColor: 'white',
   },
   addButton: {
-    height: 36,
-    textAlign: 'center',
     color: '#007BF6',
     textAlignVertical: 'center',
+  },
+  addButtonContent: {
+    height: 36,
+    textAlign: 'center',
+    alignItems:'center',
+    justifyContent:'center',
+
     width: 335,
     borderWidth: 1,
     borderColor: '#007EFF',
