@@ -210,9 +210,8 @@ const HourMyReceived = ({ navigation, route }) => {
     setIfAll(false);
     setIfshow(false)
     setCheckedItems([])
-    if (route.params&&route.params.from&&(route.params.from == 'SelectPersonnelCommon'||route.params.from == 'SelectPersonnelCommonSearch')) {
+    if (route.params&&route.params.from&&(route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch')) {
       let data = [...route.params.data.userList]
-      console.log('------------------------'+JSON.stringify(data))
       if(data[0]) {
         setAuditorName(data[0].title)
         let query = [...param.query]

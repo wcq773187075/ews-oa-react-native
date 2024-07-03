@@ -30,7 +30,7 @@ const HourMyInit = ({ navigation, route }) => {
     if (title.statusName === '待审批') {
       degreeColor = '#007EFF'
       degreeBgColor = '#E4F1FF'
-    } else if(title.statusName === '已拒绝'){
+    } else if(title.statusName === '已通过'){
       degreeColor = '#06B02B'
       degreeBgColor = '#EEFFF2'
     } else{
@@ -77,7 +77,7 @@ const HourMyInit = ({ navigation, route }) => {
   }
 
   const [statusList, setStatusList] = useState([]);
-  const [week, setWeek] = useState([])
+  const [week, setWeek] = useState([{'key':'一周内','id':'一周内','name':'一周内','value':'一周内'},{'key':'一周内','id':'一月内','name':'一月内','value':'一月内'}])
   const [auditorName, setAuditorName] = useState('')
   const [param, setParam] = useState({
     page: 1,
@@ -162,8 +162,6 @@ const HourMyInit = ({ navigation, route }) => {
       re.visible = true;
     })
     setStatusList(res.data.data);
-    const lastSevenDays = sevenDays();
-    setWeek(lastSevenDays);
   }
   useEffect(() => {
     getUser();
@@ -171,8 +169,7 @@ const HourMyInit = ({ navigation, route }) => {
   }, [])
 
   useEffect(() => {
-    if (route.params&&route.params.from&&route.params.from == 'SelectPersonnelCommon') {
-      console.log("111111111111")
+    if (route.params&&route.params.from&&(route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch')) {
       let data = [...route.params.data.userList]
       if(data[0]) {
         setAuditorName(data[0].title)
@@ -209,12 +206,12 @@ const HourMyInit = ({ navigation, route }) => {
       <Item title={item} />
     </TouchableOpacity>
   );
-  const sevenDays =  () =>{
+  const sevenDays =  (day) =>{
     // 获取当前日期
     const today = new Date();
     // 获取最近7天的日期
     const recentDates = [];
-    for(let i = 0; i < 7; i++) {
+    for(let i = 0; i < day; i++) {
       const date = new Date(today);
       date.setDate(today.getDate() - i);
       recentDates.push(date);
@@ -225,10 +222,7 @@ const HourMyInit = ({ navigation, route }) => {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
-      const sevenObj = {};
-      sevenObj.name=`${year}-${month}-${day}`;
-      sevenObj.value =`${year}-${month}-${day}`;
-      sevenDays.push(sevenObj);
+      sevenDays.push(`${year}-${month}-${day}`);
     });
     return sevenDays;
   }
@@ -256,9 +250,18 @@ const HourMyInit = ({ navigation, route }) => {
             setParam(params)
             paramsRef.current = params;
           }}></PickerItem>
-          <PickerItem list={dictWithLabel(week)} label='一周内' content={param.query[2].value} fontSize={14} placeholder='一周内' onChangeText={text => {
+          <PickerItem list={dictWithLabel(week)} label='日期范围' content={param.query[2].value} fontSize={14} placeholder='日期范围' onChangeText={text => {
             let query = [...param.query]
-            query[2].value = text+' 00:00:00~'+text+' 23:59:59';
+            if(text=='一周内') {
+              let days = []
+              days = sevenDays(7);
+              query[2].value = days[6]+' 00:00:00~'+days[0]+' 23:59:59';
+            } else if(text=='一月内') {
+              days = sevenDays(30);
+              query[2].value = days[29]+' 00:00:00~'+days[0]+' 23:59:59';
+            } else{
+              query[2].value = null;
+            }
             let params = { ...param, query: [...query] }
             setParam(params)
             paramsRef.current = params;
