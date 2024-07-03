@@ -154,6 +154,13 @@ import ConsumptionDetails from './src/view/financeModule/ApplicationProcess/Cons
 import CostType from './src/view/financeModule/ApplicationProcess/CostType';
 // 财务模块end
 
+// 部门工时管理start
+import DepartmentalHoursChart from './src/view/hourManage/departmentalHours/DepartmentalHoursChart';//部门工时管理表
+import DepartmentaOnePersonlHours from './src/view/hourManage/departmentalHours/DepartmentaOnePersonlHours';//部门下所有人工时管理
+import DepartmentaPersonlHours from './src/view/hourManage/departmentalHours/DepartmentaPersonlHours';//部门下某个人工时管理
+import ProjectHoursChart from './src/view/hourManage/departmentalHours/ProjectHoursChart';//项目工时报表
+// 部门工时管理end
+
 import notifee, {
   EventType,
   AuthorizationStatus,
@@ -1324,6 +1331,28 @@ function App() {
             component={HourMyProjectAdd}
             options={{ title: '添加项目' }}
           />
+          {/* 部门工时管理 */}
+          <Stack.Screen
+            name="DepartmentalHoursChart"
+            component={DepartmentalHoursChart}
+            options={{ title: '部门工时报表' }}
+          />
+          <Stack.Screen
+            name="DepartmentaOnePersonlHours"
+            component={DepartmentaOnePersonlHours}
+            options={{ title: '某个人员工时' }}
+          />
+          <Stack.Screen
+            name="DepartmentaPersonlHours"
+            component={DepartmentaPersonlHours}
+            options={{ title: '人员工时' }}
+          />
+          <Stack.Screen
+            name="ProjectHoursChart"
+            component={ProjectHoursChart}
+            options={{ title: '项目工时报表' }}
+          />
+          
           {/* 工时模块end*/}
         </Stack.Navigator>
       </NavigationContainer>
