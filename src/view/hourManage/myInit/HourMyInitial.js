@@ -12,7 +12,7 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../../request/a
 import { apiGet } from '../../../request/http'
 import Storage from '../../../Storage'
 
-const HourMyInit = ({ navigation, route }) => {
+const HourMyInitial = ({ navigation, route }) => {
   const [userId,setUserId] = useState(null)
   const getUser=async()=>{
     await Storage.get('userInfo').then(userInfoDetail => {
@@ -155,7 +155,6 @@ const HourMyInit = ({ navigation, route }) => {
       }
     ]
   })
-
   const getDict = async () => {
     res=await apiGet(Api.hour.dict);
     res.data.data.map(re =>{
@@ -292,7 +291,7 @@ const HourMyInit = ({ navigation, route }) => {
   )
 }
 
-export default HourMyInit;
+export default HourMyInitial;
 
 const styles = StyleSheet.create({
   flatListBox: {

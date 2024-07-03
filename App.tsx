@@ -176,7 +176,7 @@ import AuditNoticeList from './src/view/RoutingLevelOne/tabViews/news/AuditNotic
 import AttendNoticeList from './src/view/RoutingLevelOne/tabViews/news/AttendNoticeList';
 import ClockInRule from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockInRule';
 //工时
-import HourMyInit from './src/view/hourManage/myInit/HourMyInit';
+import HourMyInitial from './src/view/hourManage/myInit/HourMyInitial';
 import HourMyReceived from './src/view/hourManage/myReceived/HourMyReceived';
 import HourInfo from './src/view/hourManage/myInit/HourInfo';
 import HourReport from './src/view/hourManage/HourReport';
@@ -1296,7 +1296,7 @@ function App() {
           {/* 工时模块start*/}
           <Stack.Screen
             name="HourMyInit"
-            component={HourMyInit}
+            component={HourMyInitial}
             options={{ title: '我发起的' }}
           />
           <Stack.Screen
