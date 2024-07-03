@@ -133,6 +133,9 @@ export default function HourReport({navigation, route}) {
     };
 
     const handleStartTime = newDate => {
+      const now = new Date(); // 设置时间为上午08:00
+      now.setHours(8, 0, 0, 0);
+      setSelectedDate(now);
       setSeletType('startTime');
       setIsDatePickerVisible(true);
     };
@@ -240,9 +243,8 @@ export default function HourReport({navigation, route}) {
             </Text>
           ) : (
             <View style={styles.addButtonContent}>
-            <Text style={styles.addButton}>+ 点击选择所属项目</Text>
+              <Text style={styles.addButton}>+ 点击选择所属项目</Text>
             </View>
-            
           )}
         </TouchableOpacity>
         <SpliteLine style={styles.line}></SpliteLine>
@@ -259,7 +261,11 @@ export default function HourReport({navigation, route}) {
                 flexDirection: 'row',
               }}>
               <TouchableOpacity
-                style={{alignItems:'flex-end',paddingRight:20,paddingLeft:10}}
+                style={{
+                  alignItems: 'flex-end',
+                  paddingRight: 20,
+                  paddingLeft: 10,
+                }}
                 onPress={() => {
                   handleStartTime();
                 }}>
@@ -274,7 +280,7 @@ export default function HourReport({navigation, route}) {
 
               <Text style={{}}>到</Text>
               <TouchableOpacity
-                style={{alignItems:'flex-start',paddingLeft:20}}
+                style={{alignItems: 'flex-start', paddingLeft: 20}}
                 onPress={() => {
                   handleEndTime();
                 }}>
@@ -286,7 +292,6 @@ export default function HourReport({navigation, route}) {
                   {form.endTime ? form.endTime : '请选择'}
                 </Text>
               </TouchableOpacity>
-            
             </View>
           </View>
         </View>
@@ -331,23 +336,22 @@ export default function HourReport({navigation, route}) {
                 <Text style={{color: '#007EFF', fontSize: 15}}>确定</Text>
               </TouchableOpacity>
             </View>
-            <View style={{alignItems:'center',}}>
-            <DatePicker
-              style={{
-                height: 260,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              mode={'time'}
-              date={selectedDate}
-              locale="zh-CN"
-              androidVariant="nativeAndroid"
-              theme="light"
-              is24hourSource="device"
-              onDateChange={handleTempDate}
-            />
+            <View style={{alignItems: 'center'}}>
+              <DatePicker
+                style={{
+                  height: 260,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+                mode={'time'}
+                date={selectedDate}
+                locale="zh-CN"
+                androidVariant="nativeAndroid"
+                theme="light"
+                is24hourSource="device"
+                onDateChange={handleTempDate}
+              />
             </View>
-            
           </View>
         </Modal>
 
@@ -469,12 +473,12 @@ export default function HourReport({navigation, route}) {
       page: 1,
       size: 999,
       query: [
-         {
+        {
           fieldName: 'userId',
           value: userId,
           operator: 'EQ',
         },
-       ],
+      ],
     };
     let res = await getMyContract(params);
     if (res.data.success) {
@@ -486,7 +490,13 @@ export default function HourReport({navigation, route}) {
   };
 
   const init = async () => {
-    getMyProjects();
+    getMyProjects(); // 新增和编辑的时候审批人是一样的
+    const auditor = await Storage.get('auditor');
+    if (auditor) {
+      let auditorParse = JSON.parse(auditor);
+      formData.auditorId = auditorParse.auditorId;
+      formData.auditorName = auditorParse.auditorName;
+    }
   };
 
   // 审批人
@@ -657,7 +667,14 @@ export default function HourReport({navigation, route}) {
     if (!isPass) {
       return;
     }
-
+    // 提交前先把审批人存起来
+    await Storage.set(
+      'auditor',
+      JSON.stringify({
+        auditorId: formData.auditorId,
+        auditorName: formData.auditorName,
+      }),
+    );
     const params = {
       ...formData,
       workHours: JSON.parse(JSON.stringify(formList)),
@@ -710,7 +727,13 @@ export default function HourReport({navigation, route}) {
               setTheFormData({...formData, ['workDate']: text});
             }}
           />
-          <Text style={{paddingHorizontal: 16, paddingVertical: 10,fontSize:12,color:'#939594'}}>
+          <Text
+            style={{
+              paddingHorizontal: 16,
+              paddingVertical: 10,
+              fontSize: 12,
+              color: '#939594',
+            }}>
             注：默认扣除午休时间，如中午加班，请自行后延时间。
           </Text>
 
@@ -754,7 +777,7 @@ export default function HourReport({navigation, route}) {
       </ScrollView>
       {/* 添加新项目 */}
       <SafeAreaView
-      edges={['bottom']}
+        edges={['bottom']}
         style={{
           position: 'absolute',
           right: 0,
@@ -883,7 +906,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'center',
-    paddingBottom:10,
+    paddingBottom: 10,
     backgroundColor: 'white',
   },
   addButton: {
@@ -893,8 +916,8 @@ const styles = StyleSheet.create({
   addButtonContent: {
     height: 36,
     textAlign: 'center',
-    alignItems:'center',
-    justifyContent:'center',
+    alignItems: 'center',
+    justifyContent: 'center',
 
     width: 335,
     borderWidth: 1,
