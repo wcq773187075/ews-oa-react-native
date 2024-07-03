@@ -66,6 +66,7 @@ const HourMyReceived = ({ navigation, route }) => {
           <View style={{flexDirection:'row', justifyContent:'space-between',paddingBottom:10,paddingTop:15}}>
             {ifshow&&<TouchableOpacity
               style={{paddingTop: 3}}
+              hitSlop={{top:10,left:10,right:10,bottom:10}}
               onPress={() => {
                 toggleCheck(title);
               }}>
