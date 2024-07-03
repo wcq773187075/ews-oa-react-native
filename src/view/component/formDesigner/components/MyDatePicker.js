@@ -58,6 +58,7 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,
                         <TouchableOpacity onPress={hideDatePicker} style={{ padding: 15 }}><Text style={{ color: "#999", fontSize: 15 }}>取消</Text></TouchableOpacity>
                         <TouchableOpacity onPress={confirm} style={{ padding: 15 }}><Text style={{ color: '#007EFF', fontSize: 15 }}>确定</Text></TouchableOpacity>
                     </View>
+                    <View style={{alignItems:'center'}}>
                     <DatePicker
                         style={{ height: 260,justifyContent:'center',alignItems:'center' }}
                         mode={mode?mode:'datetime'}
@@ -70,6 +71,8 @@ const MyDatePicker = ({value,placeholder,onConfirm,style,fontStyle,mode,formatt,
                         is24hourSource='device'
                        onDateChange={onDateChange}
                     />
+                    </View>
+                   
                 </View>
             </Modal>
         </View>

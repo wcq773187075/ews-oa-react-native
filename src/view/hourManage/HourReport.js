@@ -327,6 +327,7 @@ export default function HourReport({navigation, route}) {
                 <Text style={{color: '#007EFF', fontSize: 15}}>确定</Text>
               </TouchableOpacity>
             </View>
+            <View style={{alignItems:'center',}}>
             <DatePicker
               style={{
                 height: 260,
@@ -341,6 +342,8 @@ export default function HourReport({navigation, route}) {
               is24hourSource="device"
               onDateChange={handleTempDate}
             />
+            </View>
+            
           </View>
         </Modal>
 
