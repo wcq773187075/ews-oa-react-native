@@ -24,6 +24,7 @@ import {
 import {useNavigation, validatePathConfig} from '@react-navigation/native';
 // import { useRoute } from '@react-navigation/native';
 import Toast, {useToast} from 'react-native-toast-hybrid';
+import Storage from '../../Storage';
 
 const {width, height} = Dimensions.get('window');
 
@@ -326,6 +327,7 @@ export default function HourReport({navigation, route}) {
                 <Text style={{color: '#007EFF', fontSize: 15}}>确定</Text>
               </TouchableOpacity>
             </View>
+            <View style={{alignItems:'center',}}>
             <DatePicker
               style={{
                 height: 260,
@@ -340,6 +342,8 @@ export default function HourReport({navigation, route}) {
               is24hourSource="device"
               onDateChange={handleTempDate}
             />
+            </View>
+            
           </View>
         </Modal>
 
@@ -455,9 +459,18 @@ export default function HourReport({navigation, route}) {
 
   // 获取我的项目
   const getMyProjects = async () => {
+    const userInfoDetail = await Storage.get('userInfo');
+    const userId = userInfoDetail.id;
     let params = {
       page: 1,
       size: 999,
+      query: [
+         {
+          fieldName: 'userId',
+          value: userId,
+          operator: 'EQ',
+        },
+       ],
     };
     let res = await getMyContract(params);
     if (res.data.success) {
@@ -598,7 +611,7 @@ export default function HourReport({navigation, route}) {
     let isPass = true;
     // 工作日期和审批人必填
     if (!formData.workDate) {
-      Toast.info('请选择工作日期');
+      Toast.info('请选择工时日期');
       return false;
     }
     if (!formData.auditorId) {
