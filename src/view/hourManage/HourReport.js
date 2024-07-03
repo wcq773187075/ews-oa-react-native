@@ -30,7 +30,7 @@ const {width, height} = Dimensions.get('window');
 
 export default function HourReport({navigation, route}) {
   const [formData, setTheFormData] = useState({
-    workDate: '',
+    workDate: format(new Date(), 'yyyy-MM-dd'),
     auditorId: '',
     auditorName: '',
     workHours: [],
@@ -93,7 +93,6 @@ export default function HourReport({navigation, route}) {
       ...item,
     });
     useEffect(() => {
-      console.log(999, form);
       handleUpdate(form, item.id);
     }, [form]);
     const [seletType, setSeletType] = useState(null); //当前正在给哪个时间选择（startTime，endTime）
