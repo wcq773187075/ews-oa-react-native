@@ -35,15 +35,22 @@ export default function HourMyProject({navigation, route}) {
       size:999,
       query: [
         {
-           fieldName: 'contractName',
-           value: name,
-           operator: 'LIKE',
-         },
-         {
-           fieldName: 'contractCode',
-           value: name,
-           operator: 'LIKE',
-         },
+          type:'aggregation',
+          relation:'OR',
+          filterList:[
+            {
+              fieldName: 'contractName',
+              value: name,
+              operator: 'LIKE',
+            },
+            {
+              fieldName: 'contractCode',
+              value: name,
+              operator: 'LIKE',
+            },
+          ]
+        },
+        
          {
           fieldName: 'userId',
           value: userId,
@@ -206,7 +213,7 @@ export default function HourMyProject({navigation, route}) {
                       {item.contractName}
                     </Text>
                     <Text style={{fontSize: 14, color: '#7B7B7B',lineHeight:28}}>
-                    {item.contractCode != 'null' ? item.contractCode : '---'}
+                    {item.contractCode  ? item.contractCode : '---'}
                     </Text>
                     </TouchableOpacity>
                   
