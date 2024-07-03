@@ -241,7 +241,7 @@ const HourMyReceived = ({ navigation, route }) => {
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
       navigation.navigate('HourInfo', {
-        item: item,
+        item: item.id,
         type:'receive'
       })
     }} >

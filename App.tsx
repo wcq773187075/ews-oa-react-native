@@ -185,6 +185,7 @@ import ClockInRule from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/C
 //工时
 import HourMyInitial from './src/view/hourManage/myInit/HourMyInitial';
 import HourMyReceived from './src/view/hourManage/myReceived/HourMyReceived';
+import SelfReport from './src/view/hourManage/SelfReport'
 import HourInfo from './src/view/hourManage/myInit/HourInfo';
 import HourReport from './src/view/hourManage/HourReport';
 import HourMyProjectAdd from './src/view/hourManage/HourMyProjectAdd';
@@ -1320,6 +1321,11 @@ function App() {
             name="HourReport"
             component={HourReport}
             options={{ title: '工时汇报' }}
+          />
+          <Stack.Screen
+            name="SelfReport"
+            component={SelfReport}
+            options={{ title: '个人工时报表' }}
           />
           <Stack.Screen
             name="HourMyProject"

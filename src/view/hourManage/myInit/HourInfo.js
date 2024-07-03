@@ -19,12 +19,8 @@ const HouseInfo = ({navigation,route})=>{
     const [modalCancelVisible, setModalCancelVisible] = useState(false);
     const [dictList, setDictList] = useState([]);
     const [cancelOpinion, setCancelOpinion] = useState('');
-    const hourInfo = route.params.item;
+    const [hourInfo,setHourInfo] = useState({})
     const type = route.params.type;
-    const totalQuantity = hourInfo.workHours.reduce((total, item) => {  
-        return total + parseFloat(item.workTime);  
-      }, 0); 
-    hourInfo.totalTime = totalQuantity;
     const MaskBox = () => {
         return modalPassVisible || modalCancelVisible || modalRevokeVisible ? (
           <View style={styles.mask}></View>
@@ -57,8 +53,24 @@ const HouseInfo = ({navigation,route})=>{
     const callBack = ()=>{
         navigation.goBack();
     }
+    const getInfo = ()=>{
+      const hourId = route.params.item;
+      apiGet(Api.hour.info+'?id='+hourId).then(res=>{
+        if(res.data.success) {
+          let result = res.data.data
+          const totalQuantity = res.data.data.workHours.reduce((total, item) => {  
+            return total + parseFloat(item.workTime);  
+          }, 0); 
+          result.totalTime = totalQuantity;
+          setHourInfo(result)
+        } else{
+          toast.error("获取详情信息异常")
+        }
+      })
+    }
     useEffect(() => {
-        getDict();
+      getInfo();
+      getDict();
       }, []);
     // 获取字典
     const getDict = async () => {
