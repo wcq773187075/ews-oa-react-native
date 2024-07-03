@@ -36,7 +36,7 @@ export default function HourReport({navigation, route}) {
     workHours: [],
   });
   // 每一条工时的数据
-  const [formList, setFormList] = useState([{id: Math.random()}]);
+  const [formList, setFormList] = useState([{id: Math.random(),startTime:'08:00'}]);
   const [pageState, setPageState] = useState('add'); //add edit
 
   const [myProjects, setMyProjects] = useState([]);
@@ -350,6 +350,7 @@ export default function HourReport({navigation, route}) {
                 theme="light"
                 is24hourSource="device"
                 onDateChange={handleTempDate}
+                minuteInterval={30} // 设置分钟间隔为30，只显示00和30
               />
             </View>
           </View>
