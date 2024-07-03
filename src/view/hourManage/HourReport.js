@@ -608,7 +608,7 @@ export default function HourReport({navigation, route}) {
     let isPass = true;
     // 工作日期和审批人必填
     if (!formData.workDate) {
-      Toast.info('请选择工作日期');
+      Toast.info('请选择工时日期');
       return false;
     }
     if (!formData.auditorId) {
