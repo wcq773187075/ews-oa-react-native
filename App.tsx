@@ -1360,7 +1360,7 @@ function App() {
             options={{ title: '项目工时报表' }}
           />
           <Stack.Screen
-            name="ProjectHoursChart"
+            name="HourNoticeList"
             component={HourNoticeList}
             options={{ title: '工时消息' }}
           />
