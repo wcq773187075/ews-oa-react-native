@@ -213,7 +213,7 @@ export default function HourMyProject({navigation, route}) {
                       {item.contractName}
                     </Text>
                     <Text style={{fontSize: 14, color: '#7B7B7B',lineHeight:28}}>
-                    {item.contractCode  ? item.contractCode : '---'}
+                    {item.contractCode  ? (item.contractCode == 'null'?'---':item.contractCode) : '---'}
                     </Text>
                     </TouchableOpacity>
                   
