@@ -39,6 +39,7 @@ const FormUseItem = ({
   disabled,
   hasMultiple,
   itemData,
+  maximumDate
 }) => {
   const FormRef = useRef(null);
   useEffect(() => {
@@ -326,6 +327,7 @@ const FormUseItem = ({
           {type == 'DatePicker' && (
             <View style={styles.picker}>
               <MyDatePicker
+                maximumDate={maximumDate} // 设置最大日期为今天
                 placeholder={placeholder || '请选择'}
                 value={data}
                 showRightIcon={true}

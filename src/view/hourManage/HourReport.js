@@ -734,6 +734,7 @@ export default function HourReport({navigation, route}) {
             type={'DatePicker'}
             require={true}
             spliteLine={false}
+            maximumDate={new Date('2024-07-04')} // 设置最大日期为今天
             onChangeText={text => {
               setTheFormData({...formData, ['workDate']: text});
             }}
