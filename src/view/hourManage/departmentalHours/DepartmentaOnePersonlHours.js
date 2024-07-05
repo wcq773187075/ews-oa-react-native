@@ -7,8 +7,42 @@ import {
   Alert,
 } from 'react-native';
 import React, {useState, useEffect} from 'react';
+import {getDeparmentOnePersonStatic} from '../../../request/api/workHour';
+import Toast from 'react-native-toast-hybrid';
+import Storage from '../../../Storage';
+
+
 export default function DepartmentaOnePersonlHours({navigation, route}) {
+ 
   const [showMonth, setShowMonth] = useState('2024.6');
+  useEffect(()=>{
+    fetch(showMonth)
+  },[showMonth])
+  const [list, setList] = useState([]);
+
+  const fetch = async(date)=>{
+    let userInfoDetail = await Storage.get('userInfo')
+    let userId = userInfoDetail.id
+    console.log(999,date);
+    const res = await getDeparmentOnePersonStatic(date.replace('.', '-'),userId)
+    if(res.data.success){
+      console.log('当前人员的',res.data.data);
+      if(res.data.data.length){
+        setList(res.data.data)
+      }
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
+
+  useEffect(()=>{
+    if(route.params.date){
+      setShowMonth(route.params.date.replace('-', '.'));
+      navigation.setOptions({
+        title: route.params.name+'工时', // 设置页面标题
+      });
+    }
+  },[route.params])
 
   // 右侧箭头
   const getRightArrow = () => {
@@ -38,7 +72,23 @@ export default function DepartmentaOnePersonlHours({navigation, route}) {
       );
     }
   };
+  // 点击左侧按钮
+  const onPressLeft = () => {
+    let month = Number(showMonth.slice(-2));
+    let year = Number(showMonth.slice(0, 4));
+    if (month == 1) {
+      year = year - 1;
+      month = 12;
+    } else {
+      month--;
+    }
+    if (String(month).length == 1) {
+      month = '0' + month;
+    }
+    const date = year + '.' + month;
+    setShowMonth(date);
 
+};
   // 点击右侧按钮
   const onPressRight = () => {
     let month = Number(showMonth.slice(-2));
@@ -57,6 +107,38 @@ export default function DepartmentaOnePersonlHours({navigation, route}) {
 
     // fetchDateAreaStatic(getMonthDateArea(date).replace(/\-/g, '.'));
   };
+
+  // 根据状态返回颜色及展示内容
+  const getStatus =(status)=>{
+    let title = ''
+    let color = '#101010'
+    switch (status.substring(0, 2)) {
+      case '补录':
+        color= '#ff9900'
+        title= '(补录)'
+        break;
+        case '请假':
+        color= '#101010'
+        title= '(请假)'
+        break;
+        case '缺失':
+        color= '#ff0000'
+        title= status
+        break;
+
+        case '休息':
+        title= '休息'
+        break;
+    
+      default:
+        break;
+    }
+
+    return {
+      title,
+      color
+    }
+  }
 
   return (
     <ScrollView>
@@ -78,37 +160,31 @@ export default function DepartmentaOnePersonlHours({navigation, route}) {
           paddingHorizontal: 10,
           justifyContent: 'center',
         }}>
-        <Text
-          style={{
-            borderBottomWidth: 1,
-            borderBottomColor: '#F5F5F5',
-            textAlignVertical: 'center',
-            paddingVertical: 15,
-            paddingHorizontal: 10,
-          }}>
-          6月1日-工作时长8.0h 6月1日-工作时长8.0h 6月1日-工作时长8.0h
-          6月1日-工作时长8.0h
-        </Text>
-        <Text
-          style={{
-            borderBottomWidth: 1,
-            borderBottomColor: '#F5F5F5',
-            textAlignVertical: 'center',
-            paddingVertical: 15,
-            paddingHorizontal: 10,
-          }}>
-          6月1日-工作时长8.0h
-        </Text>
-        <Text
-          style={{
-            borderBottomWidth: 1,
-            borderBottomColor: '#F5F5F5',
-            textAlignVertical: 'center',
-            paddingVertical: 15,
-            paddingHorizontal: 10,
-          }}>
-          6月1日-工作时长8.0h
-        </Text>
+          {list.length?(
+            <View>
+              {list.map((item,index)=>{
+            
+            return <View key={index} >
+              <Text
+            style={{
+              borderBottomWidth: 1,
+              borderBottomColor: '#F5F5F5',
+              textAlignVertical: 'center',
+              paddingVertical: 15,
+              paddingHorizontal: 10,
+              color:'#101010',
+              fontSize:15
+            }}>
+              {item.date }-{item.workTime?('工作时长'+item.workTime):''}
+              <Text style={{color:getStatus(item.status).color}}>{getStatus(item.status).title}</Text>
+          </Text>
+            </View>
+          })}
+            </View>
+          ):null}
+          
+        
+      
       </View>
     </ScrollView>
   );
