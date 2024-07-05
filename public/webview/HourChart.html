@@ -3,14 +3,32 @@
 <head>  
     <meta charset="UTF-8">  
     <title>带图标说明的饼状图</title>  
+    <style>
+        /* input.show_placeholder:before{ content: attr(placeholder);font-size: 30px;color: #ccc;} */
+    </style>
     <!-- 引入 ECharts 文件 -->  
     <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>  
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> 
+	<!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>  -->
+    <!-- <script type="text/javascript">
+
+        $('#date').blur(function(){
+            var obj = $(this);
+            if(!obj.val()){
+                $(this).addClass('show_placeholder');
+            }else{
+                $(this).removeClass('show_placeholder');
+            }
+        });
+        $('#date').focus(function(){
+            $(this).removeClass('show_placeholder');
+        })
+    </script> -->
 </head>  
 <body>  
     <div style="height: 100px;align-items: center;justify-content: center;display: flex;">
-        <input type="date" id="queryDateStart" name="queryDateStart" placeholder="请选择开始日期" style="height: 60px;width: 350px;"><p style="font-size: 30px;">~</p>
-        <input type="date" id="queryDateEnd" style="height: 60px;width: 350px;" placeholder="请选择结束日期" name="queryDateEnd">
+        <input type="date" class="show_placeholder" id="queryDateStart" name="queryDateStart" placeholder="请选择开始日期" style="height: 60px;width: 350px;font-size: 35px;">
+            <p style="font-size: 60px;width: 30px;">~</p>
+        <input type="date" class="show_placeholder" id="queryDateEnd" style="height: 60px;width: 350px;font-size: 35px;" placeholder="请选择结束日期" name="queryDateEnd">
     </div>
     <div id="main" style="width: 1000px;height:1100px;margin-top: 10px;"></div>  
   
@@ -27,39 +45,34 @@
             // },  
             tooltip: {  
                 trigger: 'item',  
-                formatter: '{a} <br/>{b} : {c} ({d}%)',
+                formatter: '{b} : {c}h',
 				textStyle: {
                     fontSize: 35
                 }
             },  
             legend: {  
                 orient: 'vertical',  
+                type:'scroll',
 				bottom:'left',
-                data: ['直接访问', '邮件营销', '联盟广告', '视频广告', '搜索引擎'],
+                data: [],
 				textStyle: {
-                    fontSize: 35
+                    fontSize: 35,
                 }
 				
             },  
             series: [  
                 {  
-                    name: '访问来源',  
+                    name: '',  
                     type: 'pie',  
                     radius: '60%',  
-                    center: ['50%', '35%'],  
-                    data: [  
-                        {value: 335, name: '直接访问'},  
-                        {value: 310, name: '邮件营销'},  
-                        {value: 234, name: '联盟广告'},  
-                        {value: 135, name: '视频广告'},  
-                        {value: 1548, name: '搜索引擎'}  
-                    ],  
+                    center: ['50%', '32%'],  
+                    data: [],  
                     emphasis: {  
                         label: {
-            show: true,
-            fontSize: 32,
-            fontWeight: 'bold'
-          },
+                        show: true,
+                        fontSize: 32,
+                        fontWeight: 'bold'
+                    },
                         itemStyle: {  
                             shadowBlur: 10,  
                             shadowOffsetX: 0,  
@@ -69,7 +82,7 @@
                     },  
                     label: {  
                         show: true,  
-                        formatter: '{d}%',  
+                        formatter: '{c}h',  
                         position: 'inner',
 						textStyle: {
 							fontSize: 35
@@ -83,6 +96,106 @@
         };  
   
         myChart.setOption(option);  
+        // 获取当前日期  
+        const today = new Date();  
+        // 使用getFullYear()方法获取当前年份  
+        var currentYear = today.getFullYear();
+        const currentDateString = today.toISOString().split('T')[0];  
+        // 将字符串赋值给input元素  
+        document.getElementById('queryDateStart').value = currentYear+'-01-01';  
+        const current = currentDateString.replace('/','-')
+        document.getElementById('queryDateEnd').value = current;
+        function requeststart() {
+            // var queryParams = getQueryParams();
+            // const data = {  
+            //     startTime: currentYear+'-01-01',  
+            //     endTime: current
+            // };  
+            
+            // //将数据转换为JSON字符串  
+            // const jsonData = JSON.stringify(data);  
+            
+            // // 配置fetch请求  
+            // const fetchOptions = {  
+            //     method: 'POST', // 设置请求方法为POST  
+            //     headers: {  
+            //         'Content-Type': 'application/json', // 设置内容类型为application/json  
+            //         'Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBsaWNhdGlvbiI6ImV3cy1vYSIsImhvc3QiOiIiLCJpZCI6ImJlOGMzYWIwLWQ3MGMtNDE5Mi04ZGQ4LWU0MTMzZjhkMjhiNyIsImV4cCI6IjIwMjQtMDctMDYgMDg6MTY6NTIifQ.vsfJDEnpEdbqFKXNofQgU_F2COSNcmb11QBx-SQvtgU'
+            //     },  
+            //     body: jsonData // 设置请求体为JSON字符串  
+            // };  
+            
+            // // 使用fetch调用POST接口  
+            // fetch('http://localhost:8090/oa/work/hour/person/year/count', fetchOptions)  
+            // .then(response => {  
+            //     // 检查响应是否成功  
+            //     if (!response.ok) {  
+            //     throw new Error('Network response was not ok');  
+            //     }  
+            //     // 解析JSON数据  
+            //     return response.json();  
+            // })  
+            // .then(data => {  
+            //     // 处理获取到的数据  
+            //     console.log(data);  
+            // })  
+            // .catch(error => {  
+            //     // 处理错误  
+            //     console.error('There was a problem with your fetch operation:', error);  
+            // });
+            var chartData={
+                "success": true,
+                "msg": null,
+                "data": [
+                    {
+                    "total": 11.0,
+                    "contract_name": "宁津县“诚信宁津”平台二次开发服务项目"
+                    },
+                    {
+                    "total": 30.0,
+                    "contract_name": "卓智内部OA办公项目"
+                    },
+                    {
+                    "total": 6.0,
+                    "contract_name": "宁津县大数据中心智慧社区视频网格平台和志愿服务场景应用平台开发对接合同"
+                    }
+                ],
+                "code": 200
+            }
+            var datas = [];
+            var resultData = [];
+            chartData.data.forEach(item =>{
+                datas.push(item.contract_name)
+                var abc = {}
+                abc.name=item.contract_name;
+                abc.value = item.total
+                resultData.push(abc)
+            })
+            console.log('00000000000000000000000000'+JSON.stringify(datas))
+            console.log('00000000000000000000000000'+JSON.stringify(resultData))
+            myChart.setOption({
+                legend:{
+                    data:datas
+                },
+                series:{
+                    data:resultData
+                }
+            })
+        }
+        function getQueryParams() {  
+        // 获取查询字符串部分，并去掉前面的问号  
+        var search = window.location.search.substring(1);  
+        var params = {};  
+        var tokens = search.split('&');  
+        
+        for (var i = 0; i < tokens.length; i++) {  
+            var token = tokens[i].split('=');  
+            // 使用decodeURIComponent解码URI组件  
+            params[decodeURIComponent(token[0])] = decodeURIComponent(token[1] || '');  
+        }
+        return params;  
+        }
+        requeststart();
     </script>  
 </body>  
 </html>

@@ -194,7 +194,12 @@ import SpliteLine from '../component/SpliteLine';
           {getRightArrow()}
         </View>
         <SpliteLine/>
-        <ScrollView style={{backgroundColor: '#fff'}}>
+        {loading?(<ActivityIndicator
+          animating={true}
+          style={{ marginTop: 80 }}
+          color="#337df4"
+          size="large"
+        />):(<ScrollView style={{backgroundColor: '#fff'}}>
           {resultList
             ? resultList.map((item, index) => {
                 return (
@@ -220,19 +225,13 @@ import SpliteLine from '../component/SpliteLine';
                 );
               })
             : ''}
-        </ScrollView>
-        {loading&&<ActivityIndicator
-          animating={loading}
-          style={{ marginTop: 20 }}
-          color="#337df4"
-          size="large"
-        />}
-        <View style={{ height: 180 }}></View>
+        </ScrollView>)}
+        {/* <View style={{ height: 180 }}></View> */}
       </ScrollView>
     );
   }
   // 月统计
-  function MonthlyStatistics() {
+  function MonthlyHourStatistics() {
     return <MonthHour></MonthHour>;
   }
   // 顶部tab页
@@ -248,7 +247,7 @@ import SpliteLine from '../component/SpliteLine';
         }}>
         <TopTab.Screen name="月度工时">
             {() => (
-                <MonthlyStatistics
+                <MonthlyHourStatistics
                 initialParams={{ route }}
                 toggleLoadingVisible={value => toggleLoadingVisible(value)}
                 />
@@ -266,12 +265,11 @@ import SpliteLine from '../component/SpliteLine';
   function ProjectHourView() {
     return (
       <View style={stylesMonthlyStatistics.clockCircle}>
-        <Text style={{fontSize:20,marginTop:5,marginBottom:5,fontWeight:'bold'}}>本年度工时统计</Text>
+        <Text style={{fontSize:20,marginTop:5,marginBottom:5,fontWeight:'bold',color:'#101010'}}>本年度工时统计</Text>
               <View style={{flex:1, width: Dimensions.get('window').width, height: Dimensions.get('window').height }}>
                 <WebView  
                 // source={{uri: 'file:///android_asset/webview/HourChart.html'}}
                   source={require('../../../public/webview/HourChart.html')}
-                  
                 />
               </View>
             </View>
