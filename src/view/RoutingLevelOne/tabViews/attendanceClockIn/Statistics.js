@@ -18,6 +18,7 @@ import { PieChart } from 'react-native-svg-charts';
 import {
   format,
   isBefore,
+  isAfter,
   startOfMonth,
   endOfMonth,
   startOfWeek,
@@ -146,7 +147,7 @@ const TopTab = createMaterialTopTabNavigator();
 
 // 日统计流程图
 function FlowProcess({ clockInfoList, selected }) {
-  console.log(clockInfoList);
+  // console.log(clockInfoList);
   const navigation = useNavigation();
 
   const handleError = data => {
@@ -157,7 +158,7 @@ function FlowProcess({ clockInfoList, selected }) {
       clockTime = data.offWorkTime
     }
 
-    console.log('data', data)
+    // console.log('data', data)
     navigation.navigate('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
@@ -343,6 +344,8 @@ function FlowProcess({ clockInfoList, selected }) {
       }
     }
   }
+
+
   return (
     <View style={stylesFlowProcess.container}>
       {clockInfoList &&
@@ -367,7 +370,7 @@ function FlowProcess({ clockInfoList, selected }) {
 // 日统计
 const DailyStatistics = ({ }) => {
   const [selected, setSelected] = useState(''); //当前选中的日期
-  const [isShowRecord, setIsShowRecord] = useState(false); //是否展示下边的统计，超过当前日期不展示
+  const [isShowRecord, setIsShowRecord] = useState(true); //是否展示下边的统计，超过当前日期不展示
   // 日历上的标记
   const [markedDates, setMarkedDates] = useState({});
   // 底部的时间轴,打卡信息列表
@@ -381,7 +384,14 @@ const DailyStatistics = ({ }) => {
    */
   const handleDayPress = day => {
     console.log('点击的日期：', day.dateString)
-    return;
+    console.log(format(new Date(), 'yyyy-MM-dd'))
+    let selectedDate = day.dateString
+    let todayDate = format(new Date(), 'yyyy-MM-dd')
+    console.log(isAfter(selectedDate,todayDate))
+    if(isAfter(selectedDate,todayDate)){
+      // setSelected(todayDate)
+    }
+    // return;
   };
   /**
    * 切换月：此方法无需调用
@@ -412,14 +422,16 @@ const DailyStatistics = ({ }) => {
   const fetchDayStatic = async date => {
     setLoading(true);
     let userId = userInfoDetail.id
+    // console.log(format(date, 'yyyy-MM'));
     const newRes = await getStatPersonByDay(date, userId)
+    // console.log('newRes-----',newRes.data)
     if (newRes.data.success) {
       setClockInfoList(newRes.data.data)
     }
     setLoading(false);
-    console.log(format(date, 'yyyy-MM'));
+    
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'), userId);
-    console.log('1234456:====', res.data.data);
+    console.log('考勤状态:====', res.data);
 
     if (res.data.success) {
       let resData = res.data.data
@@ -449,7 +461,7 @@ const DailyStatistics = ({ }) => {
   const initPage = async () => {
     const currentDate = new Date();
     const formattedCurrentDate = format(currentDate, 'yyyy-MM-dd');
-    console.log('当前日期：', formattedCurrentDate);
+    // console.log('当前日期：', formattedCurrentDate);
     setSelected(formattedCurrentDate);
   };
   useEffect(() => {
@@ -466,6 +478,9 @@ const DailyStatistics = ({ }) => {
   const [currentDate, setCurrentDate] = useState(
     format(new Date(), 'yyyy-MM-dd'),
   );
+  useEffect(()=>{
+    setSelected(format(new Date(), 'yyyy-MM-dd'))
+  },[])
   // 是否展示向右的箭头
   const [isDisableArrowRight, setIsDisableArrowRight] = useState(false)
   const dateChange = (e) => {
@@ -493,13 +508,13 @@ const DailyStatistics = ({ }) => {
 
     // 计算今天是今年的第几周
     const weekNumber = Math.ceil(diffDays / 7) + (startOfYear.getDay() > 4 ? 1 : 0);
-    console.log('当前日所在周：---------', weekNumber)
+    // console.log('当前日所在周：---------', weekNumber)
     return weekNumber;
   }
 
   const getYear = (myDate) => {
     const currentYear = new Date(myDate).getFullYear();
-    console.log('输出当前年份:---------', currentYear); // 输出当前年份
+    // console.log('输出当前年份:---------', currentYear); // 输出当前年份
     return currentYear
   }
 
@@ -548,12 +563,12 @@ const DailyStatistics = ({ }) => {
   }, [selected, isOpen])
 
 
-  useEffect(() => {
-    if (isBefore(new Date(selected), new Date())) {
-      setIsShowRecord(true);
-    } else {
-      setIsShowRecord(false);
-    }
+  useEffect(() => {  
+    // if (isBefore(new Date(selected), new Date())) {
+    //   setIsShowRecord(true);
+    // } else {
+    //   setIsShowRecord(false);
+    // }
 
     if (selected) {
       fetchDayStatic(selected);
@@ -569,6 +584,7 @@ const DailyStatistics = ({ }) => {
           onMonthChange={(e) => { monthChange(e.dateString) }}
         >
           <ExpandableCalendar
+            // selected={selected}
             theme={theme}
             disablePan={false} //是否禁用平移手势并关闭日历的打开和关闭（initialPosition 将持续存在）
             initialPosition={'closed'}//默认是关闭的，收起的.'closed'、'open'
@@ -629,7 +645,7 @@ const DailyStatistics = ({ }) => {
                       alignItems: 'center',
                       marginTop: 20,
                     }}>
-                    {/*<Text style={{ fontSize: 16 }}>今日休息</Text>*/}
+                    <Text style={{ fontSize: 16 }}>暂无考勤任务</Text>
                   </View>
                 )}
               </View>
@@ -641,7 +657,7 @@ const DailyStatistics = ({ }) => {
                   alignItems: 'center',
                   marginTop: 20,
                 }}>
-                {/*<Text style={{ fontSize: 16 }}>今日休息</Text>*/}
+                <Text style={{ fontSize: 16 }}>暂无考勤任务</Text>
               </View>
             )}
           </View>
@@ -692,9 +708,9 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
 
   // 点击左侧按钮
   const onPressLeft = () => {
-    console.log("向左")
+    // console.log("向左")
     if (type == 'monthly') {
-      console.log('showMonth', showMonth)
+      // console.log('showMonth', showMonth)
       let month = Number(showMonth.slice(-2));
       let year = Number(showMonth.slice(0, 4));
       if (month == 1) {
@@ -710,9 +726,9 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
       setShowMonth(date);
       fetchDateAreaStatic(getMonthDateArea(date).replace(/\-/g, '.'));
     } else if (type == 'weekly') {
-      console.log('打印：---',);
-      console.log(showMonth.split('~')[0]);
-      console.log('输出：', getPreWeekDateArea(showMonth.split('~')[0]))
+      // console.log('打印：---',);
+      // console.log(showMonth.split('~')[0]);
+      // console.log('输出：', getPreWeekDateArea(showMonth.split('~')[0]))
       setShowMonth(getPreWeekDateArea(showMonth.split('~')[0]));
       fetchDateAreaStatic(
         getPreWeekDateArea(showMonth.split('~')[0]).replace(/\-/g, '.')
@@ -737,7 +753,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
       }
       const date = year + '.' + month;
       setShowMonth(date);
-      console.log('月份-----------', getMonthDateArea(date).replace(/\-/g, '.'))
+      // console.log('月份-----------', getMonthDateArea(date).replace(/\-/g, '.'))
       fetchDateAreaStatic(getMonthDateArea(date).replace(/\-/g, '.'));
     } else if (type == 'weekly') {
       setShowMonth(getNextWeekDateArea(showMonth.split('~')[0]));
@@ -754,10 +770,10 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
     if (type == 'weekly') {
       dateArea = showMonth;
     } else if (type == 'monthly') {
-      console.log('showMonth:---', showMonth)
+      // console.log('showMonth:---', showMonth)
       dateArea = getMonthDateArea(showMonth).replace(/\-/g, '.');
     }
-    console.log("跳转打印的时间：", dateArea)
+    // console.log("跳转打印的时间：", dateArea)
     navigation.navigate('ClockDetails', {
       dateArea,
       tabName,
@@ -792,7 +808,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
     setLoading(false);
 
     if (res.data.success) {
-      console.log('周统计详情:', res.data.data)
+      // console.log('周统计详情:', res.data.data)
       setPageInfo(res.data.data);
     } else {
       setPageInfo({
@@ -828,7 +844,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
     const formattedEndDate = format(endOfMonthDate, 'yyyy-MM-dd');
 
     const dateRange = `${formattedStartDate}~${formattedEndDate}`;
-    console.log('dateRange-------', dateRange)
+    // console.log('dateRange-------', dateRange)
 
     return dateRange;
   };
@@ -862,7 +878,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
    */
   const getPreWeekDateArea = date => {
     const currentDate = new Date(date.replace(/\./g, '-')); // 当前日期，可以根据实际情况使用
-    console.log('currentDate', currentDate)
+    // console.log('currentDate', currentDate)
     // 获取当前日期所在周的上一个周的开始日期和结束日期
     const previousWeekStartDate = startOfWeek(subWeeks(currentDate, 1), {
       weekStartsOn: 1,
@@ -870,7 +886,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
     const previousWeekEndDate = endOfWeek(subWeeks(currentDate, 1), {
       weekStartsOn: 1,
     }); // 周一为一周的起始日
-    console.log('previousWeekEndDate', previousWeekEndDate)
+    // console.log('previousWeekEndDate', previousWeekEndDate)
     // 格式化上一个周的日期范围（从周一到周日）
     const formattedPreviousWeekRange = `${format(
       previousWeekStartDate,

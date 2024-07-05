@@ -357,7 +357,7 @@ function FlowProcess({ clockInfoList, selected }) {
 // 日统计
 const DailyStatistics = ({ routeParams }) => {
   const [selected, setSelected] = useState(''); //当前选中的日期
-  const [isShowRecord, setIsShowRecord] = useState(false); //是否展示下边的统计，超过当前日期不展示
+  const [isShowRecord, setIsShowRecord] = useState(true); //是否展示下边的统计，超过当前日期不展示
 
   // useEffect(() => {
   //   if (isBefore(new Date(selected), new Date())) {
@@ -567,11 +567,11 @@ useEffect(() => {
 
 
 useEffect(()=>{
-  if (isBefore(new Date(selected), new Date())) {
-    setIsShowRecord(true);
-  } else {
-    setIsShowRecord(false);
-  }
+  // if (isBefore(new Date(selected), new Date())) {
+  //   setIsShowRecord(true);
+  // } else {
+  //   setIsShowRecord(false);
+  // }
 
   if(selected){
     fetchDayStatic(selected);

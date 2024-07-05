@@ -151,14 +151,14 @@ const TopTab = createMaterialTopTabNavigator();
 // 日统计
 const DailyStatistics = ({ }) => {
   const [selected, setSelected] = useState(''); //当前选中的日期
-  const [isShowRecord, setIsShowRecord] = useState(false); //是否展示下边的统计，超过当前日期不展示
-  useEffect(() => {
-    if (isBefore(new Date(selected), new Date())) {
-      setIsShowRecord(true);
-    } else {
-      setIsShowRecord(false);
-    }
-  }, [selected]);
+  const [isShowRecord, setIsShowRecord] = useState(true); //是否展示下边的统计，超过当前日期不展示
+  // useEffect(() => {
+  //   if (isBefore(new Date(selected), new Date())) {
+  //     setIsShowRecord(true);
+  //   } else {
+  //     setIsShowRecord(false);
+  //   }
+  // }, [selected]);
   // 日历上的标记
   const [markedDates, setMarkedDates] = useState({});
 
@@ -343,11 +343,11 @@ useEffect(() => {
 
 
 useEffect(()=>{
-  if (isBefore(new Date(selected), new Date())) {
-    setIsShowRecord(true);
-  } else {
-    setIsShowRecord(false);
-  }
+  // if (isBefore(new Date(selected), new Date())) {
+  //   setIsShowRecord(true);
+  // } else {
+  //   setIsShowRecord(false);
+  // }
 
   if(selected){
     fetchDayStatic(selected);
