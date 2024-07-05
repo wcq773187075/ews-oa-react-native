@@ -341,10 +341,10 @@ const HourMyReceived = ({ navigation, route }) => {
             if(text=='一周内') {
               let days = []
               days = sevenDays(7);
-              query[2].value = days[6]+' 00:00:00~'+days[0]+' 23:59:59';
+              query[2].value = days[6]+'~'+days[0];
             } else if(text=='一月内') {
               days = sevenDays(30);
-              query[2].value = days[29]+' 00:00:00~'+days[0]+' 23:59:59';
+              query[2].value = days[29]+'~'+days[0];
             } else{
               query[2].value = null;
             }

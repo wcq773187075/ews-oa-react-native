@@ -149,7 +149,8 @@ export default Api = {
         pass:apiPre+'workhour/job/unit/audit?id=',
         reject:apiPre+'workhour/job/unit/reject',
         batch:apiPre+'workhour/job/unit/batch/audit',
-        self:apiPre+'work/hour/person/year/count',
+        project:apiPre+'work/hour/person/year/count',
+        self:apiPre+'workhour/job/unit/dept/count/month/person',
         info:apiPre+'workhour/job/unit/info'
     },
     // 资产

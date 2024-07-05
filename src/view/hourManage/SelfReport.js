@@ -7,14 +7,15 @@ import {
     TouchableOpacity,
     Alert,
   } from 'react-native';
+  import { WebView } from 'react-native-webview';
   import Toast from 'react-native-toast-hybrid';
   import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
   import { ExpandableCalendar, CalendarProvider } from 'react-native-calendars';
-  import { Dimensions, StatusBar } from 'react-native';
+  import { Dimensions, StatusBar,FlatList } from 'react-native';
   import { LocaleConfig } from 'react-native-calendars';
   import React, { useState, useEffect } from 'react';
   import { useNavigation } from '@react-navigation/native';
-  import { PieChart } from 'react-native-svg-charts';
+  import { PieChart,ResponsiveContainer, Text as SvgText  } from 'react-native-svg-charts';
   import {
     format,
     isBefore,
@@ -29,12 +30,14 @@ import {
   
 import { ActivityIndicator } from 'react-native-paper';
 import Storage from '../../Storage';
-import { apiPost } from '../../request/http';
+import { apiGet, apiPost } from '../../request/http';
 import Api from '../../request/api/Api';
-import ProjectHour from './ProjectHour';
+import SpliteLine from '../component/SpliteLine';
+
   const statusBarHeight = StatusBar.currentHeight || 0;
   const screenHeight = Dimensions.get('window').height - statusBarHeight;
   const TopTab = createMaterialTopTabNavigator();
+
 
   function MonthHour({ }) {
     const [loading, setLoading] = useState(false);
@@ -47,6 +50,7 @@ import ProjectHour from './ProjectHour';
     const onPressLeft = () => {
         console.log("向左")
         console.log('showMonth', showMonth)
+        setLoading(true);
         let month = Number(showMonth.slice(-2));
         let year = Number(showMonth.slice(0, 4));
         if (month == 1) {
@@ -67,25 +71,16 @@ import ProjectHour from './ProjectHour';
    * 请求某个时间范围的数据
    */
   const fetchHour = async dateArea => {
-    setLoading(true);
     let userInfoDetail = await Storage.get('userInfo')
     let userId = userInfoDetail.id
-    const param = {
-        startTime: dateArea.start,
-        endTime:dateArea.end
-    }
-    apiPost(Api.hour.self,param).then(res=>{
+    await apiGet(Api.hour.self+'?date='+dateArea+'&userId='+userId).then(res=>{
         if (res.data.success) {
-            console.log('月度报表详情:', res.data.data)
-            // setPageInfo(res.data.data);
-            console.log('-----------------------'+JSON.stringify(res.data.data))
+            setResultList(res.data.data)
             setLoading(false)
         } else {
-        
-        Toast.error(res.data.msg);
+          Toast.error(res.data.msg);
         }
     })
-    setLoading(false);
   };
     // 点击右侧按钮
     const onPressRight = () => {
@@ -116,12 +111,8 @@ import ProjectHour from './ProjectHour';
       const startOfMonthDate = startOfMonth(currentDate);
       const endOfMonthDate = endOfMonth(currentDate);
   
-      const formattedStartDate = format(startOfMonthDate, 'yyyy-MM-dd');
-      const formattedEndDate = format(endOfMonthDate, 'yyyy-MM-dd');
-      let obj = {};
-      obj.start = formattedStartDate;
-      obj.end = formattedEndDate;
-      return obj;
+      const formattedStartDate = format(startOfMonthDate, 'yyyy-MM');
+      return formattedStartDate;
     };
   
     /**
@@ -147,7 +138,7 @@ import ProjectHour from './ProjectHour';
     // 初始化
     useEffect(() => {
       initUser();
-      setShowMonth('2024.01');
+      // setShowMonth('2024.01');
     }, []);
   
   
@@ -161,6 +152,7 @@ import ProjectHour from './ProjectHour';
       if (isShow) {
         return (
           <TouchableOpacity
+            hitSlop={{top:10,left:20,right:20,bottom:10}}
             onPress={() => {
               onPressRight();
             }}>
@@ -177,34 +169,71 @@ import ProjectHour from './ProjectHour';
         );
       }
     };
-  
+    const [resultList,setResultList] = useState([])
+    const hourSupple = (date)=>{
+      date = date.replace('月','-');
+      date = date.replace('日','')
+      const month = showMonth.substring(0,4)
+      navigation.navigate('HourReport', {
+        type: 'rewriteWorkingHours',
+        date: month+'-'+date,
+      });
+    }    
     return (
       <ScrollView>
         {/* 顶部月份切换 */}
         <View style={stylesMonthlyStatistics.top}>
           <TouchableOpacity
+            hitSlop={{top:10,left:20,right:20,bottom:10}}
             onPress={() => {
               onPressLeft();
             }}>
             <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
           </TouchableOpacity>
-  
           <Text style={{ color: '#101010' }}>{showMonth}</Text>
           {getRightArrow()}
         </View>
+        <SpliteLine/>
+        <ScrollView style={{backgroundColor: '#fff'}}>
+          {resultList
+            ? resultList.map((item, index) => {
+                return (
+                  <View style={{paddingLeft:20,paddingRight:20}}>
+                  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',height: 58,borderBottomWidth:1,borderColor:'#EAEAEA'}}>
+                    <View style={{flexDirection:'row'}}>
+                      <Text style={{fontSize: 15, color: '#101010'}} numberOfLines={1} ellipsizeMode="tail">
+                        {item.date}-{item.workTime?'工作时长'+item.workTime:''}
+                      </Text>
+                      {(item.status=='休息'||item.status=='缺失(请假)')&&<Text style={{fontSize:15,color:'#101010'}}>{item.status}</Text>}
+                      {item.status=='缺失'&&<Text style={{fontSize:15,color:'red'}}>{item.status}</Text>}
+                      {/* {item.status=='请假'&&<Text style={{fontSize:15,color:'#101010'}}>{item.status}</Text>} */}
+                      {item.status=='补录'&&<Text style={{fontSize:15,color:'#FF9900'}}>（{item.status}）</Text>}
+                    </View>
+                      {item.status=='缺失'&&<View><TouchableOpacity style={{marginRight:5,backgroundColor:'#007EFF',width:50,height:25,borderRadius:4,justifyContent:'center'}}
+                        onPress={() => {
+                          hourSupple(item.date);
+                        }}>
+                        <Text style={{color: 'white',fontSize: 15,textAlign: 'center'}}>补写</Text>
+                      </TouchableOpacity></View>}
+                  </View>
+                  </View>
+                );
+              })
+            : ''}
+        </ScrollView>
         {loading&&<ActivityIndicator
-          animating={true}
-          style={{ marginTop: 80 }}
+          animating={loading}
+          style={{ marginTop: 20 }}
           color="#337df4"
           size="large"
         />}
-        {/* <View style={{ height: 180 }}></View> */}
+        <View style={{ height: 180 }}></View>
       </ScrollView>
     );
   }
   // 月统计
   function MonthlyStatistics() {
-    return <MonthHour type="monthly"></MonthHour>;
+    return <MonthHour></MonthHour>;
   }
   // 顶部tab页
   function HomeMaterialTabs({ route,toggleLoadingVisible }) {
@@ -229,10 +258,24 @@ import ProjectHour from './ProjectHour';
         <TopTab.Screen
           name="项目工时"
           initialParams={{ route }}
-          component={ProjectHour}
+          component={ProjectHourView}
         />
       </TopTab.Navigator>
     );
+  }
+  function ProjectHourView() {
+    return (
+      <View style={stylesMonthlyStatistics.clockCircle}>
+        <Text style={{fontSize:20,marginTop:5,marginBottom:5,fontWeight:'bold'}}>本年度工时统计</Text>
+              <View style={{flex:1, width: Dimensions.get('window').width, height: Dimensions.get('window').height }}>
+                <WebView  
+                // source={{uri: 'file:///android_asset/webview/HourChart.html'}}
+                  source={require('../../../public/webview/HourChart.html')}
+                  
+                />
+              </View>
+            </View>
+    )
   }
   // 页面主体
   export default function SelfReport({ navigation, route }) {
@@ -263,6 +306,10 @@ import ProjectHour from './ProjectHour';
   }
   
   const styles = StyleSheet.create({
+    separator: {
+      borderBottomWidth: 1,
+      borderBottomColor: '#EAEAEA',
+    },
     toTeamBox: {
       height: 44,
       backgroundColor: "#fff",
@@ -432,7 +479,7 @@ import ProjectHour from './ProjectHour';
       paddingRight: 15,
     },
     clockCircle: {
-      height: 240,
+      height: Dimensions.get('window').height,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
