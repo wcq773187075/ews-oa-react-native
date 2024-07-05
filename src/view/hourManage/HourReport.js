@@ -350,6 +350,7 @@ export default function HourReport({navigation, route}) {
                 theme="light"
                 is24hourSource="device"
                 onDateChange={handleTempDate}
+                minuteInterval={30} // 设置分钟间隔为30，只显示00和30
               />
             </View>
           </View>
@@ -652,6 +653,16 @@ export default function HourReport({navigation, route}) {
         return false;
       }
 
+      // 每一条的开始时间，不能小于上一条的结束时间
+      if(i>0){
+        const preParsedEndTime =  parse(formList[i-1].endTime, 'HH:mm', new Date());
+        if (isAfter(preParsedEndTime, parsedStartTime)) {
+          Toast.info('开始时间不能早于上一条的结束时间');
+          return false;
+        }
+      }
+      
+
       if (!formList[i].jobContent) {
         Toast.info('请填写工作内容');
         return false;
@@ -723,6 +734,7 @@ export default function HourReport({navigation, route}) {
             type={'DatePicker'}
             require={true}
             spliteLine={false}
+            maximumDate={new Date('2024-07-04')} // 设置最大日期为今天
             onChangeText={text => {
               setTheFormData({...formData, ['workDate']: text});
             }}

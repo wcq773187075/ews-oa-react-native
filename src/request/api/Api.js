@@ -148,7 +148,9 @@ export default Api = {
         dict: apiPre+'workhour/job/unit/status/combo',
         pass:apiPre+'workhour/job/unit/audit?id=',
         reject:apiPre+'workhour/job/unit/reject',
-        batch:apiPre+'workhour/job/unit/batch/audit'
+        batch:apiPre+'workhour/job/unit/batch/audit',
+        self:apiPre+'work/hour/person/year/count',
+        info:apiPre+'workhour/job/unit/info'
     },
     // 资产
     asset:{

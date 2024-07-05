@@ -185,10 +185,12 @@ import ClockInRule from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/C
 //工时
 import HourMyInitial from './src/view/hourManage/myInit/HourMyInitial';
 import HourMyReceived from './src/view/hourManage/myReceived/HourMyReceived';
+import SelfReport from './src/view/hourManage/SelfReport'
 import HourInfo from './src/view/hourManage/myInit/HourInfo';
 import HourReport from './src/view/hourManage/HourReport';
 import HourMyProjectAdd from './src/view/hourManage/HourMyProjectAdd';
 import HourMyProject from './src/view/hourManage/HourMyProject';
+import HourNoticeList from './src/view/hourManage/HourNoticeList';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1322,6 +1324,11 @@ function App() {
             options={{ title: '工时汇报' }}
           />
           <Stack.Screen
+            name="SelfReport"
+            component={SelfReport}
+            options={{ title: '个人工时报表' }}
+          />
+          <Stack.Screen
             name="HourMyProject"
             component={HourMyProject}
             options={{ title: '参与项目' }}
@@ -1352,6 +1359,12 @@ function App() {
             component={ProjectHoursChart}
             options={{ title: '项目工时报表' }}
           />
+          <Stack.Screen
+            name="HourNoticeList"
+            component={HourNoticeList}
+            options={{ title: '工时消息' }}
+          />
+
           
           {/* 工时模块end*/}
         </Stack.Navigator>
