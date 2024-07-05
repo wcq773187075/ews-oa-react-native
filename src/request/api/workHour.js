@@ -1,4 +1,4 @@
-// 工时-参与项目和新增
+// 工时-参与项目和新增（+部门工时报表）
 import {apiUpLoad,apiGet,apiPost} from '../../request/http';
 const Api =  {
     AllContract : 'oa/workhour/project/contracts',
@@ -8,7 +8,50 @@ const Api =  {
     AddHour:'oa/workhour/job/unit/submit',
     UpdateHour:'oa/workhour/job/unit/update/unit',
     HourDetail:'oa/workhour/job/unit/info?id=',
+    DeparmentPersonsStatics:'oa/workhour/job/unit/dept/count?date=',
+    DeparmentPersonsStaticsMonth:'oa/workhour/job/unit/dept/count/month?date=',
+    DeparmentPersonsList:'oa/workhour/job/unit/dept/count/detail?date=',
+    DeparmentPersonsMonthList:'oa/workhour/job/unit/dept/count/month/detail?date=',
+    DeparmentOnePersonStatic:'oa/workhour/job/unit/dept/count/month/person?',
 }
+
+/**
+ * @description 获取部门人员工某个人员的工时统计
+ */
+export function getDeparmentOnePersonStatic(date,userId){
+    return apiGet(Api.DeparmentOnePersonStatic+`date=${date}&userId=${userId}`)
+}
+
+
+/**
+ * @description 获取部门人员工时统计-日
+ */
+export function getDeparmentPersonsStatics(date){
+    return apiGet(Api.DeparmentPersonsStatics+date)
+}
+
+/**
+ * @description 获取部门人员工时统计-月
+ */
+export function getDeparmentPersonsStaticsMonth(date){
+    return apiGet(Api.DeparmentPersonsStaticsMonth+date)
+}
+
+/**
+ * @description 获取部门人员工时列表
+ */
+export function getDeparmentPersonsList(date){
+    return apiGet(Api.DeparmentPersonsList+date)
+}
+
+
+/**
+ * @description 获取部门人员工时列表-月
+ */
+export function getDeparmentPersonsListMonth(date){
+    return apiGet(Api.DeparmentPersonsMonthList+date)
+}
+
 
 
 /**
