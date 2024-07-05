@@ -36,7 +36,7 @@ import {
 } from '../../../request/api/attendanceClockIn';
 import {
   getDeparmentPersonsStatics,
-  getDeparmentPersonsStaticsMonth
+  getDeparmentPersonsStaticsMonth,
 } from '../../../request/api/workHour';
 import {ActivityIndicator} from 'react-native-paper';
 import Storage from '../../../Storage';
@@ -185,58 +185,59 @@ const DailyStatistics = ({}) => {
   const [loading, setLoading] = useState(false);
   const [userInfoDetail, setUserInfoDetail] = useState({});
   // 处理统计的日历和底部统计图的数据
-  const handleStaticAndCalenderData = async(data)=>{
-    console.log('data',JSON.stringify(data));
+  const handleStaticAndCalenderData = async (data, date) => {
     // 1、因为返回的是整个月的，所以要截取到今天之前的数组。
-    let currentDate = format(new Date(),'yyyy-MM-dd')
+    let currentDate = format(date, 'yyyy-MM-dd');
     let filteredData = data.filter(item => item.date <= currentDate);
-    console.log('filteredData',JSON.stringify(filteredData));
+    console.log('filteredData', JSON.stringify(filteredData));
     // 2、找到今天的底部统计数据，渲染上。
-    let currentData = filteredData.find(item=>{
-      return item.date == currentDate
-    })
-    if(currentData){
-      setBottomStatics(currentData.detail)
-    }else{
+    let currentData = filteredData.find(item => {
+      return item.date == currentDate;
+    });
+    if (currentData) {
+      setBottomStatics(currentData.detail);
+    } else {
       // Toast.error('未找到当天的统计数据')
+      setBottomStatics({
+        unAuditCount: 0, //待审
+        refillCount: 0, //补录
+        lackCount: 0, //缺失
+        normal: 0, //正常人数
+        unnormal: 0, //异常人数
+      });
     }
     // 3、处理顶部日历的数据
-      // let resData = filteredData
-      // let falseDays = Object.keys(resData);
-      // falseDays.forEach(item => {
-      //   if (resData[item]) {
-      //     dates[item] = {marked: true, dotColor: '#007af6'};
-      //   } else {
-      //     dates[item] = {marked: true, dotColor: '#ff3e3e'};
-      //   }
-      // });
+    // let resData = filteredData
+    // let falseDays = Object.keys(resData);
+    // falseDays.forEach(item => {
+    //   if (resData[item]) {
+    //     dates[item] = {marked: true, dotColor: '#007af6'};
+    //   } else {
+    //     dates[item] = {marked: true, dotColor: '#ff3e3e'};
+    //   }
+    // });
 
-      let dates = {};
-      filteredData.forEach(item=>{
-        if(item.status == 'unnormal'){
-          dates[item.date] = {marked: true, dotColor: '#ff3e3e'};
-        }else{
-          dates[item.date] = {marked: true, dotColor: '#007af6'};
-        }
-      })
+    let dates = {};
+    filteredData.forEach(item => {
+      if (item.status == 'unnormal') {
+        dates[item.date] = {marked: true, dotColor: '#ff3e3e'};
+      } else {
+        dates[item.date] = {marked: true, dotColor: '#007af6'};
+      }
+    });
 
-      setMarkedDates({...dates});
-    
-
-
-  }
+    setMarkedDates({...dates});
+  };
   /**
    * 请求日统计数据（监听selected变化）
    */
   const fetchDayStatic = async date => {
-
-
-
-
+    setLoading(true);
     const resStatic = await getDeparmentPersonsStatics(format(date, 'yyyy-MM'));
+    setLoading(false);
     // 获取日统计底部统计数据
     if (resStatic.data.success) {
-      handleStaticAndCalenderData(resStatic.data.data)
+      handleStaticAndCalenderData(resStatic.data.data, date);
     } else {
       Toast.error(resStatic.data.msg);
     }
@@ -316,7 +317,6 @@ const DailyStatistics = ({}) => {
         }
       }
     } else {
-
       if (selected) {
         let currentDayWeek = getWeekNumber(new Date());
         let currentDayYear = getYear(new Date());
@@ -352,13 +352,13 @@ const DailyStatistics = ({}) => {
   // 关闭时：当前日期 < 选中日期，右击按钮隐藏
 
   // 底部统计数据
-  const [bottomStatics,setBottomStatics] = useState({
-    unAuditCount:0,//待审
-    refillCount:0,//补录
-    lackCount:0,//缺失
-    normal:0,//正常人数
-    unnormal:0,//异常人数
-  })
+  const [bottomStatics, setBottomStatics] = useState({
+    unAuditCount: 0, //待审
+    refillCount: 0, //补录
+    lackCount: 0, //缺失
+    normal: 0, //正常人数
+    unnormal: 0, //异常人数
+  });
   const navigation = useNavigation();
 
   return (
@@ -405,51 +405,75 @@ const DailyStatistics = ({}) => {
           />
         </CalendarProvider>
         {/* 记录 */}
-         {/* 部门人员工时统计 */}
-         <View style={[stylesMonthlyStatistics.clockContain,{marginBottom:0,marginHorizontal:0}]}>
-            <TouchableOpacity
-              style={stylesMonthlyStatistics.clockTop}
-              onPress={() => {
-                navigation.navigate('DepartmentaPersonlHours',{
-                  type:'day',
-                  date:selected
-                })
-              }}>
-              <Text style={{color: '#101010'}}>部门人员工时统计</Text>
-              <Text style={{fontFamily: 'iconfont', fontSize: 18}}>
-                {'\ue6ea'}
-              </Text>
-            </TouchableOpacity>
+        {/* 部门人员工时统计 */}
+        {loading ? (
+          <ActivityIndicator
+            animating={true}
+            style={{marginTop: 80}}
+            color="#337df4"
+            size="large"
+          />
+        ) : (
+          <View>
+            <View
+              style={[
+                stylesMonthlyStatistics.clockContain,
+                {marginBottom: 0, marginHorizontal: 0},
+              ]}>
+              <TouchableOpacity
+                style={stylesMonthlyStatistics.clockTop}
+                onPress={() => {
+                  navigation.navigate('DepartmentaPersonlHours', {
+                    type: 'day',
+                    date: selected,
+                  });
+                }}>
+                <Text style={{color: '#101010'}}>部门人员工时统计</Text>
+                <Text style={{fontFamily: 'iconfont', fontSize: 18}}>
+                  {'\ue6ea'}
+                </Text>
+              </TouchableOpacity>
             </View>
-        <View style={{backgroundColor:'white'}}>
-          {/* 中间的环形图 */}
-          <View style={stylesMonthlyStatistics.clockCircle}>
-            <View style={{width: 240, height: 240}}>
-              <RingChart normal={bottomStatics.normal} abnormal={bottomStatics.unnormal} type="人"></RingChart>
+            <View style={{backgroundColor: 'white'}}>
+              {/* 中间的环形图 */}
+              <View style={stylesMonthlyStatistics.clockCircle}>
+                <View style={{width: 240, height: 240}}>
+                  <RingChart
+                    normal={bottomStatics.normal}
+                    abnormal={bottomStatics.unnormal}
+                    type="人"></RingChart>
+                </View>
+              </View>
+              {/* 底部统计 */}
+              <View style={stylesMonthlyStatistics.clockStatic}>
+                <TouchableOpacity onPress={() => {}}>
+                  <View style={stylesMonthlyStatistics.clockStaticItem}>
+                    <Text style={{color: '#FF6D6D'}}>
+                      {bottomStatics.lackCount}
+                    </Text>
+                    <Text style={{color: '#888888'}}>缺失/次</Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => {}}>
+                  <View style={stylesMonthlyStatistics.clockStaticItem}>
+                    <Text style={{color: '#FF6D6D'}}>
+                      {bottomStatics.refillCount}
+                    </Text>
+                    <Text style={{color: '#888888'}}>补录/次</Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => {}}>
+                  <View style={stylesMonthlyStatistics.clockStaticItem}>
+                    <Text style={{color: '#FF6D6D'}}>
+                      {bottomStatics.unAuditCount}
+                    </Text>
+                    <Text style={{color: '#888888'}}>待审/次</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-          {/* 底部统计 */}
-          <View style={stylesMonthlyStatistics.clockStatic}>
-            <TouchableOpacity onPress={() => {}}>
-              <View style={stylesMonthlyStatistics.clockStaticItem}>
-                <Text style={{color: '#FF6D6D'}}>{bottomStatics.lackCount}</Text>
-                <Text style={{color: '#888888'}}>缺失/次</Text>
-              </View>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => {}}>
-              <View style={stylesMonthlyStatistics.clockStaticItem}>
-                <Text style={{color: '#FF6D6D'}}>{bottomStatics.refillCount}</Text>
-                <Text style={{color: '#888888'}}>补录/次</Text>
-              </View>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => {}}>
-              <View style={stylesMonthlyStatistics.clockStaticItem}>
-                <Text style={{color: '#FF6D6D'}}>{bottomStatics.unAuditCount}</Text>
-                <Text style={{color: '#888888'}}>待审/次</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-        </View>
+        )}
       </View>
     </ScrollView>
   );
@@ -466,69 +490,65 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
   const [userInfoDetail, setUserInfoDetail] = useState({});
   // 页面详情信息
   const [pageInfo, setPageInfo] = useState({
-    unAuditCount:0,//待审
-    refillCount:0,//补录
-    lackCount:0,//缺失
-    normal:0,//正常人数
-    unnormal:0,//异常人数
+    unAuditCount: 0, //待审
+    refillCount: 0, //补录
+    lackCount: 0, //缺失
+    normal: 0, //正常人数
+    unnormal: 0, //异常人数
   });
 
   // 展示在顶部的月或周
   const [showMonth, setShowMonth] = useState('');
-  useEffect(()=>{
+  useEffect(() => {
     console.log('触发月份');
-    if(showMonth){
+    if (showMonth) {
       fetchDateAreaStatic();
     }
-  },[showMonth])
+  }, [showMonth]);
 
   // 点击左侧按钮
   const onPressLeft = () => {
-      let month = Number(showMonth.slice(-2));
-      let year = Number(showMonth.slice(0, 4));
-      if (month == 1) {
-        year = year - 1;
-        month = 12;
-      } else {
-        month--;
-      }
-      if (String(month).length == 1) {
-        month = '0' + month;
-      }
-      const date = year + '.' + month;
-      setShowMonth(date);
-      fetchDateAreaStatic(getMonthDateArea(date).replace(/\-/g, '.'));
-
+    let month = Number(showMonth.slice(-2));
+    let year = Number(showMonth.slice(0, 4));
+    if (month == 1) {
+      year = year - 1;
+      month = 12;
+    } else {
+      month--;
+    }
+    if (String(month).length == 1) {
+      month = '0' + month;
+    }
+    const date = year + '.' + month;
+    setShowMonth(date);
+    fetchDateAreaStatic(getMonthDateArea(date).replace(/\-/g, '.'));
   };
 
   // 点击右侧按钮
   const onPressRight = () => {
-      let month = Number(showMonth.slice(-2));
-      let year = Number(showMonth.slice(0, 4));
-      if (month == 12) {
-        year = year + 1;
-        month = 1;
-      } else {
-        month++;
-      }
-      if (String(month).length == 1) {
-        month = '0' + month;
-      }
-      const date = year + '.' + month;
-      setShowMonth(date);
-      fetchDateAreaStatic(getMonthDateArea(date).replace(/\-/g, '.'));
-  
+    let month = Number(showMonth.slice(-2));
+    let year = Number(showMonth.slice(0, 4));
+    if (month == 12) {
+      year = year + 1;
+      month = 1;
+    } else {
+      month++;
+    }
+    if (String(month).length == 1) {
+      month = '0' + month;
+    }
+    const date = year + '.' + month;
+    setShowMonth(date);
+    fetchDateAreaStatic(getMonthDateArea(date).replace(/\-/g, '.'));
   };
   const navigation = useNavigation();
-
-  
 
   /**
    * 请求某个时间范围的数据
    */
   const fetchDateAreaStatic = async () => {
-    let date = showMonth.replace(/\./g, '-')
-    console.log(date,'date');
+    let date = showMonth.replace(/\./g, '-');
+    console.log(date, 'date');
 
     setLoading(true);
     const res = await getDeparmentPersonsStaticsMonth(date);
@@ -581,24 +601,19 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
     return formattedWeekRange;
   };
 
-
-
   /**
    * 初始化页面
    */
   const initPage = async () => {
     const currentDate = new Date();
     let formattedDate;
-      formattedDate = format(currentDate, 'yyyy.MM');
-      setShowMonth(formattedDate);
-   
+    formattedDate = format(currentDate, 'yyyy.MM');
+    setShowMonth(formattedDate);
   };
-
 
   // 初始化
   useEffect(() => {
     initPage();
-
   }, []);
 
   // 右侧箭头
@@ -668,10 +683,10 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
             <TouchableOpacity
               style={stylesMonthlyStatistics.clockTop}
               onPress={() => {
-                navigation.navigate('DepartmentaPersonlHours',{
-                  type:'month',
-                  date:showMonth
-                })
+                navigation.navigate('DepartmentaPersonlHours', {
+                  type: 'month',
+                  date: showMonth,
+                });
               }}>
               <Text style={{color: '#101010'}}>部门人员工时统计</Text>
               <Text style={{fontFamily: 'iconfont', fontSize: 18}}>
@@ -691,17 +706,13 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
             <View style={stylesMonthlyStatistics.clockStatic}>
               <TouchableOpacity onPress={() => {}}>
                 <View style={stylesMonthlyStatistics.clockStaticItem}>
-                  <Text style={{color: '#FF6D6D'}}>
-                    {pageInfo.lackCount}
-                  </Text>
+                  <Text style={{color: '#FF6D6D'}}>{pageInfo.lackCount}</Text>
                   <Text style={{color: '#888888'}}>缺失/次</Text>
                 </View>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => {}}>
                 <View style={stylesMonthlyStatistics.clockStaticItem}>
-                  <Text style={{color: '#FF6D6D'}}>
-                    {pageInfo.refillCount}
-                  </Text>
+                  <Text style={{color: '#FF6D6D'}}>{pageInfo.refillCount}</Text>
                   <Text style={{color: '#888888'}}>补录/次</Text>
                 </View>
               </TouchableOpacity>
