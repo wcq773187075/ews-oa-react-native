@@ -22,7 +22,6 @@ import {
   updateHours,
 } from '../../request/api/workHour';
 import {useNavigation, validatePathConfig} from '@react-navigation/native';
-// import { useRoute } from '@react-navigation/native';
 import Toast, {useToast} from 'react-native-toast-hybrid';
 import Storage from '../../Storage';
 
@@ -47,7 +46,7 @@ export default function HourReport({navigation, route}) {
     if (res.data.success) {
       setTheFormData(res.data.data);
       setFormList(pre => {
-        return res.data.data.workHours;
+        return res.data.data.workHours.reverse();
       });
     } else {
       Alert.alert('提示', res.data.msg);
@@ -76,6 +75,10 @@ export default function HourReport({navigation, route}) {
       // 设置页面状态为编辑
       setPageState('edit');
       getDetail(route.params.hourId);
+    }
+    // 补写工时
+    if (route.params && route.params.type == 'rewriteWorkingHours') {
+      setTheFormData({...formData, workDate: route.params.date});
     }
   }, [route.params]);
 
@@ -483,7 +486,6 @@ export default function HourReport({navigation, route}) {
     };
     let res = await getMyContract(params);
     if (res.data.success) {
-      console.log('所有的项目', JSON.stringify(res.data.data.result));
       setMyProjects(res.data.data.result);
     } else {
       Alert.alert('提示', res.data.msg);
@@ -654,14 +656,17 @@ export default function HourReport({navigation, route}) {
       }
 
       // 每一条的开始时间，不能小于上一条的结束时间
-      if(i>0){
-        const preParsedEndTime =  parse(formList[i-1].endTime, 'HH:mm', new Date());
+      if (i > 0) {
+        const preParsedEndTime = parse(
+          formList[i - 1].endTime,
+          'HH:mm',
+          new Date(),
+        );
         if (isAfter(preParsedEndTime, parsedStartTime)) {
           Toast.info('开始时间不能早于上一条的结束时间');
           return false;
         }
       }
-      
 
       if (!formList[i].jobContent) {
         Toast.info('请填写工作内容');
@@ -776,7 +781,6 @@ export default function HourReport({navigation, route}) {
           auditorId={formData.auditorId}
           auditorName={formData.auditorName}
           deletePerson={() => {
-            console.log(6666);
             setTheFormData(pre => {
               return {
                 ...pre,
