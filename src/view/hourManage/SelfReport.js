@@ -274,7 +274,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
         <Text style={{fontSize:20,marginTop:5,marginBottom:5,fontWeight:'bold',color:'#101010',textAlign:'center'}}>本年度工时统计</Text>
         <View style={{ width: Dimensions.get('window').width, minHeight: Dimensions.get('window').height }}>
           <WebView  
-            source={{ uri: 'http://10.65.94.225:3000/login?token='+token.token }}
+            source={{ uri: Api.hour.stat+'apppersonreport?token='+token.token }}
             
           />  
         </View>

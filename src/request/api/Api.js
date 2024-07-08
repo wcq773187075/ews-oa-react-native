@@ -151,7 +151,8 @@ export default Api = {
         batch:apiPre+'workhour/job/unit/batch/audit',
         project:apiPre+'work/hour/person/year/count',
         self:apiPre+'workhour/job/unit/dept/count/month/person',
-        info:apiPre+'workhour/job/unit/info'
+        info:apiPre+'workhour/job/unit/info',
+        stat:'https://ewsoadev.ewsoftware.cn/'
     },
     // 资产
     asset:{
