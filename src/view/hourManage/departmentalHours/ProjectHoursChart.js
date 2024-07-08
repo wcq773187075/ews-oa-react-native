@@ -1,89 +1,49 @@
 import {
-  Text,
   View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
+  Button,
+  TouchableOpacity
 } from 'react-native';
-export default function ProjectHoursChart({navigation, route}) {
-  const BarItem = () => {
-    return (
-      <View style={stylesBarItem.container}>
-        <View style={stylesBarItem.label}>
-          <Text style={{fontSize:10}}>林嘉徐</Text>
-        </View>
-        <View style={stylesBarItem.itemContainer}>
-          <View
-            style={[
-              stylesBarItem.item,
-              {backgroundColor: 'pink', width: 20},
-            ]}></View>
-          <View
-            style={[
-              stylesBarItem.item,
-              {backgroundColor: 'red', width: 20},
-            ]}></View>
-          <View
-            style={[
-              stylesBarItem.item,
-              {backgroundColor: 'skyblue', width: 20},
-            ]}></View>
-        </View>
-      </View>
-    );
+import React,{ useEffect, useRef } from 'react';
+import WebView from 'react-native-webview';
+import { Text } from 'react-native-paper';
+import MyDatePicker from '../../component/formDesigner/components/MyDatePicker';
+import { apiPost } from '../../../request/http';
+import Api from '../../../request/api/Api';
+
+import Toast from 'react-native-toast-hybrid';
+
+export default function MyEdit() {
+  const webViewRef = useRef(null);
+  // 定义一个在 WebView 中调用的方法
+  const callMethodInWebView = (param) => {
+    if (webViewRef.current) {
+      webViewRef.current.injectJavaScript(`
+        // 这里调用 Vue 页面中定义的方法，并传递参数
+        window.handleInitMobileDepChart('${JSON.stringify(param)}');
+      `);
+    }
   };
+
+  // 获取部门数据请求图表
+  const getDeptList = async() => {
+    const res = await apiPost('framework/admin/department/treeList')
+    if(res.data.success){
+      callMethodInWebView(res.data.data.combo)
+    }else{
+      Toast.error(res.data.msg)
+    }
+  
+  };
+
+  const onLoad = () => {
+    // 页面加载完成后调用  方法
+    getDeptList();
+  };
+
   return (
-    <ScrollView>
-      <Text
-        style={{
-          color: '#565656',
-          textAlign: 'center',
-          height: 60,
-          fontSize: 16,
-          fontWeight: 700,
-          textAlignVertical: 'center',
-        }}>
-        本年度工时统计
-      </Text>
-      <View style={styles.container}>
-        <BarItem></BarItem>
-        <BarItem></BarItem>
-        <BarItem></BarItem>
-        <BarItem></BarItem>
-      </View>
-    </ScrollView>
+    <View style={{flex: 1}}>
+      <Text style={{color:'#696969',fontSize:20,fontWeight:700,textAlign:'center',paddingVertical:20}}>本年度工时统计</Text>
+      <WebView ref={webViewRef} source={{uri:Api.hour.stat+'appdepreport'}} onLoad={onLoad}></WebView>
+    </View>
   );
 }
-
-const stylesBarItem = StyleSheet.create({
-  container: {
-    height: 30,
-    display: 'flex',
-    flexDirection: 'row',
-    // backgroundColor:'green',
-    alignItems:'center'
-  },
-  label:{
-    height: 30,
-    borderRightWidth:1,
-    borderRightColor:'#95969c',
-    justifyContent:'center'
-  },
-  itemContainer: {
-    height: 20,
-    display: 'flex',
-    flexDirection: 'row',
-  },
-  item: {
-    height: 20,
-  },
-});
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: 20,
-    paddingVertical: 20,
-    backgroundColor: 'white',
-    minHeight: 400,
-  },
-});
