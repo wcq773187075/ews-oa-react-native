@@ -297,7 +297,10 @@ const HourMyReceived = ({ navigation, route }) => {
         ids.push(key[0]);
       }
     })
-    
+    if(ids.length==0){
+      toast.info("无待审批工时")
+      return
+    }
     toast.loading('数据提交中');
     apiPost(Api.hour.batch, ids).then(res => {
       toast.hide();
@@ -306,7 +309,7 @@ const HourMyReceived = ({ navigation, route }) => {
         setIfAll(false)
         setCheckedItems([])
         toast.info('操作成功');
-        navigation.navigate('HourMyReceived')
+        navigation.replace('HourMyReceived')
       } else {
         toast.error('操作失败')
       }
@@ -354,7 +357,7 @@ const HourMyReceived = ({ navigation, route }) => {
           }}></PickerItem>
           <View style={{display: 'flex',flex:1, width: Dimensions.get('window').width / 3,}}>
             <TouchableOpacity style={{paddingVertical: 10}} onPress={() => {
-                  navigation.navigate('SelectPersonnelCommon', {from: 'HourMyInit',})}}>
+                  navigation.navigate('SelectPersonnelCommon', {from: 'HourMyReceived',})}}>
                 <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
                     {!auditorName&&<Text style={{ color: '#ccc', fontSize: 16, textAlign: 'right' }} >提交人</Text>}
                     {auditorName&&<Text style={{ color: '#101010', fontSize: 16, textAlign: 'right' }} >{auditorName}</Text>}
