@@ -7,7 +7,7 @@ import React,{ useEffect, useRef } from 'react';
 import WebView from 'react-native-webview';
 import { Text } from 'react-native-paper';
 import MyDatePicker from '../../component/formDesigner/components/MyDatePicker';
-import { apiPost } from '../../../request/http';
+import { apiPost, BASE_URL } from '../../../request/http';
 import Api from '../../../request/api/Api';
 
 import Toast from 'react-native-toast-hybrid';
@@ -43,7 +43,7 @@ export default function MyEdit() {
   return (
     <View style={{flex: 1}}>
       <Text style={{color:'#696969',fontSize:20,fontWeight:700,textAlign:'center',paddingVertical:20}}>本年度工时统计</Text>
-      <WebView ref={webViewRef} source={{uri:Api.hour.stat+'appdepreport'}} onLoad={onLoad}></WebView>
+      <WebView ref={webViewRef} source={{uri:`https://${BASE_URL}/appdepreport`}} onLoad={onLoad}></WebView>
     </View>
   );
 }

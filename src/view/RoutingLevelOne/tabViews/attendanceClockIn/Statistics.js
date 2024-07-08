@@ -384,13 +384,13 @@ const DailyStatistics = ({ }) => {
    */
   const handleDayPress = day => {
     console.log('点击的日期：', day.dateString)
-    console.log(format(new Date(), 'yyyy-MM-dd'))
-    let selectedDate = day.dateString
-    let todayDate = format(new Date(), 'yyyy-MM-dd')
-    console.log(isAfter(selectedDate,todayDate))
-    if(isAfter(selectedDate,todayDate)){
-      // setSelected(todayDate)
-    }
+    // console.log(format(new Date(), 'yyyy-MM-dd'))
+    // let selectedDate = day.dateString
+    // let todayDate = format(new Date(), 'yyyy-MM-dd')
+    // console.log(isAfter(selectedDate,todayDate))
+    // if(isAfter(selectedDate,todayDate)){
+    //   setSelected(todayDate)
+    // }
     // return;
   };
   /**
@@ -421,7 +421,7 @@ const DailyStatistics = ({ }) => {
    */
   const fetchDayStatic = async date => {
     setLoading(true);
-    let userId = userInfoDetail.id
+    let userId = userInfoDetail.id    
     // console.log(format(date, 'yyyy-MM'));
     const newRes = await getStatPersonByDay(date, userId)
     // console.log('newRes-----',newRes.data)
@@ -570,10 +570,10 @@ const DailyStatistics = ({ }) => {
     //   setIsShowRecord(false);
     // }
 
-    if (selected) {
+    if (selected && userInfoDetail!={}) {
       fetchDayStatic(selected);
     }
-  }, [selected])
+  }, [selected,userInfoDetail])
   // 展开时：当前月份 == 选中月份，右击按钮隐藏
   // 关闭时：当前日期 < 选中日期，右击按钮隐藏
   return (
