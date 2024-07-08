@@ -33,6 +33,8 @@ import Storage from '../../Storage';
 import { apiGet, apiPost } from '../../request/http';
 import Api from '../../request/api/Api';
 import SpliteLine from '../component/SpliteLine';
+import { tokens } from 'react-native-paper/src/styles/themes/v3/tokens';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
   const statusBarHeight = StatusBar.currentHeight || 0;
   const screenHeight = Dimensions.get('window').height - statusBarHeight;
@@ -84,20 +86,21 @@ import SpliteLine from '../component/SpliteLine';
   };
     // 点击右侧按钮
     const onPressRight = () => {
-        let month = Number(showMonth.slice(-2));
-        let year = Number(showMonth.slice(0, 4));
-        if (month == 12) {
-            year = year + 1;
-            month = 1;
-        } else {
-            month++;
-        }
-        if (String(month).length == 1) {
-            month = '0' + month;
-        }
-        const date = year + '.' + month;
-        setShowMonth(date);
-        fetchHour(getMonthDateArea(date));
+      setLoading(true);
+      let month = Number(showMonth.slice(-2));
+      let year = Number(showMonth.slice(0, 4));
+      if (month == 12) {
+          year = year + 1;
+          month = 1;
+      } else {
+          month++;
+      }
+      if (String(month).length == 1) {
+          month = '0' + month;
+      }
+      const date = year + '.' + month;
+      setShowMonth(date);
+      fetchHour(getMonthDateArea(date));
     };
     const navigation = useNavigation();
   
@@ -235,7 +238,8 @@ import SpliteLine from '../component/SpliteLine';
     return <MonthHour></MonthHour>;
   }
   // 顶部tab页
-  function HomeMaterialTabs({ route,toggleLoadingVisible }) {
+  function HomeMaterialTabs({ route,toggleLoadingVisible,token }) {
+
     return (
       <TopTab.Navigator
         screenOptions={{
@@ -254,35 +258,43 @@ import SpliteLine from '../component/SpliteLine';
             )}
         </TopTab.Screen>
 
-        <TopTab.Screen
-          name="项目工时"
-          initialParams={{ route }}
-          component={ProjectHourView}
-        />
+        <TopTab.Screen name="项目工时">
+          {() => (
+            <ProjectHourView
+              token={{ token }}
+            />
+        )}
+        </TopTab.Screen>
       </TopTab.Navigator>
     );
   }
-  function ProjectHourView() {
+  function ProjectHourView({token}) {
     return (
-      <View style={stylesMonthlyStatistics.clockCircle}>
-        <Text style={{fontSize:20,marginTop:5,marginBottom:5,fontWeight:'bold',color:'#101010'}}>本年度工时统计</Text>
-              <View style={{flex:1, width: Dimensions.get('window').width, height: Dimensions.get('window').height }}>
-                <WebView  
-                // source={{uri: 'file:///android_asset/webview/HourChart.html'}}
-                  source={require('../../../public/webview/HourChart.html')}
-                />
-              </View>
-            </View>
+      <ScrollView style={stylesMonthlyStatistics.clockCircle}>
+        <Text style={{fontSize:20,marginTop:5,marginBottom:5,fontWeight:'bold',color:'#101010',textAlign:'center'}}>本年度工时统计</Text>
+        <View style={{ width: Dimensions.get('window').width, minHeight: Dimensions.get('window').height }}>
+          <WebView  
+            source={{ uri: 'http://10.65.94.225:3000/login?token='+token.token }}
+            
+          />  
+        </View>
+            </ScrollView>
     )
   }
   // 页面主体
   export default function SelfReport({ navigation, route }) {
     const [loading, setLoading] = useState(false);
+    const [token, setToken] = useState('')
     const toggleLoadingVisible = value => {
     //   setLoading(value)
     };
     useEffect(() => {
+      getToken();
     }, [])
+    const getToken=async()=>{
+      let tokenStr = await Storage.get('EWS_Token_RN');
+      setToken(tokenStr);
+    }
     return (
       <View>
         <View style={[styles.topControl, styles.bottomBox]}>
@@ -291,6 +303,7 @@ import SpliteLine from '../component/SpliteLine';
             toggleLoadingVisible={value =>
               toggleLoadingVisible(value)
             }
+            token={token}
             ></HomeMaterialTabs>
         </View>
         {/* 模态框 */}
@@ -334,13 +347,13 @@ import SpliteLine from '../component/SpliteLine';
       color: '#007EFF',
     },
     topControl: {
-      minHeight: screenHeight - 64,
+      minHeight: screenHeight-40,
       backgroundColor: '#fff',
       borderRadius: 5,
-      marginBottom: 10,
+      // marginBottom: 10,
     },
     bottomBox: {
-      marginBottom: 30,
+      // marginBottom: 30,
     },
     leftArrow: {
       // 自定义左箭头样式
@@ -477,10 +490,10 @@ import SpliteLine from '../component/SpliteLine';
       paddingRight: 15,
     },
     clockCircle: {
-      height: Dimensions.get('window').height,
+      // height: Dimensions.get('window').height*2,
       display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
+      // alignItems: 'center',
+      // justifyContent: 'center',
     },
     clockStatic: {
       minHeight: 60,

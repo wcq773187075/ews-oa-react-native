@@ -45,9 +45,20 @@
             // },  
             tooltip: {  
                 trigger: 'item',  
-                formatter: '{b} : {c}h',
+                formatter: function (params) {  
+                    // 假设params.name是过长的文本  
+                    var maxLength = 15; // 每行最大字符数  
+                    var name = params.name;  
+                    var nameParts = [];  
+                    while (name.length > maxLength) {  
+                        nameParts.push(name.substring(0, maxLength));  
+                        name = name.substring(maxLength);  
+                    }  
+                    nameParts.push(name); // 添加剩余部分  
+                    return nameParts.join('<br/>')+'：'+params.value+'h'; // 使用HTML换行  
+                },
 				textStyle: {
-                    fontSize: 35
+                    fontSize: 28
                 }
             },  
             legend: {  
@@ -55,8 +66,17 @@
                 type:'scroll',
 				bottom:'left',
                 data: [],
+                formatter: function (name) {  
+                    var MAX_LENGTH = 25; // 假设每行最大长度为10个字符  
+                    var words = name.split('');  
+                    var result = [];  
+                    while (words.length) {  
+                        result.push(words.splice(0, MAX_LENGTH).join(''));  
+                    }  
+                    return result.join('\n');  
+                },
 				textStyle: {
-                    fontSize: 35,
+                    fontSize: 25,
                 }
 				
             },  
@@ -105,63 +125,70 @@
         document.getElementById('queryDateStart').value = currentYear+'-01-01';  
         const current = currentDateString.replace('/','-')
         document.getElementById('queryDateEnd').value = current;
+
         function requeststart() {
-            // var queryParams = getQueryParams();
-            // const data = {  
-            //     startTime: currentYear+'-01-01',  
-            //     endTime: current
-            // };  
+            console.log('3333333333333333333333333333333333')
+            var queryParams = getQueryParams();
+            const data = {  
+                startTime: currentYear+'-01-01',  
+                endTime: current
+            };  
             
-            // //将数据转换为JSON字符串  
-            // const jsonData = JSON.stringify(data);  
+            //将数据转换为JSON字符串  
+            const jsonData = JSON.stringify(data);  
             
-            // // 配置fetch请求  
-            // const fetchOptions = {  
-            //     method: 'POST', // 设置请求方法为POST  
-            //     headers: {  
-            //         'Content-Type': 'application/json', // 设置内容类型为application/json  
-            //         'Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBsaWNhdGlvbiI6ImV3cy1vYSIsImhvc3QiOiIiLCJpZCI6ImJlOGMzYWIwLWQ3MGMtNDE5Mi04ZGQ4LWU0MTMzZjhkMjhiNyIsImV4cCI6IjIwMjQtMDctMDYgMDg6MTY6NTIifQ.vsfJDEnpEdbqFKXNofQgU_F2COSNcmb11QBx-SQvtgU'
-            //     },  
-            //     body: jsonData // 设置请求体为JSON字符串  
-            // };  
+            // 配置fetch请求  
+            const fetchOptions = {  
+                method: 'POST', // 设置请求方法为POST  
+                headers: {  
+                    'Content-Type': 'application/json', // 设置内容类型为application/json  
+                    'Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBsaWNhdGlvbiI6ImV3cy1vYSIsImhvc3QiOiIiLCJpZCI6ImJlOGMzYWIwLWQ3MGMtNDE5Mi04ZGQ4LWU0MTMzZjhkMjhiNyIsImV4cCI6IjIwMjQtMDctMDYgMDg6MTY6NTIifQ.vsfJDEnpEdbqFKXNofQgU_F2COSNcmb11QBx-SQvtgU'
+                },  
+                body: jsonData // 设置请求体为JSON字符串  
+            };  
+            const chartData = {};
             
-            // // 使用fetch调用POST接口  
-            // fetch('http://localhost:8090/oa/work/hour/person/year/count', fetchOptions)  
-            // .then(response => {  
-            //     // 检查响应是否成功  
-            //     if (!response.ok) {  
-            //     throw new Error('Network response was not ok');  
-            //     }  
-            //     // 解析JSON数据  
-            //     return response.json();  
-            // })  
-            // .then(data => {  
-            //     // 处理获取到的数据  
-            //     console.log(data);  
-            // })  
-            // .catch(error => {  
-            //     // 处理错误  
-            //     console.error('There was a problem with your fetch operation:', error);  
-            // });
-            var chartData={
-                "success": true,
-                "msg": null,
-                "data": [
-                    {
-                    "total": 11.0,
-                    "contract_name": "宁津县“诚信宁津”平台二次开发服务项目"
-                    },
-                    {
-                    "total": 30.0,
-                    "contract_name": "卓智内部OA办公项目"
-                    },
-                    {
-                    "total": 6.0,
-                    "contract_name": "宁津县大数据中心智慧社区视频网格平台和志愿服务场景应用平台开发对接合同"
-                    }
-                ],
-                "code": 200
-            }
+            //使用fetch调用POST接口  
+            fetch('http://localhost:8090/oa/work/hour/person/year/count', fetchOptions)  
+            .then(res => {  
+                // 检查响应是否成功  
+                if (res.success) {  
+                    chartData = res.data
+                }  
+                // 解析JSON数据  
+                return response.json();  
+            })  
+            .then(data => {  
+                // 处理获取到的数据  
+                console.log(data);  
+                if (res.success) {  
+                    chartData = res.data
+                }
+            })  
+            .catch(error => {  
+                // 处理错误  
+                console.error('There was a problem with your fetch operation:', error);  
+            });
+            // var chartData={
+            //     "success": true,
+            //     "msg": null,
+            //     "data": [
+            //         {
+            //         "total": 11.0,
+            //         "contract_name": "宁津县“诚信宁津”平台二次开发服务项目"
+            //         },
+            //         {
+            //         "total": 30.0,
+            //         "contract_name": "卓智内部OA办公项目"
+            //         },
+            //         {
+            //         "total": 6.0,
+            //         "contract_name": "宁津县大数据中心智慧社区视频网格平台和志愿服务场景应用平台开发对接合同"
+            //         }
+            //     ],
+            //     "code": 200
+            // }
+
             var datas = [];
             var resultData = [];
             chartData.data.forEach(item =>{
@@ -171,8 +198,6 @@
                 abc.value = item.total
                 resultData.push(abc)
             })
-            console.log('00000000000000000000000000'+JSON.stringify(datas))
-            console.log('00000000000000000000000000'+JSON.stringify(resultData))
             myChart.setOption({
                 legend:{
                     data:datas
@@ -181,6 +206,7 @@
                     data:resultData
                 }
             })
+            
         }
         function getQueryParams() {  
         // 获取查询字符串部分，并去掉前面的问号  
