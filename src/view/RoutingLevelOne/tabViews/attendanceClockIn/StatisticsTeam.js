@@ -665,7 +665,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   }
   const fetchDateAreaStatic = async dateArea => {
     setLoading(true);
-    let userId = userInfoDetail.id
+    // let userId = userInfoDetail.id
     console.log('111----', dateArea)
     const res = await getStatTeamSummaryByRange(
       dateArea
