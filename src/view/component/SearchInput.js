@@ -1,12 +1,12 @@
 import { StyleSheet, TextInput, View } from 'react-native'
 import React from 'react'
 
-const SearchInput = ({onChangeText=()=>{},onSubmitEditing=()=>{},onFocus=()=>{},placeholder}) => {
+const SearchInput = ({onChangeText=()=>{},onSubmitEditing=()=>{},onFocus=()=>{},placeholder,autoFocus=false}) => {
   return (
     <View style={styles.searchBox}>
     <TextInput placeholder={placeholder||'搜索'}
       style={styles.input}
-      autoFocus={false}
+      autoFocus={autoFocus}
       clearButtonMode='while-editing'
       returnKeyType='search'
       placeholderTextColor="#999999"
