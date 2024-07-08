@@ -775,7 +775,7 @@ export default function Statistics({navigation, route}) {
     <View>
       <TouchableOpacity
         onPress={() => {
-          // navigation.navigate('ProjectHoursChart');
+          navigation.navigate('ProjectHoursChart');
         }}>
         <View style={styles.toTeamBox}>
           <View style={styles.toTeamTitleBox}>
