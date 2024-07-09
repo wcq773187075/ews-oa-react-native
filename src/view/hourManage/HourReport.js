@@ -24,18 +24,41 @@ import {
 import {useNavigation, validatePathConfig} from '@react-navigation/native';
 import Toast, {useToast} from 'react-native-toast-hybrid';
 import Storage from '../../Storage';
+import { useFocusEffect } from '@react-navigation/native';
 
 const {width, height} = Dimensions.get('window');
 
+
 export default function HourReport({navigation, route}) {
+
+  // 把数据存起来
+
+  const handleCache = async()=>{
+    let cacheHourReport = {
+      formData:formData,
+      formList:formList,
+    }
+    await Storage.set('cacheHourReport',cacheHourReport);
+    const cacheHourReports = await Storage.get('cacheHourReport');
+
+    console.log('存数据了',JSON.stringify(cacheHourReports));
+
+  }
+
   const [formData, setTheFormData] = useState({
     workDate: format(new Date(), 'yyyy-MM-dd'),
     auditorId: '',
     auditorName: '',
     workHours: [],
   });
+  // useEffect(()=>{
+  //   handleCache()
+  // },[formData])
   // 每一条工时的数据
   const [formList, setFormList] = useState([{id: Math.random()}]);
+  // useEffect(()=>{
+  //   handleCache()
+  // },[formList])
   const [pageState, setPageState] = useState('add'); //add edit
 
   const [myProjects, setMyProjects] = useState([]);
@@ -72,6 +95,7 @@ export default function HourReport({navigation, route}) {
     }
 
     if (route.params && route.params.hourId) {
+      pageIsCompleted = true;//从编辑页面进来，离开页面时，数据不保存
       // 设置页面状态为编辑
       setPageState('edit');
       getDetail(route.params.hourId);
@@ -80,6 +104,9 @@ export default function HourReport({navigation, route}) {
     if (route.params && route.params.type == 'rewriteWorkingHours') {
       setTheFormData({...formData, workDate: route.params.date});
     }
+
+  
+    
   }, [route.params]);
 
   const ReportItem = ({
@@ -515,6 +542,13 @@ export default function HourReport({navigation, route}) {
 
   const init = async () => {
     getMyProjects(); // 新增和编辑的时候审批人是一样的
+
+    // 如果有缓存，则做缓存;缓存进来，一定没有传参；传参进来，一定没有缓存。
+    if(!route.params){
+      // 查看有没有缓存
+      getCache()
+    }
+
     const auditor = await Storage.get('auditor');
     if (auditor) {
       let auditorParse = JSON.parse(auditor);
@@ -733,6 +767,7 @@ export default function HourReport({navigation, route}) {
     }
     toast.hide();
     if (res.data.success) {
+      pageIsCompleted = true
       Toast.info(res.data.data);
       navigation.replace('HourMyInit');
     } else {
@@ -740,8 +775,25 @@ export default function HourReport({navigation, route}) {
     }
   };
 
+  let pageIsCompleted = false;//当点击提交后，设为true。触发离开页面不做缓存
+   
+
+  const getCache = async()=>{
+    // const cacheHourReport = await Storage.get('cacheHourReport');
+    // console.log('缓存数据',JSON.stringify(cacheHourReport));
+    // if(cacheHourReport && cacheHourReport.formData && cacheHourReport.formList){
+    //   setTheFormData(cacheHourReport.formData);
+    //   setFormList(pre => {
+    //     return cacheHourReport.formList
+    //   });
+    // }
+    
+  }
+
   useEffect(() => {
     init();
+
+   
   }, []);
 
   return (
