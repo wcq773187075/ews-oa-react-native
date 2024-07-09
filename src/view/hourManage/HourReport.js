@@ -28,20 +28,21 @@ import { useFocusEffect } from '@react-navigation/native';
 
 const {width, height} = Dimensions.get('window');
 
-
+let a = 1
+let formDatas = {}
+let formLists = []
 export default function HourReport({navigation, route}) {
 
   // 把数据存起来
 
   const handleCache = async()=>{
     let cacheHourReport = {
-      formData:formData,
-      formList:formList,
+      formData:formDatas,
+      formList:formLists,
     }
     await Storage.set('cacheHourReport',cacheHourReport);
     const cacheHourReports = await Storage.get('cacheHourReport');
 
-    console.log('存数据了',JSON.stringify(cacheHourReports));
 
   }
 
@@ -51,14 +52,14 @@ export default function HourReport({navigation, route}) {
     auditorName: '',
     workHours: [],
   });
-  // useEffect(()=>{
-  //   handleCache()
-  // },[formData])
+  useEffect(()=>{
+    formDatas = formData
+  },[formData])
   // 每一条工时的数据
   const [formList, setFormList] = useState([{id: Math.random()}]);
-  // useEffect(()=>{
-  //   handleCache()
-  // },[formList])
+  useEffect(()=>{
+    formLists = formList
+  },[formList])
   const [pageState, setPageState] = useState('add'); //add edit
 
   const [myProjects, setMyProjects] = useState([]);
@@ -240,6 +241,12 @@ export default function HourReport({navigation, route}) {
         </View>
       </TouchableOpacity>
     );
+
+    useEffect(()=>{
+      const now = new Date(); // 设置时间为上午08:00
+      now.setHours(8, 0, 0, 0);
+      setSelectedDate(now);
+    },[])
 
     return (
       <View>
@@ -777,18 +784,32 @@ export default function HourReport({navigation, route}) {
 
   let pageIsCompleted = false;//当点击提交后，设为true。触发离开页面不做缓存
    
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', () => {
+      if(pageIsCompleted == false){
+          handleCache()
+    
+        }
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
+
 
   const getCache = async()=>{
-    // const cacheHourReport = await Storage.get('cacheHourReport');
-    // console.log('缓存数据',JSON.stringify(cacheHourReport));
-    // if(cacheHourReport && cacheHourReport.formData && cacheHourReport.formList){
-    //   setTheFormData(cacheHourReport.formData);
-    //   setFormList(pre => {
-    //     return cacheHourReport.formList
-    //   });
-    // }
+    const cacheHourReport = await Storage.get('cacheHourReport');
+    if(cacheHourReport && cacheHourReport.formData && cacheHourReport.formList){
+      setTheFormData(cacheHourReport.formData);
+      setFormList(pre => {
+        return cacheHourReport.formList
+      });
+    }
     
   }
+
+    
+  
 
   useEffect(() => {
     init();
@@ -798,6 +819,9 @@ export default function HourReport({navigation, route}) {
 
   return (
     <View style={{flex: 1}}>
+      {/* <TouchableOpacity onPress={()=>{
+
+      }}><Text>测试</Text></TouchableOpacity> */}
       <ScrollView style={styles.contentBody}>
         <View>
           <FormSelectItem
