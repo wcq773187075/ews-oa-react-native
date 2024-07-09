@@ -7,6 +7,7 @@ import {
   Dimensions,
   Alert,
   FlatList,
+  KeyboardAvoidingView,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -355,6 +356,7 @@ export default function HourReport({navigation, route}) {
         </View>
         <SpliteLine style={styles.line}></SpliteLine>
         {/* 工作内容 */}
+        <KeyboardAvoidingView behavior="padding">
         <FormSelectItem
           itemData={{}}
           data={form['jobContent']}
@@ -371,6 +373,8 @@ export default function HourReport({navigation, route}) {
             setForm({...form, jobContent: text});
           }}
         />
+          </KeyboardAvoidingView>
+
         {/* 使用Modal包裹日期选择器 */}
         <Modal
           isVisible={isDatePickerVisible}
