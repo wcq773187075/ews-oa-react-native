@@ -119,6 +119,17 @@ export default function HourReport({navigation, route}) {
       // setSelectedDate(newDate);
 
       if (seletType == 'startTime') {
+        // 判断开始时间是否大于结束时间
+        // 先判断有没有结束时间
+        if(form.endTime){
+          const parsedStartTime = parse(format(selectedDate, 'HH:mm'), 'HH:mm', new Date());
+          const parsedEndTime = parse(form.endTime, 'HH:mm', new Date());
+          if (isAfter(parsedStartTime, parsedEndTime)) {
+            Toast.info('开始时间不能晚于结束时间');
+            return false;
+          }
+        }
+
         setForm(pre => {
           return {
             ...pre,
@@ -126,6 +137,16 @@ export default function HourReport({navigation, route}) {
           };
         });
       } else {
+        if(form.startTime){
+          const parsedStartTime = parse(form.startTime, 'HH:mm', new Date());
+          const parsedEndTime = parse(format(selectedDate, 'HH:mm'), 'HH:mm', new Date());
+          if (isAfter(parsedStartTime, parsedEndTime)) {
+            Toast.info('结束时间不能早于开始时间');
+            return false;
+          }
+        }
+
+
         setForm(pre => {
           return {
             ...pre,
