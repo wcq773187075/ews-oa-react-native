@@ -56,10 +56,6 @@ const HourMyReceived = ({ navigation, route }) => {
       degreeColor = '#E83B3B'
       degreeBgColor = '#FFF4F4'
     }
-    if(title.statusName=='待审批') {
-      const newArray = [...allItems, title];  
-          setAllItems(newArray);
-    }
     return (
       <View >
         <View style={{paddingLeft:20,paddingRight:20,paddingBottom:5,paddingTop:5}}>
@@ -242,7 +238,7 @@ const HourMyReceived = ({ navigation, route }) => {
       let query = [...param.query]
       let params = { ...param, query: [...query] }
       setParam(params)
-      // getData();
+      getData();
       return () => { };
     }, [])
   );
