@@ -210,6 +210,12 @@ const HourMyReceived = ({ navigation, route }) => {
         let params = { ...param, query: [...query] }
         setParam(params)
         //paramsRef.current = params;
+      } else{
+        setAuditorName('')
+        let query = [...param.query]
+        query[3].value = null;
+        let params = { ...param, query: [...query] }
+        setParam(params)
       }
     }
   }, [route.params])
