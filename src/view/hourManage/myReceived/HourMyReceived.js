@@ -17,7 +17,7 @@ const HourMyReceived = ({ navigation, route }) => {
   const [userId,setUserId] = useState(null)
   const toast = useToast()
   const [allItems, setAllItems] = useState([])
-
+  const [placeholder, setPlaceholder] = useState('所有状态')
 
   const getUser=async()=>{
     await Storage.get('userInfo').then(userInfoDetail => {
@@ -114,7 +114,7 @@ const HourMyReceived = ({ navigation, route }) => {
   const [ifAll,setIfAll] = useState(false);
   const [param, setParam] = useState({
     page: 1,
-    size: 10,
+    size: 30,
     query: [
       {
         "operator": "LIKE",
@@ -156,7 +156,7 @@ const HourMyReceived = ({ navigation, route }) => {
   })
   const paramsRef = useRef({
     page: 1,
-    size: 10,
+    size: 30,
     query: [
       {
         "operator": "LIKE",
@@ -216,6 +216,7 @@ const HourMyReceived = ({ navigation, route }) => {
 
   useFocusEffect(
     React.useCallback(() => {
+      console.log('222222222222')
       getUser();
       getDict();
       setIfAll(false)
@@ -225,7 +226,7 @@ const HourMyReceived = ({ navigation, route }) => {
       let query = [...param.query]
       let params = { ...param, query: [...query] }
       setParam(params)
-      getData();
+      // getData();
       return () => { };
     }, [])
   );
@@ -273,16 +274,18 @@ const HourMyReceived = ({ navigation, route }) => {
     return sevenDays;
   }
   const batchSp=()=>{
-    setCheckedItems([])
-    // let query = [...param.query]
-    // query[1].value = '0'
-    // let params = { ...param, query: [...query] }
-    // setParam(params)
-    // paramsRef.current = params;
+    setPlaceholder('待审批')
+    setCheckedItems({})
+    setAllItems([])
+    let query = [...param.query]
+    query[1].value = '0'
+    let params = { ...param, query: [...query] }
+    setParam(params)
+    paramsRef.current = params;
     setIfshow(true)
+    getData();
   }
   const allCheck = ()=>{
-    getData();
     setIfAll(!ifAll);
     console.log('---------------------'+JSON.stringify(allItems))
     allItems.forEach((title=>{
@@ -338,7 +341,7 @@ const HourMyReceived = ({ navigation, route }) => {
         </SearchInput>
 
         <View style={[styles.pickers]}>
-          <PickerItem list={dictWithLabel(statusList)} label='所有状态' content={param.query[1].value} fontSize={14} placeholder='所有状态' onChangeText={text => {
+          <PickerItem list={dictWithLabel(statusList)} label={placeholder} content={param.query[1].value} fontSize={14} placeholder={placeholder} onChangeText={text => {
             let query = [...param.query]
             query[1].value = text
             let params = { ...param, query: [...query] }
