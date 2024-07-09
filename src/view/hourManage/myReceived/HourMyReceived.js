@@ -25,7 +25,7 @@ const HourMyReceived = ({ navigation, route }) => {
       query[4].value = userInfoDetail.id
       let params = { ...param, query: [...query] }
       setParam(params)
-      paramsRef.current = params;
+      // paramsRef.current = params;
       setUserId(userInfoDetail.id)
     });
   }
@@ -154,44 +154,44 @@ const HourMyReceived = ({ navigation, route }) => {
       }
     ]
   })
-  const paramsRef = useRef({
-    page: 1,
-    size: 100,
-    query: [
-      {
-        "operator": "LIKE",
-        "fieldName": "title",
-        "value": null
-      },
-      {
-        "operator": "LIKE",
-        "fieldName": "status",
-        "value": null
-      },
-      {
-        "operator": "BT",
-        "fieldName": "workDate",
-        "value": null
-      },
-      {
-        "operator": "EQ",
-        "fieldName": "auditorName",
-        "value": null
-      },
-      {
-        "operator": "EQ",
-        "fieldName": "auditorId",
-        "value": null
-      },
-    ],
-    example: {},
-    sorters: [
-      {
-        property: "created",
-        direction: "DESC"
-      }
-    ]
-  })
+  // const paramsRef = useRef({
+  //   page: 1,
+  //   size: 100,
+  //   query: [
+  //     {
+  //       "operator": "LIKE",
+  //       "fieldName": "title",
+  //       "value": null
+  //     },
+  //     {
+  //       "operator": "LIKE",
+  //       "fieldName": "status",
+  //       "value": null
+  //     },
+  //     {
+  //       "operator": "BT",
+  //       "fieldName": "workDate",
+  //       "value": null
+  //     },
+  //     {
+  //       "operator": "EQ",
+  //       "fieldName": "auditorName",
+  //       "value": null
+  //     },
+  //     {
+  //       "operator": "EQ",
+  //       "fieldName": "auditorId",
+  //       "value": null
+  //     },
+  //   ],
+  //   example: {},
+  //   sorters: [
+  //     {
+  //       property: "created",
+  //       direction: "DESC"
+  //     }
+  //   ]
+  // })
 
   const getDict = async () => {
     res=await apiGet(Api.hour.dict);
@@ -209,7 +209,7 @@ const HourMyReceived = ({ navigation, route }) => {
         query[3].value = data[0].title;
         let params = { ...param, query: [...query] }
         setParam(params)
-        paramsRef.current = params;
+        //paramsRef.current = params;
       }
     }
   }, [route.params])
@@ -281,7 +281,7 @@ const HourMyReceived = ({ navigation, route }) => {
     query[1].value = '0'
     let params = { ...param, query: [...query] }
     setParam(params)
-    paramsRef.current = params;
+    //paramsRef.current = params;
     setIfshow(true)
     getData();
   }
@@ -335,7 +335,7 @@ const HourMyReceived = ({ navigation, route }) => {
             query[0].value = inputValue
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current = params;
+            // paramsRef.current = params;
           }}
         >
         </SearchInput>
@@ -346,7 +346,7 @@ const HourMyReceived = ({ navigation, route }) => {
             query[1].value = text
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current = params;
+            // paramsRef.current = params;
           }}></PickerItem>
           <PickerItem list={dictWithLabel(week)} label='日期范围' content={param.query[2].value} fontSize={14} placeholder='日期范围' onChangeText={text => {
             let query = [...param.query]
@@ -362,7 +362,7 @@ const HourMyReceived = ({ navigation, route }) => {
             }
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current = params;
+            // paramsRef.current = params;
           }}></PickerItem>
           <View style={{display: 'flex',flex:1, width: Dimensions.get('window').width / 3,}}>
             <TouchableOpacity style={{paddingVertical: 10}} onPress={() => {
