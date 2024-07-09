@@ -127,7 +127,7 @@ export default function HourReport({navigation, route}) {
     }, [form]);
     const [seletType, setSeletType] = useState(null); //当前正在给哪个时间选择（startTime，endTime）
     const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
-    const [selectedDate, setSelectedDate] = useState(new Date());
+    const [selectedDate, setSelectedDate] = useState();
     const hideDatePicker = () => {
       setIsDatePickerVisible(false);
     };
