@@ -33,7 +33,7 @@ export default function Login({ navigation }) {
     useEffect(()=>{
         getDict();
         // 获取是否同意阅读过隐私正常
-        handleGetIsAgree(true)
+        handleGetIsAgree(false)
 
     },[]);
     const getDict = async () => {
