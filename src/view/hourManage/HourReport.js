@@ -46,7 +46,7 @@ export default function HourReport({navigation, route}) {
     if (res.data.success) {
       setTheFormData(res.data.data);
       setFormList(pre => {
-        return res.data.data.workHours.reverse();
+        return res.data.data.workHours;
       });
     } else {
       Alert.alert('提示', res.data.msg);
