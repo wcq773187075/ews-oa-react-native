@@ -359,7 +359,8 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   crumb: {
-    color: '#007FFF'
+    color: '#007FFF',
+    paddingLeft:12
   },
   crumbIcon: {
     marginHorizontal: 5
