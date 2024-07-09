@@ -56,6 +56,10 @@ const HourMyReceived = ({ navigation, route }) => {
       degreeColor = '#E83B3B'
       degreeBgColor = '#FFF4F4'
     }
+    if(title=='待审批') {
+      const newArray = [...allItems, title];  
+          setAllItems(newArray);
+    }
     return (
       <View >
         <View style={{paddingLeft:20,paddingRight:20,paddingBottom:5,paddingTop:5}}>
@@ -201,24 +205,20 @@ const HourMyReceived = ({ navigation, route }) => {
     setStatusList(res.data.data);
   }
   useEffect(() => {
-    console.log('44444444444444')
     getUser();
     getDict();
-    setAllItems(...allItems, [])
+    setAllItems([])
     setCheckedItems({})
   }, [])
   useEffect(()=>{
-    console.log('3333333333333')
     setIfAll(false);
     setIfshow(false);
-    setAllItems(...allItems, [])
+    setAllItems([])
     setCheckedItems({})
   },[route])
   useEffect(() => {
-    console.log('2222222222222')
     setIfAll(false);
     setIfshow(false)
-    setAllItems(...allItems, [])
     setCheckedItems({})
     if (route.params&&route.params.from&&(route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch')) {
       let data = [...route.params.data.userList]
@@ -235,15 +235,14 @@ const HourMyReceived = ({ navigation, route }) => {
 
   useFocusEffect(
     React.useCallback(() => {
-      console.log('111111111111')
       setIfAll(false)
       setIfshow(false)
-      setAllItems(...allItems, [])
+      setAllItems([])
       setCheckedItems({})
       let query = [...param.query]
       let params = { ...param, query: [...query] }
       setParam(params)
-      getData();
+      // getData();
       return () => { };
     }, [])
   );
@@ -252,10 +251,11 @@ const HourMyReceived = ({ navigation, route }) => {
       if(res.data.success) {
         if(res.data.data.statusName=='待审批') {
           const newArray = [...allItems, res.data.data];  
-          setAllItems(newArray); // 使用新的数组更新state  
+          setAllItems(newArray);
         }
       }
     })
+    console.log('22222222222222222222'+allItems.length())
   }
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
