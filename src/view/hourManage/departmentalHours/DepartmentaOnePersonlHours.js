@@ -14,19 +14,19 @@ import Storage from '../../../Storage';
 
 export default function DepartmentaOnePersonlHours({navigation, route}) {
  
-  const [showMonth, setShowMonth] = useState('2024.6');
+  const [showMonth, setShowMonth] = useState('');
   useEffect(()=>{
-    fetch(showMonth)
+    if(showMonth){
+      fetch(showMonth)
+    }
   },[showMonth])
   const [list, setList] = useState([]);
 
   const fetch = async(date)=>{
     let userInfoDetail = await Storage.get('userInfo')
     let userId = userInfoDetail.id
-    console.log(999,date);
     const res = await getDeparmentOnePersonStatic(date.replace('.', '-'),userId)
     if(res.data.success){
-      console.log('当前人员的',res.data.data);
       if(res.data.data.length){
         setList(res.data.data)
       }
