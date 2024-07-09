@@ -42,7 +42,8 @@ const HouseInfo = ({navigation,route})=>{
         if (res.data.success) {
           setModalRevokeVisible(false);
           toast.info('操作成功');
-          navigation.navigate('HourMyReceived')
+          // navigation.navigate('HourMyReceived')
+          setRefresh(true)
         } else {
           toast.error('操作失败')
         }
@@ -68,10 +69,15 @@ const HouseInfo = ({navigation,route})=>{
         }
       })
     }
+    const [refresh, setRefresh] = useState(false)
     useEffect(() => {
       getInfo();
       getDict();
       }, []);
+      useEffect(() => {
+        getInfo();
+        getDict();
+        }, [refresh]);
     // 获取字典
     const getDict = async () => {
         const dicts = await getDictValueList([
@@ -126,7 +132,7 @@ const HouseInfo = ({navigation,route})=>{
         await apiGet(Api.hour.pass+id).then((res) => {
             if (res.data.success) {
               toast.info("通过")
-              navigation.navigate('HourMyReceived')
+              setRefresh(true)
             } else {
               toast.error(res.data.msg)
             }

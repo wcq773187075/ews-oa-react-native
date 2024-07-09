@@ -56,7 +56,6 @@ const HourMyReceived = ({ navigation, route }) => {
       degreeColor = '#E83B3B'
       degreeBgColor = '#FFF4F4'
     }
-    allItems.push(title);
     return (
       <View >
         <View style={{paddingLeft:20,paddingRight:20,paddingBottom:5,paddingTop:5}}>
@@ -146,6 +145,10 @@ const HourMyReceived = ({ navigation, route }) => {
     example: {},
     sorters: [
       {
+        property: "status",
+        direction: "ASC"
+      },
+      {
         property: "created",
         direction: "DESC"
       }
@@ -198,19 +201,25 @@ const HourMyReceived = ({ navigation, route }) => {
     setStatusList(res.data.data);
   }
   useEffect(() => {
+    console.log('44444444444444')
     getUser();
     getDict();
-    setCheckedItems([])
+    setAllItems(...allItems, [])
+    setCheckedItems({})
   }, [])
   useEffect(()=>{
+    console.log('3333333333333')
     setIfAll(false);
     setIfshow(false);
-    setCheckedItems([])
+    setAllItems(...allItems, [])
+    setCheckedItems({})
   },[route])
   useEffect(() => {
+    console.log('2222222222222')
     setIfAll(false);
     setIfshow(false)
-    setCheckedItems([])
+    setAllItems(...allItems, [])
+    setCheckedItems({})
     if (route.params&&route.params.from&&(route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch')) {
       let data = [...route.params.data.userList]
       if(data[0]) {
@@ -226,18 +235,28 @@ const HourMyReceived = ({ navigation, route }) => {
 
   useFocusEffect(
     React.useCallback(() => {
-      reloadData()
-      // setReload(false);
-      // 返回一个清理函数，这里不需要所以返回空函数
+      console.log('111111111111')
+      setIfAll(false)
+      setIfshow(false)
+      setAllItems(...allItems, [])
+      setCheckedItems({})
+      let query = [...param.query]
+      let params = { ...param, query: [...query] }
+      setParam(params)
+      getData();
       return () => { };
     }, [])
   );
-  const reloadData = () => {
-    console.log(paramsRef.current)
-    setParam({ ...paramsRef.current, example: { id: null }, })
-    console.log("useFocusEffect")
+  const getData=async() =>{
+    await apiPost(Api.hour.list, param).then(res=>{
+      if(res.data.success) {
+        if(res.data.data.statusName=='待审批') {
+          const newArray = [...allItems, res.data.data];  
+          setAllItems(newArray); // 使用新的数组更新state  
+        }
+      }
+    })
   }
-  
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
       navigation.navigate('HourInfo', {
@@ -279,6 +298,7 @@ const HourMyReceived = ({ navigation, route }) => {
   }
   const allCheck = ()=>{
     setIfAll(!ifAll);
+    console.log('---------------------'+JSON.stringify(allItems))
     allItems.forEach((title=>{
       const id = title.id
       if(title.statusName=='待审批') {

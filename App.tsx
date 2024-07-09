@@ -1306,7 +1306,19 @@ function App() {
           <Stack.Screen
             name="HourMyInit"
             component={HourMyInitial}
-            options={{ title: '我发起的' }}
+            options={({ navigation }) => ({
+              title: '我发起的',
+              headerRight: () => (
+                <TouchableOpacity hitSlop={{left:10,right:5}} onPress={() => navigation.navigate('HourReport')}>
+                  <Text style={{
+                              fontFamily: 'iconfont',
+                              fontSize: 24,
+                              color:'#007EFF',
+                              paddingRight:10
+                          }}>&#xe74a;</Text>
+                </TouchableOpacity>
+              ),
+            })}
           />
           <Stack.Screen
             name="HourInfo"

@@ -5,37 +5,24 @@ import {
     StyleSheet,
     ScrollView,
     TouchableOpacity,
-    Alert,
   } from 'react-native';
   import { WebView } from 'react-native-webview';
   import Toast from 'react-native-toast-hybrid';
   import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
-  import { ExpandableCalendar, CalendarProvider } from 'react-native-calendars';
   import { Dimensions, StatusBar,FlatList } from 'react-native';
-  import { LocaleConfig } from 'react-native-calendars';
   import React, { useState, useEffect } from 'react';
   import { useNavigation } from '@react-navigation/native';
-  import { PieChart,ResponsiveContainer, Text as SvgText  } from 'react-native-svg-charts';
   import {
     format,
-    isBefore,
     startOfMonth,
     endOfMonth,
-    addDays,
-    isMonday,
-    isSunday,
-    subMonths,
-    addMonths,
   } from 'date-fns';
   
 import { ActivityIndicator } from 'react-native-paper';
 import Storage from '../../Storage';
-import { apiGet, apiPost } from '../../request/http';
+import { apiGet, BASE_URL } from '../../request/http';
 import Api from '../../request/api/Api';
 import SpliteLine from '../component/SpliteLine';
-import { tokens } from 'react-native-paper/src/styles/themes/v3/tokens';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
   const statusBarHeight = StatusBar.currentHeight || 0;
   const screenHeight = Dimensions.get('window').height - statusBarHeight;
   const TopTab = createMaterialTopTabNavigator();
