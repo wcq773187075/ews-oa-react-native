@@ -31,6 +31,7 @@ const {width, height} = Dimensions.get('window');
 let a = 1
 let formDatas = {}
 let formLists = []
+let pageIsCompleted = false;//当点击提交后，设为true。触发离开页面不做缓存
 export default function HourReport({navigation, route}) {
 
   // 把数据存起来
@@ -41,7 +42,6 @@ export default function HourReport({navigation, route}) {
       formList:formLists,
     }
     await Storage.set('cacheHourReport',cacheHourReport);
-    const cacheHourReports = await Storage.get('cacheHourReport');
 
 
   }
@@ -782,13 +782,15 @@ export default function HourReport({navigation, route}) {
     }
   };
 
-  let pageIsCompleted = false;//当点击提交后，设为true。触发离开页面不做缓存
    
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', () => {
       if(pageIsCompleted == false){
           handleCache()
-    
+        }else{
+          // 提交成功后离开页面时,清空数据
+           Storage.set('cacheHourReport',null);
+
         }
     });
 
