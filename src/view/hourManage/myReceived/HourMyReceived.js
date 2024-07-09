@@ -201,21 +201,6 @@ const HourMyReceived = ({ navigation, route }) => {
     setStatusList(res.data.data);
   }
   useEffect(() => {
-    getUser();
-    getDict();
-    setAllItems([])
-    setCheckedItems({})
-  }, [])
-  useEffect(()=>{
-    setIfAll(false);
-    setIfshow(false);
-    setAllItems([])
-    setCheckedItems({})
-  },[route])
-  useEffect(() => {
-    setIfAll(false);
-    setIfshow(false)
-    setCheckedItems({})
     if (route.params&&route.params.from&&(route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch')) {
       let data = [...route.params.data.userList]
       if(data[0]) {
@@ -231,6 +216,8 @@ const HourMyReceived = ({ navigation, route }) => {
 
   useFocusEffect(
     React.useCallback(() => {
+      getUser();
+      getDict();
       setIfAll(false)
       setIfshow(false)
       setAllItems([])
@@ -243,15 +230,17 @@ const HourMyReceived = ({ navigation, route }) => {
     }, [])
   );
   const getData=async() =>{
-    await apiPost(Api.hour.list, param).then(res=>{
+    await apiPost(Api.hour.myInitList, param).then(res=>{
       if(res.data.success) {
-        if(res.data.data.statusName=='待审批') {
-          const newArray = [...allItems, res.data.data];  
-          setAllItems(newArray);
-        }
+        const resultArray = res.data.data.result
+        resultArray.forEach(item=>{
+          if(item.statusName=='待审批') {
+            const newArray = [...allItems, item];  
+            setAllItems(newArray);
+          }
+        })
       }
     })
-    console.log('22222222222222222222'+allItems.length())
   }
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
@@ -293,6 +282,7 @@ const HourMyReceived = ({ navigation, route }) => {
     setIfshow(true)
   }
   const allCheck = ()=>{
+    getData();
     setIfAll(!ifAll);
     console.log('---------------------'+JSON.stringify(allItems))
     allItems.forEach((title=>{
