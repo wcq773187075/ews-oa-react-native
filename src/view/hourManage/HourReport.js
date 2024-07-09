@@ -734,7 +734,7 @@ export default function HourReport({navigation, route}) {
     toast.hide();
     if (res.data.success) {
       Toast.info(res.data.data);
-      navigation.goBack();
+      navigation.replace('HourMyInit');
     } else {
       Toast.error(res.data.msg);
     }
