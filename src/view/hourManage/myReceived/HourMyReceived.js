@@ -114,7 +114,7 @@ const HourMyReceived = ({ navigation, route }) => {
   const [ifAll,setIfAll] = useState(false);
   const [param, setParam] = useState({
     page: 1,
-    size: 100,
+    size: 50,
     query: [
       {
         "operator": "LIKE",
