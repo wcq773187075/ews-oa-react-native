@@ -356,7 +356,7 @@ export default function HourReport({navigation, route}) {
         </View>
         <SpliteLine style={styles.line}></SpliteLine>
         {/* 工作内容 */}
-        <KeyboardAvoidingView behavior="padding">
+      
         <FormSelectItem
           itemData={{}}
           data={form['jobContent']}
@@ -373,7 +373,6 @@ export default function HourReport({navigation, route}) {
             setForm({...form, jobContent: text});
           }}
         />
-          </KeyboardAvoidingView>
 
         {/* 使用Modal包裹日期选择器 */}
         <Modal
@@ -828,6 +827,7 @@ export default function HourReport({navigation, route}) {
       {/* <TouchableOpacity onPress={()=>{
 
       }}><Text>测试</Text></TouchableOpacity> */}
+        <KeyboardAvoidingView behavior='position' style={{flex:1}}>
       <ScrollView style={styles.contentBody}>
         <View>
           <FormSelectItem
@@ -894,6 +894,7 @@ export default function HourReport({navigation, route}) {
           }}
         />
       </ScrollView>
+      </KeyboardAvoidingView>
       {/* 添加新项目 */}
       <SafeAreaView
         edges={['bottom']}
@@ -993,7 +994,7 @@ const styles = StyleSheet.create({
   },
   contentBody: {
     position: 'relative',
-    flex: 1,
+    // flex: 1,
     marginBottom: 10,
   },
   // 操作按钮
