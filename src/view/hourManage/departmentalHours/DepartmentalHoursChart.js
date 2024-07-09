@@ -255,7 +255,9 @@ const DailyStatistics = ({}) => {
   };
   const initPage = async () => {
     const currentDate = new Date();
-    const formattedCurrentDate = format(currentDate, 'yyyy-MM-dd');
+    const previousDate = subDays(currentDate, 1);
+
+    const formattedCurrentDate = format(previousDate, 'yyyy-MM-dd');
     setSelected(formattedCurrentDate);
   };
   useEffect(() => {
