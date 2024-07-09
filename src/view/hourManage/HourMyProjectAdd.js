@@ -176,9 +176,10 @@ export default function HourMyProjectAdd({navigation, route}) {
     <SafeAreaView edges={['bottom']} style={{flex: 1}}>
       <SearchInput
         placeholder={'搜索项目名称或编号'}
-        onSubmitEditing={() => {
-          getListByName();
-        }}
+        // onSubmitEditing={() => {
+        //   console.log(2);
+        //   getListByName();
+        // }}
         onChangeText={name => {
           setName(name);
         }}></SearchInput>
