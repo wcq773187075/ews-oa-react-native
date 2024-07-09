@@ -69,6 +69,20 @@ const HourNoticeList = ({ route, navigation }) => {
                     </View>
                 </View>
                 }
+                  {item.data.type == 'nowrite' && <View style={styles.auditView}>
+                    <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                    <View style={{ paddingTop: 12 }}>
+                    <DetailItem title="工作日期:" titleColor="red" detailColor="red" titleSize={15} detailSize={15} detail={item.data.data.date} titleStyle={styles.titleStyle} style={styles.detail}></DetailItem>
+                        {/* <DetailItem title="规则类型" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={'固定上下班'} style={styles.detail}></DetailItem>
+                        <DetailItem title="打卡时间" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={item.data.clockRuleInfo.clockTimeSummary} style={styles.detail}></DetailItem>
+                        <DetailItem title="打卡位置" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={item.data.clockRuleInfo.locations} style={styles.detail}></DetailItem>
+                        <DetailItem title="生效日期" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={item.data.clockRuleInfo.effectiveDate} style={styles.detail}></DetailItem> */}
+                    </View>
+                    <View style={styles.showDetail}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontSize: 15, color: '#9B9B9B' }}>进入修改</Text><Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
+                    </View>
+                </View>
+                }
                 {item.data.type == 'changeRule1' && <View style={styles.auditView}>
                     <Text style={styles.titleName}>审批消息</Text>
                     <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30 }}>

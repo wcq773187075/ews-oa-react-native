@@ -29,6 +29,8 @@ import {
   addWeeks,
   subMonths,
   addMonths,
+  subDays,
+  isAfter,
 } from 'date-fns';
 import {
   getStatPersonBySummary,
@@ -188,7 +190,8 @@ const DailyStatistics = ({}) => {
   const handleStaticAndCalenderData = async (data, date) => {
     // 1、因为返回的是整个月的，所以要截取到今天之前的数组。
     let currentDate = format(date, 'yyyy-MM-dd');
-    let filteredData = data.filter(item => item.date <= currentDate);
+    // let filteredData = data.filter(item => item.date <= currentDate);
+    let filteredData = data;
     console.log('filteredData', JSON.stringify(filteredData));
     // 2、找到今天的底部统计数据，渲染上。
     let currentData = filteredData.find(item => {
@@ -265,10 +268,23 @@ const DailyStatistics = ({}) => {
   useEffect(() => {
     initUser();
   }, []);
+
+  // 获取前一天日期
+  const getPreviousDay = () => {
+    // 获取当前日期
+    const currentDate = new Date();
+  
+    // 使用 date-fns 的 subDays 函数获取前一天的日期
+    const previousDate = subDays(currentDate, 1);
+  
+    // 使用 format 函数将日期格式化为 'yyyy-MM-dd' 格式
+    const formattedDate = format(previousDate, 'yyyy-MM-dd');
+  
+    return formattedDate;
+  };
   // 最大日期为当前日期
-  const [currentDate, setCurrentDate] = useState(
-    format(new Date(), 'yyyy-MM-dd'),
-  );
+  const [currentDate, setCurrentDate] = useState(getPreviousDay());
+  
   // 是否展示向右的箭头
   const [isDisableArrowRight, setIsDisableArrowRight] = useState(false);
   const dateChange = e => {
@@ -365,7 +381,7 @@ const DailyStatistics = ({}) => {
     <ScrollView style={{flex: 1}} edges={['bottom']}>
       <View>
         <CalendarProvider
-          date={currentTime}
+            date={currentDate}
           onDateChanged={e => {
             dateChange(e);
           }}
@@ -423,6 +439,12 @@ const DailyStatistics = ({}) => {
               <TouchableOpacity
                 style={stylesMonthlyStatistics.clockTop}
                 onPress={() => {
+                  const selectedDate = new Date(selected);
+                  const currentDate = new Date();
+                  if (isAfter(selectedDate, currentDate) || selectedDate.toDateString() === currentDate.toDateString()) {
+                    Toast.info('当天无统计数据')
+                    return
+                  }
                   navigation.navigate('DepartmentaPersonlHours', {
                     type: 'day',
                     date: selected,
