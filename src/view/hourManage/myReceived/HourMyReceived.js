@@ -56,7 +56,7 @@ const HourMyReceived = ({ navigation, route }) => {
       degreeColor = '#E83B3B'
       degreeBgColor = '#FFF4F4'
     }
-    if(title=='待审批') {
+    if(title.statusName=='待审批') {
       const newArray = [...allItems, title];  
           setAllItems(newArray);
     }
