@@ -432,7 +432,7 @@ const DailyStatistics = ({}) => {
             size="large"
           />
         ) : (
-          <View>
+          <View style={{marginHorizontal:10}}>
             <View
               style={[
                 stylesMonthlyStatistics.clockContain,
