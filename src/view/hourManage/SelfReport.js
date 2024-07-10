@@ -178,7 +178,7 @@ import SpliteLine from '../component/SpliteLine';
             onPress={() => {
               onPressLeft();
             }}>
-            <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
+            <Text style={{ fontFamily: 'iconfont',color:'#101010' }}>{'\ue6e5'}</Text>
           </TouchableOpacity>
           <Text style={{ color: '#101010' }}>{showMonth}</Text>
           {getRightArrow()}
