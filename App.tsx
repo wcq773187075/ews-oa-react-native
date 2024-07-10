@@ -673,21 +673,21 @@ function App() {
             const android = RNFetchBlob.android;
             //配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
             RNFetchBlob.config({
-              fileCache: true,
+              fileCache: false,
               appendExt: 'apk',
-              path: `${RNFetchBlob.fs.dirs.DownloadDir}/update.apk`,
+              path: `${RNFetchBlob.fs.dirs.DownloadDir}/${versionInfo.data.data.apkName}`,
               addAndroidDownloads: {
                 useDownloadManager: true,
                 title: '卓智软件'+versionInfo.data.data.versionName,
                 description: '请及时更新到最新版本！',
                 mime: 'application/vnd.android.package-archive',
-                path: `${RNFetchBlob.fs.dirs.DownloadDir}/app_update.apk`,
+                path: `${RNFetchBlob.fs.dirs.DownloadDir}/${versionInfo.data.data.apkName}`,
                 mediaScannable: true,
                 notification: true
               }
             }).fetch(
               'GET',
-              `https://${BASE_URL}/app/app-release.apk`, //apk下载地址
+              `https://${BASE_URL}/app/${versionInfo.data.data.apkName}`, //apk下载地址
             ).progress({ interval: 250 }, (received, total) => {
               // setpercent(received / total)// 下载进度
             }).then(res => {
