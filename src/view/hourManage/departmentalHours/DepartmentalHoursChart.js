@@ -192,7 +192,6 @@ const DailyStatistics = ({}) => {
     let currentDate = format(date, 'yyyy-MM-dd');
     // let filteredData = data.filter(item => item.date <= currentDate);
     let filteredData = data;
-    console.log('filteredData', JSON.stringify(filteredData));
     // 2、找到今天的底部统计数据，渲染上。
     let currentData = filteredData.find(item => {
       return item.date == currentDate;
@@ -229,7 +228,9 @@ const DailyStatistics = ({}) => {
       }
     });
 
-    setMarkedDates({...dates});
+    let todayFormat = format(new Date(),'yyyy-MM-dd')
+
+    setMarkedDates({...dates,[todayFormat]: { disableTouchEvent: true },});
   };
   /**
    * 请求日统计数据（监听selected变化）
@@ -294,7 +295,6 @@ const DailyStatistics = ({}) => {
   };
   const monthChange = e => {
     // 重新请求日历渲染
-    console.log('月份更改', e);
   };
   const [isOpen, setIsOpen] = useState(false);
 
@@ -391,6 +391,7 @@ const DailyStatistics = ({}) => {
             monthChange(e.dateString);
           }}>
           <ExpandableCalendar
+          disableAllTouchEventsForDisabledDays={true}
             theme={theme}
             disablePan={false} //是否禁用平移手势并关闭日历的打开和关闭（initialPosition 将持续存在）
             initialPosition={'closed'} //默认是关闭的，收起的.'closed'、'open'
@@ -527,7 +528,6 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
   // 展示在顶部的月或周
   const [showMonth, setShowMonth] = useState('');
   useEffect(() => {
-    console.log('触发月份');
     if (showMonth) {
       fetchDateAreaStatic();
     }
@@ -575,8 +575,6 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
    */
   const fetchDateAreaStatic = async () => {
     let date = showMonth.replace(/\./g, '-');
-    console.log(date, 'date');
-
     setLoading(true);
     const res = await getDeparmentPersonsStaticsMonth(date);
     setLoading(false);
