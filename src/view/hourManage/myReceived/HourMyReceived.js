@@ -46,20 +46,24 @@ const HourMyReceived = ({ navigation, route }) => {
   const Item = ({ title }) => {
     let degreeBgColor="";
     let degreeColor="";
+    let borderColor="";
     if (title.statusName === '待审批') {
-      degreeColor = '#007EFF'
-      degreeBgColor = '#E4F1FF'
-    } else if(title.statusName === '已通过'){
-      degreeColor = '#06B02B'
-      degreeBgColor = '#EEFFF2'
-    } else{
-      degreeColor = '#E83B3B'
-      degreeBgColor = '#FFF4F4'
-    }
+        degreeColor = '#007EFF'
+        degreeBgColor = '#E4F1FF'
+        borderColor='#C2E0FF'
+      } else if(title.statusName === '已通过'){
+        degreeColor = '#06B02B'
+        degreeBgColor = '#EEFFF2'
+        borderColor='#B3DEBC'
+      } else{
+        degreeColor = '#E83B3B'
+        degreeBgColor = '#FFF4F4'
+        borderColor='#F9D0D0'
+      }
     return (
       <View >
         <View style={{paddingLeft:20,paddingRight:20,paddingBottom:5,paddingTop:5}}>
-          <Text style={{fontSize:14}}>{title.created.substring(0,10)}</Text>
+          <Text style={{fontSize:14,color:'#7B7B7B'}}>{title.created.substring(0,10)}</Text>
         </View>
         <View style={{backgroundColor:'white',paddingLeft:20,paddingRight:20}}>
           <View style={{flexDirection:'row', justifyContent:'space-between',paddingBottom:10,paddingTop:15}}>
@@ -77,26 +81,26 @@ const HourMyReceived = ({ navigation, route }) => {
             </TouchableOpacity>}
             <View style={{flexDirection:'row'}}>
               <Text style={{fontSize:16,color:'#101010',maxWidth:195}} numberOfLines={1} ellipsizeMode='tail'>{title.title} </Text>
-              <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
+              <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15,borderWidth:1,borderColor:borderColor }]}>
                 <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{title.statusName}</Text>
               </View>
               </View>
-            <Text>{title.created.substring(11,19)}</Text>
+            <Text style={{color:'#7B7B7B'}}>{title.created.substring(11,19)}</Text>
           </View>
           {
           title.workHours ? title.workHours.map((item, index) => {
             if(index==0){
               return <View style={{paddingBottom:5,paddingTop:5}}>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>项目：{item.projectName}</Text>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>内容：{item.jobContent}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>项目：{item.projectName}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>内容：{item.jobContent}</Text>
             </View>
             } else{
               return <View><SpliteLine></SpliteLine>
               <View style={{paddingBottom:10,paddingTop:5}}>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>项目：{item.projectName}</Text>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>内容：{item.jobContent}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>项目：{item.projectName}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>内容：{item.jobContent}</Text>
             </View>
               </View> 
             }

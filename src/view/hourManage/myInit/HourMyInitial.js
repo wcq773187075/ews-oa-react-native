@@ -20,52 +20,56 @@ const HourMyInitial = ({ navigation, route }) => {
       query[4].value = userInfoDetail.id
       let params = { ...param, query: [...query] }
       setParam(params)
-      paramsRef.current = params;
+      // paramsRef.current = params;
       setUserId(userInfoDetail.id)
     });
   }
   const Item = ({ title }) => {
     let degreeBgColor="";
     let degreeColor="";
+    let borderColor="";
     if (title.statusName === '待审批') {
-      degreeColor = '#007EFF'
-      degreeBgColor = '#E4F1FF'
-    } else if(title.statusName === '已通过'){
-      degreeColor = '#06B02B'
-      degreeBgColor = '#EEFFF2'
-    } else{
-      degreeColor = '#E83B3B'
-      degreeBgColor = '#FFF4F4'
-    }
+        degreeColor = '#007EFF'
+        degreeBgColor = '#E4F1FF'
+        borderColor='#C2E0FF'
+      } else if(title.statusName === '已通过'){
+        degreeColor = '#06B02B'
+        degreeBgColor = '#EEFFF2'
+        borderColor='#B3DEBC'
+      } else{
+        degreeColor = '#E83B3B'
+        degreeBgColor = '#FFF4F4'
+        borderColor='#F9D0D0'
+      }
     return (
       <View >
         <View style={{paddingLeft:20,paddingRight:20,paddingBottom:5,paddingTop:5}}>
-          <Text style={{fontSize:14}}>{title.created.substring(0,10)}</Text>
+          <Text style={{fontSize:14,color:'#7B7B7B'}}>{title.created.substring(0,10)}</Text>
         </View>
         <View style={{backgroundColor:'white',paddingLeft:20,paddingRight:20}}>
           <View style={{flexDirection:'row', justifyContent:'space-between',paddingBottom:10,paddingTop:15}}>
             <View style={{flexDirection:'row'}}>
               <Text style={{fontSize:16,color:'#101010'}} numberOfLines={1} ellipsizeMode='tail'>{title.title} </Text>
-              <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
+              <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15,borderWidth:1,borderColor:borderColor }]}>
                 <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{title.statusName}</Text>
               </View>
               </View>
-            <Text>{title.created.substring(11,19)}</Text>
+            <Text style={{color:'#7B7B7B'}}>{title.created.substring(11,19)}</Text>
           </View>
           {
           title.workHours ? title.workHours.map((item, index) => {
             if(index==0){
               return <View style={{paddingBottom:5,paddingTop:5}}>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>项目：{item.projectName}</Text>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>内容：{item.jobContent}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>项目：{item.projectName}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>内容：{item.jobContent}</Text>
             </View>
             } else{
               return <View><SpliteLine></SpliteLine>
               <View style={{paddingBottom:10,paddingTop:5}}>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>项目：{item.projectName}</Text>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5}}>内容：{item.jobContent}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>项目：{item.projectName}</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={{paddingBottom:5,color:'#7B7B7B'}}>内容：{item.jobContent}</Text>
             </View>
               </View> 
             }
@@ -162,11 +166,21 @@ const HourMyInitial = ({ navigation, route }) => {
     })
     setStatusList(res.data.data);
   }
-  useEffect(() => {
-    getUser();
-    getDict();
-  }, [])
-
+  // useEffect(() => {
+  //   getUser();
+  //   getDict();
+  // }, [])
+  useFocusEffect(
+    React.useCallback(() => {
+      console.log('222222222222')
+      getUser();
+      getDict();
+      let query = [...param.query]
+      let params = { ...param, query: [...query] }
+      setParam(params)
+      return () => { };
+    }, [])
+  );
   useEffect(() => {
     if (route.params&&route.params.from&&(route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch')) {
       let data = [...route.params.data.userList]
@@ -176,24 +190,16 @@ const HourMyInitial = ({ navigation, route }) => {
         query[3].value = data[0].title;
         let params = { ...param, query: [...query] }
         setParam(params)
-        paramsRef.current = params;
+        //paramsRef.current = params;
+      } else{
+        setAuditorName('')
+        let query = [...param.query]
+        query[3].value = null;
+        let params = { ...param, query: [...query] }
+        setParam(params)
       }
     }
   }, [route.params])
-
-  useFocusEffect(
-    React.useCallback(() => {
-      reloadData()
-      // setReload(false);
-      // 返回一个清理函数，这里不需要所以返回空函数
-      return () => { };
-    }, [])
-  );
-  const reloadData = () => {
-    console.log(paramsRef.current)
-    setParam({ ...paramsRef.current, example: { id: null }, })
-    console.log("useFocusEffect")
-  }
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
@@ -236,7 +242,7 @@ const HourMyInitial = ({ navigation, route }) => {
             query[0].value = inputValue
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current = params;
+            // paramsRef.current = params;
           }}
         >
         </SearchInput>
@@ -247,7 +253,7 @@ const HourMyInitial = ({ navigation, route }) => {
             query[1].value = text
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current = params;
+            // paramsRef.current = params;
           }}></PickerItem>
           <PickerItem list={dictWithLabel(week)} label='日期范围' content={param.query[2].value} fontSize={14} placeholder='日期范围' onChangeText={text => {
             let query = [...param.query]
@@ -263,7 +269,7 @@ const HourMyInitial = ({ navigation, route }) => {
             }
             let params = { ...param, query: [...query] }
             setParam(params)
-            paramsRef.current = params;
+            // paramsRef.current = params;
           }}></PickerItem>
           <View style={{display: 'flex',flex:1, width: Dimensions.get('window').width / 3,}}>
             <TouchableOpacity style={{paddingVertical: 10}} onPress={() => {

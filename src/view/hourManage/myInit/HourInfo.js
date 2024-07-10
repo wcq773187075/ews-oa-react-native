@@ -141,15 +141,19 @@ const HouseInfo = ({navigation,route})=>{
     const debounceToRevoke = debounce(toRevoke, 500);
     let degreeBgColor="";
     let degreeColor="";
+    let borderColor="";
     if (hourInfo.statusName === '待审批') {
         degreeColor = '#007EFF'
         degreeBgColor = '#E4F1FF'
+        borderColor='#C2E0FF'
       } else if(hourInfo.statusName === '已通过'){
         degreeColor = '#06B02B'
         degreeBgColor = '#EEFFF2'
+        borderColor='#B3DEBC'
       } else{
         degreeColor = '#E83B3B'
         degreeBgColor = '#FFF4F4'
+        borderColor='#F9D0D0'
       }
     
     return (
@@ -159,11 +163,11 @@ const HouseInfo = ({navigation,route})=>{
             <View style={{paddingTop:15,borderBottomWidth:1,borderColor:'#EAEAEA'}}>
                 <View style={{flexDirection:'row',paddingLeft:20,paddingRight:20}}>
                     <Text style={{fontSize:16,color:'#101010',fontWeight:'bold'}} numberOfLines={1} ellipsizeMode='tail'>{hourInfo.title} </Text>
-                    <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15 }]}>
+                    <View style={[{ backgroundColor: degreeBgColor, justifyContent: 'center', paddingHorizontal: 5, borderRadius: 15,borderWidth:1,borderColor:borderColor }]}>
                         <Text style={[{ color: degreeColor, fontSize: 12, textAlign: 'center' }]} >{hourInfo.statusName}</Text>
                     </View>
                 </View>
-                <Text style={{fontSize:14,paddingTop:5,paddingLeft:20,paddingRight:20,paddingBottom:10}}>{hourInfo.created}</Text>
+                <Text style={{fontSize:14,paddingTop:5,paddingLeft:20,paddingRight:20,paddingBottom:10,color:'#7B7B7B'}}>{hourInfo.created}</Text>
             </View>
 
 
@@ -176,8 +180,8 @@ const HouseInfo = ({navigation,route})=>{
                                 <View style={{width:10,height:10,backgroundColor: '#007EFF',borderRadius: 20}}/>
                             <Text style={{fontSize:15,color:"#101010"}} numberOfLines={1} ellipsizeMode='tail'> {item.projectName}</Text>
                             </View>
-                        <Text style={{paddingTop:5}}>时间：{hourInfo.workHours[0].startTime}-{item.endTime}（{item.workTime}h)</Text>
-                        <Text style={{paddingTop:5,paddingBottom:8}}>{item.jobContent}</Text>
+                        <Text style={{paddingTop:5,color:'#7B7B7B'}}>时间：{hourInfo.workHours[0].startTime}-{item.endTime}（{item.workTime}h)</Text>
+                        <Text style={{paddingTop:5,paddingBottom:8,color:'#7B7B7B'}}>{item.jobContent}</Text>
                     </View>
                         } else{
                         return <View><SpliteLine></SpliteLine>
@@ -186,8 +190,8 @@ const HouseInfo = ({navigation,route})=>{
                                     <View style={{width:10,height:10,backgroundColor: '#007EFF',borderRadius: 20}}/>
                                       <Text style={{fontSize:15,color:"#101010"}} numberOfLines={1} ellipsizeMode='tail'> {item.projectName}</Text>
                                     </View>
-                                <Text style={{paddingTop:5}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
-                                <Text style={{paddingTop:5,paddingBottom:8}}>{item.jobContent}</Text>
+                                <Text style={{paddingTop:5,color:'#7B7B7B'}}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>
+                                <Text style={{paddingTop:5,paddingBottom:8,color:'#7B7B7B'}}>{item.jobContent}</Text>
                             </View>
                         </View> 
                         }
@@ -201,15 +205,20 @@ const HouseInfo = ({navigation,route})=>{
         </View>
         {hourInfo.statusName!='待审批'&&
           <View style={{backgroundColor:'white',marginTop:10,minHeight:50}}>
-              {hourInfo.statusName=='已通过'&&<View style={{flexDirection:'row',paddingLeft:20,paddingTop:15,alignItems:'center',paddingBottom:12}}>
-                <View style={{width:10,height:10,backgroundColor: '#06B02B',borderRadius: 20}}/>
-              <Text style={{fontSize:15,color:'#101010'}}> {hourInfo.auditorName} </Text><Text style={{fontSize:15}}>通过</Text>
+              {hourInfo.statusName=='已通过'&&<View style={{flexDirection:'row',paddingLeft:20,paddingRight:20,paddingTop:15,alignItems:'center',paddingBottom:12,justifyContent:'space-between'}}>
+                <View style={{flexDirection:'row',alignItems:'center',justifyContent:'flex-start'}}>
+                  <View style={{width:10,height:10,backgroundColor: '#06B02B',borderRadius: 20}}/>
+                  <Text style={{fontSize:15,color:'#101010'}}> {hourInfo.auditorName} </Text><Text style={{fontSize:15,color:'#9D9D9D'}}>通过</Text>
+                </View>
+                <Text style={{color:'#9D9D9D'}}>{hourInfo.updated}</Text>
               </View>
               }
-              {hourInfo.statusName=='已通过'&&hourInfo.rejectReason&&<SpliteLine/>}
-              {hourInfo.rejectReason&&<View><View style={{flexDirection:'row',paddingLeft:20,paddingTop:15,alignItems:'center'}}>
-                <View style={{width:10,height:10,backgroundColor: '#FF9900',borderRadius: 20}}/>
-                <Text style={{fontSize:15,color:'#101010'}}> {hourInfo.auditorName} </Text><Text style={{fontSize:15}}>驳回</Text>
+              {hourInfo.statusName=='驳回'&&hourInfo.rejectReason&&<View><View style={{flexDirection:'row',paddingLeft:20,paddingRight:20,paddingTop:15,alignItems:'center',paddingBottom:12,justifyContent:'space-between'}}>
+                <View style={{flexDirection:'row',alignItems:'center',justifyContent:'flex-start'}}>
+                  <View style={{width:10,height:10,backgroundColor: '#FF9900',borderRadius: 20}}/>
+                  <Text style={{fontSize:15,color:'#101010'}}> {hourInfo.auditorName} </Text><Text style={{fontSize:15,color:'#9D9D9D'}}>驳回</Text>
+                </View>
+                <Text style={{color:'#9D9D9D'}}>{hourInfo.updated}</Text>
               </View>
               <Text style={{paddingLeft:33,paddingTop:5,fontSize:15,color:'#101010',paddingBottom:12}}>原因：{hourInfo.rejectReason=='null'?'':hourInfo.rejectReason}</Text></View>}
           </View>
