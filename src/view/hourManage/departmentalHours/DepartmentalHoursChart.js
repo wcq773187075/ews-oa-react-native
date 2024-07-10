@@ -498,6 +498,9 @@ const DailyStatistics = ({}) => {
             </View>
           </View>
         )}
+
+        {/* 底部留白 */}
+        <View style={{height:50}}></View>
       </View>
     </ScrollView>
   );
