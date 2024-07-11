@@ -15,7 +15,7 @@ import FormSelectItem from '../component/formDesigner/components/FormSelectItem'
 import SpliteLine from '../component/SpliteLine';
 import DatePicker from 'react-native-date-picker';
 import Modal from 'react-native-modal';
-import {format, parse, isAfter} from 'date-fns';
+import {format, parse, isAfter,set} from 'date-fns';
 import {
   getMyContract,
   addHours,
@@ -25,7 +25,6 @@ import {
 import {useNavigation, validatePathConfig} from '@react-navigation/native';
 import Toast, {useToast} from 'react-native-toast-hybrid';
 import Storage from '../../Storage';
-import { useFocusEffect } from '@react-navigation/native';
 
 const {width, height} = Dimensions.get('window');
 
@@ -185,15 +184,45 @@ export default function HourReport({navigation, route}) {
       }
     };
 
+    const convertTimeToDateTimeString = (timeString) => {
+      // Assume today's date for demonstration
+      const today = new Date();
+      
+      // Parse HH:mm time string to get hours and minutes
+      const [hours, minutes] = timeString.split(':').map(Number);
+      
+      // Set hours and minutes to current date
+      let dateTime = parse(`${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()} ${hours}:${minutes}`, 'yyyy-MM-dd HH:mm', new Date());
+    
+      // Format the date time to the desired format
+      const formattedDateTime = format(dateTime, 'yyyy-MM-dd HH:mm');
+    
+      return formattedDateTime;
+    };
+
+
     const handleStartTime = newDate => {
-      const now = new Date(); // 设置时间为上午08:00
-      now.setHours(8, 0, 0, 0);
-      setSelectedDate(now);
+      
+      if(!form.startTime){
+        const now = new Date(); // 设置时间为上午08:00
+        now.setHours(8, 0, 0, 0);
+        setSelectedDate(now);
+        console.log(now);
+      }else{
+        const dateTimeString = convertTimeToDateTimeString(form.startTime);
+        setSelectedDate(new Date(dateTimeString));
+      }
+
       setSeletType('startTime');
       setIsDatePickerVisible(true);
     };
 
     const handleEndTime = newDate => {
+      if(form.endTime){
+        const dateTimeString = convertTimeToDateTimeString(form.endTime);
+        setSelectedDate(new Date(dateTimeString));
+      }
+
       setSeletType('endTime');
       setIsDatePickerVisible(true);
     };
