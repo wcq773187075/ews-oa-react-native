@@ -127,7 +127,7 @@ export default function HourMyProjectAdd({navigation, route}) {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
-              handleTouchItem();
+              touchProjectItem(item.id);
             }}
             style={{flex: 1}}>
             <Text
