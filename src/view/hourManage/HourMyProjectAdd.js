@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   itemBox: {
     marginHorizontal: 10,
     height: 80,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0,
     borderColor: '#EAEAEA',
     paddingVertical: 10,
     paddingHorizontal: 2,

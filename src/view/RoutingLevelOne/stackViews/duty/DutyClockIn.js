@@ -707,8 +707,8 @@ return '异常地址';
         };
         Geolocation.getCurrentPosition(geo_success, geo_error, {
           timeout: 15000,
-          maximumAge: 1000,
-          distanceFilter: 1,
+          maximumAge: 10000,
+          distanceFilter: 2,
         });
       });
     }

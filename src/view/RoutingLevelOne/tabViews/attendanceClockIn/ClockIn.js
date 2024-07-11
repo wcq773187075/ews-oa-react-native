@@ -624,6 +624,7 @@ export default function ClockIn({ navigation }) {
 
       // 获取最新的打卡范围，是否在打卡范围内
       let isInRange = await computedCanClock();
+      setIsInRange(isInRange)
       doCheck();
      
     } else {
