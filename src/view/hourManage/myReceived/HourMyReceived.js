@@ -149,7 +149,7 @@ const HourMyReceived = ({ navigation, route }) => {
     example: {},
     sorters: [
       {
-        property: "status",
+        property: "sortField",
         direction: "ASC"
       },
       {
@@ -297,7 +297,6 @@ const HourMyReceived = ({ navigation, route }) => {
   }
   const allCheck = ()=>{
     setIfAll(!ifAll);
-    console.log('---------------------'+JSON.stringify(allItems))
     allItems.forEach((title=>{
       const id = title.id
       if(title.statusName=='待审批') {
