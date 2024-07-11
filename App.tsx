@@ -152,6 +152,8 @@ import ApplyAddFinance from './src/view/financeModule/ApplicationProcess/ApplyAd
 import ApplyInfoFinance from './src/view/financeModule/ApplicationProcess/ApplyInfoFinance';
 import ConsumptionDetails from './src/view/financeModule/ApplicationProcess/ConsumptionDetails';
 import CostType from './src/view/financeModule/ApplicationProcess/CostType';
+import SelectCity from './src/view/financeModule/ApplicationProcess/components/SelectCity';
+import SearchCity from './src/view/financeModule/ApplicationProcess/components/SearchCity';
 // 财务模块end
 
 // 部门工时管理start
@@ -1300,6 +1302,16 @@ function App() {
             name="CostType"
             component={CostType}
             options={{ title: '费用类型' }}
+          />
+          <Stack.Screen
+            name="SelectCity"
+            component={SelectCity}
+            options={{ title: '选择城市' }}
+          />
+          <Stack.Screen
+            name="SearchCity"
+            component={SearchCity}
+            options={{ title: '搜索城市' }}
           />
           {/* 财务模块end */}
           {/* 工时模块start*/}
