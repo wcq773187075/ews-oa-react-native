@@ -301,9 +301,9 @@ const HourMyReceived = ({ navigation, route }) => {
       const id = title.id
       if(title.statusName=='待审批') {
         // 更新状态，切换项目的选中状态  
-        setCheckedItems(prev => ({  
-          ...prev,  
-          [id]: true,  
+        setCheckedItems(prev => ({
+          ...prev,
+          [id]: !ifAll,
         }));  
       }
     }))
