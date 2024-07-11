@@ -202,7 +202,7 @@ const HourMyReceived = ({ navigation, route }) => {
     res.data.data.map(re =>{
       re.visible = true;
     })
-    setStatusList(res.data.data);
+    setStatusList(res.data.data.sort((a,b)=> a.value-b.value));
   }
   useEffect(() => {
     if (route.params&&route.params.from&&(route.params.from == 'SelectPersonnelCommon' || route.params.from == 'SelectPersonnelCommonSearch')) {
