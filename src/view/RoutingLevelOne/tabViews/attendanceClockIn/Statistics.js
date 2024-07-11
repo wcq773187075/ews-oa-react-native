@@ -570,7 +570,9 @@ const DailyStatistics = ({ }) => {
     //   setIsShowRecord(false);
     // }
 
-    if (selected && userInfoDetail!={}) {
+    if (selected &&Object.keys(userInfoDetail).length!=0) {
+      console.log('fetchDayStatic-----selected:',selected)
+      console.log('fetchDayStatic-----userInfoDetail:',userInfoDetail)
       fetchDayStatic(selected);
     }
   }, [selected,userInfoDetail])
