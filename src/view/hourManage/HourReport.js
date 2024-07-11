@@ -297,7 +297,7 @@ export default function HourReport({navigation, route}) {
             handleSelectProject();
           }}>
           {form.projectId ? (
-            <Text style={{paddingHorizontal: 16, textAlign: 'left', flex: 1}}>
+            <Text style={{paddingHorizontal: 16, textAlign: 'left', flex: 1,color:'#101010'}}>
               {getMyProjects(form.projectId)}
             </Text>
           ) : (

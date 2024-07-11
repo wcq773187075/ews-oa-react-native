@@ -156,7 +156,7 @@ const FormUseItem = ({
         </View>
         <TextInput
           ref={FormRef}
-          style={[textAreaStyles.inputArea]}
+          style={[textAreaStyles.inputArea,{color:'#101010'}]}
           placeholderTextColor={'#ccc'}
           placeholder={placeholder || '请填写'}
           onChangeText={onChangeText}
