@@ -11,9 +11,10 @@ import {
 import SearchInput from '../../../component/SearchInput';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {getChinaCity} from '../../../../request/api/financeModule/componentApi';
-import Toast from 'react-native-toast-hybrid';
+import Toast, {useToast} from 'react-native-toast-hybrid';
 
-export default SelectCity = ({}) => {
+export default SelectCity = ({navigation}) => {
+  const toast = useToast();
   const [cityList, setCityList] = useState([]);
   // 获取城市树
   const initCity = async () => {
@@ -23,7 +24,10 @@ export default SelectCity = ({}) => {
         operator: 'NUL',
       },
     ];
+    toast.loading('数据加载中');
     const res = await getChinaCity(params);
+    toast.hide();
+
     if (res.data.success) {
       setCityList(res.data.data);
     } else {
@@ -44,7 +48,10 @@ export default SelectCity = ({}) => {
           value: city.id,
         },
       ];
+      toast.loading('数据加载中');
       const res = await getChinaCity(params);
+      toast.hide();
+
       if (res.data.success) {
         setCityList(res.data.data);
       } else {
@@ -87,7 +94,9 @@ export default SelectCity = ({}) => {
         value: city.id,
       },
     ];
+    toast.loading('数据加载中');
     const res = await getChinaCity(params);
+    toast.hide();
     if (res.data.success) {
       setCityList(res.data.data);
     } else {
@@ -105,9 +114,15 @@ export default SelectCity = ({}) => {
                 initCity();
                 setHeaderList([]);
               }}>
-              <Text style={[stylesHeader.headerText,{color:headerList.length?'#3456cb':null}]}>全部</Text>
+              <Text
+                style={[
+                  stylesHeader.headerText,
+                  {color: headerList.length ? '#3456cb' : null},
+                ]}>
+                全部
+              </Text>
             </TouchableOpacity>
-            {headerList.map((item,index) => {
+            {headerList.map((item, index) => {
               return (
                 <TouchableOpacity
                   style={stylesHeader.containText}
@@ -116,10 +131,19 @@ export default SelectCity = ({}) => {
                     handleNavHeader(item);
                   }}>
                   <Text
-                    style={[stylesHeader.headerText, {marginHorizontal: 4,}]}>
+                    style={[stylesHeader.headerText, {marginHorizontal: 4}]}>
                     /
                   </Text>
-                  <Text style={[stylesHeader.headerText,{color:index==(headerList.length-1)?null:'#3456cb'}]}>{item.title}</Text>
+                  <Text
+                    style={[
+                      stylesHeader.headerText,
+                      {
+                        color:
+                          index == headerList.length - 1 ? null : '#3456cb',
+                      },
+                    ]}>
+                    {item.title}
+                  </Text>
                 </TouchableOpacity>
               );
             })}
@@ -133,14 +157,14 @@ export default SelectCity = ({}) => {
     initCity();
   }, []);
 
+  const [pageFrom, setPageFrom] = useState(null);
   return (
     <SafeAreaView edges={['bottom']} style={{flex: 1}}>
       <SearchInput
         onFocus={() => {
-          //   navigation.navigate('SelectPersonnelCommonSearch', {
-          //     to: pageFrom, //返回到那里
-          //     from: 'SelectPersonnelCommon', //从哪里来
-          //   });
+          navigation.navigate('SearchCity', {
+            to: pageFrom, //返回到那里
+          });
         }}></SearchInput>
       {/* 城市分级导航 */}
       <NavigateHeader />

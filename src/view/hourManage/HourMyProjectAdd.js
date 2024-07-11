@@ -111,23 +111,22 @@ export default function HourMyProjectAdd({navigation, route}) {
   };
 
   const renderItem = ({item}) => (
-    <TouchableOpacity onPress={() => {}} style={{backgroundColor:'white'}}>
+    <TouchableOpacity onPress={() => {touchProjectItem(item.id);}} style={{backgroundColor:'white'}}>
       <View style={styles.itemBox} key={item.id}>
         <View style={{display: 'flex', flexDirection: 'row'}}>
-          <TouchableOpacity
+          <View
             style={{paddingTop: 8}}
             onPress={() => {
-              touchProjectItem(item.id);
+              
             }}>
             {item.isSelected ? (
               <Text style={styles.actived}>{'\ue6cc'}</Text>
             ) : (
               <View style={styles.notActive}></View>
             )}
-          </TouchableOpacity>
-          <TouchableOpacity
+          </View>
+          <View
             onPress={() => {
-              handleTouchItem();
             }}
             style={{flex: 1}}>
             <Text
@@ -139,7 +138,7 @@ export default function HourMyProjectAdd({navigation, route}) {
             <Text style={{fontSize: 14, color: '#7B7B7B', lineHeight: 28}}>
               {item.contractCode != 'null' ? item.contractCode : '---'}
             </Text>
-          </TouchableOpacity>
+          </View>
         </View>
       </View>
     </TouchableOpacity>
