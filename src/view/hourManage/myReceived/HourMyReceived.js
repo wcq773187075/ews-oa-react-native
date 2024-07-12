@@ -307,16 +307,11 @@ const HourMyReceived = ({ navigation, route }) => {
     await getData();
     console.log('---------------------'+JSON.stringify(allItems.length))
     setIfAll(!ifAll);
+    let obj = {}
     allItems.forEach((title=>{
-      const id = title.id
-      if(title.statusName=='待审批') {
-        // 更新状态，切换项目的选中状态  
-        setCheckedItems(prev => ({
-          ...prev,
-          [id]: !ifAll,
-        }));  
-      }
+      obj[title.id] = !ifAll
     }))
+    setCheckedItems(obj)
   }
   const allPass=()=>{
     let ids = [];
@@ -409,7 +404,7 @@ const HourMyReceived = ({ navigation, route }) => {
         <TouchableOpacity style={{backgroundColor:'#007EFF',width:270,height:40,borderRadius:4}} onPress={() => { batchSp(); }}>
         <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>批量审批</Text></TouchableOpacity>
       </View>}
-      {ifshow&&<View style={{backgroundColor: '#fff',height: 60,flexDirection: 'row',alignItems:'center'}}><TouchableOpacity
+      {ifshow&&<View style={{backgroundColor: '#fff',height: 60,flexDirection: 'row',alignItems:'center'}} hitSlop={{right:10, left:10}}><TouchableOpacity
               style={{paddingLeft:20}}
               onPress={() => {
                 allCheck();
