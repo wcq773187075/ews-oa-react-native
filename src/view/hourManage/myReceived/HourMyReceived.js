@@ -137,7 +137,7 @@ const HourMyReceived = ({ navigation, route }) => {
       },
       {
         "operator": "EQ",
-        "fieldName": "auditorName",
+        "fieldName": "userName",
         "value": null
       },
       {
