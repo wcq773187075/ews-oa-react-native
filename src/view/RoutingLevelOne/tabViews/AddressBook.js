@@ -129,7 +129,8 @@ export default function AddressBook({ navigation,route }) {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => { toSetCrumb(item) }}>
                   <View style={styles.folderView}><Text style={styles.folder} >{'\ue856'}</Text></View>
-                  <Text style={styles.nameBox}>{item.name}（{item.num}）</Text>
+                  {/* {item.num}） */}
+                  <Text style={styles.nameBox}>{item.name}</Text>
                 </TouchableOpacity>
               </View>
             } else {
