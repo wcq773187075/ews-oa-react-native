@@ -217,7 +217,6 @@ export default function HourReport({navigation, route}) {
         const now = new Date(); // 设置时间为上午08:00
         now.setHours(8, 0, 0, 0);
         setSelectedDate(now);
-        console.log(now);
       }else{
         const dateTimeString = convertTimeToDateTimeString(form.startTime);
         setSelectedDate(new Date(dateTimeString));
@@ -648,8 +647,6 @@ export default function HourReport({navigation, route}) {
   }
 
   function PeopleItem(props) {
-    const {processDefRecord} = props;
-
     return (
       <View style={stylesPeopleItem.container}>
         <View style={stylesPeopleItem.icon}>
@@ -868,6 +865,11 @@ export default function HourReport({navigation, route}) {
   
 
   useEffect(() => {
+    pageIsCompleted = false
+    //从编辑页面进来，离开页面时，数据不保存
+    if (route.params && route.params.hourId) {
+      pageIsCompleted = true
+    }
     init();
 
    
@@ -876,8 +878,8 @@ export default function HourReport({navigation, route}) {
   return (
     <View style={{flex: 1}}>
       {/* <TouchableOpacity onPress={()=>{
-
-      }}><Text>测试</Text></TouchableOpacity> */}
+        console.log('pageIsCompleted',pageIsCompleted);
+      }}><Text>测试</Text></TouchableOpacity>  */}
         <KeyboardAvoidingView behavior='position' style={{flex:1}}>
       <ScrollView style={styles.contentBody}>
         <View>
