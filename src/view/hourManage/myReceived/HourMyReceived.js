@@ -12,11 +12,13 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../../request/a
 import { apiGet, apiPost } from '../../../request/http'
 import Storage from '../../../Storage'
 import { useToast } from 'react-native-toast-hybrid';
+import { it } from 'date-fns/locale'
 
 const HourMyReceived = ({ navigation, route }) => {
   const [userId,setUserId] = useState(null)
   const toast = useToast()
-  const [allItems, setAllItems] = useState([])
+  // const [allItems, setAllItems] = useState([])
+  let allItems = []
   const [placeholder, setPlaceholder] = useState('所有状态')
 
   const getUser=async()=>{
@@ -231,7 +233,8 @@ const HourMyReceived = ({ navigation, route }) => {
       getDict();
       setIfAll(false)
       setIfshow(false)
-      setAllItems([])
+      //setAllItems([])
+      allItems=[]
       setCheckedItems({})
       let query = [...param.query]
       let params = { ...param, query: [...query] }
@@ -244,13 +247,18 @@ const HourMyReceived = ({ navigation, route }) => {
     await apiPost(Api.hour.myInitList, param).then(res=>{
       if(res.data.success) {
         const resultArray = res.data.data.result
+        console.log('00000000000000000000'+JSON.stringify(resultArray))
         resultArray.forEach(item=>{
           if(item.statusName=='待审批') {
-            const newArray = [...allItems, item];  
-            setAllItems(newArray);
+            console.log('ssssssssssss')
+            //const newArray = [...allItems, item];  
+            //setAllItems([...allItems, item]);
+            allItems.push(item)
           }
         })
       }
+
+      console.log('333333333333333333333'+allItems.length)
     })
   }
   const renderItem = ({ item }) => (
@@ -286,16 +294,18 @@ const HourMyReceived = ({ navigation, route }) => {
   const batchSp=()=>{
     setPlaceholder('待审批')
     setCheckedItems({})
-    setAllItems([])
+    //setAllItems([])
+    allItems=[]
     let query = [...param.query]
     query[1].value = '0'
     let params = { ...param, query: [...query] }
     setParam(params)
     //paramsRef.current = params;
     setIfshow(true)
-    getData();
   }
-  const allCheck = ()=>{
+  const allCheck = async()=>{
+    await getData();
+    console.log('---------------------'+JSON.stringify(allItems.length))
     setIfAll(!ifAll);
     allItems.forEach((title=>{
       const id = title.id
