@@ -6,7 +6,6 @@ import BottomLine from '../../BottomLine';
 import { debounce } from '../../../../utils';
 import Toast from 'react-native-toast-hybrid';
 import { useNavigation } from '@react-navigation/native';
-import { useRoute } from '@react-navigation/native';
 
   export default MyListView = forwardRef((props, ref) => {
     const {requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post',onListChange=()=>{}} = props
@@ -106,7 +105,6 @@ import { useRoute } from '@react-navigation/native';
               pageItem.selected = !pageItem.selected
             }
           })
-          console.log(JSON.stringify(pre));
           return [...pre]
         })
       }
@@ -120,8 +118,7 @@ const navigation = useNavigation();
           return item.selected == true
         })
         if(selectedItems.length){
-          navigation.navigate('ApplyAdd', {
-            type:'associatedApproval',
+          navigation.replace('ApplyAddFinance', {
             selectedItems,
             fieldName:fieldName
           });
