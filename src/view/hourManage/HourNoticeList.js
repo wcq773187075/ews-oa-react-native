@@ -140,7 +140,7 @@ const HourNoticeList = ({ route, navigation }) => {
         <TouchableOpacity onPress={() => {      
           console.log("xxxxxxxxxx",item)
           
-          navigation.navigate(item.mobileRouterPath,item.data.data)
+          navigation.navigate(item.mobileRouterPath)
           
         }} >
             <Item item={item} index={index} />

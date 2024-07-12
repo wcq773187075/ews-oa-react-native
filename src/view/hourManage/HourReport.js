@@ -147,13 +147,18 @@ export default function HourReport({navigation, route}) {
       // setSelectedDate(newDate);
 
       if (seletType == 'startTime') {
-        // 判断开始时间是否大于结束时间
+        // 判断开始时间是否大于结束时间 也不能等于结束时间
         // 先判断有没有结束时间
         if(form.endTime){
           const parsedStartTime = parse(format(selectedDate, 'HH:mm'), 'HH:mm', new Date());
           const parsedEndTime = parse(form.endTime, 'HH:mm', new Date());
           if (isAfter(parsedStartTime, parsedEndTime)) {
             Toast.info('开始时间不能晚于结束时间');
+            return false;
+          }
+
+          if(JSON.stringify(parsedStartTime) == JSON.stringify(parsedEndTime)){
+            Toast.info('开始时间不能等于结束时间');
             return false;
           }
         }
@@ -170,6 +175,11 @@ export default function HourReport({navigation, route}) {
           const parsedEndTime = parse(format(selectedDate, 'HH:mm'), 'HH:mm', new Date());
           if (isAfter(parsedStartTime, parsedEndTime)) {
             Toast.info('结束时间不能早于开始时间');
+            return false;
+          }
+
+          if(JSON.stringify(parsedStartTime) == JSON.stringify(parsedEndTime)){
+            Toast.info('结束时间不能等于开始时间');
             return false;
           }
         }
@@ -207,7 +217,6 @@ export default function HourReport({navigation, route}) {
         const now = new Date(); // 设置时间为上午08:00
         now.setHours(8, 0, 0, 0);
         setSelectedDate(now);
-        console.log(now);
       }else{
         const dateTimeString = convertTimeToDateTimeString(form.startTime);
         setSelectedDate(new Date(dateTimeString));
@@ -218,9 +227,16 @@ export default function HourReport({navigation, route}) {
     };
 
     const handleEndTime = newDate => {
+      // 如果有结束时间则展示结束时间
       if(form.endTime){
         const dateTimeString = convertTimeToDateTimeString(form.endTime);
         setSelectedDate(new Date(dateTimeString));
+      }else{
+        // 如果没有结束时间，有开始时间，则展示开始时间
+        if(form.startTime){
+          const dateTimeString = convertTimeToDateTimeString(form.startTime);
+          setSelectedDate(new Date(dateTimeString));
+        }
       }
 
       setSeletType('endTime');
@@ -631,8 +647,6 @@ export default function HourReport({navigation, route}) {
   }
 
   function PeopleItem(props) {
-    const {processDefRecord} = props;
-
     return (
       <View style={stylesPeopleItem.container}>
         <View style={stylesPeopleItem.icon}>
@@ -749,6 +763,11 @@ export default function HourReport({navigation, route}) {
         return false;
       }
 
+      if (JSON.stringify(parsedStartTime) == JSON.stringify(parsedEndTime)) {
+        Toast.info('开始时间不能等于结束时间');
+        return false;
+      }
+
       // 每一条的开始时间，不能小于上一条的结束时间
       if (i > 0) {
         const preParsedEndTime = parse(
@@ -846,6 +865,11 @@ export default function HourReport({navigation, route}) {
   
 
   useEffect(() => {
+    pageIsCompleted = false
+    //从编辑页面进来，离开页面时，数据不保存
+    if (route.params && route.params.hourId) {
+      pageIsCompleted = true
+    }
     init();
 
    
@@ -854,8 +878,8 @@ export default function HourReport({navigation, route}) {
   return (
     <View style={{flex: 1}}>
       {/* <TouchableOpacity onPress={()=>{
-
-      }}><Text>测试</Text></TouchableOpacity> */}
+        console.log('pageIsCompleted',pageIsCompleted);
+      }}><Text>测试</Text></TouchableOpacity>  */}
         <KeyboardAvoidingView behavior='position' style={{flex:1}}>
       <ScrollView style={styles.contentBody}>
         <View>
