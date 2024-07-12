@@ -218,9 +218,16 @@ export default function HourReport({navigation, route}) {
     };
 
     const handleEndTime = newDate => {
+      // 如果有结束时间则展示结束时间
       if(form.endTime){
         const dateTimeString = convertTimeToDateTimeString(form.endTime);
         setSelectedDate(new Date(dateTimeString));
+      }else{
+        // 如果没有结束时间，有开始时间，则展示开始时间
+        if(form.startTime){
+          const dateTimeString = convertTimeToDateTimeString(form.startTime);
+          setSelectedDate(new Date(dateTimeString));
+        }
       }
 
       setSeletType('endTime');
