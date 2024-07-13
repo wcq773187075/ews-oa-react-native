@@ -12,7 +12,6 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../../request/a
 import { apiGet, apiPost } from '../../../request/http'
 import Storage from '../../../Storage'
 import { useToast } from 'react-native-toast-hybrid';
-import { it } from 'date-fns/locale'
 
 const HourMyReceived = ({ navigation, route }) => {
   const [userId,setUserId] = useState(null)
@@ -31,7 +30,7 @@ const HourMyReceived = ({ navigation, route }) => {
       setUserId(userInfoDetail.id)
     });
   }
-  const [checkedItems, setCheckedItems] = useState({});  
+  const [checkedItems, setCheckedItems] = useState({});
   
   const toggleCheck = (title) => {  
     const id = title.id
@@ -404,18 +403,22 @@ const HourMyReceived = ({ navigation, route }) => {
         <TouchableOpacity style={{backgroundColor:'#007EFF',width:270,height:40,borderRadius:4}} onPress={() => { batchSp(); }}>
         <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>批量审批</Text></TouchableOpacity>
       </View>}
-      {ifshow&&<View style={{backgroundColor: '#fff',height: 60,flexDirection: 'row',alignItems:'center'}} hitSlop={{right:10, left:10}}><TouchableOpacity
+      {ifshow&&<View style={{backgroundColor: '#fff',height: 60,flexDirection: 'row',alignItems:'center'}} ><TouchableOpacity
               style={{paddingLeft:20}}
+              hitSlop={{left:10}}
               onPress={() => {
                 allCheck();
               }}>
               {ifAll ? (
+                <View style={{flexDirection:'row',alignItems:'center'}}>
                 <Text style={styles.actived}>{'\ue6cc'}</Text>
+                <Text style={{fontSize:15,color:'#101010'}}> 全选</Text></View>
               ) : (
-                <View style={styles.notActive}></View>
+                <View style={{flexDirection:'row',alignItems:'center'}}>
+                <View style={styles.notActive}></View><Text style={{fontSize:15,color:'#101010'}}> 全选</Text>
+                </View>
               )}
             </TouchableOpacity>
-            <Text style={{fontSize:15,color:'#101010'}}> 全选</Text>
             <TouchableOpacity style={{backgroundColor:'#007EFF',width:220,height:40,borderRadius:4,marginLeft:30}} onPress={() => { allPass(); }}>
               <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>全部通过</Text></TouchableOpacity>
         </View>}
