@@ -21,12 +21,21 @@ const ApprovalFormComponent = ({
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
+  const [form,setForm] = useState({
+    relateInstanceName:''
+  })
 
   const [data, setData] = useState([]);
 
 
   //   双向绑定55
-  useEffect(() => {}, [value]);
+  useEffect(() => {
+    if(value.relateInstanceName){
+      setForm({...form,relateInstanceName:value.relateInstanceName})
+    }else{
+      setForm({...form,relateInstanceName:''})
+    }
+  }, [value]);
 
 
   const handleToSelect = () => {
@@ -114,7 +123,16 @@ const ApprovalFormComponent = ({
             onPress={() => {
               handleToSelect();
             }}>
-            <Text
+              {form.relateInstanceName?( <Text
+              style={{
+                padding: Platform.OS == 'ios' ? 15 : 10,
+                paddingLeft: 24,
+                flex: 1,
+                fontSize: 16,
+                color: '#101010',
+              }}>
+              {form.relateInstanceName}
+            </Text>): <Text
               style={{
                 padding: Platform.OS == 'ios' ? 15 : 10,
                 paddingLeft: 24,
@@ -123,7 +141,8 @@ const ApprovalFormComponent = ({
                 color: '#ccc',
               }}>
               请选择
-            </Text>
+            </Text>}
+           
             <Text
               style={{
                 fontSize: 16,

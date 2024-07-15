@@ -2,10 +2,40 @@
 import FormSelectItem from '../../component/formDesigner/components/FormSelectItem';
 import React, {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
 import {View, TouchableOpacity, Text} from 'react-native';
+import { useRoute } from '@react-navigation/native';
 
 
 export default FormUse = forwardRef((props, ref) => {
-    const [formData, setTheFormData] = useState({title:''});
+    const [formData, setTheFormData] = useState({
+      relateInstanceId:'',
+      relateInstanceName:'',
+      titleApplication:'',//申请标题
+    });
+    const route = useRoute();
+
+
+    useEffect(()=>{
+      if(route.params && route.params.type == 'relateInstance'){
+        console.log('拿回来的数据',JSON.stringify(route.params));
+        let selectedRelateInstance = route.params.selectedItems[0]
+        let relateInstanceId = selectedRelateInstance.id
+        let processVars = selectedRelateInstance.processVars
+        let title = processVars.itemTitle
+        if(processVars.dateRangeJsonStr){
+          let dateRangeJsonStr = JSON.parse(processVars.dateRangeJsonStr)
+          let typeDate = {
+            '1': '上午',
+            '2': '下午',
+          };
+          title = title + '[' + dateRangeJsonStr.startTime+typeDate[dateRangeJsonStr.startHalf] + '至' + dateRangeJsonStr.endTime+typeDate[dateRangeJsonStr.endHalf] + ']'
+        }
+
+        setTheFormData(pre=>{
+          return {...pre,relateInstanceId,relateInstanceName:title}
+        })
+
+      }
+    },[route.params])
 
     return <View>
        <View>
@@ -30,7 +60,10 @@ export default FormUse = forwardRef((props, ref) => {
                 />
                 <FormSelectItem
                   itemData={{fieldDef:{name:'关联申请'}}}
-                  data={formData['title']}
+                  data={{
+                    relateInstanceId:formData.relateInstanceId,
+                    relateInstanceName:formData.relateInstanceName,
+                  }}
                   disabled={false}
                   hasMultiple={false}
                   items={
@@ -43,9 +76,9 @@ export default FormUse = forwardRef((props, ref) => {
                   type={'ApprovalForm'}
                   require={true}
                   spliteLine={true}
-                  onChangeText={text => {
-                    setTheFormData({...formData, ['title']: text});
-                  }}
+                  // onChangeText={text => {
+                  //   setTheFormData({...formData, ['title']: text});
+                  // }}
                 />
                 <FormSelectItem
                   itemData={{}}
@@ -63,7 +96,7 @@ export default FormUse = forwardRef((props, ref) => {
                   require={true}
                   spliteLine={true}
                   onChangeText={text => {
-                    setTheFormData({...formData, ['title']: text});
+                    setTheFormData({...formData, ['titleApplication']: text});
                   }}
                 />
                 <FormSelectItem

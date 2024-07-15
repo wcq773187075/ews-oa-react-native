@@ -120,7 +120,8 @@ const navigation = useNavigation();
         if(selectedItems.length){
           navigation.replace('ApplyAddFinance', {
             selectedItems,
-            fieldName:fieldName
+            fieldName:fieldName,
+            type:'relateInstance',//类型——关联审批单
           });
           
         }else{
