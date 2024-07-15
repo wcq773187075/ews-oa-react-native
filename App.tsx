@@ -75,6 +75,7 @@ import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation
 
 // 动态表单关联申请组件页面
 import ToDoListComponentPage from './src/view/component/formDesigner/components/ToDoListComponentPage';
+import PaymentInformatiCononentPage from './src/view/component/formDesigner/components/PaymentInformatiComponentPage';
 
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
@@ -862,6 +863,11 @@ function App() {
             name="ToDoListComponentPage"
             component={ToDoListComponentPage}
             options={{ title: '关联审批单' }}
+          />
+          <Stack.Screen
+            name="PaymentInformatiCononentPage"
+            component={PaymentInformatiCononentPage}
+            options={{ title: '收款信息' }}
           />
           <Stack.Screen
             name="ToDoDetail"

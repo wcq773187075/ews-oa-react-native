@@ -14,6 +14,8 @@ export default FormUse = forwardRef((props, ref) => {
       titleApplication:'',//申请标题
       // companyName:'',//公司名称
       companyId:'',//公司名称
+      receiveAccountId:'',//收款信息
+      receiveAccountTitle:'',//收款信息名称回显
     });
     const [companyList,setCompanyList] = useState([])
     const route = useRoute();
@@ -60,6 +62,18 @@ export default FormUse = forwardRef((props, ref) => {
           return {...pre,relateInstanceId,relateInstanceName:title}
         })
 
+      }
+      
+      if(route.params && route.params.type == 'PaymentInformation'){
+        let selected = route.params.selectedItems[0]
+        setTheFormData(pre=>{
+          return {
+            ...formData,
+            receiveAccountId:selected.id,
+            receiveAccountTitle:selected.accountForm+'('+selected.idCard+')',
+          }
+        })
+        console.log('59',route.params);
       }
     },[route.params])
 
@@ -143,9 +157,12 @@ export default FormUse = forwardRef((props, ref) => {
                     setTheFormData({...formData, ['title']: text});
                   }}
                 />
-                <FormSelectItem
-                  itemData={{}}
-                  data={formData['title']}
+               <FormSelectItem
+                  itemData={{fieldDef:{name:'收款信息'}}}
+                  data={{
+                    receiveAccountId:formData.receiveAccountId,
+                    receiveAccountTitle:formData.receiveAccountTitle,
+                  }}
                   disabled={false}
                   hasMultiple={false}
                   items={
@@ -155,12 +172,12 @@ export default FormUse = forwardRef((props, ref) => {
                   label={'收款信息'}
                   placeholder={'请选择'}
                   rightLabel={''}
-                  type={'SelectSingleChoice'}
+                  type={'PaymentInformation'}
                   require={true}
                   spliteLine={true}
-                  onChangeText={text => {
-                    setTheFormData({...formData, ['title']: text});
-                  }}
+                  // onChangeText={text => {
+                  //   setTheFormData({...formData, ['title']: text});
+                  // }}
                 />
                 <FormSelectItem
                   itemData={{}}

@@ -8,6 +8,7 @@ import UploadFileView from './UploadFileView';
 import DateRangeJsonStr from './DateRangeJsonStr';
 import DateRangeJsonStrHours from './DateRangeJsonStrHours';
 import ApprovalFormComponent from './ApprovalFormComponent';
+import PaymentInformationComponent from './PaymentInformationComponent';
 import Table from './Table';
 import MyFilePicker from '../../MyFilePicker';
 import CostDetailsComponent from '../../../financeModule/ApplicationProcess/CostDetailsComponent';
@@ -198,7 +199,23 @@ const FormUseItem = ({
       />
     );
   }
-
+  
+  if (type == 'PaymentInformation') {
+    return (
+      <PaymentInformationComponent
+        filedName={itemData.fieldDef.name}
+        placeholder={placeholder || '请选择'}
+        disabled={disabled}
+        value={data}
+        formatt={'yyyy-MM-dd'}
+        onConfirm={date => {
+          onChangeText(date);
+        }}
+        style={{flex: 1}}
+        fontStyle={{fontSize: 16, padding: 15, paddingLeft: 20}}
+      />
+    );
+  }
   if (type == 'ApprovalForm') {
     return (
       <ApprovalFormComponent
