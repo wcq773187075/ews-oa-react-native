@@ -120,7 +120,8 @@ export default function AddressBook({navigation,route}) {
       from:'SelectPersonnelCommon',//从哪里来
       data:{
         userList:toRouteUser
-      }
+      },
+      fieldName:selectType,
      });
 
   }
@@ -202,6 +203,8 @@ export default function AddressBook({navigation,route}) {
 
   // 从哪个页面来的
   const [pageFrom, setPageFrom] = useState('');
+  // 是动态表单的表单组件选择，还是选择审批人选择
+  const [selectType, setSelectType] = useState('');
 
   // 初始化页面
   const init = async () => {
@@ -212,6 +215,13 @@ export default function AddressBook({navigation,route}) {
       getOaUserTreeCombo()
 
     }
+    // 做动态表单选择的逻辑
+    if(route.params.fieldName){
+      setSelectType(route.params.fieldName)
+    }else{
+      setSelectType('')
+    }
+
     
   };
 
@@ -231,6 +241,7 @@ export default function AddressBook({navigation,route}) {
         <SearchInput  onFocus={()=>{navigation.navigate('SelectPersonnelCommonSearch',{
             to:pageFrom,//返回到那里
             from:'SelectPersonnelCommon',//从哪里来
+            fieldName:selectType
           })}}>
 
         </SearchInput>

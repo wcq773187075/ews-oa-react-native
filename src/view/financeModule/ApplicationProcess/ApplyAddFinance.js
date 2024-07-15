@@ -441,7 +441,9 @@ export default function ApplyAddFinance({navigation, route}) {
         route.params.from == 'SelectPersonnelCommon' ||
         route.params.from == 'SelectPersonnelCommonSearch'
       ) {
-        handleSelectUser(route.params.data.userList);
+        if(!route.params.fieldName){
+          handleSelectUser(route.params.data.userList);
+        }
       }
     }
     

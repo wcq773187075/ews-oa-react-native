@@ -118,7 +118,7 @@ const navigation = useNavigation();
           return item.selected == true
         })
         if(selectedItems.length){
-          navigation.replace('ApplyAddFinance', {
+          navigation.navigate('ApplyAddFinance', {
             selectedItems,
             fieldName:fieldName,
             type:'relateInstance',//类型——关联审批单

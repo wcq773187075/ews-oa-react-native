@@ -13,6 +13,7 @@ import MyFilePicker from '../../MyFilePicker';
 import CostDetailsComponent from '../../../financeModule/ApplicationProcess/CostDetailsComponent';
 import CostTypeComponent from '../../../financeModule/ApplicationProcess/components/CostTypeComponent';
 import AddInvoiceComponent from '../../../financeModule/ApplicationProcess/components/AddInvoiceComponent';
+import SelectPersonComponet from './SelectPersonComponet';
 
 const componentName = {
   Uploader: '上传组件',
@@ -246,6 +247,13 @@ const FormUseItem = ({
             <Text style={styles.lableFont}>{label}</Text>
             <Text style={{color: 'red', width: 8}}>{require ? '*' : ''}</Text>
           </View>
+          {type == 'SelectPerson' && (
+            <View style={[styles.picker]}>
+              <View style={{flex: 1}}>
+                <SelectPersonComponet/>
+              </View>
+            </View>
+          )}
           {type == 'SelectSingleChoice' && (
             <View style={[styles.picker]}>
               <View style={{flex: 1}}>

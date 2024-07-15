@@ -16,7 +16,6 @@ export default FormUse = forwardRef((props, ref) => {
 
     useEffect(()=>{
       if(route.params && route.params.type == 'relateInstance'){
-        console.log('拿回来的数据',JSON.stringify(route.params));
         let selectedRelateInstance = route.params.selectedItems[0]
         let relateInstanceId = selectedRelateInstance.id
         let processVars = selectedRelateInstance.processVars
@@ -111,7 +110,7 @@ export default FormUse = forwardRef((props, ref) => {
                   label={'报销人'}
                   placeholder={'请选择'}
                   rightLabel={''}
-                  type={'SelectSingleChoice'}
+                  type={'SelectPerson'}
                   require={true}
                   spliteLine={true}
                   onChangeText={text => {

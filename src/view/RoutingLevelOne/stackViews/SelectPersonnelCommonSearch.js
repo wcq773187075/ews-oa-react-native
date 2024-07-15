@@ -47,19 +47,29 @@ export default function SelectPersonnelCommonSearch({ navigation,route }) {
         userList:[
           item
         ]
-      }
+      },
+      fieldName:selectType,
+
      })
   }
 
 
     // 返回到哪个页面
     const [pageTo, setPageTo] = useState('');
-
+  // 是动态表单的表单组件选择，还是选择审批人选择
+  const [selectType, setSelectType] = useState('');
     // 初始化页面
     const init = async () => {
       if(route.params.to){
         setPageTo(route.params.to)
       }
+      // 做动态表单选择的逻辑
+    if(route.params.fieldName){
+      setSelectType(route.params.fieldName)
+    }else{
+      setSelectType('')
+    }
+
 
     };
 
