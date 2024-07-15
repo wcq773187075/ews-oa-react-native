@@ -39,8 +39,8 @@ const HourNoticeList = ({ route, navigation }) => {
     const Item = ({ item, index }) => {
 
         const [it, setIt] = useState({ ...item });
-        console.log("SSS",item.data)
-        console.log("1111",item)
+        // console.log("SSS",item.data)
+        // console.log("1111",item)
         return (
             <View style={styles.item}>
                 <Text style={{ textAlign: 'center', fontSize: 14, marginBottom: 10, color: '#999', }}>{format(item.created, 'MM-dd HH:mm')}</Text>
@@ -140,7 +140,12 @@ const HourNoticeList = ({ route, navigation }) => {
         <TouchableOpacity onPress={() => {      
           console.log("xxxxxxxxxx",item)
           
-          navigation.navigate(item.mobileRouterPath)
+          if(item.data.data.type=='nowrite'){
+            navigation.navigate(item.mobileRouterPath)
+          }else{
+            navigation.navigate(item.mobileRouterPath,item.data.data)
+          }
+          
           
         }} >
             <Item item={item} index={index} />
