@@ -3,6 +3,8 @@ import FormSelectItem from '../../component/formDesigner/components/FormSelectIt
 import React, {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
 import {View, TouchableOpacity, Text} from 'react-native';
 import { useRoute } from '@react-navigation/native';
+import { apiPost } from '../../../request/http';
+import Toast from 'react-native-toast-hybrid';
 
 
 export default FormUse = forwardRef((props, ref) => {
@@ -10,9 +12,34 @@ export default FormUse = forwardRef((props, ref) => {
       relateInstanceId:'',
       relateInstanceName:'',
       titleApplication:'',//申请标题
+      // companyName:'',//公司名称
+      companyId:'',//公司名称
     });
+    const [companyList,setCompanyList] = useState([])
     const route = useRoute();
 
+
+    // 初始化公司名称
+    const getCompanyList = async()=>{
+      const res = await apiPost('oa/invoice/list',{
+        page:1,
+        size:999
+      })
+      if(res.data.success){
+        setCompanyList(res.data.data.result.map(item=>{
+          return {
+            name:item.unitName,
+            value:item.id,
+          }
+        }))
+      }else{
+        Toast.error(res.data.msg)
+      }
+    }
+
+    useEffect(()=>{
+      getCompanyList()
+    },[])
 
     useEffect(()=>{
       if(route.params && route.params.type == 'relateInstance'){
@@ -44,8 +71,7 @@ export default FormUse = forwardRef((props, ref) => {
                   disabled={false}
                   hasMultiple={false}
                   items={
-          
-                    []
+                    companyList
                   }
                   label={'公司名称'}
                   placeholder={'请选择'}
@@ -54,7 +80,7 @@ export default FormUse = forwardRef((props, ref) => {
                   require={true}
                   spliteLine={true}
                   onChangeText={text => {
-                    setTheFormData({...formData, ['title']: text});
+                    setTheFormData({...formData, ['companyId']: text});
                   }}
                 />
                 <FormSelectItem
