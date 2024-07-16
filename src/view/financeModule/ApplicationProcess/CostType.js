@@ -27,7 +27,10 @@ export default function CostType({navigation, route}) {
         getList()
       }else{
         // 如果是子节点，则直接跳转到该组件
-        navigation.replace('ConsumptionDetails', {});
+        navigation.replace('ConsumptionDetails', {
+          type:'ConsumptionTypeInfo',
+          data
+        });
       }
     }
 

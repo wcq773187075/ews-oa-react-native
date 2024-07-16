@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import SpliteLine from '../../../component/SpliteLine';
 import {useNavigation} from '@react-navigation/native';
-import { useRoute } from '@react-navigation/native';
+import {useRoute} from '@react-navigation/native';
 
 const CostDetailsComponent = ({
   value,
@@ -18,67 +18,27 @@ const CostDetailsComponent = ({
   format,
   disabled,
   filedName,
-  label
+  label,
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
 
-  const [data, setData] = useState([{},{},{}]);
+  const [consumptionTypeInfo, setConsumptionTypeInfo] = useState(null);
+
   // TODO
   // 1、自动计算合集总额（监听data）
   // 2、删除功能
 
-
   //   双向绑定55
-  useEffect(() => {}, [value]);
-
+  useEffect(() => {
+    if (value) {
+      setConsumptionTypeInfo(value);
+    }
+  }, [value]);
 
   const handleToSelect = () => {
-    navigation.navigate('ConsumptionDetails', {
-    });
+    navigation.navigate('CostType', {});
   };
-
-  useEffect(() => {
-
-    // 如果是从关联审批单页面来的
-    if (
-      route.params&&route.params.type == 'associatedApproval' 
-    ) {
-      // 防止有多个关联审批的情况
-      if(filedName == route.params.fieldName){
-        // console.log('回来了');
-        // console.log(JSON.stringify(route.params));
-        console.log('当前进入了');
-        // TODO这里要做去重操作
-        const array1 = data
-        
-        const array2 = route.params.selectedItems
-        
-        // 创建一个集合来存储array1中的id
-        const idsInArray1 = new Set(array1.map(item => item.id));
-        
-        // 过滤掉array2中在array1中已存在的id
-        const filteredArray2 = array2.filter(item => !idsInArray1.has(item.id));
-        
-        // 将不重复的元素拼接到array1上
-        const resultArray  = [...array1, ...filteredArray2];
-        setData(resultArray)
-      }
-
-    }
-  }, [route.params]);
-
-  // 删除选中
-  const handleDelete = (item)=>{
-    // TODO，有数据了做上删除操作
-    // setData(pre=>{
-    //   return [...pre.filter(itemC=>{
-    //     return item.id != itemC.id
-    //   })]
-    // })
-  }
-
-
 
   return (
     <View>
@@ -88,11 +48,7 @@ const CostDetailsComponent = ({
             <Text style={styles.lableFont}>{label}</Text>
             <Text style={{color: 'red', width: 8}}>{'*'}</Text>
           </View>
-          <View
-            style={styles.picker}
-            onPress={() => {
-              handleToSelect();
-            }}>
+          <View style={styles.picker}>
             <Text
               style={{
                 padding: Platform.OS == 'ios' ? 15 : 10,
@@ -100,22 +56,51 @@ const CostDetailsComponent = ({
                 flex: 1,
                 fontSize: 16,
                 color: '#ccc',
-              }}>
-            </Text>
-    
+              }}></Text>
           </View>
         </View>
- 
+
         {/* 请选择 */}
-        <TouchableOpacity style={styles.select} onPress={()=>{
+        <TouchableOpacity
+          style={itemStyles.contain}
+          onPress={() => {
+            handleToSelect();
+          }}>
+          <View style={itemStyles.iconLeft}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontFamily: 'iconfont',
+                textAlign: 'center',
+                color: 'white',
+              }}>
+              {'\ue697'}
+            </Text>
+          </View>
+          <View style={itemStyles.textContent}>
+            <Text style={{color: '#101010', fontSize: 16}}>
+              {consumptionTypeInfo ? consumptionTypeInfo.costName : ''}
+            </Text>
+            <Text
+              style={{
+                fontSize: 20,
+                fontFamily: 'iconfont',
+                textAlign: 'center',
+                color: '#999999',
+              }}>
+              {'\ue6ea'}
+            </Text>
+          </View>
+        </TouchableOpacity>
+        {/* <TouchableOpacity style={styles.select} onPress={()=>{
           navigation.navigate('CostType')
         }}>
           <Text style={{fontSize:16,color:'#C9C9C9'}}>请选择</Text>
           <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20,  }} >{'\ue6ea'}</Text>
 
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         {/* 选中的数据 */}
-          {data.length?(
+        {/* {data.length?(
             <View>
                 {data.map((item,index)=>{
                     return (
@@ -123,7 +108,7 @@ const CostDetailsComponent = ({
                     )
                 })}
             </View>
-          ):null}
+          ):null} */}
         {/* 是否展示下划线 */}
         <SpliteLine style={styles.line}></SpliteLine>
       </View>
@@ -138,7 +123,7 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 16,
   },
-  lineStyle:{
+  lineStyle: {
     borderStyle: 'dashed',
   },
   label: {
@@ -146,7 +131,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     flex: 1,
-    height:60,
+    height: 50,
   },
   picker: {
     flexDirection: 'row',
@@ -174,12 +159,37 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   // 选择样式
-  select:{
-    display:'flex',
-    flexDirection:'row',
-    justifyContent:'space-between',
-    marginLeft:16,
-    marginRight:12,
+  select: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginLeft: 16,
+    marginRight: 12,
   },
 });
 
+const itemStyles = StyleSheet.create({
+  contain: {
+    height: 40,
+    backgroundColor: 'white',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingRight: 10,
+  },
+  iconLeft: {
+    width: 26,
+    height: 26,
+    backgroundColor: '#e1d8e6',
+    borderRadius: 13,
+    justifyContent: 'center',
+  },
+  textContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingLeft: 10,
+    flex: 1,
+  },
+});
