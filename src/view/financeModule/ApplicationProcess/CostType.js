@@ -12,15 +12,31 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import SpliteLine from '../../component/SpliteLine';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
+import { getCostTypeList } from '../../../request/api/financeModule/componentApi';
+import Toast from 'react-native-toast-hybrid';
+
+let parentIds = [null]
 
 export default function CostType({navigation, route}) {
-  const TypeItem = () => {
+  const TypeItem = ({index,data}) => {
+
+    const handleTouchCostTypeItem = ()=>{
+      if(data.leaf == false){
+        // 如果不是子节点,则进入该节点的下一级
+        parentIds = [...parentIds,data.id]
+        getList()
+      }else{
+        // 如果是子节点，则直接跳转到该组件
+        navigation.replace('ConsumptionDetails', {});
+      }
+    }
+
     return (
       <View>
         <TouchableOpacity
         style={itemStyles.contain}
         onPress={() => {
-          navigation.replace('ConsumptionDetails', {});
+          handleTouchCostTypeItem()
         }}>
         <View style={itemStyles.iconLeft}>
           <Text
@@ -34,15 +50,16 @@ export default function CostType({navigation, route}) {
           </Text>
         </View>
         <View style={itemStyles.textContent}>
-          <Text style={{color: '#101010', fontSize: 16}}>交通费</Text>
-          <Text
+          <Text style={{color: '#101010', fontSize: 16}}>{data.costName}</Text>
+          {data.leaf==false?(<Text
             style={{
               fontSize: 16,
               fontFamily: 'iconfont',
               textAlign: 'center',
             }}>
             {'\ue66b'}
-          </Text>
+          </Text>):null}
+          
         </View>
       </TouchableOpacity>
       {/* <SpliteLine></SpliteLine> */}
@@ -51,20 +68,20 @@ export default function CostType({navigation, route}) {
     );
   };
 
-  let currentLevel = 1
   const [data, setData] = useState([{}, {},{}, {},{}, {}]);
   const isFocused = useIsFocused();
   useEffect(() => {
     const backAction = () => {
-      console.log('User pressed back!');
-
       // 在此添加你希望执行的逻辑，例如弹出确认对话框等
 
       // 返回false以允许默认的返回行为
-      if(currentLevel == 1){
+      if(parentIds.length == 1){
         return false
       }
       // 如果不在第一级则查询上一级的接口，并且不可以返回上一页
+      parentIds.pop()
+      getList()
+
       return true;
     };
 
@@ -80,13 +97,46 @@ export default function CostType({navigation, route}) {
     navigation.navigate('NextScreen'); // 使用navigate进行页面跳转
   };
 
+
+  
+
+  const getList = async()=>{
+    let query = [
+      {
+        fieldName:'parentId',
+        operator:'EQ',
+        value:parentIds[parentIds.length-1]
+      },
+      {
+        fieldName:'enabled',
+        operator:'EQ',
+        value:true
+      }
+    ]
+    const res = await getCostTypeList(query)
+    if(res.data.success){
+      setData(res.data.data)
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
+
+  const init = ()=>{
+    parentIds = [null]
+    getList()
+  }
+
+  useEffect(()=>{
+    init()
+  },[])
+
   return (
     <View style={{flex: 1}}>
       <ScrollView style={styles.contentBody}>
         {data.length ? (
           <View>
             {data.map((item, index) => {
-              return <TypeItem key={index} />;
+              return <TypeItem key={index} data={item}/>;
             })}
           </View>
         ) : null}
