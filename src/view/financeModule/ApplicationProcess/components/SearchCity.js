@@ -13,7 +13,17 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {getChinaCity} from '../../../../request/api/financeModule/componentApi';
 import Toast, {useToast} from 'react-native-toast-hybrid';
 
-export default SearchCity = ({navigation}) => {
+export default SearchCity = ({navigation,route}) => {
+  // 完成城市选择后,返回到哪个页面
+  const [pageNavTo, setPageNavTo] = useState(null);
+
+  useEffect(()=>{
+    if(route.params.pageNavTo){
+      setPageNavTo(route.params.pageNavTo)
+    }
+  },[route.params])
+
+
   const toast = useToast();
   const [cityList, setCityList] = useState([]);
   // 获取城市树
@@ -43,7 +53,12 @@ export default SearchCity = ({navigation}) => {
   //   每条数据的渲染
   const CityItem = ({city}) => {
     return (
-      <TouchableOpacity style={stylesCityItem.contain} onPress={() => {}}>
+      <TouchableOpacity style={stylesCityItem.contain} onPress={() => {
+        navigation.navigate(pageNavTo,{
+          type:'CitySelectPage',
+          data:city
+        })
+      }}>
         <Text style={{color: '#112032', fontSize: 16}}>{city.title}</Text>
         {/* <Text style={{color: '#112032', fontSize: 16}}>{city.title}</Text> */}
       </TouchableOpacity>

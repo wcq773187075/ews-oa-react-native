@@ -13,7 +13,17 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {getChinaCity} from '../../../../request/api/financeModule/componentApi';
 import Toast, {useToast} from 'react-native-toast-hybrid';
 
-export default SelectCity = ({navigation}) => {
+export default SelectCity = ({navigation,route}) => {
+
+  // 完成城市选择后,返回到哪个页面
+  const [pageNavTo, setPageNavTo] = useState(null);
+
+  useEffect(()=>{
+    if(route.params.pageNavTo){
+      setPageNavTo(route.params.pageNavTo)
+    }
+  },[route.params])
+  
   const toast = useToast();
   const [cityList, setCityList] = useState([]);
   // 获取城市树
@@ -29,6 +39,7 @@ export default SelectCity = ({navigation}) => {
     toast.hide();
 
     if (res.data.success) {
+      console.log('城市数据',JSON.stringify(res.data.data));
       setCityList(res.data.data);
     } else {
       Toast.error(res.data.msg);
@@ -57,6 +68,12 @@ export default SelectCity = ({navigation}) => {
       } else {
         Toast.error(res.data.msg);
       }
+    }else{
+      // 否则,完成选择,携带参数跳转回去
+      navigation.navigate(pageNavTo,{
+        type:'CitySelectPage',
+        data:city
+      })
     }
   };
 
@@ -157,13 +174,12 @@ export default SelectCity = ({navigation}) => {
     initCity();
   }, []);
 
-  const [pageFrom, setPageFrom] = useState(null);
   return (
     <SafeAreaView edges={['bottom']} style={{flex: 1}}>
       <SearchInput
         onFocus={() => {
           navigation.navigate('SearchCity', {
-            to: pageFrom, //返回到那里
+            pageNavTo: pageNavTo, //返回到那里
           });
         }}></SearchInput>
       {/* 城市分级导航 */}

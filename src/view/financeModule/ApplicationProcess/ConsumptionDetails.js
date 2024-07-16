@@ -7,9 +7,10 @@ import {
   Dimensions,
   Alert,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState,useRef} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import FormSelectItem from '../../component/formDesigner/components/FormSelectItem';
+import DynamicCostTypeComponentLoader from '../ApplicationProcess/costTypeComponents/index'
 
 export default function ConsumptionDetails({navigation, route}) {
   const [formData, setTheFormData] = useState({title: ''});
@@ -21,15 +22,41 @@ export default function ConsumptionDetails({navigation, route}) {
   useEffect(() => {
     // 从消费类型页面跳转过来
     if (route.params.type == 'ConsumptionTypeInfo') {
-      setRelateMobileFormPath(route.params.data.relateMobileFormPath);
+      // setRelateMobileFormPath(route.params.data.relateMobileFormPath);
+      setRelateMobileFormPath('TravelAllowance');
       setConsumptionTypeInfo(route.params.data);
     }
   }, [route.params]);
+  const DynamicCostTypeComponentLoaderRef =useRef(null)
+  const intervalRef = useRef(null);
+  useEffect(()=>{
+    // 等待动态组件加载完成后执行组件里的方法初始化
+     intervalRef.current = setInterval(()=>{
+      if(DynamicCostTypeComponentLoaderRef.current){
+        const isRight = DynamicCostTypeComponentLoaderRef.current.toInitData({name:1})
+        if(isRight){
+          clearInterval(intervalRef.current)
+        }
+      }
+    },500)
+
+    // 在组件卸载或者依赖发生变化时清除定时器
+    return () => {
+      clearInterval(intervalRef.current);
+    };
+    
+  },[relateMobileFormPath])
 
   return (
     <View style={{flex: 1}}>
       <ScrollView style={styles.contentBody}>
+      <TouchableOpacity onPress={()=>{
+        navigation.navigate('SelectCity')
+      }}>
+            <Text>测试</Text>
+          </TouchableOpacity>
         <View>
+          {/* 费用类型共用的 */}
           <FormSelectItem
             itemData={{}}
             data={consumptionTypeInfo}
@@ -46,6 +73,8 @@ export default function ConsumptionDetails({navigation, route}) {
               setTheFormData({...formData, ['title']: text});
             }}
           />
+          {/* 动态组件 */}
+          <DynamicCostTypeComponentLoader ref={DynamicCostTypeComponentLoaderRef} relateMobileFormPath={relateMobileFormPath}/>
 
           <FormSelectItem
             itemData={{}}
@@ -272,27 +301,4 @@ const styleSubmitButton = StyleSheet.create({
     fontSize: 16,
   },
 });
-const itemStyles = StyleSheet.create({
-  contain: {
-    height: 60,
-    backgroundColor: 'white',
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-  },
-  iconLeft: {
-    width: 26,
-    height: 26,
-    backgroundColor: '#e1d8e6',
-    borderRadius: 13,
-    justifyContent: 'center',
-  },
-  textContent: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingLeft: 10,
-    flex: 1,
-  },
-});
+

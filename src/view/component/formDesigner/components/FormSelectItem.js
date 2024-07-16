@@ -13,6 +13,7 @@ import Table from './Table';
 import MyFilePicker from '../../MyFilePicker';
 import CostDetailsComponent from '../../../financeModule/ApplicationProcess/CostDetailsComponent';
 import CostTypeComponent from '../../../financeModule/ApplicationProcess/components/CostTypeComponent';
+import CitySelectComponent from '../../../financeModule/ApplicationProcess/components/CitySelectComponent';
 import AddInvoiceComponent from '../../../financeModule/ApplicationProcess/components/AddInvoiceComponent';
 import SelectPersonComponet from './SelectPersonComponet';
 
@@ -105,6 +106,19 @@ const FormUseItem = ({
         onChange={val => {
           onChangeText(val);
         }}></CostTypeComponent>
+    );
+  }
+
+   // 城市选择组件
+   if (type == 'CitySelect') {
+    return (
+      <CitySelectComponent
+        label={label}
+        config={itemData}
+        value={data}
+        onChange={val => {
+          onChangeText(val);
+        }}></CitySelectComponent>
     );
   }
 
