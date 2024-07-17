@@ -73,6 +73,8 @@ export default function ConsumptionDetails({navigation, route}) {
               setTheFormData({...formData, ['title']: text});
             }}
           />
+          {/* 间隔 */}
+          <View style={{height:10}}></View>
           {/* 动态组件 */}
           <DynamicCostTypeComponentLoader ref={DynamicCostTypeComponentLoaderRef} relateMobileFormPath={relateMobileFormPath}/>
 
@@ -82,7 +84,7 @@ export default function ConsumptionDetails({navigation, route}) {
             disabled={false}
             hasMultiple={false}
             items={[]}
-            label={'费用金额'}
+            label={'金额'}
             rightLabel={'元'}
             placeholder={'请输入'}
             type={'Text'}
@@ -90,22 +92,6 @@ export default function ConsumptionDetails({navigation, route}) {
             spliteLine={true}
             onChangeText={text => {
               setTheFormData({...formData, ['costAmount']: text});
-            }}
-          />
-          <FormSelectItem
-            itemData={{}}
-            data={formData['title']}
-            disabled={false}
-            hasMultiple={false}
-            items={[]}
-            label={'消费日期'}
-            placeholder={'请选择'}
-            rightLabel={''}
-            type={'DatePicker'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setTheFormData({...formData, ['title']: text});
             }}
           />
           <FormSelectItem
@@ -124,6 +110,8 @@ export default function ConsumptionDetails({navigation, route}) {
               setTheFormData({...formData, ['title']: text});
             }}
           />
+          {/* 间隔 */}
+          <View style={{height:10}}></View>
           <FormSelectItem
             itemData={{}}
             data={formData['title']}

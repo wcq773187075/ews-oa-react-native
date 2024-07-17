@@ -1,4 +1,4 @@
-import React, {useRef, useState, useEffect,Dimensions} from 'react';
+import React, {useRef, useState, useEffect, Dimensions} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -9,8 +9,10 @@ import {
 } from 'react-native';
 import SpliteLine from '../../../component/SpliteLine';
 import {useNavigation} from '@react-navigation/native';
-import { useRoute } from '@react-navigation/native';
+import {useRoute} from '@react-navigation/native';
 import Modal from 'react-native-modal';
+import { getCameraOrImage ,upLoadFile,} from '../../../component/upLoadFile';
+import {useToast} from 'react-native-toast-hybrid';
 
 const AddInvoiceComponent = ({
   value,
@@ -19,80 +21,133 @@ const AddInvoiceComponent = ({
   format,
   disabled,
   filedName,
-  label
+  label,
 }) => {
+  const toast = useToast();
   const navigation = useNavigation();
   const route = useRoute();
 
-  const [data, setData] = useState([{},{},{}]);
-  // TODO
-  // 1、自动计算合集总额（监听data）
-  // 2、删除功能
-
+  const [data, setData] = useState([]);
+  useEffect(()=>{
+    console.log(JSON.stringify(data));
+  },[data])
 
   //   双向绑定55
   useEffect(() => {}, [value]);
 
-
   const handleToSelect = () => {
-    navigation.navigate('ConsumptionDetails', {
-    });
+    navigation.navigate('ConsumptionDetails', {});
   };
 
   useEffect(() => {
-
     // 如果是从关联审批单页面来的
-    if (
-      route.params&&route.params.type == 'associatedApproval' 
-    ) {
+    if (route.params && route.params.type == 'associatedApproval') {
       // 防止有多个关联审批的情况
-      if(filedName == route.params.fieldName){
+      if (filedName == route.params.fieldName) {
         // console.log('回来了');
         // console.log(JSON.stringify(route.params));
         console.log('当前进入了');
         // TODO这里要做去重操作
-        const array1 = data
-        
-        const array2 = route.params.selectedItems
-        
+        const array1 = data;
+
+        const array2 = route.params.selectedItems;
+
         // 创建一个集合来存储array1中的id
         const idsInArray1 = new Set(array1.map(item => item.id));
-        
+
         // 过滤掉array2中在array1中已存在的id
         const filteredArray2 = array2.filter(item => !idsInArray1.has(item.id));
-        
-        // 将不重复的元素拼接到array1上
-        const resultArray  = [...array1, ...filteredArray2];
-        setData(resultArray)
-      }
 
+        // 将不重复的元素拼接到array1上
+        const resultArray = [...array1, ...filteredArray2];
+        setData(resultArray);
+      }
     }
   }, [route.params]);
 
   // 删除选中
-  const handleDelete = (item)=>{
+  const handleDelete = item => {
     // TODO，有数据了做上删除操作
     // setData(pre=>{
     //   return [...pre.filter(itemC=>{
     //     return item.id != itemC.id
     //   })]
     // })
-  }
-
+  };
 
   const [isPickerVisible, setIsPickerVisible] = useState(false);
-    const [selectValue, setSelectValue] = useState(value);
 
-    const showDatePicker = () => {
-        setIsPickerVisible(true);
-    };
+  const showDatePicker = () => {
+    setIsPickerVisible(true);
+  };
 
-    const hideDatePicker = () => {
-        setIsPickerVisible(false);
-    };
+  const hideDatePicker = () => {
+    setIsPickerVisible(false);
+  };
 
-    const methods = [{label:'照片',value:'img'},{label:'手动录入',value:'teach'}]
-    const DimensionsW = 900
+  const methods = [
+    {label: '发票照片', value: 'imageLibrary'},
+    // {label:'手动录入',value:'teach'},
+  ];
+  const DimensionsW = 900;
+
+  // 上传文件
+  const fileUploadHandle = async selectDatas => {
+    let forms = [...data];
+    toast.loading('文件上传中');
+    for (var i = 0; i < selectDatas.length; i++) {
+      let item = selectDatas[i];
+      const data = await upLoadFile(item.formData);
+      if (data.status == 'success') {
+        forms = [
+          ...forms,
+          {...item.file, path: data.result.path, file: data.result.file},
+        ];
+      } else {
+        Alert.alert('提示', '上传失败', [
+          {
+            text: '确定',
+            onPress: () => {},
+            style: 'default',
+          },
+        ]);
+      }
+    }
+    toast.hide();
+    setData(forms)
+    // 把数据传递给父组件
+    // onSuccess(forms);
+
+  };
+
+  // 相机\选择照片
+  const handleImagePicker = async (type) => {
+    const fileData = await getCameraOrImage(type);
+    if (fileData.status == 'success') {
+      hideDatePicker()
+      let forms = fileData.result.files.map(element => {
+        let fileInfo = {
+          name: element.fileName,
+          type: element.type,
+          size: element.fileSize,
+        };
+        let formData = new FormData();
+        element.name = element.fileName;
+        formData.append('file', element);
+
+        return {formData: formData, file: fileInfo};
+      });
+      await fileUploadHandle(forms);
+    }
+  };
+
+
+  const handleSelectUploadFile = (value) => {
+    if (value == 'imageLibrary') {
+      handleImagePicker('imageLibrary');
+    } 
+  }
+
   return (
     <View>
       <View style={[styles.background]}>
@@ -104,7 +159,7 @@ const AddInvoiceComponent = ({
           <TouchableOpacity
             style={styles.picker}
             onPress={() => {
-              showDatePicker()
+              showDatePicker();
             }}>
             <Text
               style={{
@@ -114,57 +169,91 @@ const AddInvoiceComponent = ({
                 fontSize: 16,
                 color: '#ccc',
               }}>
-                请选择
+              请选择
             </Text>
-            <Text style={{ fontFamily: "iconfont", color: "#999999", fontSize: 20,marginRight:10  }} >{'\ue6ea'}</Text>
-    
+            <Text
+              style={{
+                fontFamily: 'iconfont',
+                color: '#999999',
+                fontSize: 20,
+                marginRight: 10,
+              }}>
+              {'\ue6ea'}
+            </Text>
           </TouchableOpacity>
         </View>
-        <SpliteLine style={styles.line} lineStyle={{borderStyle:'dashed'}}></SpliteLine>
-        <TouchableOpacity onPress={() => {
-              showDatePicker()
-            }}>
-        <Text style={styles.addButton}>添加发票</Text>
-
+        <SpliteLine
+          style={styles.line}
+          lineStyle={{borderStyle: 'dashed'}}></SpliteLine>
+        <TouchableOpacity
+          onPress={() => {
+            showDatePicker();
+          }}>
+          <Text style={styles.addButton}>添加发票</Text>
         </TouchableOpacity>
- 
-  
+
         {/* 选中的数据 */}
-          {data.length?(
-            <View>
-                {data.map((item,index)=>{
-                    return (
-                      <Text style={{marginLeft:16}} key={index}>TODO:发票</Text>
-                    )
-                })}
-            </View>
-          ):null}
+        {data.length ? (
+          <View>
+            {data.map((item, index) => {
+              return (
+                <Text style={{marginLeft: 16}} key={index}>
+                  文件名：{item.name}
+                </Text>
+              );
+            })}
+          </View>
+        ) : null}
         {/* 是否展示下划线 */}
         <SpliteLine style={styles.line}></SpliteLine>
 
         {/* 使用Modal包裹日期选择器 */}
-        <Modal isVisible={isPickerVisible} onBackdropPress={hideDatePicker} style={{ margin: 0 }}>
-                <View style={{ backgroundColor: '#fff', padding: 0, position: 'absolute', bottom: 0, right: 0, left: 0 }}>
-                    <View style={{height:180,alignItems:"center",justifyContent:'center',paddingBottom:20,marginTop:-10}} >
-                    {
-                        methods.length>0&&methods.map(item=>{
-                            return<TouchableOpacity style={{width:DimensionsW,alignItems:'center',justifyContent:'center',borderBottomColor:"#eee",borderBottomWidth:1,padding:20}} key={item.value} onPress={()=>{
-                       
-                              }
-                                } >
-
-                              <Text style={{fontSize:18,textAlign:'center'}}>{item.label}</Text>
-                             
-
-                            </TouchableOpacity>
-                            
-                        }
-                        )
-
-                    }
-                    </View>
-                </View>
-            </Modal>
+        <Modal
+          isVisible={isPickerVisible}
+          onBackdropPress={hideDatePicker}
+          style={{margin: 0}}>
+          <View
+            style={{
+              backgroundColor: '#fff',
+              padding: 0,
+              position: 'absolute',
+              bottom: 0,
+              right: 0,
+              left: 0,
+            }}>
+            <View
+              style={{
+                height: 180,
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingBottom: 20,
+                marginTop: -10,
+              }}>
+              {methods.length > 0 &&
+                methods.map(item => {
+                  return (
+                    <TouchableOpacity
+                      style={{
+                        width: DimensionsW,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderBottomColor: '#eee',
+                        borderBottomWidth: 1,
+                        padding: 20,
+                      }}
+                      key={item.value}
+                      onPress={() => {
+                        handleSelectUploadFile(item.value)
+                      }}>
+                      <Text style={{fontSize: 18, textAlign: 'center'}}>
+                        {item.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+            </View>
+          </View>
+        </Modal>
       </View>
     </View>
   );
@@ -177,7 +266,7 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 16,
   },
-  lineStyle:{
+  lineStyle: {
     borderStyle: 'dashed',
   },
   label: {
@@ -185,7 +274,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     flex: 1,
-    height:50,
+    height: 50,
   },
   picker: {
     flexDirection: 'row',
@@ -213,19 +302,18 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   // 选择样式
-  select:{
-    display:'flex',
-    flexDirection:'row',
-    justifyContent:'space-between',
-    marginLeft:16,
-    marginRight:12,
+  select: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginLeft: 16,
+    marginRight: 12,
   },
-  addButton:{
-    height:50,
-    textAlign:'center',
-    color:'#007BF6',
-    textAlignVertical:'center',
-    fontWeight:'700',
+  addButton: {
+    height: 50,
+    textAlign: 'center',
+    color: '#007BF6',
+    textAlignVertical: 'center',
+    fontWeight: '700',
   },
 });
-
