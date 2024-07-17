@@ -24,7 +24,7 @@ import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import {getDifferenceDay, getFormatTime} from '../../../../utils';
 import {getFormatChinese} from '../../../../utils';
 import {format} from 'date-fns';
-import { useRoute } from '@react-navigation/native';
+import {useRoute} from '@react-navigation/native';
 
 export default LeaveApplication = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState('add'); // add edit detail 也可自定义
@@ -32,8 +32,6 @@ export default LeaveApplication = forwardRef((props, ref) => {
     startDate: undefined, //开始日期
     endDate: undefined, //结束日期
   });
-
-
 
   // 回显info/编辑edit
   const [infoData, setInfoData] = useState({
@@ -50,27 +48,34 @@ export default LeaveApplication = forwardRef((props, ref) => {
    */
   const validateForm = async () => {
     let pass = true;
-    // 请假类型
-    if (!formValue.leaveType) {
-      Toast.error('请选择请假类型');
+    // 消费城市
+    if (!formValue.costCity) {
+      Toast.error('请选择消费城市');
 
       return false;
     }
-    // 开始时间
-    if (!formValue.startTime) {
-      Toast.error('请选择开始时间');
+    // 开始日期
+    if (!formValue.startDate) {
+      Toast.error('请选择开始日期');
 
       return false;
     }
-    // 结束时间
-    if (!formValue.endTime) {
-      Toast.error('请选择结束时间');
+    // 结束日期
+    if (!formValue.endDate) {
+      Toast.error('请选择结束日期');
 
       return false;
     }
-    // 请假时长
-    if (!formValue.duration) {
-      Toast.error('请填写请假时长');
+    // 金额
+    if (!formValue.amount) {
+      Toast.error('请填写金额');
+
+      return false;
+    }
+
+    // 发票
+    if (!formValue.invoiceInformation || formValue.invoiceInformation.length == 0) {
+      Toast.error('请选择发票');
 
       return false;
     }
@@ -82,8 +87,6 @@ export default LeaveApplication = forwardRef((props, ref) => {
    */
   const handleFormData = () => {
     let params = {...formValue};
-    params.startTime = getFormatTime('startTime', params.startTime);
-    params.endTime = getFormatTime('endTime', params.endTime);
     console.log('提交给后端的数据', params);
     return params;
   };
@@ -152,22 +155,16 @@ export default LeaveApplication = forwardRef((props, ref) => {
    */
   useEffect(() => {
     // 页面初始化
-    console.log('页面初始化');
-    init();
+    // init();
   }, []);
 
-  const route = useRoute()
+  const route = useRoute();
   useEffect(() => {
     // 如果从选择城市页面回来,则处理城市数据
-    if(route.params && route.params.type == 'CitySelectPage'){
-    console.log('拿回来的城市数据',JSON.stringify(route.params));
-    setFormValue({...formValue, ['costCity']: route.params.data});
-
-
+    if (route.params && route.params.type == 'CitySelectPage') {
+      setFormValue({...formValue, ['costCity']: route.params.data});
     }
-
   }, [route.params]);
-
 
   // 暴露的方法
   // 将ref绑定到组件的某个属性上
@@ -224,6 +221,11 @@ export default LeaveApplication = forwardRef((props, ref) => {
   if (pageType == 'add') {
     return (
       <ScrollView style={(flex = 1)}>
+        <TouchableOpacity onPress={()=>{
+          console.log(JSON.stringify(formValue));
+        }}>
+          <Text>测试表单数据</Text>
+        </TouchableOpacity>
         <View>
           {/* 消费城市 */}
           <FormSelectItem
@@ -256,7 +258,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-                setFormValue({...formValue, ['startDate']: text});
+              setFormValue({...formValue, ['startDate']: text});
             }}
           />
           {/* 结束日期 */}
@@ -273,18 +275,98 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-                setFormValue({...formValue, ['endDate']: text});
+              setFormValue({...formValue, ['endDate']: text});
+            }}
+          />
+          <FormSelectItem
+            itemData={{}}
+            data={formValue['amount']}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'金额'}
+            rightLabel={'元'}
+            placeholder={'请输入'}
+            type={'Number'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue({...formValue, ['amount']: text});
+            }}
+          />
+          <FormSelectItem
+            itemData={{}}
+            data={formValue['invoiceInformation']}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'发票'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'AddInvoice'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue({...formValue, ['invoiceInformation']: text});
+            }}
+          />
+          {/* 间隔 */}
+          <View style={{height: 10}}></View>
+          <FormSelectItem
+            itemData={{}}
+            data={formValue['reason']}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'消费事由'}
+            placeholder={'请输入'}
+            rightLabel={''}
+            type={'TextArea'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue({...formValue, ['reason']: text});
+            }}
+          />
+          <View style={{marginVertical: 10}}>
+            <FormSelectItem
+              itemData={{}}
+              data={formValue['files']}
+              disabled={false}
+              hasMultiple={false}
+              items={[]}
+              label={'说明附件'}
+              placeholder={'请输入'}
+              rightLabel={''}
+              type={'Uploader'}
+              require={false}
+              spliteLine={true}
+              onChangeText={text => {
+                setFormValue({...formValue, ['files']: text});
+              }}
+            />
+          </View>
+
+          <FormSelectItem
+            itemData={{}}
+            data={formValue['sensitiveInstructions']}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'敏感说明'}
+            placeholder={'请输入'}
+            rightLabel={''}
+            type={'TextArea'}
+            require={false}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue({...formValue, ['sensitiveInstructions']: text});
             }}
           />
 
           {/* <View style={formItemStyles.empty} /> */}
         </View>
-
-   
-
-    
       </ScrollView>
     );
   }
 });
-

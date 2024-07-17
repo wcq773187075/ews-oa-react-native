@@ -13,11 +13,13 @@ import FormSelectItem from '../../component/formDesigner/components/FormSelectIt
 import DynamicCostTypeComponentLoader from '../ApplicationProcess/costTypeComponents/index'
 
 export default function ConsumptionDetails({navigation, route}) {
-  const [formData, setTheFormData] = useState({title: ''});
-  const [pageState, setPageState] = useState('edit'); //add edit
+  const [formData, setTheFormData] = useState({
+    title: '',
+  });
+  const [pageState, setPageState] = useState('add'); //add edit
 
   const [relateMobileFormPath, setRelateMobileFormPath] = useState(null);
-  const [consumptionTypeInfo, setConsumptionTypeInfo] = useState(null);
+  const [consumptionTypeInfo, setConsumptionTypeInfo] = useState(null);//费用类型
 
   useEffect(() => {
     // 从消费类型页面跳转过来
@@ -47,6 +49,15 @@ export default function ConsumptionDetails({navigation, route}) {
     
   },[relateMobileFormPath])
 
+  // 保存提交
+  const handleSubmit = async()=>{
+    const params = await DynamicCostTypeComponentLoaderRef.current.getRuturnData()
+    if(params){
+      console.log('父级数据',JSON.stringify(params));
+    }
+
+  }
+
   return (
     <View style={{flex: 1}}>
       <ScrollView style={styles.contentBody}>
@@ -70,7 +81,7 @@ export default function ConsumptionDetails({navigation, route}) {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setTheFormData({...formData, ['title']: text});
+              // setTheFormData({...formData, ['title']: text});
             }}
           />
           {/* 间隔 */}
@@ -78,91 +89,7 @@ export default function ConsumptionDetails({navigation, route}) {
           {/* 动态组件 */}
           <DynamicCostTypeComponentLoader ref={DynamicCostTypeComponentLoaderRef} relateMobileFormPath={relateMobileFormPath}/>
 
-          <FormSelectItem
-            itemData={{}}
-            data={formData['costAmount']}
-            disabled={false}
-            hasMultiple={false}
-            items={[]}
-            label={'金额'}
-            rightLabel={'元'}
-            placeholder={'请输入'}
-            type={'Text'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setTheFormData({...formData, ['costAmount']: text});
-            }}
-          />
-          <FormSelectItem
-            itemData={{}}
-            data={formData['title']}
-            disabled={false}
-            hasMultiple={false}
-            items={[]}
-            label={'发票'}
-            placeholder={'请选择'}
-            rightLabel={''}
-            type={'AddInvoice'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setTheFormData({...formData, ['title']: text});
-            }}
-          />
-          {/* 间隔 */}
-          <View style={{height:10}}></View>
-          <FormSelectItem
-            itemData={{}}
-            data={formData['title']}
-            disabled={false}
-            hasMultiple={false}
-            items={[]}
-            label={'消费事由'}
-            placeholder={'请输入'}
-            rightLabel={''}
-            type={'TextArea'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setTheFormData({...formData, ['title']: text});
-            }}
-          />
-          <View style={{marginVertical: 10}}>
-            <FormSelectItem
-              itemData={{}}
-              data={formData['title']}
-              disabled={false}
-              hasMultiple={false}
-              items={[]}
-              label={'说明附件'}
-              placeholder={'请输入'}
-              rightLabel={''}
-              type={'Uploader'}
-              require={true}
-              spliteLine={true}
-              onChangeText={text => {
-                setTheFormData({...formData, ['title']: text});
-              }}
-            />
-          </View>
 
-          <FormSelectItem
-            itemData={{}}
-            data={formData['title']}
-            disabled={false}
-            hasMultiple={false}
-            items={[]}
-            label={'敏感说明'}
-            placeholder={'请输入'}
-            rightLabel={''}
-            type={'TextArea'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setTheFormData({...formData, ['title']: text});
-            }}
-          />
         </View>
       </ScrollView>
       {/* 提交按钮 */}
@@ -171,7 +98,7 @@ export default function ConsumptionDetails({navigation, route}) {
           <View style={styleSubmitButton.container}>
             <TouchableOpacity
               style={styleSubmitButton.button}
-              onPress={() => {}}>
+              onPress={() => {handleSubmit()}}>
               <Text style={styleSubmitButton.buttonText}>保存</Text>
             </TouchableOpacity>
           </View>
@@ -184,7 +111,7 @@ export default function ConsumptionDetails({navigation, route}) {
             </TouchableOpacity>
             <TouchableOpacity
               style={styleSubmitButton.saveButton}
-              onPress={() => {}}>
+              onPress={() => {handleSubmit()}}>
               <Text style={styleSubmitButton.saveButtonText}>保存</Text>
             </TouchableOpacity>
           </View>

@@ -129,7 +129,7 @@ const FormUseItem = ({
         label={label}
         config={itemData}
         data={data || []}
-        onChange={val => {
+        onConfirm={val => {
           onChangeText(val);
         }}></AddInvoiceComponent>
     );

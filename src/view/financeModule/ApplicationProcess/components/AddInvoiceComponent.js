@@ -29,11 +29,15 @@ const AddInvoiceComponent = ({
 
   const [data, setData] = useState([]);
   useEffect(()=>{
-    console.log(JSON.stringify(data));
+    onConfirm(data)
   },[data])
 
-  //   双向绑定55
-  useEffect(() => {}, [value]);
+  //   双向绑定
+  useEffect(() => {
+    if((JSON.stringify(value) != JSON.stringify(data)) && value){
+      setData(value)
+    }
+  }, [value]);
 
   const handleToSelect = () => {
     navigation.navigate('ConsumptionDetails', {});
@@ -169,7 +173,6 @@ const AddInvoiceComponent = ({
                 fontSize: 16,
                 color: '#ccc',
               }}>
-              请选择
             </Text>
             <Text
               style={{
