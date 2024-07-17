@@ -98,9 +98,7 @@ import SpliteLine from '../component/SpliteLine';
       setUserInfoDetail(userInfoDetail);
     }
     const initPage = async () => {
-      let today = new Date()
       let weekDay = getLastWeekStartEnd()
-      
       setShowWeek(weekDay.start+" - "+weekDay.end);
       const [year, month, day] = weekDay.start.split('.').map(Number);  
       let weekNo = getWeekNo(new Date(year, month - 1, day))
@@ -120,8 +118,9 @@ import SpliteLine from '../component/SpliteLine';
     // 右侧箭头
     const getRightArrow = () => {
       let isShow = true;
-      const currentYearMonth = new Date().toISOString().slice(0, 7);
-        if (showWeek.replace('.', '-') === currentYearMonth) {
+      let weekDay = getLastWeekStartEnd()
+      let current = weekDay.start+" - "+weekDay.end;
+        if (current === showWeek) {
             isShow = false;
         }
       if (isShow) {
@@ -166,10 +165,9 @@ import SpliteLine from '../component/SpliteLine';
           size="large"
         />):(
                 
-                  <AutoHeightWebView 
-                    source={{ uri: `http://10.65.94.225:3000/apprejectreport?token=`+token+"&departmentId="+departmentId+"&weekNumber="+numberWeek+"&weekStartEnd="+showWeek+"&departmentName="+departmentname }}
-                    
-                  />  
+                <AutoHeightWebView 
+                  source={{ uri: encodeURI(`http://${BASE_URL}/apprejectreport?token=`+token+"&departmentId="+departmentId+","+departmentname+"&weekNumber="+numberWeek+"&weekStartEnd="+showWeek) }}
+                />  
         )}
       </ScrollView>
     );
