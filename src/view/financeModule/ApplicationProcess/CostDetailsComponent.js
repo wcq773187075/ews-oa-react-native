@@ -25,13 +25,53 @@ const CostDetailsComponent = ({
   const route = useRoute();
 
   const [data, setData] = useState([{},{},{}]);
-  // TODO
-  // 1、自动计算合集总额（监听data）
-  // 2、删除功能
+
+  // 根据数据设置回显数据
+  const handleShowData = (costInfoArr)=>{
+    if(costInfoArr && costInfoArr.length){
+      let result = [
+       
+    ]
+      costInfoArr.forEach(costInfo=>{
+        let itemResult = 
+          {
+            costAmount:'',
+            costType:'',
+            otherShow:[],
+            id:Math.random()
+            }
+        // 把相同样式展示的数据过滤出来
+        let showData = costInfo.detailData.filter(item=>{return item.show != false})
+        itemResult.otherShow = showData
+          // 找到消费类型
+          let costType = costInfo.detailData.find(item=>{
+            return item.label == '费用类型'
+          })
+          if(costType){
+            itemResult.costType = costType.value
+          }
+          // 找到消费金额
+          let costAmount = costInfo.detailData.find(item=>{
+            return item.label == '金额'
+          })
+          if(costAmount){
+            itemResult.costAmount = costAmount.value
+          }
+
+          result.push(itemResult)
+      })
+
+      setData(result)
+    }
+    
+  }
 
 
-  //   双向绑定55
-  useEffect(() => {}, [value]);
+  //   双向绑定
+  useEffect(() => {
+    console.log('处理数据',JSON.stringify(value));
+    handleShowData(value)
+  }, [value]);
 
 
   const handleToSelect = () => {
@@ -73,17 +113,23 @@ const CostDetailsComponent = ({
   // 删除选中
   const handleDelete = (item)=>{
     // TODO，有数据了做上删除操作
-    // setData(pre=>{
-    //   return [...pre.filter(itemC=>{
-    //     return item.id != itemC.id
-    //   })]
-    // })
+    setData(pre=>{
+      return [...pre.filter(itemC=>{
+        return item.id != itemC.id
+      })]
+    })
   }
 
 
 
   return (
     <View>
+      <TouchableOpacity onPress={()=>{
+        console.log(JSON.stringify(value));
+        console.log(JSON.stringify(data));
+        }}>
+        <Text>测试</Text>
+      </TouchableOpacity>
       <View style={[styles.background]}>
         <View style={[styles.label]}>
           <View style={{marginRight: 30, flexDirection: 'row'}}>
@@ -156,7 +202,7 @@ const CostDetailsComponent = ({
           {data.length?(
             <View>
                 {data.map((item,index)=>{
-                    return (<CostDetailsComponents key={index} onHandleDelete={(value)=>{
+                    return (<CostDetailsComponents data={item} key={index} onHandleDelete={(value)=>{
                       handleDelete(value)
                     }}/>)
                 })}

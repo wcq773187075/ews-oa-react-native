@@ -41,16 +41,25 @@ const CostDetailsComponents = ({
         </TouchableOpacity>
         <View style={{flex: 1}}>
           <View style={typeStyles.title}>
-            <Text style={typeStyles.titleLeft}>差旅费/交通费/燃油补贴</Text>
+            <Text style={typeStyles.titleLeft}>{data.costType}</Text>
             <Text style={[typeStyles.titleRight, {fontWeight: 600}]}>
-              80.00元
+              {data.costAmount}
             </Text>
           </View>
-          <Text style={typeStyles.contentText}>日期：2024-06-01 </Text>
-          <Text style={typeStyles.contentText}>公里数：100公里</Text>
+          {data.otherShow && data.otherShow.length?(
+            <View>
+              {data.otherShow.map((item,index)=>{
+                return (
+                  <Text style={typeStyles.contentText} key={index}>{item.label}：{item.value} </Text>
+                )
+              })}
+            </View>
+          ):null}
+          {/* <Text style={typeStyles.contentText}>日期：2024-06-01 </Text> */}
+          {/* <Text style={typeStyles.contentText}>公里数：100公里</Text>
           <Text style={typeStyles.contentText}>
             消费事由：东营到宁津来回100公里燃油费
-          </Text>
+          </Text> */}
           <View style={typeStyles.invoice}>
             <Text style={{textAlign: 'center', color: '#888'}}>已有发票</Text>
           </View>

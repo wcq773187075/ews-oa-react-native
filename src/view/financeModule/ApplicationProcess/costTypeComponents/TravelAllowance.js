@@ -83,11 +83,51 @@ export default LeaveApplication = forwardRef((props, ref) => {
     return pass;
   };
   /**
+   * 组织一下详情展示数据，把中文和值转换为键值对形式，如果有字典值类似的要回显中文
+   */
+  const handleDetailData = ()=>{
+
+    let cityTitle = formValue['costCity'].parentPathName.join('/')
+    cityTitle = cityTitle +'/'+formValue['costCity'].title
+
+    let result = [
+      {
+        label:'金额',
+        value:formValue['amount'],
+        show:false,//另类展示，和别的展示不一样
+      },
+      {
+        label:'消费城市',
+        value:cityTitle
+      },
+      {
+        label:'日期',
+        value:formValue['startDate'] + '~' + formValue['endDate']
+      },
+      {
+        label:'消费事由',
+        value:formValue['reason'] || ''
+      },
+    ]
+
+
+    return result
+  }
+
+  /**
    * 获取表单处理后的数据
    */
   const handleFormData = () => {
-    let params = {...formValue};
-    console.log('提交给后端的数据', params);
+    let params = {
+      formData:{
+        ...formValue
+      },
+      detailData:[
+        ...handleDetailData()
+      ]
+      }
+
+
     return params;
   };
 
@@ -221,11 +261,11 @@ export default LeaveApplication = forwardRef((props, ref) => {
   if (pageType == 'add') {
     return (
       <ScrollView style={(flex = 1)}>
-        <TouchableOpacity onPress={()=>{
+        {/* <TouchableOpacity onPress={()=>{
           console.log(JSON.stringify(formValue));
         }}>
           <Text>测试表单数据</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         <View>
           {/* 消费城市 */}
           <FormSelectItem
@@ -322,7 +362,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
             placeholder={'请输入'}
             rightLabel={''}
             type={'TextArea'}
-            require={true}
+            require={false}
             spliteLine={true}
             onChangeText={text => {
               setFormValue({...formValue, ['reason']: text});
