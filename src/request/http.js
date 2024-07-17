@@ -1,5 +1,6 @@
 import axios from 'react-native-axios';
 import Storage from '../Storage';
+import DeviceInfo from 'react-native-device-info';
 
 // 将此处修改为真正的API服务器地址
 export const BASE_URL = 'ewsoadev.ewsoftware.cn'
@@ -20,6 +21,7 @@ function setAuthHeader(token) {
   else {
     delete headersConfig['Authorization'];
   }
+  headersConfig['User-Agent'] = 'ews-oa_rn~'+DeviceInfo.getVersion();
 }
 
 
