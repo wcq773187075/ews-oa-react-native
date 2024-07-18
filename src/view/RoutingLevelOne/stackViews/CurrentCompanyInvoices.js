@@ -28,8 +28,8 @@ const DetailItem = props => {
   return (
     <View style={[stylesDetail.detailItem]}>
       <Text style={[stylesDetail.detailTitle]}>{props.title}</Text>
-      <TouchableOpacity onLongPress={()=>{handleCopy(props.detail)}}>
-      <Text style={[stylesDetail.detailContent]}>{props.detail}</Text>
+      <TouchableOpacity style={{  flex: 1}} onLongPress={()=>{handleCopy(props.detail)}}>
+      <Text style={stylesDetail.detailContent}>{props.detail}</Text>
 
       </TouchableOpacity>
  
@@ -50,7 +50,7 @@ const stylesDetail = StyleSheet.create({
     width: 80,
   },
   detailContent: {
-    flex: 1,
+  
     fontSize: 16,
     color: '#000',
     lineHeight: 24,
