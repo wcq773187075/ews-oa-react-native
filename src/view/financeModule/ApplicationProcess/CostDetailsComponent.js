@@ -24,7 +24,7 @@ const CostDetailsComponent = ({
   const navigation = useNavigation();
   const route = useRoute();
 
-  const [data, setData] = useState([{},{},{}]);
+  const [data, setData] = useState([]);
 
   // 根据数据设置回显数据
   const handleShowData = (costInfoArr)=>{

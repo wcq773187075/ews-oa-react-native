@@ -1,22 +1,24 @@
 // 表单——差旅报销
-import FormSelectItem from '../../component/formDesigner/components/FormSelectItem';
+import FormSelectItem from '../../../component/formDesigner/components/FormSelectItem';
 import React, {forwardRef, useState, useEffect, useImperativeHandle} from 'react';
 import {View, TouchableOpacity, Text} from 'react-native';
 import { useRoute } from '@react-navigation/native';
-import { apiPost } from '../../../request/http';
+import { apiPost } from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
-import ConsumptionDetails from './ConsumptionDetails';
+import ConsumptionDetails from '../ConsumptionDetails';
 
 
 export default FormUse = forwardRef((props, ref) => {
     const [formData, setTheFormData] = useState({
-      relateInstanceId:'',
-      relateInstanceName:'',
+      relateInstanceId:'',//关联出差申请
+      relateInstanceName:'',//关联出差申请回显
       titleApplication:'',//申请标题
-      // companyName:'',//公司名称
+      companyName:'',//公司名称
       companyId:'',//公司名称
       receiveAccountId:'',//收款信息
       receiveAccountTitle:'',//收款信息名称回显
+      remark:'',//描述
+      files:'',//附件说明
       consumptionDetailsInfo:[],//消费明细
     });
     const [companyList,setCompanyList] = useState([])
@@ -90,7 +92,7 @@ export default FormUse = forwardRef((props, ref) => {
        <View>
        <FormSelectItem
                   itemData={{}}
-                  data={formData['title']}
+                  data={formData['companyId']}
                   disabled={false}
                   hasMultiple={false}
                   items={
@@ -104,6 +106,14 @@ export default FormUse = forwardRef((props, ref) => {
                   spliteLine={true}
                   onChangeText={text => {
                     setTheFormData({...formData, ['companyId']: text});
+                    // 再把公司名称的中文名存起来，详情的时候就不用查了
+                    let company = companyList.find(item=>{
+                      return item.value == text
+                    })
+                    if(company){
+                      setTheFormData({...formData, ['companyName']: company.name});
+
+                    }
                   }}
                 />
                 <FormSelectItem
@@ -190,7 +200,7 @@ export default FormUse = forwardRef((props, ref) => {
                 />
                 <FormSelectItem
                   itemData={{}}
-                  data={formData['title']}
+                  data={formData['remark']}
                   disabled={false}
                   hasMultiple={false}
                   items={
@@ -204,13 +214,13 @@ export default FormUse = forwardRef((props, ref) => {
                   require={true}
                   spliteLine={true}
                   onChangeText={text => {
-                    setTheFormData({...formData, ['title']: text});
+                    setTheFormData({...formData, ['remark']: text});
                   }}
                 />
                 <View style={{marginVertical:10}}>
                 <FormSelectItem
                   itemData={{}}
-                  data={formData['title']}
+                  data={formData['files']}
                   disabled={false}
                   hasMultiple={false}
                   items={
@@ -224,7 +234,7 @@ export default FormUse = forwardRef((props, ref) => {
                   require={true}
                   spliteLine={true}
                   onChangeText={text => {
-                    setTheFormData({...formData, ['title']: text});
+                    setTheFormData({...formData, ['files']: text});
                   }}
                 />
                 </View>
