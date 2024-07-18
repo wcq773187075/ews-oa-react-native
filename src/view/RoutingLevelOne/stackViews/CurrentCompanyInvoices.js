@@ -11,22 +11,27 @@ import {
 import React, {useEffect, useState} from 'react';
 import SpliteLine from '../../component/SpliteLine';
 import Toast, {useToast} from 'react-native-toast-hybrid';
-import {Switch} from 'react-native-paper';
-import Storage from '../../../Storage';
-import DeviceInfo from 'react-native-device-info';
 import { apiGet, apiPost } from '../../../request/http';
-import { getDictValueList } from '../../../request/api/dict';
-
+import Clipboard from '@react-native-clipboard/clipboard';
 
 const windowWidth = Dimensions.get('window').width;
 
 
 const DetailItem = props => {
 
+  const handleCopy = (detail) => {
+    Clipboard.setString(detail);
+    Toast.info('复制成功')
+  };
+  
+
   return (
     <View style={[stylesDetail.detailItem]}>
       <Text style={[stylesDetail.detailTitle]}>{props.title}</Text>
+      <TouchableOpacity onLongPress={()=>{handleCopy(props.detail)}}>
       <Text style={[stylesDetail.detailContent]}>{props.detail}</Text>
+
+      </TouchableOpacity>
  
     </View>
   );
