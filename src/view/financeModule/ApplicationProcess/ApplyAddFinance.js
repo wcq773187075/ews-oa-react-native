@@ -19,6 +19,7 @@ import {
   formLink,
   getProcessBusListener,
   dynamicFromInfo,
+  getFinanceMobilePath,
 } from '../../../request/api/approvalProcess';
 import Api from '../../../request/api/Api';
 import {apiGet, apiPost} from '../../../request/http';
@@ -30,7 +31,7 @@ import ApprovalProcess from '../../component/ApprovalProcess';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 // 引入财务组件
-import TravelReimbursementComponent from './ApplyFinanceComponents/TravelReimbursementComponent';
+import DynamicFinanceComponentLoader from './ApplyFinanceComponents/index'
 
 // 页面主体
 export default function ApplyAddFinance({navigation, route}) {
@@ -41,6 +42,8 @@ export default function ApplyAddFinance({navigation, route}) {
    * 动态表单start
    */
   const DynamicComponentRef = useRef(null);
+  // 静态表单路径
+  const [dynamicComponentPath,setDynamicComponentPath] = useState(null);
 
   const [processDetail, setProcessDetail] = useState({}); //表单详情
   const [processDefRecord, setProcessDefRecord] = useState([]); //审批流
@@ -112,11 +115,25 @@ export default function ApplyAddFinance({navigation, route}) {
   };
 
   /**
+   * 根据processFormDefId，获取静态表单路径
+   */
+  const fetchMobilePathInfo = async(processFormDefId)=>{
+    const res = await getFinanceMobilePath(processFormDefId)
+    if(res.data.success){
+      console.log('获取路径数据',JSON.stringify(res.data.data));
+      setDynamicComponentPath(res.data.data.mobileComponentPath)
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
+
+  /**
    * 请求流程数据
    */
   const fetchProcess = async (category, processDetailId) => {
     const process = await getProcess(category);
     if (process.data.success) {
+      console.log('请求回来的数据',JSON.stringify(process.data.data));
       setProcessDetail(process.data.data);
       const {id, processDefKey, deployId, category, processDefId} =
         process.data.data;
@@ -132,6 +149,10 @@ export default function ApplyAddFinance({navigation, route}) {
         ...formState,
         form: {...formStateForm},
       });
+      // 获取动态表单路径
+      if(process.data.data.staticForm == true){
+        fetchMobilePathInfo(process.data.data.processFormDefId)
+      }
 
       // 获取审批流
       if (process.data.data.id) {
@@ -144,10 +165,10 @@ export default function ApplyAddFinance({navigation, route}) {
         // 拿到processFormId
         const processFormId = res.data.data.processFormId;
         // 通过processFormId拿数据
-        fetchFormData(undefined, processFormId);
+        // fetchFormData(undefined, processFormId);
       }else{
         // 如果不是再次发起，再请求正常的流程，防止再次发起时，调用两次fetchFormData
-        fetchFormData(process.data.data.processFormDefId);
+        // fetchFormData(process.data.data.processFormDefId);
       }
     } else {
       Toast.error(process.data.msg);
@@ -228,40 +249,16 @@ export default function ApplyAddFinance({navigation, route}) {
     // 如果不需要填写itemTitle且有returnTitle方法
     handleProcess();
     // 处理异步数据
-    let dynamicComponentForm = DynamicComponentRef.current.returnData();
+    let dynamicComponentForm = await DynamicComponentRef.current.getRuturnData();
     // 如果返回的是false
     if (dynamicComponentForm == false) {
       canSubmit = true
       return false;
     }
 
-    let form = DynamicComponentRef.current.returnForm();
-    // 如果再次发起的时候，清空id和formId
-    if(initiateAgain == 'true'){
-      form.id = undefined
-      form.version = undefined
-      form.fields.forEach(item=>{
-        item.id = undefined
-        item.version = undefined
-      })
-    }
+    console.log('表单数据',JSON.stringify(dynamicComponentForm));
 
-    // return false
-
-    // 先调取formLink接口拿到formId
-    let processFormId;
-    toast.loading('数据加载中');
-    console.log('form',JSON.stringify(form));
-    // return false
-    const formLinkData = await formLink(form);
-    toast.hide();
-    if (formLinkData.data.success) {
-      processFormId = formLinkData.data.data.id;
-    } else {
-      Toast.error(formLinkData.data.msg);
-      canSubmit = true
-      return false;
-    }
+  
 
     // 校验审批流程
     let pass = true;
@@ -273,8 +270,6 @@ export default function ApplyAddFinance({navigation, route}) {
       pass = false;
     }
 
-    // 紧急程度必填
-    const {category} = formState.form;
 
     if (!pass) {
       pageState.loading = false;
@@ -287,8 +282,6 @@ export default function ApplyAddFinance({navigation, route}) {
       processVars: {
         ...formState.form.processVars,
         ...dynamicComponentForm, //动态组件数据
-        processFormId,
-        category,
         files: formState.form.files,
         ...processBusListenerMap,
       },
@@ -408,7 +401,7 @@ export default function ApplyAddFinance({navigation, route}) {
    * 初始化页面，根据路由参数请求处理数据
    */
   const init = async () => {
-    // toast.loading('数据加载中');
+    console.log(' route.params',JSON.stringify( route.params));
     let title = route.params.title || '新增申请';
     let backPath = route.params.backPath || '-1';
     let category = route.params.category;
@@ -425,8 +418,6 @@ export default function ApplyAddFinance({navigation, route}) {
     if (category) {
       // 获取详情
       await fetchProcess(category, processDetailId);
-      // 获取字典
-      initDict();
     }
       toast.hide();
   };
@@ -475,22 +466,16 @@ export default function ApplyAddFinance({navigation, route}) {
             paddingBottom: 100,
             minHeight: Dimensions.get('window').height * 0.8,
           }}>
-          {/* 动态组件 */}
-          {/* <FormUse
-            ref={DynamicComponentRef}
-            processVars={processDetail.processVars || {}}
-            formConfig={formData}
-            route={route}
-          /> */}
+        
           {/* 财务模块组件start */}
-          <TravelReimbursementComponent/>
+          <DynamicFinanceComponentLoader ref={DynamicComponentRef} relateMobileFormPath={dynamicComponentPath}/>
           {/* 财务模块组件end */}
 
           <View style={{marginTop: 10}}></View>
 
           {/* 审批流 */}
           <ApprovalProcess
-            from={'ApplyAdd'}
+            from={'ApplyAddFinance'}
             handleAddUser={handleAddUser}
             handleDeleteUser={handleDeleteUser}
             processDefRecord={processDefRecord}></ApprovalProcess>

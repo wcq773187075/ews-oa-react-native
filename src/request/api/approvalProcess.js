@@ -8,7 +8,17 @@ const Api =  {
     ProcessBusTaskList :'flow/processBus/getProcessBusListener',
     GetFromInfo :'framework/form/form/info',
     isCanApproval :'flow/processInstance/needToApprovalInfo?taskId=',
+    getMobilePath :'oa/finance/form/detail/',
 
+}
+
+/**
+ * 获取财务动态表单的路径
+ * @param id 
+ * @returns 
+ */
+export function getFinanceMobilePath(id) {
+    return apiGet(Api.getMobilePath + id)
 }
 
 /**

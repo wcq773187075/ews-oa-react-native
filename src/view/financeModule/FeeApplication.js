@@ -12,18 +12,17 @@ import {
   getApplyList,
   findCategoryByGroupCode,
 } from '../../request/api/attendanceClockIn';
-
+ 
 export default function FeeApplication({navigation}) {
   const [workCard, setWorkCard] = useState([]);
   const getList = async () => {
-    const dictValueList = await findCategoryByGroupCode('kq');
+    const dictValueList = await findCategoryByGroupCode('cw'); 
     if (dictValueList.data.success) {
       const requestList = dictValueList.data.data.map(item=>{
         return item.groupCode
-      })
+      }) 
       const res = await getApplyList(requestList);
-      console.log('res.data.data',JSON.stringify(res.data.data));
-      if (res.data.success) {
+      if (res.data.success) { 
         const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
         if (res.data.data && res.data.data[0].children && res.data.data[0].children.length && res.data.data[0].children[0].children && res.data.data[0].children[0].children.length) {
           let result = res.data.data[0].children[0].children
@@ -35,12 +34,7 @@ export default function FeeApplication({navigation}) {
       } else {
         Toast.error(res.data.msg)
       }
-
-      // const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
-      // dictValueList.data.data.forEach((item, index) => {
-      //   item.backgroundColor = colors[index % colors.length];
-      // });
-      // setWorkCard(dictValueList.data.data);
+   
     } else {
       Toast.error(dictValueList.data.msg);
     }
@@ -76,7 +70,7 @@ export default function FeeApplication({navigation}) {
             {workCard.map(item => {
               return (
                 <TouchableOpacity
-                  onPress={navigationGo('ApplyAdd', item)}
+                  onPress={navigationGo('ApplyAddFinance', item)}
                   style={[styles.workCardItem]}
                   key={item.title}>
                   <View

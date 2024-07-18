@@ -9,6 +9,8 @@ import ConsumptionDetails from '../ConsumptionDetails';
 
 
 export default FormUse = forwardRef((props, ref) => {
+  const [pageType, setPageType] = useState('add'); // add edit detail 也可自定义
+
     const [formData, setTheFormData] = useState({
       relateInstanceId:'',//关联出差申请
       relateInstanceName:'',//关联出差申请回显
@@ -87,6 +89,65 @@ export default FormUse = forwardRef((props, ref) => {
       }
 
     },[route.params])
+
+
+      /**
+   * 表单校验
+   */
+  const validateForm = async () => {
+    let pass = true;
+
+
+    return pass;
+  };
+
+  /**
+   * 获取表单处理后的数据
+   */
+  const handleFormData = () => {
+    let params = {
+      ...formData
+      }
+
+
+    return params;
+  };
+
+     /**
+   * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
+   * @param validate 是否校验表单，默认是true
+   */
+  const returnData = async (validate = true) => {
+    // 如果不校验，直接返回form数据
+    if (!validate) {
+      return handleFormData();
+    }
+    const pass = await validateForm();
+
+    if (!pass) {
+      return false;
+    }
+    return handleFormData();
+  };
+
+  /**
+   * 该方法是必须暴露出来
+   * @param formData 流程中的processVars中的数据
+   * @param pageType 页面状态
+   */
+  const initData = (formData, pageType = 'add') => {
+    console.log('动态组件接到数据', formData);
+    console.log('动态组件接到数据', pageType);
+    setPageType(pageType);
+    // setInfoData(formData);
+  };
+
+   // 暴露的方法
+  // 将ref绑定到组件的某个属性上
+  useImperativeHandle(ref, () => ({
+    returnData,
+    initData,
+  }));
 
     return <View>
        <View>
