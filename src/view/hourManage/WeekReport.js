@@ -166,7 +166,7 @@ import SpliteLine from '../component/SpliteLine';
         />):(
                 
                 <AutoHeightWebView 
-                  source={{ uri: encodeURI(`http://${BASE_URL}/apprejectreport?token=`+token+"&departmentId="+departmentId+","+departmentname+"&weekNumber="+numberWeek+"&weekStartEnd="+showWeek) }}
+                  source={{ uri: encodeURI(`https://${BASE_URL}/apprejectreport?token=`+token+"&departmentId="+departmentId+","+departmentname+"&weekNumber="+numberWeek+"&weekStartEnd="+showWeek) }}
                 />  
         )}
       </ScrollView>
