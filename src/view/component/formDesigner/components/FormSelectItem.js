@@ -89,7 +89,7 @@ const FormUseItem = ({
       <CostDetailsComponent
         label={label}
         config={itemData}
-        data={data || []}
+        value={data || []}
         onChange={val => {
           onChangeText(val);
         }}></CostDetailsComponent>

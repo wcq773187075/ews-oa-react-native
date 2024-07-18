@@ -5,6 +5,7 @@ import {View, TouchableOpacity, Text} from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { apiPost } from '../../../request/http';
 import Toast from 'react-native-toast-hybrid';
+import ConsumptionDetails from './ConsumptionDetails';
 
 
 export default FormUse = forwardRef((props, ref) => {
@@ -16,6 +17,7 @@ export default FormUse = forwardRef((props, ref) => {
       companyId:'',//公司名称
       receiveAccountId:'',//收款信息
       receiveAccountTitle:'',//收款信息名称回显
+      consumptionDetailsInfo:[],//消费明细
     });
     const [companyList,setCompanyList] = useState([])
     const route = useRoute();
@@ -44,6 +46,7 @@ export default FormUse = forwardRef((props, ref) => {
     },[])
 
     useEffect(()=>{
+      // 从关联申请页面回来
       if(route.params && route.params.type == 'relateInstance'){
         let selectedRelateInstance = route.params.selectedItems[0]
         let relateInstanceId = selectedRelateInstance.id
@@ -64,6 +67,7 @@ export default FormUse = forwardRef((props, ref) => {
 
       }
       
+      // 从收款信息页面回来
       if(route.params && route.params.type == 'PaymentInformation'){
         let selected = route.params.selectedItems[0]
         setTheFormData(pre=>{
@@ -73,8 +77,13 @@ export default FormUse = forwardRef((props, ref) => {
             receiveAccountTitle:selected.accountForm+'('+selected.idCard+')',
           }
         })
-        console.log('59',route.params);
       }
+
+      // 从费用明细页面回来
+      if(route.params && route.params.type == 'ConsumptionDetails'){
+        setTheFormData({...formData,consumptionDetailsInfo:[...formData.consumptionDetailsInfo,route.params.data]})
+      }
+
     },[route.params])
 
     return <View>
@@ -223,7 +232,7 @@ export default FormUse = forwardRef((props, ref) => {
                 {/* 费用明细 */}
                 <FormSelectItem
                   itemData={{}}
-                  data={formData['title']}
+                  data={formData['consumptionDetailsInfo']}
                   disabled={false}
                   hasMultiple={false}
                   items={
@@ -237,7 +246,7 @@ export default FormUse = forwardRef((props, ref) => {
                   require={true}
                   spliteLine={true}
                   onChangeText={text => {
-                    setTheFormData({...formData, ['title']: text});
+                    // setTheFormData({...formData, ['title']: text});
                   }}
                 />
                 

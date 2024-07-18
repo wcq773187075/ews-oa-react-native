@@ -52,8 +52,22 @@ export default function ConsumptionDetails({navigation, route}) {
   // 保存提交
   const handleSubmit = async()=>{
     const params = await DynamicCostTypeComponentLoaderRef.current.getRuturnData()
+    // 在这个页面（费用明细）把费用类型的数据也组织进去
     if(params){
-      console.log('父级数据',JSON.stringify(params));
+      let costTypeTitle = consumptionTypeInfo.parentCostTypeNames.join('/')
+      costTypeTitle = costTypeTitle +'/'+consumptionTypeInfo.costName
+
+
+      params.detailData.unshift({
+        label:'费用类型',
+        value:costTypeTitle,
+        show:false,//另类展示，和别的展示不一样
+      })
+
+      navigation.navigate('ApplyAddFinance',{
+        type:'ConsumptionDetails',
+        data:params
+      })
     }
 
   }
@@ -62,7 +76,7 @@ export default function ConsumptionDetails({navigation, route}) {
     <View style={{flex: 1}}>
       <ScrollView style={styles.contentBody}>
       <TouchableOpacity onPress={()=>{
-        navigation.navigate('SelectCity')
+        console.log(JSON.stringify(consumptionTypeInfo));
       }}>
             <Text>测试</Text>
           </TouchableOpacity>
