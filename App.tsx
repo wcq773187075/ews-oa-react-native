@@ -1276,13 +1276,6 @@ function App() {
             component={FeeApplicationTabs}
             options={({ navigation }) => ({
               title: '费用申请',
-              headerRight: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('FeeApplication')}
-                >
-                  <Text style={styles.rightFont}>申请</Text>
-                </TouchableOpacity>
-              ),
             })}
           />
           {/* 财务流程新增页面 */}
