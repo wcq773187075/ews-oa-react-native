@@ -26,6 +26,21 @@ const CostDetailsComponent = ({
 
   const [data, setData] = useState([]);
 
+  useEffect(()=>{
+    // 计算合计总额
+    let totalAmounts = 0
+    data.forEach(item=>{
+      totalAmounts += Number(item.costAmount)
+    })
+    setTotalAmount(totalAmounts)
+  },[data])
+
+  // 计算合计总额
+  const [totalAmount, setTotalAmount] = useState(0);
+
+
+
+
   // 根据数据设置回显数据
   const handleShowData = (costInfoArr)=>{
     if(costInfoArr && costInfoArr.length){
@@ -69,7 +84,6 @@ const CostDetailsComponent = ({
 
   //   双向绑定
   useEffect(() => {
-    console.log('处理数据',JSON.stringify(value));
     handleShowData(value)
   }, [value]);
 
@@ -80,35 +94,7 @@ const CostDetailsComponent = ({
     });
   };
 
-  useEffect(() => {
 
-    // 如果是从关联审批单页面来的
-    if (
-      route.params&&route.params.type == 'associatedApproval' 
-    ) {
-      // 防止有多个关联审批的情况
-      if(filedName == route.params.fieldName){
-        // console.log('回来了');
-        // console.log(JSON.stringify(route.params));
-        console.log('当前进入了');
-        // TODO这里要做去重操作
-        const array1 = data
-        
-        const array2 = route.params.selectedItems
-        
-        // 创建一个集合来存储array1中的id
-        const idsInArray1 = new Set(array1.map(item => item.id));
-        
-        // 过滤掉array2中在array1中已存在的id
-        const filteredArray2 = array2.filter(item => !idsInArray1.has(item.id));
-        
-        // 将不重复的元素拼接到array1上
-        const resultArray  = [...array1, ...filteredArray2];
-        setData(resultArray)
-      }
-
-    }
-  }, [route.params]);
 
   // 删除选中
   const handleDelete = (item)=>{
@@ -192,7 +178,7 @@ const CostDetailsComponent = ({
                 fontWeight:700,
                 fontSize:16
               }}>
-              140.00元
+              {totalAmount}
             </Text>
           </View>
         </View>
