@@ -15,12 +15,13 @@ import FormSelectItem from '../component/formDesigner/components/FormSelectItem'
 import SpliteLine from '../component/SpliteLine';
 import DatePicker from 'react-native-date-picker';
 import Modal from 'react-native-modal';
-import {format, parse, isAfter,set} from 'date-fns';
+import {format, parse, isAfter, set} from 'date-fns';
 import {
   getMyContract,
   addHours,
   getHourDetail,
   updateHours,
+  getWorkTime,
 } from '../../request/api/workHour';
 import {useNavigation, validatePathConfig} from '@react-navigation/native';
 import Toast, {useToast} from 'react-native-toast-hybrid';
@@ -28,23 +29,20 @@ import Storage from '../../Storage';
 
 const {width, height} = Dimensions.get('window');
 
-let a = 1
-let formDatas = {}
-let formLists = []
-let pageIsCompleted = false;//当点击提交后，设为true。触发离开页面不做缓存
+let a = 1;
+let formDatas = {};
+let formLists = [];
+let pageIsCompleted = false; //当点击提交后，设为true。触发离开页面不做缓存
 export default function HourReport({navigation, route}) {
-
   // 把数据存起来
 
-  const handleCache = async()=>{
+  const handleCache = async () => {
     let cacheHourReport = {
-      formData:formDatas,
-      formList:formLists,
-    }
-    await Storage.set('cacheHourReport',cacheHourReport);
-
-
-  }
+      formData: formDatas,
+      formList: formLists,
+    };
+    await Storage.set('cacheHourReport', cacheHourReport);
+  };
 
   const [formData, setTheFormData] = useState({
     workDate: format(new Date(), 'yyyy-MM-dd'),
@@ -52,14 +50,14 @@ export default function HourReport({navigation, route}) {
     auditorName: '',
     workHours: [],
   });
-  useEffect(()=>{
-    formDatas = formData
-  },[formData])
+  useEffect(() => {
+    formDatas = formData;
+  }, [formData]);
   // 每一条工时的数据
   const [formList, setFormList] = useState([{id: Math.random()}]);
-  useEffect(()=>{
-    formLists = formList
-  },[formList])
+  useEffect(() => {
+    formLists = formList;
+  }, [formList]);
   const [pageState, setPageState] = useState('add'); //add edit
 
   const [myProjects, setMyProjects] = useState([]);
@@ -96,7 +94,7 @@ export default function HourReport({navigation, route}) {
     }
 
     if (route.params && route.params.hourId) {
-      pageIsCompleted = true;//从编辑页面进来，离开页面时，数据不保存
+      pageIsCompleted = true; //从编辑页面进来，离开页面时，数据不保存
       // 设置页面状态为编辑
       setPageState('edit');
       getDetail(route.params.hourId);
@@ -105,9 +103,6 @@ export default function HourReport({navigation, route}) {
     if (route.params && route.params.type == 'rewriteWorkingHours') {
       setTheFormData({...formData, workDate: route.params.date});
     }
-
-  
-    
   }, [route.params]);
 
   const ReportItem = ({
@@ -149,15 +144,21 @@ export default function HourReport({navigation, route}) {
       if (seletType == 'startTime') {
         // 判断开始时间是否大于结束时间 也不能等于结束时间
         // 先判断有没有结束时间
-        if(form.endTime){
-          const parsedStartTime = parse(format(selectedDate, 'HH:mm'), 'HH:mm', new Date());
+        if (form.endTime) {
+          const parsedStartTime = parse(
+            format(selectedDate, 'HH:mm'),
+            'HH:mm',
+            new Date(),
+          );
           const parsedEndTime = parse(form.endTime, 'HH:mm', new Date());
           if (isAfter(parsedStartTime, parsedEndTime)) {
             Toast.info('开始时间不能晚于结束时间');
             return false;
           }
 
-          if(JSON.stringify(parsedStartTime) == JSON.stringify(parsedEndTime)){
+          if (
+            JSON.stringify(parsedStartTime) == JSON.stringify(parsedEndTime)
+          ) {
             Toast.info('开始时间不能等于结束时间');
             return false;
           }
@@ -170,20 +171,25 @@ export default function HourReport({navigation, route}) {
           };
         });
       } else {
-        if(form.startTime){
+        if (form.startTime) {
           const parsedStartTime = parse(form.startTime, 'HH:mm', new Date());
-          const parsedEndTime = parse(format(selectedDate, 'HH:mm'), 'HH:mm', new Date());
+          const parsedEndTime = parse(
+            format(selectedDate, 'HH:mm'),
+            'HH:mm',
+            new Date(),
+          );
           if (isAfter(parsedStartTime, parsedEndTime)) {
             Toast.info('结束时间不能早于开始时间');
             return false;
           }
 
-          if(JSON.stringify(parsedStartTime) == JSON.stringify(parsedEndTime)){
+          if (
+            JSON.stringify(parsedStartTime) == JSON.stringify(parsedEndTime)
+          ) {
             Toast.info('结束时间不能等于开始时间');
             return false;
           }
         }
-
 
         setForm(pre => {
           return {
@@ -194,30 +200,34 @@ export default function HourReport({navigation, route}) {
       }
     };
 
-    const convertTimeToDateTimeString = (timeString) => {
+    const convertTimeToDateTimeString = timeString => {
       // Assume today's date for demonstration
       const today = new Date();
-      
+
       // Parse HH:mm time string to get hours and minutes
       const [hours, minutes] = timeString.split(':').map(Number);
-      
+
       // Set hours and minutes to current date
-      let dateTime = parse(`${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()} ${hours}:${minutes}`, 'yyyy-MM-dd HH:mm', new Date());
-    
+      let dateTime = parse(
+        `${today.getFullYear()}-${
+          today.getMonth() + 1
+        }-${today.getDate()} ${hours}:${minutes}`,
+        'yyyy-MM-dd HH:mm',
+        new Date(),
+      );
+
       // Format the date time to the desired format
       const formattedDateTime = format(dateTime, 'yyyy-MM-dd HH:mm');
-    
+
       return formattedDateTime;
     };
 
-
     const handleStartTime = newDate => {
-      
-      if(!form.startTime){
+      if (!form.startTime) {
         const now = new Date(); // 设置时间为上午08:00
         now.setHours(8, 0, 0, 0);
         setSelectedDate(now);
-      }else{
+      } else {
         const dateTimeString = convertTimeToDateTimeString(form.startTime);
         setSelectedDate(new Date(dateTimeString));
       }
@@ -228,12 +238,12 @@ export default function HourReport({navigation, route}) {
 
     const handleEndTime = newDate => {
       // 如果有结束时间则展示结束时间
-      if(form.endTime){
+      if (form.endTime) {
         const dateTimeString = convertTimeToDateTimeString(form.endTime);
         setSelectedDate(new Date(dateTimeString));
-      }else{
+      } else {
         // 如果没有结束时间，有开始时间，则展示开始时间
-        if(form.startTime){
+        if (form.startTime) {
           const dateTimeString = convertTimeToDateTimeString(form.startTime);
           setSelectedDate(new Date(dateTimeString));
         }
@@ -288,11 +298,11 @@ export default function HourReport({navigation, route}) {
       </TouchableOpacity>
     );
 
-    useEffect(()=>{
+    useEffect(() => {
       const now = new Date(); // 设置时间为上午08:00
       now.setHours(8, 0, 0, 0);
       setSelectedDate(now);
-    },[])
+    }, []);
 
     return (
       <View>
@@ -342,7 +352,13 @@ export default function HourReport({navigation, route}) {
             handleSelectProject();
           }}>
           {form.projectId ? (
-            <Text style={{paddingHorizontal: 16, textAlign: 'left', flex: 1,color:'#101010'}}>
+            <Text
+              style={{
+                paddingHorizontal: 16,
+                textAlign: 'left',
+                flex: 1,
+                color: '#101010',
+              }}>
               {getMyProjects(form.projectId)}
             </Text>
           ) : (
@@ -401,7 +417,7 @@ export default function HourReport({navigation, route}) {
         </View>
         <SpliteLine style={styles.line}></SpliteLine>
         {/* 工作内容 */}
-      
+
         <FormSelectItem
           itemData={{}}
           data={form['jobContent']}
@@ -571,6 +587,23 @@ export default function HourReport({navigation, route}) {
       });
     }
   };
+  // 获取工作时间，默认给第一个工时设置
+  const handleWorkTime = async () => {
+    let res = await getWorkTime();
+    if (res.data.success) {
+      let start = res.data.data.start;
+      let end = res.data.data.end;
+      setFormList([
+        {
+          id: Math.random(),
+          startTime: start,
+          endTime: end,
+        },
+      ]);
+    } else {
+      Alert.alert('提示', res.data.msg);
+    }
+  };
 
   // 获取我的项目
   const getMyProjects = async () => {
@@ -599,9 +632,9 @@ export default function HourReport({navigation, route}) {
     getMyProjects(); // 新增和编辑的时候审批人是一样的
 
     // 如果有缓存，则做缓存;缓存进来，一定没有传参；传参进来，一定没有缓存。
-    if(!route.params){
+    if (!route.params) {
       // 查看有没有缓存
-      getCache()
+      getCache();
     }
 
     const auditor = await Storage.get('auditor');
@@ -825,7 +858,7 @@ export default function HourReport({navigation, route}) {
     }
     toast.hide();
     if (res.data.success) {
-      pageIsCompleted = true
+      pageIsCompleted = true;
       Toast.info(res.data.data);
       navigation.replace('HourMyInit');
     } else {
@@ -833,46 +866,50 @@ export default function HourReport({navigation, route}) {
     }
   };
 
-   
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', () => {
-      if(pageIsCompleted == false){
-          handleCache()
-        }else{
-          // 提交成功后离开页面时,清空数据
-           Storage.set('cacheHourReport',null);
-
-        }
+      if (pageIsCompleted == false) {
+        handleCache();
+      } else {
+        // 提交成功后离开页面时,清空数据
+        Storage.set('cacheHourReport', null);
+      }
     });
 
     return unsubscribe;
   }, [navigation]);
 
-
-
-  const getCache = async()=>{
+  const getCache = async () => {
     const cacheHourReport = await Storage.get('cacheHourReport');
-    if(cacheHourReport && cacheHourReport.formData && cacheHourReport.formList){
+    // 如果有缓存，就设置缓存
+    if (
+      cacheHourReport &&
+      cacheHourReport.formData &&
+      cacheHourReport.formList
+    ) {
       setTheFormData(cacheHourReport.formData);
-      setFormList(pre => {
-        return cacheHourReport.formList
-      });
-    }
-    
-  }
 
-    
-  
+      // 如果缓存里没数据，则设置第一个项目的开始时间和结束时间
+      if (cacheHourReport.formList.length == 0 || (!cacheHourReport.formList[0].startTime&&!cacheHourReport.formList[0].endTime)) {
+        handleWorkTime();
+      } else {
+        setFormList(pre => {
+          return cacheHourReport.formList;
+        });
+      }
+    }else{
+      // 如果缓存里没数据，则设置第一个项目的开始时间和结束时间
+      handleWorkTime();
+    }
+  };
 
   useEffect(() => {
-    pageIsCompleted = false
+    pageIsCompleted = false;
     //从编辑页面进来，离开页面时，数据不保存
     if (route.params && route.params.hourId) {
-      pageIsCompleted = true
+      pageIsCompleted = true;
     }
     init();
-
-   
   }, []);
 
   return (
@@ -880,73 +917,73 @@ export default function HourReport({navigation, route}) {
       {/* <TouchableOpacity onPress={()=>{
         console.log('pageIsCompleted',pageIsCompleted);
       }}><Text>测试</Text></TouchableOpacity>  */}
-        <KeyboardAvoidingView behavior='position' style={{flex:1}}>
-      <ScrollView style={styles.contentBody}>
-        <View>
-          <FormSelectItem
-            itemData={{}}
-            data={formData['workDate']}
-            disabled={false}
-            hasMultiple={false}
-            items={[]}
-            label={'工时日期'}
-            placeholder={'请选择'}
-            rightLabel={''}
-            type={'DatePicker'}
-            require={true}
-            spliteLine={false}
-            maximumDate={new Date()} // 设置最大日期为今天
-            onChangeText={text => {
-              setTheFormData({...formData, ['workDate']: text});
+      <KeyboardAvoidingView behavior="position" style={{flex: 1}}>
+        <ScrollView style={styles.contentBody}>
+          <View>
+            <FormSelectItem
+              itemData={{}}
+              data={formData['workDate']}
+              disabled={false}
+              hasMultiple={false}
+              items={[]}
+              label={'工时日期'}
+              placeholder={'请选择'}
+              rightLabel={''}
+              type={'DatePicker'}
+              require={true}
+              spliteLine={false}
+              maximumDate={new Date()} // 设置最大日期为今天
+              onChangeText={text => {
+                setTheFormData({...formData, ['workDate']: text});
+              }}
+            />
+            <Text
+              style={{
+                paddingHorizontal: 16,
+                paddingVertical: 10,
+                fontSize: 12,
+                color: '#939594',
+              }}>
+              注：默认扣除午休时间，如中午加班，请自行后延时间。
+            </Text>
+
+            {formList.length ? (
+              <View>
+                {formList.map((item, index) => {
+                  return (
+                    <View
+                      key={index}
+                      style={{
+                        marginVertical: 10,
+                        marginTop: index == 0 ? 0 : 10,
+                      }}>
+                      <ReportItem
+                        item={item}
+                        handleDelete={handleDeleteHour}
+                        handleUpdate={handleUpdateHour}
+                      />
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+          </View>
+
+          {/* 审批人 */}
+          <ApprovalPerson
+            auditorId={formData.auditorId}
+            auditorName={formData.auditorName}
+            deletePerson={() => {
+              setTheFormData(pre => {
+                return {
+                  ...pre,
+                  auditorId: null,
+                  auditorName: null,
+                };
+              });
             }}
           />
-          <Text
-            style={{
-              paddingHorizontal: 16,
-              paddingVertical: 10,
-              fontSize: 12,
-              color: '#939594',
-            }}>
-            注：默认扣除午休时间，如中午加班，请自行后延时间。
-          </Text>
-
-          {formList.length ? (
-            <View>
-              {formList.map((item, index) => {
-                return (
-                  <View
-                    key={index}
-                    style={{
-                      marginVertical: 10,
-                      marginTop: index == 0 ? 0 : 10,
-                    }}>
-                    <ReportItem
-                      item={item}
-                      handleDelete={handleDeleteHour}
-                      handleUpdate={handleUpdateHour}
-                    />
-                  </View>
-                );
-              })}
-            </View>
-          ) : null}
-        </View>
-
-        {/* 审批人 */}
-        <ApprovalPerson
-          auditorId={formData.auditorId}
-          auditorName={formData.auditorName}
-          deletePerson={() => {
-            setTheFormData(pre => {
-              return {
-                ...pre,
-                auditorId: null,
-                auditorName: null,
-              };
-            });
-          }}
-        />
-      </ScrollView>
+        </ScrollView>
       </KeyboardAvoidingView>
       {/* 添加新项目 */}
       <SafeAreaView

@@ -13,7 +13,16 @@ const Api =  {
     DeparmentPersonsList:'oa/workhour/job/unit/dept/count/detail?date=',
     DeparmentPersonsMonthList:'oa/workhour/job/unit/dept/count/month/detail?date=',
     DeparmentOnePersonStatic:'oa/workhour/job/unit/dept/count/month/person?',
+    ClockTime:'oa/attendance/mine/today/work_time',
 }
+
+/**
+ * @description 获取打卡的开始时间和结束时间（默认给第一个项目用）
+ */
+export function getWorkTime(){
+    return apiGet(Api.ClockTime)
+}
+
 
 /**
  * @description 获取部门人员工某个人员的工时统计
