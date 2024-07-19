@@ -50,6 +50,13 @@ export default function HourReport({navigation, route}) {
     auditorName: '',
     workHours: [],
   });
+
+  const [workTime, setWorkTime] = useState({
+    startTime:'',
+    endTime:'',
+  });
+  
+
   useEffect(() => {
     formDatas = formData;
   }, [formData]);
@@ -237,16 +244,24 @@ export default function HourReport({navigation, route}) {
     };
 
     const handleEndTime = newDate => {
+      console.log('form.endTime',form.endTime);
       // 如果有结束时间则展示结束时间
       if (form.endTime) {
         const dateTimeString = convertTimeToDateTimeString(form.endTime);
         setSelectedDate(new Date(dateTimeString));
       } else {
-        // 如果没有结束时间，有开始时间，则展示开始时间
-        if (form.startTime) {
-          const dateTimeString = convertTimeToDateTimeString(form.startTime);
+        // 如果没有结束时间，则把结束之间置为当天打卡的结束时间
+        if(workTime.endTime){
+          console.log(999,form.startTime);
+          const dateTimeString = convertTimeToDateTimeString(workTime.endTime);
           setSelectedDate(new Date(dateTimeString));
         }
+        
+        // 如果没有结束时间，有开始时间，则展示开始时间
+        // if (form.startTime) {
+        //   const dateTimeString = convertTimeToDateTimeString(form.startTime);
+        //   setSelectedDate(new Date(dateTimeString));
+        // }
       }
 
       setSeletType('endTime');
@@ -587,6 +602,23 @@ export default function HourReport({navigation, route}) {
       });
     }
   };
+
+  // 获取工作时间
+  const handleGetWorkTime = async () => {
+    let res = await getWorkTime();
+    if (res.data.success) {
+      let start = res.data.data.start;
+      let end = res.data.data.end;
+      setWorkTime({
+        startTime: start,
+        endTime: end,
+      },);
+    } else {
+      Alert.alert('提示', res.data.msg);
+    }
+  };
+
+
   // 获取工作时间，默认给第一个工时设置
   const handleWorkTime = async () => {
     let res = await getWorkTime();
@@ -910,6 +942,7 @@ export default function HourReport({navigation, route}) {
       pageIsCompleted = true;
     }
     init();
+    handleGetWorkTime();
   }, []);
 
   return (
