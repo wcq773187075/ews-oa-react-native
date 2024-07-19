@@ -26,6 +26,13 @@ const SelectPersonComponet = ({
     reimburseUserTitles: [],
   });
 
+
+  useEffect(()=>{
+    if(JSON.stringify(value) != JSON.stringify(form)){
+      onConfirm(form)
+    }
+  },[form])
+
   const handleSelectPerson = () => {
     navigation.navigate('SelectPersonnelCommon', {
       from: 'ApplyAddFinance',

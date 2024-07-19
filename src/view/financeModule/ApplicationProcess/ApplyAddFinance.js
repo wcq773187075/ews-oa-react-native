@@ -294,7 +294,7 @@ export default function ApplyAddFinance({navigation, route}) {
     toast.hide();
     if (res.data.success) {
       Toast.info('操作成功');
-      navigation.replace('ApplyInfo', {
+      navigation.replace('ApplyInfoFinance', {
         id: res.data.data.id,
         taskId: res.data.data.taskId,
         backPath: 'Home',

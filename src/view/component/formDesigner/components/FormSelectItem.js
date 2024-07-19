@@ -281,7 +281,7 @@ const FormUseItem = ({
           {type == 'SelectPerson' && (
             <View style={[styles.picker]}>
               <View style={{flex: 1}}>
-                <SelectPersonComponet/>
+                <SelectPersonComponet value={data} onConfirm={onChangeText}/>
               </View>
             </View>
           )}
