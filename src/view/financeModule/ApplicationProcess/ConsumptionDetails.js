@@ -24,6 +24,7 @@ export default function ConsumptionDetails({navigation, route}) {
   useEffect(() => {
     // 从消费类型页面跳转过来
     if (route.params.type == 'ConsumptionTypeInfo') {
+      console.log(JSON.stringify(route.params.data));
       // setRelateMobileFormPath(route.params.data.relateMobileFormPath);
       setRelateMobileFormPath('TravelAllowance');
       setConsumptionTypeInfo(route.params.data);

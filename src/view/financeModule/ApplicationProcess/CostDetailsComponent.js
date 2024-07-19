@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import {useNavigation} from '@react-navigation/native';
-import { useRoute } from '@react-navigation/native';
+import {useRoute} from '@react-navigation/native';
 import CostDetailsComponents from './components/CostDetailsComponents';
 
 const CostDetailsComponent = ({
@@ -19,94 +19,104 @@ const CostDetailsComponent = ({
   format,
   disabled,
   filedName,
-  label
+  label,
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
 
   const [data, setData] = useState([]);
 
-  useEffect(()=>{
+  useEffect(() => {
     // 计算合计总额
-    let totalAmounts = 0
-    data.forEach(item=>{
-      totalAmounts += Number(item.costAmount)
-    })
-    setTotalAmount(totalAmounts)
-  },[data])
+    let totalAmounts = 0;
+    data.forEach(item => {
+      totalAmounts += Number(item.costAmount);
+    });
+    setTotalAmount(totalAmounts);
+  }, [data]);
 
   // 计算合计总额
   const [totalAmount, setTotalAmount] = useState(0);
 
-
-
-
   // 根据数据设置回显数据
-  const handleShowData = (costInfoArr)=>{
-    if(costInfoArr && costInfoArr.length){
-      let result = [
-       
-    ]
-      costInfoArr.forEach(costInfo=>{
-        let itemResult = 
-          {
-            costAmount:'',
-            costType:'',
-            otherShow:[],
-            id:Math.random()
-            }
+  const handleShowData = costInfoArr => {
+    if (costInfoArr && costInfoArr.length) {
+      let result = [];
+      costInfoArr.forEach(costInfo => {
+        let itemResult = {
+          costAmount: '',
+          costType: '',
+          otherShow: [],
+          id: Math.random(),
+        };
         // 把相同样式展示的数据过滤出来
-        let showData = costInfo.detailData.filter(item=>{return item.show != false})
-        itemResult.otherShow = showData
-          // 找到消费类型
-          let costType = costInfo.detailData.find(item=>{
-            return item.label == '费用类型'
-          })
-          if(costType){
-            itemResult.costType = costType.value
-          }
-          // 找到消费金额
-          let costAmount = costInfo.detailData.find(item=>{
-            return item.label == '金额'
-          })
-          if(costAmount){
-            itemResult.costAmount = costAmount.value
-          }
+        let showData = costInfo.detailData.filter(item => {
+          return item.show != false;
+        });
+        itemResult.otherShow = showData;
+        // 找到消费类型
+        let costType = costInfo.detailData.find(item => {
+          return item.label == '费用类型';
+        });
+        if (costType) {
+          itemResult.costType = costType.value;
+        }
+        // 找到消费金额
+        let costAmount = costInfo.detailData.find(item => {
+          return item.label == '金额';
+        });
+        if (costAmount) {
+          itemResult.costAmount = costAmount.value;
+        }
 
-          result.push(itemResult)
-      })
+        result.push(itemResult);
+      });
 
-      setData(result)
+      setData(result);
     }
-    
-  }
+  };
 
+  const [consumptionDetailsInfo, setConsumptionDetailsInfo] = useState([]);
+  // 处理数据
+  useEffect(() => {
+    if (JSON.stringify(value) != JSON.stringify(consumptionDetailsInfo)) {
+      handleShowData(consumptionDetailsInfo);
+      onConfirm(consumptionDetailsInfo);
+    }
+  }, [consumptionDetailsInfo]);
 
   //   双向绑定
   useEffect(() => {
-    handleShowData(value)
+    if (JSON.stringify(value) != JSON.stringify(consumptionDetailsInfo)) {
+      setConsumptionDetailsInfo(value);
+    }
   }, [value]);
 
+  useEffect(() => {
+    // 从费用明细页面回来
+    if (route.params && route.params.type == 'ConsumptionDetails') {
+      setConsumptionDetailsInfo(pre => {
+        return [...pre, route.params.data];
+      });
+    }
+  }, [route.params]);
 
   const handleToSelect = () => {
     // ConsumptionDetails
-    navigation.navigate('CostType', {
-    });
+    navigation.navigate('CostType', {});
   };
 
-
-
   // 删除选中
-  const handleDelete = (item)=>{
+  const handleDelete = item => {
     // TODO，有数据了做上删除操作
-    setData(pre=>{
-      return [...pre.filter(itemC=>{
-        return item.id != itemC.id
-      })]
-    })
-  }
-
-
+    setData(pre => {
+      return [
+        ...pre.filter(itemC => {
+          return item.id != itemC.id;
+        }),
+      ];
+    });
+  };
 
   return (
     <View>
@@ -134,32 +144,34 @@ const CostDetailsComponent = ({
                 flex: 1,
                 fontSize: 16,
                 color: '#ccc',
-              }}>
-            </Text>
+              }}></Text>
             <Text
               style={{
-                paddingHorizontal:15,
-                paddingVertical:6,
-                borderColor:'#007BF6',
-                color:'#007BF6',
-                borderWidth:1,
-                borderRadius:4,
-                marginRight:10,
-                textAlignVertical:'center'
+                paddingHorizontal: 15,
+                paddingVertical: 6,
+                borderColor: '#007BF6',
+                color: '#007BF6',
+                borderWidth: 1,
+                borderRadius: 4,
+                marginRight: 10,
+                textAlignVertical: 'center',
               }}>
               添加消费
             </Text>
           </TouchableOpacity>
         </View>
-        <SpliteLine style={styles.line} lineStyle={styles.lineStyle}></SpliteLine>
+        <SpliteLine
+          style={styles.line}
+          lineStyle={styles.lineStyle}></SpliteLine>
         {/* 合计总额 */}
         <View style={[styles.label]}>
           <View style={{marginRight: 30, flexDirection: 'row'}}>
-            <Text style={[styles.lableFont,{color:'#101010',fontWeight:700}]}>合计总额</Text>
+            <Text
+              style={[styles.lableFont, {color: '#101010', fontWeight: 700}]}>
+              合计总额
+            </Text>
           </View>
-          <View
-            style={styles.picker}
-            >
+          <View style={styles.picker}>
             <Text
               style={{
                 padding: Platform.OS == 'ios' ? 15 : 10,
@@ -167,33 +179,40 @@ const CostDetailsComponent = ({
                 flex: 1,
                 fontSize: 16,
                 color: '#ccc',
-              }}>
-            </Text>
+              }}></Text>
             <Text
               style={{
-                paddingHorizontal:15,
-                paddingVertical:6,
-                textAlignVertical:'center',
-                color:'#F77B01',
-                fontWeight:700,
-                fontSize:16
+                paddingHorizontal: 15,
+                paddingVertical: 6,
+                textAlignVertical: 'center',
+                color: '#F77B01',
+                fontWeight: 700,
+                fontSize: 16,
               }}>
               {totalAmount}
             </Text>
           </View>
         </View>
-        <SpliteLine style={styles.line} lineStyle={styles.lineStyle}></SpliteLine>
+        <SpliteLine
+          style={styles.line}
+          lineStyle={styles.lineStyle}></SpliteLine>
 
         {/* 选中的数据 */}
-          {data.length?(
-            <View>
-                {data.map((item,index)=>{
-                    return (<CostDetailsComponents data={item} key={index} onHandleDelete={(value)=>{
-                      handleDelete(value)
-                    }}/>)
-                })}
-            </View>
-          ):null}
+        {data.length ? (
+          <View>
+            {data.map((item, index) => {
+              return (
+                <CostDetailsComponents
+                  data={item}
+                  key={index}
+                  onHandleDelete={value => {
+                    handleDelete(value);
+                  }}
+                />
+              );
+            })}
+          </View>
+        ) : null}
         {/* 是否展示下划线 */}
         <SpliteLine style={styles.line}></SpliteLine>
       </View>
@@ -208,7 +227,7 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 16,
   },
-  lineStyle:{
+  lineStyle: {
     borderStyle: 'dashed',
   },
   label: {
@@ -216,7 +235,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     flex: 1,
-    height:60,
+    height: 60,
   },
   picker: {
     flexDirection: 'row',
@@ -246,17 +265,17 @@ const styles = StyleSheet.create({
 });
 
 const stylesApprol = StyleSheet.create({
-  contain:{
-    display:'flex',
-    flexDirection:'row',
-    justifyContent:'space-between',
-    backgroundColor:'#f8f8f8',
-    marginTop:10,
-    height:40,
-    alignItems:'center',
-    paddingLeft:10
+  contain: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#f8f8f8',
+    marginTop: 10,
+    height: 40,
+    alignItems: 'center',
+    paddingLeft: 10,
   },
-  title:{
-    width:180,
-  }
-})
+  title: {
+    width: 180,
+  },
+});

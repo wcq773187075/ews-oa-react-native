@@ -54,33 +54,6 @@ export default FormUse = forwardRef((props, ref) => {
     getCompanyList();
   }, []);
 
-  useEffect(() => {
-   
-
-    // 从收款信息页面回来
-    if (route.params && route.params.type == 'PaymentInformation') {
-      let selected = route.params.selectedItems[0];
-      setTheFormData(pre => {
-        return {
-          ...formData,
-          receiveAccountId: selected.id,
-          receiveAccountTitle:
-            selected.accountForm + '(' + selected.idCard + ')',
-        };
-      });
-    }
-
-    // 从费用明细页面回来
-    if (route.params && route.params.type == 'ConsumptionDetails') {
-      setTheFormData({
-        ...formData,
-        consumptionDetailsInfo: [
-          ...formData.consumptionDetailsInfo,
-          route.params.data,
-        ],
-      });
-    }
-  }, [route.params]);
 
   /**
    * 表单校验
@@ -279,9 +252,11 @@ export default FormUse = forwardRef((props, ref) => {
           type={'PaymentInformation'}
           require={true}
           spliteLine={true}
-          // onChangeText={text => {
-          //   setTheFormData({...formData, ['title']: text});
-          // }}
+          onChangeText={text => {
+            setTheFormData(pre=>{
+              return {...pre, receiveAccountId:text.receiveAccountId,receiveAccountTitle:text.receiveAccountTitle}
+            });
+          }}
         />
         <FormSelectItem
           itemData={{}}
@@ -332,7 +307,9 @@ export default FormUse = forwardRef((props, ref) => {
           require={true}
           spliteLine={true}
           onChangeText={text => {
-            // setTheFormData({...formData, ['title']: text});
+            setTheFormData(pre=>{
+              return {...pre, ['consumptionDetailsInfo']: text}
+            });
           }}
         />
       </View>

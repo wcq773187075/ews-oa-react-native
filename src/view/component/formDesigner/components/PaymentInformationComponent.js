@@ -22,19 +22,25 @@ const PaymentInformationComponent = ({
   const navigation = useNavigation();
   const route = useRoute();
   const [form,setForm] = useState({
-    receiveAccountTitle:''
+    receiveAccountId:'',
+    receiveAccountTitle:'',
   })
 
   const [data, setData] = useState([]);
 
-
-  //   双向绑定55
-  useEffect(() => {
-    if(value.receiveAccountTitle){
-      setForm({...form,receiveAccountTitle:value.receiveAccountTitle})
-    }else{
-      setForm({...form,receiveAccountTitle:''})
+  useEffect(()=>{
+    if(JSON.stringify(value) != JSON.stringify(form)){
+      onConfirm(form)
     }
+  },[form])
+
+
+  //   双向绑定
+  useEffect(() => {
+    if(JSON.stringify(value) != JSON.stringify(form)){
+      setForm({receiveAccountTitle:value.receiveAccountTitle,receiveAccountId:value.receiveAccountId})
+    }
+    
   }, [value]);
 
 
@@ -45,33 +51,17 @@ const PaymentInformationComponent = ({
   };
 
   useEffect(() => {
-
-    // 如果是从关联审批单页面来的
-    if (
-      route.params&&route.params.type == 'associatedApproval' 
-    ) {
-      // 防止有多个关联审批的情况
-      if(filedName == route.params.fieldName){
-        // console.log('回来了');
-        // console.log(JSON.stringify(route.params));
-        console.log('当前进入了');
-        // TODO这里要做去重操作
-        const array1 = data
-        
-        const array2 = route.params.selectedItems
-        
-        // 创建一个集合来存储array1中的id
-        const idsInArray1 = new Set(array1.map(item => item.id));
-        
-        // 过滤掉array2中在array1中已存在的id
-        const filteredArray2 = array2.filter(item => !idsInArray1.has(item.id));
-        
-        // 将不重复的元素拼接到array1上
-        const resultArray  = [...array1, ...filteredArray2];
-        setData(resultArray)
-      }
+     // 从收款信息页面回来
+     if (route.params && route.params.type == 'PaymentInformation') {
+      let selected = route.params.selectedItems[0];
+      setForm({
+        receiveAccountId: selected.id,
+        receiveAccountTitle:
+          selected.accountForm + '(' + selected.idCard + ')',
+      });
 
     }
+
   }, [route.params]);
 
   // 删除选中

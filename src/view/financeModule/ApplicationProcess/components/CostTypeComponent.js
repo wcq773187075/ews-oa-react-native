@@ -37,7 +37,7 @@ const CostDetailsComponent = ({
   }, [value]);
 
   const handleToSelect = () => {
-    navigation.navigate('CostType', {});
+    navigation.replace('CostType', {});
   };
 
   return (
