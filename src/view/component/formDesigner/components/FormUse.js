@@ -116,9 +116,7 @@ export default FormUse = forwardRef((props, ref) => {
         formDatas.workTime = route.params.exceptionData.workTime
         formDatas.clockInRecordId = route.params.exceptionData.clockInRecordId
         
-
-
-        fields[0].value = route.params.exceptionData.selected
+        fields[1].value = route.params.exceptionData.selected
         fields[2].value = route.params.exceptionData.clockInRecordId
         fields[3].value = route.params.exceptionData.workTime
         // 从异常处理来的，第一次赋值防止删掉数据
