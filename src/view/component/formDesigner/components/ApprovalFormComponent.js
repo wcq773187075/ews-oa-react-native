@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import SpliteLine from '../../SpliteLine';
 import {useNavigation} from '@react-navigation/native';
-import { useRoute } from '@react-navigation/native';
+import {useRoute} from '@react-navigation/native';
 
 const ApprovalFormComponent = ({
   value,
@@ -17,26 +17,39 @@ const ApprovalFormComponent = ({
   onConfirm,
   format,
   disabled,
-  filedName
+  filedName,
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
-  const [form,setForm] = useState({
-    relateInstanceName:''
-  })
-
   const [data, setData] = useState([]);
+  const [form, setForm] = useState({
+    relateInstanceId: '',
+    relateInstanceName: '',
+  });
 
-
-  //   双向绑定55
+  // 把拿到的数据给父组件
   useEffect(() => {
-    if(value.relateInstanceName){
-      setForm({...form,relateInstanceName:value.relateInstanceName})
-    }else{
-      setForm({...form,relateInstanceName:''})
+    // 如果数据重复,则不操作
+    if (JSON.stringify(value) != JSON.stringify(form)) {
+      onConfirm(form);
+    }
+  }, [form]);
+
+  //   双向绑定
+  useEffect(() => {
+    // 如果数据重复，则不操作
+    if (JSON.stringify(value) != JSON.stringify(form)) {
+      if (value.relateInstanceName && value.relateInstanceId) {
+        setForm({
+          ...form,
+          relateInstanceName: value.relateInstanceName,
+          relateInstanceId: value.relateInstanceId,
+        });
+      } else {
+        setForm({...form, relateInstanceName: '', relateInstanceId: ''});
+      }
     }
   }, [value]);
-
 
   const handleToSelect = () => {
     navigation.navigate('ToDoListComponentPage', {
@@ -45,70 +58,84 @@ const ApprovalFormComponent = ({
   };
 
   useEffect(() => {
-
-    // 如果是从关联审批单页面来的
-    if (
-      route.params&&route.params.type == 'associatedApproval' 
-    ) {
-      // 防止有多个关联审批的情况
-      if(filedName == route.params.fieldName){
-        // console.log('回来了');
-        // console.log(JSON.stringify(route.params));
-        console.log('当前进入了');
-        // TODO这里要做去重操作
-        const array1 = data
-        
-        const array2 = route.params.selectedItems
-        
-        // 创建一个集合来存储array1中的id
-        const idsInArray1 = new Set(array1.map(item => item.id));
-        
-        // 过滤掉array2中在array1中已存在的id
-        const filteredArray2 = array2.filter(item => !idsInArray1.has(item.id));
-        
-        // 将不重复的元素拼接到array1上
-        const resultArray  = [...array1, ...filteredArray2];
-        setData(resultArray)
+    // 从关联申请页面回来
+    if (route.params && route.params.type == 'relateInstance') {
+      let selectedRelateInstance = route.params.selectedItems[0];
+      let relateInstanceId = selectedRelateInstance.id;
+      let processVars = selectedRelateInstance.processVars;
+      let title = processVars.itemTitle;
+      if (processVars.dateRangeJsonStr) {
+        let dateRangeJsonStr = JSON.parse(processVars.dateRangeJsonStr);
+        let typeDate = {
+          1: '上午',
+          2: '下午',
+        };
+        title =
+          title +
+          '[' +
+          dateRangeJsonStr.startTime +
+          typeDate[dateRangeJsonStr.startHalf] +
+          '至' +
+          dateRangeJsonStr.endTime +
+          typeDate[dateRangeJsonStr.endHalf] +
+          ']';
+        setForm({
+          relateInstanceId,
+          relateInstanceName: title,
+        });
       }
-
     }
   }, [route.params]);
 
   // 删除选中
-  const handleDelete = (item)=>{
-    setData(pre=>{
-      return [...pre.filter(itemC=>{
-        return item.id != itemC.id
-      })]
-    })
-  }
+  const handleDelete = item => {
+    setData(pre => {
+      return [
+        ...pre.filter(itemC => {
+          return item.id != itemC.id;
+        }),
+      ];
+    });
+  };
 
-
-  const ApprovalItem = ({item})=>{
-    const handleToDetail = ()=>{
+  const ApprovalItem = ({item}) => {
+    const handleToDetail = () => {
       navigation.navigate('ApplyInfo', {
         id: item.id,
         taskId: item.taskId,
         category: item.category,
-        title:item.itemTitle,
+        title: item.itemTitle,
         backPath: 'ApplyAdd',
-        pageType:'detail',
-      })
-    }
-    return (<TouchableOpacity style={stylesApprol.contain} onPress={()=>{handleToDetail()}}>
-      <Text numberOfLines={1} ellipsizeMode="tail" style={stylesApprol.title}>{item.itemTitle}</Text>
-      <Text style={{}}></Text>
-      <TouchableOpacity onPress={()=>{handleDelete(item)}}><Text
-              style={{
-                fontSize: 16,
-                paddingRight: 10,
-                paddingLeft: 15,
-                fontFamily: 'iconfont',
-              }}>
-              {'\ue678'}
-            </Text></TouchableOpacity>
-    </TouchableOpacity>)
-  }
+        pageType: 'detail',
+      });
+    };
+    return (
+      <TouchableOpacity
+        style={stylesApprol.contain}
+        onPress={() => {
+          handleToDetail();
+        }}>
+        <Text numberOfLines={1} ellipsizeMode="tail" style={stylesApprol.title}>
+          {item.itemTitle}
+        </Text>
+        <Text style={{}}></Text>
+        <TouchableOpacity
+          onPress={() => {
+            handleDelete(item);
+          }}>
+          <Text
+            style={{
+              fontSize: 16,
+              paddingRight: 10,
+              paddingLeft: 15,
+              fontFamily: 'iconfont',
+            }}>
+            {'\ue678'}
+          </Text>
+        </TouchableOpacity>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View>
@@ -123,26 +150,30 @@ const ApprovalFormComponent = ({
             onPress={() => {
               handleToSelect();
             }}>
-              {form.relateInstanceName?( <Text
-              style={{
-                padding: Platform.OS == 'ios' ? 15 : 10,
-                paddingLeft: 24,
-                flex: 1,
-                fontSize: 16,
-                color: '#101010',
-              }}>
-              {form.relateInstanceName}
-            </Text>): <Text
-              style={{
-                padding: Platform.OS == 'ios' ? 15 : 10,
-                paddingLeft: 24,
-                flex: 1,
-                fontSize: 16,
-                color: '#ccc',
-              }}>
-              请选择
-            </Text>}
-           
+            {form.relateInstanceName ? (
+              <Text
+                style={{
+                  padding: Platform.OS == 'ios' ? 15 : 10,
+                  paddingLeft: 24,
+                  flex: 1,
+                  fontSize: 16,
+                  color: '#101010',
+                }}>
+                {form.relateInstanceName}
+              </Text>
+            ) : (
+              <Text
+                style={{
+                  padding: Platform.OS == 'ios' ? 15 : 10,
+                  paddingLeft: 24,
+                  flex: 1,
+                  fontSize: 16,
+                  color: '#ccc',
+                }}>
+                请选择
+              </Text>
+            )}
+
             <Text
               style={{
                 fontSize: 16,
@@ -155,15 +186,13 @@ const ApprovalFormComponent = ({
           </TouchableOpacity>
         </View>
         {/* 选中的数据 */}
-          {data.length?(
-            <View style={{paddingHorizontal:20,paddingBottom:20}}>
-              {data.map(item=>{
-                return (
-                  <ApprovalItem item={item}></ApprovalItem>
-                )
-              })}
-            </View>
-          ):null}
+        {data.length ? (
+          <View style={{paddingHorizontal: 20, paddingBottom: 20}}>
+            {data.map(item => {
+              return <ApprovalItem item={item}></ApprovalItem>;
+            })}
+          </View>
+        ) : null}
         {/* 是否展示下划线 */}
         <SpliteLine style={styles.line}></SpliteLine>
       </View>
@@ -212,17 +241,17 @@ const styles = StyleSheet.create({
 });
 
 const stylesApprol = StyleSheet.create({
-  contain:{
-    display:'flex',
-    flexDirection:'row',
-    justifyContent:'space-between',
-    backgroundColor:'#f8f8f8',
-    marginTop:10,
-    height:40,
-    alignItems:'center',
-    paddingLeft:10
+  contain: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#f8f8f8',
+    marginTop: 10,
+    height: 40,
+    alignItems: 'center',
+    paddingLeft: 10,
   },
-  title:{
-    width:180,
-  }
-})
+  title: {
+    width: 180,
+  },
+});

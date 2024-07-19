@@ -10,7 +10,6 @@ import {View, TouchableOpacity, Text} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {apiPost} from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
-import ConsumptionDetails from '../ConsumptionDetails';
 
 export default FormUse = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState('add'); // add edit detail 也可自定义
@@ -56,33 +55,7 @@ export default FormUse = forwardRef((props, ref) => {
   }, []);
 
   useEffect(() => {
-    // 从关联申请页面回来
-    if (route.params && route.params.type == 'relateInstance') {
-      let selectedRelateInstance = route.params.selectedItems[0];
-      let relateInstanceId = selectedRelateInstance.id;
-      let processVars = selectedRelateInstance.processVars;
-      let title = processVars.itemTitle;
-      if (processVars.dateRangeJsonStr) {
-        let dateRangeJsonStr = JSON.parse(processVars.dateRangeJsonStr);
-        let typeDate = {
-          1: '上午',
-          2: '下午',
-        };
-        title =
-          title +
-          '[' +
-          dateRangeJsonStr.startTime +
-          typeDate[dateRangeJsonStr.startHalf] +
-          '至' +
-          dateRangeJsonStr.endTime +
-          typeDate[dateRangeJsonStr.endHalf] +
-          ']';
-      }
-
-      setTheFormData(pre => {
-        return {...pre, relateInstanceId, relateInstanceName: title};
-      });
-    }
+   
 
     // 从收款信息页面回来
     if (route.params && route.params.type == 'PaymentInformation') {
@@ -247,9 +220,12 @@ export default FormUse = forwardRef((props, ref) => {
           type={'ApprovalForm'}
           require={true}
           spliteLine={true}
-          // onChangeText={text => {
-          //   setTheFormData({...formData, ['title']: text});
-          // }}
+          onChangeText={text => {
+            setTheFormData(pre => {
+              return {...pre,relateInstanceId:text.relateInstanceId, relateInstanceName: text.relateInstanceName };
+            });
+          }}
+          
         />
         <FormSelectItem
           itemData={{}}
