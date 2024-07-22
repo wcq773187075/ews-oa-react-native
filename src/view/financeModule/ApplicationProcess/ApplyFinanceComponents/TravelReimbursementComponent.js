@@ -295,7 +295,7 @@ export default FormUse = forwardRef((props, ref) => {
 
         {/* 费用明细 */}
         <FormSelectItem
-          itemData={{}}
+          itemData={{pageState:'add'}}
           data={formData['consumptionDetailsInfo']}
           disabled={false}
           hasMultiple={false}

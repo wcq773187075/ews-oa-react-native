@@ -20,11 +20,15 @@ const CostDetailsComponent = ({
   disabled,
   filedName,
   label,
+  config,
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
 
   const [data, setData] = useState([]);
+  // 页面状态，新增/详情，如果是新增，则需要点击后进入编辑页面
+  const [pageState, setPageState] = useState(config.pageState);
+
 
   useEffect(() => {
     // 计算合计总额
@@ -47,7 +51,8 @@ const CostDetailsComponent = ({
           costAmount: '',
           costType: '',
           otherShow: [],
-          id: Math.random(),
+          id:costInfo.id || Math.random(),
+          formData:costInfo.formData
         };
         // 把相同样式展示的数据过滤出来
         let showData = costInfo.detailData.filter(item => {
@@ -95,8 +100,23 @@ const CostDetailsComponent = ({
   useEffect(() => {
     // 从费用明细页面回来
     if (route.params && route.params.type == 'ConsumptionDetails') {
+      let orginData = JSON.parse(JSON.stringify(consumptionDetailsInfo))
+      console.log('orginData',orginData);
+      // 找找是不是编辑
+      let editIndex; 
+      orginData.forEach((item,index)=>{
+        if(item.id == route.params.data.id ){
+          editIndex =index
+        }
+      })
+      if(editIndex || editIndex==0){
+        orginData[editIndex] = route.params.data
+      }else{
+        orginData.push(route.params.data)
+      }
+
       setConsumptionDetailsInfo(pre => {
-        return [...pre, route.params.data];
+        return [...orginData];
       });
     }
   }, [route.params]);
@@ -109,14 +129,29 @@ const CostDetailsComponent = ({
   // 删除选中
   const handleDelete = item => {
     // TODO，有数据了做上删除操作
-    setData(pre => {
+    // setData(pre => {
+    //   return [
+    //     ...pre.filter(itemC => {
+    //       return item.id != itemC.id;
+    //     }),
+    //   ];
+    // });
+
+
+    setConsumptionDetailsInfo(pre => {
       return [
         ...pre.filter(itemC => {
           return item.id != itemC.id;
         }),
       ];
-    });
+    })
+
+    // 编辑表单数据
+    console.log(JSON.stringify(item));
+    console.log(JSON.stringify(consumptionDetailsInfo));
   };
+
+
 
   return (
     <View>
@@ -202,13 +237,14 @@ const CostDetailsComponent = ({
           <View>
             {data.map((item, index) => {
               return (
-                <CostDetailsComponents
-                  data={item}
-                  key={index}
-                  onHandleDelete={value => {
-                    handleDelete(value);
-                  }}
-                />
+                  <CostDetailsComponents
+                    data={item}
+                    key={index}
+                    pageState={pageState}
+                    onHandleDelete={value => {
+                      handleDelete(value);
+                    }}
+                  />
               );
             })}
           </View>

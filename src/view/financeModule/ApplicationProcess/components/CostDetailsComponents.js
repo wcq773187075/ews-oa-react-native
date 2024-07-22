@@ -14,8 +14,24 @@ import {useRoute} from '@react-navigation/native';
 const CostDetailsComponents = ({
   data,
   onHandleDelete = () => {},
+  pageState,
 }) => {
 
+  const navigation = useNavigation();
+
+    // 点击进入编辑页面
+    const handleTouchNav = ()=>{
+      // 只有在新增页面查看的时候才去编辑页面
+      console.log('跳转的数据',JSON.stringify(data));
+      console.log('跳转的id',data.id);
+      if(pageState == 'add'){
+        navigation.navigate('ConsumptionDetails',{
+          formData:data.formData,
+          editId:data.id,
+          type:'edit'
+        })
+      }
+    }
   const TypeDetails = ({}) => {
     return (
       <View style={typeStyles.contain}>
@@ -39,7 +55,7 @@ const CostDetailsComponents = ({
             </Text>
           </View>
         </TouchableOpacity>
-        <View style={{flex: 1}}>
+        <TouchableOpacity style={{flex: 1}} onPress={()=>{handleTouchNav()}}>
           <View style={typeStyles.title}>
             <Text style={typeStyles.titleLeft}>{data.costType}</Text>
             <Text style={[typeStyles.titleRight, {fontWeight: 600}]}>
@@ -58,12 +74,12 @@ const CostDetailsComponents = ({
           {/* <Text style={typeStyles.contentText}>日期：2024-06-01 </Text> */}
           {/* <Text style={typeStyles.contentText}>公里数：100公里</Text>
           <Text style={typeStyles.contentText}>
-            消费事由：东营到宁津来回100公里燃油费
+            消费事由：东营到宁津来回100公里燃油费 
           </Text> */}
           <View style={typeStyles.invoice}>
             <Text style={{textAlign: 'center', color: '#888'}}>已有发票</Text>
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
     );
   };

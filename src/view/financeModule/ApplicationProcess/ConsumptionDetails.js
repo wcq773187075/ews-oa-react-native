@@ -17,6 +17,7 @@ export default function ConsumptionDetails({navigation, route}) {
     title: '',
   });
   const [pageState, setPageState] = useState('add'); //add edit
+  const [editId, setEditId] = useState(''); //编辑时的id在这里存
 
   const [relateMobileFormPath, setRelateMobileFormPath] = useState(null);
   const [consumptionTypeInfo, setConsumptionTypeInfo] = useState(null);//费用类型
@@ -29,6 +30,16 @@ export default function ConsumptionDetails({navigation, route}) {
       setRelateMobileFormPath('TravelAllowance');
       setConsumptionTypeInfo(route.params.data);
     }
+    // 从编辑页面回来
+    if (route.params.type == 'edit') {
+      setPageState('edit')
+      let editData = route.params.formData
+      setRelateMobileFormPath(editData.consumptionTypeInfo.relateMobileFormPath);
+      setConsumptionTypeInfo(editData.consumptionTypeInfo);
+      setEditId(route.params.editId)
+      console.log('数据id',route.params.editId);
+    }
+
   }, [route.params]);
   const DynamicCostTypeComponentLoaderRef =useRef(null)
   const intervalRef = useRef(null);
@@ -36,7 +47,11 @@ export default function ConsumptionDetails({navigation, route}) {
     // 等待动态组件加载完成后执行组件里的方法初始化
      intervalRef.current = setInterval(()=>{
       if(DynamicCostTypeComponentLoaderRef.current){
-        const isRight = DynamicCostTypeComponentLoaderRef.current.toInitData({name:1})
+        let params = {}
+        if(route.params.type == 'edit'){
+          params = route.params.formData
+        }
+        const isRight = DynamicCostTypeComponentLoaderRef.current.toInitData(params,pageState)
         if(isRight){
           clearInterval(intervalRef.current)
         }
@@ -64,6 +79,17 @@ export default function ConsumptionDetails({navigation, route}) {
         value:costTypeTitle,
         show:false,//另类展示，和别的展示不一样
       })
+
+      // 费用类型加上
+      params.formData.consumptionTypeInfo = consumptionTypeInfo
+      // 编辑的时候根据id回显
+      if(!editId){
+        params.id = Math.random()
+      }else{
+        params.id = editId
+
+      }
+      console.log('传回去的id',params.id);
 
       navigation.navigate('ApplyAddFinance',{
         type:'ConsumptionDetails',
