@@ -27,7 +27,7 @@ const CostDetailsComponent = ({
 
   const [data, setData] = useState([]);
   // 页面状态，新增/详情，如果是新增，则需要点击后进入编辑页面
-  const [pageState, setPageState] = useState(config.pageState);
+  const [pageState, setPageState] = useState(config.pageState);//add  detail
 
 
   useEffect(() => {
@@ -84,10 +84,10 @@ const CostDetailsComponent = ({
   const [consumptionDetailsInfo, setConsumptionDetailsInfo] = useState([]);
   // 处理数据
   useEffect(() => {
-    if (JSON.stringify(value) != JSON.stringify(consumptionDetailsInfo)) {
+  
+      // 双向绑定一个就可以终止，这里就不需要了
       handleShowData(consumptionDetailsInfo);
       onConfirm(consumptionDetailsInfo);
-    }
   }, [consumptionDetailsInfo]);
 
   //   双向绑定
@@ -155,19 +155,18 @@ const CostDetailsComponent = ({
 
   return (
     <View>
-      {/* <TouchableOpacity onPress={()=>{
-        console.log(JSON.stringify(value));
-        console.log(JSON.stringify(data));
+      <TouchableOpacity onPress={()=>{
+        console.log(JSON.stringify(pageState));
         }}>
         <Text>测试</Text>
-      </TouchableOpacity> */}
+      </TouchableOpacity>
       <View style={[styles.background]}>
         <View style={[styles.label]}>
           <View style={{marginRight: 30, flexDirection: 'row'}}>
             <Text style={styles.lableFont}>{label}</Text>
             <Text style={{color: 'red', width: 8}}>{'*'}</Text>
           </View>
-          <TouchableOpacity
+          {pageState=='add'?(<TouchableOpacity
             style={styles.picker}
             onPress={() => {
               handleToSelect();
@@ -193,7 +192,8 @@ const CostDetailsComponent = ({
               }}>
               添加消费
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity>):null}
+          
         </View>
         <SpliteLine
           style={styles.line}

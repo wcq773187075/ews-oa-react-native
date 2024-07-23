@@ -200,7 +200,7 @@ const FeeApplicationApproval = ({ route, navigation }) => {
         <TouchableOpacity onPress={() => {
             tabType = route.params.title;
             if (tabType == '待处理') {
-                navigation.navigate('ApplyInfo', {
+                navigation.navigate('ApplyInfoFinance', {
                     id: item.id,
                     taskId: item.taskId,
                     category: item.category,
@@ -210,7 +210,7 @@ const FeeApplicationApproval = ({ route, navigation }) => {
                 })
             } 
             else {
-                navigation.navigate('ApplyInfo', {
+                navigation.navigate('ApplyInfoFinance', {
                     id: item.id,
                     taskId: item.taskId,
                     category: item.category,

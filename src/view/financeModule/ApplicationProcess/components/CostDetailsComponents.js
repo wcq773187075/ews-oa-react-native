@@ -22,8 +22,6 @@ const CostDetailsComponents = ({
     // 点击进入编辑页面
     const handleTouchNav = ()=>{
       // 只有在新增页面查看的时候才去编辑页面
-      console.log('跳转的数据',JSON.stringify(data));
-      console.log('跳转的id',data.id);
       if(pageState == 'add'){
         navigation.navigate('ConsumptionDetails',{
           formData:data.formData,
@@ -87,7 +85,7 @@ const CostDetailsComponents = ({
   return (
     <View style={styles.background}>
       <View style={styles.contain}>
-        <TouchableOpacity
+        {pageState=='add'?( <TouchableOpacity
           style={{width: 20, paddingTop: 3, marginTop: 8}}
           onPress={() => {onHandleDelete(data)}}>
           <Text
@@ -97,7 +95,8 @@ const CostDetailsComponents = ({
             }}>
             {'\ue66a'}
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity>):null}
+       
         <View style={{flex: 1, marginBottom: 10}}>
           <TypeDetails></TypeDetails>
         </View>

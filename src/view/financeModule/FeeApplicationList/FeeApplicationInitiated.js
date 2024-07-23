@@ -162,7 +162,7 @@ const FeeApplicationInitiated = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('ApplyInfo', {
+      navigation.navigate('ApplyInfoFinance', {
         id: item.id,
         taskId: item.taskId,
         category: item.category,

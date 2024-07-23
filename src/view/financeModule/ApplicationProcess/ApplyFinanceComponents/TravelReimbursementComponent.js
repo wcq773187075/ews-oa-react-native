@@ -10,6 +10,8 @@ import {View, TouchableOpacity, Text} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {apiPost} from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
+import DetailItem from '../../../component/formDesigner/components/DetailItem';
+import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
 
 export default FormUse = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState('add'); // add edit detail 也可自定义
@@ -19,8 +21,8 @@ export default FormUse = forwardRef((props, ref) => {
     relateInstanceName: '', //关联出差申请回显
     companyName: '', //公司名称
     companyId: '', //公司名称
-    reimburseUserIds:[],//报销人
-    reimburseUserTitles:[],//报销人名称
+    reimburseUserIds: [], //报销人
+    reimburseUserTitles: [], //报销人名称
     receiveAccountId: '', //收款信息
     receiveAccountTitle: '', //收款信息名称回显
     remark: '', //描述
@@ -30,6 +32,16 @@ export default FormUse = forwardRef((props, ref) => {
   const [companyList, setCompanyList] = useState([]);
   const route = useRoute();
 
+  // 拿到文件的Url
+  const getFileUrl = filesStr => {
+    let files = [];
+    try {
+      files = Array.from(JSON.parse(filesStr));
+    } catch (error) {
+      files = [];
+    }
+    return files;
+  };
   // 初始化公司名称
   const getCompanyList = async () => {
     const res = await apiPost('oa/invoice/list', {
@@ -54,7 +66,6 @@ export default FormUse = forwardRef((props, ref) => {
     getCompanyList();
   }, []);
 
-
   /**
    * 表单校验
    */
@@ -77,9 +88,9 @@ export default FormUse = forwardRef((props, ref) => {
       Toast.error('请输入申请标题');
       return false;
     }
-    
+
     // 收款信息
-    if (!formData.reimburseUserIds || formData.reimburseUserIds.length==0) {
+    if (!formData.reimburseUserIds || formData.reimburseUserIds.length == 0) {
       Toast.error('请选择报销人');
       return false;
     }
@@ -90,11 +101,13 @@ export default FormUse = forwardRef((props, ref) => {
     }
 
     // 费用明细
-    if (!formData.consumptionDetailsInfo || formData.consumptionDetailsInfo.length==0) {
+    if (
+      !formData.consumptionDetailsInfo ||
+      formData.consumptionDetailsInfo.length == 0
+    ) {
       Toast.error('请添加费用明细');
       return false;
     }
-
 
     return pass;
   };
@@ -133,10 +146,12 @@ export default FormUse = forwardRef((props, ref) => {
    * @param pageType 页面状态
    */
   const initData = (formData, pageType = 'add') => {
-    console.log('动态组件接到数据', formData);
+    console.log('动态组件接到数据', JSON.stringify(formData));
     console.log('动态组件接到数据', pageType);
     setPageType(pageType);
-    // setInfoData(formData);
+    setTheFormData(formData);
+
+    console.log(pageType);
   };
 
   // 暴露的方法
@@ -146,9 +161,54 @@ export default FormUse = forwardRef((props, ref) => {
     initData,
   }));
 
+  if (pageType == 'detail') {
+    return (
+      <View
+        style={{
+          paddingVertical: 10,
+          paddingHorizontal: 15,
+          backgroundColor: 'white',
+        }}>
+          <TouchableOpacity onPress={()=>{
+            console.log(formData);
+            console.log(JSON.stringify(formData.consumptionDetailsInfo));
+          }}><Text>测试</Text></TouchableOpacity>
+        <DetailItem title="公司名称" detail={formData.companyName}></DetailItem>
+        <DetailItem
+          title="关联申请"
+          detail={formData.relateInstanceName}></DetailItem>
+        <DetailItem title="申请标题" detail={formData.title}></DetailItem>
+        <DetailItem
+          title="报销人"
+          detail={formData.reimburseUserTitles.join(',')}></DetailItem>
+        <DetailItem
+          title="收款信息"
+          detail={formData.receiveAccountTitle}></DetailItem>
+        <DetailItem title="描述" detail={formData.remark}></DetailItem>
+        <UploadFileView
+          type="detail"
+          detailTitle={'说明附件'}
+          data={getFileUrl(formData.files)}></UploadFileView>
+          {/* 费用明细 */}
+        <FormSelectItem
+          itemData={{pageState:'detail'}}
+          data={formData.consumptionDetailsInfo}
+          disabled={false}
+          hasMultiple={false}
+          items={[]}
+          label={'费用明细'}
+          placeholder={'请输入'}
+          rightLabel={''}
+          type={'CostDetails'}
+          require={true}
+          spliteLine={true}
+        />
+      </View>
+    );
+  }
+
   return (
     <View>
-      <TouchableOpacity onPress={()=>{console.log(JSON.stringify(formData));}}><Text>测试</Text></TouchableOpacity>
       <View>
         <FormSelectItem
           itemData={{}}
@@ -163,17 +223,17 @@ export default FormUse = forwardRef((props, ref) => {
           require={true}
           spliteLine={true}
           onChangeText={text => {
-            console.log('公司数据',text);
-            setTheFormData(pre=>{
-              return {...pre, ['companyId']: text}
+            console.log('公司数据', text);
+            setTheFormData(pre => {
+              return {...pre, ['companyId']: text};
             });
             // 再把公司名称的中文名存起来，详情的时候就不用查了
             let company = companyList.find(item => {
               return item.value == text;
             });
             if (company) {
-              setTheFormData(pre=>{
-                return {...pre, ['companyName']: company.name}
+              setTheFormData(pre => {
+                return {...pre, ['companyName']: company.name};
               });
             }
           }}
@@ -195,10 +255,13 @@ export default FormUse = forwardRef((props, ref) => {
           spliteLine={true}
           onChangeText={text => {
             setTheFormData(pre => {
-              return {...pre,relateInstanceId:text.relateInstanceId, relateInstanceName: text.relateInstanceName };
+              return {
+                ...pre,
+                relateInstanceId: text.relateInstanceId,
+                relateInstanceName: text.relateInstanceName,
+              };
             });
           }}
-          
         />
         <FormSelectItem
           itemData={{}}
@@ -219,8 +282,8 @@ export default FormUse = forwardRef((props, ref) => {
         <FormSelectItem
           itemData={{}}
           data={{
-            reimburseUserIds:formData['reimburseUserIds'],
-            reimburseUserTitles:formData['reimburseUserTitles'],
+            reimburseUserIds: formData['reimburseUserIds'],
+            reimburseUserTitles: formData['reimburseUserTitles'],
           }}
           disabled={false}
           hasMultiple={false}
@@ -232,8 +295,12 @@ export default FormUse = forwardRef((props, ref) => {
           require={true}
           spliteLine={true}
           onChangeText={text => {
-            setTheFormData(pre=>{
-              return {...pre, reimburseUserIds:text.reimburseUserIds,reimburseUserTitles:text.reimburseUserTitles}
+            setTheFormData(pre => {
+              return {
+                ...pre,
+                reimburseUserIds: text.reimburseUserIds,
+                reimburseUserTitles: text.reimburseUserTitles,
+              };
             });
           }}
         />
@@ -253,8 +320,12 @@ export default FormUse = forwardRef((props, ref) => {
           require={true}
           spliteLine={true}
           onChangeText={text => {
-            setTheFormData(pre=>{
-              return {...pre, receiveAccountId:text.receiveAccountId,receiveAccountTitle:text.receiveAccountTitle}
+            setTheFormData(pre => {
+              return {
+                ...pre,
+                receiveAccountId: text.receiveAccountId,
+                receiveAccountTitle: text.receiveAccountTitle,
+              };
             });
           }}
         />
@@ -295,7 +366,7 @@ export default FormUse = forwardRef((props, ref) => {
 
         {/* 费用明细 */}
         <FormSelectItem
-          itemData={{pageState:'add'}}
+          itemData={{pageState: 'add'}}
           data={formData['consumptionDetailsInfo']}
           disabled={false}
           hasMultiple={false}
@@ -307,8 +378,8 @@ export default FormUse = forwardRef((props, ref) => {
           require={true}
           spliteLine={true}
           onChangeText={text => {
-            setTheFormData(pre=>{
-              return {...pre, ['consumptionDetailsInfo']: text}
+            setTheFormData(pre => {
+              return {...pre, ['consumptionDetailsInfo']: text};
             });
           }}
         />
