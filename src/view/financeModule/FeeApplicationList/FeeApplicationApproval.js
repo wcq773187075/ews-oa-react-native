@@ -8,6 +8,7 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../../request/a
 import { apiPost ,apiGet} from '../../../request/http';
 import MyListView from '../../component/MyListView';
 import { AuditAttendanceSearchContext } from './AuditFeeApplication';
+import Toast from 'react-native-toast-hybrid';
 
 
 const FeeApplicationApproval = ({ route, navigation }) => {
@@ -83,19 +84,37 @@ const FeeApplicationApproval = ({ route, navigation }) => {
     let tabType = ''
     const [example, setExample] = useState({
         instanceStatus: '',//审批状态
-        category: 'qjsq',//事项类型
+        category: '',//事项类型
         urgencyDegree: '',//紧急程度
     })
+
+    // 动态请求财务的字典
+    const getCWDicts = async()=>{
+        const res = await apiGet('flow/group/findCategoryByGroupCode/cw')
+        if(res.data.success){
+            let queryResult = res.data.data.map(item=>{return item.groupCode}).join(',')
+            // setQuery(pre=>{
+            //     pre[0].value == queryResult
+            //     return pre
+            // })
+        }else{
+            Toast.error(res.data.msg)
+        }
+    }
+    useEffect(()=>{
+        getCWDicts()
+    },[])
 
     const [query, setQuery] = useState([{
         fieldName: 'category',
         operator: 'IN',
-        value: 'qjsq,xjsq,bksq,jbsq,ccsq,wcsq'
+        value: 'chailv'
     }, {
         fieldName: 'itemTitle',
         value: '',
         operator: 'LIKE'
     }])
+  
     const [param, setParam] = useState({
         page: 1,
         size: 10,
@@ -136,10 +155,8 @@ const FeeApplicationApproval = ({ route, navigation }) => {
 
     const getDict = async () => {
         const dicts = await getDictValueList(["flowType", "urgencyDegree", "flowStatus"])
-         const list=['qjsq','xjsq','bksq','jbsq','ccsq','wcsq','zpxq']
     
-        // console.log('字典查询',dicts)
-        const filterType = await apiGet('flow/group/findCategoryByGroupCode/kq')
+        const filterType = await apiGet('flow/group/findCategoryByGroupCode/cw')
             if(filterType.data.success){
                 dicts['clockInType'] = filterType.data.data.map(item=>{
                   return {
@@ -148,7 +165,6 @@ const FeeApplicationApproval = ({ route, navigation }) => {
                     id:item.id
                   }
                 })
-            //    dicts['clockInType']=clockInType.filter(e=>list.some(l=>l==e.value));
     
             }
     
@@ -172,27 +188,12 @@ const FeeApplicationApproval = ({ route, navigation }) => {
             }
             getDict();
             reloadData()
-            // setParam({
-            //     page: page,
-            //     size: 10,
-            //     query: query,
-            //     sorters: [
-            //         {
-            //             property: 'urgencyDegree',
-            //             direction: 'DESC'
-            //         }
-            //     ],
-            //     example: example
-            // })
-            // 返回一个清理函数，这里不需要所以返回空函数
             return () => { };
         }, [])
     )
     
     const reloadData = () => {
-        console.log(paramsRef.current)
         setParam({ ...paramsRef.current, example: { ...paramsRef.current.example, id: null }, })
-        console.log("useFocusEffect")
     }
 
     const renderItem = ({ item }) => (
@@ -242,14 +243,14 @@ const FeeApplicationApproval = ({ route, navigation }) => {
                     setParam(params)
                     paramsRef.current=params;
                 }}></PickerItem>
-                <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
+                {/* <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
                     let newExample = { ...example }
                     newExample.urgencyDegree = text
                     // setParam({ ...param, example: newExample })
                     let params = { ...param, example: newExample }
                     setParam(params)
                     paramsRef.current=params;
-                }}></PickerItem>
+                }}></PickerItem> */}
             </View>
 
             {requestUrl != '' && <MyListView
@@ -340,12 +341,12 @@ const styles = StyleSheet.create({
     },
     pickers: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        justifyContent: 'space-around',
         alignItems: 'center',
         backgroundColor: 'white',
         marginBottom: 5,
-        marginTop: 5,
-    },
+        marginTop: 5
+        },
     word: {
         fontSize: 14,
         color: '#7B7B7B'

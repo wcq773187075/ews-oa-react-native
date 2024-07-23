@@ -91,7 +91,7 @@ const FeeApplicationInitiated = ({ route, navigation }) => {
   }, {
       fieldName: 'category',
       operator: 'IN',
-      value: 'qjsq,xjsq,bksq,jbsq,ccsq,wcsq'
+      value: 'chailv'
   }])
 
 
@@ -138,7 +138,7 @@ const FeeApplicationInitiated = ({ route, navigation }) => {
      const list=['qjsq','xjsq','bksq','jbsq','ccsq','wcsq','zpxq']
 
     // console.log('字典查询',dicts)
-    const filterType = await apiGet('flow/group/findCategoryByGroupCode/kq')
+    const filterType = await apiGet('flow/group/findCategoryByGroupCode/cw')
         if(filterType.data.success){
           dicts['clockInType'] = filterType.data.data.map(item=>{
               return {
@@ -204,14 +204,14 @@ const FeeApplicationInitiated = ({ route, navigation }) => {
           setParam(params)
           paramsRef.current=params;
         }}></PickerItem>
-        <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
+        {/* <PickerItem list={dictWithLabel(dictList['urgencyDegree'])} label='紧急程度' placeholder='紧急程度' onChangeText={text => {
           // updateQuery(text);
           let newQuery = [...query]
           newQuery[0].value = text
           let params = { ...param, query: newQuery }
           setParam(params)
           paramsRef.current=params;
-        }}></PickerItem>
+        }}></PickerItem> */}
       </View>
 
       <MyListView
@@ -318,11 +318,12 @@ const styles = StyleSheet.create({
   },
   pickers: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     alignItems: 'center',
     backgroundColor: 'white',
-    marginBottom: 5
-  },
+    marginBottom: 5,
+    marginTop: 5
+    },
   word: {
     fontSize: 14,
     color: '#7B7B7B'
