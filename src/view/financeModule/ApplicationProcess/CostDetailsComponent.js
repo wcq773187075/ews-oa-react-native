@@ -155,11 +155,6 @@ const CostDetailsComponent = ({
 
   return (
     <View>
-      <TouchableOpacity onPress={()=>{
-        console.log(JSON.stringify(pageState));
-        }}>
-        <Text>测试</Text>
-      </TouchableOpacity>
       <View style={[styles.background]}>
         <View style={[styles.label]}>
           <View style={{marginRight: 30, flexDirection: 'row'}}>

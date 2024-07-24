@@ -165,14 +165,10 @@ export default FormUse = forwardRef((props, ref) => {
     return (
       <View
         style={{
-          paddingVertical: 10,
-          paddingHorizontal: 15,
-          backgroundColor: 'white',
+          
+          
         }}>
-          <TouchableOpacity onPress={()=>{
-            console.log(formData);
-            console.log(JSON.stringify(formData.consumptionDetailsInfo));
-          }}><Text>测试</Text></TouchableOpacity>
+         <View style={{backgroundColor: 'white',paddingHorizontal: 15,}}>
         <DetailItem title="公司名称" detail={formData.companyName}></DetailItem>
         <DetailItem
           title="关联申请"
@@ -189,7 +185,9 @@ export default FormUse = forwardRef((props, ref) => {
           type="detail"
           detailTitle={'说明附件'}
           data={getFileUrl(formData.files)}></UploadFileView>
+</View>
           {/* 费用明细 */}
+          <View style={{height:10,backgroundColor:'#f1f1f1'}}></View>
         <FormSelectItem
           itemData={{pageState:'detail'}}
           data={formData.consumptionDetailsInfo}
