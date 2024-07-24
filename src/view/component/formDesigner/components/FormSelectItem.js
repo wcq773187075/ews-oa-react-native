@@ -100,6 +100,7 @@ const FormUseItem = ({
   if (type == 'CostType') {
     return (
       <CostTypeComponent
+        disabled={disabled}
         label={label}
         config={itemData}
         value={data}
@@ -113,6 +114,7 @@ const FormUseItem = ({
    if (type == 'CitySelect') {
     return (
       <CitySelectComponent
+        disabled={disabled}
         label={label}
         config={itemData}
         value={data}
@@ -127,6 +129,7 @@ const FormUseItem = ({
     return (
       <AddInvoiceComponent
         label={label}
+        disabled={disabled}
         config={itemData}
         value={data || []}
         onConfirm={val => {
@@ -368,6 +371,7 @@ const FormUseItem = ({
               <MyDatePicker
                 maximumDate={maximumDate} // 设置最大日期为今天
                 placeholder={placeholder || '请选择'}
+                disabled={disabled}
                 value={data}
                 showRightIcon={true}
                 mode={getDatePickerFormat().mode}

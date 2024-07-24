@@ -21,10 +21,8 @@ const SelectPersonComponet = ({
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
-  const [form, setForm] = useState({
-    reimburseUserIds: [],
-    reimburseUserTitles: [],
-  });
+  const [form, setForm] = useState({reimburseUserIds: [],
+    reimburseUserTitles: []});
 
 
   useEffect(()=>{
@@ -32,6 +30,13 @@ const SelectPersonComponet = ({
       onConfirm(form)
     }
   },[form])
+
+  
+  useEffect(()=>{
+    if(JSON.stringify(value) != JSON.stringify(form)){
+      setForm(value)
+    }
+  },[value])
 
   const handleSelectPerson = () => {
     navigation.navigate('SelectPersonnelCommon', {
@@ -53,11 +58,8 @@ const SelectPersonComponet = ({
         reimburseUserTitles.push(item.title);
       });
 
-      setForm({
-        ...form,
-        reimburseUserIds,
-        reimburseUserTitles,
-      });
+      setForm({ reimburseUserIds,
+        reimburseUserTitles});
     }
   };
 
@@ -91,7 +93,7 @@ const SelectPersonComponet = ({
           paddingVertical: 12,
           paddingLeft: 15,
         }}>
-        {form.reimburseUserTitles.length ? (
+        {form.reimburseUserTitles && form.reimburseUserTitles.length ? (
           <Text style={{color: '#101010', flex: 1, fontSize: 16}}>
             {form.reimburseUserTitles[0]}
           </Text>

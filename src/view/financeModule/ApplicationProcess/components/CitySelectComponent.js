@@ -47,6 +47,9 @@ useEffect(()=>{
   }, [value]);
 
   const handleToSelect = () => {
+    if(disabled == true){
+      return
+    }
     navigation.navigate('SelectCity', {
       pageNavTo:'ConsumptionDetails'
     });

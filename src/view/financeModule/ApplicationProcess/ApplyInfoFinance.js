@@ -147,7 +147,7 @@ export default function ApplyInfoFinance({navigation, route}) {
         break;
       case 'revoke':
         //撤销显示规则：showBtns必须有撤销且状态必须是待审批（审批中）或待提交且发起人必须是当前登录用户
-        const revokeStatus = ['0', '1'];
+        const revokeStatus = ['0', '1', '7'];
         visible =
           showBtns.includes(type) &&
           revokeStatus.includes(detail.instanceStatus) &&
@@ -678,7 +678,7 @@ export default function ApplyInfoFinance({navigation, route}) {
     const {id, category} = detail;
     const {itemTitleVisible, backPath, pageTitle} = processDetail.processVars;
     // 打开发起申请页面
-    navigation.navigate('ApplyAdd', {
+    navigation.navigate('ApplyAddFinance', {
       id: id,
       category: category,
       title: pageTitle,

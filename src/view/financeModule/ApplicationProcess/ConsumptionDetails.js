@@ -13,9 +13,7 @@ import FormSelectItem from '../../component/formDesigner/components/FormSelectIt
 import DynamicCostTypeComponentLoader from '../ApplicationProcess/costTypeComponents/index'
 
 export default function ConsumptionDetails({navigation, route}) {
-  const [formData, setTheFormData] = useState({
-    title: '',
-  });
+  const [formData, setTheFormData] = useState({});
   const [pageState, setPageState] = useState('add'); //add edit
   const [editId, setEditId] = useState(''); //编辑时的id在这里存
 
@@ -37,7 +35,14 @@ export default function ConsumptionDetails({navigation, route}) {
       setRelateMobileFormPath(editData.consumptionTypeInfo.relateMobileFormPath);
       setConsumptionTypeInfo(editData.consumptionTypeInfo);
       setEditId(route.params.editId)
-      console.log('数据id',route.params.editId);
+    }
+
+    if(route.params.type == 'detail'){
+      setPageState('detail')
+      let editData = route.params.formData
+      setRelateMobileFormPath(editData.consumptionTypeInfo.relateMobileFormPath);
+      setConsumptionTypeInfo(editData.consumptionTypeInfo);
+      setEditId(route.params.editId)
     }
 
   }, [route.params]);
@@ -48,9 +53,10 @@ export default function ConsumptionDetails({navigation, route}) {
      intervalRef.current = setInterval(()=>{
       if(DynamicCostTypeComponentLoaderRef.current){
         let params = {}
-        if(route.params.type == 'edit'){
+        if(pageState == 'edit' || pageState == 'detail'){
           params = route.params.formData
         }
+        console.log('params',params);
         const isRight = DynamicCostTypeComponentLoaderRef.current.toInitData(params,pageState)
         if(isRight){
           clearInterval(intervalRef.current)
@@ -102,17 +108,17 @@ export default function ConsumptionDetails({navigation, route}) {
   return (
     <View style={{flex: 1}}>
       <ScrollView style={styles.contentBody}>
-      <TouchableOpacity onPress={()=>{
+      {/* <TouchableOpacity onPress={()=>{
         console.log(JSON.stringify(consumptionTypeInfo));
       }}>
             <Text>测试</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         <View>
           {/* 费用类型共用的 */}
           <FormSelectItem
             itemData={{}}
             data={consumptionTypeInfo}
-            disabled={false}
+            disabled={pageState=='detail'?true:false}
             hasMultiple={false}
             items={[]}
             label={'费用类型'}
@@ -135,16 +141,22 @@ export default function ConsumptionDetails({navigation, route}) {
       </ScrollView>
       {/* 提交按钮 */}
       <SafeAreaView style={{backgroundColor: 'white'}} edges={['bottom']}>
-        {pageState == 'add' ? (
-          <View style={styleSubmitButton.container}>
-            <TouchableOpacity
-              style={styleSubmitButton.button}
-              onPress={() => {handleSubmit()}}>
-              <Text style={styleSubmitButton.buttonText}>保存</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={styleSubmitButton.containerEdit}>
+        {
+          <View>
+            {
+              pageState == 'add' && (
+                <View style={styleSubmitButton.container}>
+                  <TouchableOpacity
+                    style={styleSubmitButton.button}
+                    onPress={() => {handleSubmit()}}>
+                    <Text style={styleSubmitButton.buttonText}>保存</Text>
+                  </TouchableOpacity>
+                </View>
+              )
+            }
+            {
+              pageState == 'edit' && (
+                <View style={styleSubmitButton.containerEdit}>
             <TouchableOpacity
               style={styleSubmitButton.cancelButton}
               onPress={() => {}}>
@@ -156,7 +168,10 @@ export default function ConsumptionDetails({navigation, route}) {
               <Text style={styleSubmitButton.saveButtonText}>保存</Text>
             </TouchableOpacity>
           </View>
-        )}
+              )
+            }
+          </View>
+        }
         {/* 新增的样式 */}
 
         {/* 编辑时的样式 */}

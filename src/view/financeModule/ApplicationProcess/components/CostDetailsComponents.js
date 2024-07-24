@@ -28,6 +28,12 @@ const CostDetailsComponents = ({
           editId:data.id,
           type:'edit'
         })
+      }else {
+        navigation.navigate('ConsumptionDetails',{
+          formData:data.formData,
+          editId:data.id,
+          type:'detail',
+        })
       }
     }
   const TypeDetails = ({}) => {

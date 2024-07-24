@@ -65,6 +65,8 @@ const UploadFileView = ({
     } else {
       setFormDatas(data);
     }
+    console.log('data',data);
+
   }, [data]);
   // 选择文件
   const pickDocument = async setIsPickerVisible => {

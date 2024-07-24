@@ -37,6 +37,9 @@ const CostDetailsComponent = ({
   }, [value]);
 
   const handleToSelect = () => {
+    if(disabled == true){
+      return
+    }
     navigation.replace('CostType', {});
   };
 

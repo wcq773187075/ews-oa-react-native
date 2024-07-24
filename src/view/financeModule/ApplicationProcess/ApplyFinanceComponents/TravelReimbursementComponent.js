@@ -34,13 +34,17 @@ export default FormUse = forwardRef((props, ref) => {
 
   // 拿到文件的Url
   const getFileUrl = filesStr => {
-    let files = [];
-    try {
-      files = Array.from(JSON.parse(filesStr));
-    } catch (error) {
-      files = [];
-    }
-    return files;
+    // if(typeof filesStr == 'string'){
+    //   return []
+    // }
+    // let files = [];
+    // try {
+    //   files = Array.from(JSON.parse(filesStr));
+    // } catch (error) {
+    //   console.log(error);
+    //   files = [];
+    // }
+    return JSON.parse(JSON.stringify(filesStr));
   };
   // 初始化公司名称
   const getCompanyList = async () => {
@@ -163,33 +167,31 @@ export default FormUse = forwardRef((props, ref) => {
 
   if (pageType == 'detail') {
     return (
-      <View
-        style={{
-          
-          
-        }}>
-         <View style={{backgroundColor: 'white',paddingHorizontal: 15,}}>
-        <DetailItem title="公司名称" detail={formData.companyName}></DetailItem>
-        <DetailItem
-          title="关联申请"
-          detail={formData.relateInstanceName}></DetailItem>
-        <DetailItem title="申请标题" detail={formData.title}></DetailItem>
-        <DetailItem
-          title="报销人"
-          detail={formData.reimburseUserTitles.join(',')}></DetailItem>
-        <DetailItem
-          title="收款信息"
-          detail={formData.receiveAccountTitle}></DetailItem>
-        <DetailItem title="描述" detail={formData.remark}></DetailItem>
-        <UploadFileView
-          type="detail"
-          detailTitle={'说明附件'}
-          data={getFileUrl(formData.files)}></UploadFileView>
-</View>
-          {/* 费用明细 */}
-          <View style={{height:10,backgroundColor:'#f1f1f1'}}></View>
+      <View style={{}}>
+        <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
+          <DetailItem
+            title="公司名称"
+            detail={formData.companyName}></DetailItem>
+          <DetailItem
+            title="关联申请"
+            detail={formData.relateInstanceName}></DetailItem>
+          <DetailItem title="申请标题" detail={formData.title}></DetailItem>
+          <DetailItem
+            title="报销人"
+            detail={formData.reimburseUserTitles.join(',')}></DetailItem>
+          <DetailItem
+            title="收款信息"
+            detail={formData.receiveAccountTitle}></DetailItem>
+          <DetailItem title="描述" detail={formData.remark}></DetailItem>
+          <UploadFileView
+            type="detail"
+            detailTitle={'说明附件'}
+            data={getFileUrl(formData.files)}></UploadFileView>
+        </View>
+        {/* 费用明细 */}
+        <View style={{height: 10, backgroundColor: '#f1f1f1'}}></View>
         <FormSelectItem
-          itemData={{pageState:'detail'}}
+          itemData={{pageState: 'detail'}}
           data={formData.consumptionDetailsInfo}
           disabled={false}
           hasMultiple={false}
@@ -203,8 +205,7 @@ export default FormUse = forwardRef((props, ref) => {
         />
       </View>
     );
-  }
-  else if(pageType == 'add'){
+  } else if (pageType == 'add') {
     return (
       <View>
         <View>
@@ -361,7 +362,7 @@ export default FormUse = forwardRef((props, ref) => {
               }}
             />
           </View>
-  
+
           {/* 费用明细 */}
           <FormSelectItem
             itemData={{pageState: 'add'}}
@@ -385,6 +386,4 @@ export default FormUse = forwardRef((props, ref) => {
       </View>
     );
   }
-
-  
 });

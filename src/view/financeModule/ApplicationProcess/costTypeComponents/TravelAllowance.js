@@ -24,6 +24,7 @@ import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import {getFormatChinese} from '../../../../utils';
 import {format} from 'date-fns';
 import {useRoute} from '@react-navigation/native';
+import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
 
 export default LeaveApplication = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState('add'); // add edit detail 也可自定义
@@ -41,6 +42,28 @@ export default LeaveApplication = forwardRef((props, ref) => {
     leaveType: undefined, //请假类型
     reason: '', //请假事由
   });
+
+  const getFileUrl = filesStr => {
+    console.log(JSON.stringify(formValue));
+    let files = [];
+    try {
+      files = Array.from(JSON.parse(filesStr));
+    } catch (error) {
+      console.log(error);
+      files = [];
+    }
+    console.log('filesStr', filesStr);
+    return files;
+  };
+
+  const getCityName = consumptionTypeInfo => {
+    let title = '';
+    if(consumptionTypeInfo){
+      title = consumptionTypeInfo.parentPathName.join('/');
+      title = title + '/' + consumptionTypeInfo.title;
+    }
+    return title;
+  };
 
   /**
    * 表单校验
@@ -131,9 +154,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
   /**
    * 回显编辑数据
    */
-  const initEditData = (editData) =>{
-    setFormValue(editData)
-  }
+  const initEditData = editData => {
+    setFormValue(editData);
+  };
 
   /**
    * 该方法是必须暴露出来，外部组件可以调取该方法获取表单数据
@@ -158,11 +181,11 @@ export default LeaveApplication = forwardRef((props, ref) => {
    * @param pageType 页面状态
    */
   const initData = (formData, pageType = 'add') => {
+    setPageType(pageType);
     if (pageType == 'add') {
-      setPageType(pageType);
       setInfoData(formData);
-    } else if (pageType == 'edit') {
-      initEditData(formData)
+    } else if (pageType == 'edit' || pageType == 'detail') {
+      initEditData(formData);
     }
   };
 
@@ -218,53 +241,34 @@ export default LeaveApplication = forwardRef((props, ref) => {
     returnData,
     initData,
   }));
+
   if (pageType == 'detail') {
     return (
-      <ScrollView
-        style={{
-          paddingVertical: 10,
-          paddingHorizontal: 15,
-          backgroundColor: 'white',
-        }}>
-        <DetailItem title="事项编号" detail={infoData.itemNo}></DetailItem>
-        <DetailItem
-          title="提交时间"
-          detail={
-            infoData.createTime
-              ? format(infoData.createTime, 'yyyy-MM-dd HH:mm')
-              : infoData.createTime
-          }></DetailItem>
-        <DetailItem
-          title="紧急程度"
-          detail={getDictLabel(
-            infoData.urgencyDegree,
-            DictOptions.urgencyDegreeDict,
-            'name',
-          )}></DetailItem>
-        <DetailItem
-          title="请假类型"
-          detail={getDictLabel(
-            infoData.leaveType,
-            DictOptions.leaveTypeOptions,
-            'name',
-          )}></DetailItem>
-        <DetailItem
-          title="开始时间"
-          detail={getFormatChinese(
-            'startTime',
-            infoData.startTime,
-          )}></DetailItem>
-        <DetailItem
-          title="结束时间"
-          detail={getFormatChinese('endTime', infoData.endTime)}></DetailItem>
-        <DetailItem
-          title="请假时长"
-          detail={infoData.duration + '天'}></DetailItem>
-        <DetailItem title="请假事由" detail={infoData.reason}></DetailItem>
-      </ScrollView>
+      <View>
+        <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
+          <DetailItem
+            title="消费城市"
+            detail={getCityName(formValue.costCity)}></DetailItem>
+          <DetailItem
+            title="开始日期"
+            detail={formValue.startDate}></DetailItem>
+          <DetailItem title="结束日期" detail={formValue.endDate}></DetailItem>
+          <DetailItem title="金额" detail={formValue.amount}></DetailItem>
+          <DetailItem title="消费事由" detail={formValue.reason}></DetailItem>
+          <UploadFileView
+            type="detail"
+            detailTitle={'发票'}
+            data={getFileUrl(formValue.files)}></UploadFileView>
+          <UploadFileView
+            type="detail"
+            detailTitle={'说明附件'}
+            data={getFileUrl(formValue.files)}></UploadFileView>
+        </View>
+      </View>
     );
   }
-  if (pageType == 'add') {
+
+  if (pageType.includes(['add', 'edit']) != -1) {
     return (
       <ScrollView style={(flex = 1)}>
         {/* <TouchableOpacity onPress={()=>{
@@ -277,7 +281,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
           <FormSelectItem
             itemData={{}}
             data={formValue['costCity']}
-            disabled={false}
+            disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
             label={'消费城市'}
@@ -294,7 +298,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
           <FormSelectItem
             itemData={{}}
             data={formValue['startDate']}
-            disabled={false}
+            disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
             label={'开始日期'}
@@ -311,7 +315,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
           <FormSelectItem
             itemData={{}}
             data={formValue['endDate']}
-            disabled={false}
+            disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
             label={'结束日期'}
@@ -327,7 +331,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
           <FormSelectItem
             itemData={{}}
             data={formValue['amount']}
-            disabled={false}
+            disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
             label={'金额'}
@@ -343,7 +347,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
           <FormSelectItem
             itemData={{}}
             data={formValue['invoiceInformation']}
-            disabled={false}
+            disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
             label={'发票'}
@@ -361,7 +365,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
           <FormSelectItem
             itemData={{}}
             data={formValue['reason']}
-            disabled={false}
+            disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
             label={'消费事由'}
@@ -375,28 +379,37 @@ export default LeaveApplication = forwardRef((props, ref) => {
             }}
           />
           <View style={{marginVertical: 10}}>
-            <FormSelectItem
-              itemData={{}}
-              data={formValue['files']}
-              disabled={false}
-              hasMultiple={false}
-              items={[]}
-              label={'说明附件'}
-              placeholder={'请输入'}
-              rightLabel={''}
-              type={'Uploader'}
-              require={false}
-              spliteLine={true}
-              onChangeText={text => {
-                setFormValue({...formValue, ['files']: text});
-              }}
-            />
+            {pageType == 'detail' ? (
+              <View style={{backgroundColor: 'white', marginHorizontal: 10}}>
+                <UploadFileView
+                  type="detail"
+                  detailTitle={'说明附件'}
+                  data={getFileUrl(formValue.files)}></UploadFileView>
+              </View>
+            ) : (
+              <FormSelectItem
+                itemData={{}}
+                data={formValue['files']}
+                disabled={pageType == 'detail' ? 'detail' : false}
+                hasMultiple={false}
+                items={[]}
+                label={'说明附件'}
+                placeholder={'请输入'}
+                rightLabel={''}
+                type={'Uploader'}
+                require={false}
+                spliteLine={true}
+                onChangeText={text => {
+                  setFormValue({...formValue, ['files']: text});
+                }}
+              />
+            )}
           </View>
 
           <FormSelectItem
             itemData={{}}
             data={formValue['sensitiveInstructions']}
-            disabled={false}
+            disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
             label={'敏感说明'}

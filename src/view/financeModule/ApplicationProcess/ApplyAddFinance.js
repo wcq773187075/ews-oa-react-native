@@ -48,7 +48,7 @@ export default function ApplyAddFinance({navigation, route}) {
       intervalRef.current = setInterval(() => {
         // 当表单初始化完成、且表单路径有了、且表单数据有了  则加载表单
           const isRight = DynamicComponentRef.current.toInitData(
-            {},
+            formData,
             'add',
           );
           if (isRight) {
@@ -61,7 +61,7 @@ export default function ApplyAddFinance({navigation, route}) {
         clearInterval(intervalRef.current);
       };
     }
-  },[DynamicComponentRef])
+  },[DynamicComponentRef,formData])
   // 静态表单路径
   const [dynamicComponentPath,setDynamicComponentPath] = useState(null);
 
@@ -107,24 +107,7 @@ export default function ApplyAddFinance({navigation, route}) {
     setProcessDefRecord([...processData]);
   };
 
-  // 根据processFormDefId获取form相关数据, 可能为再次发起
-  const fetchFormData = async (processFormDefId, formId) => {
-    const res = await dynamicFromInfo(processFormDefId, formId);
-
-    if (res && res.data.data) {
-      if(formId){
-        console.log('当前是再次发起');
-        res.data.data.fields.forEach(item=>{
-          item.isInitiateAgain = true
-        })
-      }else{
-        console.log('当前是第一次发起');
-      }
-      setFormData(res.data.data);
-    } else {
-      Toast.error('请求动态表单数据出错');
-    }
-  };
+  
   // 获取再次发起的动态编导
   const getForm = async (id, taskId) => {
     let url = taskId
@@ -182,6 +165,8 @@ export default function ApplyAddFinance({navigation, route}) {
       // 再次发起相关逻辑
       if (processDetailId) {
         const res = await getForm(processDetailId);
+        console.log('再次发起数据',JSON.stringify(res.data.data.processVars));
+        setFormData(res.data.data.processVars)
         // 拿到processFormId
         const processFormId = res.data.data.processFormId;
         // 通过processFormId拿数据
@@ -302,7 +287,6 @@ export default function ApplyAddFinance({navigation, route}) {
       processVars: {
         ...formState.form.processVars,
         ...dynamicComponentForm, //动态组件数据
-        files: formState.form.files,
         ...processBusListenerMap,
       },
       defRecord: processDefRecord,
@@ -396,24 +380,7 @@ export default function ApplyAddFinance({navigation, route}) {
     }
   };
 
-  // 字典
-  const [DictOptions, setDictOptions] = useState({
-    urgencyDegreeDict: [],
-  });
 
-  /**
-   * 初始化页面，根据路由参数请求处理数据
-   */
-  const initDict = async () => {
-    const dictValueList = await getDictValueList(['urgencyDegree']);
-    dictValueList['urgencyDegree'].forEach(item => {
-      item.label = item.name;
-    });
-    setDictOptions({
-      ...DictOptions,
-      urgencyDegreeDict: dictValueList['urgencyDegree'],
-    });
-  };
 
   const [initiateAgain, setInitiateAgain] = useState('false');
 

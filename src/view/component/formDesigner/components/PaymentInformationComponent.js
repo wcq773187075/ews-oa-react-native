@@ -29,7 +29,7 @@ const PaymentInformationComponent = ({
   const [data, setData] = useState([]);
 
   useEffect(()=>{
-    if(JSON.stringify(value) != JSON.stringify(form)){
+    if(form.receiveAccountId != value.receiveAccountId && form.receiveAccountTitle != value.receiveAccountTitle){
       onConfirm(form)
     }
   },[form])
@@ -37,10 +37,11 @@ const PaymentInformationComponent = ({
 
   //   双向绑定
   useEffect(() => {
-    if(JSON.stringify(value) != JSON.stringify(form)){
-      setForm({receiveAccountTitle:value.receiveAccountTitle,receiveAccountId:value.receiveAccountId})
+    if(form.receiveAccountId != value.receiveAccountId && form.receiveAccountTitle != value.receiveAccountTitle){
+
+      setForm({receiveAccountId:value.receiveAccountId,receiveAccountTitle:value.receiveAccountTitle})
     }
-    
+
   }, [value]);
 
 

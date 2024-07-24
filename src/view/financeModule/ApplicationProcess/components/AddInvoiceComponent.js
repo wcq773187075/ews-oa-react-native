@@ -39,9 +39,6 @@ const AddInvoiceComponent = ({
     }
   }, [value]);
 
-  const handleToSelect = () => {
-    navigation.navigate('ConsumptionDetails', {});
-  };
 
   useEffect(() => {
     // 如果是从关联审批单页面来的
@@ -82,6 +79,7 @@ const AddInvoiceComponent = ({
   const [isPickerVisible, setIsPickerVisible] = useState(false);
 
   const showDatePicker = () => {
+    if(disabled==true){return false}
     setIsPickerVisible(true);
   };
 

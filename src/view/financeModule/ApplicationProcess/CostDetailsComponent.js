@@ -123,7 +123,9 @@ const CostDetailsComponent = ({
 
   const handleToSelect = () => {
     // ConsumptionDetails
-    navigation.navigate('CostType', {});
+    navigation.navigate('CostType', {
+      pageState:config.pageState
+    });
   };
 
   // 删除选中
