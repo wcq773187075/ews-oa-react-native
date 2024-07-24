@@ -42,6 +42,26 @@ export default function ApplyAddFinance({navigation, route}) {
    * 动态表单start
    */
   const DynamicComponentRef = useRef(null);
+  const intervalRef = useRef(null);
+  useEffect(()=>{
+    if(DynamicComponentRef.current){
+      intervalRef.current = setInterval(() => {
+        // 当表单初始化完成、且表单路径有了、且表单数据有了  则加载表单
+          const isRight = DynamicComponentRef.current.toInitData(
+            {},
+            'add',
+          );
+          if (isRight) {
+            clearInterval(intervalRef.current);
+          }
+      }, 500);
+  
+      // 在组件卸载或者依赖发生变化时清除定时器
+      return () => {
+        clearInterval(intervalRef.current);
+      };
+    }
+  },[DynamicComponentRef])
   // 静态表单路径
   const [dynamicComponentPath,setDynamicComponentPath] = useState(null);
 

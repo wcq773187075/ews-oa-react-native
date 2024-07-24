@@ -14,7 +14,7 @@ import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
 
 export default FormUse = forwardRef((props, ref) => {
-  const [pageType, setPageType] = useState('add'); // add edit detail 也可自定义
+  const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
 
   const [formData, setTheFormData] = useState({
     relateInstanceId: '', //关联出差申请
@@ -204,184 +204,187 @@ export default FormUse = forwardRef((props, ref) => {
       </View>
     );
   }
-
-  return (
-    <View>
+  else if(pageType == 'add'){
+    return (
       <View>
-        <FormSelectItem
-          itemData={{}}
-          data={formData['companyId']}
-          disabled={false}
-          hasMultiple={false}
-          items={companyList}
-          label={'公司名称'}
-          placeholder={'请选择'}
-          rightLabel={''}
-          type={'SelectSingleChoice'}
-          require={true}
-          spliteLine={true}
-          onChangeText={text => {
-            console.log('公司数据', text);
-            setTheFormData(pre => {
-              return {...pre, ['companyId']: text};
-            });
-            // 再把公司名称的中文名存起来，详情的时候就不用查了
-            let company = companyList.find(item => {
-              return item.value == text;
-            });
-            if (company) {
-              setTheFormData(pre => {
-                return {...pre, ['companyName']: company.name};
-              });
-            }
-          }}
-        />
-        <FormSelectItem
-          itemData={{fieldDef: {name: '关联申请'}}}
-          data={{
-            relateInstanceId: formData.relateInstanceId,
-            relateInstanceName: formData.relateInstanceName,
-          }}
-          disabled={false}
-          hasMultiple={false}
-          items={[]}
-          label={'关联申请'}
-          placeholder={'请选择'}
-          rightLabel={''}
-          type={'ApprovalForm'}
-          require={true}
-          spliteLine={true}
-          onChangeText={text => {
-            setTheFormData(pre => {
-              return {
-                ...pre,
-                relateInstanceId: text.relateInstanceId,
-                relateInstanceName: text.relateInstanceName,
-              };
-            });
-          }}
-        />
-        <FormSelectItem
-          itemData={{}}
-          data={formData['title']}
-          disabled={false}
-          hasMultiple={false}
-          items={[]}
-          label={'申请标题'}
-          placeholder={'请输入'}
-          rightLabel={''}
-          type={'Text'}
-          require={true}
-          spliteLine={true}
-          onChangeText={text => {
-            setTheFormData({...formData, ['title']: text});
-          }}
-        />
-        <FormSelectItem
-          itemData={{}}
-          data={{
-            reimburseUserIds: formData['reimburseUserIds'],
-            reimburseUserTitles: formData['reimburseUserTitles'],
-          }}
-          disabled={false}
-          hasMultiple={false}
-          items={[]}
-          label={'报销人'}
-          placeholder={'请选择'}
-          rightLabel={''}
-          type={'SelectPerson'}
-          require={true}
-          spliteLine={true}
-          onChangeText={text => {
-            setTheFormData(pre => {
-              return {
-                ...pre,
-                reimburseUserIds: text.reimburseUserIds,
-                reimburseUserTitles: text.reimburseUserTitles,
-              };
-            });
-          }}
-        />
-        <FormSelectItem
-          itemData={{fieldDef: {name: '收款信息'}}}
-          data={{
-            receiveAccountId: formData.receiveAccountId,
-            receiveAccountTitle: formData.receiveAccountTitle,
-          }}
-          disabled={false}
-          hasMultiple={false}
-          items={[]}
-          label={'收款信息'}
-          placeholder={'请选择'}
-          rightLabel={''}
-          type={'PaymentInformation'}
-          require={true}
-          spliteLine={true}
-          onChangeText={text => {
-            setTheFormData(pre => {
-              return {
-                ...pre,
-                receiveAccountId: text.receiveAccountId,
-                receiveAccountTitle: text.receiveAccountTitle,
-              };
-            });
-          }}
-        />
-        <FormSelectItem
-          itemData={{}}
-          data={formData['remark']}
-          disabled={false}
-          hasMultiple={false}
-          items={[]}
-          label={'描述'}
-          placeholder={'请输入'}
-          rightLabel={''}
-          type={'TextArea'}
-          require={false}
-          spliteLine={true}
-          onChangeText={text => {
-            setTheFormData({...formData, ['remark']: text});
-          }}
-        />
-        <View style={{marginVertical: 10}}>
+        <View>
           <FormSelectItem
             itemData={{}}
-            data={formData['files']}
+            data={formData['companyId']}
             disabled={false}
             hasMultiple={false}
-            items={[]}
-            label={'说明附件'}
-            placeholder={'请输入'}
+            items={companyList}
+            label={'公司名称'}
+            placeholder={'请选择'}
             rightLabel={''}
-            type={'Uploader'}
+            type={'SelectSingleChoice'}
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setTheFormData({...formData, ['files']: text});
+              console.log('公司数据', text);
+              setTheFormData(pre => {
+                return {...pre, ['companyId']: text};
+              });
+              // 再把公司名称的中文名存起来，详情的时候就不用查了
+              let company = companyList.find(item => {
+                return item.value == text;
+              });
+              if (company) {
+                setTheFormData(pre => {
+                  return {...pre, ['companyName']: company.name};
+                });
+              }
+            }}
+          />
+          <FormSelectItem
+            itemData={{fieldDef: {name: '关联申请'}}}
+            data={{
+              relateInstanceId: formData.relateInstanceId,
+              relateInstanceName: formData.relateInstanceName,
+            }}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'关联申请'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'ApprovalForm'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setTheFormData(pre => {
+                return {
+                  ...pre,
+                  relateInstanceId: text.relateInstanceId,
+                  relateInstanceName: text.relateInstanceName,
+                };
+              });
+            }}
+          />
+          <FormSelectItem
+            itemData={{}}
+            data={formData['title']}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'申请标题'}
+            placeholder={'请输入'}
+            rightLabel={''}
+            type={'Text'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setTheFormData({...formData, ['title']: text});
+            }}
+          />
+          <FormSelectItem
+            itemData={{}}
+            data={{
+              reimburseUserIds: formData['reimburseUserIds'],
+              reimburseUserTitles: formData['reimburseUserTitles'],
+            }}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'报销人'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'SelectPerson'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setTheFormData(pre => {
+                return {
+                  ...pre,
+                  reimburseUserIds: text.reimburseUserIds,
+                  reimburseUserTitles: text.reimburseUserTitles,
+                };
+              });
+            }}
+          />
+          <FormSelectItem
+            itemData={{fieldDef: {name: '收款信息'}}}
+            data={{
+              receiveAccountId: formData.receiveAccountId,
+              receiveAccountTitle: formData.receiveAccountTitle,
+            }}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'收款信息'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'PaymentInformation'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setTheFormData(pre => {
+                return {
+                  ...pre,
+                  receiveAccountId: text.receiveAccountId,
+                  receiveAccountTitle: text.receiveAccountTitle,
+                };
+              });
+            }}
+          />
+          <FormSelectItem
+            itemData={{}}
+            data={formData['remark']}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'描述'}
+            placeholder={'请输入'}
+            rightLabel={''}
+            type={'TextArea'}
+            require={false}
+            spliteLine={true}
+            onChangeText={text => {
+              setTheFormData({...formData, ['remark']: text});
+            }}
+          />
+          <View style={{marginVertical: 10}}>
+            <FormSelectItem
+              itemData={{}}
+              data={formData['files']}
+              disabled={false}
+              hasMultiple={false}
+              items={[]}
+              label={'说明附件'}
+              placeholder={'请输入'}
+              rightLabel={''}
+              type={'Uploader'}
+              require={true}
+              spliteLine={true}
+              onChangeText={text => {
+                setTheFormData({...formData, ['files']: text});
+              }}
+            />
+          </View>
+  
+          {/* 费用明细 */}
+          <FormSelectItem
+            itemData={{pageState: 'add'}}
+            data={formData['consumptionDetailsInfo']}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'费用明细'}
+            placeholder={'请输入'}
+            rightLabel={''}
+            type={'CostDetails'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setTheFormData(pre => {
+                return {...pre, ['consumptionDetailsInfo']: text};
+              });
             }}
           />
         </View>
-
-        {/* 费用明细 */}
-        <FormSelectItem
-          itemData={{pageState: 'add'}}
-          data={formData['consumptionDetailsInfo']}
-          disabled={false}
-          hasMultiple={false}
-          items={[]}
-          label={'费用明细'}
-          placeholder={'请输入'}
-          rightLabel={''}
-          type={'CostDetails'}
-          require={true}
-          spliteLine={true}
-          onChangeText={text => {
-            setTheFormData(pre => {
-              return {...pre, ['consumptionDetailsInfo']: text};
-            });
-          }}
-        />
       </View>
-    </View>
-  );
+    );
+  }
+
+  
 });
