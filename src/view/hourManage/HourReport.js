@@ -9,6 +9,7 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Keyboard,
+  Platform,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -1086,7 +1087,7 @@ export default function HourReport({navigation, route}) {
         </TouchableOpacity>
       </SafeAreaView>
       {/* 提交按钮 */}
-      <KeyboardAvoidingView behavior='position' keyboardVerticalOffset={60}  style={btnStyles.buttonContainer}>
+      <KeyboardAvoidingView behavior={Platform.OS=='ios'?'position':"height"} keyboardVerticalOffset={Platform.OS=='ios'?60:0}  style={btnStyles.buttonContainer}>
         {pageState == 'add' ? (
           <SafeAreaView edges={['bottom']}  style={styleSubmitButton.container}>
             <TouchableOpacity
