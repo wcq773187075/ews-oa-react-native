@@ -59,6 +59,7 @@ const ApprovalFormComponent = ({
 
   useEffect(() => {
     // 从关联申请页面回来
+
     if (route.params && route.params.type == 'relateInstance') {
       let selectedRelateInstance = route.params.selectedItems[0];
       let relateInstanceId = selectedRelateInstance.id;
@@ -79,11 +80,16 @@ const ApprovalFormComponent = ({
           dateRangeJsonStr.endTime +
           typeDate[dateRangeJsonStr.endHalf] +
           ']';
-        setForm({
-          relateInstanceId,
-          relateInstanceName: title,
-        });
+
+        
+      }else if(processVars.relateInstanceName){
+        title = processVars.relateInstanceName
       }
+
+      setForm({
+        relateInstanceId,
+        relateInstanceName: title,
+      });
     }
   }, [route.params]);
 
