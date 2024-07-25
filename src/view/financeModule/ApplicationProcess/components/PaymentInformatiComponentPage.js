@@ -1,4 +1,4 @@
-// 我的代办（待处理、已处理、抄送我）
+// 收款信息
 
 import React, {useEffect, useState} from 'react';
 import {
@@ -10,7 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
-import Processed from '../../../toDoFormDesigner/Processed';
+import Processed from './PaymentInformatiComponentPageComponents/PaymentInformationList';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import SearchInput from '../../../component/SearchInput';
 
