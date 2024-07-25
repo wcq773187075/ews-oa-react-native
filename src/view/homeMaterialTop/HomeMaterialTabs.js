@@ -1,43 +1,69 @@
-import { Alert, Dimensions, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import { apiGet } from '../../request/http';
+import {Alert, Dimensions, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native'
+import React, {useEffect, useState} from 'react'
+import {apiGet} from '../../request/http';
 import Api from '../../request/api/Api';
+import Storage from "../../Storage";
 
-export default function HomeMaterialTabs({ navigation }) {
+export default function HomeMaterialTabs({navigation}) {
     const [selectedIndex, setSelectedIndex] = useState(0);
-    const [allList, setAllList] = useState([{ children: [] }])
+    const [allList, setAllList] = useState([{children: []}])
     const getAllApplication = async () => {
-        await apiGet(Api.application.allApp).then((res) => {
+        await apiGet(Api.application.allApp).then(async (res) => {
             if (res.data.success) {
-                setAllList(res.data.data)
-               // console.log('全部', JSON.stringify(res.data.data))
+                // console.log('全部', JSON.stringify(res.data.data))
                 // 获取所有标题
                 // let data = [...res.data.data]
+                let localAllApplication = await Storage.get('allApplication')
+                if (JSON.stringify(res.data.data) != localAllApplication) {
+                    setAllList(res.data.data)
+                    await Storage.set('allApplication', JSON.stringify(res.data.data))
+                }
             } else {
                 Alert.alert(res.data.msg)
             }
         })
     }
+    const getLocalAllApplication = async () => {
+        let localAllApplication = await Storage.get('allApplication')
+        if (localAllApplication) {
+            setAllList(JSON.parse(localAllApplication))
+        }
+    }
+    const asyAllApplication = async ()=>{
+        await getLocalAllApplication()
+        await getAllApplication()
+    }
     useEffect(() => {
-        getAllApplication()
+        asyAllApplication()
     }, [])
     const [scrollEnabled, setScrollEnabled] = useState(false);
     useEffect(() => {
-       if(allList&&allList.length>0){
+        if (allList && allList.length > 0) {
 
-        if(allList.length*65>Dimensions.get('screen').width-16){
-            setScrollEnabled(true)
+            if (allList.length * 65 > Dimensions.get('screen').width - 16) {
+                setScrollEnabled(true)
+            }
+
         }
-
-       }
     }, [allList.length])
     return (
-        <View style={{ marginBottom: 20 }}>
-            <ScrollView  scrollEnabled={scrollEnabled} horizontal={true} showsHorizontalScrollIndicator={false} style={{ backgroundColor: '#fff', height: 44, borderBottomWidth: 1, borderBottomColor: '#eeeeee'}}>
+        <View style={{marginBottom: 20}}>
+            <ScrollView scrollEnabled={scrollEnabled} horizontal={true} showsHorizontalScrollIndicator={false} style={{
+                backgroundColor: '#fff',
+                height: 44,
+                borderBottomWidth: 1,
+                borderBottomColor: '#eeeeee'
+            }}>
                 {allList && allList.map((item, index) => {
-                    return <TouchableOpacity key={index} onPress={() => { setSelectedIndex(index) }}>
-                        <View style={[{ height: 43, width: 65, justifyContent: "center" }, selectedIndex == index ? { borderBottomWidth: 2, borderBottomColor: '#007BF6' } : {}]}>
-                            <Text style={{ textAlign: 'center', color: '#333' }}>{item.title}</Text>
+                    return <TouchableOpacity key={index} onPress={() => {
+                        setSelectedIndex(index)
+                    }}>
+                        <View style={[{
+                            height: 43,
+                            width: 65,
+                            justifyContent: "center"
+                        }, selectedIndex == index ? {borderBottomWidth: 2, borderBottomColor: '#007BF6'} : {}]}>
+                            <Text style={{textAlign: 'center', color: '#333'}}>{item.title}</Text>
                         </View>
                     </TouchableOpacity>
                 })}
@@ -46,16 +72,19 @@ export default function HomeMaterialTabs({ navigation }) {
             <View style={styles.content}>
                 <View style={styles.commonUseContent}>
                     {
-                        allList[selectedIndex]&&allList[selectedIndex].children ? allList[selectedIndex].children.map(item => {
-                            return (<TouchableOpacity key={item.routerPath} onPress={() => { navigation.navigate(item.routerPath) }} style={styles.commonUseItem}>
-                            {/* return (<TouchableOpacity key={item.routerPath} onPress={() => { navigation.navigate('ApplyAddFinance') }} style={styles.commonUseItem}> */}
-                                <View style={[styles.appModuleLogo, { backgroundColor: item.menuColor }]}>
-                                    <Text style={styles.appModuleImg} >{String.fromCharCode(parseInt(item.menuIcon, 16))}</Text>
+                        allList[selectedIndex] && allList[selectedIndex].children ? allList[selectedIndex].children.map(item => {
+                            return (<TouchableOpacity key={item.routerPath} onPress={() => {
+                                navigation.navigate(item.routerPath)
+                            }} style={styles.commonUseItem}>
+                                {/* return (<TouchableOpacity key={item.routerPath} onPress={() => { navigation.navigate('ApplyAddFinance') }} style={styles.commonUseItem}> */}
+                                <View style={[styles.appModuleLogo, {backgroundColor: item.menuColor}]}>
+                                    <Text
+                                        style={styles.appModuleImg}>{String.fromCharCode(parseInt(item.menuIcon, 16))}</Text>
                                 </View>
                                 <Text style={styles.appModuleTitle}>{item.title}</Text>
                             </TouchableOpacity>)
-                        }) : <View style={{ textAlign: 'center' }}>
-                            <Text style={{ color: '#999' }}>暂无数据</Text>
+                        }) : <View style={{textAlign: 'center'}}>
+                            <Text style={{color: '#999'}}>暂无数据</Text>
                         </View>
                     }
                 </View>
