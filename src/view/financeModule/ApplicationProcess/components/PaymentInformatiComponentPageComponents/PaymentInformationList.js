@@ -150,7 +150,7 @@ const SendMe = ({ navigation}) => {
   const route = useRoute();
   const toSubmit = () => {
     console.log(route);
-    myComponentRef.current.toSubmit(route.params.fieldsName);
+    myComponentRef.current.toSubmit(route.params.fieldsName,route.params.backPath);
     // myComponentRef.current.toSubmit(route.params.route.params.fieldsName);
   };
 

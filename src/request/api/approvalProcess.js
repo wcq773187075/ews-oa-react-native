@@ -9,7 +9,17 @@ const Api =  {
     GetFromInfo :'framework/form/form/info',
     isCanApproval :'flow/processInstance/needToApprovalInfo?taskId=',
     getMobilePath :'oa/finance/form/detail/',
+    receiveAccount :'oa/finance/receive_account/findAll',
 
+}
+
+/**
+ * 获取付款账户
+ * @param id 
+ * @returns 
+ */
+export function getReceiveAccount() {
+    return apiGet(Api.receiveAccount)
 }
 
 /**

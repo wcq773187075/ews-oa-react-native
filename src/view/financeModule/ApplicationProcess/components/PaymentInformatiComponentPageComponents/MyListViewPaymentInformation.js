@@ -114,13 +114,15 @@ import { useNavigation } from '@react-navigation/native';
 const navigation = useNavigation();
 
       // 完成选择
-      const toSubmit = (fieldName)=>{
+      const toSubmit = (fieldName,backPath)=>{
+        console.log('backPath',backPath);
         // 1、获取选择的审批单，至少一个
         let selectedItems = data.filter(item=>{
           return item.selected == true
         })
         if(selectedItems.length){
-          navigation.navigate('ApplyAddFinance', {
+
+          navigation.navigate(backPath||'ApplyAddFinance', {
             selectedItems,
             fieldName:fieldName,
             type:'PaymentInformation',//类型——收款信息

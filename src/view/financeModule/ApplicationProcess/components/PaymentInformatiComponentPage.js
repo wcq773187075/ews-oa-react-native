@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import Processed from './PaymentInformatiComponentPageComponents/PaymentInformationList';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import SearchInput from '../../../component/SearchInput';
