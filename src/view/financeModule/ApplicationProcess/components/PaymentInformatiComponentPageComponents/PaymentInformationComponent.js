@@ -7,7 +7,7 @@ import {
   Platform,
   TextInput,
 } from 'react-native';
-import SpliteLine from '../../SpliteLine';
+import SpliteLine from '../../../../component/SpliteLine';
 import {useNavigation} from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
 

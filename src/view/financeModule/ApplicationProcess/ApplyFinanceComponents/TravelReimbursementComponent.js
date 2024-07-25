@@ -1,5 +1,5 @@
 // 表单——差旅报销
-import FormSelectItem from '../../../component/formDesigner/components/FormSelectItem';
+import FormSelectItem from '../components/FormSelectItem';
 import React, {
   forwardRef,
   useState,

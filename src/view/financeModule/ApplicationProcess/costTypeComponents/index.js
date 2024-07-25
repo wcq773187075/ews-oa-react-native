@@ -1,3 +1,4 @@
+// 消费类型页面里的动态表单
 // 用于维护申请流程动态表单的引入，键名需要和PC端输入的对应
 import {lazy, useRef, forwardRef, useImperativeHandle, useState} from 'react';
 
