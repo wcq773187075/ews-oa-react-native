@@ -1,17 +1,20 @@
 import { Text, StyleSheet, View, TextInput, Dimensions } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import OaPicker from './OaPicker';
 
-const PickerItem = ({ label, content, onChangeText, list, placeholder,fontSize }) => {
+const PickerItem = ({ label, content, onChangeText, list, placeholder, fontSize }) => {
     let pickerFontSize = 16
-    const [contenValue,setContentValue]=useState(content);
-    if(fontSize){
-        pickerFontSize=fontSize
+    const [contenValue, setContentValue] = useState(content);
+    if (fontSize) {
+        pickerFontSize = fontSize
     }
+    useEffect(() => {
+        setContentValue(content);
+    }, [content])
     return (
         <View style={styles.pick}>
 
-            <OaPicker placeholder={placeholder} items={list} value={contenValue} onChangeText={(text)=>{
+            <OaPicker placeholder={placeholder} items={list} value={contenValue} onChangeText={(text) => {
                 setContentValue(text)
                 onChangeText(text);
             }} isFlex={false} ></OaPicker>

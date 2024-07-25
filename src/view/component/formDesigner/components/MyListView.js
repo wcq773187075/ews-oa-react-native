@@ -8,7 +8,7 @@ import Toast from 'react-native-toast-hybrid';
 import { useNavigation } from '@react-navigation/native';
 
   export default MyListView = forwardRef((props, ref) => {
-    const {requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post',onListChange=()=>{}} = props
+    const {requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post',onListChange=()=>{},list} = props
 
     const [data, setData] = useState([]);
     const [loadingMore, setLoadingMore] = useState(false)
@@ -23,6 +23,23 @@ import { useNavigation } from '@react-navigation/native';
        
       }, [param.example,param.query]);
  
+      useEffect(()=>{
+
+        console.log("list",data.length)
+         if(list){
+          if(list.length>0){
+          console.log("listsize",list.length)
+          setData(list);
+        }
+        if(data.length>0&&list.length==0){
+          setData(list);
+        }
+         }
+         
+        
+      },[list])
+      useEffect(()=>{onListChange(data)},[data])
+
     const loadMoreData = async() => {
         if (hasMoreData&&loadingMore) {
          setParam({...param,page:param.page+1})
@@ -94,7 +111,7 @@ import { useNavigation } from '@react-navigation/native';
     
         </View>
       };
-      useEffect(()=>{onListChange(data)},[data])
+
 
 
       // 暴露给父组件方法——选中效果

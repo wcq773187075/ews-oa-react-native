@@ -1,3 +1,5 @@
+import { BASE_URL } from "../http";
+
 const apiPre = 'oa/';
 export default Api = {
     // 设置
@@ -152,7 +154,7 @@ export default Api = {
         project:apiPre+'work/hour/person/year/count',
         self:apiPre+'workhour/job/unit/dept/count/month/person',
         info:apiPre+'workhour/job/unit/info',
-        stat:'https://ewsoadev.ewsoftware.cn/'
+        stat:`https://${BASE_URL}/`
     },
     // 资产
     asset:{

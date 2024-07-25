@@ -8,6 +8,7 @@ import {
   Alert,
   FlatList,
   KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -606,6 +607,7 @@ export default function HourReport({navigation, route}) {
   // 获取工作时间
   const handleGetWorkTime = async () => {
     let res = await getWorkTime();
+    console.log(res.data)
     if (res.data.success) {
       let start = res.data.data.start;
       let end = res.data.data.end;
@@ -945,14 +947,45 @@ export default function HourReport({navigation, route}) {
     handleGetWorkTime();
   }, []);
 
+  // const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  // let keyboardHeight=0;
+
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardWillShow', handleKeyboardWillShow);
+    const hideSubscription = Keyboard.addListener('keyboardWillHide', handleKeyboardWillHide);
+    // 清理订阅
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+
+  const handleKeyboardWillShow = (event) => {
+    // keyboardHeight = event.endCoordinates.height;
+      //  setKeyboardHeight()
+  };
+
+  const handleKeyboardWillHide = () => {
+    // keyboardHeight = 0;
+    // setKeyboardHeight(0)
+  };
+  const btnStyles = StyleSheet.create({
+   
+    buttonContainer: {
+      backgroundColor:'white',
+      paddingBottom: keyboardHeight,
+    },
+  });
   return (
     <View style={{flex: 1}}>
       {/* <TouchableOpacity onPress={()=>{
         console.log('pageIsCompleted',pageIsCompleted);
       }}><Text>测试</Text></TouchableOpacity>  */}
-      <KeyboardAvoidingView behavior="position" style={{flex: 1}}>
-        <ScrollView style={styles.contentBody}>
-          <View>
+      <KeyboardAvoidingView behavior='position' keyboardVerticalOffset={formList.length==0?20:60} style={{flex: 1}}>
+        
+        <ScrollView keyboardShouldPersistTaps="handled" style={styles.contentBody}>
+          <View style={{flex:1}}>
             <FormSelectItem
               itemData={{}}
               data={formData['workDate']}
@@ -1053,9 +1086,9 @@ export default function HourReport({navigation, route}) {
         </TouchableOpacity>
       </SafeAreaView>
       {/* 提交按钮 */}
-      <SafeAreaView style={{backgroundColor: 'white'}} edges={['bottom']}>
+      <KeyboardAvoidingView behavior='position' keyboardVerticalOffset={60}  style={btnStyles.buttonContainer}>
         {pageState == 'add' ? (
-          <View style={styleSubmitButton.container}>
+          <SafeAreaView edges={['bottom']}  style={styleSubmitButton.container}>
             <TouchableOpacity
               style={styleSubmitButton.button}
               onPress={() => {
@@ -1063,9 +1096,9 @@ export default function HourReport({navigation, route}) {
               }}>
               <Text style={styleSubmitButton.buttonText}>提交</Text>
             </TouchableOpacity>
-          </View>
+          </SafeAreaView>
         ) : (
-          <View style={styleSubmitButton.containerEdit}>
+          <SafeAreaView edges={['bottom']} style={styleSubmitButton.containerEdit}>
             <TouchableOpacity
               style={styleSubmitButton.cancelButton}
               onPress={() => {
@@ -1080,12 +1113,12 @@ export default function HourReport({navigation, route}) {
               }}>
               <Text style={styleSubmitButton.saveButtonText}>保存</Text>
             </TouchableOpacity>
-          </View>
+          </SafeAreaView>
         )}
         {/* 新增的样式 */}
 
         {/* 编辑时的样式 */}
-      </SafeAreaView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -1116,8 +1149,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   contentBody: {
-    position: 'relative',
-    // flex: 1,
+    // position: 'relative',
+    //  flex: 1,
+     flexGrow: 1,
+    // backgroundColor:'red',
     marginBottom: 10,
   },
   // 操作按钮
