@@ -11,7 +11,7 @@ import ApprovalFormComponent from './ApprovalFormComponent';
 import PaymentInformationComponent from './PaymentInformationComponent';
 import Table from './Table';
 import MyFilePicker from '../../MyFilePicker';
-import CostDetailsComponent from '../../../financeModule/ApplicationProcess/CostDetailsComponent';
+import CostDetailsComponent from '../../../financeModule/ApplicationProcess/components/CostDetailsComponent';
 import CostTypeComponent from '../../../financeModule/ApplicationProcess/components/CostTypeComponent';
 import CitySelectComponent from '../../../financeModule/ApplicationProcess/components/CitySelectComponent';
 import AddInvoiceComponent from '../../../financeModule/ApplicationProcess/components/AddInvoiceComponent';

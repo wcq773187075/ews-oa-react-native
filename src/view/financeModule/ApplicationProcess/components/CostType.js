@@ -1,3 +1,4 @@
+// 费用类型选择页面
 import {
   ScrollView,
   StyleSheet,
@@ -8,11 +9,9 @@ import {
   Alert,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import SpliteLine from '../../component/SpliteLine';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
-import { getCostTypeList } from '../../../request/api/financeModule/componentApi';
+import { getCostTypeList } from '../../../../request/api/financeModule/componentApi';
 import Toast from 'react-native-toast-hybrid';
 
 let parentIds = [null]

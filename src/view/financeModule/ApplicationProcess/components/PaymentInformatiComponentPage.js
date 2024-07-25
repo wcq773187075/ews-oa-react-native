@@ -1,4 +1,4 @@
-// 收款信息
+// 收款信息页面
 
 import React, {useEffect, useState} from 'react';
 import {

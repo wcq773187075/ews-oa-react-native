@@ -1,3 +1,4 @@
+// 费用明细页面
 import {
   ScrollView,
   StyleSheet,
@@ -9,8 +10,8 @@ import {
 } from 'react-native';
 import React, {useEffect, useState,useRef} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import FormSelectItem from '../../component/formDesigner/components/FormSelectItem';
-import DynamicCostTypeComponentLoader from '../ApplicationProcess/costTypeComponents/index'
+import FormSelectItem from '../../../component/formDesigner/components/FormSelectItem';
+import DynamicCostTypeComponentLoader from '../../ApplicationProcess/costTypeComponents/index'
 
 export default function ConsumptionDetails({navigation, route}) {
   const [formData, setTheFormData] = useState({});

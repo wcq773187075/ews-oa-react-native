@@ -1,4 +1,4 @@
-// 财务——费用申请
+// 财务——费用申请（卡片页面）
 import Toast from 'react-native-toast-hybrid';
 import {
   View,

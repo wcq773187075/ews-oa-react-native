@@ -74,9 +74,8 @@ import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivi
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 
 // 动态表单关联申请组件页面
-import ToDoListComponentPage from './src/view/component/formDesigner/components/ToDoListComponentPage';
-import PaymentInformatiCononentPage from './src/view/component/formDesigner/components/PaymentInformatiComponentPage';
-
+import ToDoListComponentPage from './src/view/financeModule/ApplicationProcess/components/ToDoListComponentPage';
+import PaymentInformatiCononentPage from './src/view/financeModule/ApplicationProcess/components/PaymentInformatiComponentPage';
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonSearch';
@@ -151,8 +150,8 @@ import FeeApplicationInitiated from './src/view/financeModule/FeeApplicationList
 import AuditFeeApplication from './src/view/financeModule/FeeApplicationList/AuditFeeApplication';
 import ApplyAddFinance from './src/view/financeModule/ApplicationProcess/ApplyAddFinance';
 import ApplyInfoFinance from './src/view/financeModule/ApplicationProcess/ApplyInfoFinance';
-import ConsumptionDetails from './src/view/financeModule/ApplicationProcess/ConsumptionDetails';
-import CostType from './src/view/financeModule/ApplicationProcess/CostType';
+import ConsumptionDetails from './src/view/financeModule/ApplicationProcess/components/ConsumptionDetails';
+import CostType from './src/view/financeModule/ApplicationProcess/components/CostType';
 import SelectCity from './src/view/financeModule/ApplicationProcess/components/SelectCity';
 import SearchCity from './src/view/financeModule/ApplicationProcess/components/SearchCity';
 // 财务模块end

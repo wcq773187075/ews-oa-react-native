@@ -1,3 +1,4 @@
+// 费用明细组件
 import React, {useRef, useState, useEffect} from 'react';
 import {
   View,
@@ -7,10 +8,10 @@ import {
   Platform,
   TextInput,
 } from 'react-native';
-import SpliteLine from '../../component/SpliteLine';
+import SpliteLine from '../../../component/SpliteLine';
 import {useNavigation} from '@react-navigation/native';
 import {useRoute} from '@react-navigation/native';
-import CostDetailsComponents from './components/CostDetailsComponents';
+import CostDetailsComponents from '../components/CostDetailsComponents';
 
 const CostDetailsComponent = ({
   value,
