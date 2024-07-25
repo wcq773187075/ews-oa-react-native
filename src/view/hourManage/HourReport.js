@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
   Platform,
+  Modal as ReactModal,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -54,10 +55,9 @@ export default function HourReport({navigation, route}) {
   });
 
   const [workTime, setWorkTime] = useState({
-    startTime:'',
-    endTime:'',
+    startTime: '',
+    endTime: '',
   });
-  
 
   useEffect(() => {
     formDatas = formData;
@@ -246,19 +246,17 @@ export default function HourReport({navigation, route}) {
     };
 
     const handleEndTime = newDate => {
-      console.log('form.endTime',form.endTime);
       // 如果有结束时间则展示结束时间
       if (form.endTime) {
         const dateTimeString = convertTimeToDateTimeString(form.endTime);
         setSelectedDate(new Date(dateTimeString));
       } else {
         // 如果没有结束时间，则把结束之间置为当天打卡的结束时间
-        if(workTime.endTime){
-          console.log(999,form.startTime);
+        if (workTime.endTime) {
           const dateTimeString = convertTimeToDateTimeString(workTime.endTime);
           setSelectedDate(new Date(dateTimeString));
         }
-        
+
         // 如果没有结束时间，有开始时间，则展示开始时间
         // if (form.startTime) {
         //   const dateTimeString = convertTimeToDateTimeString(form.startTime);
@@ -608,19 +606,17 @@ export default function HourReport({navigation, route}) {
   // 获取工作时间
   const handleGetWorkTime = async () => {
     let res = await getWorkTime();
-    console.log(res.data)
     if (res.data.success) {
       let start = res.data.data.start;
       let end = res.data.data.end;
       setWorkTime({
         startTime: start,
         endTime: end,
-      },);
+      });
     } else {
       Alert.alert('提示', res.data.msg);
     }
   };
-
 
   // 获取工作时间，默认给第一个工时设置
   const handleWorkTime = async () => {
@@ -691,6 +687,7 @@ export default function HourReport({navigation, route}) {
         to: 'HourReport',
       });
     };
+
     return (
       <TouchableOpacity
         activeOpacity={0.5}
@@ -858,12 +855,21 @@ export default function HourReport({navigation, route}) {
     return isPass;
   };
 
-  const handleSubmit = async () => {
-    // 校验
-    let isPass = validateParams();
-    if (!isPass) {
-      return;
+  // 二次校验，日期不是今天的 弹出个弹窗确认下
+  const handleIsTodaySubmit = () => {
+
+    let  currentDate = format(new Date(), 'yyyy-MM-dd')
+    let submitDate = format(new Date(formData.workDate),'yyyy-MM-dd')
+    if( currentDate != submitDate){
+      setModalVisible(true)
+    }else{
+      handleSubmitForm()
     }
+
+  };
+
+  // 表单真正的提交逻辑
+  const handleSubmitForm = async () => {
     // 提交前先把审批人存起来
     await Storage.set(
       'auditor',
@@ -901,6 +907,17 @@ export default function HourReport({navigation, route}) {
     }
   };
 
+  const handleSubmit = async () => {
+    // 校验
+    let isPass = validateParams();
+    if (!isPass) {
+      return;
+    }
+
+    // 二次校验，日期不是今天的 弹出个弹窗确认下
+    handleIsTodaySubmit();
+  };
+
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', () => {
       if (pageIsCompleted == false) {
@@ -925,14 +942,18 @@ export default function HourReport({navigation, route}) {
       setTheFormData(cacheHourReport.formData);
 
       // 如果缓存里没数据，则设置第一个项目的开始时间和结束时间
-      if (cacheHourReport.formList.length == 0 || (!cacheHourReport.formList[0].startTime&&!cacheHourReport.formList[0].endTime)) {
+      if (
+        cacheHourReport.formList.length == 0 ||
+        (!cacheHourReport.formList[0].startTime &&
+          !cacheHourReport.formList[0].endTime)
+      ) {
         handleWorkTime();
       } else {
         setFormList(pre => {
           return cacheHourReport.formList;
         });
       }
-    }else{
+    } else {
       // 如果缓存里没数据，则设置第一个项目的开始时间和结束时间
       handleWorkTime();
     }
@@ -953,8 +974,14 @@ export default function HourReport({navigation, route}) {
   // let keyboardHeight=0;
 
   useEffect(() => {
-    const showSubscription = Keyboard.addListener('keyboardWillShow', handleKeyboardWillShow);
-    const hideSubscription = Keyboard.addListener('keyboardWillHide', handleKeyboardWillHide);
+    const showSubscription = Keyboard.addListener(
+      'keyboardWillShow',
+      handleKeyboardWillShow,
+    );
+    const hideSubscription = Keyboard.addListener(
+      'keyboardWillHide',
+      handleKeyboardWillHide,
+    );
     // 清理订阅
     return () => {
       showSubscription.remove();
@@ -962,9 +989,9 @@ export default function HourReport({navigation, route}) {
     };
   }, []);
 
-  const handleKeyboardWillShow = (event) => {
+  const handleKeyboardWillShow = event => {
     // keyboardHeight = event.endCoordinates.height;
-      //  setKeyboardHeight()
+    //  setKeyboardHeight()
   };
 
   const handleKeyboardWillHide = () => {
@@ -972,21 +999,36 @@ export default function HourReport({navigation, route}) {
     // setKeyboardHeight(0)
   };
   const btnStyles = StyleSheet.create({
-   
     buttonContainer: {
-      backgroundColor:'white',
+      backgroundColor: 'white',
       paddingBottom: keyboardHeight,
     },
   });
+
+  // 提示弹窗start
+  const [isModalVisible, setModalVisible] = useState(false);
+
+  /**
+   * 关闭弹窗
+   */
+  const toggleModal = () => {
+    setModalVisible(!isModalVisible);
+  };
+  // 提示弹窗end
+
   return (
     <View style={{flex: 1}}>
       {/* <TouchableOpacity onPress={()=>{
         console.log('pageIsCompleted',pageIsCompleted);
       }}><Text>测试</Text></TouchableOpacity>  */}
-      <KeyboardAvoidingView behavior='position' keyboardVerticalOffset={formList.length==0?20:60} style={{flex: 1}}>
-        
-        <ScrollView keyboardShouldPersistTaps="handled" style={styles.contentBody}>
-          <View style={{flex:1}}>
+      <KeyboardAvoidingView
+        behavior="position"
+        keyboardVerticalOffset={formList.length == 0 ? 20 : 60}
+        style={{flex: 1}}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={styles.contentBody}>
+          <View style={{flex: 1}}>
             <FormSelectItem
               itemData={{}}
               data={formData['workDate']}
@@ -1087,9 +1129,12 @@ export default function HourReport({navigation, route}) {
         </TouchableOpacity>
       </SafeAreaView>
       {/* 提交按钮 */}
-      <KeyboardAvoidingView behavior={Platform.OS=='ios'?'position':"height"} keyboardVerticalOffset={Platform.OS=='ios'?60:0}  style={btnStyles.buttonContainer}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS == 'ios' ? 'position' : 'height'}
+        keyboardVerticalOffset={Platform.OS == 'ios' ? 60 : 0}
+        style={btnStyles.buttonContainer}>
         {pageState == 'add' ? (
-          <SafeAreaView edges={['bottom']}  style={styleSubmitButton.container}>
+          <SafeAreaView edges={['bottom']} style={styleSubmitButton.container}>
             <TouchableOpacity
               style={styleSubmitButton.button}
               onPress={() => {
@@ -1099,7 +1144,9 @@ export default function HourReport({navigation, route}) {
             </TouchableOpacity>
           </SafeAreaView>
         ) : (
-          <SafeAreaView edges={['bottom']} style={styleSubmitButton.containerEdit}>
+          <SafeAreaView
+            edges={['bottom']}
+            style={styleSubmitButton.containerEdit}>
             <TouchableOpacity
               style={styleSubmitButton.cancelButton}
               onPress={() => {
@@ -1120,6 +1167,42 @@ export default function HourReport({navigation, route}) {
 
         {/* 编辑时的样式 */}
       </KeyboardAvoidingView>
+
+      {/* 提交日期不是今天的展示提示框 */}
+      <ReactModal
+        // animationType="slide"
+        visible={isModalVisible}
+        onRequestClose={toggleModal}
+        transparent={true}>
+        <View style={stylesModal.modalContainer}>
+          <View style={stylesModal.modalContent}>
+            <View style={stylesModal.modalContentTop}></View>
+            <View style={stylesModal.modalContentMiddle}>
+              <Text style={{fontSize: 16, lineHeight: 21}}>
+                当前提交工时日期不是今天
+              </Text>
+
+              <Text style={{fontSize: 16, lineHeight: 21}}>确认提交吗？</Text>
+            </View>
+            <View style={stylesModal.modalContentButtom}>
+              <TouchableOpacity
+                style={[
+                  stylesModal.closeButton,
+                  {
+                    borderRightWidth: 1,
+                    borderColor: '#ECECEC',
+                  },
+                ]}
+                onPress={toggleModal}>
+                <Text style={{color: '#1882f1', fontSize: 15}}>取消</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[stylesModal.closeButton]} onPress={()=>{handleSubmitForm()}}>
+                <Text style={{color: '#1882f1', fontSize: 15}}>确认</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </ReactModal>
     </View>
   );
 }
@@ -1152,7 +1235,7 @@ const styles = StyleSheet.create({
   contentBody: {
     // position: 'relative',
     //  flex: 1,
-     flexGrow: 1,
+    flexGrow: 1,
     // backgroundColor:'red',
     marginBottom: 10,
   },
@@ -1421,5 +1504,49 @@ const stylesPeopleItem = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+  },
+});
+
+const stylesModal = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+  },
+  modalContent: {
+    height: 200,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  modalContentTop: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContentMiddle: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  modalContentButtom: {
+    height: 60,
+    width: width * 0.8,
+    borderTopColor: '#ECECEC',
+    borderTopWidth: 1,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  closeButton: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flex: 1,
+    height: 60,
   },
 });
