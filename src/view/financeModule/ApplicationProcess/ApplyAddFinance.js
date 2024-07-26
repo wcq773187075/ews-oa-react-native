@@ -77,6 +77,8 @@ export default function ApplyAddFinance({navigation, route}) {
     itemTitleVisible: true,
   }); //进入页面时的数据
 
+  const [processFormDefId, setProcessFormDefId] = useState('')
+
   // 提交表单数据
   const [formState, setFormState] = useState({
     form: {
@@ -123,7 +125,6 @@ export default function ApplyAddFinance({navigation, route}) {
   const fetchMobilePathInfo = async(processFormDefId)=>{
     const res = await getFinanceMobilePath(processFormDefId)
     if(res.data.success){
-      console.log('获取路径数据',JSON.stringify(res.data.data));
       setDynamicComponentPath(res.data.data.mobileComponentPath)
     }else{
       Toast.error(res.data.msg)
@@ -154,6 +155,8 @@ export default function ApplyAddFinance({navigation, route}) {
       });
       // 获取动态表单路径
       if(process.data.data.staticForm == true){
+        // 把processFormDefId存起来，提交的时候，放到processVars的processDefId里
+        setProcessFormDefId(process.data.data.processFormDefId)
         fetchMobilePathInfo(process.data.data.processFormDefId)
       }
 
@@ -165,7 +168,6 @@ export default function ApplyAddFinance({navigation, route}) {
       // 再次发起相关逻辑
       if (processDetailId) {
         const res = await getForm(processDetailId);
-        console.log('再次发起数据',JSON.stringify(res.data.data.processVars));
         setFormData(res.data.data.processVars)
         // 拿到processFormId
         const processFormId = res.data.data.processFormId;
@@ -288,6 +290,7 @@ export default function ApplyAddFinance({navigation, route}) {
         ...formState.form.processVars,
         ...dynamicComponentForm, //动态组件数据
         ...processBusListenerMap,
+        processFormId:processFormDefId,
       },
       defRecord: processDefRecord,
       urgencyDegree: dynamicComponentForm.urgencyDegree,
