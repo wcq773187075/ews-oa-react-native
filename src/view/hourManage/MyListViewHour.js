@@ -52,6 +52,7 @@ export default  MyListViewHour = forwardRef(({requsetUrl,renderItem,param,setPar
        if(apiType=='get')res=await apiGet(requsetUrl,param);
           toast.hide();
           if (res.data.success) {
+            console.log(res.data)
 
             // 处理添加项目逻辑
             res.data.data.result.forEach(item=>{

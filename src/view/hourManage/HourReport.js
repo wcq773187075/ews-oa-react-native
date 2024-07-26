@@ -1176,13 +1176,13 @@ export default function HourReport({navigation, route}) {
         transparent={true}>
         <View style={stylesModal.modalContainer}>
           <View style={stylesModal.modalContent}>
-            <View style={stylesModal.modalContentTop}></View>
+            <View style={stylesModal.modalContentTop}><Text style={{fontSize: 18,color:'#000', lineHeight: 21,fontWeight:'bold'}}>提示</Text></View>
             <View style={stylesModal.modalContentMiddle}>
-              <Text style={{fontSize: 16, lineHeight: 21}}>
-                当前提交工时日期不是今天
+              <Text style={{fontSize: 16, color:'#555',lineHeight: 21}}>
+                工时日期并非当前日期
               </Text>
 
-              <Text style={{fontSize: 16, lineHeight: 21}}>确认提交吗？</Text>
+              <Text style={{fontSize: 16,color:'#555', lineHeight: 21}}>确认提交吗？</Text>
             </View>
             <View style={stylesModal.modalContentButtom}>
               <TouchableOpacity
@@ -1194,7 +1194,7 @@ export default function HourReport({navigation, route}) {
                   },
                 ]}
                 onPress={toggleModal}>
-                <Text style={{color: '#1882f1', fontSize: 15}}>取消</Text>
+                <Text style={{color: '#777', fontSize: 15}}>取消</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[stylesModal.closeButton]} onPress={()=>{handleSubmitForm()}}>
                 <Text style={{color: '#1882f1', fontSize: 15}}>确认</Text>
@@ -1515,7 +1515,7 @@ const stylesModal = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
   },
   modalContent: {
-    height: 200,
+    height: 150,
     backgroundColor: 'white',
     borderRadius: 10,
     alignItems: 'center',
@@ -1528,6 +1528,7 @@ const stylesModal = StyleSheet.create({
   modalContentMiddle: {
     alignItems: 'center',
     flex: 1,
+    marginBottom:5
   },
   modalContentButtom: {
     height: 60,

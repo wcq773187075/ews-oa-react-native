@@ -25,24 +25,13 @@ export default function HourMyProjectAdd({navigation, route}) {
     page: 1,
     size: 10,
     query: [],
+    example:{contractName:'',contractCode:''}
   });
 
   // 输入框查询
   const getListByName = async name => {
     setParam({
-      ...param,
-      query: [
-        {
-          fieldName: 'contractName',
-          value: name,
-          operator: 'LIKE',
-        },
-        {
-          fieldName: 'contractCode',
-          value: name,
-          operator: 'LIKE',
-        },
-      ],
+      ...param,example:{contractName:name,contractCode:name},
     });
   };
 
