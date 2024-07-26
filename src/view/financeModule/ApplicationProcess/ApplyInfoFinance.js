@@ -31,7 +31,10 @@ import {formLink} from '../../../request/api/approvalProcess';
 import DetailItem from '../../component/formDesigner/components/DetailItem';
 import SpliteLine from '../../component/SpliteLine';
 import Button from '../../component/Button';
-import {getFinanceMobilePath,getReceiveAccount} from '../../../request/api/approvalProcess';
+import {
+  getFinanceMobilePath,
+  getPayAccountList,
+} from '../../../request/api/approvalProcess';
 
 // 引入财务组件
 import DynamicFinanceComponentLoader from './ApplyFinanceComponents/index';
@@ -175,7 +178,7 @@ export default function ApplyInfoFinance({navigation, route}) {
         break;
       case 'pay':
         // 支付显示规则：1、必须当前的审批状态时待支付。2、支付人必须是当前用户。
-        visible = isShowPayButton()
+        visible = isShowPayButton();
         break;
       default:
         visible = false;
@@ -185,25 +188,26 @@ export default function ApplyInfoFinance({navigation, route}) {
   };
 
   // 获取自己的银行账户（第一个默认为付款账户）
-  const getPayAccount = async()=>{
-    const res = await getReceiveAccount()
-    if(res.data.success){
-      if(res.data.data.length){
-        setModalpayData(pre=>{
+  const getPayAccount = async () => {
+    const res = await getPayAccountList();
+    if (res.data.success) {
+      console.log('付款账户', JSON.stringify(res.data.data));
+      if (res.data.data.length) {
+        setModalpayData(pre => {
           return {
             ...pre,
-            payAccount:res.data.data[0]
-          }
-        })
+            payAccount: res.data.data[0],
+          };
+        });
       }
-    }else{
-      Toast.error(res.data.msg)
+    } else {
+      Toast.error(res.data.msg);
     }
-  }
+  };
 
   // 获取字典
   const getDict = async () => {
-    getPayAccount()
+    getPayAccount();
     const dicts = await getDictValueList([
       'flowType',
       'urgencyDegree',
@@ -353,67 +357,67 @@ export default function ApplyInfoFinance({navigation, route}) {
   // 支付
   const [modalpayVisible, setModalPayVisible] = useState(false);
   const [modalpayData, setModalpayData] = useState({
-    documents:0,
-    money:0,
-    payAccount:{}
+    documents: 0,
+    money: 0,
+    payAccount: {},
   });
 
   // 切换账户
-  const handleToSwichCount = ()=>{
-    setModalPayVisible(false)
-    navigation.navigate('PaymentInformatiCononentPage',{
-      backPath:'ApplyInfoFinance'
-    })
-  }
+  const handleToSwichCount = () => {
+    setModalPayVisible(false);
+    navigation.navigate('ReceiveInformatiCononentPage', {
+      backPath: 'ApplyInfoFinance',
+    });
+  };
 
-  useEffect(()=>{
-    if(route.params.type == 'PaymentInformation'){
-    setModalPayVisible(true)
+  useEffect(() => {
+    if (route.params.type == 'ReceiveInformation') {
+      setModalPayVisible(true);
 
-      setModalpayData(pre=>{
+      setModalpayData(pre => {
         return {
           ...pre,
-          payAccount:{
-            ...route.params.selectedItems[0]
-          }
-        }
-      })
+          payAccount: {
+            ...route.params.selectedItems[0],
+          },
+        };
+      });
     }
-  },[route.params])
+  }, [route.params]);
 
   // 判断当前是否显示支付按钮,展示逻辑和同意按钮的大部分相同，但最后判断仅instanceStatus为7时才展示
-  const isShowPayButton = ()=>{
-// 先判断当前是否显示支付按钮
-    let visible = false
-
+  const isShowPayButton = () => {
+    // 先判断当前是否显示支付按钮
+    let visible = false;
 
     // 最后判断仅instanceStatus为7时才展示
-    if(detail.instanceStatus == '7'){
-      visible = true
+    if (detail.instanceStatus == '7' && showBtns.includes('pay')) { 
+      visible = true;
     }
 
-        return visible
-  }
+    return visible;
+  };
   // 处理支付按钮弹窗展示所需要的数据,
-  const handlePayModalData = () =>{
-    let visible = isShowPayButton()
-    if(visible&&dynamicComponentData.consumptionDetailsInfo){
-      let consumptionDetailsInfo = JSON.parse(JSON.stringify(dynamicComponentData)).consumptionDetailsInfo
-      let documents = consumptionDetailsInfo.length
+  const handlePayModalData = () => {
+    let visible = isShowPayButton();
+    if (visible && dynamicComponentData.consumptionDetailsInfo) {
+      let consumptionDetailsInfo = JSON.parse(
+        JSON.stringify(dynamicComponentData),
+      ).consumptionDetailsInfo;
+      let documents = consumptionDetailsInfo.length;
       let money = consumptionDetailsInfo.reduce((accumulator, currentValue) => {
         return accumulator + currentValue.formData.amount;
       }, 0);
 
-      setModalpayData(pre=>{
+      setModalpayData(pre => {
         return {
           ...pre,
           documents,
-          money
-        }
-      })
+          money,
+        };
+      });
     }
-
-  }
+  };
   // 确认支付
   const toPay = async () => {
     let params = await getParams();
@@ -423,15 +427,15 @@ export default function ApplyInfoFinance({navigation, route}) {
 
     // 添加支付相关字段start
     // 没有付款账户不能支付
-    if(!modalpayData.payAccount.id){
-      Toast.error('请添加付款账户！')
-      return false
+    if (!modalpayData.payAccount.id) {
+      Toast.error('请添加付款账户！');
+      return false;
     }
 
-    params.variables.payAmount = modalpayData.money
-    params.variables.payCurrency = '人民币'
-    params.variables.payAccountId = modalpayData.payAccount.id
-    params.variables.payWay = dictList['payWay'][0].value //先默认第一个，手动支付
+    params.variables.payAmount = modalpayData.money;
+    params.variables.payCurrency = '人民币';
+    params.variables.payAccountId = modalpayData.payAccount.id;
+    params.variables.payWay = dictList['payWay'][0].value; //先默认第一个，手动支付
     // 添加支付相关字段end
 
     toast.loading('数据提交中');
@@ -455,9 +459,9 @@ export default function ApplyInfoFinance({navigation, route}) {
   const debounceToPay = debounce(toPay, 500);
 
   // 展示支付弹窗
-  const handleShowPayModal = ()=>{
-    setModalPayVisible(true)
-  }
+  const handleShowPayModal = () => {
+    setModalPayVisible(true);
+  };
 
   // 同意、拒绝、撤销前，如果有第二个表单，则处理逻辑(撤销的时候不需要校验)
   const handleFormTwo = async (isValidate = true) => {
@@ -851,7 +855,11 @@ export default function ApplyInfoFinance({navigation, route}) {
     // 等待动态组件加载完成后执行组件里的方法初始化
     intervalRef.current = setInterval(() => {
       // 当表单初始化完成、且表单路径有了、且表单数据有了  则加载表单
-      if (DynamicComponentRef.current && dynamicComponentPath && dynamicComponentData) {
+      if (
+        DynamicComponentRef.current &&
+        dynamicComponentPath &&
+        dynamicComponentData
+      ) {
         const isRight = DynamicComponentRef.current.toInitData(
           dynamicComponentData,
           pageTypeOne,
@@ -866,12 +874,12 @@ export default function ApplyInfoFinance({navigation, route}) {
     return () => {
       clearInterval(intervalRef.current);
     };
-  }, [dynamicComponentPath,dynamicComponentData]);
+  }, [dynamicComponentPath, dynamicComponentData]);
   const [dynamicComponentData, setDynamicComponentData] = useState(null); //第一个动态表单的数据
-  useEffect(()=>{
+  useEffect(() => {
     // 处理支付按钮弹窗展示所需要的数据
-    handlePayModalData()
-  },[dynamicComponentData])
+    handlePayModalData();
+  }, [dynamicComponentData]);
   const [originDynamicComponentData, setOriginDynamicComponentData] =
     useState(null); //第一个动态表单可编辑时原始数据，用于对照审批者是否修改提交的表单数据，如果修改了，则重新走一遍接口
   useEffect(() => {
@@ -1042,6 +1050,7 @@ export default function ApplyInfoFinance({navigation, route}) {
       // detail;
       // detail = info
       setDetail(old => {
+        console.log('info',JSON.stringify(info));
         return info;
       });
 
@@ -1143,12 +1152,12 @@ export default function ApplyInfoFinance({navigation, route}) {
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
-        <TouchableOpacity onPress={()=>{
-          console.log(JSON.stringify(dynamicComponentData));
-          console.log(JSON.stringify(dynamicComponentPath));
-        }}>
-        <Text>测试</Text>
-
+        <TouchableOpacity
+          onPress={() => {
+            console.log(JSON.stringify(dynamicComponentData));
+            console.log(JSON.stringify(dynamicComponentPath));
+          }}>
+          <Text>测试</Text>
         </TouchableOpacity>
         <View>
           <View style={styles.topBox}>
@@ -1364,11 +1373,11 @@ export default function ApplyInfoFinance({navigation, route}) {
           </TouchableOpacity>
         ) : null}
         {/* 支付 */}
-        {customBtnsVisible('pay') == true && processDetail.canApproval? (
+        {customBtnsVisible('pay') == true && processDetail.canApproval ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
-              handleShowPayModal()
+              handleShowPayModal();
             }}>
             <Text style={[styleSubmitButton.buttonText]}>支付</Text>
           </TouchableOpacity>
@@ -1565,45 +1574,120 @@ export default function ApplyInfoFinance({navigation, route}) {
             <View style={{flex: 1}}></View>
           </TouchableOpacity>
 
-          <KeyboardAvoidingView behavior="padding" style={[styles.modalView,{minHeight:300}]}>
-            <View style={[styles.modalTitleBox,{borderBottomWidth:0,}]}>
+          <KeyboardAvoidingView
+            behavior="padding"
+            style={[styles.modalView, {minHeight: 300}]}>
+            <View style={[styles.modalTitleBox, {borderBottomWidth: 0}]}>
               <TouchableOpacity
                 onPress={() => setModalPayVisible(false)}
                 style={styles.modalCloseBox}>
                 <Text style={styles.modalClose}>{'\ue678'}</Text>
               </TouchableOpacity>
-              <Text style={[styles.modalTitle,{fontWeight:700}]}>支付确认</Text>
+              <Text style={[styles.modalTitle, {fontWeight: 700}]}>
+                支付确认
+              </Text>
             </View>
             <View style={{width: '100%', padding: 5}}>
               {/* 支付金额 */}
-              <View style={{height:120}}>
+              <View style={{height: 120}}>
                 {/* 支付卡片 */}
-                <View style={{height:120,display:'flex',justifyContent:'center',marginHorizontal:10,borderRadius: 4,borderWidth:1,borderColor:'#ededed',}}>
-                  <Text style={{color:'#132436',fontSize:28,fontWeight:600,textAlign:'center'}}>¥{modalpayData.money}</Text>
-                  <Text style={{color:'#101010',textAlign:'center'}}>已选择{modalpayData.documents}张单据</Text>
-                  
+                <View
+                  style={{
+                    height: 120,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    marginHorizontal: 10,
+                    borderRadius: 4,
+                    borderWidth: 1,
+                    borderColor: '#ededed',
+                  }}>
+                  <Text
+                    style={{
+                      color: '#132436',
+                      fontSize: 28,
+                      fontWeight: 600,
+                      textAlign: 'center',
+                    }}>
+                    ¥{modalpayData.money}
+                  </Text>
+                  <Text style={{color: '#101010', textAlign: 'center'}}>
+                    已选择{modalpayData.documents}张单据
+                  </Text>
                 </View>
               </View>
               {/* 付款账户 */}
               <View>
-                <View style={{display:'flex',flexDirection:'row',justifyContent:'space-between',marginVertical:10,marginHorizontal:20}}>
-                  <Text style={{color:'#151f2a'}}>付款账户</Text>
-                  <TouchableOpacity onPress={()=>{handleToSwichCount()}}>
-                  <Text style={{color:'#3251e3'}}>修改</Text>
-
+                <View
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    marginVertical: 10,
+                    marginHorizontal: 20,
+                  }}>
+                  <Text style={{color: '#151f2a'}}>付款账户</Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleToSwichCount();
+                    }}>
+                    <Text style={{color: '#3251e3'}}>修改</Text>
                   </TouchableOpacity>
                 </View>
-                <View style={{height:120}}>
-                {/* 支付卡片 */}
-                {modalpayData.payAccount.id?(<TouchableOpacity onPress={()=>{handleToSwichCount()}} style={{height:120,display:'flex',justifyContent:'center',marginHorizontal:10,borderRadius: 6,borderWidth:1,borderColor:'#ededed'}}>
-                  <Text style={{color:'#132436',fontSize:28,fontWeight:600,textAlign:'center'}}>{modalpayData.payAccount.accountForm}</Text>
-                  <Text style={{color:'#101010',textAlign:'center'}}>{modalpayData.payAccount.account}</Text>
-                </TouchableOpacity>):(<TouchableOpacity onPress={()=>{handleToSwichCount()}} style={{height:120,display:'flex',justifyContent:'center',marginHorizontal:10,borderRadius: 6,borderWidth:1,borderColor:'#ededed'}}>
-                  <Text style={{color:'#132436',fontSize:28,fontWeight:600,textAlign:'center'}}>点击添加账户</Text>
-                </TouchableOpacity>)}
-
-                
-              </View>
+                <View style={{height: 120}}>
+                  {/* 支付卡片 */}
+                  {modalpayData.payAccount.id ? (
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleToSwichCount();
+                      }}
+                      style={{
+                        height: 120,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        marginHorizontal: 10,
+                        borderRadius: 6,
+                        borderWidth: 1,
+                        borderColor: '#ededed',
+                      }}>
+                      <Text
+                        style={{
+                          color: '#132436',
+                          fontSize: 28,
+                          fontWeight: 600,
+                          textAlign: 'center',
+                        }}>
+                        {modalpayData.payAccount.accountForm}
+                      </Text>
+                      <Text style={{color: '#101010', textAlign: 'center'}}>
+                        {modalpayData.payAccount.account}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleToSwichCount();
+                      }}
+                      style={{
+                        height: 120,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        marginHorizontal: 10,
+                        borderRadius: 6,
+                        borderWidth: 1,
+                        borderColor: '#ededed',
+                      }}>
+                      <Text
+                        style={{
+                          color: '#132436',
+                          fontSize: 28,
+                          fontWeight: 600,
+                          textAlign: 'center',
+                        }}>
+                        点击添加账户
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
               </View>
 
               <View style={styles.controlBox}>

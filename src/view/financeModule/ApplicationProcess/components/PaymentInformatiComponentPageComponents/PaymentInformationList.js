@@ -21,12 +21,11 @@ import {
 import {apiGet, apiPost} from '../../../../../request/http';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 
-
 import MyListView from './MyListViewPaymentInformation';
 import {ToDoListSearchContext} from '../PaymentInformatiComponentPage';
-import { useRoute } from '@react-navigation/native';
+import {useRoute} from '@react-navigation/native';
 
-const SendMe = ({ navigation}) => {
+const SendMe = ({navigation}) => {
   const Item = ({title}) => {
     return (
       <View style={styles.item}>
@@ -53,15 +52,12 @@ const SendMe = ({ navigation}) => {
         </View>
         <View style={styles.view}>
           <Text numberOfLines={1} style={{color: '#888'}} ellipsizeMode="tail">
-            账户类型：{getDictName(dictList['accountType'],title.accountType)}
+            所属银行：{title.accountForm}
           </Text>
 
           <View style={styles.content}>
-            <Text style={{color: '#888'}}>
-            证件号码：{title.idCard}
-            </Text>
-            <Text style={{color: 'skyblue', fontSize: 14}}>
-            </Text>
+            <Text style={{color: '#888'}}>卡号：{title.account}</Text>
+            <Text style={{color: 'skyblue', fontSize: 14}}></Text>
           </View>
         </View>
       </View>
@@ -71,36 +67,26 @@ const SendMe = ({ navigation}) => {
   const [dictList, setDictList] = useState([]);
 
   const paramObj = {
-    page: 1,
-    size: 10,
-    query: [],
-    sorters: [
-      {
-        property: 'handleTaskTime',
-        direction: 'DESC',
-      },
-    ],
-    example: {
-      itemTitle: '', //标题
-      instanceStatus: '2', //审批状态——写死是已完成 2
-      category: '', //事项类型  出差申请或者还款申请
-      urgencyDegree: '', //紧急程度
-    },
+    fieldName: 'accountName',
+    value: '',
+    operator: 'LIKE',
   };
   const [param, setParam] = useState(paramObj);
   const paramsRef = useRef(paramObj);
 
-  const { inputStr } = useContext(ToDoListSearchContext);
-  useEffect(()=>{
-    let params = {...param,example:{...param.example,itemTitle: inputStr}};
-        setParam(params)
-        paramsRef.current=params;
-  },[inputStr])
+  const {inputStr} = useContext(ToDoListSearchContext);
+  useEffect(() => {
+    let params = {
+      fieldName: 'accountName',
+      value: inputStr,
+      operator: 'LIKE',
+    };
+    setParam(params);
+    paramsRef.current = params;
+  }, [inputStr]);
 
   const getDict = async () => {
-    const dicts = await getDictValueList([
-      'accountType',
-    ]);
+    const dicts = await getDictValueList(['accountType']);
     const filterType = await apiGet('flow/group/findAllCategory');
     if (filterType.data.success) {
       dicts.flowType = filterType.data.data.map(item => {
@@ -121,7 +107,6 @@ const SendMe = ({ navigation}) => {
   const reloadData = () => {
     setParam({
       ...paramsRef.current,
-      example: {...paramsRef.current.example, id: null},
     });
   };
 
@@ -139,6 +124,7 @@ const SendMe = ({ navigation}) => {
   const renderItem = ({item}) => (
     <TouchableOpacity
       onPress={() => {
+        console.log(JSON.stringify(item));
         handleTouchItem(item);
       }}>
       <Item title={item} />
@@ -150,7 +136,10 @@ const SendMe = ({ navigation}) => {
   const route = useRoute();
   const toSubmit = () => {
     console.log(route);
-    myComponentRef.current.toSubmit(route.params.fieldsName,route.params.backPath);
+    myComponentRef.current.toSubmit(
+      route.params.fieldsName,
+      route.params.backPath,
+    );
     // myComponentRef.current.toSubmit(route.params.route.params.fieldsName);
   };
 
@@ -169,7 +158,7 @@ const SendMe = ({ navigation}) => {
   }
 
   return (
-    <View>
+    <View >
       <MyListView
         ref={myComponentRef}
         requsetUrl={'oa/finance/receive_account/findAll'}
@@ -177,7 +166,7 @@ const SendMe = ({ navigation}) => {
         style={styles.flatListBox}
         separatorStyle={styles.separator}
         param={param}
-        apiType={'get'}
+        apiType={'post'}
         setParam={setParam}></MyListView>
       <BottomButton
         toSubmit={() => {
@@ -199,7 +188,7 @@ const styleSubmitButton = StyleSheet.create({
     right: 0,
     paddingVertical: 10,
     paddingHorizontal: 20,
-    backgroundColor: 'pink',
+    backgroundColor: 'red',
     backgroundColor: 'white',
     shadowColor: 'black',
     shadowOffset: {

@@ -206,7 +206,7 @@ const FeeApplicationApproval = ({ route, navigation }) => {
                     category: item.category,
                     title: item.itemTitle,
                     backPath: 'AuditAttendance',
-                    showBtns: ['refuse', 'agree','revoke']
+                    showBtns: ['refuse', 'agree','revoke','pay']
                 })
             } 
             else {

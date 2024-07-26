@@ -10,16 +10,24 @@ const Api =  {
     isCanApproval :'flow/processInstance/needToApprovalInfo?taskId=',
     getMobilePath :'oa/finance/form/detail/',
     receiveAccount :'oa/finance/receive_account/findAll',
+    payAccount :'oa/finance/pay_account/findAll',
 
 }
 
 /**
  * 获取付款账户
- * @param id 
+ * @returns 
+ */
+export function getPayAccountList(params) {
+    return apiPost(Api.payAccount,params)
+}
+
+/**
+ * 获取收款账户
  * @returns 
  */
 export function getReceiveAccount() {
-    return apiGet(Api.receiveAccount)
+    return apiPost(Api.receiveAccount,params)
 }
 
 /**

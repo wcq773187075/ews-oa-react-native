@@ -16,42 +16,33 @@ import { useNavigation } from '@react-navigation/native';
     const [loading, setLoading] = useState(false);
     const toast = useToast()
       useEffect(() => {
-        setParam({...param,page:1})
-        param.page=1        
+        setParam(param)
        
         fetchData(true)
        
-      }, [param.example,param.query]);
+      }, [param]);
  
     const loadMoreData = async() => {
-        if (hasMoreData&&loadingMore) {
-         setParam({...param,page:param.page+1})
-         param.page=param.page+1
-          await fetchData(false);
-        }
+  
       }
 
       const refreshData =async () => {
-        setLoading(true);
-        setParam({...param,page:1})
-        param.page=1;
-        await fetchData(true);
-        setLoading(false)
+ 
       }
    
     const fetchData =async (isFirst) => {
       setLoadingMore(false);
         if (isFirst){
-          param.page=1
           toast.loading('努力加载中'); 
           setData([]);
         }
+        console.log('请求参数',JSON.stringify(param));
        let res;
        if(apiType=='post')res=await apiPost(requsetUrl,param);
        if(apiType=='get')res=await apiGet(requsetUrl,param);
           toast.hide();
           if (res.data.success) {
-            console.log('请求辉',JSON.stringify(res.data.data));
+            console.log('返回数据',JSON.stringify(res.data.data));
             const total =res.data.data.total;
             // 初始化赋值为未选择状态
             res.data.data.forEach(item=>{
@@ -103,6 +94,9 @@ import { useNavigation } from '@react-navigation/native';
       const handleSelectItem = (item)=>{
         setData(pre=>{
           pre.forEach(pageItem=>{
+            pageItem.selected = false
+          })
+          pre.forEach(pageItem=>{
             if(item.id == pageItem.id ){
               pageItem.selected = !pageItem.selected
             }
@@ -115,12 +109,11 @@ const navigation = useNavigation();
 
       // 完成选择
       const toSubmit = (fieldName,backPath)=>{
-        console.log('backPath',backPath);
         // 1、获取选择的审批单，至少一个
         let selectedItems = data.filter(item=>{
           return item.selected == true
         })
-        if(selectedItems.length){
+        if(selectedItems.length == 1){
 
           navigation.navigate(backPath||'ApplyAddFinance', {
             selectedItems,
@@ -129,7 +122,7 @@ const navigation = useNavigation();
           });
           
         }else{
-          Toast.info('请选择审批单')
+          Toast.info('请选择一个账户')
         }
       }
 
