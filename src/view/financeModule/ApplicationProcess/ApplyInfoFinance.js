@@ -188,7 +188,6 @@ export default function ApplyInfoFinance({navigation, route}) {
   const getPayAccount = async()=>{
     const res = await getReceiveAccount()
     if(res.data.success){
-      console.log('账户',JSON.stringify(res.data.data));
       if(res.data.data.length){
         setModalpayData(pre=>{
           return {
@@ -217,7 +216,6 @@ export default function ApplyInfoFinance({navigation, route}) {
       'rejectComment',
       'payWay',
     ]);
-    console.log('请求到的字典',JSON.stringify(dicts));
     // cancelComment暂不使用
     setDictList(dicts);
   };
@@ -383,8 +381,6 @@ export default function ApplyInfoFinance({navigation, route}) {
     }
   },[route.params])
 
-  // const debounceToPay = debounce(toPay, 500);
-  const debounceToPay = toPay;
   // 判断当前是否显示支付按钮,展示逻辑和同意按钮的大部分相同，但最后判断仅instanceStatus为7时才展示
   const isShowPayButton = ()=>{
 // 先判断当前是否显示支付按钮
@@ -424,20 +420,22 @@ export default function ApplyInfoFinance({navigation, route}) {
     if (params == false) {
       return false;
     }
-    // console.log('params',JSON.stringify(params));
 
     // 添加支付相关字段start
-    params.payAmount = modalpayData.money
-    params.payCurrency = '人民币'
-    params.payAccountId = modalpayData.payAccount.id
-    params.payWay = dictList['payWay'][0].value //先默认第一个，手动支付
-    // 添加支付相关字段end
-    console.log('params',JSON.stringify(processDetail));
+    // 没有付款账户不能支付
+    if(!modalpayData.payAccount.id){
+      Toast.error('请添加付款账户！')
+      return false
+    }
 
-    return false
+    params.variables.payAmount = modalpayData.money
+    params.variables.payCurrency = '人民币'
+    params.variables.payAccountId = modalpayData.payAccount.id
+    params.variables.payWay = dictList['payWay'][0].value //先默认第一个，手动支付
+    // 添加支付相关字段end
 
     toast.loading('数据提交中');
-    apiPost(Api.applyFlow.reject, [params]).then(res => {
+    apiPost(Api.applyFlow.complate, [params]).then(res => {
       toast.hide();
       if (res.data.success) {
         Toast.info('操作成功');
@@ -454,6 +452,8 @@ export default function ApplyInfoFinance({navigation, route}) {
       }
     });
   };
+  const debounceToPay = debounce(toPay, 500);
+
   // 展示支付弹窗
   const handleShowPayModal = ()=>{
     setModalPayVisible(true)
@@ -1143,13 +1143,13 @@ export default function ApplyInfoFinance({navigation, route}) {
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
-        {/* <TouchableOpacity onPress={()=>{
-          console.log(customBtnsVisible('agree'));
-          console.log(processDetail.canApproval);
+        <TouchableOpacity onPress={()=>{
+          console.log(JSON.stringify(dynamicComponentData));
+          console.log(JSON.stringify(dynamicComponentPath));
         }}>
         <Text>测试</Text>
 
-        </TouchableOpacity> */}
+        </TouchableOpacity>
         <View>
           <View style={styles.topBox}>
             {detail.initiatorAvatar ? (
@@ -1364,7 +1364,7 @@ export default function ApplyInfoFinance({navigation, route}) {
           </TouchableOpacity>
         ) : null}
         {/* 支付 */}
-        {customBtnsVisible('pay') == true ? (
+        {customBtnsVisible('pay') == true && processDetail.canApproval? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
@@ -1611,7 +1611,7 @@ export default function ApplyInfoFinance({navigation, route}) {
                   text="确认"
                   bgColor="#2655fb"
                   onPress={() => {
-                    toPay();
+                    debounceToPay();
                   }}></Button>
               </View>
             </View>
