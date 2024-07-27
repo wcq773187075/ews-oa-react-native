@@ -23,8 +23,8 @@ export default function DepartmentaOnePersonlHours({navigation, route}) {
   const [list, setList] = useState([]);
 
   const fetch = async(date)=>{
-    let userInfoDetail = await Storage.get('userInfo')
-    let userId = userInfoDetail.id
+    // let userInfoDetail = await Storage.get('userInfo')
+    let userId = route.params.userId
     const res = await getDeparmentOnePersonStatic(date.replace('.', '-'),userId)
     if(res.data.success){
       if(res.data.data.length){

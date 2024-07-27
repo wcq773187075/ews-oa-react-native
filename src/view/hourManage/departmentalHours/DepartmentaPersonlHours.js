@@ -119,7 +119,8 @@ export default function ClockDetailsTeam({navigation, route}) {
       navigation.navigate('DepartmentaOnePersonlHours',{
         type:'month',
         date:route.params.date.replace(/\./g, '-'),
-        name:item.name
+        name:item.name,
+        userId:item.userId
       })
     }
   }
