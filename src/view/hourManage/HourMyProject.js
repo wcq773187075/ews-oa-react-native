@@ -102,7 +102,7 @@ export default function HourMyProject({navigation, route}) {
   };
 
   const handleTouchItem =()=>{
-    navigation.replace('HourMyProjectAdd', {});
+    navigation.navigate('HourMyProjectAdd', {});
   }
 
   // 点击编辑
