@@ -27,10 +27,9 @@ import {useRoute} from '@react-navigation/native';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
 
 export default LeaveApplication = forwardRef((props, ref) => {
-  const [pageType, setPageType] = useState('add'); // add edit detail 也可自定义
+  const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
   const [formValue, setFormValue] = useState({
-    startDate: undefined, //开始日期
-    endDate: undefined, //结束日期
+    invoiceInformation: [], 
   });
 
   // 回显info/编辑edit
@@ -44,15 +43,12 @@ export default LeaveApplication = forwardRef((props, ref) => {
   });
 
   const getFileUrl = filesStr => {
-    console.log(JSON.stringify(formValue));
     let files = [];
     try {
       files = Array.from(JSON.parse(filesStr));
     } catch (error) {
-      console.log(error);
       files = [];
     }
-    console.log('filesStr', filesStr);
     return files;
   };
 
@@ -268,7 +264,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
     );
   }
 
-  if (pageType.includes(['add', 'edit']) != -1) {
+  if (pageType == 'add' || pageType == 'edit') {
     return (
       <ScrollView style={(flex = 1)}>
         {/* <TouchableOpacity onPress={()=>{
@@ -291,7 +287,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue({...formValue, ['costCity']: text});
+              setFormValue(pre=>{
+                return {...pre,costCity:text}
+              })
             }}
           />
           {/* 开始日期 */}
@@ -308,7 +306,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue({...formValue, ['startDate']: text});
+              setFormValue(pre=>{
+                return {...pre,startDate:text}
+              })
             }}
           />
           {/* 结束日期 */}
@@ -325,7 +325,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue({...formValue, ['endDate']: text});
+              setFormValue(pre=>{
+                return {...pre,endDate:text}
+              })
             }}
           />
           <FormSelectItem
@@ -341,12 +343,14 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue({...formValue, ['amount']: text});
+              setFormValue(pre=>{
+                return {...pre,amount:text}
+              })
             }}
           />
           <FormSelectItem
             itemData={{}}
-            data={formValue['invoiceInformation']}
+            data={formValue.invoiceInformation}
             disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
@@ -357,7 +361,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue({...formValue, ['invoiceInformation']: text});
+              setFormValue(pre=>{
+                return {...pre,invoiceInformation:text}
+              })
             }}
           />
           {/* 间隔 */}
@@ -375,18 +381,13 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={false}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue({...formValue, ['reason']: text});
+              setFormValue(pre=>{
+                return {...pre,reason:text}
+              })
             }}
           />
           <View style={{marginVertical: 10}}>
-            {pageType == 'detail' ? (
-              <View style={{backgroundColor: 'white', marginHorizontal: 10}}>
-                <UploadFileView
-                  type="detail"
-                  detailTitle={'说明附件'}
-                  data={getFileUrl(formValue.files)}></UploadFileView>
-              </View>
-            ) : (
+ 
               <FormSelectItem
                 itemData={{}}
                 data={formValue['files']}
@@ -400,10 +401,12 @@ export default LeaveApplication = forwardRef((props, ref) => {
                 require={false}
                 spliteLine={true}
                 onChangeText={text => {
-                  setFormValue({...formValue, ['files']: text});
+                  setFormValue(pre=>{
+                    return {...pre,files:text}
+                  })
                 }}
               />
-            )}
+
           </View>
 
           <FormSelectItem
@@ -419,11 +422,12 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={false}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue({...formValue, ['sensitiveInstructions']: text});
+              setFormValue(pre=>{
+                return {...pre,sensitiveInstructions:text}
+              })
             }}
           />
 
-          {/* <View style={formItemStyles.empty} /> */}
         </View>
       </ScrollView>
     );

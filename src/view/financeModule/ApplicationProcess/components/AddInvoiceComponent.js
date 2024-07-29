@@ -35,7 +35,8 @@ const AddInvoiceComponent = ({
 
   //   双向绑定
   useEffect(() => {
-    if((JSON.stringify(value) != JSON.stringify(data)) && value){
+    if((JSON.stringify(value) != JSON.stringify(data)) && value ){
+    
       setData(value)
     }
   }, [value]);
@@ -46,9 +47,6 @@ const AddInvoiceComponent = ({
     if (route.params && route.params.type == 'associatedApproval') {
       // 防止有多个关联审批的情况
       if (filedName == route.params.fieldName) {
-        // console.log('回来了');
-        // console.log(JSON.stringify(route.params));
-        console.log('当前进入了');
         // TODO这里要做去重操作
         const array1 = data;
 
