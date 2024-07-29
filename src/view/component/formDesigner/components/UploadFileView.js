@@ -25,6 +25,7 @@ const UploadFileView = ({
   type = 'upload',
   data = [],
   detailTitle = '附件说明',
+  detailTitleStyle,
 }) => {
   const [selectValue, setSelectedValue] = useState('');
   const [formDatas, setFormDatas] = useState([]);
@@ -307,7 +308,7 @@ const UploadFileView = ({
         <DetailItem
           detailSize={15}
           style={{marginVertical: 8}}
-          otherTitleStyle={{marginRight: 18, fontSize: 15, color: '#888'}}
+          otherTitleStyle={[{marginRight: 18, fontSize: 15, color: '#888'},{...detailTitleStyle}]}
           title={detailTitle}
         />
       )}

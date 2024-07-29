@@ -186,6 +186,7 @@ export default FormUse = forwardRef((props, ref) => {
           <UploadFileView
             type="detail"
             detailTitle={'说明附件'}
+            detailTitleStyle={{ color: '#666',fontSize:14}}
             data={getFileUrl(formData.files)}></UploadFileView>
         </View>
         {/* 费用明细 */}

@@ -436,10 +436,12 @@ export default function ApplyInfoFinance({navigation, route}) {
     params.variables.payCurrency = '人民币';
     params.variables.payAccountId = modalpayData.payAccount.id;
     params.variables.payWay = dictList['payWay'][0].value; //先默认第一个，手动支付
+    // 支付意见写死
+    params.comment = '支付完成！'
     // 添加支付相关字段end
 
     toast.loading('数据提交中');
-    apiPost(Api.applyFlow.complate+`?flowStatus=8`, [params]).then(res => {
+    apiPost(Api.applyFlow.complate+`?flowStatus=8&taskStatus=14`, [params]).then(res => {
       toast.hide();
       if (res.data.success) {
         Toast.info('操作成功');
