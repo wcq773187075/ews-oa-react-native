@@ -79,6 +79,8 @@ const CostDetailsComponent = ({
       });
 
       setData(result);
+    }else{
+      setData([])
     }
   };
 
@@ -102,7 +104,6 @@ const CostDetailsComponent = ({
     // 从费用明细页面回来
     if (route.params && route.params.type == 'ConsumptionDetails') {
       let orginData = JSON.parse(JSON.stringify(consumptionDetailsInfo))
-      console.log('orginData',orginData);
       // 找找是不是编辑
       let editIndex; 
       orginData.forEach((item,index)=>{
@@ -131,16 +132,6 @@ const CostDetailsComponent = ({
 
   // 删除选中
   const handleDelete = item => {
-    // TODO，有数据了做上删除操作
-    // setData(pre => {
-    //   return [
-    //     ...pre.filter(itemC => {
-    //       return item.id != itemC.id;
-    //     }),
-    //   ];
-    // });
-
-
     setConsumptionDetailsInfo(pre => {
       return [
         ...pre.filter(itemC => {
@@ -148,10 +139,6 @@ const CostDetailsComponent = ({
         }),
       ];
     })
-
-    // 编辑表单数据
-    console.log(JSON.stringify(item));
-    console.log(JSON.stringify(consumptionDetailsInfo));
   };
 
 
