@@ -439,7 +439,7 @@ export default function ApplyInfoFinance({navigation, route}) {
     // 添加支付相关字段end
 
     toast.loading('数据提交中');
-    apiPost(Api.applyFlow.complate, [params]).then(res => {
+    apiPost(Api.applyFlow.complate+`?flowStatus=8`, [params]).then(res => {
       toast.hide();
       if (res.data.success) {
         Toast.info('操作成功');
