@@ -36,6 +36,11 @@ export default SearchCity = ({navigation,route}) => {
           operator: 'LIKE',
           value: text,
         },
+        {
+          fieldName: 'leaf',
+          operator: 'EQ',
+          value: true,
+        },
       ];
       toast.loading('数据加载中');
       const res = await getChinaCity(params);

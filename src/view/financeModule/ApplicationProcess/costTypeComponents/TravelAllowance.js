@@ -23,7 +23,7 @@ import FormSelectItem from '../components/FormSelectItem';
 import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import {getFormatChinese} from '../../../../utils';
 import {getAmountComputeRules} from '../../../../request/api/financeModule/componentApi';
-import {differenceInDays, parseISO,isAfter} from 'date-fns';
+import {differenceInDays, parseISO, isAfter} from 'date-fns';
 import {useRoute} from '@react-navigation/native';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
 
@@ -32,6 +32,63 @@ export default LeaveApplication = forwardRef((props, ref) => {
   const [formValue, setFormValue] = useState({
     invoiceInformation: [],
   });
+
+  // 当选择的城市变化时，自动计算金额
+  const [amountTip, setAmountTip] = useState('');
+
+  // 计算hotelAmount( info:"酒店金额标准(¥/天)")和subsidyAmount( info:"补贴金额标准(¥/天)")这两种方式 当前表单是否通过
+  const computeTopTwoWayIspass = () => {
+    let pass = false;
+    // 1、首先计算出天数
+    const start = parseISO(formValue.startDate);
+    const end = parseISO(formValue.endDate);
+    // 使用 differenceInDays 计算相差天数
+    const daysDifference = differenceInDays(end, start) + 1;
+    // 2、根据是否按城市等级划分，取出操作数相关数据
+    let operandInfo =
+      computeAmountRule.divideCityLevel == true
+        ? computeAmountRule.userGroupList[0].userGroupCityLevels[0]
+        : computeAmountRule.userGroupList[0];
+    //  3、获取每天的住宿标准
+    let standardOneDayAmount = operandInfo.operand1;
+    //  4、判断当前的输入金额是否超过标准，如果超过标准，则提示
+    if (
+      Number(standardOneDayAmount) * daysDifference <
+      Number(formValue.amount)
+    ) {
+      setAmountTip('每天不得超过' + Number(standardOneDayAmount) + '！');
+      pass = false;
+    } else {
+      setAmountTip('');
+      pass = true;
+    }
+    return pass;
+  };
+  useEffect(() => {
+    // 先判断一下开始时间不能大于结束时间
+    if (formValue.startDate && formValue.endDate) {
+      const start = parseISO(formValue.startDate);
+      const end = parseISO(formValue.endDate);
+      if (isAfter(start, end)) {
+        Toast.error('开始时间不能大于结束时间');
+        setFormValue(pre => {
+          return {...pre, amount: 0};
+        });
+        return;
+      }
+    }
+
+    if (formValue.startDate && formValue.endDate && computeAmountRule) {
+      // 如果是hotelAmount( info:"酒店金额标准(¥/天)")和subsidyAmount( info:"补贴金额标准(¥/天)")这两种方式，则金额可以自己输入
+      if (
+        computeAmountRule.subsidyCalculateWay == 'hotelAmount' ||
+        computeAmountRule.subsidyCalculateWay == 'subsidyAmount'
+      ) {
+        // 但是如果输入的金额超过标准（每天多少钱），要在金额底部提示
+        computeTopTwoWayIspass();
+      }
+    }
+  }, [formValue.amount, formValue.startDate, formValue.endDate]);
 
   // 当选择的城市变化时，自动计算金额
   useEffect(() => {
@@ -45,22 +102,36 @@ export default LeaveApplication = forwardRef((props, ref) => {
     }
   }, [formValue.costCity]);
 
-
   // 补贴金额是否禁用
-  const isDisableAmount =()=>{
-    let disabled = true
-    if(computeAmountRule){
-      if(computeAmountRule.subsidyCalculateWay=='hotelAmount'||computeAmountRule.subsidyCalculateWay=='subsidyAmount'){
-        disabled = false
+  const isDisableAmount = () => {
+    let disabled = true;
+    if (computeAmountRule) {
+      if (
+        computeAmountRule.subsidyCalculateWay == 'hotelAmount' ||
+        computeAmountRule.subsidyCalculateWay == 'subsidyAmount'
+      ) {
+        disabled = false;
       }
     }
 
-    return isDisableAmount
-  }
+    return disabled;
+  };
 
   // 当天数变化是，看看是否要自动计算金额（）
   useEffect(() => {
-    console.log(JSON.stringify(computeAmountRule));
+    // 先判断一下开始时间不能大于结束时间
+    if (formValue.startDate && formValue.endDate) {
+      const start = parseISO(formValue.startDate);
+      const end = parseISO(formValue.endDate);
+      if (isAfter(start, end)) {
+        Toast.error('开始时间不能大于结束时间');
+        setFormValue(pre => {
+          return {...pre, amount: 0};
+        });
+        return;
+      }
+    }
+
     // 如果开始日期、结束日期和计算规则都有
     // 只有subsidyAmountCal（补贴金额计算）和subsidyAmountGradCal（补贴金额梯度计算）需要自动计算
     if (formValue.startDate && formValue.endDate && computeAmountRule) {
@@ -74,24 +145,38 @@ export default LeaveApplication = forwardRef((props, ref) => {
         // 使用 differenceInDays 计算相差天数
         const daysDifference = differenceInDays(end, start) + 1;
         // 2、根据是否按城市等级划分，取出操作数相关数据
-        let operandInfo = computeAmountRule.divideCityLevel==true?computeAmountRule.userGroupList[0].userGroupCityLevels[0]:computeAmountRule.userGroupList[0]
+        let operandInfo =
+          computeAmountRule.divideCityLevel == true
+            ? computeAmountRule.userGroupList[0].userGroupCityLevels[0]
+            : computeAmountRule.userGroupList[0];
         // 补贴金额计算(自动)
-        if(computeAmountRule.subsidyCalculateWay == 'subsidyAmountCal'){
-          console.log('operandInfo',JSON.stringify(operandInfo));
-          let amount = daysDifference * operandInfo.operand1
-          setFormValue(pre=>{
+        if (computeAmountRule.subsidyCalculateWay == 'subsidyAmountCal') {
+          let amount = daysDifference * operandInfo.operand1;
+          setFormValue(pre => {
             return {
               ...pre,
               amount,
-            }
-          })
+            };
+          });
+        } else if (
+          computeAmountRule.subsidyCalculateWay == 'subsidyAmountGradCal'
+        ) {
+          let amount =
+            operandInfo.operand1 * operandInfo.operand2 +
+            operandInfo.operand3 * (daysDifference - operandInfo.operand2);
+          setFormValue(pre => {
+            return {
+              ...pre,
+              amount,
+            };
+          });
         }
       }
     }
-  }, [formValue.startDate, formValue.endDate]);
+  }, [formValue.startDate, formValue.endDate, computeAmountRule]);
 
   // 根据城市和费用类型及发起人id，计算费用金额
-  const [computeAmountRule, setComputeAmountRule] = useState(null);
+  const [computeAmountRule, setComputeAmountRule] = useState({});
 
   const fetchAmountCompute = async () => {
     let costCode = props.consumptionTypeInfo.costCode;
@@ -161,10 +246,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
     const start = parseISO(formValue.startDate);
     const end = parseISO(formValue.endDate);
     if (isAfter(start, end)) {
-      Toast.error('开始时间不能大于结束时间')
+      Toast.error('开始时间不能大于结束时间');
       return false;
     }
-
 
     // 金额
     if (!formValue.amount) {
@@ -180,6 +264,16 @@ export default LeaveApplication = forwardRef((props, ref) => {
     ) {
       Toast.error('请选择发票');
 
+      return false;
+    }
+
+    // 如果提交的金额超过标准，并且超过标准不能提交时
+    let isCompliantStandard = computeTopTwoWayIspass();
+    if (
+      isCompliantStandard == false &&
+      computeAmountRule.allowSubmit == false
+    ) {
+      Toast.error('金额超过标准');
       return false;
     }
 
@@ -233,7 +327,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
    * 回显编辑数据
    */
   const initEditData = editData => {
-    setFormValue(editData);
+    setFormValue(pre => {
+      return {...editData};
+    });
   };
 
   /**
@@ -349,12 +445,12 @@ export default LeaveApplication = forwardRef((props, ref) => {
   if (pageType == 'add' || pageType == 'edit') {
     return (
       <ScrollView style={(flex = 1)}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           onPress={() => {
-            console.log(JSON.stringify(formValue));
+            console.log(isDisableAmount());
           }}>
           <Text>测试表单数据</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         <View>
           {/* 消费城市 */}
           <FormSelectItem
@@ -389,26 +485,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              // 开始时间不能大于结束时间
-              if(formValue.endDate){
-                const start = parseISO(text);
-                const end = parseISO(formValue.endDate);
-                if (isAfter(start, end)) {
-                  Toast.error('开始时间不能大于结束时间')
-                  setFormValue(pre => {
-                    return {...pre, startDate: text,amount:0};
-                  });
-                }else{
-                  setFormValue(pre => {
-                    return {...pre, startDate: text};
-                  });
-                }
-              }else{
-                setFormValue(pre => {
-                  return {...pre, startDate: text};
-                });
-              }
-              
+              setFormValue(pre => {
+                return {...pre, startDate: text};
+              });
             }}
           />
           {/* 结束日期 */}
@@ -425,27 +504,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-
-              // 开始时间不能大于结束时间
-              if(formValue.startDate){
-                const start = parseISO(formValue.startDate);
-                const end = parseISO(text);
-                if (isAfter(start, end)) {
-                  Toast.error('开始时间不能大于结束时间')
-                  setFormValue(pre => {
-                    return {...pre, endDate: text,amount:0};
-                  });
-                }else{
-                  setFormValue(pre => {
-                    return {...pre, endDate: text};
-                  });
-                }
-              }else{
-                setFormValue(pre => {
-                  return {...pre, endDate: text};
-                });
-              }
-              
+              setFormValue(pre => {
+                return {...pre, endDate: text};
+              });
             }}
           />
           <FormSelectItem
@@ -466,6 +527,17 @@ export default LeaveApplication = forwardRef((props, ref) => {
               });
             }}
           />
+          {amountTip ? (
+            <Text
+              style={{
+                backgroundColor: '#ffece8',
+                paddingHorizontal: 16,
+                fontSize: 16,
+                paddingVertical: 4,
+              }}>
+              {amountTip}
+            </Text>
+          ) : null}
           <FormSelectItem
             itemData={{}}
             data={formValue.invoiceInformation}
