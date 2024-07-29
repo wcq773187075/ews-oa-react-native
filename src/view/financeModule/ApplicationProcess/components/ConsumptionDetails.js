@@ -160,7 +160,7 @@ export default function ConsumptionDetails({navigation, route}) {
                 <View style={styleSubmitButton.containerEdit}>
             <TouchableOpacity
               style={styleSubmitButton.cancelButton}
-              onPress={() => {}}>
+              onPress={() => {navigation.goBack()}}>
               <Text style={styleSubmitButton.cancelButtonText}>取消</Text>
             </TouchableOpacity>
             <TouchableOpacity
