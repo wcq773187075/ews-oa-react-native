@@ -44,7 +44,7 @@ export default DynamicCostTypeComponentLoader = forwardRef((props, ref) => {
 
   switch (props.relateMobileFormPath) {
     case 'TravelAllowance'://请假申请
-      return <TravelAllowanceComponent route={props.route} ref={ComponentRef}/>;
+      return <TravelAllowanceComponent route={props.route} ref={ComponentRef} consumptionTypeInfo={props.consumptionTypeInfo}/>;
     default:
       return null;
   }

@@ -415,7 +415,7 @@ const FormUseItem = ({
                     paddingLeft: 15,
                   }}>
                   <Text style={{color: '#000', flex: 1, fontSize: 16}}>
-                    {String(data) ? Number(data) : '已禁用'}
+                    {(data ||data==0) ? Number(data) : '--'}
                   </Text>
                 </View>
               ) : (

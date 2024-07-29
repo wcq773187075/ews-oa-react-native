@@ -19,18 +19,91 @@ import {
   useImperativeHandle,
 } from 'react';
 
-import FormSelectItem from '../../../component/formDesigner/components/FormSelectItem';
+import FormSelectItem from '../components/FormSelectItem';
 import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import {getFormatChinese} from '../../../../utils';
-import {format} from 'date-fns';
+import {getAmountComputeRules} from '../../../../request/api/financeModule/componentApi';
+import {differenceInDays, parseISO,isAfter} from 'date-fns';
 import {useRoute} from '@react-navigation/native';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
 
 export default LeaveApplication = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
   const [formValue, setFormValue] = useState({
-    invoiceInformation: [], 
+    invoiceInformation: [],
   });
+
+  // 当选择的城市变化时，自动计算金额
+  useEffect(() => {
+    if (
+      formValue.costCity &&
+      formValue.costCity.id &&
+      props.consumptionTypeInfo &&
+      props.consumptionTypeInfo.costCode
+    ) {
+      fetchAmountCompute();
+    }
+  }, [formValue.costCity]);
+
+
+  // 补贴金额是否禁用
+  const isDisableAmount =()=>{
+    let disabled = true
+    if(computeAmountRule){
+      if(computeAmountRule.subsidyCalculateWay=='hotelAmount'||computeAmountRule.subsidyCalculateWay=='subsidyAmount'){
+        disabled = false
+      }
+    }
+
+    return isDisableAmount
+  }
+
+  // 当天数变化是，看看是否要自动计算金额（）
+  useEffect(() => {
+    console.log(JSON.stringify(computeAmountRule));
+    // 如果开始日期、结束日期和计算规则都有
+    // 只有subsidyAmountCal（补贴金额计算）和subsidyAmountGradCal（补贴金额梯度计算）需要自动计算
+    if (formValue.startDate && formValue.endDate && computeAmountRule) {
+      if (
+        computeAmountRule.subsidyCalculateWay == 'subsidyAmountCal' ||
+        computeAmountRule.subsidyCalculateWay == 'subsidyAmountGradCal'
+      ) {
+        // 1、首先计算出天数
+        const start = parseISO(formValue.startDate);
+        const end = parseISO(formValue.endDate);
+        // 使用 differenceInDays 计算相差天数
+        const daysDifference = differenceInDays(end, start) + 1;
+        // 2、根据是否按城市等级划分，取出操作数相关数据
+        let operandInfo = computeAmountRule.divideCityLevel==true?computeAmountRule.userGroupList[0].userGroupCityLevels[0]:computeAmountRule.userGroupList[0]
+        // 补贴金额计算(自动)
+        if(computeAmountRule.subsidyCalculateWay == 'subsidyAmountCal'){
+          console.log('operandInfo',JSON.stringify(operandInfo));
+          let amount = daysDifference * operandInfo.operand1
+          setFormValue(pre=>{
+            return {
+              ...pre,
+              amount,
+            }
+          })
+        }
+      }
+    }
+  }, [formValue.startDate, formValue.endDate]);
+
+  // 根据城市和费用类型及发起人id，计算费用金额
+  const [computeAmountRule, setComputeAmountRule] = useState(null);
+
+  const fetchAmountCompute = async () => {
+    let costCode = props.consumptionTypeInfo.costCode;
+    let cityId = formValue.costCity.id;
+
+    const res = await getAmountComputeRules(costCode, cityId);
+    if (res.data.success) {
+      setComputeAmountRule(res.data.data[0]);
+    } else {
+      Toast.error(res.data.msg);
+    }
+  };
 
   // 回显info/编辑edit
   const [infoData, setInfoData] = useState({
@@ -54,7 +127,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
 
   const getCityName = consumptionTypeInfo => {
     let title = '';
-    if(consumptionTypeInfo){
+    if (consumptionTypeInfo) {
       title = consumptionTypeInfo.parentPathName.join('/');
       title = title + '/' + consumptionTypeInfo.title;
     }
@@ -84,6 +157,15 @@ export default LeaveApplication = forwardRef((props, ref) => {
 
       return false;
     }
+    // 开始时间不能大于结束时间
+    const start = parseISO(formValue.startDate);
+    const end = parseISO(formValue.endDate);
+    if (isAfter(start, end)) {
+      Toast.error('开始时间不能大于结束时间')
+      return false;
+    }
+
+
     // 金额
     if (!formValue.amount) {
       Toast.error('请填写金额');
@@ -267,11 +349,12 @@ export default LeaveApplication = forwardRef((props, ref) => {
   if (pageType == 'add' || pageType == 'edit') {
     return (
       <ScrollView style={(flex = 1)}>
-        {/* <TouchableOpacity onPress={()=>{
-          console.log(JSON.stringify(formValue));
-        }}>
+        <TouchableOpacity
+          onPress={() => {
+            console.log(JSON.stringify(formValue));
+          }}>
           <Text>测试表单数据</Text>
-        </TouchableOpacity> */}
+        </TouchableOpacity>
         <View>
           {/* 消费城市 */}
           <FormSelectItem
@@ -287,9 +370,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue(pre=>{
-                return {...pre,costCity:text}
-              })
+              setFormValue(pre => {
+                return {...pre, costCity: text};
+              });
             }}
           />
           {/* 开始日期 */}
@@ -306,9 +389,26 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue(pre=>{
-                return {...pre,startDate:text}
-              })
+              // 开始时间不能大于结束时间
+              if(formValue.endDate){
+                const start = parseISO(text);
+                const end = parseISO(formValue.endDate);
+                if (isAfter(start, end)) {
+                  Toast.error('开始时间不能大于结束时间')
+                  setFormValue(pre => {
+                    return {...pre, startDate: text,amount:0};
+                  });
+                }else{
+                  setFormValue(pre => {
+                    return {...pre, startDate: text};
+                  });
+                }
+              }else{
+                setFormValue(pre => {
+                  return {...pre, startDate: text};
+                });
+              }
+              
             }}
           />
           {/* 结束日期 */}
@@ -325,15 +425,33 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue(pre=>{
-                return {...pre,endDate:text}
-              })
+
+              // 开始时间不能大于结束时间
+              if(formValue.startDate){
+                const start = parseISO(formValue.startDate);
+                const end = parseISO(text);
+                if (isAfter(start, end)) {
+                  Toast.error('开始时间不能大于结束时间')
+                  setFormValue(pre => {
+                    return {...pre, endDate: text,amount:0};
+                  });
+                }else{
+                  setFormValue(pre => {
+                    return {...pre, endDate: text};
+                  });
+                }
+              }else{
+                setFormValue(pre => {
+                  return {...pre, endDate: text};
+                });
+              }
+              
             }}
           />
           <FormSelectItem
             itemData={{}}
             data={formValue['amount']}
-            disabled={pageType == 'detail' ? true : false}
+            disabled={isDisableAmount()}
             hasMultiple={false}
             items={[]}
             label={'金额'}
@@ -343,9 +461,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue(pre=>{
-                return {...pre,amount:text}
-              })
+              setFormValue(pre => {
+                return {...pre, amount: text};
+              });
             }}
           />
           <FormSelectItem
@@ -361,9 +479,9 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue(pre=>{
-                return {...pre,invoiceInformation:text}
-              })
+              setFormValue(pre => {
+                return {...pre, invoiceInformation: text};
+              });
             }}
           />
           {/* 间隔 */}
@@ -381,32 +499,30 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={false}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue(pre=>{
-                return {...pre,reason:text}
-              })
+              setFormValue(pre => {
+                return {...pre, reason: text};
+              });
             }}
           />
           <View style={{marginVertical: 10}}>
- 
-              <FormSelectItem
-                itemData={{}}
-                data={formValue['files']}
-                disabled={pageType == 'detail' ? 'detail' : false}
-                hasMultiple={false}
-                items={[]}
-                label={'说明附件'}
-                placeholder={'请输入'}
-                rightLabel={''}
-                type={'Uploader'}
-                require={false}
-                spliteLine={true}
-                onChangeText={text => {
-                  setFormValue(pre=>{
-                    return {...pre,files:text}
-                  })
-                }}
-              />
-
+            <FormSelectItem
+              itemData={{}}
+              data={formValue['files']}
+              disabled={pageType == 'detail' ? 'detail' : false}
+              hasMultiple={false}
+              items={[]}
+              label={'说明附件'}
+              placeholder={'请输入'}
+              rightLabel={''}
+              type={'Uploader'}
+              require={false}
+              spliteLine={true}
+              onChangeText={text => {
+                setFormValue(pre => {
+                  return {...pre, files: text};
+                });
+              }}
+            />
           </View>
 
           <FormSelectItem
@@ -422,12 +538,11 @@ export default LeaveApplication = forwardRef((props, ref) => {
             require={false}
             spliteLine={true}
             onChangeText={text => {
-              setFormValue(pre=>{
-                return {...pre,sensitiveInstructions:text}
-              })
+              setFormValue(pre => {
+                return {...pre, sensitiveInstructions: text};
+              });
             }}
           />
-
         </View>
       </ScrollView>
     );

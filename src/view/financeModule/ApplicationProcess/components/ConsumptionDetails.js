@@ -25,8 +25,8 @@ export default function ConsumptionDetails({navigation, route}) {
     // 从消费类型页面跳转过来
     if (route.params.type == 'ConsumptionTypeInfo') {
       console.log(JSON.stringify(route.params.data));
-      // setRelateMobileFormPath(route.params.data.relateMobileFormPath);
-      setRelateMobileFormPath('TravelAllowance');
+      setRelateMobileFormPath(route.params.data.relateMobileFormPath);
+      // setRelateMobileFormPath('TravelAllowance');
       setConsumptionTypeInfo(route.params.data);
     }
     // 从编辑页面回来
@@ -135,7 +135,7 @@ export default function ConsumptionDetails({navigation, route}) {
           {/* 间隔 */}
           <View style={{height:10}}></View>
           {/* 动态组件 */}
-          <DynamicCostTypeComponentLoader ref={DynamicCostTypeComponentLoaderRef} relateMobileFormPath={relateMobileFormPath}/>
+          <DynamicCostTypeComponentLoader ref={DynamicCostTypeComponentLoaderRef} relateMobileFormPath={relateMobileFormPath} consumptionTypeInfo={consumptionTypeInfo}/>
 
 
         </View>
