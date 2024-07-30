@@ -35,6 +35,7 @@ import {
   getFinanceMobilePath,
   getPayAccountList,
 } from '../../../request/api/approvalProcess';
+import { getPayRecords } from '../../../request/api/financeModule/componentApi';
 
 // 引入财务组件
 import DynamicFinanceComponentLoader from './ApplyFinanceComponents/index';
@@ -68,6 +69,29 @@ export default function ApplyInfoFinance({navigation, route}) {
   const [backPath, setBackPath] = useState('');
   let initName = '';
   let initDept = '';
+
+  // 支付记录start
+  const [payRecords,setPayRecords] = useState([])
+  const handlePayRecords = async(id)=>{
+    let params = {
+      page:1,
+      size:99,
+      example:{
+        processInstanceId:id
+      },
+    }
+    console.log('支付传参',JSON.stringify(params));
+    const res = await getPayRecords(params)
+    if(res.data.success){
+      console.log('支付记录',res.data.data);
+      setPayRecords(res.data.data.result)
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
+  // 支付记录end
+
+
   /**
    * 控制按钮的显示隐藏
    * @param type 按钮种类
@@ -191,7 +215,6 @@ export default function ApplyInfoFinance({navigation, route}) {
   const getPayAccount = async () => {
     const res = await getPayAccountList();
     if (res.data.success) {
-      console.log('付款账户', JSON.stringify(res.data.data));
       if (res.data.data.length) {
         setModalpayData(pre => {
           return {
@@ -1049,10 +1072,10 @@ export default function ApplyInfoFinance({navigation, route}) {
       if (info.departmentName) {
         initDept = info.departmentName;
       }
-      // detail;
-      // detail = info
+      // 获取支付记录
+      handlePayRecords(info.id)
       setDetail(old => {
-        console.log('info',JSON.stringify(info));
+        // console.log('info',JSON.stringify(info));
         return info;
       });
 
@@ -1154,13 +1177,13 @@ export default function ApplyInfoFinance({navigation, route}) {
   return (
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           onPress={() => {
             console.log(JSON.stringify(dynamicComponentData));
             console.log(JSON.stringify(dynamicComponentPath));
           }}>
           <Text>测试</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         <View>
           <View style={styles.topBox}>
             {detail.initiatorAvatar ? (
@@ -1256,6 +1279,26 @@ export default function ApplyInfoFinance({navigation, route}) {
                 )}
               </View>
             ) : null}
+
+
+            {/* 财务的支付记录，以后可能多次支付，目前仅一次支付 */}
+            {payRecords.length?(<View style={stylePayRecords.container}>
+              <Text style={{color: 'black', fontSize: 16, padding: 10}}>
+                    支付记录
+                  </Text>
+                  <SpliteLine></SpliteLine>
+              {payRecords.map(item=>{
+                return (
+                  <View style={stylePayRecords.itemContain} key={item.id}>
+                    <Text>支付时间：{item.created}</Text>
+                    <Text>支付账户：{item.payAccountName}</Text>
+                    <Text style={{marginBottom:10}}>支付金额：{item.payAmount+item.payCurrency}</Text>
+                  <SpliteLine></SpliteLine>
+                  </View>
+                )
+              })}
+            </View>):null}
+
           </View>
           <View style={styles.applyFlow}>
             <Text style={styles.applyFlowTitle}>审批流程</Text>
@@ -1917,3 +1960,16 @@ const styleSubmitButton = StyleSheet.create({
     fontSize: 16,
   },
 });
+
+const stylePayRecords = StyleSheet.create({
+  container:{
+    backgroundColor:'white',
+    paddingHorizontal:15,
+    marginBottom:10,
+    paddingVertical:10,
+  },
+  itemContain:{
+    padding:10,
+    paddingBottom:0
+  },
+})

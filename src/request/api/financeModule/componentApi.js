@@ -3,6 +3,12 @@ const Api =  {
     CityTree :'oa/china/city/getFilterTree',
     CostType :'oa/cost/type/getLevelTree',
     AmountComputeRule :'oa/finance/cost/standard/getCityCostStandard?',
+    PayRecord :'oa/pay/record/list',
+}
+
+// 获取当前审批流程的支付记录（可能多次支付）
+export function getPayRecords(data) {
+    return apiPost(Api.PayRecord,data)
 }
 
 
