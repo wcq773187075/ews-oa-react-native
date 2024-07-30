@@ -432,10 +432,12 @@ export default LeaveApplication = forwardRef((props, ref) => {
           <UploadFileView
             type="detail"
             detailTitle={'发票'}
+            detailTitleStyle={{ color: '#666',fontSize:14}}
             data={getFileUrl(formValue.files)}></UploadFileView>
           <UploadFileView
             type="detail"
             detailTitle={'说明附件'}
+            detailTitleStyle={{ color: '#666',fontSize:14}}
             data={getFileUrl(formValue.files)}></UploadFileView>
         </View>
       </View>
