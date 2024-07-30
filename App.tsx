@@ -73,9 +73,7 @@ import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManag
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 
-// 动态表单关联申请组件页面
-import ToDoListComponentPage from './src/view/financeModule/ApplicationProcess/components/ToDoListComponentPage';
-import PaymentInformatiCononentPage from './src/view/financeModule/ApplicationProcess/components/PaymentInformatiComponentPage';
+
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonSearch';
@@ -154,6 +152,14 @@ import ConsumptionDetails from './src/view/financeModule/ApplicationProcess/comp
 import CostType from './src/view/financeModule/ApplicationProcess/components/CostType';
 import SelectCity from './src/view/financeModule/ApplicationProcess/components/SelectCity';
 import SearchCity from './src/view/financeModule/ApplicationProcess/components/SearchCity';
+// 动态表单关联申请组件页面
+import ToDoListComponentPage from './src/view/financeModule/ApplicationProcess/components/ToDoListComponentPage';
+// 收款信息
+import PaymentInformatiCononentPage from './src/view/financeModule/ApplicationProcess/components/PaymentInformatiComponentPage';
+// 付款信息
+import ReceiveInformatiCononentPage from './src/view/financeModule/ApplicationProcess/components/ReceiveInformatiCononentPage';
+// 随手记列表
+import PersonalCostNoticeList from './src/view/financeModule/PersonalCostNotice/PersonalCostNoticeList';
 // 财务模块end
 
 // 部门工时管理start
@@ -859,16 +865,7 @@ function App() {
             component={ToDoList}
             options={{ title: '待办事项' }}
           />
-          <Stack.Screen
-            name="ToDoListComponentPage"
-            component={ToDoListComponentPage}
-            options={{ title: '关联审批单' }}
-          />
-          <Stack.Screen
-            name="PaymentInformatiCononentPage"
-            component={PaymentInformatiCononentPage}
-            options={{ title: '收款信息' }}
-          />
+          
           <Stack.Screen
             name="ToDoDetail"
             component={ToDoDetail}
@@ -1311,6 +1308,26 @@ function App() {
             name="SearchCity"
             component={SearchCity}
             options={{ title: '搜索城市' }}
+          />
+          <Stack.Screen
+            name="ToDoListComponentPage"
+            component={ToDoListComponentPage}
+            options={{ title: '关联审批单' }}
+          />
+          <Stack.Screen
+            name="PaymentInformatiCononentPage"
+            component={PaymentInformatiCononentPage}
+            options={{ title: '收款信息' }}
+          />
+          <Stack.Screen
+            name="ReceiveInformatiCononentPage"
+            component={ReceiveInformatiCononentPage}
+            options={{ title: '付款信息' }}
+          />
+          <Stack.Screen
+            name="PersonalCostNoticeList"
+            component={PersonalCostNoticeList}
+            options={{ title: '随手记' }}
           />
           {/* 财务模块end */}
           {/* 工时模块start*/}
