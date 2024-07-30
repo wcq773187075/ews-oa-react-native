@@ -78,7 +78,12 @@ export default function ConsumptionDetails({navigation, route}) {
     // 在这个页面（费用明细）把费用类型的数据也组织进去
     if(params){
       let costTypeTitle = consumptionTypeInfo.parentCostTypeNames.join('/')
-      costTypeTitle = costTypeTitle +'/'+consumptionTypeInfo.costName
+      // 有的类型有多级，有的只有一级
+      if(costTypeTitle){
+        costTypeTitle = costTypeTitle +'/'+consumptionTypeInfo.costName
+      }else{
+        costTypeTitle = consumptionTypeInfo.costName
+      }
 
 
       params.detailData.unshift({
