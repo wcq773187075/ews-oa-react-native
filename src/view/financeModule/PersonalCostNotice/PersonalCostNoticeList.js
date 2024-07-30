@@ -11,225 +11,250 @@ import {
 import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import SearchInput from '../../component/SearchInput';
-import {getMyContract,deleteMyContract} from '../../../request/api/workHour';
+import {getMyContract, deleteMyContract} from '../../../request/api/workHour';
 import Toast, {useToast} from 'react-native-toast-hybrid';
 import Storage from '../../../Storage';
-
-
-
-
+import {getPersonalCostNotice} from '../../../request/api/financeModule/componentApi';
 
 export default function PersonalCostNoticeList({navigation, route}) {
-
   const toast = useToast();
 
-  const [name, setName] = useState('');
+
 
   // 输入框查询
-  const getListByName = async name => {
+  const getListByName = async()  => {
     const userInfoDetail = await Storage.get('userInfo');
     const userId = userInfoDetail.id;
     let params = {
-      page:1,
-      size:999,
+      page: 1,
+      size: 999,
       query: [
         {
           type:'aggregation',
           relation:'OR',
           filterList:[
-            {
-              fieldName: 'contractName',
-              value: name,
-              operator: 'LIKE',
-            },
-            {
-              fieldName: 'contractCode',
-              value: name,
-              operator: 'LIKE',
-            },
+            // {
+            //   fieldName: 'contractName',
+            //   value: name,
+            //   operator: 'LIKE',
+            // },
+            // {
+            //   fieldName: 'contractCode',
+            //   value: name,
+            //   operator: 'LIKE',
+            // },
           ]
         },
-        
          {
           fieldName: 'userId',
           value: userId,
           operator: 'EQ',
         },
-       ],
-    }
-    let res = await getMyContract(params)
+        {
+          fieldName: 'invalidstatus',
+          value: true,
+          operator: 'EQ',
+        },
+      ],
+    };
+    let res = await getPersonalCostNotice(params);
     if (res.data.success) {
-      console.log(JSON.stringify(res.data.data.result));
-      setCallData(res.data.data.result)
+      console.log('返回数据', JSON.stringify(res.data.data.result));
+      handleListShow(res.data.data.result)
     } else {
-      Alert.alert('提示', res.data.msg)
+      Alert.alert('提示', res.data.msg);
     }
   };
 
+  // 把数据处理成列表能够展示的结构
+  const handleListShow = (arr)=>{
+    arr.forEach(item => {
+      let itemDetailData = item.costVars.detailData
+      let costType = itemDetailData.find(item=>{return item.label == '费用类型'})
+      let amount = itemDetailData.find(item=>{return item.label == '金额'})
+      let costDate = itemDetailData.find(item=>{return item.label == '日期'})
+      let reason = itemDetailData.find(item=>{return item.label == '消费事由'})
+      item.listShow = {
+        costType:costType.value,
+        amount:amount.value,
+        costDate:costDate.value,
+        reason:reason.value,
+      }
+      item.isSelected = false
+    });
+    console.log('arr',JSON.stringify(arr));
+
+    setCallData(arr)
+  }
+
   useEffect(() => {
-    getListByName(name);
-  }, [name]);
-
-  const [callData, setCallData] = useState([]);
-
-  // 返回到哪个页面
-  const [pageTo, setPageTo] = useState('');
-  // 页面有两个状态，展示和编辑 show  edit
-  const [pageState, setPageState] = useState('show');
- 
-
-  // 初始化页面
-  const init = async () => {
-    if (route.params.to) {
-      setPageTo(route.params.to);
-    }
-  };
-
-  // 进入页面时，初始化页面
-  useEffect(() => {
-    // init();
+    getListByName();
   }, []);
 
-  // 提交
-  const toSubmit = () => {
-    navigation.navigate(pageTo, {
-      from: 'SelectDepartmentCommonSearch', //从哪里来
-      data: {
-        deptList: [selectedDept],
-      },
+  const [callData, setCallData] = useState([
+  ]);
+
+  const [selectedAmount, setSelectedAmount] = useState(0);
+
+  useEffect(()=>{
+    let money = callData.reduce((pre,now)=>{
+      if(now.isSelected == true){
+        return pre +now.listShow.amount
+      }else{
+        return pre
+      }
+    },0)
+    setSelectedAmount(money)
+    // TODO数据变化时，自动计算金额
+  },[callData])
+  
+  // 点击切换选中状态
+  const handleSelect = selectedItem => {
+    setCallData(pre => {
+      pre.find(item=>{
+        if(item.id == selectedItem.id ){
+          item.isSelected = !item.isSelected
+        }
+      })
+      console.log(pre);
+      return [...pre];
     });
   };
 
-  const handleTouchItem =()=>{
-    navigation.navigate('HourMyProjectAdd', {});
-  }
-
   // 点击编辑
-  const handleEdit = ()=>{
-    setPageState('edit')
-  }
-
-  // 点击删除
-  const [deleteDatas,setDeleteDatas]=useState([])
-
-  const handleSetDeletes = (item)=>{
-    setCallData(pre=>{
-      return pre.filter(itemC=>{
-        return itemC.id != item.id
-      })
-    })
-    setDeleteDatas(pre=>{
-      return [...pre,{...item}]
+  const touchEdit = item =>{
+    navigation.replace('ConsumptionDetails',{
+      formData:item.costVars.formData,
+      editId:item.costVars.id,
+      type:'PersonalCostNoticeListEdit',
+      PersonalCostNoticeListItemData:item
     })
   }
-  
-  const handleSubmit = async()=>{
-    console.log(deleteDatas);
-    if(!deleteDatas.length){
-      setPageState('show')
-      return 
-    }
-    let params = deleteDatas.map(item=>{
-      return item.id
-    })
 
-    toast.loading('提交中');
-      const res = await deleteMyContract(params);
-      toast.hide();
-      if (res.data.success) {
-        Toast.info('操作成功');
-        setPageState('show')
-        getListByName(name)
-      } else {
-        Toast.error(res.data.msg);
-      }
-  }
 
-  function BottomButtonShow(props) {
-    return (
-      <SafeAreaView edges={['bottom']} style={styleSubmitButton.container}>
-        <TouchableOpacity
-          style={styleSubmitButton.button}
-          onPress={() => {
-            handleSubmit()
-          }}>
-          <Text style={styleSubmitButton.buttonText}>完成</Text>
-        </TouchableOpacity>
-      </SafeAreaView>
-    );
-  }
-  
+
+
+
+  // 提交
+  const toSubmit = () => {
+
+  };
+
+  const handleTouchItem = () => {
+    navigation.replace('ConsumptionDetails', {
+      type: 'PersonalCostNoticeList',
+    });
+  };
+
+  // 点击发起报销
+  const handleEdit = () => {
+    // setPageState('edit')
+  };
+
+
+
+
+
+
   function BottomButton(props) {
     return (
       <SafeAreaView edges={['bottom']} style={styleSubmitButton.container}>
         <View style={styleSubmitButton.containerEdit}>
-        <Text>共{callData.length}个项目</Text>
-        <TouchableOpacity
-          style={styleSubmitButton.buttonEdit}
-          onPress={() => {
-            handleEdit()
-          }}>
-          <Text style={styleSubmitButton.buttonText}>编辑</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styleSubmitButton.buttonEdit}
-          onPress={() => {
-            handleTouchItem()
-          }}>
-          <Text style={styleSubmitButton.buttonText}>添加</Text>
-        </TouchableOpacity>
+          <Text>共{selectedAmount}元</Text>
+          <TouchableOpacity
+            style={styleSubmitButton.buttonEdit}
+            onPress={() => {
+              handleEdit();
+            }}>
+            <Text style={styleSubmitButton.buttonText}>发起报销</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styleSubmitButton.buttonEdit}
+            onPress={() => {
+              handleTouchItem();
+            }}>
+            <Text style={styleSubmitButton.buttonText}>记费用</Text>
+          </TouchableOpacity>
         </View>
-        
       </SafeAreaView>
     );
   }
   return (
     <SafeAreaView edges={['bottom']} style={{flex: 1}}>
-      <SearchInput
-      placeholder={'搜索项目名称或编号'}
-        // onSubmitEditing={() => {
-        //   getListByName();
-        // }}
+      {/* <SearchInput
+        placeholder={'搜索项目名称或编号'}
+
         onChangeText={name => {
           setName(name);
-        }}></SearchInput>
+        }}></SearchInput> */}
 
       <ScrollView style={[styles.contentBox]}>
         {callData
           ? callData.map((item, index) => {
               return (
                 <View style={styles.itemBox} key={item.id}>
-                  <View style={{display:'flex',flexDirection:'row'}}>
-                    <View style={{paddingTop:6}}>
-                      {/* 如果是编辑，则展示删除图标 */}
-                      {pageState=='edit'?(<TouchableOpacity onPress={()=>{
-                        handleSetDeletes(item)
-                      }}  style={{width:18,height:18,borderRadius:9,backgroundColor:'#FF5C5C',marginRight:8}}><Text style={{textAlign:'center',color:'white',lineHeight:16}}>-</Text></TouchableOpacity>):null}
-                      
+                  <View style={{display: 'flex', flexDirection: 'row'}}>
+                    <View style={{paddingTop: 7}}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          // handleSetDeletes(item);
+                          handleSelect(item)
+                        }}
+                       >
+                        {item.isSelected ? (
+                          <Text style={styles.actived}>{'\ue6cc'}</Text>
+                        ) : (
+                          <View style={styles.notActive}></View>
+                        )}
+                      </TouchableOpacity>
                     </View>
-                    <TouchableOpacity onPress={()=>{}} style={{flex:1}}>
-                    <Text style={{fontSize: 15, color: '#101010',lineHeight:30}} numberOfLines={1} ellipsizeMode="tail">
-                      {item.contractName}
-                    </Text>
-                    <Text style={{fontSize: 14, color: '#7B7B7B',lineHeight:28}}>
-                    {item.contractCode  ? (item.contractCode == 'null'?'---':item.contractCode) : '---'}
-                    </Text>
+                    <TouchableOpacity onPress={() => {touchEdit(item)}} style={{flex: 1}}>
+                      <View style={{display:'flex',flexDirection:'row',justifyContent:'space-between'}}>
+                      <Text
+                        style={{fontSize: 15, color: '#101010', lineHeight: 30,fontWeight:700}}
+                        numberOfLines={1}
+                        ellipsizeMode="tail">
+                        {item.listShow.costType}
+                      </Text>
+                      <Text
+                        style={{fontSize: 15, color: '#101010', lineHeight: 30,fontWeight:700}}
+                        numberOfLines={1}
+                        ellipsizeMode="tail">
+                        {item.listShow.amount}元
+                      </Text>
+                      </View>
+                     
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          color: '#7B7B7B',
+                          lineHeight: 28,
+                        }}>
+                          消费日期：{item.listShow.costDate}
+
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          color: '#7B7B7B',
+                          lineHeight: 28,
+                        }}>
+                          消费事由：{item.listShow.reason||'无'}
+
+                      </Text>
                     </TouchableOpacity>
-                  
                   </View>
-                 
                 </View>
               );
             })
           : ''}
-          <View style={{height:100}}></View>
+        <View style={{height: 100}}></View>
       </ScrollView>
-      {pageState=='edit'?<BottomButtonShow/>:<BottomButton
-        toSubmit={() => {
-          toSubmit();
-        }}
-      />}
-      
+      <BottomButton
+          toSubmit={() => {
+            toSubmit();
+          }}
+        />
     </SafeAreaView>
   );
 }
@@ -266,20 +291,19 @@ const styleSubmitButton = StyleSheet.create({
   },
 
   // 编辑样式
-  containerEdit:{
-    display:'flex',
-    flexDirection:'row',
-    alignItems:'center',
-    justifyContent:'space-between'
+  containerEdit: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   buttonEdit: {
     backgroundColor: '#007eff',
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 5,
-    width:100,
+    width: 100,
   },
-
 });
 
 const styles = StyleSheet.create({
@@ -365,11 +389,11 @@ const styles = StyleSheet.create({
   },
   itemBox: {
     marginHorizontal: 10,
-    height: 80,
-    borderBottomWidth:1,
-    borderColor:'#EAEAEA',
-    paddingVertical:10,
-    paddingHorizontal:2
+    height: 100,
+    borderBottomWidth: 1,
+    borderColor: '#EAEAEA',
+    paddingVertical: 10,
+    paddingHorizontal: 2,
   },
   checkBox: {
     height: 63,
@@ -401,5 +425,25 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     marginRight: 10,
+  },
+  notActive: {
+    width: 16,
+    height: 16,
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: '#E2E2E2',
+    marginRight: 10,
+    borderRadius:4,
+  },
+  actived: {
+    width: 16,
+    height: 16,
+    backgroundColor: '#007cfd',
+    marginRight: 10,
+    fontFamily: 'iconfont',
+    color: 'white',
+    textAlignVertical: 'center',
+    textAlign: 'center',
+    borderRadius:4,
   },
 });

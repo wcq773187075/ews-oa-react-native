@@ -4,6 +4,30 @@ const Api =  {
     CostType :'oa/cost/type/getLevelTree',
     AmountComputeRule :'oa/finance/cost/standard/getCityCostStandard?',
     PayRecord :'oa/pay/record/list',
+    PersonalCostNotice :'oa/personal/cost_record/list',
+    AddPersonalCostNotice :'oa/personal/cost_record/add',
+    DeletePersonalCostNotice :'oa/personal/cost_record/delete',
+    UpdatePersonalCostNotice :'oa/personal/cost_record/update',
+}
+
+// 随手记删除
+export function deletePersonalCostNotice(data) {
+    return apiPost(Api.DeletePersonalCostNotice,data)
+}
+
+// 随手记新增
+export function addPersonalCostNotice(data) {
+    return apiPost(Api.AddPersonalCostNotice,data)
+}
+
+// 随手记编辑
+export function updatePersonalCostNotice(data) {
+    return apiPost(Api.UpdatePersonalCostNotice,data)
+}
+
+// 随手记列表页
+export function getPersonalCostNotice(data) {
+    return apiPost(Api.PersonalCostNotice,data)
 }
 
 // 获取当前审批流程的支付记录（可能多次支付）

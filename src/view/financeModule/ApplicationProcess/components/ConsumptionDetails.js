@@ -12,16 +12,59 @@ import React, {useEffect, useState,useRef} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import FormSelectItem from '../components/FormSelectItem';
 import DynamicCostTypeComponentLoader from '../../ApplicationProcess/costTypeComponents/index'
+import { addPersonalCostNotice, deletePersonalCostNotice, updatePersonalCostNotice } from '../../../../request/api/financeModule/componentApi';
+import Toast from 'react-native-toast-hybrid';
 
 export default function ConsumptionDetails({navigation, route}) {
   const [formData, setTheFormData] = useState({});
-  const [pageState, setPageState] = useState('add'); //add edit
+  const [pageState, setPageState] = useState('add'); //add edit 
   const [editId, setEditId] = useState(''); //编辑时的id在这里存
+
+  const [navTo, setNavTo] = useState(null); //页面返回到哪里去 如果是PersonalCostNoticeList，则有相应页面的逻辑
+
+
 
   const [relateMobileFormPath, setRelateMobileFormPath] = useState(null);
   const [consumptionTypeInfo, setConsumptionTypeInfo] = useState(null);//费用类型
 
   useEffect(() => {
+    // 从随手记页面跳转过来新增
+    if (route.params.type == 'PersonalCostNoticeList') {
+      setNavTo('PersonalCostNoticeList')
+      // setRelateMobileFormPath(route.params.data.relateMobileFormPath);
+      setRelateMobileFormPath('TravelAllowance');
+      setConsumptionTypeInfo({
+        "id": "95b2c646-2fc0-41aa-b025-672cbb5a1e86",
+        "title": null,
+        "parentId": "d3311a1d-0803-43d5-8e04-9529c6930b4d",
+        "sort": 0,
+        "leaf": true,
+        "children": null,
+        "costName": "差旅",
+        "costCode": "CODE_CL",
+        "remark": null,
+        "icon": "cwicon-shoucang",
+        "iconColor": "#f9a825",
+        "relateFormPath": null,
+        "relateMobileFormPath": "TravelAllowance",
+        "enabled": true,
+        "parentCostTypeNames": ["补助"]
+      });
+    }
+
+     // 从随手记页面跳转过来的编辑
+     if (route.params.type == 'PersonalCostNoticeListEdit') {
+      setPageState('edit')
+      setNavTo('PersonalCostNoticeList')
+      let editData = route.params.formData
+      setRelateMobileFormPath(editData.consumptionTypeInfo.relateMobileFormPath);
+      setConsumptionTypeInfo(editData.consumptionTypeInfo);
+      setEditId(route.params.editId)
+      setPersonalCostNoticeListItemData(route.params.PersonalCostNoticeListItemData)
+    }
+
+
+
     // 从消费类型页面跳转过来
     if (route.params.type == 'ConsumptionTypeInfo') {
       console.log(JSON.stringify(route.params.data));
@@ -29,6 +72,8 @@ export default function ConsumptionDetails({navigation, route}) {
       // setRelateMobileFormPath('TravelAllowance');
       setConsumptionTypeInfo(route.params.data);
     }
+   
+
     // 从编辑页面回来
     if (route.params.type == 'edit') {
       setPageState('edit')
@@ -71,6 +116,7 @@ export default function ConsumptionDetails({navigation, route}) {
     };
     
   },[relateMobileFormPath])
+  
 
   // 保存提交
   const handleSubmit = async()=>{
@@ -102,13 +148,73 @@ export default function ConsumptionDetails({navigation, route}) {
 
       }
       console.log('传回去的id',params.id);
+      if(navTo != 'PersonalCostNoticeList'){
+        navigation.navigate('ApplyAddFinance',{
+          type:'ConsumptionDetails',
+          data:params
+        })
+      }else{
+        return params
+      }
+      
+    }
+    return params
+  }
 
-      navigation.navigate('ApplyAddFinance',{
-        type:'ConsumptionDetails',
-        data:params
-      })
+  // 随手记数据
+  const [personalCostNoticeListItemData,setPersonalCostNoticeListItemData] =useState(null)
+
+  // 随手记保存提交
+  const handleSubmitPersonalCostNotice = async()=>{
+    const params = await handleSubmit()
+   
+    if(params){
+      let requestParams ={
+        costTypeId:params.formData.consumptionTypeInfo.id,
+        costCode:params.formData.consumptionTypeInfo.costCode,
+        costVars:params,
+        invalidStatus:true,
+      }
+      console.log('传参',JSON.stringify(requestParams));
+      
+      const res =await addPersonalCostNotice(requestParams)
+      if(res.data.success){
+        navigation.replace('PersonalCostNoticeList')
+      }else{
+        Toast.error(res.data.msg)
+      }
+    }
+  }
+
+    // 随手记编辑提交
+    const handleSubmitPersonalCostNoticeEdit = async()=>{
+      const params = await handleSubmit()
+     
+      if(params){
+        let requestParams ={
+          ...personalCostNoticeListItemData,
+          costVars:params,
+        }
+        
+        const res =await updatePersonalCostNotice(requestParams)
+        if(res.data.success){
+          navigation.replace('PersonalCostNoticeList')
+        }else{
+          Toast.error(res.data.msg)
+        }
+      }
     }
 
+
+  // 随手记删除
+  const handleDelete = async()=>{
+
+    const res =await deletePersonalCostNotice([personalCostNoticeListItemData.id])
+      if(res.data.success){
+        navigation.replace('PersonalCostNoticeList')
+      }else{
+        Toast.error(res.data.msg)
+      }
   }
 
   return (
@@ -149,8 +255,9 @@ export default function ConsumptionDetails({navigation, route}) {
       <SafeAreaView style={{backgroundColor: 'white'}} edges={['bottom']}>
         {
           <View>
+            {/* 流程新增 */}
             {
-              pageState == 'add' && (
+              pageState == 'add' && navTo!='PersonalCostNoticeList' && (
                 <View style={styleSubmitButton.container}>
                   <TouchableOpacity
                     style={styleSubmitButton.button}
@@ -160,8 +267,9 @@ export default function ConsumptionDetails({navigation, route}) {
                 </View>
               )
             }
+            {/* 流程编辑 */}
             {
-              pageState == 'edit' && (
+              pageState == 'edit'  && navTo!='PersonalCostNoticeList' && (
                 <View style={styleSubmitButton.containerEdit}>
             <TouchableOpacity
               style={styleSubmitButton.cancelButton}
@@ -171,6 +279,35 @@ export default function ConsumptionDetails({navigation, route}) {
             <TouchableOpacity
               style={styleSubmitButton.saveButton}
               onPress={() => {handleSubmit()}}>
+              <Text style={styleSubmitButton.saveButtonText}>保存</Text>
+            </TouchableOpacity>
+          </View>
+              )
+            }
+            {/* 随手记新增 */}
+            {
+              pageState == 'add' && navTo=='PersonalCostNoticeList' && (
+                <View style={styleSubmitButton.container}>
+                  <TouchableOpacity
+                    style={styleSubmitButton.button}
+                    onPress={() => {handleSubmitPersonalCostNotice()}}>
+                    <Text style={styleSubmitButton.buttonText}>保存</Text>
+                  </TouchableOpacity>
+                </View>
+              )
+            }
+            {/* 随手记编辑 */}
+            {
+              pageState == 'edit'  && navTo=='PersonalCostNoticeList' && (
+                <View style={styleSubmitButton.containerEdit}>
+            <TouchableOpacity
+              style={styleSubmitButton.cancelButton}
+              onPress={() => {handleDelete()}}>
+              <Text style={styleSubmitButton.cancelButtonText}>删除</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styleSubmitButton.saveButton}
+              onPress={() => {handleSubmitPersonalCostNoticeEdit()}}>
               <Text style={styleSubmitButton.saveButtonText}>保存</Text>
             </TouchableOpacity>
           </View>
