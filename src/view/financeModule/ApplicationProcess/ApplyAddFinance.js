@@ -32,6 +32,8 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 
 // 引入财务组件
 import DynamicFinanceComponentLoader from './ApplyFinanceComponents/index'
+// 随手记编辑
+import { updatePersonalCostNotices } from '../../../request/api/financeModule/componentApi';
 
 // 页面主体
 export default function ApplyAddFinance({navigation, route}) {
@@ -300,6 +302,9 @@ export default function ApplyAddFinance({navigation, route}) {
     let res = await initiateProcess(req);
     toast.hide();
     if (res.data.success) {
+    if(PersonalCostNoticeListData.length){
+      handlePersonalCostNoticeListData(res.data.data.id,res.data.data.taskId)
+    }else{
       Toast.info('操作成功');
       navigation.replace('ApplyInfoFinance', {
         id: res.data.data.id,
@@ -308,6 +313,7 @@ export default function ApplyAddFinance({navigation, route}) {
         showBtns: ['refuse', 'agree', 'revoke'],
         pageType: 'detail',
       });
+    }
     } else {
       Alert.alert('提示', res.data.msg, [
         {
@@ -427,8 +433,44 @@ export default function ApplyAddFinance({navigation, route}) {
         }
       }
     }
+
+    // 如果是从随手记页面进入费用申请页面后进入流程页面，则把选择的费用明细拿过来,在流程提交后，把带过来的数据走编辑接口置为失效状态（随手记列表就搜不出来了）
+    if (route.params && route.params.pageFrom == 'PersonalCostNoticeList') {
+      if(route.params.PersonalCostNoticeListData){
+        setPersonalCostNoticeListData(route.params.PersonalCostNoticeListData)
+
+      }
+      
+    }
     
   }, [route.params]);
+
+
+  // 随手记消费明细逻辑start
+  // 从随手记拿过来的消费明细，在提交流程结束后，要编辑为禁用状态
+  const [PersonalCostNoticeListData, setPersonalCostNoticeListData] = useState([]);
+  const handlePersonalCostNoticeListData = async(id,taskId) =>{
+      let params = PersonalCostNoticeListData.map(item=>{
+        item.invalidStatus = false
+        return item
+      })
+      const res =await updatePersonalCostNotices(params)
+      if(res.data.success){
+        Toast.info('操作成功');
+        navigation.replace('ApplyInfoFinance', {
+          id: id,
+          taskId: taskId,
+          backPath: 'Home',
+          showBtns: ['refuse', 'agree', 'revoke'],
+          pageType: 'detail',
+        });
+      }else{
+        Toast.error(res.data.msg)
+      }
+    
+  }
+
+  // 随手记消费明细逻辑end
 
   useEffect(() => {
     // 页面初始化

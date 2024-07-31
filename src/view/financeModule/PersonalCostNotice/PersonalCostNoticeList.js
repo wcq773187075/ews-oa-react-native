@@ -51,7 +51,7 @@ export default function PersonalCostNoticeList({navigation, route}) {
           operator: 'EQ',
         },
         {
-          fieldName: 'invalidstatus',
+          fieldName: 'invalidStatus',
           value: true,
           operator: 'EQ',
         },
@@ -148,7 +148,19 @@ export default function PersonalCostNoticeList({navigation, route}) {
 
   // 点击发起报销
   const handleEdit = () => {
-    // setPageState('edit')
+    // 拿到处理好的消费明细，跳转到新增财务申请页面，在消费明细组件写逻辑
+    let selected = callData.filter(item=>{return item.isSelected == true})
+    let result = selected.map(item=>{return item.costVars})
+    if(!selected.length){
+      Toast.info('请选择费用明细')
+      return
+    }
+
+
+    navigation.replace('FeeApplication', {
+      type: 'PersonalCostNoticeList',
+      data:selected
+    });
   };
 
 

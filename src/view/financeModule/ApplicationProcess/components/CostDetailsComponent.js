@@ -96,6 +96,8 @@ const CostDetailsComponent = ({
   //   双向绑定
   useEffect(() => {
     if (JSON.stringify(value) != JSON.stringify(consumptionDetailsInfo)) {
+      console.log('JSON.stringify(value)',JSON.stringify(value));
+      console.log('JSON.stringify(consumptionDetailsInfo)',JSON.stringify(consumptionDetailsInfo));
       setConsumptionDetailsInfo(value);
     }
   }, [value]);
@@ -121,7 +123,25 @@ const CostDetailsComponent = ({
         return [...orginData];
       });
     }
+    // 如果是从随手记页面进入费用申请页面后进入流程页面，则把选择的费用明细拿过来,在流程提交后，把带过来的数据走编辑接口置为失效状态（随手记列表就搜不出来了）
+    if (route.params && route.params.pageFrom == 'PersonalCostNoticeList') {
+      handlePersonalCostNoticeListData()
+    }
   }, [route.params]);
+
+  // 定时,(防止初始化时数据和父组件数据初始化冲突，导致不停双向更新)
+  const handlePersonalCostNoticeListData = ()=>{
+    let timer = setTimeout(()=>{
+      if(route.params.PersonalCostNoticeListData){
+        let result = route.params.PersonalCostNoticeListData.map(item=>{return item.costVars})
+        setConsumptionDetailsInfo(pre => {
+          return [...result];
+        });
+      }
+      clearTimeout(timer)
+    },300)
+
+  }
 
   const handleToSelect = () => {
     // ConsumptionDetails

@@ -13,7 +13,10 @@ import {
   findCategoryByGroupCode,
 } from '../../request/api/attendanceClockIn';
  
-export default function FeeApplication({navigation}) {
+export default function FeeApplication({navigation,route}) {
+  const [pageFrom, setPageFrom] = useState(null);
+  const [pageFromData, setPageFromData] = useState([]);
+
   const [workCard, setWorkCard] = useState([]);
   const getList = async () => {
     const dictValueList = await findCategoryByGroupCode('cw'); 
@@ -47,13 +50,30 @@ export default function FeeApplication({navigation}) {
         category: appInfo.category,
         title: appInfo.title,
         backPath: 'ApplyFor',
+        pageFrom:'PersonalCostNoticeList',
+        PersonalCostNoticeListData:pageFromData
       });
     }
   };
 
+  // 如果是从随手记发起报销页面来的
+  const handlePersonalCost = () =>{
+    setPageFrom('PersonalCostNoticeList')
+    setPageFromData(route.params.data)
+  }
+
+  useEffect(()=>{
+     // 如果是从随手记发起报销页面来的
+    if(route.params && route.params.type == 'PersonalCostNoticeList'){
+      handlePersonalCost()
+    }
+
+  },[route.params])
+
   // 初始化
   const init = () => {
     getList();
+   
   };
 
   useEffect(() => {

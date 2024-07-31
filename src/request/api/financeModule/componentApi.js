@@ -8,6 +8,7 @@ const Api =  {
     AddPersonalCostNotice :'oa/personal/cost_record/add',
     DeletePersonalCostNotice :'oa/personal/cost_record/delete',
     UpdatePersonalCostNotice :'oa/personal/cost_record/update',
+    UpdatePersonalCostNotices :'oa/personal/cost_record/batch_update',
 }
 
 // 随手记删除
@@ -23,6 +24,11 @@ export function addPersonalCostNotice(data) {
 // 随手记编辑
 export function updatePersonalCostNotice(data) {
     return apiPost(Api.UpdatePersonalCostNotice,data)
+}
+
+// 随手记批量编辑
+export function updatePersonalCostNotices(datas) {
+    return apiPost(Api.UpdatePersonalCostNotices,datas)
 }
 
 // 随手记列表页
