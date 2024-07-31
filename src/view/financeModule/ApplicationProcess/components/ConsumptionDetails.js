@@ -67,7 +67,6 @@ export default function ConsumptionDetails({navigation, route}) {
 
     // 从消费类型页面跳转过来
     if (route.params.type == 'ConsumptionTypeInfo') {
-      console.log(JSON.stringify(route.params.data));
       setRelateMobileFormPath(route.params.data.relateMobileFormPath);
       // setRelateMobileFormPath('TravelAllowance');
       setConsumptionTypeInfo(route.params.data);
@@ -102,7 +101,6 @@ export default function ConsumptionDetails({navigation, route}) {
         if(pageState == 'edit' || pageState == 'detail'){
           params = route.params.formData
         }
-        console.log('params',params);
         const isRight = DynamicCostTypeComponentLoaderRef.current.toInitData(params,pageState)
         if(isRight){
           clearInterval(intervalRef.current)
@@ -147,7 +145,6 @@ export default function ConsumptionDetails({navigation, route}) {
         params.id = editId
 
       }
-      console.log('传回去的id',params.id);
       if(navTo != 'PersonalCostNoticeList'){
         navigation.navigate('ApplyAddFinance',{
           type:'ConsumptionDetails',
@@ -175,7 +172,6 @@ export default function ConsumptionDetails({navigation, route}) {
         costVars:params,
         invalidStatus:true,
       }
-      console.log('传参',JSON.stringify(requestParams));
       
       const res =await addPersonalCostNotice(requestParams)
       if(res.data.success){

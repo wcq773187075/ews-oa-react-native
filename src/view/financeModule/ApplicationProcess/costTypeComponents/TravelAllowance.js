@@ -33,6 +33,8 @@ export default LeaveApplication = forwardRef((props, ref) => {
     invoiceInformation: [],
   });
 
+  // 自动计算金额的逻辑start(注意金额表单项的禁用需要用isDisableAmount控制)
+
   // 当选择的城市变化时，自动计算金额
   const [amountTip, setAmountTip] = useState('');
 
@@ -186,9 +188,13 @@ export default LeaveApplication = forwardRef((props, ref) => {
     if (res.data.success) {
       setComputeAmountRule(res.data.data[0]);
     } else {
-      Toast.error(res.data.msg);
+      // 有的城市和类型没有自动计算的配置，不用报错
+      // Toast.error(res.data.msg);
     }
   };
+
+  // 自动计算金额的逻辑end
+
 
   // 回显info/编辑edit
   const [infoData, setInfoData] = useState({

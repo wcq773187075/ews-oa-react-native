@@ -25,6 +25,10 @@ export default function CostType({navigation, route}) {
         parentIds = [...parentIds,data.id]
         getList()
       }else{
+        if(!data.relateMobileFormPath){
+          Toast.error('无此表单')
+          return
+        }
         // 如果是子节点，则直接跳转到该组件
         navigation.replace('ConsumptionDetails', {
           type:'ConsumptionTypeInfo',
