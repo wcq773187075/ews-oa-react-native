@@ -1,6 +1,6 @@
 // 通讯录
-import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, BackHandler } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, BackHandler, Dimensions } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
@@ -15,7 +15,7 @@ export const getSurname = (str) => {
   let surname = str.substring(0, 1)
   return surname
 }
-export default function AddressBook({ navigation,route }) {
+export default function AddressBook({ navigation, route }) {
   const [parentId, setParentId] = useState('')
   const [name, setName] = useState('')
   const toast = useToast();
@@ -41,45 +41,45 @@ export default function AddressBook({ navigation,route }) {
   ])
 
 
-  let handleBackPress = () => { 
+  let handleBackPress = () => {
     console.log(route)
-    // return false; // 或者不返回任何值，相当于返回 false 
+    // return false; // 或者不返回任何值，相当于返回 false
     console.log('当前的crumbs：——————————', crumbs)
-    if (crumbs.length>1){
-      changeDataByCrumb(crumbs[crumbs.length-2])
+    if (crumbs.length > 1) {
+      changeDataByCrumb(crumbs[crumbs.length - 2])
       // 阻止默认行为
       return true
-    } else{
+    } else {
       //不阻止返回行为
       return false
-    }    
+    }
   };
   let backHandler = null
   useEffect(() => {
-    // 添加事件监听器  
+    // 添加事件监听器
     backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
     // 在组件卸载时，确保移除事件监听器
     return () => backHandler.remove();
   }, [crumbs])
-  useFocusEffect(  
-    React.useCallback(() => {  
-      // 当组件获得焦点时执行的代码  
-      console.log('组件显示在屏幕上');    
-      // 返回一个清理函数，当组件失去焦点时会被调用  
-      return () => {          
-        backHandler.remove() 
+  useFocusEffect(
+    React.useCallback(() => {
+      // 当组件获得焦点时执行的代码
+      console.log('组件显示在屏幕上');
+      // 返回一个清理函数，当组件失去焦点时会被调用
+      return () => {
+        backHandler.remove()
         setCrumbs([
           { name: '通讯录', dept: true, num: 0, id: '', }
         ])
         setParentId('')
-        console.log('组件不再显示在屏幕上'); 
-      };  
-    }, [])  
-  );  
+        console.log('组件不再显示在屏幕上');
+      };
+    }, [])
+  );
 
-  
 
-  //点击树节点后，面包屑更改 
+
+  //点击树节点后，面包屑更改
   const toSetCrumb = (item) => {
     const index = crumbs.findIndex(obj => obj.id === item.id);
     if (index === -1) {
@@ -105,21 +105,55 @@ export default function AddressBook({ navigation,route }) {
   const toContactInfo = (item) => {
     navigation.navigate('ContactInfo', { id: item.id })
   }
+  // 设置滚动窗口，是否可滚动
+  const [scrollEnabled, setScrollEnabled] = useState(false);
+  const [crumbsWidth, setCrumbsWidth] = useState(0)
+  useEffect(() => {
+    if (crumbsWidth > Dimensions.get('screen').width - 20) {
+      setScrollEnabled(true)
+      scrollToBottom()
+    } else {
+      setScrollEnabled(false)
+      scrollToTop()
+    }
+  }, [crumbsWidth])
+
+  const crumbsLayout = (e) => {
+    const layoutWidth = e.nativeEvent.layout.width;
+    console.log('-----------', e.nativeEvent.layout)
+    setCrumbsWidth(layoutWidth)
+  }
+
+  // 面包屑设置滚动到最底部
+  const scrollViewRef = useRef(null);
+  const scrollToBottom = () => {
+    if (scrollViewRef.current) {
+      scrollViewRef.current.scrollToEnd({ animated: true });
+    }
+  }
+  // 面包屑滚动到顶部
+  const scrollToTop = () => {
+    if (scrollViewRef.current) {
+      scrollViewRef.current.scrollTo({ y: 0, animated: true });
+    }
+  }
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <SearchInput onFocus={() => { navigation.navigate('AddressBookSearch') }}></SearchInput>
 
-      <View style={styles.crumbBox}>
-        {
-          crumbs ? crumbs.map((item, index) => {
-            return <TouchableOpacity key={item.id} onPress={() => { changeDataByCrumb(item) }} style={styles.curmbItem}>
-              <Text style={styles.crumb}>{item.name}</Text>
-              {index !== crumbs.length - 1 && <Text style={styles.crumbIcon}>{'>'}</Text>}
-            </TouchableOpacity>
-          }) : ''
-        }
-      </View>
+      <ScrollView scrollEnabled={scrollEnabled} style={styles.crumbBox} horizontal={true} ref={scrollViewRef} >
+        <View style={styles.crumbInnerBox} onLayout={crumbsLayout}>
+          {
+            crumbs ? crumbs.map((item, index) => {
+              return <TouchableOpacity key={item.id} onPress={() => { changeDataByCrumb(item) }} style={styles.curmbItem}>
+                <Text style={styles.crumb}>{item.name}</Text>
+                {index !== crumbs.length - 1 && <Text style={styles.crumbIcon}>{'>'}</Text>}
+              </TouchableOpacity>
+            }) : ''
+          }
+        </View>
+      </ScrollView>
 
 
       <ScrollView style={[styles.contentBox]}>
@@ -157,7 +191,8 @@ const styles = StyleSheet.create({
   contentBox: {
     paddingVertical: 10,
     backgroundColor: '#fff',
-    padding: 8
+    padding: 8,
+    marginBottom: 5
   },
   itemBox: {
     borderBottomWidth: 1,
@@ -181,27 +216,39 @@ const styles = StyleSheet.create({
   },
   crumbBox: {
     fontSize: 14,
-    marginTop: 10,
-    marginBottom: 10,
+    // marginTop: 10,
+    marginBottom: 5,
     marginLeft: 10,
+    marginRight: 10,
+    height: 30,
+    maxHeight: 30,
+    // backgroundColor:'red'
+  },
+  crumbInnerBox: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    flexWrap: 'wrap'
+    flexWrap: 'wrap',
+    // backgroundColor:'blue'
   },
   curmbItem: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    alignItems: 'center'
+    alignItems: 'center',
+    verticalAlign: "middle",
   },
   crumb: {
     color: '#007FFF',
     fontSize: 16,
+    // height:30,
+    // lineHeight:30,
+    // backgroundColor:'pink'
   },
   crumbIcon: {
-    marginHorizontal: 5
+    marginHorizontal: 5,
+    // backgroundColor:'green'
   },
   cellItem: {
     flex: 1,

@@ -1,6 +1,6 @@
 // 文档
-import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Platform, BackHandler } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Platform, BackHandler, Dimensions } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
@@ -180,13 +180,45 @@ export default function Document({ navigation }) {
     navigation.navigate('ContactInfo', { id: item.id })
 
   }
+// 设置滚动窗口，是否可滚动
+const [scrollEnabled, setScrollEnabled] = useState(false);
+const [crumbsWidth, setCrumbsWidth] = useState(0)
+useEffect(() => {
+  if (crumbsWidth > Dimensions.get('screen').width - 20) {
+    setScrollEnabled(true)
+    scrollToBottom()
+  } else {
+    setScrollEnabled(false)
+    scrollToTop()
+  }
+}, [crumbsWidth])
 
+const crumbsLayout = (e) => {
+  const layoutWidth = e.nativeEvent.layout.width;
+  console.log('-----------', e.nativeEvent.layout)
+  setCrumbsWidth(layoutWidth)
+}
+
+// 面包屑设置滚动到最底部
+const scrollViewRef = useRef(null);
+const scrollToBottom = () => {
+  if (scrollViewRef.current) {
+    scrollViewRef.current.scrollToEnd({ animated: true });
+  }
+}
+// 面包屑滚动到顶部
+const scrollToTop = () => {
+  if (scrollViewRef.current) {
+    scrollViewRef.current.scrollTo({ y: 0, animated: true });
+  }
+}
   return (
     <View style={{ flex: 1 }}>
       <SearchInput
         onFocus={() => { navigation.navigate('DocumentSearch') }}
       />
-      <View style={styles.crumbBox}>
+      <ScrollView style={styles.crumbBox}  scrollEnabled={scrollEnabled}  horizontal={true} ref={scrollViewRef}>
+      <View style={styles.crumbInnerBox} onLayout={crumbsLayout}>
         {
           crumbs ? crumbs.map((item, index) => {
             return <TouchableOpacity key={item.id} onPress={() => { changeDataByCrumb(item) }} style={styles.curmbItem}>
@@ -195,7 +227,8 @@ export default function Document({ navigation }) {
             </TouchableOpacity>
           }) : ''
         }
-      </View>
+        </View>
+      </ScrollView>
       <ScrollView style={[styles.contentBox]}>
         {
           (callData && callData.length > 0) ? callData.map((item, index) => {
@@ -256,19 +289,27 @@ const styles = StyleSheet.create({
   },
   crumbBox: {
     fontSize: 14,
-    marginBottom: 10,
-    marginHorizontal: 10,
+    // marginTop: 10,
+    marginBottom: 5,
+    marginLeft: 10,
+    marginRight: 10,
+    height: 30,
+    maxHeight: 30,
+  },
+  crumbInnerBox: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    flexWrap: 'wrap'
+    flexWrap: 'wrap',
+    // backgroundColor:'blue'
   },
   curmbItem: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    alignItems: 'center'
+    alignItems: 'center',
+    verticalAlign: "middle",
   },
   crumb: {
     color: '#007FFF',
