@@ -13,6 +13,21 @@ import Storage from '../../../../Storage';
 import { apiGet, apiPost } from '../../../../request/http';
 import { getIsCanApproval } from '../../../../request/api/approvalProcess';
 import { useFocusEffect } from '@react-navigation/native'
+function debounce(func, delay) {
+    let timeoutId;
+    
+    return function(...args) {
+      // 清除之前的定时器
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      
+      // 设置新的定时器
+      timeoutId = setTimeout(() => {
+        func.apply(this, args);
+      }, delay);
+    };
+  }
 
 const AuditNoticeList = ({ route, navigation }) => {
 
@@ -55,7 +70,8 @@ const AuditNoticeList = ({ route, navigation }) => {
 
         // 点击同意和拒绝之前，要调用一个接口，判断是否可以在本页面直接审批（是否审批时有表单编辑功能）
         // 如果有表单编辑功能则跳转到审批详情页审批，否则走审批接口
-        const isCanApproval = async (processId,taskId)=>{
+        const debounceIsCanApproval=debounce(isCanApproval,1000)
+        async function isCanApproval (processId,taskId){
             let isApproval = false;
             let params = {}
 
@@ -200,7 +216,7 @@ const AuditNoticeList = ({ route, navigation }) => {
 
                             setInputValue('')
                             // setModalVisible(true)
-                            isCanApproval(it.data.processInstanceId,it.data.taskId);
+                            debounceIsCanApproval(it.data.processInstanceId,it.data.taskId);
 
                         }} style={styles.btn} bgColor='#EDF1F5' fColor='#FF6E82'></Button></View>
                         }
@@ -209,7 +225,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                             ApprovalModalStatus = 'agree'
                             setApprovalModalStatus('agree')
                             setInputValue('')
-                            isCanApproval(it.data.processInstanceId,it.data.taskId);
+                            debounceIsCanApproval(it.data.processInstanceId,it.data.taskId);
 
 
 
