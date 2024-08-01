@@ -132,6 +132,7 @@ export default function Home({navigation, route}) {
         //本地通知回调
         const localNotificationListener = result => {
             console.log("localNotificationListener:" + JSON.stringify(result))
+            navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
         };
         JPush.addLocalNotificationListener(localNotificationListener);
         //自定义消息回调
@@ -249,6 +250,7 @@ export default function Home({navigation, route}) {
                             //打开通知
                             case 'notificationOpened':
                                 // JPush.setBadge(parseInt(resultData.badge)-1);
+                                console.log("jpush",resultData)
                                 break;
                             //通知到达
                             case 'notificationArrived':

@@ -49,7 +49,7 @@ export default function ClockIn({navigation}) {
   // 传入路由名称，跳转
   const navigationGo = (path, appInfo) => () => {
     if (path) {
-      navigation.navigate(path, {
+      navigation.replace(path, {
         category: appInfo.category,
         title: appInfo.title,
         backPath: 'ApplyFor',

@@ -23,6 +23,8 @@ import Storage from '../../Storage';
 import { apiGet, BASE_URL } from '../../request/http';
 import Api from '../../request/api/Api';
 import SpliteLine from '../component/SpliteLine';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import MyWebview from '../component/MyWebview';
   const statusBarHeight = StatusBar.currentHeight || 0;
   const screenHeight = Dimensions.get('window').height - statusBarHeight;
   const TopTab = createMaterialTopTabNavigator();
@@ -189,7 +191,9 @@ import SpliteLine from '../component/SpliteLine';
           style={{ marginTop: 80 }}
           color="#337df4"
           size="large"
-        />):(<ScrollView style={{backgroundColor: '#fff'}}>
+        />):(
+        <SafeAreaView edges={['bottom']}>
+          <ScrollView style={{backgroundColor: '#fff',marginBottom:50}}>
           {resultList
             ? resultList.map((item, index) => {
                 return (
@@ -215,7 +219,9 @@ import SpliteLine from '../component/SpliteLine';
                 );
               })
             : ''}
-        </ScrollView>)}
+        </ScrollView>
+        </SafeAreaView>
+      )}
         {/* <View style={{ height: 180 }}></View> */}
       </ScrollView>
     );
@@ -257,15 +263,16 @@ import SpliteLine from '../component/SpliteLine';
   }
   function ProjectHourView({token}) {
     return (
+      <SafeAreaView edges={['bottom']}>
       <ScrollView style={stylesMonthlyStatistics.clockCircle}>
         <Text style={{fontSize:20,marginTop:5,marginBottom:5,fontWeight:'bold',color:'#101010',textAlign:'center'}}>本年度工时统计</Text>
-        <View style={{ width: Dimensions.get('window').width, minHeight: Dimensions.get('window').height }}>
-          <WebView  
-            source={{ uri: `https://${BASE_URL}/apppersonreport?token=`+token.token }}
-            
+        <View style={{ width: Dimensions.get('screen').width, minHeight: Dimensions.get('screen').height*1.1,marginBottom:50}}>
+          <MyWebview  
+             url={`https://${BASE_URL}/apppersonreport?token=`+token.token} height={0}
           />  
         </View>
             </ScrollView>
+            </SafeAreaView>
     )
   }
   // 页面主体

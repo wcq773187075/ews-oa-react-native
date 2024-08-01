@@ -21,7 +21,7 @@ const DetailItemTwo = props => {
     return (
       <View style={[stylesDetail.detailItem]}>
         <Text style={[stylesDetail.detailTitle]}>{props.title}</Text>
-        <Text style={[stylesDetail.detailContent, {lineHeight: 24}]}>
+        <Text style={[stylesDetail.detailContent, { lineHeight: 24 }]}>
           <Switch
             color="#00e266"
             onValueChange={props.onSwitchChange}
@@ -62,19 +62,19 @@ export default function My({ navigation }) {
   const [avatar, setAvatar] = useState('')
 
   // 获取用户信息
-  const [propUserInfo,setPropUserInfo] = useState()
+  const [propUserInfo, setPropUserInfo] = useState()
   const getUserInfo = async () => {
     // 职位、人员类型、 政治面貌
     const dictValueList = await getDictValueList(["position", "staffType", "politicalStatus", "sex", "nation", "partyPosition"])
     let userInfoDetail = await Storage.get('userInfo')
     setUserName(userInfoDetail.name)
 
-    console.log('用户信息',userInfoDetail.id)
+    console.log('用户信息', userInfoDetail.id)
     let userId = userInfoDetail.id
     setId(userId)
-    apiGet(Api.my.myInfo+userId).then(res=>{
-      if(res.data.success){
-        console.log('详情-------',res.data.data)
+    apiGet(Api.my.myInfo + userId).then(res => {
+      if (res.data.success) {
+        console.log('详情-------', res.data.data)
         let userInfo = res.data.data
         setPropUserInfo(userInfo)
         let position = getDictName(dictValueList['position'], userInfo.position)
@@ -125,23 +125,23 @@ export default function My({ navigation }) {
   //数据展示列表
   const [detailListData, setDetailListData] = useState([])
   const [company, setCompany] = useState('')
-  
-  const getCompany = async()=>{
-    apiGet('/oa/unit/config/info').then(res=>{
-      if(res.data.success){
+
+  const getCompany = async () => {
+    apiGet('/oa/unit/config/info').then(res => {
+      if (res.data.success) {
         setCompany(res.data.data.name)
       }
     })
   }
   useFocusEffect(
-      React.useCallback(() => {
-        // 获取详情
-        getUserInfo()
-        // 获取所在企业
-        getCompany()
-        // 返回一个清理函数，这里不需要所以返回空函数
-        return () => { };
-      }, [])
+    React.useCallback(() => {
+      // 获取详情
+      getUserInfo()
+      // 获取所在企业
+      getCompany()
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => { };
+    }, [])
   )
 
   // useFocusEffect(
@@ -159,17 +159,17 @@ export default function My({ navigation }) {
   }
   const outLogin = async () => {
     Storage.clear()
-    Storage.set('isAgreePrivacy',true)
+    Storage.set('isAgreePrivacy', true)
     navigation.replace('Login')
   }
   // 设备解绑
-  const phoneUntie = ()=>{
-    Alert.alert('设备解绑','确定解绑当前设备吗？',[
+  const phoneUntie = () => {
+    Alert.alert('设备解绑', '确定解绑当前设备吗？', [
       {
         text: '确定',
         onPress: () => {
-          apiPost(Api.message.unbindDevice).then((res)=>{
-            if(res.data.success){
+          apiPost(Api.message.unbindDevice).then((res) => {
+            if (res.data.success) {
               outLogin()
             }
           })
@@ -181,52 +181,52 @@ export default function My({ navigation }) {
       },
     ])
   }
-  const [propAvatar,setPropAvatar]= useState('')
-  const [propUserName,setPropUserName]= useState('')
-  useEffect(()=>{
+  const [propAvatar, setPropAvatar] = useState('')
+  const [propUserName, setPropUserName] = useState('')
+  useEffect(() => {
     setPropAvatar(avatar)
-  },[avatar])
-  useEffect(()=>{
+  }, [avatar])
+  useEffect(() => {
     setPropUserName(userName)
-  },[userName])
-  useEffect(()=>{
+  }, [userName])
+  useEffect(() => {
     setPropUserInfo(propUserInfo)
-  },[propUserInfo])
+  }, [propUserInfo])
 
   // 监听是否更新，重新获取数据
-  const toReUpdateInfo = ()=>{
+  const toReUpdateInfo = () => {
     // 获取详情
     getUserInfo()
   }
   return (
-      <ScrollView style={styles.contentBody}>
-        <View style={styles.descTopBox}>
-          <View style={styles.nameBox}>
-            <View style={styles.leftNameBox}>
-              {/* <Text>{avatar}</Text> */}
-              <AvatarUpload  propUserInfo={propUserInfo} onToReUpdateInfo={toReUpdateInfo}></AvatarUpload>
-              {/* {avatar ?
+    <ScrollView style={styles.contentBody}>
+      <View style={styles.descTopBox}>
+        <View style={styles.nameBox}>
+          <View style={styles.leftNameBox}>
+            {/* <Text>{avatar}</Text> */}
+            <AvatarUpload propUserInfo={propUserInfo} onToReUpdateInfo={toReUpdateInfo}></AvatarUpload>
+            {/* {avatar ?
               <View style={{ borderRadius: 10, overflow: 'hidden' }}><Image style={{ width: 45, height: 45, borderColor: '#000' }} source={{ uri: avatar }} /></View>
               : <View style={styles.surname}><Text style={{ color: 'white' }}>{getSurname(userName)}</Text></View>} */}
-              <View>
+            <View style={{}}>
               <Text style={styles.name}>{userName}</Text>
               <Text style={styles.companyPosition}>{position}</Text>
-              </View>
-              
             </View>
-            <View style={{display:'flex',height:40}}>
-              {/* <TouchableOpacity onPress={() => { phoneUntie()}}>
+
+          </View>
+          <View style={{ display: 'flex', height: 40 }}>
+            {/* <TouchableOpacity onPress={() => { phoneUntie()}}>
                 <Text style={[styles.editButton,{borderColor:'#ff0000',color:'#ff0000',marginRight:15}]}>设备解绑</Text>
               </TouchableOpacity> */}
-              <TouchableOpacity onPress={() => { toEditContact(id) }}>
-                <Text style={styles.editButton}>{'\ue704'}{' 编辑资料'}</Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity onPress={() => { toEditContact(id) }}>
+              <Text style={styles.editButton}>{'\ue704'}{' 编辑资料'}</Text>
+            </TouchableOpacity>
           </View>
-          <SpliteLine color='#efefef'></SpliteLine>
-          <View style={{height:1,backgroundColor:'#efefef'}}></View>
-          <View style={styles.flagBox}>
-            {/* {subject && <View style={styles.flagItem}>
+        </View>
+        <SpliteLine color='#efefef'></SpliteLine>
+        <View style={{ height: 1, backgroundColor: '#efefef' }}></View>
+        <View style={styles.flagBox}>
+          {/* {subject && <View style={styles.flagItem}>
               <Text style={styles.flagIcon} >{'\ue855'}</Text>
               <Text style={styles.flagTitle}>{subject}</Text>
             </View>}
@@ -234,50 +234,50 @@ export default function My({ navigation }) {
               <Text style={styles.flagIcon} >{'\ue855'}</Text>
               <Text style={styles.flagTitle}>{position}</Text>
             </View>} */}
-            <View style={{display:'flex',flexDirection:'row'}}>
-      <Image style={{height:20,width:20}} source={require('../../../assets/img/companyLeft.png')}></Image>
-      <Text style={{color:'#101010',marginLeft:10}}>{company}</Text>
+          <View style={{ display: 'flex', flexDirection: 'row',justifyContent:'center',alignItems:'center' }}>
+            <Image style={{ height: 20, width: 20 }} source={require('../../../assets/img/companyLeft.png')}></Image>
+            <Text style={{ color: '#101010', marginLeft: 10 }}>{company}</Text>
 
-            </View>
           </View>
         </View>
-        <View style={styles.detailBox}>
-          {
-              detailListData && detailListData.map((item, index) => {
-                return <View style={styles.detailItemBox} key={index}>
-                  <DetailItem title={item.title} detail={item.detail} titleSize={16} detailSize={16} detailStyle={{marginLeft:-20}}></DetailItem>
-                </View>
-              })
-          }
-        </View>
-        {/* 公司和发票 */}
-        <View style={[styles.detailBox,{marginTop:0}]}>
-        <View style={{ paddingTop:10}} >
-          <View style={{paddingLeft:16}}>
-          <DetailItem title={'所在企业'} detail={company} titleSize={16} detailSize={16} detailStyle={{marginLeft:-20}}></DetailItem>
+      </View>
+      <View style={styles.detailBox}>
+        {
+          detailListData && detailListData.map((item, index) => {
+            return <View style={styles.detailItemBox} key={index}>
+              <DetailItem title={item.title} detail={item.detail} titleSize={16} detailSize={16} detailStyle={{ marginLeft: -20 }}></DetailItem>
+            </View>
+          })
+        }
+      </View>
+      {/* 公司和发票 */}
+      <View style={[styles.detailBox, { marginTop: 0 }]}>
+        <View style={{ paddingTop: 10 }} >
+          <View style={{ paddingLeft: 16 }}>
+            <DetailItem title={'所在企业'} detail={company} titleSize={16} detailSize={16} detailStyle={{ marginLeft: -20 }}></DetailItem>
 
           </View>
           <SpliteLine color='#efefef' lineHeight={1}></SpliteLine>
 
-        <TouchableOpacity onPress={() => {
+          <TouchableOpacity onPress={() => {
             navigation.navigate('AllCompanyInvoices', {});
           }}>
-          <View style={{paddingLeft:16}}>
+            <View style={{ paddingLeft: 16 }}>
 
-            <DetailItemTwo
-              title={'发票抬头'}
-              detail={''}
-              rightLabel={true}></DetailItemTwo>
-          </View>
-              
+              <DetailItemTwo
+                title={'发票抬头'}
+                detail={''}
+                rightLabel={true}></DetailItemTwo>
+            </View>
+
           </TouchableOpacity>
         </View>
 
-        </View>
-        <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
-          <View style={styles.outLoginText}><Text style={{ color: 'white',fontSize:16 }} >退出登录</Text></View>
-        </TouchableOpacity>
-      </ScrollView>
+      </View>
+      <TouchableOpacity onPress={outLogin} style={styles.outLoginBox}>
+        <View style={styles.outLoginText}><Text style={{ color: 'white', fontSize: 16 }} >退出登录</Text></View>
+      </TouchableOpacity>
+    </ScrollView>
   )
 }
 
@@ -288,7 +288,7 @@ const stylesDetail = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginVertical: 10,
-    minHeight:30
+    minHeight: 30
   },
   detailTitle: {
     fontSize: 16,
@@ -307,13 +307,13 @@ const stylesDetail = StyleSheet.create({
 
 const styles = StyleSheet.create({
   contentBody: {
-    padding:10,
+    padding: 10,
   },
   descTopBox: {
     backgroundColor: '#fff',
     paddingHorizontal: 15,
-    flex:1,
-    borderRadius:4,
+    flex: 1,
+    borderRadius: 4,
   },
   nameBox: {
     display: 'flex',
@@ -344,10 +344,13 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 18,
     color: '#000',
-    fontWeight:'bold',
+    fontWeight: 'bold',
+    lineHeight:20,
     marginLeft: 10
   },
   companyPosition: {
+    color:'#666',
+    lineHeight:25,
     marginLeft: 10
   },
   editButton: {
@@ -360,7 +363,7 @@ const styles = StyleSheet.create({
     color: '#909090',
     textAlign: 'center',
     borderRadius: 4,
-    fontSize:12,
+    fontSize: 12,
     fontFamily: 'iconfont',
   },
   flagBox: {
@@ -370,8 +373,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    height:40,
-        
+    height: 40,
+
   },
   flagItem: {
     paddingTop: 7,
@@ -394,9 +397,9 @@ const styles = StyleSheet.create({
   },
   detailBox: {
     marginVertical: 10,
-    borderRadius:4,
-    paddingHorizontal:10,
-    backgroundColor:'white'
+    borderRadius: 4,
+    paddingHorizontal: 10,
+    backgroundColor: 'white'
   },
   detailItemBox: {
     backgroundColor: '#fff',
