@@ -11,8 +11,11 @@ import {format} from 'date-fns';
 import MyDateHalfPicker from './MyDateHalfPicker';
 import SpliteLine from '../../SpliteLine';
 import {getDifferenceDay} from '../../../../utils';
+import { apiGet,apiPost } from '../../../../request/http';
+import Toast from 'react-native-toast-hybrid';
+import { useToast } from 'react-native-toast-hybrid';
 
-const DateRangeJsonStr = ({value, placeholder, onConfirm, format,disabled}) => {
+const DateRangeJsonStr = ({value, placeholder, onConfirm, format,disabled,config}) => {
   const [form, setForm] = useState({
     startTime: '', //2024-03-25 下午
     endTime: '',
@@ -90,15 +93,67 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format,disabled}) => {
   // 开始时间或结束时间变化，计算请假时长
   useEffect(() => {
     if (form.startTime && form.endTime) {
-      const totalDays = getDifferenceDay(form.startTime, form.endTime);
-      setForm({...form, duration: totalDays});
+      if(isFetchToAutoComputeDay() == true){
+        computeWorkDuration()
+      }else{
+        const totalDays = getDifferenceDay(form.startTime, form.endTime);
+        setForm({...form, duration: totalDays});
+      }
     }
   }, [form.startTime, form.endTime]);
+
+  // 是否调用接口走自动去掉工作日的计算
+  const isFetchToAutoComputeDay = () =>{
+    let isRight = false
+    if(config.fieldDef){
+      let attributes = JSON.parse(config.fieldDef.attributes)
+      if(attributes.hasRest == true){
+        isRight = true
+      }
+    }
+    return isRight
+  }
+  const toast = useToast();
+
+  // 调用接口计算去掉休息日的时长
+  const computeWorkDuration = async()=>{
+    let formData = {
+      startTime: undefined,
+      endTime: undefined,
+      startHalf: undefined,
+      endHalf: undefined,
+    };
+
+    let typeDate = {
+      '上午': '1',
+      '下午': '2',
+    };
+
+    // 1、开始时间
+    formData.startTime = form.startTime.substring(0, 10);
+    formData.startHalf = typeDate[form.startTime.slice(-2)];
+
+    // 2、结束时间
+    formData.endTime = form.endTime.substring(0, 10);
+    formData.endHalf = typeDate[form.endTime.slice(-2)];
+
+    toast.loading('数据加载中');
+    const res = await apiPost('oa/attendance/mine/get/leave/hours',formData)
+    toast.hide();
+    if(res.data.success){
+      console.log('获取结果',JSON.stringify(res.data.data));
+      if(String(res.data.data)){
+        setForm({...form, duration: res.data.data});
+      }
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
 
   return (
     <View>
       {/* <TouchableOpacity onPress={()=>{
-        console.log(disabled);
+        console.log(isFetchToAutoComputeDay());
       }}><Text>测试</Text></TouchableOpacity> */}
       {/* 开始时间 */}
       <View style={[styles.background]}>

@@ -189,6 +189,7 @@ const FormUseItem = ({
   if (type == 'RangePicker') {
     return (
       <DateRangeJsonStr
+        config={itemData}
         placeholder={placeholder || '请选择'}
         disabled={disabled}
         value={data}
