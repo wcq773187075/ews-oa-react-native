@@ -7,6 +7,7 @@ import {getDictValueList} from '../../../../request/api/dict';
 import {apiGet} from '../../../../request/http';
 import { useRoute } from '@react-navigation/native';
 const optionsConfigs= []
+let resetData = []
 
 // 动态组件
 export default FormUse = forwardRef((props, ref) => {
@@ -881,15 +882,15 @@ const initFieldDefValue = (tree,formOperators)=>{
 }
 
 // 获取表单展示的数据，
+  const init = () =>{
+    // 因为react特性，导致重新发起时数据丢失，这里需要重新初始化数据
+    resetData = JSON.parse(JSON.stringify(props.formConfig)).fields
 
-
-  //   拿到了渲染表单的数据,开始处理
-  useEffect(() => {
-   
     if (props.formConfig && props.formConfig.fields) {
       let formConfigs = JSON.parse(JSON.stringify(props.formConfig));
 
       //   初始化表单数据绑定的键名和键值
+
       initFormData(formConfigs.fields);
 
        // 先将canEdit和show全部初始化为true
@@ -967,6 +968,12 @@ const initFieldDefValue = (tree,formOperators)=>{
 
 
     }
+  }
+
+  //   拿到了渲染表单的数据,开始处理
+  useEffect(() => {
+    init()
+    
     // toast.hide();
   }, [props.formConfig,props.formOperators]);
 
@@ -979,15 +986,21 @@ const initFieldDefValue = (tree,formOperators)=>{
      setTimeout(() => {
       toast.hide();
     }, 3000);
+
+    setTimeout(() => {
+      initFormData(resetData);
+    }, 1000);
+
   }, []);
+
+
+
 
   return (
     <View ref={myComponentRef}>
       {/* <TouchableOpacity
         onPress={() => {
-          console.log(JSON.stringify(formConfig.fields));
-          // console.log(JSON.stringify(formData));
-          // console.log(JSON.stringify(optionsConfigs));
+      initFormData(or);
         }}>
         <Text>打印</Text>
       </TouchableOpacity> */}
