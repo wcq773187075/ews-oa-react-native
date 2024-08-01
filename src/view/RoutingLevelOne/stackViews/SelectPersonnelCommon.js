@@ -1,6 +1,6 @@
 // 选择人员通用
-import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Dimensions } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from 'react-native-paper';
 import {oaUserTreeCombo} from '../../../request/api/selectPersonnelCommon'
@@ -231,7 +231,38 @@ export default function AddressBook({navigation,route}) {
   }, []);
 
 
+ // 设置滚动窗口，是否可滚动
+ const [scrollEnabled, setScrollEnabled] = useState(false);
+ const [crumbsWidth, setCrumbsWidth] = useState(0)
+ useEffect(() => {
+   if (crumbsWidth > Dimensions.get('screen').width - 20) {
+     setScrollEnabled(true)
+     scrollToBottom()
+   } else {
+     setScrollEnabled(false)
+     scrollToTop()
+   }
+ }, [crumbsWidth])
 
+ const crumbsLayout = (e) => {
+   const layoutWidth = e.nativeEvent.layout.width;
+   console.log('-----------', e.nativeEvent.layout)
+   setCrumbsWidth(layoutWidth)
+ }
+
+ // 面包屑设置滚动到最底部
+ const scrollViewRef = useRef(null);
+ const scrollToBottom = () => {
+   if (scrollViewRef.current) {
+     scrollViewRef.current.scrollToEnd({ animated: true });
+   }
+ }
+ // 面包屑滚动到顶部
+ const scrollToTop = () => {
+   if (scrollViewRef.current) {
+     scrollViewRef.current.scrollTo({ y: 0, animated: true });
+   }
+ }
 
 
 
@@ -246,17 +277,18 @@ export default function AddressBook({navigation,route}) {
 
         </SearchInput>
 
-        <View style={styles.crumbBox}>
+        <ScrollView scrollEnabled={scrollEnabled} style={styles.crumbBox} horizontal={true} ref={scrollViewRef} >
+        <View style={styles.crumbInnerBox} onLayout={crumbsLayout}>
           {
             crumbs ? crumbs.map((item, index) => {
               return <TouchableOpacity key={item.id} onPress={() => { changeDataByCrumb(item) }} style={styles.curmbItem}>
                 <Text style={styles.crumb}>{item.title}</Text>
-                <Text style={styles.crumbIcon}>{'>'}</Text>
+                {index !== crumbs.length - 1 && <Text style={styles.crumbIcon}>{'>'}</Text>}
               </TouchableOpacity>
             }) : ''
           }
-          <Text>通讯录</Text>
         </View>
+        </ScrollView>
       <ScrollView style={[styles.contentBox]}>
         {
           callData ? callData.map((item, index) => {
@@ -355,26 +387,39 @@ const styles = StyleSheet.create({
   },
   crumbBox: {
     fontSize: 14,
-    marginTop: 10,
-    marginBottom:10,
+    // marginTop: 10,
+    marginBottom: 5,
+    marginLeft: 10,
+    marginRight: 10,
+    height: 30,
+    maxHeight: 30,
+    // backgroundColor:'red'
+  },
+  crumbInnerBox: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    flexWrap: 'wrap'
+    flexWrap: 'wrap',
+    // backgroundColor:'blue'
   },
   curmbItem: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    alignItems: 'center'
+    alignItems: 'center',
+    verticalAlign: "middle",
   },
   crumb: {
     color: '#007FFF',
-    paddingLeft:12
+    fontSize: 16,
+    // height:30,
+    // lineHeight:30,
+    // backgroundColor:'pink'
   },
   crumbIcon: {
-    marginHorizontal: 5
+    marginHorizontal: 5,
+    // backgroundColor:'green'
   },
   radioNoActive:{
     width:24,
