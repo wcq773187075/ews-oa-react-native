@@ -127,6 +127,7 @@ function DailyStatistics(props) {
 
   // 跳转到补卡
   const goReplaceCard = (data) => {
+
     console.log(data)
     navigation.navigate('ApplyAdd', {
       category: 'bksq',

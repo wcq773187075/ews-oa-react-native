@@ -6,6 +6,8 @@ import Toast, { useToast } from 'react-native-toast-hybrid';
 import {getDictValueList} from '../../../../request/api/dict';
 import {apiGet} from '../../../../request/http';
 import { useRoute } from '@react-navigation/native';
+import { format } from 'date-fns';
+
 const optionsConfigs= []
 let resetData = []
 
@@ -131,6 +133,13 @@ export default FormUse = forwardRef((props, ref) => {
         // handleFormFieldChange(formDatas.workTime,fields[3])
         
       }
+
+      if(route.params.exceptionData.selected){
+        formDatas.replaceDate =format(route.params.exceptionData.selected,'yyyy-MM-dd') 
+        fields[0].value = format(route.params.exceptionData.selected,'yyyy-MM-dd') 
+      }
+
+
     }
       return {...pre, ...formDatas}
     })
@@ -1000,7 +1009,7 @@ const initFieldDefValue = (tree,formOperators)=>{
     <View ref={myComponentRef}>
       {/* <TouchableOpacity
         onPress={() => {
-      initFormData(or);
+          console.log(JSON.stringify(props.formConfig));
         }}>
         <Text>打印</Text>
       </TouchableOpacity> */}
