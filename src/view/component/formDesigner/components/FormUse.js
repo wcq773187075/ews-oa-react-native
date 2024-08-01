@@ -997,7 +997,9 @@ const initFieldDefValue = (tree,formOperators)=>{
     }, 3000);
 
     setTimeout(() => {
-      initFormData(resetData);
+      if(resetData&&resetData.length){
+        initFormData(resetData);
+      }
     }, 1000);
 
   }, []);
