@@ -609,9 +609,9 @@ const DailyStatistics = ({ }) => {
             // onPressArrowRight={() => handleMonthChange('right')}
             renderArrow={direction =>
               direction === 'left' ? (
-                <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
+                <View style={{padding:7}}><Text style={{ fontFamily: 'iconfont',fontSize:18}}>{'\ue6e5'}</Text></View>
               ) : (
-                <Text style={{ fontFamily: 'iconfont' }}>{'\ue6ea'}</Text>
+                <View style={{padding:7}}><Text style={{ fontFamily: 'iconfont',fontSize:18}}>{'\ue6ea'}</Text></View>
               )
             }
           />
@@ -784,9 +784,6 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
 
     });
   };
-
-
-
 
   useEffect(() => {
     if (type == 'weekly') {
@@ -975,14 +972,14 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
         <TouchableOpacity
           onPress={() => {
             onPressRight();
-          }}>
-          <Text style={{ fontFamily: 'iconfont' }}>{'\ue6ea'}</Text>
+          }} style={{padding:7}}>
+          <Text style={{ fontFamily: 'iconfont',fontSize:18 }}>{'\ue6ea'}</Text>
         </TouchableOpacity>
       );
     } else {
       return (
-        <View>
-          <Text style={{ fontFamily: 'iconfont', color: 'transparent' }}>
+        <View style={{padding:7}}>
+          <Text style={{ fontFamily: 'iconfont',fontSize:18, color: 'transparent' }}>
             {'\ue6ea'}
           </Text>
         </View>
@@ -1000,8 +997,8 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
         <TouchableOpacity
           onPress={() => {
             onPressLeft();
-          }}>
-          <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
+          }} style={{padding:7}} >
+          <Text style={{ fontFamily: 'iconfont' ,fontSize:18}}>{'\ue6e5'}</Text>
         </TouchableOpacity>
 
         <Text style={{ color: '#101010' }}>{showMonth}</Text>

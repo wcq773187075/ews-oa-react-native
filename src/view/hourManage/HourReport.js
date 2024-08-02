@@ -12,13 +12,13 @@ import {
   Platform,
   Modal as ReactModal,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import React, { useEffect, useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import FormSelectItem from '../component/formDesigner/components/FormSelectItem';
 import SpliteLine from '../component/SpliteLine';
 import DatePicker from 'react-native-date-picker';
 import Modal from 'react-native-modal';
-import {format, parse, isAfter, set} from 'date-fns';
+import { format, parse, isAfter, set } from 'date-fns';
 import {
   getMyContract,
   addHours,
@@ -26,17 +26,17 @@ import {
   updateHours,
   getWorkTime,
 } from '../../request/api/workHour';
-import {useNavigation, validatePathConfig} from '@react-navigation/native';
-import Toast, {useToast} from 'react-native-toast-hybrid';
+import { useNavigation, validatePathConfig } from '@react-navigation/native';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 import Storage from '../../Storage';
 
-const {width, height} = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 let a = 1;
 let formDatas = {};
 let formLists = [];
 let pageIsCompleted = false; //当点击提交后，设为true。触发离开页面不做缓存
-export default function HourReport({navigation, route}) {
+export default function HourReport({ navigation, route }) {
   // 把数据存起来
 
   const handleCache = async () => {
@@ -63,7 +63,7 @@ export default function HourReport({navigation, route}) {
     formDatas = formData;
   }, [formData]);
   // 每一条工时的数据
-  const [formList, setFormList] = useState([{id: Math.random()}]);
+  const [formList, setFormList] = useState([{ id: Math.random() }]);
   useEffect(() => {
     formLists = formList;
   }, [formList]);
@@ -110,14 +110,14 @@ export default function HourReport({navigation, route}) {
     }
     // 补写工时
     if (route.params && route.params.type == 'rewriteWorkingHours') {
-      setTheFormData({...formData, workDate: route.params.date});
+      setTheFormData({ ...formData, workDate: route.params.date });
     }
   }, [route.params]);
 
   const ReportItem = ({
-    handleDelete = () => {},
+    handleDelete = () => { },
     item,
-    handleUpdate = () => {},
+    handleUpdate = () => { },
   }) => {
     const [form, setForm] = useState({
       startTime: '',
@@ -218,8 +218,7 @@ export default function HourReport({navigation, route}) {
 
       // Set hours and minutes to current date
       let dateTime = parse(
-        `${today.getFullYear()}-${
-          today.getMonth() + 1
+        `${today.getFullYear()}-${today.getMonth() + 1
         }-${today.getDate()} ${hours}:${minutes}`,
         'yyyy-MM-dd HH:mm',
         new Date(),
@@ -284,7 +283,7 @@ export default function HourReport({navigation, route}) {
     const handleSelectProject = () => {
       setPickerShow(true);
     };
-    const renderItemPicker = ({item, index}) => (
+    const renderItemPicker = ({ item, index }) => (
       <TouchableOpacity
         onPress={() => {
           setPickerShow(false);
@@ -306,7 +305,7 @@ export default function HourReport({navigation, route}) {
             marginHorizontal: 20,
             borderBottomColor: '#EAEAEA',
           }}>
-          <Text style={{fontSize: 16, paddingVertical: 15, color: '#101010'}}>
+          <Text style={{ fontSize: 16, paddingVertical: 15, color: '#101010' }}>
             {item.contractName}
           </Text>
         </View>
@@ -322,11 +321,11 @@ export default function HourReport({navigation, route}) {
     return (
       <View>
         <View style={[styles.label]}>
-          <View style={{marginRight: 30, flexDirection: 'row'}}>
+          <View style={{ marginRight: 30, flexDirection: 'row' }}>
             <Text style={styles.lableFont}>关联项目</Text>
-            <Text style={{color: 'red', width: 8}}>{'*'}</Text>
+            <Text style={{ color: 'red', width: 8 }}>{'*'}</Text>
           </View>
-          <View style={styles.picker} onPress={() => {}}>
+          <View style={styles.picker} onPress={() => { }}>
             <Text
               style={{
                 padding: Platform.OS == 'ios' ? 15 : 10,
@@ -385,11 +384,11 @@ export default function HourReport({navigation, route}) {
         <SpliteLine style={styles.line}></SpliteLine>
         {/* 工作时长 */}
         <View style={[styles.label]}>
-          <View style={{marginRight: 10, flexDirection: 'row'}}>
+          <View style={{ marginRight: 10, flexDirection: 'row' }}>
             <Text style={styles.lableFont}>工作时长</Text>
-            <Text style={{color: 'red', width: 8}}>{'*'}</Text>
+            <Text style={{ color: 'red', width: 8 }}>{'*'}</Text>
           </View>
-          <View style={styles.picker} onPress={() => {}}>
+          <View style={styles.picker} onPress={() => { }}>
             <View
               style={{
                 flex: 1,
@@ -415,7 +414,7 @@ export default function HourReport({navigation, route}) {
 
               <Text style={{}}>到</Text>
               <TouchableOpacity
-                style={{alignItems: 'flex-start', paddingLeft: 20}}
+                style={{ alignItems: 'flex-start', paddingLeft: 20 }}
                 onPress={() => {
                   handleEndTime();
                 }}>
@@ -446,15 +445,15 @@ export default function HourReport({navigation, route}) {
           require={true}
           spliteLine={false}
           onChangeText={text => {
-            setForm({...form, jobContent: text});
+            setForm({ ...form, jobContent: text });
           }}
         />
 
         {/* 使用Modal包裹日期选择器 */}
         <Modal
           isVisible={isDatePickerVisible}
-          onBackdropPress={() => {}}
-          style={{margin: 0}}>
+          onBackdropPress={() => { }}
+          style={{ margin: 0 }}>
           <View
             style={{
               backgroundColor: '#fff',
@@ -465,15 +464,15 @@ export default function HourReport({navigation, route}) {
               left: 0,
             }}>
             <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-              <TouchableOpacity onPress={hideDatePicker} style={{padding: 15}}>
-                <Text style={{color: '#999', fontSize: 15}}>取消</Text>
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <TouchableOpacity onPress={hideDatePicker} style={{ padding: 15 }}>
+                <Text style={{ color: '#999', fontSize: 15 }}>取消</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={confirm} style={{padding: 15}}>
-                <Text style={{color: '#007EFF', fontSize: 15}}>确定</Text>
+              <TouchableOpacity onPress={confirm} style={{ padding: 15 }}>
+                <Text style={{ color: '#007EFF', fontSize: 15 }}>确定</Text>
               </TouchableOpacity>
             </View>
-            <View style={{alignItems: 'center'}}>
+            <View style={{ alignItems: 'center' }}>
               <DatePicker
                 style={{
                   height: 260,
@@ -506,7 +505,7 @@ export default function HourReport({navigation, route}) {
               setPickerShow(false);
             }}>
             <View
-              style={{width, height, position: 'relative', marginLeft: -20}}>
+              style={{ width, height, position: 'relative', marginLeft: -20 }}>
               <View
                 style={{
                   position: 'absolute',
@@ -533,7 +532,7 @@ export default function HourReport({navigation, route}) {
                         setPickerShow(false);
                       }}>
                       <Text
-                        style={{fontSize: 18, marginBottom: 10, color: '#ccc'}}>
+                        style={{ fontSize: 18, marginBottom: 10, color: '#ccc' }}>
                         请选择
                       </Text>
                     </TouchableOpacity>
@@ -589,14 +588,14 @@ export default function HourReport({navigation, route}) {
       }
     });
     if (String(findIndex)) {
-      newArr[findIndex] = {...newArr[findIndex], ...data};
+      newArr[findIndex] = { ...newArr[findIndex], ...data };
     }
     if (
       JSON.stringify(formList[findIndex]) !=
-      JSON.stringify({...newArr[findIndex], ...data})
+      JSON.stringify({ ...newArr[findIndex], ...data })
     ) {
       setFormList(pre => {
-        pre[findIndex] = {...newArr[findIndex], ...data};
+        pre[findIndex] = { ...newArr[findIndex], ...data };
 
         return pre;
       });
@@ -717,8 +716,8 @@ export default function HourReport({navigation, route}) {
         <View style={stylesPeopleItem.icon}>
           {props.avatar ? (
             <Image
-              source={{uri: props.avatar}}
-              style={{width: 24, height: 24, borderRadius: 3}}
+              source={{ uri: props.avatar }}
+              style={{ width: 24, height: 24, borderRadius: 3 }}
             />
           ) : (
             <Text style={stylesPeopleItem.iconContent}>
@@ -756,21 +755,21 @@ export default function HourReport({navigation, route}) {
   const ApprovalPerson = ({
     auditorId,
     auditorName,
-    deletePerson = () => {},
+    deletePerson = () => { },
   }) => {
     return (
-      <View style={{backgroundColor: 'white', paddingLeft: 16, paddingTop: 16}}>
+      <View style={{ backgroundColor: 'white', paddingLeft: 16, paddingTop: 16 }}>
         <View style={stylesApprovalProcess.processItem}>
           {/* 顶部 */}
           <View style={stylesApprovalProcess.itemTop}>
             <Text style={stylesApprovalProcess.itemTopIcon}>{'\ue72d'}</Text>
             <Text style={stylesApprovalProcess.itemTopName}>
-              审批人<Text style={{color: 'red', width: 8}}>{'*'}</Text>
+              审批人<Text style={{ color: 'red', width: 8 }}>{'*'}</Text>
             </Text>
           </View>
           {/* 底部 */}
           <View
-            style={[stylesApprovalProcess.itemButtom, {borderLeftWidth: 0}]}>
+            style={[stylesApprovalProcess.itemButtom, { borderLeftWidth: 0 }]}>
             {auditorId ? (
               <PeopleItem
                 key={1}
@@ -785,7 +784,7 @@ export default function HourReport({navigation, route}) {
               />
             ) : null}
             {auditorId ? null : (
-              <AddButton from={{}} nodeKey={9} handleAddUser={() => {}} />
+              <AddButton from={{}} nodeKey={9} handleAddUser={() => { }} />
             )}
           </View>
         </View>
@@ -858,11 +857,11 @@ export default function HourReport({navigation, route}) {
   // 二次校验，日期不是今天的 弹出个弹窗确认下
   const handleIsTodaySubmit = () => {
 
-    let  currentDate = format(new Date(), 'yyyy-MM-dd')
-    let submitDate = format(new Date(formData.workDate),'yyyy-MM-dd')
-    if( currentDate != submitDate){
+    let currentDate = format(new Date(), 'yyyy-MM-dd')
+    let submitDate = format(new Date(formData.workDate), 'yyyy-MM-dd')
+    if (currentDate != submitDate) {
       setModalVisible(true)
-    }else{
+    } else {
       handleSubmitForm()
     }
 
@@ -882,7 +881,6 @@ export default function HourReport({navigation, route}) {
       ...formData,
       workHours: JSON.parse(JSON.stringify(formList)),
     };
-
     toast.loading('提交中');
     let res;
     if (pageState == 'add') {
@@ -899,9 +897,12 @@ export default function HourReport({navigation, route}) {
     }
     toast.hide();
     if (res.data.success) {
+      setModalVisible(false)
       pageIsCompleted = true;
-      Toast.info(res.data.data);
+      toast.info(res.data.data);
       navigation.replace('HourMyInit');
+
+      // 
     } else {
       Toast.error(res.data.msg);
     }
@@ -913,17 +914,18 @@ export default function HourReport({navigation, route}) {
     if (!isPass) {
       return;
     }
-
     // 二次校验，日期不是今天的 弹出个弹窗确认下
     handleIsTodaySubmit();
   };
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', () => {
+      console.log("first1")
       if (pageIsCompleted == false) {
         handleCache();
       } else {
         // 提交成功后离开页面时,清空数据
+        console.log("first2")
         Storage.set('cacheHourReport', null);
       }
     });
@@ -1017,18 +1019,18 @@ export default function HourReport({navigation, route}) {
   // 提示弹窗end
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       {/* <TouchableOpacity onPress={()=>{
         console.log('pageIsCompleted',pageIsCompleted);
       }}><Text>测试</Text></TouchableOpacity>  */}
       <KeyboardAvoidingView
         behavior="position"
         keyboardVerticalOffset={formList.length == 0 ? 20 : 60}
-        style={{flex: 1}}>
+        style={{ flex: 1 }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           style={styles.contentBody}>
-          <View style={{flex: 1}}>
+          <View style={{ flex: 1 }}>
             <FormSelectItem
               itemData={{}}
               data={formData['workDate']}
@@ -1043,7 +1045,7 @@ export default function HourReport({navigation, route}) {
               spliteLine={false}
               maximumDate={new Date()} // 设置最大日期为今天
               onChangeText={text => {
-                setTheFormData({...formData, ['workDate']: text});
+                setTheFormData({ ...formData, ['workDate']: text });
               }}
             />
             <Text
@@ -1176,13 +1178,13 @@ export default function HourReport({navigation, route}) {
         transparent={true}>
         <View style={stylesModal.modalContainer}>
           <View style={stylesModal.modalContent}>
-            <View style={stylesModal.modalContentTop}><Text style={{fontSize: 18,color:'#000', lineHeight: 21,fontWeight:'bold'}}>提示</Text></View>
+            <View style={stylesModal.modalContentTop}><Text style={{ fontSize: 18, color: '#000', lineHeight: 21, fontWeight: 'bold' }}>提示</Text></View>
             <View style={stylesModal.modalContentMiddle}>
-              <Text style={{fontSize: 16, color:'#555',lineHeight: 21}}>
+              <Text style={{ fontSize: 16, color: '#555', lineHeight: 21 }}>
                 工时日期并非当前日期
               </Text>
 
-              <Text style={{fontSize: 16,color:'#555', lineHeight: 21}}>确认提交吗？</Text>
+              <Text style={{ fontSize: 16, color: '#555', lineHeight: 21 }}>确认提交吗？</Text>
             </View>
             <View style={stylesModal.modalContentButtom}>
               <TouchableOpacity
@@ -1194,10 +1196,10 @@ export default function HourReport({navigation, route}) {
                   },
                 ]}
                 onPress={toggleModal}>
-                <Text style={{color: '#777', fontSize: 15}}>取消</Text>
+                <Text style={{ color: '#777', fontSize: 15 }}>取消</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[stylesModal.closeButton]} onPress={()=>{handleSubmitForm()}}>
-                <Text style={{color: '#1882f1', fontSize: 15}}>确认</Text>
+              <TouchableOpacity style={[stylesModal.closeButton]} onPress={() => { handleSubmitForm() }}>
+                <Text style={{ color: '#1882f1', fontSize: 15 }}>确认</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1528,7 +1530,7 @@ const stylesModal = StyleSheet.create({
   modalContentMiddle: {
     alignItems: 'center',
     flex: 1,
-    marginBottom:5
+    marginBottom: 5
   },
   modalContentButtom: {
     height: 60,

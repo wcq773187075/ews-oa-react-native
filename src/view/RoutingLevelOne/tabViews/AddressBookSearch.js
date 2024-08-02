@@ -45,7 +45,7 @@ export default function AddressBookSearch({ navigation }) {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-      <SearchInput   onSubmitEditing={() => {
+      <SearchInput  autoFocus={true} onSubmitEditing={() => {
             getListByName()
           }}
           onChangeText={(name) => { setName(name) }} />

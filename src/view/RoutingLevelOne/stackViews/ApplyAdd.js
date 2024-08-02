@@ -406,6 +406,7 @@ export default function ApplyAdd({navigation, route}) {
    */
   const init = async () => {
     toast.loading('数据加载中');
+    console.log("title",route.params.title)
     let title = route.params.title || '新增申请';
     let backPath = route.params.backPath || '-1';
     let category = route.params.category;
