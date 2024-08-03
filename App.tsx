@@ -10,6 +10,7 @@ import {
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import OaConfirm from './src/view/component/OaConfirm';
 // 路由引入start
 import Home from './src/view/RoutingLevelOne/tabViews/Home';
 import Login from './src/view/RoutingLevelOne/stackViews/Login';
@@ -1414,8 +1415,10 @@ function App() {
           {/* 工时模块end*/}
         </Stack.Navigator>
       </NavigationContainer>
+      <View>
+        <OaConfirm/>
+      </View>
     </SafeAreaView>
-
   );
 }
 

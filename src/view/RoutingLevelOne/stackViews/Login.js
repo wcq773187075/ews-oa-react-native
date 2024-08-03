@@ -22,6 +22,7 @@ import Api from '../../../request/api/Api';
 import { StackActions, NavigationActions } from '@react-navigation/native';
 import DeviceInfo from 'react-native-device-info';
 import { getDictValueList } from '../../../request/api/dict';
+import OaConfirm from '../../component/OaConfirm';
 // import Ionicons from 'react-native-vector-icons/Ionicons'
 const windowWidth = Dimensions.get('window').width;
 
@@ -76,17 +77,18 @@ export default function Login({ navigation }) {
 
     const handleLogin = async () => {
         if (!_username.trim()) {
-            Alert.alert(
-                '提示',
-                '请输入用户名！',
-                [
-                    {
-                        text: "确定",
-                        onPress: () => { },
-                        style: 'default'
-                    }
-                ]
-            )
+            // Alert.alert(
+            //     '提示',
+            //     '请输入用户名！',
+            //     [
+            //         {
+            //             text: "确定",
+            //             onPress: () => { },
+            //             style: 'default'
+            //         }
+            //     ]
+            // )
+            OaConfirm.show()
             return
         }
         if (!_password.trim()) {
