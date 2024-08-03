@@ -141,12 +141,11 @@ const DateRangeJsonStr = ({value, placeholder, onConfirm, format,disabled,config
     const res = await apiPost('oa/attendance/mine/get/leave/hours',formData)
     toast.hide();
     if(res.data.success){
-      console.log('获取结果',JSON.stringify(res.data.data));
       if(String(res.data.data)){
         setForm({...form, duration: res.data.data});
       }
     }else{
-      Toast.error(res.data.msg)
+      // Toast.error(res.data.msg)
     }
   }
 

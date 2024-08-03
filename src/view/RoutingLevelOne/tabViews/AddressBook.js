@@ -139,7 +139,7 @@ export default function AddressBook({ navigation, route }) {
   }
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
+    <View edges={['bottom']} style={{ flex: 1 }}>
       <SearchInput onFocus={() => { navigation.navigate('AddressBookSearch') }}></SearchInput>
 
       <ScrollView scrollEnabled={scrollEnabled} style={styles.crumbBox} horizontal={true} ref={scrollViewRef} >
@@ -182,7 +182,7 @@ export default function AddressBook({ navigation, route }) {
           }) : <NoData></NoData>
         }
       </ScrollView>
-    </SafeAreaView>
+    </View>
 
   )
 }

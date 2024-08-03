@@ -97,7 +97,7 @@ const SendMe = ({ navigation}) => {
 
           <View style={styles.content}>
             <Text style={{color: '#888'}}>
-              办理时间：{title.handleTaskTime}
+              申请时间：{title.created}
             </Text>
             <Text style={{color: flowStatusColor, fontSize: 14}}>
               {flowStatus}
@@ -175,6 +175,7 @@ const SendMe = ({ navigation}) => {
 
   // 选中
   const handleTouchItem = item => {
+    console.log(JSON.stringify(item));
     myComponentRef.current.handleSelectItem(item);
   };
 
@@ -211,7 +212,7 @@ const SendMe = ({ navigation}) => {
   }
 
   return (
-    <View>
+    <View style={{}}>
       <MyListView
         ref={myComponentRef}
         requsetUrl={Api.flow.myProcess}
@@ -235,7 +236,7 @@ export default SendMe;
 const styleSubmitButton = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: -136,
+    bottom: 0,
     left: 0,
     right: 0,
     paddingVertical: 10,
@@ -266,7 +267,7 @@ const styleSubmitButton = StyleSheet.create({
 
 const styles = StyleSheet.create({
   flatListBox: {
-    height: Dimensions.get('window').height - 270,
+    height: Dimensions.get('window').height - 130,
   },
   item: {
     backgroundColor: 'white',

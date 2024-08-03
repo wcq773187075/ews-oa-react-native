@@ -145,15 +145,29 @@ const SendMe = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('ApplyInfo', {
-        id: item.id,
-        taskId: item.taskId,
-        category: 'hdqj',
-        title: '请假申请',
-        backPath: 'LeaveApplication',
-        pageType:'detail',
-        
-      })
+      if (item.processVars.processType == 'finance') {
+        navigation.navigate('ApplyInfoFinance', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'hdqj',
+          title: '请假申请',
+          backPath: 'LeaveApplication',
+          pageType:'detail',
+          
+        })
+      }else{
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: 'hdqj',
+          title: '请假申请',
+          backPath: 'LeaveApplication',
+          pageType:'detail',
+          
+        })
+      }
+
+      
     }} >
       <Item title={item} />
     </TouchableOpacity>
