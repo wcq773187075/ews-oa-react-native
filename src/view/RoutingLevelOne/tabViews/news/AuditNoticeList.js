@@ -76,7 +76,10 @@ const AuditNoticeList = ({ route, navigation }) => {
             let params = {}
 
             url = Api.todo.flowForm + '?id=' + processId + '&&taskId=' + taskId;
+            toast.loading('数据加载中');
             const res = await apiGet(url)
+            toast.hide();
+
             if (res.data.success) {
                 // 判断是否可以直接审批 start
                 let detail = res.data.data
@@ -174,6 +177,7 @@ const AuditNoticeList = ({ route, navigation }) => {
             }else{
                 url = Api.applyFlow.reject
             }
+            toast.loading('数据加载中');
             apiPost(url, [params]).then(res => {
             toast.hide();
             if (res.data.success) {
@@ -341,6 +345,7 @@ const AuditNoticeList = ({ route, navigation }) => {
     })
     const renderItem = ({ item }) => (
         <TouchableOpacity onPress={() => {
+            console.log(JSON.stringify(item));
             // if(item.data.approvalStatus == 3){
             //     Toast.info('该条记录已被发起者取消');
             //     return
@@ -348,6 +353,7 @@ const AuditNoticeList = ({ route, navigation }) => {
             if(item.data.approvalStatus){
                 apiGet(Api.message.status + item.data.taskId).then(res => {
                     if (res.data.success) {
+                        console.log(JSON.stringify(res.data.data));
                       navigation.navigate('ApplyInfo', {
                         id: item.data.processInstanceId,
                         taskId: item.data.taskId,
