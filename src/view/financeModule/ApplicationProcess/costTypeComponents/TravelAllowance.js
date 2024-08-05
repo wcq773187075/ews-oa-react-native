@@ -107,13 +107,18 @@ export default LeaveApplication = forwardRef((props, ref) => {
   // 补贴金额是否禁用
   const isDisableAmount = () => {
     let disabled = true;
-    if (computeAmountRule) {
+    if (computeAmountRule.subsidyCalculateWay) {
       if (
         computeAmountRule.subsidyCalculateWay == 'hotelAmount' ||
         computeAmountRule.subsidyCalculateWay == 'subsidyAmount'
       ) {
         disabled = false;
       }
+    }
+
+    // 如果不需要自动计算，则不需要禁用
+    if(iscomputeAmount == false){
+      disabled = false
     }
 
     return disabled;
@@ -179,6 +184,8 @@ export default LeaveApplication = forwardRef((props, ref) => {
 
   // 根据城市和费用类型及发起人id，计算费用金额
   const [computeAmountRule, setComputeAmountRule] = useState({});
+  // 有的城市不需要自动计算，默认需要
+  const [iscomputeAmount, setIscomputeAmount] = useState(true);
 
   const fetchAmountCompute = async () => {
     let costCode = props.consumptionTypeInfo.costCode;
@@ -187,7 +194,10 @@ export default LeaveApplication = forwardRef((props, ref) => {
     const res = await getAmountComputeRules(costCode, cityId);
     if (res.data.success) {
       setComputeAmountRule(res.data.data[0]);
+      setIscomputeAmount(true)
     } else {
+      setIscomputeAmount(false)
+
       // 有的城市和类型没有自动计算的配置，不用报错
       // Toast.error(res.data.msg);
     }

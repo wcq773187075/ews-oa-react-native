@@ -201,7 +201,7 @@ export default function PersonalCostNoticeList({navigation, route}) {
         }}></SearchInput> */}
 
       <ScrollView style={[styles.contentBox]}>
-        {callData
+        {callData && callData.length
           ? callData.map((item, index) => {
               return (
                 <View style={styles.itemBox} key={item.id}>
@@ -259,7 +259,7 @@ export default function PersonalCostNoticeList({navigation, route}) {
                 </View>
               );
             })
-          : ''}
+          : <Text style={{textAlign:'center',marginTop:40,fontSize:16}}>暂无数据</Text>}
         <View style={{height: 100}}></View>
       </ScrollView>
       <BottomButton

@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Dimensions,
   Alert,
+  Modal,
 } from 'react-native';
 import React, {useEffect, useState,useRef} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -14,6 +15,8 @@ import FormSelectItem from '../components/FormSelectItem';
 import DynamicCostTypeComponentLoader from '../../ApplicationProcess/costTypeComponents/index'
 import { addPersonalCostNotice, deletePersonalCostNotice, updatePersonalCostNotice } from '../../../../request/api/financeModule/componentApi';
 import Toast from 'react-native-toast-hybrid';
+
+const { width, height } = Dimensions.get('window');
 
 export default function ConsumptionDetails({navigation, route}) {
   const [formData, setTheFormData] = useState({});
@@ -207,11 +210,23 @@ export default function ConsumptionDetails({navigation, route}) {
 
     const res =await deletePersonalCostNotice([personalCostNoticeListItemData.id])
       if(res.data.success){
+        setModalVisible(false);
         navigation.replace('PersonalCostNoticeList')
       }else{
         Toast.error(res.data.msg)
       }
   }
+
+    // 提示弹窗start
+    const [isModalVisible, setModalVisible] = useState(false);
+
+    /**
+     * 关闭弹窗
+     */
+    const toggleModal = () => {
+      setModalVisible(!isModalVisible);
+    };
+    // 提示弹窗end
 
   return (
     <View style={{flex: 1}}>
@@ -247,6 +262,41 @@ export default function ConsumptionDetails({navigation, route}) {
 
         </View>
       </ScrollView>
+      {/* 确认删除提示 */}
+      <Modal
+        // animationType="slide"
+        visible={isModalVisible}
+        onRequestClose={toggleModal}
+        transparent={true}>
+        <View style={stylesModal.modalContainer}>
+          <View style={stylesModal.modalContent}>
+            <View style={stylesModal.modalContentTop}><Text style={{ fontSize: 18, color: '#1882f1', lineHeight: 21, fontWeight: 'bold' }}>提示</Text></View>
+            <View style={stylesModal.modalContentMiddle}>
+              <Text style={{ fontSize: 16, color: '#555', lineHeight: 21 }}>
+                确认删除本条记录吗
+              </Text>
+
+              <Text style={{ fontSize: 16, color: '#555', lineHeight: 21 }}>确认提交吗？</Text>
+            </View>
+            <View style={stylesModal.modalContentButtom}>
+              <TouchableOpacity
+                style={[
+                  stylesModal.closeButton,
+                  {
+                    borderRightWidth: 1,
+                    borderColor: '#ECECEC',
+                  },
+                ]}
+                onPress={toggleModal}>
+                <Text style={{ color: '#777', fontSize: 15 }}>取消</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[stylesModal.closeButton]} onPress={() => { handleDelete() }}>
+                <Text style={{ color: 'red', fontSize: 15 }}>删除</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
       {/* 提交按钮 */}
       <SafeAreaView style={{backgroundColor: 'white'}} edges={['bottom']}>
         {
@@ -298,7 +348,7 @@ export default function ConsumptionDetails({navigation, route}) {
                 <View style={styleSubmitButton.containerEdit}>
             <TouchableOpacity
               style={styleSubmitButton.cancelButton}
-              onPress={() => {handleDelete()}}>
+              onPress={() => {toggleModal()}}>
               <Text style={styleSubmitButton.cancelButtonText}>删除</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -411,4 +461,50 @@ const styleSubmitButton = StyleSheet.create({
     fontSize: 16,
   },
 });
+
+const stylesModal = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+  },
+  modalContent: {
+    height: 150,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  modalContentTop: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContentMiddle: {
+    alignItems: 'center',
+    flex: 1,
+    marginBottom: 5
+  },
+  modalContentButtom: {
+    height: 60,
+    width: width * 0.8,
+    borderTopColor: '#ECECEC',
+    borderTopWidth: 1,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  closeButton: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flex: 1,
+    height: 60,
+  },
+});
+
 
