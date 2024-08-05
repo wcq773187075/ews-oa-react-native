@@ -569,15 +569,27 @@ export default function Home({navigation, route}) {
                             messageList && messageList.map((item, index) => {
                                 return <TouchableOpacity key={index} onPress={() => {
                                     if (item.data) {
-                                        navigation.navigate('ApplyInfo', {
-                                            id: item.data.processInstanceId,
-                                            taskId: item.data.taskId,
-                                            category: 'hdqj',
-                                            title: '待办详情',
-                                            backPath: 'News',
-                                            pageType: 'detail',
-                                            showBtns: ['refuse', 'agree', 'revoke']
-                                        })
+                                        console.log(JSON.stringify(item));
+                                        if(item.data.processType == 'finance'){
+                                            navigation.navigate('ApplyInfoFinance', {
+                                                id: item.data.processInstanceId,
+                                                taskId: item.data.taskId,
+                                                title: '待办详情',
+                                                backPath: 'News',
+                                                pageType: 'detail',
+                                                showBtns: ['refuse', 'agree', 'revoke','pay']
+                                            })
+                                        }else{
+                                            navigation.navigate('ApplyInfo', {
+                                                id: item.data.processInstanceId,
+                                                taskId: item.data.taskId,
+                                                title: '待办详情',
+                                                backPath: 'News',
+                                                pageType: 'detail',
+                                                showBtns: ['refuse', 'agree', 'revoke']
+                                            })
+                                        }
+                                        
                                     }
 
                                 }
