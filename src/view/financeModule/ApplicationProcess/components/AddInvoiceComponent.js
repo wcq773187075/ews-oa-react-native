@@ -23,6 +23,7 @@ const AddInvoiceComponent = ({
   disabled,
   filedName,
   label,
+  require
 }) => {
   const toast = useToast();
   const navigation = useNavigation();
@@ -155,7 +156,7 @@ const AddInvoiceComponent = ({
         <View style={[styles.label]}>
           <View style={{marginRight: 30, flexDirection: 'row'}}>
             <Text style={styles.lableFont}>{label}</Text>
-            <Text style={{color: 'red', width: 8}}>{'*'}</Text>
+            <Text style={{color: 'red', width: 8}}>{require==true?'*':''}</Text>
           </View>
           <TouchableOpacity
             style={styles.picker}

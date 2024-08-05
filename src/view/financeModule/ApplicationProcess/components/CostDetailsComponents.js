@@ -37,6 +37,16 @@ const CostDetailsComponents = ({
         })
       }
     }
+    const isHasInvoice = ()=>{
+      let has = false
+
+      if(data && data.formData && data.formData.invoiceInformation && data.formData.invoiceInformation.length){
+        has = true
+      }
+
+      return has
+    }
+
   const TypeDetails = ({}) => {
     return (
       <View style={typeStyles.contain}>
@@ -76,14 +86,10 @@ const CostDetailsComponents = ({
               })}
             </View>
           ):null}
-          {/* <Text style={typeStyles.contentText}>日期：2024-06-01 </Text> */}
-          {/* <Text style={typeStyles.contentText}>公里数：100公里</Text>
-          <Text style={typeStyles.contentText}>
-            消费事由：东营到宁津来回100公里燃油费 
-          </Text> */}
-          <View style={typeStyles.invoice}>
+          {isHasInvoice()==true?(<View style={typeStyles.invoice}>
             <Text style={{textAlign: 'center', color: '#888'}}>已有发票</Text>
-          </View>
+          </View>):null}
+          
         </TouchableOpacity>
       </View>
     );
@@ -91,6 +97,9 @@ const CostDetailsComponents = ({
 
   return (
     <View style={styles.background}>
+      {/* <TouchableOpacity onPress={()=>{
+        console.log('data',JSON.stringify(data));
+      }}><Text>测试</Text></TouchableOpacity> */}
       <View style={styles.contain}>
         {pageState=='add'?( <TouchableOpacity
           style={{width: 20, paddingTop: 3, marginTop: 8}}

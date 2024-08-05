@@ -264,14 +264,14 @@ export default LeaveApplication = forwardRef((props, ref) => {
     }
 
     // 发票
-    if (
-      !formValue.invoiceInformation ||
-      formValue.invoiceInformation.length == 0
-    ) {
-      Toast.error('请选择发票');
+    // if (
+    //   !formValue.invoiceInformation ||
+    //   formValue.invoiceInformation.length == 0
+    // ) {
+    //   Toast.error('请选择发票');
 
-      return false;
-    }
+    //   return false;
+    // }
 
     // 如果提交的金额超过标准，并且超过标准不能提交时
     let isCompliantStandard = computeTopTwoWayIspass();
@@ -556,7 +556,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
             placeholder={'请选择'}
             rightLabel={''}
             type={'AddInvoice'}
-            require={true}
+            require={false}
             spliteLine={true}
             onChangeText={text => {
               setFormValue(pre => {

@@ -131,6 +131,7 @@ const FormUseItem = ({
   if (type == 'AddInvoice') {
     return (
       <AddInvoiceComponent
+        require={require}
         label={label}
         disabled={disabled}
         config={itemData}
