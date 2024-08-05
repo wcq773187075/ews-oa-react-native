@@ -71,7 +71,7 @@ const AuditNoticeList = ({ route, navigation }) => {
         // 点击同意和拒绝之前，要调用一个接口，判断是否可以在本页面直接审批（是否审批时有表单编辑功能）
         // 如果有表单编辑功能则跳转到审批详情页审批，否则走审批接口
         const debounceIsCanApproval=debounce(isCanApproval,1000)
-        async function isCanApproval (processId,taskId){
+        async function isCanApproval (processId,taskId,itemData){
             let isApproval = false;
             let params = {}
 
@@ -117,14 +117,26 @@ const AuditNoticeList = ({ route, navigation }) => {
 
             // 如果isApproval为false，则跳转到详情页审批
             if(isApproval == false){
-                navigation.navigate('ApplyInfo', {
-                    id: processId,
-                    taskId: taskId,
-                    title: '待办详情',
-                    pageType:'detail',
-                    backPath: 'AuditNoticeList',
-                    showBtns:  ['refuse', 'agree','revoke']
-                  })
+                if(itemData.data.processType == 'finance'){
+                    navigation.navigate('ApplyInfoFinance', {
+                        id: processId,
+                        taskId: taskId,
+                        title: '待办详情',
+                        pageType:'detail',
+                        backPath: 'AuditNoticeList',
+                        showBtns:  ['refuse', 'agree','revoke','pay']
+                      })
+                }else{
+                    navigation.navigate('ApplyInfo', {
+                        id: processId,
+                        taskId: taskId,
+                        title: '待办详情',
+                        pageType:'detail',
+                        backPath: 'AuditNoticeList',
+                        showBtns:  ['refuse', 'agree','revoke']
+                      })
+                }
+                
             }else{
                 // 同意直接通过，拒绝可以不写意见
                 if(ApprovalModalStatus == 'agree'){
@@ -220,7 +232,7 @@ const AuditNoticeList = ({ route, navigation }) => {
 
                             setInputValue('')
                             // setModalVisible(true)
-                            debounceIsCanApproval(it.data.processInstanceId,it.data.taskId);
+                            debounceIsCanApproval(it.data.processInstanceId,it.data.taskId,it);
 
                         }} style={styles.btn} bgColor='#EDF1F5' fColor='#FF6E82'></Button></View>
                         }
@@ -229,7 +241,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                             ApprovalModalStatus = 'agree'
                             setApprovalModalStatus('agree')
                             setInputValue('')
-                            debounceIsCanApproval(it.data.processInstanceId,it.data.taskId);
+                            debounceIsCanApproval(it.data.processInstanceId,it.data.taskId,it);
 
 
 
@@ -354,15 +366,28 @@ const AuditNoticeList = ({ route, navigation }) => {
                 apiGet(Api.message.status + item.data.taskId).then(res => {
                     if (res.data.success) {
                         console.log(JSON.stringify(res.data.data));
-                      navigation.navigate('ApplyInfo', {
-                        id: item.data.processInstanceId,
-                        taskId: item.data.taskId,
-                        category: 'hdqj',
-                        title: '待办详情',
-                        backPath: 'AuditNoticeList',
-                        pageType:'detail',
-                        showBtns:  ['refuse', 'agree','revoke']
-                      })
+                        if(item.data.processType == 'finance'){
+                            navigation.navigate('ApplyInfoFinance', {
+                                id: item.data.processInstanceId,
+                                taskId: item.data.taskId,
+                                category: 'hdqj',
+                                title: '待办详情',
+                                backPath: 'AuditNoticeList',
+                                pageType:'detail',
+                                showBtns: ['refuse', 'agree','revoke','pay']
+                            })
+                        }else{
+                            navigation.navigate('ApplyInfo', {
+                                id: item.data.processInstanceId,
+                                taskId: item.data.taskId,
+                                category: 'hdqj',
+                                title: '待办详情',
+                                backPath: 'AuditNoticeList',
+                                pageType:'detail',
+                                showBtns:  ['refuse', 'agree','revoke']
+                            })
+                        }
+          
                     } else {
                       // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
                       Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
