@@ -101,6 +101,7 @@ import { useNavigation } from '@react-navigation/native';
       const handleSelectItem = (item)=>{
         setData(pre=>{
           pre.forEach(pageItem=>{
+            pageItem.selected = false
             if(item.id == pageItem.id ){
               pageItem.selected = !pageItem.selected
             }
