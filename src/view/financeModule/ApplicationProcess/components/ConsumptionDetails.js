@@ -15,10 +15,12 @@ import FormSelectItem from '../components/FormSelectItem';
 import DynamicCostTypeComponentLoader from '../../ApplicationProcess/costTypeComponents/index'
 import { addPersonalCostNotice, deletePersonalCostNotice, updatePersonalCostNotice } from '../../../../request/api/financeModule/componentApi';
 import Toast from 'react-native-toast-hybrid';
+import {useToast} from 'react-native-toast-hybrid';
 
 const { width, height } = Dimensions.get('window');
 
 export default function ConsumptionDetails({navigation, route}) {
+  const toast = useToast();
   const [formData, setTheFormData] = useState({});
   const [pageState, setPageState] = useState('add'); //add edit 
   const [editId, setEditId] = useState(''); //编辑时的id在这里存
@@ -97,6 +99,7 @@ export default function ConsumptionDetails({navigation, route}) {
   const DynamicCostTypeComponentLoaderRef =useRef(null)
   const intervalRef = useRef(null);
   useEffect(()=>{
+    toast.loading('数据加载中');
     // 等待动态组件加载完成后执行组件里的方法初始化
      intervalRef.current = setInterval(()=>{
       if(DynamicCostTypeComponentLoaderRef.current){
@@ -106,6 +109,7 @@ export default function ConsumptionDetails({navigation, route}) {
         }
         const isRight = DynamicCostTypeComponentLoaderRef.current.toInitData(params,pageState)
         if(isRight){
+          toast.hide();
           clearInterval(intervalRef.current)
         }
       }
