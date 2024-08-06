@@ -80,10 +80,8 @@ export default function ApplyInfoFinance({navigation, route}) {
         processInstanceId:id
       },
     }
-    console.log('支付传参',JSON.stringify(params));
     const res = await getPayRecords(params)
     if(res.data.success){
-      console.log('支付记录',res.data.data);
       setPayRecords(res.data.data.result)
     }else{
       Toast.error(res.data.msg)
@@ -1287,13 +1285,13 @@ export default function ApplyInfoFinance({navigation, route}) {
                     支付记录
                   </Text>
                   <SpliteLine></SpliteLine>
-              {payRecords.map(item=>{
+              {payRecords.map((item,index)=>{
                 return (
                   <View style={stylePayRecords.itemContain} key={item.id}>
-                    <Text>支付时间：{item.created}</Text>
-                    <Text>支付账户：{item.payAccountName}</Text>
-                    <Text style={{marginBottom:10}}>支付金额：{item.payAmount+item.payCurrency}</Text>
-                  <SpliteLine></SpliteLine>
+                    <Text style={{lineHeight:30}}>支付时间：{item.created}</Text>
+                    <Text style={{lineHeight:30}}>支付账户：{item.payAccountName}</Text>
+                    <Text style={{marginBottom:10,lineHeight:30}}>支付金额：{item.payAmount+item.payCurrency}</Text>
+                    {index==(payRecords.length-1)?null:(<SpliteLine></SpliteLine>)}
                   </View>
                 )
               })}
