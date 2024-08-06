@@ -46,6 +46,8 @@ export default function ApplyAddFinance({navigation, route}) {
   const DynamicComponentRef = useRef(null);
   const intervalRef = useRef(null);
   useEffect(()=>{
+    toast.loading('数据加载中');
+
     if(DynamicComponentRef.current){
       intervalRef.current = setInterval(() => {
         // 当表单初始化完成、且表单路径有了、且表单数据有了  则加载表单
@@ -54,6 +56,7 @@ export default function ApplyAddFinance({navigation, route}) {
             'add',
           );
           if (isRight) {
+            toast.hide()
             clearInterval(intervalRef.current);
           }
       }, 500);
