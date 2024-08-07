@@ -93,10 +93,27 @@ const FeeApplicationApproval = ({ route, navigation }) => {
         const res = await apiGet('flow/group/findCategoryByGroupCode/cw')
         if(res.data.success){
             let queryResult = res.data.data.map(item=>{return item.groupCode}).join(',')
-            // setQuery(pre=>{
-            //     pre[0].value == queryResult
-            //     return pre
-            // })
+            console.log('queryResult',queryResult);
+
+            setParam(pre=>{
+                let params = {
+                    ...pre,
+                    query:[
+                        {
+                            fieldName: 'category',
+                            operator: 'IN',
+                            value: queryResult
+                        }, {
+                            fieldName: 'itemTitle',
+                            value: pre.query[1].value,
+                            operator: 'LIKE'
+                        }
+                    ]
+                }
+                paramsRef.current=params;
+
+                return params
+            })
         }else{
             Toast.error(res.data.msg)
         }
@@ -142,10 +159,8 @@ const FeeApplicationApproval = ({ route, navigation }) => {
 
     const { inputStr } = useContext(AuditAttendanceSearchContext);
     useEffect(() => {
-        console.log(11111, route.params);
         if (route.params) {
             // const inputStr  = route.params.inputStr;
-            console.log('子页面收到的：', inputStr)
             let newQuery = [...param.query]
             newQuery[1].value = inputStr
             setParam({ ...param, query: newQuery })
@@ -174,7 +189,6 @@ const FeeApplicationApproval = ({ route, navigation }) => {
     useFocusEffect(
         React.useCallback(() => {
             tabType = route.params.title;
-            console.log('type:-------：', tabType)
             let url = '';
             if (route.params.title == '待处理') {
                 setRequestUrl(Api.todo.list)

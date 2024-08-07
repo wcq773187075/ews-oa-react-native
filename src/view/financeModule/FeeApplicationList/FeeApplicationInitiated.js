@@ -80,6 +80,40 @@ const FeeApplicationInitiated = ({ route, navigation }) => {
     category: '',//事项类型
     // urgencyDegree: '',//紧急程度      
   })
+
+  // 动态请求财务的字典
+  const getCWDicts = async()=>{
+    const res = await apiGet('flow/group/findCategoryByGroupCode/cw')
+    if(res.data.success){
+        let queryResult = res.data.data.map(item=>{return item.groupCode}).join(',')
+        console.log('queryResult',queryResult);
+
+        setParam(pre=>{
+            let params = {
+                ...pre,
+                query:[
+                    {
+                        fieldName: 'category',
+                        operator: 'IN',
+                        value: queryResult
+                    }, {
+                        fieldName: 'itemTitle',
+                        value: pre.query[1].value,
+                        operator: 'LIKE'
+                    }
+                ]
+            }
+            paramsRef.current=params;
+
+            return params
+        })
+    }else{
+        Toast.error(res.data.msg)
+    }
+}
+  useEffect(()=>{
+    getCWDicts()
+},[])
   const [query, setQuery] = useState([{
     fieldName: 'urgencyDegree',//紧急程度
     operator: 'EQ',
@@ -322,7 +356,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'white',
     marginBottom: 5,
-    marginTop: 5
     },
   word: {
     fontSize: 14,

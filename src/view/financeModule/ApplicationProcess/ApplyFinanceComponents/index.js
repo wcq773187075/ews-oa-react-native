@@ -3,9 +3,13 @@
 import {lazy, useRef, forwardRef, useImperativeHandle, useState} from 'react';
 
 // 引入动态表单start
-// 请假申请
+// 差旅报销
 const TravelReimbursementComponent = lazy(() =>
   import('./TravelReimbursementComponent'),
+);
+// 日常报销
+const DailyReimburseComponent = lazy(() =>
+  import('./DailyReimburseComponent'),
 );
 
 
@@ -43,8 +47,10 @@ export default DynamicFinanceComponentLoader = forwardRef((props, ref) => {
 
 
   switch (props.relateMobileFormPath) {
-    case 'TravelReimbursementComponent'://请假申请
+    case 'TravelReimbursementComponent'://差旅报销
       return <TravelReimbursementComponent route={props.route} ref={ComponentRef}/>;
+    case 'DailyReimburseComponent'://日常报销
+      return <DailyReimburseComponent route={props.route} ref={ComponentRef}/>;
     default:
       return null;
   }

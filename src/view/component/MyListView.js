@@ -15,8 +15,6 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
       useEffect(() => {
         setParam({...param,page:1})
         param.page=1        
-        console.log('111111111执行了fetchData')
-        console.log('load search',param)
         // setLoadingMore(false)
        
         fetchData(true)
@@ -24,25 +22,20 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
       }, [param.example,param.query]);
  
     const loadMoreData = async() => {
-      console.log("hasMoreData"+hasMoreData+" loadingMore:"+loadingMore)
         if (hasMoreData&&loadingMore) {
           // setLoadingMore(true)
          setParam({...param,page:param.page+1})
          param.page=param.page+1
-        console.log("loadMoreData",param)
           await fetchData(false);
-          console.log('22222222221执行了fetchData')
           // setLoadingMore(false)
         //   setHasMoreData(false)
         }
       }
 
       const refreshData =async () => {
-        console.log('执行了refreshData')
         setLoading(true);
         setParam({...param,page:1})
         param.page=1;
-        console.log("=====refreshData====", param);
         await fetchData(true);
         setLoading(false)
         // setHasMoreData(false)
@@ -51,18 +44,15 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     const fetchData =async (isFirst) => {
       // loadingMore=false;
       setLoadingMore(false);
-      console.log('执行了fetchData')
         if (isFirst){
           param.page=1
           toast.loading('努力加载中'); 
           setData([]);
         }
-        console.log('param',param)
        let res;
        if(apiType=='post')res=await apiPost(requsetUrl,param);
        if(apiType=='get')res=await apiGet(requsetUrl,param);
           toast.hide();
-          console.log(res.data.data)
           if (res.data.success) {
             const total =res.data.data.total;
             let finalData=[];
@@ -87,7 +77,6 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
             Alert.alert('提示',"信息获取异常")
           }
           // setLoadingMore(true)
-         console.log("xxxxxx",loadingMore)
       }
 
     const renderLoadMoreView = () => {
