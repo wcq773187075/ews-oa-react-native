@@ -35,7 +35,7 @@ import {
   getFinanceMobilePath,
   getPayAccountList,
 } from '../../../request/api/approvalProcess';
-import { getPayRecords } from '../../../request/api/financeModule/componentApi';
+import {getPayRecords} from '../../../request/api/financeModule/componentApi';
 
 // 引入财务组件
 import DynamicFinanceComponentLoader from './ApplyFinanceComponents/index';
@@ -45,8 +45,12 @@ export const getSurname = str => {
   let surname = str.substring(0, 1);
   return surname;
 };
+let initPageRouteParamsData = {};
+
 // 页面主体
 export default function ApplyInfoFinance({navigation, route}) {
+  // 页面初始route.params里的信息
+
   // 展示的按钮
   // 打印print 拒绝refuse 同意agree 再次发起initiateAgain 撤销revoke 催办urging
   const [showBtns, setShowBtns] = useState([]);
@@ -71,24 +75,23 @@ export default function ApplyInfoFinance({navigation, route}) {
   let initDept = '';
 
   // 支付记录start
-  const [payRecords,setPayRecords] = useState([])
-  const handlePayRecords = async(id)=>{
+  const [payRecords, setPayRecords] = useState([]);
+  const handlePayRecords = async id => {
     let params = {
-      page:1,
-      size:99,
-      example:{
-        processInstanceId:id
+      page: 1,
+      size: 99,
+      example: {
+        processInstanceId: id,
       },
+    };
+    const res = await getPayRecords(params);
+    if (res.data.success) {
+      setPayRecords(res.data.data.result);
+    } else {
+      Toast.error(res.data.msg);
     }
-    const res = await getPayRecords(params)
-    if(res.data.success){
-      setPayRecords(res.data.data.result)
-    }else{
-      Toast.error(res.data.msg)
-    }
-  }
+  };
   // 支付记录end
-
 
   /**
    * 控制按钮的显示隐藏
@@ -412,7 +415,7 @@ export default function ApplyInfoFinance({navigation, route}) {
     let visible = false;
 
     // 最后判断仅instanceStatus为7时才展示
-    if (detail.instanceStatus == '7' && showBtns.includes('pay')) { 
+    if (detail.instanceStatus == '7' && showBtns.includes('pay')) {
       visible = true;
     }
 
@@ -438,6 +441,19 @@ export default function ApplyInfoFinance({navigation, route}) {
         };
       });
     }
+    // 个人借款的时候没有费用明细，只有借款金额
+    if (
+      visible &&
+      !dynamicComponentData.consumptionDetailsInfo &&
+      dynamicComponentData.amount
+    ) {
+      setModalpayData(pre => {
+        return {
+          ...pre,
+          money: dynamicComponentData.amount,
+        };
+      });
+    }
   };
   // 确认支付
   const toPay = async () => {
@@ -458,11 +474,13 @@ export default function ApplyInfoFinance({navigation, route}) {
     params.variables.payAccountId = modalpayData.payAccount.id;
     params.variables.payWay = dictList['payWay'][0].value; //先默认第一个，手动支付
     // 支付意见写死
-    params.comment = '支付完成！'
+    params.comment = '支付完成！';
     // 添加支付相关字段end
 
     toast.loading('数据提交中');
-    apiPost(Api.applyFlow.complate+`?flowStatus=8&taskStatus=14`, [params]).then(res => {
+    apiPost(Api.applyFlow.complate + `?flowStatus=8&taskStatus=14`, [
+      params,
+    ]).then(res => {
       toast.hide();
       if (res.data.success) {
         Toast.info('操作成功');
@@ -1007,7 +1025,7 @@ export default function ApplyInfoFinance({navigation, route}) {
   const [currentStepInfo, setCurrentStepInfo] = useState({});
   const getFlowRecord = async () => {
     toast.loading('数据加载中');
-    apiGet(Api.todo.flowRecord + route.params.id).then(async res => {
+    apiGet(Api.todo.flowRecord + initPageRouteParamsData.id).then(async res => {
       toast.hide();
 
       if (res.data.success) {
@@ -1040,19 +1058,19 @@ export default function ApplyInfoFinance({navigation, route}) {
   // 初始化页面
   const initPage = async () => {
     // 请求详情接口
-    let routeId = route.params.id;
-    let routeTaskId = route.params.taskId;
-    let routeBackPath = route.params.backPath;
-    // route.params.pageType = 'detail'
-    let thePageType = route.params.pageType || 'add';
+    let routeId = initPageRouteParamsData.id;
+    let routeTaskId = initPageRouteParamsData.taskId;
+    let routeBackPath = initPageRouteParamsData.backPath;
+
+    let thePageType = initPageRouteParamsData.pageType || 'add';
     // pageType = thePageType
     setPageType(thePageType);
 
     setId(routeId);
     setTaskId(routeTaskId);
     setBackPath(routeBackPath);
-    if (route.params.showBtns) {
-      setShowBtns(route.params.showBtns);
+    if (initPageRouteParamsData.showBtns) {
+      setShowBtns(initPageRouteParamsData.showBtns);
     }
 
     getDict();
@@ -1071,9 +1089,8 @@ export default function ApplyInfoFinance({navigation, route}) {
         initDept = info.departmentName;
       }
       // 获取支付记录
-      handlePayRecords(info.id)
+      handlePayRecords(info.id);
       setDetail(old => {
-        // console.log('info',JSON.stringify(info));
         return info;
       });
 
@@ -1094,8 +1111,15 @@ export default function ApplyInfoFinance({navigation, route}) {
     getFlowRecord();
   };
 
+  // 存储页面初始route.params里的信息，防止切换账户支付完成后，刷新页面route.params里没初始数据
+  const storeInformation = () => {
+    initPageRouteParamsData = JSON.parse(JSON.stringify(route.params));
+  };
+
   //回显详情 -----------------------------------------------------------------
   useEffect(() => {
+    // 存储页面初始route.params里的信息，防止切换账户支付完成后，刷新页面route.params里没初始数据
+    storeInformation();
     initPage();
   }, []);
   useEffect(() => {
@@ -1177,8 +1201,7 @@ export default function ApplyInfoFinance({navigation, route}) {
       <ScrollView style={(flex = 1)}>
         {/* <TouchableOpacity
           onPress={() => {
-            console.log(JSON.stringify(dynamicComponentData));
-            console.log(JSON.stringify(dynamicComponentPath));
+            console.log(JSON.stringify(modalpayData));
           }}>
           <Text>测试</Text>
         </TouchableOpacity> */}
@@ -1278,25 +1301,33 @@ export default function ApplyInfoFinance({navigation, route}) {
               </View>
             ) : null}
 
-
             {/* 财务的支付记录，以后可能多次支付，目前仅一次支付 */}
-            {payRecords.length?(<View style={stylePayRecords.container}>
-              <Text style={{color: 'black', fontSize: 16, padding: 10}}>
-                    支付记录
-                  </Text>
-                  <SpliteLine></SpliteLine>
-              {payRecords.map((item,index)=>{
-                return (
-                  <View style={stylePayRecords.itemContain} key={item.id}>
-                    <Text style={{lineHeight:30}}>支付时间：{item.created}</Text>
-                    <Text style={{lineHeight:30}}>支付账户：{item.payAccountName}</Text>
-                    <Text style={{marginBottom:10,lineHeight:30}}>支付金额：{item.payAmount+item.payCurrency}</Text>
-                    {index==(payRecords.length-1)?null:(<SpliteLine></SpliteLine>)}
-                  </View>
-                )
-              })}
-            </View>):null}
-
+            {payRecords.length ? (
+              <View style={stylePayRecords.container}>
+                <Text style={{color: 'black', fontSize: 16, padding: 10}}>
+                  支付记录
+                </Text>
+                <SpliteLine></SpliteLine>
+                {payRecords.map((item, index) => {
+                  return (
+                    <View style={stylePayRecords.itemContain} key={item.id}>
+                      <Text style={{lineHeight: 30}}>
+                        支付时间：{item.created}
+                      </Text>
+                      <Text style={{lineHeight: 30}}>
+                        支付账户：{item.payAccountName}
+                      </Text>
+                      <Text style={{marginBottom: 10, lineHeight: 30}}>
+                        支付金额：{item.payAmount + item.payCurrency}
+                      </Text>
+                      {index == payRecords.length - 1 ? null : (
+                        <SpliteLine></SpliteLine>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
           </View>
           <View style={styles.applyFlow}>
             <Text style={styles.applyFlowTitle}>审批流程</Text>
@@ -1654,7 +1685,7 @@ export default function ApplyInfoFinance({navigation, route}) {
                     ¥{modalpayData.money}
                   </Text>
                   <Text style={{color: '#101010', textAlign: 'center'}}>
-                    已选择{modalpayData.documents}张单据
+                    共{modalpayData.documents}张单据
                   </Text>
                 </View>
               </View>
@@ -1960,14 +1991,14 @@ const styleSubmitButton = StyleSheet.create({
 });
 
 const stylePayRecords = StyleSheet.create({
-  container:{
-    backgroundColor:'white',
-    paddingHorizontal:15,
-    marginBottom:10,
-    paddingVertical:10,
+  container: {
+    backgroundColor: 'white',
+    paddingHorizontal: 15,
+    marginBottom: 10,
+    paddingVertical: 10,
   },
-  itemContain:{
-    padding:10,
-    paddingBottom:0
+  itemContain: {
+    padding: 10,
+    paddingBottom: 0,
   },
-})
+});
