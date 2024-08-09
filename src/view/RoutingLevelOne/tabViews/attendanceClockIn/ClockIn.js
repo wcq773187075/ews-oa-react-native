@@ -586,7 +586,7 @@ export default function ClockIn({ navigation }) {
       deviceName: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync(),
       auto: false,
       mocked:lonLat.mocked,
-      appVersion:DeviceInfo.getVersion()
+      appVersion:DeviceInfo.getBuildNumber()
     };
     const res = await ToClock(params);
     toast.hide()

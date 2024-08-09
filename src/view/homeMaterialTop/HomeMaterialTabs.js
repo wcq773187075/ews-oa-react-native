@@ -62,7 +62,7 @@ export default function HomeMaterialTabs({navigation}) {
                 borderBottomColor: '#eeeeee'
             }}>
                 {allList && allList.map((item, index) => {
-                    console.log("item",item)
+                    // console.log("item",item)
                     return <TouchableOpacity key={index} onPress={() => {
                         setSelectedIndex(index)
                     }}>

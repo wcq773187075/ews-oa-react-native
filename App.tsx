@@ -240,33 +240,26 @@ function App() {
 
           readNum = parseInt(res.data.data)
           JPush.setBadge({appBadge: readNum, badge: readNum});
-        
+
       }
     }
     setStatus({...status,isLoading:isLoading,isLoggedIn:isLoggedIn,readNum:readNum});
-
-
-
 }
-
-
   useEffect(() => {
-    // console.log('deviceInfo:', "~" + DeviceInfo.getUniqueIdSync() + "=>" + DeviceInfo.getBrand() + "=>" + DeviceInfo.getDeviceNameSync());
+    // console.log('deviceInfo:', "~" + DeviceInfo.getUniqueIdSync() + "=>" + DeviceInfo.getBrand() + "=>" + DeviceInfo.getDeviceNameSync()+"=>"+DeviceInfo.getReadableVersion()+"=>"+DeviceInfo.getBuildNumber());
     if (Platform.OS === 'android') {
        updateApp();
     }
     checkUser()
   }, []);
-  
+
 
 
   const checkUser = async()=>{
 
     const tokenValue=await Storage.get('EWS_Token_RN');
       let isLoggedIn = tokenValue ? true : false;
-      console.log("11111111111111")
       const userInfo= await Storage.get('userInfo');
-      console.log("11111111111111",userInfo)
         if (userInfo) {
           // setIsLoggedIn(isLoggedIn);
           // setIsLoading(false);
@@ -449,8 +442,8 @@ function App() {
                     <TouchableOpacity
                       onPress={() => {
                         navigation.navigate('MySetting', {  });
-    
-                
+
+
                       }}
                     >
                       <Text
@@ -467,7 +460,7 @@ function App() {
                   })
                   }
             />
-       
+
         </Tab.Navigator>
       </AppContext.Provider>
     );
@@ -755,7 +748,7 @@ function App() {
     );
   }
 
-  
+
   return (
 
     <SafeAreaView style={[styles.box]}>
@@ -895,7 +888,7 @@ function App() {
             component={ToDoList}
             options={{ title: '待办事项' }}
           />
-          
+
           <Stack.Screen
             name="ToDoDetail"
             component={ToDoDetail}
@@ -1064,7 +1057,7 @@ function App() {
             component={ClockDetailsSubordinate}
             options={{ title: '明细详情' }}
           />
-          
+
           {/* 考勤管理 */}
           <Stack.Screen
             name="AttendanceManagementTabs"
@@ -1440,7 +1433,7 @@ function App() {
             options={{ title: '工时消息' }}
           />
 
-          
+
           {/* 工时模块end*/}
         </Stack.Navigator>
       </NavigationContainer>

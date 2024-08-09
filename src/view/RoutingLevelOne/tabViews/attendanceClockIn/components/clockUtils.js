@@ -111,7 +111,7 @@ const fetchClock = async (lonLat,clockInfo,address,mocked) => {
         deviceName: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync(),
         auto: true,
         mocked:mocked,
-        appVersion:DeviceInfo.getVersion()
+        appVersion:DeviceInfo.getBuildNumber()
       };
       console.log("params",params)
       const res = await ToClock(params);
