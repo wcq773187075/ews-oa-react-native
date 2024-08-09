@@ -3,45 +3,46 @@ import React, {  useEffect, useState,Component } from 'react'
 const { width, height } = Dimensions.get('window');
 
 
-class OaConfirm extends React.Component {
-  static visible = false;
-  static title = '';
-  static message = '';
-  static onConfirm;
-  static onCancel;
-  static onlyConfirm = false;
+export default function OaConfirm({show,content,title,onCancel=()=>{},onConfirm=()=>{},onlyConfirm=()=>{}}) {
+  
+  const [visible,setVisible] =useState(false);
+  // const [title,setTitle] =useState(title);
+  const [message,setMessage] =useState(content);
+
   // constructor(props) {  
   //   super(props);  
   //   this.show = this.show.bind(this); // 手动绑定this  
   //   this.hide = this.hide.bind(this); // 手动绑定this  
   // }
 
-  static show = (props) => {
-    OaConfirm.visible = true;
-    forceUpdate()
+  useEffect(()=>{
+    console.log(show)
+    setVisible(show)
+  },[show])
+
+  const shows=()=>{
+  }
+
+  const hide = () => {
+   setVisible(false)
+    // this.forceUpdate();
   };
 
-  static hide = () => {
-    OaConfirm.visible = false;
-    this.forceUpdate();
-  };
-
-  render() {
     return (
       <ReactModal
-            visible={OaConfirm.visible}
-            onRequestClose={OaConfirm.hide}
+            visible={visible}
+            onRequestClose={hide}
             transparent={true}>
             <View style={stylesModal.modalContainer}>
             <View style={stylesModal.modalContent}>
-                <View style={stylesModal.modalContentTop}><Text style={{ fontSize: 18, color: '#000', lineHeight: 21, fontWeight: 'bold' }}>{OaConfirm.title}</Text></View>
+                <View style={stylesModal.modalContentTop}><Text style={{ fontSize: 18, color: '#000', lineHeight: 21, fontWeight: 'bold' }}>{title}</Text></View>
                 <View style={stylesModal.modalContentMiddle}>
                     <Text style={{ fontSize: 16, color: '#555', lineHeight: 21 }}>
-                        {OaConfirm.message}
+                        {message}
                     </Text>
                 </View>
                 <View style={stylesModal.modalContentButtom}>
-                {!OaConfirm.onlyConfirm&& <TouchableOpacity
+                {!onlyConfirm&& <TouchableOpacity
                     style={[
                     stylesModal.closeButton,
                     {borderRightWidth: 1,borderColor: '#ECECEC'},
@@ -51,9 +52,9 @@ class OaConfirm extends React.Component {
                 </TouchableOpacity>}
                 <TouchableOpacity style={[stylesModal.closeButton]} onPress={() => { 
                     if(onlyConfirm){
-                        OaConfirm.hide()
+                        hide()
                     }else{
-                        OaConfirm.onConfirm() 
+                        onConfirm() 
                     }
                     }}>
                     <Text style={{ color: '#1882f1', fontSize: 15 }}>确认</Text>
@@ -63,10 +64,8 @@ class OaConfirm extends React.Component {
             </View>
         </ReactModal>
     );
-  }
+  
 }
-
-export default OaConfirm;
 const stylesModal = StyleSheet.create({
     modalContainer: {
       flex: 1,

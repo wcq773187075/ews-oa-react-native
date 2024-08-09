@@ -207,10 +207,11 @@ const Stack = createNativeStackNavigator();
 const TopTab = createMaterialTopTabNavigator();
 // 第一层级路由
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  // const [isLoading, setIsLoading] = useState(true);
+  // const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [status, setStatus] = useState({isLoading:true,isLoggedIn:false,readNum:0});
+
   //未读条数
-  const [noRead, setNoRead] = useState(0);
   //判断通知权限
   const requestUserPermission = async () => {
     const settings = await notifee.requestPermission();
@@ -227,36 +228,63 @@ function App() {
       await requestUserPermission();
     })();
   }, []);
+  const noreadSize= async(isLoggedIn:any,isLoading:any)=>{
+    // setNoRead(3);
+    let readNum:any=0;
+    if(isLoggedIn){
+      const res= await apiGet(Api.message.unreadCount);
+
+      console.log("首页的未读消息", res.data.data)
+      if (res.data.success && res.data.data != undefined) {
+          // setNoRead(res.data.data);
+
+          readNum = parseInt(res.data.data)
+          JPush.setBadge({appBadge: readNum, badge: readNum});
+        
+      }
+    }
+    setStatus({...status,isLoading:isLoading,isLoggedIn:isLoggedIn,readNum:readNum});
+
+
+
+}
 
 
   useEffect(() => {
     // console.log('deviceInfo:', "~" + DeviceInfo.getUniqueIdSync() + "=>" + DeviceInfo.getBrand() + "=>" + DeviceInfo.getDeviceNameSync());
     if (Platform.OS === 'android') {
-      updateApp();
+       updateApp();
     }
+    checkUser()
   }, []);
   
-  useEffect(() => {
-    Storage.get('EWS_Token_RN').then(tokenValue => {
+
+
+  const checkUser = async()=>{
+
+    const tokenValue=await Storage.get('EWS_Token_RN');
       let isLoggedIn = tokenValue ? true : false;
-      Storage.get('userInfo').then(userInfo => {
+      console.log("11111111111111")
+      const userInfo= await Storage.get('userInfo');
+      console.log("11111111111111",userInfo)
         if (userInfo) {
-          setIsLoggedIn(isLoggedIn);
-          setIsLoading(false);
+          // setIsLoggedIn(isLoggedIn);
+          // setIsLoading(false);
+          noreadSize(isLoggedIn,false);
         } else {
-          setIsLoading(false);
-          setIsLoggedIn(false);
+          // setIsLoading(false);
+          // setIsLoggedIn(false);
+          noreadSize(false,false);
         }
-      });
-    });
-  }, []);
+  }
+
 
 
   // 一级路由配置tabs页面
   function RoutingLevelOneTabs() {
 
     return (
-      <AppContext.Provider value={{ noRead, setNoRead }}>
+      <AppContext.Provider value={{ status, setStatus }}>
         <Tab.Navigator
           initialRouteName="Home"
           backBehavior='initialRoute'
@@ -283,15 +311,15 @@ function App() {
             options={({ navigation }) => ({
               title: '消息',
               tabBarIcon: ({ focused }) => (
-                <View style={noRead > 0 ? { flex: 1 } : {}}>
+                <View style={status.readNum > 0 ? { flex: 1 } : {}}>
                   <View
-                    style={noRead > 0 ? {
+                    style={status.readNum > 0 ? {
                       justifyContent: 'center',
                       alignItems: 'center',
                       position: 'absolute',
                     } : {}}>
                     <Text
-                      style={noRead > 0 ? {
+                      style={status.readNum > 0 ? {
                         fontFamily: 'iconfont',
                         fontSize: 23,
                         color: focused ? '#007EFF' : '#ccc',
@@ -306,7 +334,7 @@ function App() {
                       {'\ue6b4'}
                     </Text>
                   </View>
-                  {noRead > 0 && <Badge
+                  {status.readNum > 0 && <Badge
                     size={17}
                     style={{
                       zIndex: 4,
@@ -314,7 +342,7 @@ function App() {
                       top: 3,
                       right: -8,
                     }}>
-                    {noRead < 100 ? noRead : '...'}
+                    {status.readNum < 100 ? status.readNum : '...'}
                   </Badge>}
                 </View>
               ),
@@ -327,7 +355,8 @@ function App() {
                         text: '确认', onPress: () => {
                           apiGet(Api.message.readAll).then(res => {
                             if (res.data.success) {
-                              setNoRead(0);
+                              // setNoRead(0);
+                              setStatus({...status,readNum:0})
 
                               JPush.setBadge({ appBadge: 0, badge: 0 });
 
@@ -718,7 +747,7 @@ function App() {
     }
   }
 
-  if (isLoading) {
+  if (status.isLoading) {
     return (
       <View>
         <Text>Loading...</Text>
@@ -742,7 +771,7 @@ function App() {
         {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
 
         <Stack.Navigator
-          initialRouteName={isLoggedIn ? 'Home' : 'Login'}
+          initialRouteName={status.isLoggedIn ? 'Home' : 'Login'}
           screenOptions={{
             headerStyle: {
               // 设置所有屏幕的头部样式
@@ -1416,7 +1445,7 @@ function App() {
         </Stack.Navigator>
       </NavigationContainer>
       <View>
-        <OaConfirm/>
+        {/* <OaConfirm/> */}
       </View>
     </SafeAreaView>
   );

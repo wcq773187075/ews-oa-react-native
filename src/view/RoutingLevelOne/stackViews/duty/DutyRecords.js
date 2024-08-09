@@ -207,7 +207,7 @@ function FlowProcess({ clockInfoList, selected }) {
   const navigation = useNavigation();
 
   const handleError = data => {
-    navigation.navigate('ApplyAdd', {
+    navigation.replace('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
       backPath: 'Home',

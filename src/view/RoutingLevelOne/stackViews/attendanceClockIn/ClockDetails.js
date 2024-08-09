@@ -129,7 +129,7 @@ function DailyStatistics(props) {
   const goReplaceCard = (data) => {
 
     console.log(data)
-    navigation.navigate('ApplyAdd', {
+    navigation.replace('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
       backPath: 'Home',

@@ -45,7 +45,7 @@ import {
     //考勤组
     const res = await getTodayAttendanceInfo();
     if (res.data.success) {
-      console.log('考勤页面信息', res.data.data);
+      // console.log('考勤页面信息', res.data.data);
 
       if (Math.abs(new Date().getTime() - res.data.data.serverTime) > 1000 * 60 * 5) {
         Alert.alert('提示', "请校准时间", [{

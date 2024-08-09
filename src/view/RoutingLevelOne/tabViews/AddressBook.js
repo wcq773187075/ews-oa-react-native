@@ -139,7 +139,7 @@ export default function AddressBook({ navigation, route }) {
   }
 
   return (
-    <View edges={['bottom']} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <SearchInput onFocus={() => { navigation.navigate('AddressBookSearch') }}></SearchInput>
 
       <ScrollView scrollEnabled={scrollEnabled} style={styles.crumbBox} horizontal={true} ref={scrollViewRef} >

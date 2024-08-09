@@ -6,16 +6,18 @@ import Storage from "../../Storage";
 
 export default function HomeMaterialTabs({navigation}) {
     const [selectedIndex, setSelectedIndex] = useState(0);
-    const [allList, setAllList] = useState([{children: []}])
+    const [allList, setAllList] = useState([])
     const getAllApplication = async () => {
         await apiGet(Api.application.allApp).then(async (res) => {
+            console.log('xxx',res.data)
             if (res.data.success) {
                 // console.log('全部', JSON.stringify(res.data.data))
                 // 获取所有标题
                 // let data = [...res.data.data]
                 let localAllApplication = await Storage.get('allApplication')
                 if (JSON.stringify(res.data.data) != localAllApplication) {
-                    setAllList(res.data.data)
+                    console.log("setset",res.data.data)
+                    setAllList([...res.data.data])
                     await Storage.set('allApplication', JSON.stringify(res.data.data))
                 }
             } else {
@@ -25,7 +27,9 @@ export default function HomeMaterialTabs({navigation}) {
     }
     const getLocalAllApplication = async () => {
         let localAllApplication = await Storage.get('allApplication')
+        console.log("localAllApplication",localAllApplication)
         if (localAllApplication) {
+            console.log("localAllApplication111",localAllApplication)
             setAllList(JSON.parse(localAllApplication))
         }
     }
@@ -34,7 +38,9 @@ export default function HomeMaterialTabs({navigation}) {
         await getAllApplication()
     }
     useEffect(() => {
+        console.log('-==============================================')
         asyAllApplication()
+        return ()=>{}
     }, [])
     const [scrollEnabled, setScrollEnabled] = useState(false);
     useEffect(() => {
@@ -45,6 +51,7 @@ export default function HomeMaterialTabs({navigation}) {
             }
 
         }
+        return ()=>{}
     }, [allList.length])
     return (
         <View style={{marginBottom: 20}}>
@@ -55,6 +62,7 @@ export default function HomeMaterialTabs({navigation}) {
                 borderBottomColor: '#eeeeee'
             }}>
                 {allList && allList.map((item, index) => {
+                    console.log("item",item)
                     return <TouchableOpacity key={index} onPress={() => {
                         setSelectedIndex(index)
                     }}>

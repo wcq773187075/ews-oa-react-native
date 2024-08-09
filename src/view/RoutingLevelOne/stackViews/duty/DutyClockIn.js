@@ -507,7 +507,7 @@ export default function DutyClockIn({ navigation }) {
   const getAttendanceInfo = async () => {
     const res = await apiGet(Api.duty.dutySignInfo);
     if (res.data.success) {
-      console.log('考勤页面信息', res.data.data);
+      // console.log('考勤页面信息', res.data.data);
       // 计算是否在打卡范围内
       const clockTimeList = res.data.data.clockTimeList;
       let currentClockTime = res.data.data.currentClockTime;

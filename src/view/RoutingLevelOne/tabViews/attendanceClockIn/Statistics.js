@@ -159,7 +159,7 @@ function FlowProcess({ clockInfoList, selected }) {
     }
 
     // console.log('data', data)
-    navigation.navigate('ApplyAdd', {
+    navigation.replace('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
       backPath: 'Home',
@@ -609,9 +609,9 @@ const DailyStatistics = ({ }) => {
             // onPressArrowRight={() => handleMonthChange('right')}
             renderArrow={direction =>
               direction === 'left' ? (
-                <View style={{padding:7}}><Text style={{ fontFamily: 'iconfont',fontSize:18}}>{'\ue6e5'}</Text></View>
+                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',fontSize:18}}>{'\ue6e5'}</Text></View>
               ) : (
-                <View style={{padding:7}}><Text style={{ fontFamily: 'iconfont',fontSize:18}}>{'\ue6ea'}</Text></View>
+                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',fontSize:18}}>{'\ue6ea'}</Text></View>
               )
             }
           />

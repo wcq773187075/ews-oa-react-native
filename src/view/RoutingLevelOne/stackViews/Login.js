@@ -77,18 +77,19 @@ export default function Login({ navigation }) {
 
     const handleLogin = async () => {
         if (!_username.trim()) {
-            // Alert.alert(
-            //     '提示',
-            //     '请输入用户名！',
-            //     [
-            //         {
-            //             text: "确定",
-            //             onPress: () => { },
-            //             style: 'default'
-            //         }
-            //     ]
-            // )
-            OaConfirm.show()
+            Alert.alert(
+                '提示',
+                '请输入用户名！',
+                [
+                    {
+                        text: "确定",
+                        onPress: () => { },
+                        style: 'default'
+                    }
+                ]
+            )
+            // OaConfirm(true,"请输入用户名！","提示")
+            // OaConfirm(true,"","");
             return
         }
         if (!_password.trim()) {
@@ -287,7 +288,7 @@ export default function Login({ navigation }) {
                     </View>
                     <View style={styles.recordBox}>
                        <Text style={styles.record}>备案号:鲁ICP备19058909号-3A</Text>
-                    </View>                   
+                    </View>
                 </View>
 
                 {/* 弹窗 */}

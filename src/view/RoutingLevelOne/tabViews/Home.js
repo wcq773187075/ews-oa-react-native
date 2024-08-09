@@ -37,7 +37,6 @@ import {apiGet} from '../../../request/http';
 import {useFocusEffect} from '@react-navigation/native';
 import {format} from 'date-fns'
 import AppContext from '../../component/AppContext';
-import storage from "../../../Storage";
 
 let connection = null;
 let connectStatus = false;
@@ -51,16 +50,7 @@ export default function Home({navigation, route}) {
     useEffect(() => {
         getPhoneVsUser();
         initJpush();
-        apiGet(Api.message.unreadCount).then((res) => {
-
-            console.log("首页的未读消息", res.data.data)
-            if (res.data.success && res.data.data != undefined) {
-                setNoRead(res.data.data);
-                let num = parseInt(res.data.data)
-                JPush.setBadge({appBadge: num, badge: num});
-            }
-
-        });
+         return ()=>{}
     }, []);
     const getPhoneVsUser = async () => {
         const userRes = await apiGet(Api.my.myUserInfo, {})
@@ -153,7 +143,7 @@ export default function Home({navigation, route}) {
     }
 
 
-    const {setNoRead} = useContext(AppContext)
+    const {status,setStatus} = useContext(AppContext)
     // const appState = useRef(AppState.currentState);
     const [userInfo, setUserInfo] = useState({})
 
@@ -231,6 +221,7 @@ export default function Home({navigation, route}) {
                     await notifee.cancelNotification(notification?.id);
                 }
             }
+           
         });
 
         return notifee.onForegroundEvent(({type, detail}) => {
@@ -272,6 +263,7 @@ export default function Home({navigation, route}) {
     useEffect(() => {
         getUserInfo();
         getNewNotice();
+        return ()=>{}
     }, []);
 
     //初始化websocket
@@ -299,7 +291,7 @@ export default function Home({navigation, route}) {
 
                     console.log("sdfrsdf", res.data.data)
                     if (res.data.success) {
-                        setNoRead(res.data.data);
+                        setStatus({...status,readNum:res.data.data});
                     }
                 });
             }
@@ -421,11 +413,12 @@ export default function Home({navigation, route}) {
     })
     const getCommonApplication = async () => {
         await apiPost(Api.application.commonApps, param).then(async res => {
+            console.log("aaaaa",res.data)
             if (res.data.success) {
                 let localCommonList = await Storage.get('commonList')
                 if (JSON.stringify(res.data.data.result) != localCommonList) {
                     console.log("不相等重新赋值")
-                    setCommonList(res.data.data.result)
+                    setCommonList([...res.data.data.result])
                     await Storage.set('commonList', JSON.stringify(res.data.data.result))
                 }
                 // console.log('常用', res.data.data.result)
@@ -455,11 +448,11 @@ export default function Home({navigation, route}) {
     }
 
     const getLocalCommonList = async () => {
-        let localCommonList = await storage.get('commonList')
+        let localCommonList = await Storage.get('commonList')
         if (localCommonList) {
             console.log('初始化常用-----', commonList)
             console.log("缓存中获取到了常用，赋值---", localCommonList)
-            setCommonList(JSON.parse(localCommonList))
+            setCommonList([...JSON.parse(localCommonList)])
         }
     }
 
@@ -469,14 +462,15 @@ export default function Home({navigation, route}) {
     }
     useFocusEffect(
         React.useCallback(() => {
+            // 自动上班打卡
+            autoClock({})
             // 获取消息通知两条
             getTwoMessageList()
             // 获取常用应用
             asyCommonList()
             // 获取待办状态
             getToDoList()
-            // 自动上班打卡
-            autoClock({})
+            
 
             // 返回一个清理函数，这里不需要所以返回空函数
             return async () => {

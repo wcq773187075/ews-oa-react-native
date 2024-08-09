@@ -10,7 +10,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import BadgeView from '../../component/BadgeView';
 export default function News({ navigation, route }) {
 
-  const { noRead, setNoRead } = useContext(AppContext)
+  const { status, setStatus } = useContext(AppContext)
 
   // useEffect(()=>{
   //   getData();
@@ -24,9 +24,14 @@ export default function News({ navigation, route }) {
 
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
-    }, [noRead])
+    }, [status.readNum])
   );
 
+  useEffect(()=>{
+
+    console.log("xxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+
+  },[]);
   const getData = () => {
     console.log(222)
     apiGet(Api.message.list).then(res => {
@@ -45,18 +50,17 @@ export default function News({ navigation, route }) {
     <ScrollView style={{ flex: 1 }}>
       {items.map(item => {
         return <TouchableOpacity key={item.title} onPress={() => {
-          console.log("9999999999xxx",noRead-item.noRead)
+          console.log("9999999999xxx",status.readNum-item.noRead)
           setUnRead(item.type);
 
-          console.log("9999999999xxx",noRead-item.noRead)
-          let nums=noRead - item.noRead;
-          setNoRead(nums);
+          console.log("9999999999xxx",status.readNum-item.noRead)
+          let nums=status.readNum - item.noRead;
+          setStatus({...status,readNum:nums});
           JPush.setBadge({appBadge:nums,badge:nums});
           // apiGet(Api.message.unreadCount).then((res) => {
 
           //   console.log("未读消息", res.data.data)
           //   if (res.data.success&&res.data.data!=undefined) {
-          //     setNoRead(res.data.data);
           //     console.log("9999999999xxx111",noRead-item.noRead)
           //     let num=parseInt(res.data.data)
           //     JPush.setBadge({appBadge:num,badge:num});
