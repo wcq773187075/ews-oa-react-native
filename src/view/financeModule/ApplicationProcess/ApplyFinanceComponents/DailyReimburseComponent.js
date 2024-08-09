@@ -12,6 +12,7 @@ import {apiPost} from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
 import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
+import { getFileUrl } from '../../Util/conmmonUtils';
 
 export default DailyReimburseComponent = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
@@ -32,20 +33,7 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
   const [companyList, setCompanyList] = useState([]);
   const route = useRoute();
 
-  // 拿到文件的Url
-  const getFileUrl = filesStr => {
-    // if(typeof filesStr == 'string'){
-    //   return []
-    // }
-    // let files = [];
-    // try {
-    //   files = Array.from(JSON.parse(filesStr));
-    // } catch (error) {
-    //   console.log(error);
-    //   files = [];
-    // }
-    return JSON.parse(JSON.stringify(filesStr));
-  };
+
   // 初始化公司名称
   const getCompanyList = async () => {
     const res = await apiPost('oa/invoice/list', {

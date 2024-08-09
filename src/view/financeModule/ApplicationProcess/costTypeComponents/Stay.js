@@ -2,13 +2,8 @@
 import Toast from 'react-native-toast-hybrid';
 
 import {
-  Text,
   View,
   ScrollView,
-  StyleSheet,
-  TextInput,
-  Alert,
-  TouchableOpacity,
 } from 'react-native';
 import {getDictValueList, getDictLabel} from '../../../../request/api/dict';
 import {
@@ -21,11 +16,9 @@ import {
 
 import FormSelectItem from '../components/FormSelectItem';
 import DetailItem from '../../../component/formDesigner/components/DetailItem';
-import {getFormatChinese} from '../../../../utils';
-import {getAmountComputeRules} from '../../../../request/api/financeModule/componentApi';
-import {differenceInDays, parseISO, isAfter} from 'date-fns';
 import {useRoute} from '@react-navigation/native';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
+import { getFileUrl } from '../../Util/conmmonUtils';
 
 export default Stay = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
@@ -42,15 +35,7 @@ export default Stay = forwardRef((props, ref) => {
     reason: '', //请假事由
   });
 
-  const getFileUrl = filesStr => {
-    let files = [];
-    try {
-      files = Array.from(JSON.parse(filesStr));
-    } catch (error) {
-      files = [];
-    }
-    return files;
-  };
+
 
 
 
@@ -223,11 +208,7 @@ export default Stay = forwardRef((props, ref) => {
             data={getFileUrl(formValue.files)}></UploadFileView>
           <DetailItem title="消费事由" detail={formValue.reason}></DetailItem>
           
-          {/* <UploadFileView
-            type="detail"
-            detailTitle={'说明附件'}
-            detailTitleStyle={{ color: '#666',fontSize:14}}
-            data={getFileUrl(formValue.files)}></UploadFileView> */}
+      
         </View>
       </View>
     );
@@ -320,45 +301,7 @@ export default Stay = forwardRef((props, ref) => {
               });
             }}
           />
-          {/* <View style={{marginVertical: 10}}>
-            <FormSelectItem
-              itemData={{}}
-              data={formValue['files']}
-              disabled={pageType == 'detail' ? 'detail' : false}
-              hasMultiple={false}
-              items={[]}
-              label={'说明附件'}
-              placeholder={'请输入'}
-              rightLabel={''}
-              type={'Uploader'}
-              require={false}
-              spliteLine={true}
-              onChangeText={text => {
-                setFormValue(pre => {
-                  return {...pre, files: text};
-                });
-              }}
-            />
-          </View> */}
-{/* 
-          <FormSelectItem
-            itemData={{}}
-            data={formValue['sensitiveInstructions']}
-            disabled={pageType == 'detail' ? true : false}
-            hasMultiple={false}
-            items={[]}
-            label={'敏感说明'}
-            placeholder={'请输入'}
-            rightLabel={''}
-            type={'TextArea'}
-            require={false}
-            spliteLine={true}
-            onChangeText={text => {
-              setFormValue(pre => {
-                return {...pre, sensitiveInstructions: text};
-              });
-            }}
-          /> */}
+     
         </View>
       </ScrollView>
     );

@@ -7,13 +7,12 @@ import React, {
   useImperativeHandle,
 } from 'react';
 import {View, TouchableOpacity, Text} from 'react-native';
-import {useRoute} from '@react-navigation/native';
-import {apiPost} from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
 import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
 import Storage from '../../../../Storage';
-import {differenceInDays, parseISO, isAfter} from 'date-fns';
+import { parseISO, isAfter} from 'date-fns';
+import { getFileUrl } from '../../Util/conmmonUtils';
 
 export default LoanApplicationComponent = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
@@ -31,20 +30,6 @@ export default LoanApplicationComponent = forwardRef((props, ref) => {
     files: '', //附件说明
   });
 
-  // 拿到文件的Url
-  const getFileUrl = filesStr => {
-    // if(typeof filesStr == 'string'){
-    //   return []
-    // }
-    // let files = [];
-    // try {
-    //   files = Array.from(JSON.parse(filesStr));
-    // } catch (error) {
-    //   console.log(error);
-    //   files = [];
-    // }
-    return JSON.parse(JSON.stringify(filesStr));
-  };
   // 获取借款人信息
   const getUser = async () => {
     const userInfoDetail = await Storage.get('userInfo');

@@ -21,11 +21,11 @@ import {
 
 import FormSelectItem from '../components/FormSelectItem';
 import DetailItem from '../../../component/formDesigner/components/DetailItem';
-import {getFormatChinese} from '../../../../utils';
 import {getAmountComputeRules} from '../../../../request/api/financeModule/componentApi';
 import {differenceInDays, parseISO, isAfter} from 'date-fns';
 import {useRoute} from '@react-navigation/native';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
+import { getFileUrl } from '../../Util/conmmonUtils';
 
 export default LeaveApplication = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
@@ -216,15 +216,15 @@ export default LeaveApplication = forwardRef((props, ref) => {
     reason: '', //请假事由
   });
 
-  const getFileUrl = filesStr => {
-    let files = [];
-    try {
-      files = Array.from(JSON.parse(filesStr));
-    } catch (error) {
-      files = [];
-    }
-    return files;
-  };
+  // const getFileUrl = filesStr => {
+  //   let files = [];
+  //   try {
+  //     files = Array.from(JSON.parse(filesStr));
+  //   } catch (error) {
+  //     files = [];
+  //   }
+  //   return files;
+  // };
 
   const getCityName = consumptionTypeInfo => {
     let title = '';
