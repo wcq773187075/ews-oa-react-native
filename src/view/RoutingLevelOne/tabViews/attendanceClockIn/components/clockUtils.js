@@ -209,6 +209,7 @@ const toHandleClock = async (clockInfo) => {
 import Geolocation from '@react-native-community/geolocation';
 import DeviceInfo from 'react-native-device-info';
 import Storage from '../../../../../Storage';
+import { Alert } from 'react-native';
 const getPosition = async () => {
   // // 获取经纬度
   let location = {
