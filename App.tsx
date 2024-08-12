@@ -161,6 +161,8 @@ import PaymentInformatiCononentPage from './src/view/financeModule/ApplicationPr
 import ReceiveInformatiCononentPage from './src/view/financeModule/ApplicationProcess/components/ReceiveInformatiCononentPage';
 // 随手记列表
 import PersonalCostNoticeList from './src/view/financeModule/PersonalCostNotice/PersonalCostNoticeList';
+// 我的借款
+import MyLoan from './src/view/financeModule/MyLoan';
 // 财务模块end
 
 // 部门工时管理start
@@ -1351,6 +1353,11 @@ function App() {
             name="PersonalCostNoticeList"
             component={PersonalCostNoticeList}
             options={{ title: '随手记' }}
+          />
+          <Stack.Screen
+            name="MyLoan"
+            component={MyLoan}
+            options={{ title: '我的借款' }}
           />
           {/* 财务模块end */}
           {/* 工时模块start*/}

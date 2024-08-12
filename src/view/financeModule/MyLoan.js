@@ -13,7 +13,7 @@ import {
   findCategoryByGroupCode,
 } from '../../request/api/attendanceClockIn';
  
-export default function FeeApplication({navigation,route}) {
+export default function MyLoan({navigation,route}) {
   const [pageFrom, setPageFrom] = useState(null);
   const [pageFromData, setPageFromData] = useState([]);
 
