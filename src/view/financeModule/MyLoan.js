@@ -8,189 +8,101 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import {useState, useEffect} from 'react';
-import {
-  getApplyList,
-  findCategoryByGroupCode,
-} from '../../request/api/attendanceClockIn';
- 
-export default function MyLoan({navigation,route}) {
-  const [pageFrom, setPageFrom] = useState(null);
-  const [pageFromData, setPageFromData] = useState([]);
+import {PieChart} from 'react-native-svg-charts';
 
-  const [workCard, setWorkCard] = useState([]);
-  const getList = async () => {
-    const dictValueList = await findCategoryByGroupCode('cw'); 
-    if (dictValueList.data.success) {
-      const requestList = dictValueList.data.data.map(item=>{
-        return item.groupCode
-      }) 
-      const res = await getApplyList(requestList);
-      if (res.data.success) { 
-        const colors = ['#61CB57', '#488DF8', '#EB574D', '#F4B841', '#705FF6'];
-        if (res.data.data && res.data.data[0].children && res.data.data[0].children.length && res.data.data[0].children[0].children && res.data.data[0].children[0].children.length) {
-          let result = res.data.data[0].children[0].children
-          result.forEach((item, index) => {
-            item.backgroundColor = colors[index % colors.length];
-          });
-          setWorkCard(result)
-        }
-      } else {
-        Toast.error(res.data.msg)
-      }
-   
-    } else {
-      Toast.error(dictValueList.data.msg);
-    }
-  };
-
-  // 传入路由名称，跳转
-  const navigationGo = (path, appInfo) => () => {
-    if (path) {
-      navigation.navigate(path, {
-        category: appInfo.category,
-        title: appInfo.title,
-        backPath: 'ApplyFor',
-        pageFrom:'PersonalCostNoticeList',
-        PersonalCostNoticeListData:pageFromData
-      });
-    }
-  };
-
-  // 如果是从随手记发起报销页面来的
-  const handlePersonalCost = () =>{
-    setPageFrom('PersonalCostNoticeList')
-    setPageFromData(route.params.data)
-  }
-
-  useEffect(()=>{
-     // 如果是从随手记发起报销页面来的
-    if(route.params && route.params.type == 'PersonalCostNoticeList'){
-      handlePersonalCost()
-    }
-
-  },[route.params])
-
-  // 初始化
-  const init = () => {
-    getList();
-   
-  };
+const RingChart = ({normal, abnormal, type}) => {
+  const [data, setData] = useState([
+    {
+      key: 2,
+      value: normal,
+      svg: {fill: '#007af6'},
+      arc: {cornerRadius: 5},
+    },
+    {
+      key: 1,
+      value: abnormal,
+      svg: {fill: '#ff6d6d'},
+      arc: {cornerRadius: 5},
+    },
+  ]);
 
   useEffect(() => {
-    init();
-  }, []);
-
+    let normalCount = normal;
+    let abnormalCount = abnormal;
+    if (!normal && !abnormal) {
+      normalCount = 1;
+      abnormalCount = 1;
+    }
+    setData([
+      {
+        key: 3,
+        value: normalCount,
+        svg: {fill: '#4a9799'},
+        arc: {cornerRadius: 5},
+        title: '待还款',
+      },
+      {
+        key: 2,
+        value: normalCount,
+        svg: {fill: '#81c5e5'},
+        arc: {cornerRadius: 5},
+        title: '还款中',
+      },
+      {
+        key: 1,
+        value: abnormalCount,
+        svg: {fill: '#7bd4a6'},
+        arc: {cornerRadius: 5},
+        title: '已还款',
+      },
+    ]);
+  }, [normal, abnormal]);
   return (
-    <ScrollView style={{flex: 1}} edges={['bottom']}>
-      <View style={styles.container}>
-        {/* 循环遍历 */}
+    <View
+      style={{position: 'relative', height: 240, backgroundColor: 'skyblue'}}>
+      <View
+        style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
+        <PieChart
+          style={{height: 200, width: 200}}
+          outerRadius={'70%'}
+          innerRadius={'54%'}
+          data={data}></PieChart>
         <View>
-          <View style={styles.workCard}>
-            {/* 每一项 */}
-            {workCard.map(item => {
-              return (
-                <TouchableOpacity
-                  onPress={navigationGo('ApplyAddFinance', item)}
-                  style={[styles.workCardItem]}
-                  key={item.title}>
-                  <View
-                    style={[
-                      styles.workCardIcon,
-                      {backgroundColor: item.backgroundColor},
-                    ]}>
-                    <Text style={styles.workCardIconText}>
-                      {String.fromCharCode(parseInt(item.mobileIcon, 16))}
-                    </Text>
-                  </View>
-                  <Text
-                    style={styles.workCardTitleText}
-                    numberOfLines={1}
-                    ellipsizeMode="tail">
-                    {item.title}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+          <View
+            style={{
+              justifyContent: 'space-between',
+              backgroundColor: 'pink',
+              height: 100,
+            }}>
+            <Text>代还款</Text>
+            <Text>代还款</Text>
+            <Text>代还款</Text>
           </View>
+          <Text style={{marginTop:20}}>借款总额</Text>
         </View>
       </View>
-      <TouchableOpacity
-        onPress={() => {
-          navigation.navigate('FeeApplicationTabs', {
-            screen: 'AttendanceManagementInitiated',
-          });
+
+      <View
+        style={{
+          position: 'absolute',
+          height: 200,
+          width: 200,
+          top: 100,
+          left: 80,
         }}>
-        <View style={styles.history}>
-          <Text style={{color: '#333', fontSize: 16}}>申请历史</Text>
-          <Text style={{fontFamily: 'iconfont', color: '#333', fontSize: 16}}>
-            {'\ue66b'}
-          </Text>
-        </View>
-      </TouchableOpacity>
-    </ScrollView>
+        <Text style={{fontSize: 13, color: '#007AF6'}}>借款总额309</Text>
+      </View>
+    </View>
+  );
+};
+
+export default function MyLoan({navigation, route}) {
+  return (
+    <View style={{flex: 1}}>
+      <Text>我的借款</Text>
+      <RingChart normal={20} abnormal={10} type="天"></RingChart>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  history: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    backgroundColor: 'white',
-    marginTop: 15,
-    marginLeft: 10,
-    marginRight: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  container: {
-    paddingTop: 20,
-    paddingBottom: 20,
-    paddingLeft: 10,
-    paddingRight: 10,
-    backgroundColor: 'white',
-    marginTop: 15,
-    marginLeft: 10,
-    marginRight: 10,
-    borderRadius: 3,
-  },
-  groupTitle: {
-    color: '#888888',
-    height: 40,
-    lineHeight: 40,
-    fontSize: 14,
-  },
-  workCard: {
-    display: 'flex',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-  },
-  workCardIcon: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: '#4c8df3',
-  },
-  workCardIconText: {
-    fontFamily: 'iconfont',
-    color: 'white',
-    fontSize: 18,
-  },
-  workCardTitleText: {
-    color: '#101010',
-    marginTop: 4,
-    fontSize: 14,
-  },
-  workCardItem: {
-    width: '25%',
-    display: 'flex',
-    alignItems: 'center',
-    marginTop: 25,
-  },
-});
+const styles = StyleSheet.create({});
