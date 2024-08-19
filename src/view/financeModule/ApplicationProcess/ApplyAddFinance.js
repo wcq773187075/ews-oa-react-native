@@ -277,7 +277,16 @@ export default function ApplyAddFinance({navigation, route}) {
       canSubmit = true;
       return;
     }
-
+    // 把amount单独拿出来
+    let amount = 0
+    
+    let consumptionDetailsInfo = dynamicComponentForm.consumptionDetailsInfo
+    if(consumptionDetailsInfo&&consumptionDetailsInfo.length){
+      consumptionDetailsInfo.forEach(item=>{
+        amount+=item.formData.amount
+      })
+    }
+    
     const req = {
       ...formState.form,
       processVars: {
@@ -285,10 +294,12 @@ export default function ApplyAddFinance({navigation, route}) {
         ...dynamicComponentForm, //动态组件数据
         ...processBusListenerMap,
         processFormId: processFormDefId,
+        amount:amount
       },
       defRecord: processDefRecord,
       urgencyDegree: dynamicComponentForm.urgencyDegree,
     };
+    
     console.log('请求参数', JSON.stringify(req));
     toast.loading('数据提交中');
     let res = await initiateProcess(req);
