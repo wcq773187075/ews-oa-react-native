@@ -46,7 +46,10 @@ export default LeaveApplication = forwardRef((props, ref) => {
     const end = parseISO(formValue.endDate);
     // 使用 differenceInDays 计算相差天数
     const daysDifference = differenceInDays(end, start) + 1;
-    // 2、根据是否按城市等级划分，取出操作数相关数据
+    // 2、根据是否按城市等级划分，取出操作数相关数据(有的没有规则，直接不校验)
+    if(!computeAmountRule.divideCityLevel){
+      return true
+    }
     let operandInfo =
       computeAmountRule.divideCityLevel == true
         ? computeAmountRule.userGroupList[0].userGroupCityLevels[0]
@@ -194,6 +197,8 @@ export default LeaveApplication = forwardRef((props, ref) => {
     const res = await getAmountComputeRules(costCode, cityId);
     if (res.data.success) {
       setComputeAmountRule(res.data.data[0]);
+      console.log('城市规则',JSON.stringify(res.data.data[0]));
+      
       setIscomputeAmount(true)
     } else {
       setIscomputeAmount(false)
