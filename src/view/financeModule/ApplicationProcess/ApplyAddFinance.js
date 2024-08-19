@@ -286,6 +286,11 @@ export default function ApplyAddFinance({navigation, route}) {
         amount+=item.formData.amount
       })
     }
+
+    // 借款申请的amont不是从consumptionDetailsInfo里拿
+    if(dynamicComponentForm.amount){
+      amount = dynamicComponentForm.amount
+    }
     
     const req = {
       ...formState.form,
