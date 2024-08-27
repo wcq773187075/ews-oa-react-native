@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import {useState, useEffect} from 'react';
 import {PieChart} from 'react-native-svg-charts';
+import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
+import SearchInput from '../component/SearchInput';
 
 const RingChart = ({normal, abnormal, type}) => {
   const [data, setData] = useState([
@@ -59,7 +61,13 @@ const RingChart = ({normal, abnormal, type}) => {
   }, [normal, abnormal]);
   return (
     <View
-      style={{position: 'relative', height: 240, backgroundColor: 'skyblue'}}>
+      style={{
+        position: 'relative',
+        height: 200,
+        backgroundColor: 'white',
+        borderBottomWidth: 1,
+        borderBottomColor: '#eee',
+      }}>
       <View
         style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
         <PieChart
@@ -71,14 +79,67 @@ const RingChart = ({normal, abnormal, type}) => {
           <View
             style={{
               justifyContent: 'space-between',
-              backgroundColor: 'pink',
               height: 100,
             }}>
-            <Text>代还款</Text>
-            <Text>代还款</Text>
-            <Text>代还款</Text>
+            <View
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}>
+              <View
+                style={{
+                  width: 10,
+                  height: 10,
+                  backgroundColor: '#499697',
+                  borderRadius: 5,
+                }}></View>
+              <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
+                待还款{' '}
+              </Text>
+              <Text>9 </Text>
+            </View>
+            <View
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}>
+              <View
+                style={{
+                  width: 10,
+                  height: 10,
+                  backgroundColor: '#85c5e8',
+                  borderRadius: 5,
+                }}></View>
+              <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
+                还款中{' '}
+              </Text>
+              <Text>9 </Text>
+            </View>
+            <View
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}>
+              <View
+                style={{
+                  width: 10,
+                  height: 10,
+                  backgroundColor: '#81d5ab',
+                  borderRadius: 5,
+                }}></View>
+              <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
+                已还款{' '}
+              </Text>
+              <Text>9 </Text>
+            </View>
           </View>
-          <Text style={{marginTop:20}}>借款总额</Text>
+          <View style={{marginTop: 20, display: 'flex', flexDirection: 'row'}}>
+            <Text style={{marginRight: 6, color: '#9ea0ad'}}>借款总额 </Text>
+            <Text>9 </Text>
+          </View>
         </View>
       </View>
 
@@ -87,8 +148,8 @@ const RingChart = ({normal, abnormal, type}) => {
           position: 'absolute',
           height: 200,
           width: 200,
-          top: 100,
-          left: 80,
+          top: 90,
+          left: 64,
         }}>
         <Text style={{fontSize: 13, color: '#007AF6'}}>借款总额309</Text>
       </View>
@@ -96,11 +157,111 @@ const RingChart = ({normal, abnormal, type}) => {
   );
 };
 
+const TopTab = createMaterialTopTabNavigator();
+// 未结清
+const Uncleared = ({route}) => {
+  const UnclearedItem = () => {
+    return (
+      <View
+        style={{
+          borderWidth: 1,
+          borderColor: '#eee',
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          marginBottom: 10,
+          marginHorizontal:10,
+          padding: 10,
+          borderRadius:4
+        }}>
+        <View style={{flex:1}}>
+        <View style={{display:'flex',flexDirection:'row',justifyContent:'space-between'}}>
+          <Text style={{color:'#222b34'}}>烧烤</Text>
+          <Text style={{color:'#222b34'}}>200</Text>
+        </View>
+
+          
+          <View style={{display:'flex',flexDirection:'row',justifyContent:'space-between'}}>
+          <Text style={{color:'#5b5f63'}}>2024年09月12日</Text>
+          <Text>待还款</Text>
+        </View>
+        </View>
+        <TouchableOpacity style={{height:36,width:60,backgroundColor:'#eeeeee',marginLeft:20,alignItems:'center',justifyContent:'center',borderRadius:4}}>
+          <Text>还款</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  return (
+    <ScrollView edges={['bottom']} style={{backgroundColor: 'white', minHeight: 600,flex: 1,}}>
+      <SearchInput
+        autoFocus={true}
+        onSubmitEditing={() => {
+          // getListByName()
+        }}
+        placeholder={'搜索标题或借款单号'}
+        // onChangeText={(name) => { setName(name) }}
+      />
+
+      <UnclearedItem />
+      <UnclearedItem />
+      <UnclearedItem />
+      <UnclearedItem />
+      <UnclearedItem />
+      <UnclearedItem />
+      <UnclearedItem />
+      <UnclearedItem />
+      <UnclearedItem />
+      <UnclearedItem />
+      <UnclearedItem />
+      {/* 占位 */}
+      <View style={{height:300}}></View>
+    </ScrollView>
+  );
+};
+// 已结清
+const Settled = ({route}) => {
+  return <Text>已结清</Text>;
+};
+// 顶部tab页
+function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
+  return (
+    <TopTab.Navigator
+      screenOptions={{
+        tabBarScrollEnabled: false,
+        tabBarActiveTintColor: '#007EFF',
+        tabBarInactiveTintColor: '#999',
+        lazyPreloadDistance: 0,
+        lazy: true,
+      }}>
+      {/* <TopTab.Screen name="未结清">
+        {() => (
+          <DailyStatistics
+            initialParams={{ route }}
+            toggleLoadingVisible={value => toggleLoadingVisible(value)}
+          />
+        )}
+      </TopTab.Screen> */}
+      <TopTab.Screen
+        name="未结清"
+        initialParams={{route}}
+        component={Uncleared}
+      />
+      <TopTab.Screen
+        name="已结清"
+        initialParams={{route}}
+        component={Settled}
+      />
+    </TopTab.Navigator>
+  );
+}
+
 export default function MyLoan({navigation, route}) {
   return (
-    <View style={{flex: 1}}>
-      <Text>我的借款</Text>
+    <View style={{flex: 1, backgroundColor: 'white'}}>
       <RingChart normal={20} abnormal={10} type="天"></RingChart>
+      <HomeMaterialTabs route={route}></HomeMaterialTabs>
     </View>
   );
 }
