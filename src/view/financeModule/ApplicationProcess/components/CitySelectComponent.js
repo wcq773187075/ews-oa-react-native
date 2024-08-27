@@ -29,9 +29,12 @@ const CitySelectComponent = ({
   const [consumptionTypeInfo, setConsumptionTypeInfo] = useState(null);
   const [cityLabel, setCityLabel] = useState('');
 useEffect(()=>{
-  if(consumptionTypeInfo){
-    let title = consumptionTypeInfo.parentPathName.join('/')
-    title = title +'/'+consumptionTypeInfo.title
+  if(consumptionTypeInfo ){
+    let title = consumptionTypeInfo.title
+    if(consumptionTypeInfo.parentPathName){
+      title = consumptionTypeInfo.parentPathName.join('/')
+      title = title +'/'+consumptionTypeInfo.title
+    }
     // 处理城市名称
     setCityLabel(title)
   }
