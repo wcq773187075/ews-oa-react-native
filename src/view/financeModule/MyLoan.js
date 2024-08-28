@@ -11,6 +11,7 @@ import {useState, useEffect} from 'react';
 import {PieChart} from 'react-native-svg-charts';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import SearchInput from '../component/SearchInput';
+import { useNavigation } from '@react-navigation/native';
 
 const RingChart = ({normal, abnormal, type}) => {
   const [data, setData] = useState([
@@ -160,41 +161,70 @@ const RingChart = ({normal, abnormal, type}) => {
 const TopTab = createMaterialTopTabNavigator();
 // 未结清
 const Uncleared = ({route}) => {
+  const navigation = useNavigation();
+  const handleNavToDetail = ()=>{
+    navigation.navigate('MyLoanDetail', {
+    });
+  }
+
   const UnclearedItem = () => {
     return (
-      <View
+      <TouchableOpacity
+        onPress={()=>{handleNavToDetail()}}
         style={{
           borderWidth: 1,
           borderColor: '#eee',
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'space-between',
+          alignItems:'center',
           marginBottom: 10,
-          marginHorizontal:10,
+          marginHorizontal: 10,
           padding: 10,
-          borderRadius:4
+          borderRadius: 4,
         }}>
-        <View style={{flex:1}}>
-        <View style={{display:'flex',flexDirection:'row',justifyContent:'space-between'}}>
-          <Text style={{color:'#222b34'}}>烧烤</Text>
-          <Text style={{color:'#222b34'}}>200</Text>
-        </View>
+        <View style={{flex: 1}}>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
+            <Text style={{color: '#222b34'}}>烧烤</Text>
+            <Text style={{color: '#222b34', fontWeight: 600}}>200</Text>
+          </View>
 
-          
-          <View style={{display:'flex',flexDirection:'row',justifyContent:'space-between'}}>
-          <Text style={{color:'#5b5f63'}}>2024年09月12日</Text>
-          <Text>待还款</Text>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginTop: 6,
+            }}>
+            <Text style={{color: '#5b5f63'}}>2024年09月12日</Text>
+            <Text>待还款</Text>
+          </View>
         </View>
-        </View>
-        <TouchableOpacity style={{height:36,width:60,backgroundColor:'#eeeeee',marginLeft:20,alignItems:'center',justifyContent:'center',borderRadius:4}}>
-          <Text>还款</Text>
+        <TouchableOpacity
+          style={{
+            height: 36,
+            width: 60,
+            backgroundColor: '#eeeeee',
+            marginLeft: 20,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 4,
+          }}>
+          <Text style={{color: '#2a2c37'}}>还款</Text>
         </TouchableOpacity>
-      </View>
+      </TouchableOpacity>
     );
   };
 
   return (
-    <ScrollView edges={['bottom']} style={{backgroundColor: 'white', minHeight: 600,flex: 1,}}>
+    <ScrollView
+      edges={['bottom']}
+      style={{backgroundColor: 'white', minHeight: 600, flex: 1}}>
       <SearchInput
         autoFocus={true}
         onSubmitEditing={() => {
@@ -216,7 +246,7 @@ const Uncleared = ({route}) => {
       <UnclearedItem />
       <UnclearedItem />
       {/* 占位 */}
-      <View style={{height:300}}></View>
+      <View style={{height: 300}}></View>
     </ScrollView>
   );
 };
