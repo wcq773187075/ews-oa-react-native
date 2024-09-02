@@ -252,7 +252,79 @@ const Uncleared = ({route}) => {
 };
 // 已结清
 const Settled = ({route}) => {
-  return <Text>已结清</Text>;
+  const navigation = useNavigation();
+  const handleNavToDetail = ()=>{
+    navigation.navigate('MyLoanDetail', {
+    });
+  }
+
+  const SettledItem = () => {
+    return (
+      <TouchableOpacity
+        onPress={()=>{handleNavToDetail()}}
+        style={{
+          borderWidth: 1,
+          borderColor: '#eee',
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems:'center',
+          marginBottom: 10,
+          marginHorizontal: 10,
+          padding: 10,
+          borderRadius: 4,
+        }}>
+        <View style={{flex: 1}}>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
+            <Text style={{color: '#222b34'}}>烧烤</Text>
+            <Text style={{color: '#222b34', fontWeight: 600}}>200</Text>
+          </View>
+
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginTop: 6,
+            }}>
+            <Text style={{color: '#5b5f63'}}>2024年09月12日</Text>
+            <Text></Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
+  return (
+    <ScrollView
+      edges={['bottom']}
+      style={{backgroundColor: 'white', minHeight: 600, flex: 1}}>
+      <SearchInput
+        autoFocus={true}
+        onSubmitEditing={() => {
+          // getListByName()
+        }}
+        placeholder={'搜索标题或借款单号'}
+        // onChangeText={(name) => { setName(name) }}
+      />
+
+      <SettledItem />
+      <SettledItem />
+      <SettledItem />
+      <SettledItem />
+      <SettledItem />
+      <SettledItem />
+      <SettledItem />
+      <SettledItem />
+      {/* 占位 */}
+      <View style={{height: 300}}></View>
+    </ScrollView>
+  );
 };
 // 顶部tab页
 function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
