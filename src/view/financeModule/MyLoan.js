@@ -226,7 +226,6 @@ const Uncleared = ({route}) => {
       edges={['bottom']}
       style={{backgroundColor: 'white', minHeight: 600, flex: 1}}>
       <SearchInput
-        autoFocus={true}
         onSubmitEditing={() => {
           // getListByName()
         }}
@@ -305,7 +304,6 @@ const Settled = ({route}) => {
       edges={['bottom']}
       style={{backgroundColor: 'white', minHeight: 600, flex: 1}}>
       <SearchInput
-        autoFocus={true}
         onSubmitEditing={() => {
           // getListByName()
         }}
