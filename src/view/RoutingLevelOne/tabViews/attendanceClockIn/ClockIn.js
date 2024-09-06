@@ -591,7 +591,7 @@ export default function ClockIn({ navigation }) {
     const res = await ToClock(params);
     toast.hide()
     if (res.data.success) {
-      Toast.info('打卡成功');
+      Toast.info(res.data.msg);
       getAttendanceInfo();
     } else {
       Toast.error(res.data.msg);

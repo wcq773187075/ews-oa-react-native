@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   Alert,
+  AlertButton,
+  Dimensions,
+  ImageBackground,
   Platform,
   StatusBar,
   StyleSheet,
@@ -80,7 +83,7 @@ import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectP
 import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonSearch';
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
-import { Text } from 'react-native-animatable';
+import { Image, Text } from 'react-native-animatable';
 // 选择科室部门通用
 import SelectDepartmentCommonSearch from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommonSearch"
 import SelectDepartmentCommon from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommon"
@@ -263,6 +266,7 @@ function App() {
     const tokenValue=await Storage.get('EWS_Token_RN');
       let isLoggedIn = tokenValue ? true : false;
       const userInfo= await Storage.get('userInfo');
+      console.log("xxxxxxxxxxxxxxxxx",userInfo)
         if (userInfo) {
           // setIsLoggedIn(isLoggedIn);
           // setIsLoading(false);
@@ -701,7 +705,8 @@ function App() {
     var versionInfo = await apiGet(Api.appVersion)
     console.log("versionInfo",versionInfo.data)
     if (versionInfo.data.success&&versionInfo.data.data&& DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
-      Alert.alert('版本更新', versionInfo.data.data.description, [
+
+      let configs:AlertButton[]=[
         {
           text: '确定',
           onPress: () => {
@@ -737,16 +742,33 @@ function App() {
               console.log('err', err);
             })
           },
+        
           style: 'default',
         },
-      ])
+      ]
+      if(!versionInfo.data.data.isForce){
+        configs.push({
+          text:"取消",
+          onPress:()=>{},
+          style: 'cancel',
+        })
+        }
+
+      Alert.alert('版本更新', versionInfo.data.data.description,configs)
     }
   }
 
   if (status.isLoading) {
     return (
-      <View>
-        <Text>Loading...</Text>
+      <View style={{}}>
+      
+        <ImageBackground style={{width:Dimensions.get("window").width,height:Dimensions.get("window").height}}
+        source={{uri:'https://'+BASE_URL+'/back.png'}} >
+          <View style={{justifyContent:"center",alignItems:'center',marginTop:140}}>
+          <Text style={{fontSize:20,color:"#086fb6"}}>加载中,请稍后。。。</Text>
+          </View>
+         
+        </ImageBackground>
       </View>
     );
   }

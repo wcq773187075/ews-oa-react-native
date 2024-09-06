@@ -101,12 +101,13 @@ export default function Home({navigation, route}) {
         //通知回调
         const notificationListener = result => {
 
-            let resultData = JSON.stringify(result);
-            switch (resultData.notificationEventType) {
+
+            switch (result.notificationEventType) {
                 //打开通知
                 case 'notificationOpened':
                     //  JPush.setBadge(parseInt(resultData.badge)-1);
                     // navigation.navigate("News");
+                    // console.log("zzzzzz",result.notificationEventType)
                     navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
                     break;
                 //通知到达
@@ -122,6 +123,7 @@ export default function Home({navigation, route}) {
         //本地通知回调
         const localNotificationListener = result => {
             console.log("localNotificationListener:" + JSON.stringify(result))
+            console.log("sdfsdf")
             navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
         };
         JPush.addLocalNotificationListener(localNotificationListener);

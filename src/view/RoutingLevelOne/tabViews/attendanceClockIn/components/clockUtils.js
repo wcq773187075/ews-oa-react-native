@@ -117,6 +117,7 @@ const fetchClock = async (lonLat,clockInfo,address,mocked) => {
       const res = await ToClock(params);
       if (res.data.success) {
         isClockSuccess = true
+        Toast.info(res.data.msg)
       } else {
         isClockSuccess = false
       }
@@ -189,7 +190,7 @@ const toHandleClock = async (clockInfo) => {
   const location = await getPosition();
   // 如果拿不到位置则不能打卡
   if (!location.longitude || !location.latitude) {
-    Toast.error('获取位置失败，无法打卡');
+    // Toast.error('获取位置失败，无法打卡');
     return false;
   }
   const inRange= await computedCanClock(clockInfo,location);
@@ -256,7 +257,8 @@ const getPosition = async () => {
            getPosition();
           }
           if(error.code==2){
-            Alert.alert("提示" ,"定位失败，请打开系统定位")
+            // Alert.alert("提示" ,"定位失败，请打开系统定位")
+            // Toast.error("请打开系统定位",)
            }
         resolve();
       };
@@ -382,8 +384,8 @@ export const autoClock = async (fn) => {
   isClockSuccess =await toHandleClock(clockInfo);
 
   if(isClockSuccess == true){
-    let title="自动打卡成功"
-    // fn(title,title)
-    Toast.info(title);
+    // let title="自动打卡成功"
+    // // fn(title,title)
+    // Toast.info(title);
   }
 };
