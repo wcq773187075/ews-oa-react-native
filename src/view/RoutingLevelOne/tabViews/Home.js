@@ -84,6 +84,7 @@ export default function Home({navigation, route}) {
         JPush.getRegistrationID((regId) => {
             console.log('regId', regId)
             if (regId.registerID) {
+                noreadSize();
                 apiGet(Api.message.bind + regId.registerID).then(reg => {
                     // console.log(reg)
                 });
@@ -97,6 +98,21 @@ export default function Home({navigation, route}) {
 
             console.log("connectListener:" + JSON.stringify(result))
         };
+
+        const noreadSize= async()=>{
+            // setNoRead(3);
+            let readNum=0;
+              const res= await apiGet(Api.message.unreadCount);
+              console.log("首页的未读消息", res.data.data)
+              if (res.data.success && res.data.data != undefined) {
+                  // setNoRead(res.data.data);
+        
+                  readNum = parseInt(res.data.data)
+                  JPush.setBadge({appBadge: readNum, badge: readNum});
+                  setStatus({...status,isLoading:isLoading,isLoggedIn:isLoggedIn,readNum:readNum});
+              }
+        }
+
         JPush.addConnectEventListener(connectListener);
         //通知回调
         const notificationListener = result => {
@@ -112,6 +128,7 @@ export default function Home({navigation, route}) {
                     break;
                 //通知到达
                 case 'notificationArrived':
+                    noreadSize();
                     break;
                 default:
                     break;
@@ -124,7 +141,13 @@ export default function Home({navigation, route}) {
         const localNotificationListener = result => {
             console.log("localNotificationListener:" + JSON.stringify(result))
             console.log("sdfsdf")
-            navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
+            if(result.notificationEventType=='notificationArrived'){
+                noreadSize();
+            }
+            if(result.notificationEventType=='notificationOpened'){
+                navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
+            }
+           
         };
         JPush.addLocalNotificationListener(localNotificationListener);
         //自定义消息回调
@@ -154,8 +177,8 @@ export default function Home({navigation, route}) {
         if (Platform.OS === 'android') {
             try {
                 await notifee.createChannel({
-                    id: 'default',
-                    name: '卓智软件',
+                    id: 'dev',
+                    name: '卓智消息',
                     importance: AndroidImportance.HIGH,
                     vibration: true,
                 });
@@ -177,7 +200,7 @@ export default function Home({navigation, route}) {
             title: title.replace(/<[^>]*>/g, ''),
             body: content.replace(/<[^>]*>/g, ''),
             android: {
-                channelId: 'default',
+                channelId: 'dev',
                 pressAction: {
                     id: 'default Press Action',
                     launchActivity: 'default', // 或者指定启动的Activity名称
