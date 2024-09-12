@@ -2,7 +2,6 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
-
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
@@ -86,11 +85,11 @@ android {
                 JPUSH_PKGNAME : applicationId,
                 JPUSH_APPKEY: "7fe1e903983073f4a4c46c98",         //在此替换你的APPKey
                 JPUSH_CHANNEL: "dev",      //在此替换你的channel
-                XIAOMI_APPID : "2882303761520323678",
-                XIAOMI_APPKEY : "5412032324678",
-                OPPO_APPKEY : "4ae37dd73f11405c8e6c625d8b9cc5a5",
-                OPPO_APPID : "31770617",
-                OPPO_APPSECRET : "354aa2c0d93740f6919a5713e0505f96",
+                XIAOMI_APPID : "MI-2882303761520323678",
+                XIAOMI_APPKEY : "MI-5412032324678",
+                OPPO_APPKEY : "OP-4ae37dd73f11405c8e6c625d8b9cc5a5",
+                OPPO_APPID : "OP-31770617",
+                OPPO_APPSECRET : "OP-354aa2c0d93740f6919a5713e0505f96",
                 VIVO_APPKEY : "795423ba79afb9c3b7fdac28d60ca699",
                 VIVO_APPID : "105765421",
                 HONOR_APPID : "104449697"
@@ -124,6 +123,7 @@ repositories {
         maven { url = uri("https://maven.aliyun.com/repository/jcenter/") }
         maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
         maven { url = uri("https://maven.aliyun.com/repository/public") }
+    maven {url 'https://developer.huawei.com/repo/'}
 //        maven { url= uri('https://maven.jpushoa.com/nexus/conte/groups/public') }
 //        maven{ url= uri('https://maven.aliyun.com/nexus/content/repositories/jcenter')}
     flatDir {
@@ -146,7 +146,7 @@ dependencies {
     // 接入 OPPO 厂商
     implementation 'cn.jiguang.sdk.plugin:oppo:5.0.0'
     // JPush Android SDK v4.6.0 开始，需要单独引入 oppo 厂商 aar ，请下载官网 SDK 包并把 jpush-android-xxx-release/third-push/oppo/libs 下的 aar 文件单独拷贝一份到应用 module/libs 下
-    implementation(name: 'com.heytap.msp_3.4.0', ext: 'aar')
+    implementation(name: 'com.heytap.msp-push-3.1.0', ext: 'aar')
 
     //以下为 OPPO 3.1.0 aar需要依赖
     implementation 'com.google.code.gson:gson:2.6.2'
@@ -156,6 +156,9 @@ dependencies {
     implementation 'cn.jiguang.sdk.plugin:honor:5.0.0'
     //需要单独引入荣耀厂商 aar ，请下载官网 SDK 包并把 jpush-android-xxx-release/third-push/honor/libs 下的 aar 文件单独拷贝一份到应用 module/libs 下
     implementation(name: 'HiPushSDK-7.0.61.302', ext: 'aar')
+    implementation 'com.huawei.hms:push:6.1.0.300'
+    //引入极光-华为插件，如果采用此配置，无需拷贝jpush-android-plugin-huawei-v4.x.x.jar文件，也无需配置cn.jpush.android.service.PluginHuaweiPlatformsService组件
+    implementation 'cn.jiguang.sdk.plugin:huawei:5.0.0'
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
@@ -165,3 +168,5 @@ dependencies {
 }
 
 apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)
+//apply plugin: 'com.huawei.agconnect'
+
