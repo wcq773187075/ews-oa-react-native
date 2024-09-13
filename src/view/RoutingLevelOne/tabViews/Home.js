@@ -19,11 +19,11 @@ import notifee, {
 import { apiGet } from '../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns'
-import AppContext from '../../component/AppContext';
+import { useDispatch } from 'react-redux';
 let connection = null;
 let connectStatus = false;
 export default function Home({ navigation, route }) {
-
+  const dispatch =useDispatch();
   useEffect(() => {
     getPhoneVsUser();
     initJpush();
@@ -60,6 +60,7 @@ export default function Home({ navigation, route }) {
           readNum = parseInt(res.data.data)
           JPush.setBadge({appBadge: readNum, badge: readNum});
           // setStatus({...status,readNum:readNum});
+        dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: readNum });
       }
 }
   const initJpush = () => {
@@ -70,7 +71,7 @@ export default function Home({ navigation, route }) {
     JPush.getRegistrationID((regId) => {
       console.log('regId', regId)
       if(regId.registerID){
-        //  noreadSize()
+          noreadSize()
         apiGet(Api.message.bind+regId.registerID).then(reg=>{
           // console.log(reg)
           // noreadSize();
@@ -117,7 +118,7 @@ export default function Home({ navigation, route }) {
       if(result.notificationEventType=='notificationOpened'){
           navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
       }
-     
+
   };
     JPush.addLocalNotificationListener(localNotificationListener);
     //自定义消息回调
@@ -137,12 +138,6 @@ export default function Home({ navigation, route }) {
     JPush.addMobileNumberListener(mobileNumberListener);
   }
 
-
-
-
-
-
-  const {status,setStatus} = useContext(AppContext)
   // const appState = useRef(AppState.currentState);
   const [userInfo, setUserInfo] = useState({})
 
@@ -151,7 +146,7 @@ export default function Home({ navigation, route }) {
     if (Platform.OS === 'android') {
       try {
         await notifee.createChannel({
-          id: 'default',
+          id: 'dev',
           name: '胜利第一初级中学',
           importance: AndroidImportance.HIGH,
           vibration: true,
@@ -169,7 +164,7 @@ export default function Home({ navigation, route }) {
       title: title.replace(/<[^>]*>/g, ''),
       body: content.replace(/<[^>]*>/g, ''),
       android: {
-        channelId: 'default',
+        channelId: 'dev',
         pressAction: {
           id: 'default Press Action',
           launchActivity: 'default', // 或者指定启动的Activity名称
@@ -446,7 +441,7 @@ export default function Home({ navigation, route }) {
   return (
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
-        
+
         <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
 
         <Image

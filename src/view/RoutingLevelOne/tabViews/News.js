@@ -9,17 +9,16 @@ import { format } from 'date-fns';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-html';
 import MyListView from '../../component/MyListView';
-import AppContext from '../../component/AppContext';
+import { useDispatch } from 'react-redux';
 import JPush from 'jpush-react-native';
 export default function News({ navigation, route }) {
-
+  const dispatch = useDispatch();
   const [param, setParam] = useState({
     page: 1,
     size: 2,
     query: []
   })
 
-  const { status,setStatus } = useContext(AppContext);
 
   const onItemPress = (item) => {
 
@@ -33,9 +32,9 @@ export default function News({ navigation, route }) {
           apiGet(Api.message.unreadCount).then(res => {
             console.log("剩余未读消息：",res.data.data)
             if (res.data.success&&res.data.data!=undefined) {
-              
+
               let num=parseInt(res.data.data)
-              setStatus({...status,readNum:num});
+              dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: num });
               JPush.setBadge({appBadge:num,badge:num});
             }
           });
@@ -69,7 +68,7 @@ export default function News({ navigation, route }) {
         }else{
           Toast.error("该类型不支持查看");
         }
-        
+
       }
     }else{
       if(item.mobileRouterPath){
@@ -77,7 +76,7 @@ export default function News({ navigation, route }) {
       }else{
         Toast.error("该类型不支持查看");
       }
-      
+
     }
 
 

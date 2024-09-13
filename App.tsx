@@ -216,7 +216,8 @@ import Register from './src/view/RoutingLevelOne/stackViews/Register';
 
 
 import ClockInRule from './src/view/RoutingLevelOne/tabViews/attendanceClockIn/ClockInRule';
-
+import { Provider, useSelector } from 'react-redux';
+import RequxStore from './src/view/component/ReduxStore';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -293,9 +294,8 @@ function App() {
 
   // 一级路由配置tabs页面
   function RoutingLevelOneTabs() {
-
+  const messageCount = useSelector((state:any)=> state.customEventData);
     return (
-      <AppContext.Provider value={{ status, setStatus }}>
         <Tab.Navigator
           initialRouteName="Home"
           backBehavior='initialRoute'
@@ -322,15 +322,15 @@ function App() {
             options={({ navigation }) => ({
               title: '消息',
               tabBarIcon: ({ focused }) => (
-                <View style={status.readNum > 0 ? { flex: 1 } : {}}>
+                <View style={messageCount > 0 ? { flex: 1 } : {}}>
                   <View
-                    style={status.readNum > 0 ? {
+                    style={messageCount > 0 ? {
                       justifyContent: 'center',
                       alignItems: 'center',
                       position: 'absolute',
                     } : {}}>
                     <Text
-                      style={status.readNum > 0 ? {
+                      style={messageCount > 0 ? {
                         fontFamily: 'iconfont',
                         fontSize: 23,
                         color: focused ? '#007EFF' : '#ccc',
@@ -345,7 +345,7 @@ function App() {
                       {'\ue6b4'}
                     </Text>
                   </View>
-                  {status.readNum > 0 && <Badge
+                  {messageCount > 0 && <Badge
                     size={17}
                     style={{
                       zIndex: 4,
@@ -353,7 +353,7 @@ function App() {
                       top: 3,
                       right: -8,
                     }}>
-                    {status.readNum < 100 ? status.readNum : '...'}
+                    {messageCount< 100 ? messageCount : '...'}
                   </Badge>}
                 </View>
               ),
@@ -458,7 +458,6 @@ function App() {
             }}
           />
         </Tab.Navigator>
-      </AppContext.Provider>
     );
   }
 
@@ -1154,6 +1153,7 @@ function App() {
         />
       )}
 
+<Provider store={RequxStore}>
       <NavigationContainer>
         {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
 
@@ -2103,6 +2103,7 @@ function App() {
           />
         </Stack.Navigator>
       </NavigationContainer>
+      </Provider>
     </SafeAreaView>
 
   );
