@@ -5,7 +5,7 @@ import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
-import { apiPost } from '../../../request/http';
+import { apiPost, BASE_URL } from '../../../request/http';
 import { autoClock } from './attendanceClockIn/components/clockUtils';
 import DeviceInfo from 'react-native-device-info';
 
@@ -27,16 +27,7 @@ export default function Home({ navigation, route }) {
   useEffect(() => {
     getPhoneVsUser();
     initJpush();
-    apiGet(Api.message.unreadCount).then((res) => {
-
-      console.log("首页的未读消息", res.data.data)
-      if (res.data.success&&res.data.data!=undefined) {
-        setNoRead(res.data.data);
-        let num=parseInt(res.data.data)
-        JPush.setBadge({appBadge:num,badge:num});
-      }
-
-    });
+    return ()=>{}
   }, []);
   const getPhoneVsUser = async () => {
     const userRes = await apiGet(Api.my.myUserInfo, {})
@@ -61,6 +52,16 @@ export default function Home({ navigation, route }) {
       }
     }
   }
+  const noreadSize= async()=>{
+    let readNum=0;
+      const res= await apiGet(Api.message.unreadCount);
+      console.log("首页的未读消息", res.data.data)
+      if (res.data.success && res.data.data != undefined) {
+          readNum = parseInt(res.data.data)
+          JPush.setBadge({appBadge: readNum, badge: readNum});
+          // setStatus({...status,readNum:readNum});
+      }
+}
   const initJpush = () => {
     console.log("init", 1)
     JPush.init({"appKey":"1b30e727e223a9375f76373c","channel":"dev","production":true});
@@ -69,8 +70,10 @@ export default function Home({ navigation, route }) {
     JPush.getRegistrationID((regId) => {
       console.log('regId', regId)
       if(regId.registerID){
+        //  noreadSize()
         apiGet(Api.message.bind+regId.registerID).then(reg=>{
           // console.log(reg)
+          // noreadSize();
         });
       }
 
@@ -96,6 +99,7 @@ export default function Home({ navigation, route }) {
           break;
         //通知到达
         case 'notificationArrived':
+          noreadSize();
           break;
         default:
           break;
@@ -107,7 +111,14 @@ export default function Home({ navigation, route }) {
     //本地通知回调
     const localNotificationListener = result => {
       console.log("localNotificationListener:" + JSON.stringify(result))
-    };
+      if(result.notificationEventType=='notificationArrived'){
+          noreadSize();
+      }
+      if(result.notificationEventType=='notificationOpened'){
+          navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
+      }
+     
+  };
     JPush.addLocalNotificationListener(localNotificationListener);
     //自定义消息回调
     // this.customMessageListener = result => {
@@ -131,7 +142,7 @@ export default function Home({ navigation, route }) {
 
 
 
-  const { setNoRead } = useContext(AppContext)
+  const {status,setStatus} = useContext(AppContext)
   // const appState = useRef(AppState.currentState);
   const [userInfo, setUserInfo] = useState({})
 
@@ -253,8 +264,8 @@ export default function Home({ navigation, route }) {
     if (connectStatus) {
       return;
     }
-    // connection = new WebSocket('wss://www.dyslyz.cn/message/mobile/' + userInfo.id)
-    connection = new WebSocket('wss://oaapidev.ewsoftware.cn/message/mobile/' + userInfo.id)
+    connection = new WebSocket(`wss://${BASE_URL.replace('https://','')}/message/mobile/` + userInfo.id)
+    // connection = new WebSocket('wss://oaapidev.ewsoftware.cn/message/mobile/' + userInfo.id)
     connection.onopen = (event) => {
       // console.log(event)
       // setConnectStatus(true)
@@ -267,13 +278,6 @@ export default function Home({ navigation, route }) {
       let data = JSON.parse(event.data)
       if (data.type == 'Message') {
         displayLocalNotification(data.title, data.content, { path: data.routerPath });
-        apiGet(Api.message.unreadCount + "?data=" + new Date().getTime()).then(res => {
-
-          console.log("sdfrsdf", res.data.data)
-          if (res.data.success) {
-            setNoRead(res.data.data);
-          }
-        });
       }
 
       // that.list.push(JSON.parse(event.data));

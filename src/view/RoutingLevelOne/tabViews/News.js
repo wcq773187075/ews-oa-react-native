@@ -19,13 +19,12 @@ export default function News({ navigation, route }) {
     query: []
   })
 
-  const { setNoRead } = useContext(AppContext);
+  const { status,setStatus } = useContext(AppContext);
 
   const onItemPress = (item) => {
 
     console.log('item', item)
 
-    //setNoRead((old)=>{return old+1;})
 
      if (!item.readStatus) {
       apiGet(Api.message.readOne + item.id).then(res => {
@@ -34,8 +33,9 @@ export default function News({ navigation, route }) {
           apiGet(Api.message.unreadCount).then(res => {
             console.log("剩余未读消息：",res.data.data)
             if (res.data.success&&res.data.data!=undefined) {
-              setNoRead(res.data.data);
+              
               let num=parseInt(res.data.data)
+              setStatus({...status,readNum:num});
               JPush.setBadge({appBadge:num,badge:num});
             }
           });
