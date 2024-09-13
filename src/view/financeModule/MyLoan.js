@@ -12,54 +12,36 @@ import {PieChart} from 'react-native-svg-charts';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import SearchInput from '../component/SearchInput';
 import { useNavigation } from '@react-navigation/native';
+import { getMyRepayCount } from '../../request/api/financeModule/componentApi';
 
-const RingChart = ({normal, abnormal, type}) => {
-  const [data, setData] = useState([
-    {
-      key: 2,
-      value: normal,
-      svg: {fill: '#007af6'},
-      arc: {cornerRadius: 5},
-    },
-    {
-      key: 1,
-      value: abnormal,
-      svg: {fill: '#ff6d6d'},
-      arc: {cornerRadius: 5},
-    },
-  ]);
+const RingChart = ({unrepay, repaying, repaid}) => {
+  const [data, setData] = useState([]);
 
   useEffect(() => {
-    let normalCount = normal;
-    let abnormalCount = abnormal;
-    if (!normal && !abnormal) {
-      normalCount = 1;
-      abnormalCount = 1;
-    }
     setData([
       {
         key: 3,
-        value: normalCount,
+        value: unrepay,
         svg: {fill: '#4a9799'},
         arc: {cornerRadius: 5},
         title: '待还款',
       },
       {
         key: 2,
-        value: normalCount,
+        value: repaying,
         svg: {fill: '#81c5e5'},
         arc: {cornerRadius: 5},
         title: '还款中',
       },
       {
         key: 1,
-        value: abnormalCount,
+        value: repaid,
         svg: {fill: '#7bd4a6'},
         arc: {cornerRadius: 5},
         title: '已还款',
       },
     ]);
-  }, [normal, abnormal]);
+  }, [unrepay, repaying,repaid]);
   return (
     <View
       style={{
@@ -96,9 +78,9 @@ const RingChart = ({normal, abnormal, type}) => {
                   borderRadius: 5,
                 }}></View>
               <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
-                待还款{' '}
+                待还款{''}
               </Text>
-              <Text>9 </Text>
+              <Text>{unrepay}</Text>
             </View>
             <View
               style={{
@@ -114,9 +96,9 @@ const RingChart = ({normal, abnormal, type}) => {
                   borderRadius: 5,
                 }}></View>
               <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
-                还款中{' '}
+                还款中{''}
               </Text>
-              <Text>9 </Text>
+              <Text>{repaying} </Text>
             </View>
             <View
               style={{
@@ -132,14 +114,14 @@ const RingChart = ({normal, abnormal, type}) => {
                   borderRadius: 5,
                 }}></View>
               <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
-                已还款{' '}
+                已还款{''}
               </Text>
-              <Text>9 </Text>
+              <Text>{repaid} </Text>
             </View>
           </View>
           <View style={{marginTop: 20, display: 'flex', flexDirection: 'row'}}>
             <Text style={{marginRight: 6, color: '#9ea0ad'}}>借款总额 </Text>
-            <Text>9 </Text>
+            <Text>{Number(unrepay)+Number(repaying)+Number(repaid)}</Text>
           </View>
         </View>
       </View>
@@ -152,7 +134,7 @@ const RingChart = ({normal, abnormal, type}) => {
           top: 90,
           left: 64,
         }}>
-        <Text style={{fontSize: 13, color: '#007AF6'}}>借款总额309</Text>
+        <Text style={{fontSize: 13, color: '#007AF6'}}>借款总额{Number(unrepay)+Number(repaying)+Number(repaid)}</Text>
       </View>
     </View>
   );
@@ -358,9 +340,37 @@ function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
 }
 
 export default function MyLoan({navigation, route}) {
+
+  const [staticData,setStaticData] = useState({
+    unrepay:0,//待还款
+    repaidList:[],//待还款列表
+    repaying:0,//还款中
+    repayingList:[],//还款中列表
+    repaid:0,//已还款
+    repaidList:[],//还款中列表
+  })
+
+  const getStatic = async()=>{
+    const res = await getMyRepayCount()
+    if(res.data.success){
+      console.log(JSON.stringify(res.data.data));
+      setStaticData(res.data.data)
+      
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
+
+  const init = ()=>{
+    getStatic()
+  }
+
+  useEffect(()=>{
+    init()
+  },[])
   return (
     <View style={{flex: 1, backgroundColor: 'white'}}>
-      <RingChart normal={20} abnormal={10} type="天"></RingChart>
+      <RingChart unrepay={staticData.unrepay} repaying={staticData.repaying} repaid={staticData.repaid}></RingChart>
       <HomeMaterialTabs route={route}></HomeMaterialTabs>
     </View>
   );

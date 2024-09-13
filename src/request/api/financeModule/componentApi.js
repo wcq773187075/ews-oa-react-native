@@ -9,6 +9,7 @@ const Api =  {
     DeletePersonalCostNotice :'oa/personal/cost_record/delete',
     UpdatePersonalCostNotice :'oa/personal/cost_record/update',
     UpdatePersonalCostNotices :'oa/personal/cost_record/batch_update',
+    RepayCount :'oa/loan/application/repay/count',//还款统计
 }
 
 // 随手记删除
@@ -59,6 +60,11 @@ export function getAmountComputeRules(costCode, cityId, INITIATOR) {
     }else{
         return apiGet(Api.AmountComputeRule+`costCode=${costCode}&cityId=${cityId}`)
     }
+}
+
+// 我的还款统计
+export function getMyRepayCount() {
+    return apiGet(Api.RepayCount)
 }
 
 

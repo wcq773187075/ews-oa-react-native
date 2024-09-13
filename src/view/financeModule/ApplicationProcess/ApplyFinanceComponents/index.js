@@ -17,6 +17,11 @@ const LoanApplicationComponent = lazy(() =>
   import('./LoanApplicationComponent'),
 );
 
+// 还款申请
+const RepayApplicationComponent = lazy(() =>
+  import('./RepayApplicationComponent'),
+);
+
 
 // 引入动态表单end
 
@@ -58,6 +63,9 @@ export default DynamicFinanceComponentLoader = forwardRef((props, ref) => {
       return <DailyReimburseComponent route={props.route} ref={ComponentRef}/>;
     case 'LoanApplicationComponent'://个人借款
       return <LoanApplicationComponent route={props.route} ref={ComponentRef}/>;
+    case 'RepayApplicationComponent'://还款申请
+      return <RepayApplicationComponent route={props.route} ref={ComponentRef}/>;
+    
     default:
       return null;
   }

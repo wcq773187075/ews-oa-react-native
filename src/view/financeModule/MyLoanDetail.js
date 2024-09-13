@@ -196,8 +196,6 @@ export default function MyLoanDetail({navigation, route}) {
         </Text>
         <View style={{paddingLeft: 6}}>
           <DetailItem />
-          <DetailItem />
-          <DetailItem />
         </View>
       </View>
     );
