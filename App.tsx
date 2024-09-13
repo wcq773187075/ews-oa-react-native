@@ -10,10 +10,9 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import { NavigationContainer, useNavigation } from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import OaConfirm from './src/view/component/OaConfirm';
 // 路由引入start
 import Home from './src/view/RoutingLevelOne/tabViews/Home';
 import Login from './src/view/RoutingLevelOne/stackViews/Login';
@@ -186,8 +185,6 @@ import { apiGet, BASE_URL } from './src/request/http';
 import Api from './src/request/api/Api';
 import Toast from 'react-native-toast-hybrid';
 
-
-import AppContext from './src/view/component/AppContext';
 import FlowList from './src/view/component/FlowList/FlowList';
 
 import ScanScreen from './src/view/component/qrCode/ScanScreen';
@@ -207,6 +204,8 @@ import HourReport from './src/view/hourManage/HourReport';
 import HourMyProjectAdd from './src/view/hourManage/HourMyProjectAdd';
 import HourMyProject from './src/view/hourManage/HourMyProject';
 import HourNoticeList from './src/view/hourManage/HourNoticeList';
+import { Provider, useSelector } from 'react-redux';
+import RequxStore from './src/view/component/ReduxStore';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -228,7 +227,6 @@ function App() {
       console.log('User declined permissions');
     }
   };
-
   useEffect(() => {
     (async () => {
       await requestUserPermission();
@@ -240,7 +238,7 @@ function App() {
     if(isLoggedIn){
       const res= await apiGet(Api.message.unreadCount);
 
-      console.log("首页的未读消息", res.data.data)
+      console.log("首页的未读消息-app", res.data.data)
       if (res.data.success && res.data.data != undefined) {
           // setNoRead(res.data.data);
 
@@ -250,7 +248,29 @@ function App() {
       }
     }
     setStatus({...status,isLoading:isLoading,isLoggedIn:isLoggedIn,readNum:readNum});
+
 }
+
+  // 初始化
+  useEffect(() => {
+    // AppState.addEventListener('change', handleAppStateChange);
+    // return () => {
+    //   if (AppState.removeEventListener) {
+    //     AppState.removeEventListener('change', handleAppStateChange);
+    //   }
+    // };
+  }, []);
+  /**
+   * 返回应用时，刷新页面
+   */
+  const handleAppStateChange = async (nextAppState:any) => {
+    console.log("nextAppState",nextAppState)
+    if (nextAppState === 'active') {
+      // 用户从其他应用切换到当前应用时
+      // 执行刷新页面的操作
+      checkUser();
+    }
+  };
   useEffect(() => {
     // console.log('deviceInfo:', "~" + DeviceInfo.getUniqueIdSync() + "=>" + DeviceInfo.getBrand() + "=>" + DeviceInfo.getDeviceNameSync()+"=>"+DeviceInfo.getReadableVersion()+"=>"+DeviceInfo.getBuildNumber());
     if (Platform.OS === 'android') {
@@ -258,9 +278,6 @@ function App() {
     }
     checkUser()
   }, []);
-
-
-
   const checkUser = async()=>{
 
     const tokenValue=await Storage.get('EWS_Token_RN');
@@ -278,13 +295,11 @@ function App() {
         }
   }
 
-
-
   // 一级路由配置tabs页面
   function RoutingLevelOneTabs() {
-
+  const messageCount = useSelector((state:any)=> state.customEventData);
     return (
-      <AppContext.Provider value={{ status, setStatus }}>
+
         <Tab.Navigator
           initialRouteName="Home"
           backBehavior='initialRoute'
@@ -311,15 +326,15 @@ function App() {
             options={({ navigation }) => ({
               title: '消息',
               tabBarIcon: ({ focused }) => (
-                <View style={status.readNum > 0 ? { flex: 1 } : {}}>
+                <View style={messageCount > 0 ? { flex: 1 } : {}}>
                   <View
-                    style={status.readNum > 0 ? {
+                    style={messageCount > 0 ? {
                       justifyContent: 'center',
                       alignItems: 'center',
                       position: 'absolute',
                     } : {}}>
                     <Text
-                      style={status.readNum > 0 ? {
+                      style={messageCount > 0 ? {
                         fontFamily: 'iconfont',
                         fontSize: 23,
                         color: focused ? '#007EFF' : '#ccc',
@@ -334,7 +349,7 @@ function App() {
                       {'\ue6b4'}
                     </Text>
                   </View>
-                  {status.readNum > 0 && <Badge
+                  {messageCount > 0 && <Badge
                     size={17}
                     style={{
                       zIndex: 4,
@@ -342,7 +357,7 @@ function App() {
                       top: 3,
                       right: -8,
                     }}>
-                    {status.readNum < 100 ? status.readNum : '...'}
+                    {messageCount< 100 ? messageCount : '...'}
                   </Badge>}
                 </View>
               ),
@@ -469,7 +484,6 @@ function App() {
             />
 
         </Tab.Navigator>
-      </AppContext.Provider>
     );
   }
 
@@ -784,7 +798,7 @@ function App() {
           backgroundColor={'white'}
         />
       )}
-
+     <Provider store={RequxStore}>
       <NavigationContainer>
         {/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
 
@@ -1472,6 +1486,7 @@ function App() {
           {/* 工时模块end*/}
         </Stack.Navigator>
       </NavigationContainer>
+      </Provider>
       <View>
         {/* <OaConfirm/> */}
       </View>

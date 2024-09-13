@@ -16,7 +16,7 @@ export default function HomeMaterialTabs({navigation}) {
                 // let data = [...res.data.data]
                 let localAllApplication = await Storage.get('allApplication')
                 if (JSON.stringify(res.data.data) != localAllApplication) {
-                    console.log("setset",res.data.data)
+                  //  console.log("setset",res.data.data)
                     setAllList([...res.data.data])
                     await Storage.set('allApplication', JSON.stringify(res.data.data))
                 }
@@ -27,7 +27,7 @@ export default function HomeMaterialTabs({navigation}) {
     }
     const getLocalAllApplication = async () => {
         let localAllApplication = await Storage.get('allApplication')
-        console.log("localAllApplication",localAllApplication)
+       // console.log("localAllApplication",localAllApplication)
         if (localAllApplication) {
             console.log("localAllApplication111",localAllApplication)
             setAllList(JSON.parse(localAllApplication))

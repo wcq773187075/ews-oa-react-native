@@ -36,12 +36,13 @@ import Swiper from 'react-native-swiper'
 import {apiGet} from '../../../request/http';
 import {useFocusEffect} from '@react-navigation/native';
 import {format} from 'date-fns'
-import AppContext from '../../component/AppContext';
+import { useDispatch } from 'react-redux';
 
 let connection = null;
 let connectStatus = false;
 export default function Home({navigation, route}) {
 
+    const dispatch =useDispatch();
     const carouselData = [
         {id: '1', url: require('../../../assets/img/carousel/banner1.jpg')},
         {id: '2', url: require('../../../assets/img/carousel/banner2.jpg')},
@@ -76,15 +77,29 @@ export default function Home({navigation, route}) {
             }
         }
     }
+            const noreadSize= async()=>{
+            // setNoRead(3);
+            let readNum=0;
+              const res= await apiGet(Api.message.unreadCount);
+              console.log("首页的未读消息", res.data.data)
+              if (res.data.success && res.data.data != undefined) {
+                  // setNoRead(res.data.data);
+        
+                  readNum = parseInt(res.data.data)
+                  JPush.setBadge({appBadge: readNum, badge: readNum});
+                //   setStatus({readNum:readNum});
+                dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: readNum });
+              }
+        }
     const initJpush = () => {
         console.log("init", 1)
         JPush.init({"appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": true});
         console.log("init", 2)
-
+      
         JPush.getRegistrationID((regId) => {
             console.log('regId', regId)
             if (regId.registerID) {
-                noreadSize();
+                 noreadSize();
                 apiGet(Api.message.bind + regId.registerID).then(reg => {
                     // console.log(reg)
                 });
@@ -99,20 +114,6 @@ export default function Home({navigation, route}) {
             console.log("connectListener:" + JSON.stringify(result))
         };
 
-        const noreadSize= async()=>{
-            // setNoRead(3);
-            let readNum=0;
-              const res= await apiGet(Api.message.unreadCount);
-              console.log("首页的未读消息", res.data.data)
-              if (res.data.success && res.data.data != undefined) {
-                  // setNoRead(res.data.data);
-        
-                  readNum = parseInt(res.data.data)
-                  JPush.setBadge({appBadge: readNum, badge: readNum});
-                  setStatus({...status,isLoading:isLoading,isLoggedIn:isLoggedIn,readNum:readNum});
-              }
-        }
-
         JPush.addConnectEventListener(connectListener);
         //通知回调
         const notificationListener = result => {
@@ -121,9 +122,6 @@ export default function Home({navigation, route}) {
             switch (result.notificationEventType) {
                 //打开通知
                 case 'notificationOpened':
-                    //  JPush.setBadge(parseInt(resultData.badge)-1);
-                    // navigation.navigate("News");
-                    // console.log("zzzzzz",result.notificationEventType)
                     navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
                     break;
                 //通知到达
@@ -166,9 +164,6 @@ export default function Home({navigation, route}) {
         };
         JPush.addMobileNumberListener(mobileNumberListener);
     }
-
-
-    const {status,setStatus} = useContext(AppContext)
     // const appState = useRef(AppState.currentState);
     const [userInfo, setUserInfo] = useState({})
 
@@ -312,13 +307,9 @@ export default function Home({navigation, route}) {
             let data = JSON.parse(event.data)
             if (data.type == 'Message') {
                 displayLocalNotification(data.title, data.content, {path: data.routerPath});
-                apiGet(Api.message.unreadCount).then(res => {
-
-                    console.log("sdfrsdf", res.data.data)
-                    if (res.data.success) {
-                        setStatus({...status,readNum:res.data.data});
-                    }
-                });
+            }
+            if (data.type == 'Heart') {
+            //    noreadSize()
             }
 
             // that.list.push(JSON.parse(event.data));

@@ -4,17 +4,13 @@ import React, { useContext, useEffect, useState } from 'react';
 import Api from '../../../request/api/Api';
 import { apiGet, apiPost } from '../../../request/http';
 import Toast, { useToast } from 'react-native-toast-hybrid';
-import AppContext from '../../component/AppContext';
 import JPush from 'jpush-react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import BadgeView from '../../component/BadgeView';
+import { useDispatch } from 'react-redux';
 export default function News({ navigation, route }) {
 
-  const { status, setStatus } = useContext(AppContext)
-
-  // useEffect(()=>{
-  //   getData();
-  // },[noRead]);
+  const dispatch = useDispatch();
 
   const [items, setItems] = useState([]);
   useFocusEffect(
@@ -24,14 +20,8 @@ export default function News({ navigation, route }) {
 
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => { };
-    }, [status.readNum])
+    }, [])
   );
-
-  useEffect(()=>{
-
-    console.log("xxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
-
-  },[]);
   const getData = () => {
     console.log(222)
     apiGet(Api.message.list).then(res => {
@@ -41,8 +31,16 @@ export default function News({ navigation, route }) {
       }
     })
   }
-  const setUnRead = (type) => {
-    apiGet(Api.message.unreadType + type);
+  const setUnRead = async(type) => {
+    await apiGet(Api.message.unreadType + type);
+    const res=await apiGet(Api.message.unreadCount);
+
+      console.log("未读消息", res.data.data)
+      if (res.data.success&&res.data.data!=undefined) {
+        let num=parseInt(res.data.data)
+        JPush.setBadge({appBadge:num,badge:num});
+        dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: num });
+      }
   }
 
 
@@ -50,23 +48,7 @@ export default function News({ navigation, route }) {
     <ScrollView style={{ flex: 1 }}>
       {items.map(item => {
         return <TouchableOpacity key={item.title} onPress={() => {
-          console.log("9999999999xxx",status.readNum-item.noRead)
           setUnRead(item.type);
-
-          console.log("9999999999xxx",status.readNum-item.noRead)
-          let nums=status.readNum - item.noRead;
-          setStatus({...status,readNum:nums});
-          JPush.setBadge({appBadge:nums,badge:nums});
-          // apiGet(Api.message.unreadCount).then((res) => {
-
-          //   console.log("未读消息", res.data.data)
-          //   if (res.data.success&&res.data.data!=undefined) {
-          //     console.log("9999999999xxx111",noRead-item.noRead)
-          //     let num=parseInt(res.data.data)
-          //     JPush.setBadge({appBadge:num,badge:num});
-          //   }
-      
-          // });
           if(!item.mobilePath){
             Toast.error("该消息暂不支持查看");
             return;
