@@ -80,6 +80,7 @@ export default function Home({navigation, route}) {
             const noreadSize= async()=>{
             // setNoRead(3);
             let readNum=0;
+            console.log("获取消息数据")
               const res= await apiGet(Api.message.unreadCount);
               console.log("首页的未读消息", res.data.data)
               if (res.data.success && res.data.data != undefined) {
@@ -99,7 +100,7 @@ export default function Home({navigation, route}) {
         JPush.getRegistrationID((regId) => {
             console.log('regId', regId)
             if (regId.registerID) {
-                 noreadSize();
+                noreadSize();
                 apiGet(Api.message.bind + regId.registerID).then(reg => {
                     // console.log(reg)
                 });
@@ -118,6 +119,7 @@ export default function Home({navigation, route}) {
         //通知回调
         const notificationListener = result => {
 
+            console.log('first',result)
 
             switch (result.notificationEventType) {
                 //打开通知
@@ -166,17 +168,24 @@ export default function Home({navigation, route}) {
     }
     // const appState = useRef(AppState.currentState);
     const [userInfo, setUserInfo] = useState({})
-
+  const channelId='dev'
     // 创建一个通知频道（仅Android 8.0+需要）
     async function createNotificationChannel() {
+      
         if (Platform.OS === 'android') {
             try {
-                await notifee.createChannel({
-                    id: 'dev',
-                    name: '卓智消息',
-                    importance: AndroidImportance.HIGH,
-                    vibration: true,
-                });
+              
+                const ischannelCreated= await notifee.isChannelCreated(channelId)
+                console.log("aaa", ischannelCreated)
+                if(!ischannelCreated){
+                    await notifee.createChannel({
+                        id: channelId,
+                        name: '卓智消息',
+                        importance: AndroidImportance.HIGH,
+                        vibration: true,
+                    });
+                }
+
             } catch (error) {
                 console.error('创建通知频道时出错:', error);
             }
@@ -195,7 +204,7 @@ export default function Home({navigation, route}) {
             title: title.replace(/<[^>]*>/g, ''),
             body: content.replace(/<[^>]*>/g, ''),
             android: {
-                channelId: 'dev',
+                channelId: channelId,
                 pressAction: {
                     id: 'default Press Action',
                     launchActivity: 'default', // 或者指定启动的Activity名称
@@ -211,7 +220,7 @@ export default function Home({navigation, route}) {
         };
         // 立即触发通知
         await notifee.displayNotification(notification).then((res) => {
-            console.log(res)
+            console.log("wsss",res)
         });
         // 或者定时触发
         // await notifee.scheduleNotification(notification, {
@@ -245,6 +254,7 @@ export default function Home({navigation, route}) {
         });
 
         return notifee.onForegroundEvent(({type, detail}) => {
+            noreadSize();
             switch (type) {
                 case EventType.DISMISSED:
                     navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
@@ -255,16 +265,19 @@ export default function Home({navigation, route}) {
                     navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
                     // Linking.openURL('/MyWork').catch(err => console.error('An error occurred', err));
 
-                    let resultData = JSON.stringify(detail.notification);
+                    let resultData = detail.notification;
+                    console.log("xxx",resultData)
                     if (resultData.notificationEventType) {
                         switch (resultData.notificationEventType) {
                             //打开通知
                             case 'notificationOpened':
                                 // JPush.setBadge(parseInt(resultData.badge)-1);
+                                navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
                                 console.log("jpush",resultData)
                                 break;
                             //通知到达
                             case 'notificationArrived':
+                               
                                 break;
                             default:
                                 break;
@@ -303,7 +316,7 @@ export default function Home({navigation, route}) {
 
         }
         connection.onmessage = function (event) {
-            console.log(event.data)
+            console.log("ws:",event.data)
             let data = JSON.parse(event.data)
             if (data.type == 'Message') {
                 displayLocalNotification(data.title, data.content, {path: data.routerPath});
@@ -339,8 +352,9 @@ export default function Home({navigation, route}) {
     // 获取用户信息
     const getUserInfo = async () => {
         let userInfo = await Storage.get('userInfo')
-        // console.log('userInfo:', userInfo)
+         
         if (userInfo) {
+            console.log('userInfo:', userInfo.name)
             setUserInfo(userInfo)
             initWebsocket(userInfo);
         } else {

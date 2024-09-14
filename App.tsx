@@ -283,7 +283,7 @@ function App() {
     const tokenValue=await Storage.get('EWS_Token_RN');
       let isLoggedIn = tokenValue ? true : false;
       const userInfo= await Storage.get('userInfo');
-      console.log("xxxxxxxxxxxxxxxxx",userInfo)
+      // console.log("xxxxxxxxxxxxxxxxx",userInfo)
         if (userInfo) {
           // setIsLoggedIn(isLoggedIn);
           // setIsLoading(false);
