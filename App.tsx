@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Alert,
+  AlertButton,
   Dimensions,
   Platform,
   StatusBar,
@@ -193,7 +194,7 @@ import notifee, {
 import ClassSelecter from './src/view/component/ClassSelecter';
 import DeviceInfo from 'react-native-device-info';
 import RNFetchBlob from 'rn-fetch-blob';
-import { apiGet } from './src/request/http';
+import { apiGet, BASE_URL } from './src/request/http';
 import Api from './src/request/api/Api';
 import Toast from 'react-native-toast-hybrid';
 import TeacherInfo from './src/view/teacher/TeacherInfo';
@@ -1092,30 +1093,31 @@ function App() {
   const updateApp = async () => {
 
     var versionInfo = await apiGet(Api.appVersion)
-    console.log(versionInfo.data)
-    if (versionInfo.data.success && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
-      Alert.alert('版本更新', versionInfo.data.data.description, [
+    console.log("versionInfo",versionInfo.data)
+    if (versionInfo.data.success&&versionInfo.data.data&& DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
+
+      let configs:AlertButton[]=[
         {
           text: '确定',
           onPress: () => {
             const android = RNFetchBlob.android;
             //配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
             RNFetchBlob.config({
-              fileCache: true,
+              fileCache: false,
               appendExt: 'apk',
-              path: `${RNFetchBlob.fs.dirs.DownloadDir}/update.apk`,
+              path: `${RNFetchBlob.fs.dirs.DownloadDir}/${versionInfo.data.data.apkName}`,
               addAndroidDownloads: {
                 useDownloadManager: true,
-                title: '智慧校园版本更新',
+                title: '卓智软件'+versionInfo.data.data.versionName,
                 description: '请及时更新到最新版本！',
                 mime: 'application/vnd.android.package-archive',
-                path: `${RNFetchBlob.fs.dirs.DownloadDir}/app_update.apk`,
+                path: `${RNFetchBlob.fs.dirs.DownloadDir}/${versionInfo.data.data.apkName}`,
                 mediaScannable: true,
                 notification: true
               }
             }).fetch(
               'GET',
-              "https://www.dyslyz.cn/app/app-release.apk", //apk下载地址
+              `${BASE_URL}/app/${versionInfo.data.data.apkName}`, //apk下载地址
             ).progress({ interval: 250 }, (received, total) => {
               // setpercent(received / total)// 下载进度
             }).then(res => {
@@ -1130,9 +1132,19 @@ function App() {
               console.log('err', err);
             })
           },
+
           style: 'default',
         },
-      ])
+      ]
+      if(!versionInfo.data.data.isForce){
+        configs.push({
+          text:"取消",
+          onPress:()=>{},
+          style: 'cancel',
+        })
+        }
+
+      Alert.alert('版本更新', versionInfo.data.data.description,configs)
     }
   }
 
