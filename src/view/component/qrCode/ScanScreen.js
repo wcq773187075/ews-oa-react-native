@@ -30,7 +30,7 @@ const ScanScreen = ({ route, navigation }) => {
       val=value.value
     }
 
-    navigation.navigate(route.params.from, {
+    navigation.replace(route.params.from, {
       to: pageFrom,
       from: 'QrCode',//从哪里来
       data: {

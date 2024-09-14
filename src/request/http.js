@@ -24,8 +24,8 @@ function setAuthHeader(token) {
   else {
     delete headersConfig['Authorization'];
   }
+  headersConfig['slyzApp']='slyz'
 }
-
 
 export const apiGet = async function (url, params) {
   try {

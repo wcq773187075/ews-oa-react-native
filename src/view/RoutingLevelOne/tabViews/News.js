@@ -11,6 +11,7 @@ import HTML, { HTMLContentModel, HTMLElementModel } from 'react-native-render-ht
 import MyListView from '../../component/MyListView';
 import { useDispatch } from 'react-redux';
 import JPush from 'jpush-react-native';
+import { it } from 'date-fns/locale';
 export default function News({ navigation, route }) {
   const dispatch = useDispatch();
   const [param, setParam] = useState({
@@ -62,10 +63,25 @@ export default function News({ navigation, route }) {
             Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
           }
         })
-      }else{
+      }
+       else if (item.messageType.indexOf('kaoqitongji') > -1) {
+        if(item.data.type == 'clockIn'){
+          navigation.navigate("AattendanceClockInTabs", {
+              screen: 'Statistics',
+              id: item.id,
+          })
+      }
+      if(item.data.type=='changeRule'){
+          navigation.navigate("ClockInRule", {
+              id: item.data.clockRuleInfo.id,
+          })
+      }
+      }
+      else{
         if(item.mobileRouterPath){
           navigation.navigate(item.mobileRouterPath, item.data)
         }else{
+
           Toast.error("该类型不支持查看");
         }
 

@@ -255,6 +255,9 @@ export default function Home({ navigation, route }) {
   //初始化websocket
   const initWebsocket = (userInfo) => {
     console.log('userID:', userInfo.id + "==" + connectStatus);
+    if(connection!=null){
+      return;
+        }
     connection = null;
     if (connectStatus) {
       return;
@@ -442,7 +445,20 @@ export default function Home({ navigation, route }) {
     <SafeAreaView edges={['top']}>
       <ScrollView style={[styles.bodyBox]}>
 
-        <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
+               
+       <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+       <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
+        <TouchableOpacity
+                  onPress={() => {  navigation.navigate('ScanScreen', { from: 'ScanLogin' });}}
+                >
+                <View style={{flexDirection:'row',alignItems:'center',paddingRight:10}}>
+                <Text style={{ color:"#007BF6",fontFamily: 'iconfont',fontSize:16,paddingRight:3 }}>{'\ue6c9'}</Text>
+                <Text style={{color:"#007BF6",fontSize:16}}>扫一扫</Text>
+                </View>
+                  
+                </TouchableOpacity>
+       </View>
+       
 
         <Image
           style={styles.bannerImg}

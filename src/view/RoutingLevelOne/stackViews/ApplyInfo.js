@@ -1268,7 +1268,7 @@ export default function ApplyInfo({navigation, route}) {
 
               <View style={styles.controlBox}>
                 <Button
-                  style={{textAlign:'center',height:40,textAlignVertical:'center'}}
+                  style={{textAlign:'center',paddingVertical:12,alignItems:'center',textAlignVertical:'center'}}
                   text="确认拒绝"
                   bgColor="#FF7E00"
                   onPress={() => {

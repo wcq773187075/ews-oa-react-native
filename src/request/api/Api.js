@@ -1,3 +1,5 @@
+import { check } from "react-native-permissions";
+
 const apiPre = 'oa/';
 export default Api = {
     // 校园新闻
@@ -124,7 +126,12 @@ export default Api = {
         myUpdate: apiPre + 'user/update',
         // 角色get
         role: 'framework/admin/role/combo',
-        register: apiPre+'/user/add'
+        register: apiPre+'/user/add',
+        scanLogin:{
+            scan: apiPre+'/qrcode/login/scan/',
+            authorize:apiPre+'/qrcode/login/authorize/',
+            cancel: apiPre+'/qrcode/login/cancel/'
+        } 
     },
     //我的待办
     todo: {
