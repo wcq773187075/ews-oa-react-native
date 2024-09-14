@@ -1514,6 +1514,7 @@ export default function ApplyInfoFinance({navigation, route}) {
                 <Button
                   text="确认拒绝"
                   bgColor="#FF7E00"
+                  style={{paddingVertical:10}}
                   onPress={() => {
                     debounceToReject();
                   }}></Button>

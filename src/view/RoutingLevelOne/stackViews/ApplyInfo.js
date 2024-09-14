@@ -1270,6 +1270,7 @@ export default function ApplyInfo({navigation, route}) {
                 <Button
                   text="确认拒绝"
                   bgColor="#FF7E00"
+                   style={{paddingVertical:10}}
                   onPress={() => {
                     debounceToReject();
                   }}></Button>
@@ -1324,6 +1325,7 @@ export default function ApplyInfo({navigation, route}) {
               <View style={styles.controlBox}>
                 <Button
                   text="确认同意"
+                  style={{paddingVertical:10}}
                   onPress={() => {
                     debounceToAgree();
                   }}></Button>
