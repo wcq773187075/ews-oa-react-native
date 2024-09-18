@@ -287,7 +287,7 @@ export default function Home({ navigation, route }) {
       connectStatus = false;
       console.log("连接已断开！")
       setTimeout(() => {
-
+        connection = null;
         initWebsocket(userInfo);
       }, 100);
     }

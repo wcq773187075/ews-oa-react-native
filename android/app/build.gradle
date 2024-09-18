@@ -80,7 +80,7 @@ android {
         applicationId "com.ewsoarn.ewsOaRN"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
+        versionCode 4
         versionName "1.0.3"
         manifestPlaceholders = [
                 JPUSH_APPKEY: "1b30e727e223a9375f76373c",         //在此替换你的APPKey
