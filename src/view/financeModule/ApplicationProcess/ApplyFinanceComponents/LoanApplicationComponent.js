@@ -99,6 +99,10 @@ export default LoanApplicationComponent = forwardRef((props, ref) => {
     let params = {
       ...formData,
     };
+    console.log(6666,JSON.stringify(formData));
+    
+    params.borrower = JSON.stringify([params.borrower])
+    console.log(6666,JSON.stringify(params));
 
     return params;
   };
@@ -113,7 +117,6 @@ export default LoanApplicationComponent = forwardRef((props, ref) => {
       return handleFormData();
     }
     const pass = await validateForm();
-
     if (!pass) {
       return false;
     }
@@ -128,7 +131,11 @@ export default LoanApplicationComponent = forwardRef((props, ref) => {
   const initData = (formData, pageType = 'add') => {
     setPageType(pageType);
     setTheFormData(pre => {
-      return {...pre, ...formData};
+      let data = {...pre, ...formData}
+      // if(data.borrower){
+      //   data.borrower = JSON.parse(data.borrower)[0]
+      // }
+      return data;
     });
   };
 

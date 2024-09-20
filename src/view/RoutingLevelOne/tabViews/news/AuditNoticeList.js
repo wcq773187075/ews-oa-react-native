@@ -217,7 +217,7 @@ const AuditNoticeList = ({ route, navigation }) => {
                     <Text style={styles.titleName}>{it.data.itemTitle}{it.title=="催办消息"?"催办消息":""}</Text>
                     {/* <DetailItem  title={'消息类型'} titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={it.title} style={styles.detail}></DetailItem> */}
                     {
-                        item.data.form && item.data.form.map((form,index)=>{
+                        item.data.form &&Array.isArray(item.data.form) && item.data.form.map((form,index)=>{
                             return<DetailItem key={index} title={form.name} titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={form.value} style={styles.detail}></DetailItem>
                         })
                     }
@@ -226,7 +226,7 @@ const AuditNoticeList = ({ route, navigation }) => {
 
                     <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
 
-                        {it.approvalStatus == 1 && <View style={styles.btnView}><Button text="拒绝" onPress={() => {
+                        {it.approvalStatus == 1 && JSON.parse(it.dataJson).processType!='finance' && <View style={styles.btnView}><Button text="拒绝" onPress={() => {
                             ApprovalModalStatus = 'refuse'
                             setApprovalModalStatus('refuse')
 
@@ -236,7 +236,7 @@ const AuditNoticeList = ({ route, navigation }) => {
 
                         }} style={styles.btn} bgColor='#EDF1F5' fColor='#FF6E82'></Button></View>
                         }
-                        {it.approvalStatus == 1 && <View style={styles.btnView}><Button text="同意" style={styles.btn} bgColor='#EDF1F5' fColor='#007AF6' onPress={() => {
+                        {it.approvalStatus == 1 && JSON.parse(it.dataJson).processType!='finance' && <View style={styles.btnView}><Button text="同意" style={styles.btn} bgColor='#EDF1F5' fColor='#007AF6' onPress={() => {
                             // setIt({ ...it, status: 5 })
                             ApprovalModalStatus = 'agree'
                             setApprovalModalStatus('agree')

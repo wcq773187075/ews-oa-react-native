@@ -976,22 +976,22 @@ export default function ApplyInfoFinance({navigation, route}) {
           setDynamicComponentPath(formInfoData.data.data.mobileComponentPath);
 
           // 可以编辑时渲染formuse组件，否则展示详情（再次发起）
-          let oneFormStatus = 'detail';
-          if (pageType === 'add' || detail.canEditSubmitForm) {
-            oneFormStatus = 'add';
-            if (!!processDetail.formOperators) {
-              const allReadOnly = processDetail.formOperators.every(
-                item => item.readOnly,
-              );
-              if (allReadOnly) {
-                oneFormStatus = 'detail';
-              }
-            }
-          } else {
-            oneFormStatus = 'detail';
-          }
+          // let oneFormStatus = 'detail';
+          // if (pageType === 'add' || detail.canEditSubmitForm) {
+          //   oneFormStatus = 'add';
+          //   if (!!processDetail.formOperators) {
+          //     const allReadOnly = processDetail.formOperators.every(
+          //       item => item.readOnly,
+          //     );
+          //     if (allReadOnly) {
+          //       oneFormStatus = 'detail';
+          //     }
+          //   }
+          // } else {
+          //   oneFormStatus = 'detail';
+          // }
 
-          setPageTypeOne(oneFormStatus);
+          // setPageTypeOne(oneFormStatus);
         } else {
           Toast.error(formInfoData.data.msg);
         }

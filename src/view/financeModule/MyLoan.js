@@ -13,6 +13,7 @@ import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs
 import SearchInput from '../component/SearchInput';
 import { useNavigation } from '@react-navigation/native';
 import { getMyRepayCount } from '../../request/api/financeModule/componentApi';
+import { format } from 'date-fns';
 
 const RingChart = ({unrepay, repaying, repaid}) => {
   const [data, setData] = useState([]);
@@ -141,15 +142,56 @@ const RingChart = ({unrepay, repaying, repaid}) => {
 };
 
 const TopTab = createMaterialTopTabNavigator();
+
 // 未结清
 const Uncleared = ({route}) => {
+  const [staticData,setStaticData] = useState({
+    unrepay:0,//待还款
+    unrepayList:[],//待还款列表
+    repaying:0,//还款中
+    repayingList:[],//还款中列表
+    repaid:0,//已还款
+    repaidList:[],//还款中列表
+  })
+
+  const getStatic = async()=>{
+    const res = await getMyRepayCount()
+    if(res.data.success){
+      console.log(JSON.stringify(res.data.data));
+      setStaticData(res.data.data)
+      
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
+
+  const init = ()=>{
+    getStatic()
+  }
+
+  useEffect(()=>{
+    init()
+  },[])
   const navigation = useNavigation();
   const handleNavToDetail = ()=>{
     navigation.navigate('MyLoanDetail', {
     });
   }
 
-  const UnclearedItem = () => {
+  const UnclearedItem = ({itemData}) => {
+  const navigation = useNavigation();
+
+    const toRepay = () =>{
+      //TODO： 这里要等有数据了，从数据里取，但现在审批接口报错，没数据，需要做到PC端支付功能，才能和潘哥联调，因为移动端连不了潘哥的。
+      //TODO： 还款申请表单里，要关联还款表单字段。
+      navigation.navigate('ApplyAddFinance', {
+        category: 'huankuan',
+        title: '还款申请',
+        pageFrom:'MyLoan',
+        data:itemData
+      });
+    }
+
     return (
       <TouchableOpacity
         onPress={()=>{handleNavToDetail()}}
@@ -172,8 +214,8 @@ const Uncleared = ({route}) => {
               flexDirection: 'row',
               justifyContent: 'space-between',
             }}>
-            <Text style={{color: '#222b34'}}>烧烤</Text>
-            <Text style={{color: '#222b34', fontWeight: 600}}>200</Text>
+            <Text style={{color: '#222b34'}}>{itemData.loanReason}</Text>
+            <Text style={{color: '#222b34', fontWeight: 600}}>{itemData.unrepay}</Text>
           </View>
 
           <View
@@ -183,11 +225,12 @@ const Uncleared = ({route}) => {
               justifyContent: 'space-between',
               marginTop: 6,
             }}>
-            <Text style={{color: '#5b5f63'}}>2024年09月12日</Text>
+            <Text style={{color: '#5b5f63'}}>{format(itemData.returnTime, 'yyyy年MM月dd日')}</Text>
             <Text>待还款</Text>
           </View>
         </View>
         <TouchableOpacity
+          onPress={()=>{toRepay()}}
           style={{
             height: 36,
             width: 60,
@@ -214,18 +257,16 @@ const Uncleared = ({route}) => {
         placeholder={'搜索标题或借款单号'}
         // onChangeText={(name) => { setName(name) }}
       />
+      <View>
+      {staticData.unrepayList.length>0 && staticData.unrepayList.map((item,index)=>{
+        return (<UnclearedItem key={index} itemData={item}/>)
+      })}
+      </View>
+      
 
-      <UnclearedItem />
-      <UnclearedItem />
-      <UnclearedItem />
-      <UnclearedItem />
-      <UnclearedItem />
-      <UnclearedItem />
-      <UnclearedItem />
-      <UnclearedItem />
-      <UnclearedItem />
-      <UnclearedItem />
-      <UnclearedItem />
+      
+
+
       {/* 占位 */}
       <View style={{height: 300}}></View>
     </ScrollView>
@@ -307,7 +348,7 @@ const Settled = ({route}) => {
   );
 };
 // 顶部tab页
-function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
+function HomeMaterialTabs({navigation, toggleLoadingVisible, route,staticData}) {
   return (
     <TopTab.Navigator
       screenOptions={{
@@ -327,7 +368,7 @@ function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
       </TopTab.Screen> */}
       <TopTab.Screen
         name="未结清"
-        initialParams={{route}}
+        initialParams={{route,staticData}}
         component={Uncleared}
       />
       <TopTab.Screen
@@ -338,12 +379,11 @@ function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
     </TopTab.Navigator>
   );
 }
-
 export default function MyLoan({navigation, route}) {
 
   const [staticData,setStaticData] = useState({
     unrepay:0,//待还款
-    repaidList:[],//待还款列表
+    unrepayList:[],//待还款列表
     repaying:0,//还款中
     repayingList:[],//还款中列表
     repaid:0,//已还款
@@ -368,10 +408,13 @@ export default function MyLoan({navigation, route}) {
   useEffect(()=>{
     init()
   },[])
+
+
+  
   return (
     <View style={{flex: 1, backgroundColor: 'white'}}>
       <RingChart unrepay={staticData.unrepay} repaying={staticData.repaying} repaid={staticData.repaid}></RingChart>
-      <HomeMaterialTabs route={route}></HomeMaterialTabs>
+      <HomeMaterialTabs route={route} staticData={staticData}></HomeMaterialTabs>
     </View>
   );
 }
