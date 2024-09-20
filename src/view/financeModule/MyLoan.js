@@ -181,17 +181,14 @@ const Uncleared = ({route}) => {
   const UnclearedItem = ({itemData}) => {
   const navigation = useNavigation();
 
-    const toRepay = (item) =>{
+    const toRepay = () =>{
       //TODO： 这里要等有数据了，从数据里取，但现在审批接口报错，没数据，需要做到PC端支付功能，才能和潘哥联调，因为移动端连不了潘哥的。
       //TODO： 还款申请表单里，要关联还款表单字段。
       navigation.navigate('ApplyAddFinance', {
-        id: item.id,
-        taskId: item.taskId,
-        category: item.category,
-        title: item.itemTitle,
-        pageType:'detail',
-        backPath: 'AttendanceManagementTabs',
-        showBtns: [  'revoke', 'urging','initiateAgain','myInitiated']
+        category: 'huankuan',
+        title: '还款申请',
+        pageFrom:'MyLoan',
+        data:itemData
       });
     }
 

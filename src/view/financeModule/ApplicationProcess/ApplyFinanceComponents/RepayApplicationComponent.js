@@ -14,12 +14,15 @@ import Storage from '../../../../Storage';
 import {parseISO, isAfter} from 'date-fns';
 import {getFileUrl} from '../../Util/conmmonUtils';
 import { getMyRepayCount } from '../../../../request/api/financeModule/componentApi';
+import { useRoute } from '@react-navigation/native';
 
 export default RepayApplicationComponent = forwardRef((props, ref) => {
+  const route = useRoute();
+
   const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
 
   const [formData, setTheFormData] = useState({
-    loanId: '', //借款单号
+    relateInstanceId: '', //借款单号
     returnAmount: '', //还款金额
     file: '', //附件说明
     returnTime: '', //还款日期
@@ -33,8 +36,14 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
   const getStatic = async()=>{
     const res = await getMyRepayCount()
     if(res.data.success){
-      console.log('未结清借款',JSON.stringify(res.data.data));
-      // setStaticData(res.data.data)
+      if(res.data.data && res.data.data.unrepayList && res.data.data.unrepayList.length){
+        setLoanList(res.data.data.unrepayList.map(item=>{
+          return {
+            name:item.loanReason,
+            value:item.processInstanceId,
+          }
+        }))
+      }
       
     }else{
       Toast.error(res.data.msg)
@@ -45,7 +54,6 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
   const getUser = async () => {
     const userInfoDetail = await Storage.get('userInfo');
     setTheFormData(pre => {
-      console.log(userInfoDetail.username);
       return {
         ...pre,
         borrower: userInfoDetail.id,
@@ -58,6 +66,15 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
     getUser();
     getStatic()
   }, []);
+
+  useEffect(() => {
+    // 如果是从发起还款页面来的
+    if (route.params.pageFrom == 'MyLoan') {
+      setTheFormData(pre => {
+        return {...pre, relateInstanceId: route.params.data.processInstanceId,returnAmount:route.params.data.unrepay};
+      });
+    }
+  }, [route]);
 
   /**
    * 表单校验
@@ -154,10 +171,12 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
     return (
       <View>
         <View>
+          {/* <TouchableOpacity onPress={()=>{console.log(JSON.stringify(formData));
+          }}><Text>测试</Text></TouchableOpacity> */}
           {/* 关联借款 */}
         <FormSelectItem
             itemData={{}}
-            data={formData['loanId']}
+            data={formData['relateInstanceId']}
             disabled={false}
             hasMultiple={false}
             items={loanList}
@@ -169,7 +188,7 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
             spliteLine={true}
             onChangeText={text => {
               setTheFormData(pre => {
-                return {...pre, loanId: text};
+                return {...pre, relateInstanceId: text};
               });
             }}
           />
