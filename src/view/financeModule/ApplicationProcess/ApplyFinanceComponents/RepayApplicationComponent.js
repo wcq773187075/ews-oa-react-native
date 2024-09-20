@@ -11,24 +11,35 @@ import Toast from 'react-native-toast-hybrid';
 import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
 import Storage from '../../../../Storage';
-import { parseISO, isAfter} from 'date-fns';
-import { getFileUrl } from '../../Util/conmmonUtils';
+import {parseISO, isAfter} from 'date-fns';
+import {getFileUrl} from '../../Util/conmmonUtils';
+import { getMyRepayCount } from '../../../../request/api/financeModule/componentApi';
 
 export default RepayApplicationComponent = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
 
   const [formData, setTheFormData] = useState({
-    borrower: '', //借款人id
-    borrowerName: '', //借款人名字
-    borrowTime: '', //借款日期
+    loanId: '', //借款单号
+    returnAmount: '', //还款金额
+    file: '', //附件说明
     returnTime: '', //还款日期
-    amount: '', //还款金额
-    receiveAccountId: '', //收款信息
-    receiveAccountTitle: '', //收款信息名称回显
-    loanReason: '', //借款事由
     remark: '', //描述
-    files: '', //附件说明
   });
+
+  // 我的所有借款
+  const [loanList, setLoanList] = useState([]);
+
+  // 获取我的未结清借款（拿的借款统计的接口，里面有）
+  const getStatic = async()=>{
+    const res = await getMyRepayCount()
+    if(res.data.success){
+      console.log('未结清借款',JSON.stringify(res.data.data));
+      // setStaticData(res.data.data)
+      
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
 
   // 获取借款人信息
   const getUser = async () => {
@@ -45,6 +56,7 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
 
   useEffect(() => {
     getUser();
+    getStatic()
   }, []);
 
   /**
@@ -53,41 +65,20 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
   const validateForm = async () => {
     let pass = true;
 
-    // 借款日期
-    if (!formData.borrowTime) {
-      Toast.error('请选择借款日期');
-      return false;
-    }
+    
     // 还款日期
     if (!formData.returnTime) {
       Toast.error('请选择还款日期');
       return false;
     }
 
-    // 借款日期不能大于还款日期
-    const start = parseISO(formData.borrowTime);
-    const end = parseISO(formData.returnTime);
-    if (isAfter(start, end)) {
-      Toast.error('借款日期不能大于还款日期');
+
+    // 还款金额
+    if (!formData.returnAmount) {
+      Toast.error('请输入还款金额');
       return false;
     }
 
-    // 借款金额
-    if (!formData.amount) {
-      Toast.error('请输入借款金额');
-      return false;
-    }
-    // 收款信息
-    if (!formData.receiveAccountId) {
-      Toast.error('请选择收款信息');
-      return false;
-    }
-
-    // 借款事由
-    if (!formData.loanReason) {
-      Toast.error('请输入借款事由');
-      return false;
-    }
 
     return pass;
   };
@@ -144,27 +135,18 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
       <View style={{}}>
         <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
           <DetailItem
-            title="借款人"
-            detail={formData.borrowerName}></DetailItem>
-          <DetailItem
-            title="借款日期"
-            detail={formData.borrowTime}></DetailItem>
-          <DetailItem
             title="还款日期"
             detail={formData.returnTime}></DetailItem>
-          <DetailItem title="借款金额" detail={formData.amount}></DetailItem>
           <DetailItem
-            title="收款信息"
-            detail={formData.receiveAccountTitle}></DetailItem>
-          <DetailItem
-            title="借款事由"
-            detail={formData.loanReason}></DetailItem>
+            title="还款金额"
+            detail={formData.returnAmount}></DetailItem>
+
           <DetailItem title="描述" detail={formData.remark}></DetailItem>
           <UploadFileView
             type="detail"
             detailTitle={'说明附件'}
             detailTitleStyle={{color: '#666', fontSize: 14}}
-            data={getFileUrl(formData.files)}></UploadFileView>
+            data={getFileUrl(formData.file)}></UploadFileView>
         </View>
       </View>
     );
@@ -172,39 +154,22 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
     return (
       <View>
         <View>
-          {/* 借款人 */}
-          <FormSelectItem
+          {/* 关联借款 */}
+        <FormSelectItem
             itemData={{}}
-            data={formData['borrowerName']}
-            disabled={true}
-            hasMultiple={false}
-            items={[]}
-            label={'借款人'}
-            placeholder={'请输入'}
-            rightLabel={''}
-            type={'Text'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              // setTheFormData({...formData, ['borrowerName']: text});
-            }}
-          />
-          {/* 借款日期 */}
-          <FormSelectItem
-            itemData={{}}
-            data={formData['borrowTime']}
+            data={formData['loanId']}
             disabled={false}
             hasMultiple={false}
-            items={[]}
-            label={'借款日期'}
+            items={loanList}
+            label={'关联借款'}
             placeholder={'请选择'}
             rightLabel={''}
-            type={'DatePicker'}
+            type={'SelectSingleChoice'}
             require={true}
             spliteLine={true}
             onChangeText={text => {
               setTheFormData(pre => {
-                return {...pre, borrowTime: text};
+                return {...pre, loanId: text};
               });
             }}
           />
@@ -227,14 +192,14 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
               });
             }}
           />
-          {/* 借款金额 */}
+          {/* 还款金额 */}
           <FormSelectItem
             itemData={{}}
-            data={formData['amount']}
+            data={formData['returnAmount']}
             disabled={false}
             hasMultiple={false}
             items={[]}
-            label={'借款金额'}
+            label={'还款金额'}
             rightLabel={'元'}
             placeholder={'请输入'}
             type={'Number'}
@@ -242,52 +207,11 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
             spliteLine={true}
             onChangeText={text => {
               setTheFormData(pre => {
-                return {...pre, amount: text};
+                return {...pre, returnAmount: text};
               });
             }}
           />
 
-          <FormSelectItem
-            itemData={{fieldDef: {name: '收款信息'}}}
-            data={{
-              receiveAccountId: formData.receiveAccountId,
-              receiveAccountTitle: formData.receiveAccountTitle,
-            }}
-            disabled={false}
-            hasMultiple={false}
-            items={[]}
-            label={'收款信息'}
-            placeholder={'请选择'}
-            rightLabel={''}
-            type={'PaymentInformation'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setTheFormData(pre => {
-                return {
-                  ...pre,
-                  receiveAccountId: text.receiveAccountId,
-                  receiveAccountTitle: text.receiveAccountTitle,
-                };
-              });
-            }}
-          />
-          <FormSelectItem
-            itemData={{}}
-            data={formData['loanReason']}
-            disabled={false}
-            hasMultiple={false}
-            items={[]}
-            label={'借款事由'}
-            placeholder={'请输入'}
-            rightLabel={''}
-            type={'TextArea'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setTheFormData({...formData, ['loanReason']: text});
-            }}
-          />
           <View style={{height: 10}}></View>
           <FormSelectItem
             itemData={{}}
@@ -308,7 +232,7 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
           <View style={{marginVertical: 10}}>
             <FormSelectItem
               itemData={{}}
-              data={formData['files']}
+              data={formData['file']}
               disabled={false}
               hasMultiple={false}
               items={[]}
@@ -319,7 +243,7 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
               require={true}
               spliteLine={true}
               onChangeText={text => {
-                setTheFormData({...formData, ['files']: text});
+                setTheFormData({...formData, ['file']: text});
               }}
             />
           </View>
