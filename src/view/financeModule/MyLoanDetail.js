@@ -10,54 +10,38 @@ import {
 import {useState, useEffect} from 'react';
 import {PieChart} from 'react-native-svg-charts';
 import SpliteLine from '../component/SpliteLine';
+import { getMyRepayCountDetailByProcessInstanceId } from '../../request/api/financeModule/componentApi';
+import { format } from 'date-fns';
+import {  getDictName,getDictValueList } from '../../request/api/dict';
 
-const RingChart = ({normal, abnormal, type}) => {
-  const [data, setData] = useState([
-    {
-      key: 2,
-      value: normal,
-      svg: {fill: '#007af6'},
-      arc: {cornerRadius: 5},
-    },
-    {
-      key: 1,
-      value: abnormal,
-      svg: {fill: '#ff6d6d'},
-      arc: {cornerRadius: 5},
-    },
-  ]);
+const RingChart = ({unrepay, repaying, repaid,total}) => {
+  const [data, setData] = useState([]);
 
   useEffect(() => {
-    let normalCount = normal;
-    let abnormalCount = abnormal;
-    if (!normal && !abnormal) {
-      normalCount = 1;
-      abnormalCount = 1;
-    }
     setData([
       {
         key: 3,
-        value: normalCount,
+        value: unrepay,
         svg: {fill: '#4a9799'},
         arc: {cornerRadius: 5},
         title: '待还款',
       },
       {
         key: 2,
-        value: normalCount,
+        value: repaying,
         svg: {fill: '#81c5e5'},
         arc: {cornerRadius: 5},
         title: '还款中',
       },
       {
         key: 1,
-        value: abnormalCount,
+        value: repaid,
         svg: {fill: '#7bd4a6'},
         arc: {cornerRadius: 5},
         title: '已还款',
       },
     ]);
-  }, [normal, abnormal]);
+  }, [unrepay, repaying,repaid]);
   return (
     <View
       style={{
@@ -94,9 +78,9 @@ const RingChart = ({normal, abnormal, type}) => {
                   borderRadius: 5,
                 }}></View>
               <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
-                待还款{' '}
+                待还款{''}
               </Text>
-              <Text>9 </Text>
+              <Text>{unrepay}元</Text>
             </View>
             <View
               style={{
@@ -112,9 +96,9 @@ const RingChart = ({normal, abnormal, type}) => {
                   borderRadius: 5,
                 }}></View>
               <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
-                还款中{' '}
+                还款中{''}
               </Text>
-              <Text>9 </Text>
+              <Text>{repaying}元 </Text>
             </View>
             <View
               style={{
@@ -130,10 +114,14 @@ const RingChart = ({normal, abnormal, type}) => {
                   borderRadius: 5,
                 }}></View>
               <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
-                已还款{' '}
+                已还款{''}
               </Text>
-              <Text>9 </Text>
+              <Text>{repaid}元 </Text>
             </View>
+          </View>
+          <View style={{marginTop: 20, display: 'flex', flexDirection: 'row'}}>
+            <Text style={{marginRight: 6, color: '#9ea0ad'}}>借款总额 </Text>
+            <Text>{total}元</Text>
           </View>
         </View>
       </View>
@@ -144,16 +132,47 @@ const RingChart = ({normal, abnormal, type}) => {
           height: 200,
           width: 200,
           top: 90,
-          left: 64,
+          left: 56,
         }}>
-        <Text style={{fontSize: 13, color: '#007AF6'}}>借款总额309</Text>
+        <Text style={{fontSize: 13, color: '#007AF6',width:92,textAlign:'center'}}>借款总额{total}元</Text>
       </View>
     </View>
   );
 };
 
 export default function MyLoanDetail({navigation, route}) {
-  const DetailItem = () => {
+  const [staticData,setStaticData] = useState({
+    total:'',
+    repaid:'',
+    repaying:'',
+    unrepay:'',
+    repayApplications:[],//还款记录
+    loanApplications:[],//借款记录
+  })
+  const [dictList, setDictList] = useState([]);
+
+  const getStatic = async()=>{
+    const res = await getMyRepayCountDetailByProcessInstanceId(route.params.data.processInstanceId)
+    if(res.data.success){
+      console.log('详情',JSON.stringify(res.data));
+      setStaticData(res.data.data)
+      
+    }else{
+      Toast.error(res.data.msg)
+    }
+  }
+
+  const init = ()=>{
+    getStatic()
+  }
+
+  useEffect(()=>{
+    init()
+    getDict()
+  },[route])
+
+
+  const DetailItemOperatorHistory = ({itemData}) => {
     return (
       <View>
         <View style={{marginVertical: 16}}>
@@ -164,21 +183,27 @@ export default function MyLoanDetail({navigation, route}) {
               justifyContent: 'space-between',
             }}>
             <View style={{display: 'flex', flexDirection: 'row'}}>
-              <Text style={{color: '#2e2f33'}}>林嘉徐</Text>
+              <Text style={{color: '#2e2f33'}}>{itemData.applicant}</Text>
               <Text style={{color: '#5c676d'}}>获得借款</Text>
             </View>
-            <Text style={{color: '#2e2f33', fontSize: 12}}>+196</Text>
+            <Text style={{color: '#2e2f33', fontSize: 12}}>+{itemData.amount}</Text>
           </View>
-          <Text style={{color: '#c4c4c4', marginVertical: 4}}>2024-07-24</Text>
+          <Text style={{color: '#c4c4c4', marginVertical: 4}}>{format(itemData.borrowTime, 'yyyy年MM月dd日')}</Text>
           <View>
-            <TouchableOpacity style={{backgroundColor: '#f8f8f8', padding: 10}}>
+            <TouchableOpacity onPress={()=>{
+              navigation.navigate('ApplyInfoFinance', {
+                id: itemData.processInstanceId,
+                taskId: itemData.taskId,
+                pageType: 'detail',
+              });
+            }} style={{backgroundColor: '#f8f8f8', padding: 10}}>
               <Text
                 style={{
                   fontFamily: 'iconfont',
                   color: '#6c819d',
                   fontSize: 16,
                 }}>
-                {'\ue6a7'}烧烤
+                {'\ue6a7'}{itemData.loanReason}
               </Text>
             </TouchableOpacity>
           </View>
@@ -188,62 +213,112 @@ export default function MyLoanDetail({navigation, route}) {
     );
   };
 
-  const OperatorHistory = ({}) => {
+  const OperatorHistory = ({loanApplications}) => {
     return (
       <View style={{backgroundColor: 'white', paddingHorizontal: 16,marginTop:20,paddingVertical:20}}>
         <Text style={{color: '#252b3a', fontSize: 16, fontWeight: 600}}>
           操作历史
         </Text>
         <View style={{paddingLeft: 6}}>
-          <DetailItem />
+          {loanApplications.length?(<DetailItemOperatorHistory itemData={loanApplications[0]}/>):null}
+          
         </View>
       </View>
     );
   };
 
-  const RepaymentReview = ({}) => {
+  const DetailItemRepaymentReview = ({itemData}) => {
+    return (
+      <View>
+        <View style={{marginVertical: 16}}>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
+            <View style={{display: 'flex', flexDirection: 'row'}}>
+              <Text style={{color: '#2e2f33'}}>{itemData.applicant}</Text>
+              <Text style={{color: '#5c676d'}}>还款</Text>
+            </View>
+            <Text style={{color: '#2e2f33', fontSize: 12}}>-{itemData.repayAmount}</Text>
+          </View>
+          <Text style={{color: '#c4c4c4', marginVertical: 4}}>{format(itemData.returnTime, 'yyyy年MM月dd日')}</Text>
+          <View>
+            <TouchableOpacity onPress={()=>{
+              navigation.navigate('ApplyInfoFinance', {
+                id: itemData.processInstanceId,
+                taskId: itemData.taskId,
+                pageType: 'detail',
+              });
+            }} style={{backgroundColor: '#f8f8f8', padding: 10}}>
+              <Text
+                style={{
+                  fontFamily: 'iconfont',
+                  color: '#6c819d',
+                  fontSize: 16,
+                }}>
+                {'\ue6a7'}{itemData.itemTitle}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+        <SpliteLine style={{}}></SpliteLine>
+      </View>
+    );
+  };
+  const RepaymentReview = ({repayApplications}) => {
     return (
       <View style={{backgroundColor: 'white', paddingHorizontal: 16,marginTop:20,paddingVertical:20}}>
         <Text style={{color: '#252b3a', fontSize: 16, fontWeight: 600}}>
           还款审核
         </Text>
         <View style={{paddingLeft: 6}}>
-          <DetailItem />
-          <DetailItem />
-          <DetailItem />
+          
+          {repayApplications.length?(repayApplications.map(item=>{
+            return (<DetailItemRepaymentReview itemData={item}/>)
+          })):null}
+        
         </View>
       </View>
     );
   };
 
+  const getDict = async () => {
+    const dicts = await getDictValueList(["loanStatus"])
+    setDictList(dicts);
+  }
+
   return (
     <ScrollView style={{flex: 1}}>
-      <RingChart normal={20} abnormal={10} type="天"></RingChart>
+      <RingChart unrepay={staticData.unrepay} repaying={staticData.repaying} repaid={staticData.repaid} total={staticData.total} type="天"></RingChart>
       {/* 详情信息 */}
-      <View style={styles.detailContain}>
+      {staticData.loanApplications.length?(<View style={styles.detailContain}>
         <View style={styles.detailContainItem}>
           <Text style={styles.detailContainItemLabal}>单号：</Text>
 
-          <Text style={styles.detailContainItemValue}>J54584</Text>
+          <Text style={styles.detailContainItemValue}>{staticData.loanApplications[0].itemNo}</Text>
         </View>
         <View style={styles.detailContainItem}>
           <Text style={styles.detailContainItemLabal}>状态</Text>
 
-          <Text style={styles.detailContainItemValue}>J54584</Text>
+          <Text style={styles.detailContainItemValue}>{getDictName(dictList['loanStatus'], staticData.loanApplications[0].loanStatus)}</Text>
         </View>
-        <View style={styles.detailContainItem}>
+        {/* <View style={styles.detailContainItem}>
           <Text style={styles.detailContainItemLabal}>来源：</Text>
-          <Text style={styles.detailContainItemValue}>J54584</Text>
-        </View>
+          <Text style={styles.detailContainItemValue}>{staticData.loanApplications[0].itemNo}</Text>
+        </View> */}
         <View style={styles.detailContainItem}>
           <Text style={styles.detailContainItemLabal}>还款期限：</Text>
-          <Text style={styles.detailContainItemValue}>J54584</Text>
+          <Text style={styles.detailContainItemValue}>{format(staticData.loanApplications[0].returnTime, 'yyyy年MM月dd日')}</Text>
         </View>
-      </View>
+      </View>):null}
+      
       {/* 操作历史 */}
-      <OperatorHistory />
+      <OperatorHistory loanApplications={staticData.loanApplications} />
       {/* 还款审核 */}
-      <RepaymentReview/>
+      {(staticData.repayApplications&&staticData.repayApplications.length)?(<RepaymentReview repayApplications={staticData.repayApplications}/>):null}
+      
     </ScrollView>
   );
 }
@@ -263,7 +338,7 @@ const styles = StyleSheet.create({
     color: '#939392',
   },
   detailContainItemValue: {
-    width: 100,
+    width: 200,
     color: '#5f6166',
   },
 });

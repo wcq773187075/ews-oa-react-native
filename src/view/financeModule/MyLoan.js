@@ -7,15 +7,16 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import {useState, useEffect} from 'react';
+import React, {useState, useEffect} from 'react';
 import {PieChart} from 'react-native-svg-charts';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import SearchInput from '../component/SearchInput';
-import { useNavigation } from '@react-navigation/native';
-import { getMyRepayCount } from '../../request/api/financeModule/componentApi';
-import { format } from 'date-fns';
+import {useNavigation, useFocusEffect} from '@react-navigation/native';
+import {getMyRepayCount} from '../../request/api/financeModule/componentApi';
+import {format} from 'date-fns';
+import {getDictName, getDictValueList} from '../../request/api/dict';
 
-const RingChart = ({unrepay, repaying, repaid}) => {
+const RingChart = ({unrepay, repaying, repaid, total}) => {
   const [data, setData] = useState([]);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ const RingChart = ({unrepay, repaying, repaid}) => {
         title: '已还款',
       },
     ]);
-  }, [unrepay, repaying,repaid]);
+  }, [unrepay, repaying, repaid]);
   return (
     <View
       style={{
@@ -81,7 +82,7 @@ const RingChart = ({unrepay, repaying, repaid}) => {
               <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
                 待还款{''}
               </Text>
-              <Text>{unrepay}</Text>
+              <Text>{unrepay}元</Text>
             </View>
             <View
               style={{
@@ -99,7 +100,7 @@ const RingChart = ({unrepay, repaying, repaid}) => {
               <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
                 还款中{''}
               </Text>
-              <Text>{repaying} </Text>
+              <Text>{repaying}元 </Text>
             </View>
             <View
               style={{
@@ -117,12 +118,12 @@ const RingChart = ({unrepay, repaying, repaid}) => {
               <Text style={{marginHorizontal: 6, color: '#9ea0ad'}}>
                 已还款{''}
               </Text>
-              <Text>{repaid} </Text>
+              <Text>{repaid}元 </Text>
             </View>
           </View>
           <View style={{marginTop: 20, display: 'flex', flexDirection: 'row'}}>
             <Text style={{marginRight: 6, color: '#9ea0ad'}}>借款总额 </Text>
-            <Text>{Number(unrepay)+Number(repaying)+Number(repaid)}</Text>
+            <Text>{total}元</Text>
           </View>
         </View>
       </View>
@@ -133,9 +134,17 @@ const RingChart = ({unrepay, repaying, repaid}) => {
           height: 200,
           width: 200,
           top: 90,
-          left: 64,
+          left: 56,
         }}>
-        <Text style={{fontSize: 13, color: '#007AF6'}}>借款总额{Number(unrepay)+Number(repaying)+Number(repaid)}</Text>
+        <Text
+          style={{
+            fontSize: 13,
+            color: '#007AF6',
+            width: 92,
+            textAlign: 'center',
+          }}>
+          借款总额{total}元
+        </Text>
       </View>
     </View>
   );
@@ -145,63 +154,97 @@ const TopTab = createMaterialTopTabNavigator();
 
 // 未结清
 const Uncleared = ({route}) => {
-  const [staticData,setStaticData] = useState({
-    unrepay:0,//待还款
-    unrepayList:[],//待还款列表
-    repaying:0,//还款中
-    repayingList:[],//还款中列表
-    repaid:0,//已还款
-    repaidList:[],//还款中列表
-  })
+  const [staticData, setStaticData] = useState({
+    unrepay: 0, //待还款
+    unrepayList: [], //待还款列表
+    repaying: 0, //还款中
+    repayingList: [], //还款中列表
+    repaid: 0, //已还款
+    repaidList: [], //已还款列表
 
-  const getStatic = async()=>{
-    const res = await getMyRepayCount()
-    if(res.data.success){
-      console.log(JSON.stringify(res.data.data));
-      setStaticData(res.data.data)
-      
-    }else{
-      Toast.error(res.data.msg)
-    }
-  }
+    weiJieQing: [], //未结清
+  });
 
-  const init = ()=>{
-    getStatic()
-  }
+  const [search,setSearch] = useState('')
 
+  const [dataFilter,setDataFilter] = useState([])
   useEffect(()=>{
-    init()
-  },[])
-  const navigation = useNavigation();
-  const handleNavToDetail = ()=>{
-    navigation.navigate('MyLoanDetail', {
-    });
-  }
+    let result = staticData.weiJieQing.filter(item=>{
+      if(item.loanReason.includes(search)||item.itemNo.includes(search)){
+        return true
+      }
+      
+    })
+    setDataFilter(result)
+
+  },[staticData.weiJieQing,search])
+
+  const [dictList, setDictList] = useState([]);
+
+  const getStatic = async () => {
+    const res = await getMyRepayCount();
+    if (res.data.success) {
+      setStaticData(pre => {
+        return {
+          ...pre,
+          weiJieQing: [
+            ...res.data.data.unrepayList,
+            ...res.data.data.repayingList,
+          ],
+        };
+      });
+    } else {
+      Toast.error(res.data.msg);
+    }
+  };
+
+  const init = () => {
+    getStatic();
+  };
+  const getDict = async () => {
+    const dicts = await getDictValueList(['loanStatus']);
+    setDictList(dicts);
+  };
+  useEffect(() => {
+    getDict();
+    init();
+  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      init();
+    }, []),
+  );
 
   const UnclearedItem = ({itemData}) => {
-  const navigation = useNavigation();
+    const navigation = useNavigation();
 
-    const toRepay = () =>{
+    const toRepay = () => {
       //TODO： 这里要等有数据了，从数据里取，但现在审批接口报错，没数据，需要做到PC端支付功能，才能和潘哥联调，因为移动端连不了潘哥的。
       //TODO： 还款申请表单里，要关联还款表单字段。
       navigation.navigate('ApplyAddFinance', {
         category: 'huankuan',
         title: '还款申请',
-        pageFrom:'MyLoan',
-        data:itemData
+        pageFrom: 'MyLoan',
+        data: itemData,
       });
-    }
-
+    };
+    const handleNavToDetail = () => {
+      navigation.navigate('MyLoanDetail', {
+        data: itemData,
+      });
+    };
     return (
       <TouchableOpacity
-        onPress={()=>{handleNavToDetail()}}
+        onPress={() => {
+          handleNavToDetail();
+        }}
         style={{
           borderWidth: 1,
           borderColor: '#eee',
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'space-between',
-          alignItems:'center',
+          alignItems: 'center',
           marginBottom: 10,
           marginHorizontal: 10,
           padding: 10,
@@ -215,8 +258,11 @@ const Uncleared = ({route}) => {
               justifyContent: 'space-between',
             }}>
             <Text style={{color: '#222b34'}}>{itemData.loanReason}</Text>
-            <Text style={{color: '#222b34', fontWeight: 600}}>{itemData.unrepay}</Text>
+            <Text style={{color: '#222b34', fontWeight: 600}}>
+              {itemData.unrepay}元
+            </Text>
           </View>
+          <Text style={{marginTop: 6, fontSize: 12}}>({itemData.itemNo})</Text>
 
           <View
             style={{
@@ -225,12 +271,18 @@ const Uncleared = ({route}) => {
               justifyContent: 'space-between',
               marginTop: 6,
             }}>
-            <Text style={{color: '#5b5f63'}}>{format(itemData.returnTime, 'yyyy年MM月dd日')}</Text>
-            <Text>待还款</Text>
+            <Text style={{color: '#5b5f63'}}>
+              {format(itemData.returnTime, 'yyyy年MM月dd日')}
+            </Text>
+            <Text>
+              {getDictName(dictList['loanStatus'], itemData.loanStatus)}
+            </Text>
           </View>
         </View>
         <TouchableOpacity
-          onPress={()=>{toRepay()}}
+          onPress={() => {
+            toRepay();
+          }}
           style={{
             height: 36,
             width: 60,
@@ -255,17 +307,14 @@ const Uncleared = ({route}) => {
           // getListByName()
         }}
         placeholder={'搜索标题或借款单号'}
-        // onChangeText={(name) => { setName(name) }}
+        onChangeText={(text) => { setSearch(text) }}
       />
       <View>
-      {staticData.unrepayList.length>0 && staticData.unrepayList.map((item,index)=>{
-        return (<UnclearedItem key={index} itemData={item}/>)
-      })}
+        {dataFilter.length > 0 &&
+          dataFilter.map((item, index) => {
+            return <UnclearedItem key={index} itemData={item} />;
+          })}
       </View>
-      
-
-      
-
 
       {/* 占位 */}
       <View style={{height: 300}}></View>
@@ -274,23 +323,69 @@ const Uncleared = ({route}) => {
 };
 // 已结清
 const Settled = ({route}) => {
-  const navigation = useNavigation();
-  const handleNavToDetail = ()=>{
-    navigation.navigate('MyLoanDetail', {
-    });
-  }
+  const [staticData, setStaticData] = useState({
+    unrepay: 0, //待还款
+    unrepayList: [], //待还款列表
+    repaying: 0, //还款中
+    repayingList: [], //还款中列表
+    repaid: 0, //已还款
+    repaidList: [], //已还款列表
+  });
+  const [search,setSearch] = useState('')
+  const [dataFilter,setDataFilter] = useState([])
+  useEffect(()=>{
+    let result = staticData.repaidList.filter(item=>{
+      if(item.loanReason.includes(search)||item.itemNo.includes(search)){
+        return true
+      }
+      
+    })
+    setDataFilter(result)
 
-  const SettledItem = () => {
+  },[staticData.repaidList,search])
+  const getStatic = async () => {
+    const res = await getMyRepayCount();
+    if (res.data.success) {
+      console.log(JSON.stringify(res.data.data));
+      setStaticData(res.data.data);
+    } else {
+      Toast.error(res.data.msg);
+    }
+  };
+
+  const init = () => {
+    getStatic();
+  };
+
+  useEffect(() => {
+    init();
+  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      init();
+    }, []),
+  );
+
+  const navigation = useNavigation();
+
+  const SettledItem = ({itemData}) => {
+    const handleNavToDetail = () => {
+      navigation.navigate('MyLoanDetail', {
+        data: itemData,
+      });
+    };
     return (
       <TouchableOpacity
-        onPress={()=>{handleNavToDetail()}}
+        onPress={() => {
+          handleNavToDetail();
+        }}
         style={{
           borderWidth: 1,
           borderColor: '#eee',
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'space-between',
-          alignItems:'center',
+          alignItems: 'center',
           marginBottom: 10,
           marginHorizontal: 10,
           padding: 10,
@@ -303,9 +398,12 @@ const Settled = ({route}) => {
               flexDirection: 'row',
               justifyContent: 'space-between',
             }}>
-            <Text style={{color: '#222b34'}}>烧烤</Text>
-            <Text style={{color: '#222b34', fontWeight: 600}}>200</Text>
+            <Text style={{color: '#222b34'}}>{itemData.loanReason}</Text>
+            <Text style={{color: '#222b34', fontWeight: 600}}>
+              {itemData.repaid}元
+            </Text>
           </View>
+          <Text style={{marginTop: 6, fontSize: 12}}>({itemData.itemNo})</Text>
 
           <View
             style={{
@@ -314,7 +412,9 @@ const Settled = ({route}) => {
               justifyContent: 'space-between',
               marginTop: 6,
             }}>
-            <Text style={{color: '#5b5f63'}}>2024年09月12日</Text>
+            <Text style={{color: '#5b5f63'}}>
+              {format(itemData.returnTime, 'yyyy年MM月dd日')}
+            </Text>
             <Text></Text>
           </View>
         </View>
@@ -331,24 +431,28 @@ const Settled = ({route}) => {
           // getListByName()
         }}
         placeholder={'搜索标题或借款单号'}
-        // onChangeText={(name) => { setName(name) }}
+        onChangeText={(text) => { setSearch(text) }}
       />
 
-      <SettledItem />
-      <SettledItem />
-      <SettledItem />
-      <SettledItem />
-      <SettledItem />
-      <SettledItem />
-      <SettledItem />
-      <SettledItem />
+      <View>
+        {dataFilter.length > 0 &&
+          dataFilter.map((item, index) => {
+            return <SettledItem key={index} itemData={item} />;
+          })}
+      </View>
+
       {/* 占位 */}
       <View style={{height: 300}}></View>
     </ScrollView>
   );
 };
 // 顶部tab页
-function HomeMaterialTabs({navigation, toggleLoadingVisible, route,staticData}) {
+function HomeMaterialTabs({
+  navigation,
+  toggleLoadingVisible,
+  route,
+  staticData,
+}) {
   return (
     <TopTab.Navigator
       screenOptions={{
@@ -368,7 +472,7 @@ function HomeMaterialTabs({navigation, toggleLoadingVisible, route,staticData}) 
       </TopTab.Screen> */}
       <TopTab.Screen
         name="未结清"
-        initialParams={{route,staticData}}
+        initialParams={{route, staticData}}
         component={Uncleared}
       />
       <TopTab.Screen
@@ -380,41 +484,48 @@ function HomeMaterialTabs({navigation, toggleLoadingVisible, route,staticData}) 
   );
 }
 export default function MyLoan({navigation, route}) {
+  const [staticData, setStaticData] = useState({
+    unrepay: 0, //待还款
+    unrepayList: [], //待还款列表
+    repaying: 0, //还款中
+    repayingList: [], //还款中列表
+    repaid: 0, //已还款
+    repaidList: [], //还款中列表
+  });
 
-  const [staticData,setStaticData] = useState({
-    unrepay:0,//待还款
-    unrepayList:[],//待还款列表
-    repaying:0,//还款中
-    repayingList:[],//还款中列表
-    repaid:0,//已还款
-    repaidList:[],//还款中列表
-  })
-
-  const getStatic = async()=>{
-    const res = await getMyRepayCount()
-    if(res.data.success){
+  const getStatic = async () => {
+    const res = await getMyRepayCount();
+    if (res.data.success) {
       console.log(JSON.stringify(res.data.data));
-      setStaticData(res.data.data)
-      
-    }else{
-      Toast.error(res.data.msg)
+      setStaticData(res.data.data);
+    } else {
+      Toast.error(res.data.msg);
     }
-  }
+  };
 
-  const init = ()=>{
-    getStatic()
-  }
+  const init = () => {
+    getStatic();
+  };
 
-  useEffect(()=>{
-    init()
-  },[])
+  useEffect(() => {
+    init();
+  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      init();
+    }, []),
+  );
 
-
-  
   return (
     <View style={{flex: 1, backgroundColor: 'white'}}>
-      <RingChart unrepay={staticData.unrepay} repaying={staticData.repaying} repaid={staticData.repaid}></RingChart>
-      <HomeMaterialTabs route={route} staticData={staticData}></HomeMaterialTabs>
+      <RingChart
+        unrepay={staticData.unrepay}
+        repaying={staticData.repaying}
+        repaid={staticData.repaid}
+        total={staticData.total}></RingChart>
+      <HomeMaterialTabs
+        route={route}
+        staticData={staticData}></HomeMaterialTabs>
     </View>
   );
 }
