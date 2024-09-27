@@ -47,7 +47,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
     // 使用 differenceInDays 计算相差天数
     const daysDifference = differenceInDays(end, start) + 1;
     // 2、根据是否按城市等级划分，取出操作数相关数据(有的没有规则，直接不校验)
-    if(!computeAmountRule.divideCityLevel){
+    if(!computeAmountRule ||!computeAmountRule.divideCityLevel){
       return true
     }
     let operandInfo =
@@ -110,7 +110,7 @@ export default LeaveApplication = forwardRef((props, ref) => {
   // 补贴金额是否禁用
   const isDisableAmount = () => {
     let disabled = true;
-    if (computeAmountRule.subsidyCalculateWay) {
+    if (computeAmountRule&&computeAmountRule.subsidyCalculateWay) {
       if (
         computeAmountRule.subsidyCalculateWay == 'hotelAmount' ||
         computeAmountRule.subsidyCalculateWay == 'subsidyAmount'
@@ -196,10 +196,16 @@ export default LeaveApplication = forwardRef((props, ref) => {
 
     const res = await getAmountComputeRules(costCode, cityId);
     if (res.data.success) {
-      setComputeAmountRule(res.data.data[0]);
+      if(res.data.data[0]){
+        setComputeAmountRule(res.data.data[0]);
+        setIscomputeAmount(true)
+
+      }else{
+        setIscomputeAmount(false)
+
+      }
       console.log('城市规则',JSON.stringify(res.data.data[0]));
       
-      setIscomputeAmount(true)
     } else {
       setIscomputeAmount(false)
 
