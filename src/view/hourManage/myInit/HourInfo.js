@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { TouchableOpacity, View, Modal, Text, StyleSheet, ScrollView, KeyboardAvoidingView, TextInput, Keyboard, BackHandler, Alert } from 'react-native';
+import { TouchableOpacity, View, Modal, Text, StyleSheet, ScrollView, KeyboardAvoidingView, TextInput, Keyboard, BackHandler, Alert, Dimensions } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiGet, apiPost } from '../../../request/http';
@@ -349,6 +349,7 @@ const HouseInfo = ({ navigation, route }) => {
               </View>
               <View style={styles.controlBox}>
                 <Button
+                style={{ width: Dimensions.get("screen").width * 0.8, paddingVertical: 10 }}
                   text="确认驳回"
                   onPress={() => {
                     debounceToRevoke();

@@ -1019,12 +1019,13 @@ export default function HourReport({ navigation, route }) {
   // 提示弹窗end
 
   return (
-    <View style={{ flex: 1 }}>
+    <TouchableOpacity   onPress={()=>{  Keyboard.dismiss()}} activeOpacity={1} style={{ flex: 1 ,activeOpacity:1}}>
       {/* <TouchableOpacity onPress={()=>{
         console.log('pageIsCompleted',pageIsCompleted);
       }}><Text>测试</Text></TouchableOpacity>  */}
       <KeyboardAvoidingView
         behavior="position"
+      
         keyboardVerticalOffset={formList.length == 0 ? 20 : 60}
         style={{ flex: 1 }}>
         <ScrollView
@@ -1205,7 +1206,7 @@ export default function HourReport({ navigation, route }) {
           </View>
         </View>
       </ReactModal>
-    </View>
+    </TouchableOpacity>
   );
 }
 const styles = StyleSheet.create({
@@ -1298,10 +1299,10 @@ const styleSubmitButton = StyleSheet.create({
     elevation: 5,
   },
   button: {
-    backgroundColor: '#007eff',
-    paddingVertical: 10,
+    backgroundColor: '#047eff',
+    paddingVertical: 15,
     paddingHorizontal: 20,
-    borderRadius: 5,
+    borderRadius: 8,
   },
   buttonText: {
     color: 'white',

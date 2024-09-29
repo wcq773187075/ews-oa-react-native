@@ -1180,7 +1180,7 @@ PODS:
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
     - React-RCTImage
-  - RNSVG (14.2.0):
+  - RNSVG (15.7.1):
     - React-Core
   - RNVectorIcons (10.2.0):
     - glog
@@ -1547,7 +1547,7 @@ SPEC CHECKSUMS:
   RNNotifee: 935f3ea8c134c88cbf8b13ea0c97c72c09ad2116
   RNPermissions: ef39e995e1cad6dd8aae8b169fe92c6e6a5a4df3
   RNScreens: 29418ceffb585b8f0ebd363de304288c3dce8323
-  RNSVG: 963a95f1f5d512a13d11ffd50d351c87fb5c6890
+  RNSVG: 4590aa95758149fa27c5c83e54a6a466349a1688
   RNVectorIcons: 04d49881dab53fb3397b1129085271d9d21885c1
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   ToastHybrid: 1521bb12226096c709a2487484d854c4bb4e1f6a

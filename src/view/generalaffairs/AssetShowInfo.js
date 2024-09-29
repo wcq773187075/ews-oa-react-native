@@ -8,6 +8,7 @@ import { dictWithLabel, getDictName, getDictValueList } from '../../request/api/
 import { format } from 'date-fns'
 import UploadFileView from '../component/UploadFileView'
 import SpliteLine from '../component/SpliteLine'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 const AssetShowInfo = ({ navigation,route }) => {
   const [id,setId] = useState('')
@@ -35,12 +36,12 @@ const AssetShowInfo = ({ navigation,route }) => {
         let resultData = res.data.data
         setAssetInfo([
           { title: '资产名称', detail: resultData.name },
-          { title: '资产编号', detail: resultData.number },
+          { title: '资产编号', detail: resultData.number+'' },
           { title: '资产型号', detail: resultData.model },
           { title: '资产类别', detail: resultData.type },
           { title: '使用科室', detail: resultData.deptName },
           { title: '使用人', detail: resultData.userName },
-          { title: '资产数量', detail: resultData.count },
+          { title: '资产数量', detail: resultData.count+'' },
           { title: '计量单位', detail: resultData.unit },
           { title: '资产状态', detail: resultData.status },
 
@@ -57,7 +58,7 @@ const AssetShowInfo = ({ navigation,route }) => {
     })
   }, [])
   return (
-    <View style={styles.container}>
+    <SafeAreaView edges={['bottom']} style={styles.container}>
       <ScrollView style={styles.content}>
         {/* 资产信息 */}
         <View style={styles.moduleBox}>
@@ -163,7 +164,7 @@ const AssetShowInfo = ({ navigation,route }) => {
       <View style={styles.controlBox}>
         <TouchableOpacity onPress={()=>{navigation.navigate('AssetInStore',{isEdit:true,id:id})}}><Text style={styles.controlText}>修改</Text></TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   )
 }
 
