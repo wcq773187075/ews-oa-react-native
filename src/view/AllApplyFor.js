@@ -110,7 +110,8 @@ const AllApplyFor = ({navigation}) => {
                                     <Text
                                       style={styles.appModuleTitle}
                                       ellipsizeMode="tail"
-                                      numberOfLines={1}>
+                                      numberOfLines={1}
+                                      >
                                       {subItem.title}
                                     </Text>
                                   </View>
@@ -183,9 +184,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   appModuleTitle: {
-    width: '100%',
+    // width: '100%',
+    width: 100,
     fontSize: 13,
     color: '#000000',
     marginTop: 7,
+    textAlign:'center'
   },
 });

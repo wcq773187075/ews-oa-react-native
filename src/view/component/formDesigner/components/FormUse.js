@@ -898,6 +898,19 @@ const initFieldDefValue = (tree,formOperators)=>{
 
 }
 
+// 获取数据的回显值(主要处理ToolTip静态数据,常规方法没展示出来)
+const getFormValue = (value,item)=>{
+  if(value){
+    return value
+  }
+
+  if(getItemType(item.fieldDef) == 'ToolTip'){
+    console.log('item.fieldDef',JSON.stringify(item.fieldDef));
+    const attributes = JSON.parse(item.fieldDef.attributes)
+    return attributes.toolTipcontent
+  }
+}
+
 // 获取表单展示的数据，
   const init = () =>{
     // 因为react特性，导致重新发起时数据丢失，这里需要重新初始化数据
@@ -1087,7 +1100,7 @@ const initFieldDefValue = (tree,formOperators)=>{
                 {( item.fieldDef && item.fieldDef.show == false)?null:(
                   <FormUseItem
                   itemData={item}
-                  data={formData[item.fieldDef.name]}
+                  data={getFormValue(formData[item.fieldDef.name],item)}
                   disabled={getIsDisabled(item.fieldDef)}
                   hasMultiple={JSON.parse(item.fieldDef.attributes).hasMultiple}
                   items={
