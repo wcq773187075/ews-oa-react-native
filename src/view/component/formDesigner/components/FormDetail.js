@@ -747,13 +747,21 @@ const initSelectOptions = async fieldDef => {
       let keys = []
       if(field.children && field.children.length){
         field.children.forEach(item=>{
-          fieldNameTitle[item.fieldDef.name] = {
-            label:item.fieldDef.title,
-            type:item.fieldDef.fieldType.type,
+          // 这里可以隐藏'ToolTip'组件
+          if(item.fieldDef.fieldType.type != 'ToolTip'){
+            fieldNameTitle[item.fieldDef.name] = {
+              label:item.fieldDef.title,
+              type:item.fieldDef.fieldType.type,
+            }
+            keys.push(item.fieldDef.name)
           }
-          keys.push(item.fieldDef.name)
+          
         })
       }
+      // console.log('keys',JSON.stringify(keys));
+      // console.log('field',JSON.stringify(field));
+      // console.log('fieldNameTitle',JSON.stringify(fieldNameTitle));
+      
       setKeys(keys)
       setRowItem(fieldNameTitle)
       //  "[{\"uid\":\"dJIJvNkk\",\"propertyName\":\"10\",\"propertyModel\":\"11\",\"count\":\"12\",\"unit\":\"13\"}]"
@@ -773,6 +781,7 @@ const initSelectOptions = async fieldDef => {
                 attributes:item.fieldDef.attributes,
               })
             }
+            
           })
         }
         //2、 拿data里的数据循环，给字选择组件的字段回显数据
@@ -786,7 +795,8 @@ const initSelectOptions = async fieldDef => {
         })
         // 在这里处理选择框回显 end
 
-
+        console.log('data',JSON.stringify(data));
+        
         setTableData(data)
       }
 
