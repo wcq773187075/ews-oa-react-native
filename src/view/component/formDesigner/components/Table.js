@@ -338,7 +338,7 @@ const getFormValue = (value,item)=>{
   }
   if(getItemType(item.fieldDef) == 'ToolTip'){
     const attributes = JSON.parse(item.fieldDef.attributes)
-    return attributes.toolTipcontent
+    return item.fieldDef.title + attributes.toolTipcontent
   }
 
   return value
