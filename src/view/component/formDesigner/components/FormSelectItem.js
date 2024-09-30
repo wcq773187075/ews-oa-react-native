@@ -155,6 +155,7 @@ const FormUseItem = ({
     return (
       <UploadFileView
         data={data || []}
+        placeholder={placeholder ||'请选择'}
         detailTitle={label}
         onSuccess={val => {
           let files = val.map(e => {
@@ -297,7 +298,7 @@ const FormUseItem = ({
                   value={data}
                   items={items}
                   onChangeText={onChangeText}
-                  placeholder={'请选择'}
+                  placeholder={placeholder ||'请选择'}
                   position="left"
                   showIcon={false}
                   showRightIcon={true}
@@ -319,7 +320,7 @@ const FormUseItem = ({
                   value={data}
                   items={items}
                   onChangeText={onChangeText}
-                  placeholder={'请选择'}
+                  placeholder={placeholder ||'请选择'}
                   position="left"
                   showIcon={false}
                   showRightIcon={true}
@@ -355,7 +356,7 @@ const FormUseItem = ({
                   value={data}
                   items={items}
                   onChangeText={onChangeText}
-                  placeholder={'请选择'}
+                  placeholder={placeholder ||'请选择'}
                   position="left"
                   showIcon={false}
                   showRightIcon={true}
