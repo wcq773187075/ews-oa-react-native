@@ -255,7 +255,8 @@ export default FormUse = forwardRef((props, ref) => {
       }
       
 
-      } else if (_customAttributes.optionsType === 'Static') {
+      } else if (_customAttributes && _customAttributes.options && _customAttributes.optionsType === 'Static') {
+        
         _customAttributes.options = _customAttributes.options.map(item => {
           return {
             name: item.label,
@@ -528,6 +529,9 @@ export default FormUse = forwardRef((props, ref) => {
 
         break;
         case 'SetToolTip':
+
+        console.log('SetToolTip处理');
+        
           // 如果不是select类型，不处理
           if(!defItem.fieldDef){return}
           if (defItem.fieldDef.fieldType.type !== 'ToolTip') {
@@ -548,10 +552,14 @@ export default FormUse = forwardRef((props, ref) => {
               // customAttributes.dynamicConfig.paramValue = value;
               // defItem.fieldDef.customAttributes = JSON.stringify(customAttributes);
               if(!customAttributes.dynamicConfig.hasParam){
+                console.log('没有参数',JSON.stringify(defItem.fieldDef));
+                
                 defItem.fieldDef = await initSelectOptions(
                   defItem.fieldDef,
                 );
               }else{
+                console.log('有参数',JSON.stringify(customAttributes));
+
                   // 通过parentCode来查是哪个字段进行了变更
                   const parentField = getFieldByCode(fields, parentCode);
                   // 通过code在optionsConfigs找到这个配置
@@ -1011,7 +1019,8 @@ const initFieldDefValue = (tree,formOperators)=>{
     <View ref={myComponentRef}>
       {/* <TouchableOpacity
         onPress={() => {
-          console.log(JSON.stringify(props.formConfig));
+          // console.log(JSON.stringify(formConfig.fields));
+          console.log(JSON.stringify(formData));
         }}>
         <Text>打印</Text>
       </TouchableOpacity> */}
@@ -1075,7 +1084,8 @@ const initFieldDefValue = (tree,formOperators)=>{
               
               return (
                 <View key={index+'Other'}>
-                {( item.fieldDef && item.fieldDef.show == false)?null:(<FormUseItem
+                {( item.fieldDef && item.fieldDef.show == false)?null:(
+                  <FormUseItem
                   itemData={item}
                   data={formData[item.fieldDef.name]}
                   disabled={getIsDisabled(item.fieldDef)}
@@ -1098,7 +1108,9 @@ const initFieldDefValue = (tree,formOperators)=>{
                     setTheFormData({...formData, [item.fieldDef.name]: text});
                     handleFormFieldChange(text,item)
                   }}
-                />)}
+                />
+           
+                )}
                 </View>
               );
              }

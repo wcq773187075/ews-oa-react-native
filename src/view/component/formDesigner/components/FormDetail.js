@@ -541,7 +541,7 @@ const initSelectOptions = async fieldDef => {
     }
 
 
-    } else if (_customAttributes.optionsType === 'Static') {
+    } else if (_customAttributes && _customAttributes.options && _customAttributes.optionsType === 'Static') {
       _customAttributes.options = _customAttributes.options.map(item => {
         return {
           name: item.label,
