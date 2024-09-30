@@ -331,6 +331,19 @@ const Table = ({config, onChange = () => {}, data}) => {
     return result;
   };
 
+  // 获取数据的回显值(主要处理ToolTip静态数据,常规方法没展示出来)
+const getFormValue = (value,item)=>{
+  if(value){
+    return value
+  }
+  if(getItemType(item.fieldDef) == 'ToolTip'){
+    const attributes = JSON.parse(item.fieldDef.attributes)
+    return attributes.toolTipcontent
+  }
+
+  return value
+}
+
   useEffect(() => {
     if (
       route.params &&
@@ -349,6 +362,12 @@ const Table = ({config, onChange = () => {}, data}) => {
 
   return (
     <View style={{flexDirection: 'column', flex: 1}}>
+      {/* <TouchableOpacity
+        onPress={() => {
+          console.log(JSON.stringify(tableData));
+        }}>
+        <Text>打印</Text>
+      </TouchableOpacity> */}
       <View>
         {tableRow.map((item, index) => {
           return (
@@ -391,7 +410,7 @@ const Table = ({config, onChange = () => {}, data}) => {
                       itemData={itemC}
                       key={indexC + 'children'}
                       disabled={getIsDisabled(itemC.fieldDef)}
-                      data={tableRow[index][itemC.fieldDef.name]}
+                      data={getFormValue(tableRow[index][itemC.fieldDef.name],itemC)}
                       hasMultiple={
                         JSON.parse(itemC.fieldDef.attributes).hasMultiple
                       }

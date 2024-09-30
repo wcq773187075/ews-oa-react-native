@@ -530,7 +530,6 @@ export default FormUse = forwardRef((props, ref) => {
         break;
         case 'SetToolTip':
 
-        console.log('SetToolTip处理');
         
           // 如果不是select类型，不处理
           if(!defItem.fieldDef){return}
@@ -552,13 +551,11 @@ export default FormUse = forwardRef((props, ref) => {
               // customAttributes.dynamicConfig.paramValue = value;
               // defItem.fieldDef.customAttributes = JSON.stringify(customAttributes);
               if(!customAttributes.dynamicConfig.hasParam){
-                console.log('没有参数',JSON.stringify(defItem.fieldDef));
                 
                 defItem.fieldDef = await initSelectOptions(
                   defItem.fieldDef,
                 );
               }else{
-                console.log('有参数',JSON.stringify(customAttributes));
 
                   // 通过parentCode来查是哪个字段进行了变更
                   const parentField = getFieldByCode(fields, parentCode);
@@ -905,10 +902,10 @@ const getFormValue = (value,item)=>{
   }
 
   if(getItemType(item.fieldDef) == 'ToolTip'){
-    console.log('item.fieldDef',JSON.stringify(item.fieldDef));
     const attributes = JSON.parse(item.fieldDef.attributes)
     return attributes.toolTipcontent
   }
+  return value
 }
 
 // 获取表单展示的数据，
@@ -1032,8 +1029,8 @@ const getFormValue = (value,item)=>{
     <View ref={myComponentRef}>
       {/* <TouchableOpacity
         onPress={() => {
-          // console.log(JSON.stringify(formConfig.fields));
-          console.log(JSON.stringify(formData));
+          console.log(JSON.stringify(formConfig.fields));
+          // console.log(JSON.stringify(formData));
         }}>
         <Text>打印</Text>
       </TouchableOpacity> */}
