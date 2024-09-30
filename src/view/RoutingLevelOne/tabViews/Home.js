@@ -1,20 +1,13 @@
-import React, {useContext, useEffect, useRef, useState} from 'react'
+import React, {useEffect, useState} from 'react'
 import {
     Text,
     ScrollView,
-    Button,
     StyleSheet,
     View,
     Image,
     TouchableOpacity,
-    StatusBar,
     Platform,
-    Dimension,
-    AppState,
-    BackHandler,
-    Alert,
-    Dimensions,
-    AppRegistry
+    Alert
 } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
@@ -85,7 +78,7 @@ export default function Home({navigation, route}) {
               console.log("首页的未读消息", res.data.data)
               if (res.data.success && res.data.data != undefined) {
                   // setNoRead(res.data.data);
-        
+
                   readNum = parseInt(res.data.data)
                   JPush.setBadge({appBadge: readNum, badge: readNum});
                 //   setStatus({readNum:readNum});
@@ -96,7 +89,7 @@ export default function Home({navigation, route}) {
         console.log("init", 1)
         JPush.init({"appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": true});
         console.log("init", 2)
-      
+
         JPush.getRegistrationID((regId) => {
             console.log('regId', regId)
             if (regId.registerID) {
@@ -147,7 +140,7 @@ export default function Home({navigation, route}) {
             if(result.notificationEventType=='notificationOpened'){
                 navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
             }
-           
+
         };
         JPush.addLocalNotificationListener(localNotificationListener);
         //自定义消息回调
@@ -171,10 +164,10 @@ export default function Home({navigation, route}) {
   const channelId='dev'
     // 创建一个通知频道（仅Android 8.0+需要）
     async function createNotificationChannel() {
-      
+
         if (Platform.OS === 'android') {
             try {
-              
+
                 const ischannelCreated= await notifee.isChannelCreated(channelId)
                 console.log("aaa", ischannelCreated)
                 if(!ischannelCreated){
@@ -250,7 +243,7 @@ export default function Home({navigation, route}) {
                     await notifee.cancelNotification(notification?.id);
                 }
             }
-           
+
         });
 
         return notifee.onForegroundEvent(({type, detail}) => {
@@ -277,7 +270,7 @@ export default function Home({navigation, route}) {
                                 break;
                             //通知到达
                             case 'notificationArrived':
-                               
+
                                 break;
                             default:
                                 break;
@@ -352,7 +345,7 @@ export default function Home({navigation, route}) {
     // 获取用户信息
     const getUserInfo = async () => {
         let userInfo = await Storage.get('userInfo')
-         
+
         if (userInfo) {
             console.log('userInfo:', userInfo.name)
             setUserInfo(userInfo)
@@ -500,7 +493,7 @@ export default function Home({navigation, route}) {
             asyCommonList()
             // 获取待办状态
             getToDoList()
-            
+
 
             // 返回一个清理函数，这里不需要所以返回空函数
             return async () => {
@@ -510,7 +503,24 @@ export default function Home({navigation, route}) {
     return (
         <SafeAreaView edges={['top']}>
             <ScrollView style={[styles.bodyBox]}>
-                <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
+                <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+                    <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
+                    
+                        <View style={{flexDirection:'row',alignItems:'center',paddingRight:10,marginBottom:10}}>
+                        <TouchableOpacity
+                        onPress={() => {  navigation.navigate('AiChat');}}
+                    >
+                        <Image style={{width:40,height:40,marginRight:20}} source={require('../../../assets/img/chat.gif')}></Image>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                        onPress={() => {  navigation.navigate('ScanScreen', { from: 'ScanLogin' });}}
+                    >
+                            <Text style={{ color:"#007BF6",fontFamily: 'iconfont',fontSize:23,paddingRight:3 }}>{'\ue6c9'}</Text>
+                            </TouchableOpacity>
+                        </View>
+
+                  
+                </View>
                 <Swiper style={styles.wrapper} showsButtons={false} loop={true} autoplay={true} showsPagination={false}
                         autoplayTimeout={3}>
                     {
@@ -613,7 +623,7 @@ export default function Home({navigation, route}) {
                                                 showBtns: ['refuse', 'agree', 'revoke']
                                             })
                                         }
-                                        
+
                                     }
 
                                 }

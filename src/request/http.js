@@ -14,6 +14,10 @@ export const BASE_URL = 'ewsoadev.ewsoftware.cn'
 const headersConfig = {
   'Content-Type': 'application/json;charset=UTF-8',
 };
+const streamConfig={
+  'Content-Type': 'text/event-stream;charset=UTF-8',
+  
+}
 
 // 添加Token到请求头(动态设置请求头中的Token)
 function setAuthHeader(token) {
@@ -36,6 +40,26 @@ export const apiGet = async function (url, params) {
       url: `https://${BASE_URL}/${url}`,
       params,
       headers: headersConfig,
+    });
+  } catch (error) {
+    console.log('doget:',url)
+    return {
+      data:{
+        success:false,
+        msg:'服务器异常'
+      }
+    }
+    // console.log('Error in GET request: ', error);
+    // throw new Error(error);
+  }
+};
+export const apiGetSteam= async function (url, params) {
+  try {
+    return await axios({
+      method: 'get',
+      url: url,
+      params,
+      headers: streamConfig,
     });
   } catch (error) {
     console.log('doget:',url)

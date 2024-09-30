@@ -206,6 +206,8 @@ import HourMyProject from './src/view/hourManage/HourMyProject';
 import HourNoticeList from './src/view/hourManage/HourNoticeList';
 import { Provider, useSelector } from 'react-redux';
 import RequxStore from './src/view/component/ReduxStore';
+import ScanLogin from './src/view/RoutingLevelOne/tabViews/ScanLogin';
+import AiChat from './src/view/RoutingLevelOne/tabViews/AiChat';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -756,7 +758,7 @@ function App() {
               console.log('err', err);
             })
           },
-        
+
           style: 'default',
         },
       ]
@@ -775,13 +777,13 @@ function App() {
   if (status.isLoading) {
     return (
       <View style={{}}>
-      
+
         <ImageBackground style={{width:Dimensions.get("window").width,height:Dimensions.get("window").height}}
         source={{uri:'https://'+BASE_URL+'/back.png'}} >
           <View style={{justifyContent:"center",alignItems:'center',marginTop:140}}>
           <Text style={{fontSize:20,color:"#086fb6"}}>加载中,请稍后。。。</Text>
           </View>
-         
+
         </ImageBackground>
       </View>
     );
@@ -1324,111 +1326,14 @@ function App() {
           />
           {/* 财务模块start */}
           <Stack.Screen
-            name="FeeApplication"
-            component={FeeApplication}
-            options={{ title: '费用申请' }}
-          />
-          {/* 费用申请列表页 */}
-          <Stack.Screen
-            name="FeeApplicationTabs"
-            component={FeeApplicationTabs}
-            options={({ navigation }) => ({
-              title: '费用申请',
-            })}
-          />
-          {/* 财务流程新增页面 */}
-          <Stack.Screen
-            name="ApplyAddFinance"
-            component={ApplyAddFinance}
-            options={({ navigation, route }) => ({
-              title: '费用申请',
-            })}
-
-          />
-          {/* 财务流程审批页面 */}
-          <Stack.Screen
-            name="ApplyInfoFinance"
-            component={ApplyInfoFinance}
-            options={{ title: '财务审批详情' }}
+            name="ScanLogin"
+            component={ScanLogin}
+            options={{ title: '扫码登录' }}
           />
           <Stack.Screen
-            name="ConsumptionDetails"
-            component={ConsumptionDetails}
-            options={{ title: '费用明细' }}
-          />
-          <Stack.Screen
-            name="CostType"
-            component={CostType}
-            options={{ title: '费用类型' }}
-          />
-          <Stack.Screen
-            name="SelectCity"
-            component={SelectCity}
-            options={{ title: '选择城市' }}
-          />
-          <Stack.Screen
-            name="SearchCity"
-            component={SearchCity}
-            options={{ title: '搜索城市' }}
-          />
-          <Stack.Screen
-            name="ToDoListComponentPage"
-            component={ToDoListComponentPage}
-            options={{ title: '关联审批单' }}
-          />
-          <Stack.Screen
-            name="PaymentInformatiCononentPage"
-            component={PaymentInformatiCononentPage}
-            options={{ title: '收款信息' }}
-          />
-          <Stack.Screen
-            name="ReceiveInformatiCononentPage"
-            component={ReceiveInformatiCononentPage}
-            options={{ title: '付款信息' }}
-          />
-          <Stack.Screen
-            name="PersonalCostNoticeList"
-            component={PersonalCostNoticeList}
-            options={{ title: '随手记' }}
-          />
-          <Stack.Screen
-            name="MyLoan"
-            component={MyLoan}
-            options={{ title: '我的借款' }}
-          />
-          <Stack.Screen
-            name="MyLoanDetail"
-            component={MyLoanDetail}
-            options={{ title: '借款统计' }}
-          />
-          {/* 财务模块end */}
-          {/* 工时模块start*/}
-          <Stack.Screen
-            name="HourMyInit"
-            component={HourMyInitial}
-            options={({ navigation }) => ({
-              title: '我发起的',
-              headerRight: () => (
-                <TouchableOpacity hitSlop={{left:10,right:5}} onPress={() => navigation.navigate('HourReport')}>
-                  <Text style={{
-                              fontFamily: 'iconfont',
-                              fontSize: 24,
-                              color:'#007EFF',
-                              paddingRight:10
-                          }}>&#xe74a;</Text>
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <Stack.Screen
-            name="HourInfo"
-            component={HourInfo}
-            options={{ title: '工时详情' }}
-          />
-          <Stack.Screen
-            name="HourMyReceived"
-            component={HourMyReceived}
-            options={{ title: '我收到的' }}
+            name="AiChat"
+            component={AiChat}
+            options={{ title: '卓小智' }}
           />
           <Stack.Screen
             name="HourReport"

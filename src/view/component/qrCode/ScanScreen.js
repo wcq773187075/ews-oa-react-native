@@ -30,7 +30,7 @@ const ScanScreen = ({ route, navigation }) => {
       val=value.value
     }
 
-    navigation.navigate(route.params.from, {
+    navigation.replace(route.params.from, {
       to: pageFrom,
       from: 'QrCode',//从哪里来
       data: {
@@ -60,9 +60,9 @@ const ScanScreen = ({ route, navigation }) => {
   });
    async function checkCameraPermission(permission) {
     try {
-      
+
       const cameraPermission = await RNPermissions.check(permission);
-      
+
       switch (cameraPermission) {
         case RESULTS.UNAVAILABLE:
           console.log('Camera permission is not available on this device.');
@@ -80,7 +80,7 @@ const ScanScreen = ({ route, navigation }) => {
         default:
           console.log('Unknown permission status');
       }
-  
+
       return cameraPermission === RESULTS.GRANTED;
     } catch (error) {
       console.warn('Error occurred while checking camera permission:', error);
@@ -94,7 +94,7 @@ const ScanScreen = ({ route, navigation }) => {
       navigation.replace('ScanScreen', { from: pageFrom });
     }
   },[granded]);
-  
+
   useEffect(() => {
     // console.log(device, 'device')
     setActive(true)
@@ -123,8 +123,8 @@ checkCameraPermission(permition).then(granted => {
       // navigation.replace('ScanScreen', { from: pageFrom });
     });
   } else {
-   // 
-   
+   //
+
     // 已经有权限，可以直接调用相机API
 
   }
@@ -152,9 +152,9 @@ checkCameraPermission(permition).then(granted => {
       setHeight(0)
       console.log("关闭了")
       console.log(active)
-      // if (cameraRef.current) {  
-      //   cameraRef.current.stopCapture();  
-      // }  
+      // if (cameraRef.current) {
+      //   cameraRef.current.stopCapture();
+      // }
     }
 
   }, []);

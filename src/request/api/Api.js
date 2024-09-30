@@ -66,7 +66,13 @@ export default Api = {
         avatarUpdate: apiPre + 'user/avatar/update',
         // 角色get
         role: 'framework/admin/role/combo',
-        register: apiPre+'/user/add'
+        register: apiPre+'/user/add',
+        chatInfo: apiPre+'/mobile/chat/info',
+        scanLogin:{
+            scan: apiPre+'/qrcode/login/scan/',
+            authorize:apiPre+'/qrcode/login/authorize/',
+            cancel: apiPre+'/qrcode/login/cancel/'
+        }
     },
     //我的待办
     todo: {
@@ -163,7 +169,7 @@ export default Api = {
         // 资产详情[get]+id
         assetInfo:apiPre+'property/detail/',
         // 资产入库[post]
-        assetInAdd:apiPre+'property/add',  
+        assetInAdd:apiPre+'property/add',
         // 资产编辑
         assetUpdate:apiPre+'property/update',
         // 资产盘点

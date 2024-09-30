@@ -7015,6 +7015,11 @@ react-native-document-picker@^9.1.0:
   dependencies:
     invariant "^2.2.4"
 
+react-native-event-source@^1.1.0:
+  version "1.1.0"
+  resolved "http://nexus.ewsoftware.cn/repository/ews-npm-group/react-native-event-source/-/react-native-event-source-1.1.0.tgz#75a085df49d17ffd6ff31ffeb269dd64e21b841a"
+  integrity sha512-CAs76IW8kTrdy0okfV2KPopm7E9TL0uNAR+SRrN7iZ/ii0zBeHWuhD4Q2F8gRKvmkrEtCZ6uwnfYL2TFmK0QZg==
+
 react-native-file-viewer@^2.1.5:
   version "2.1.5"
   resolved "http://nexus.ewsoftware.cn/repository/ews-npm-group/react-native-file-viewer/-/react-native-file-viewer-2.1.5.tgz#cd4544f573108e79002b5c7e1ebfce4371885250"
