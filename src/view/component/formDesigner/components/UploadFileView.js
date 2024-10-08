@@ -26,7 +26,8 @@ const UploadFileView = ({
   data = [],
   detailTitle = '附件说明',
   detailTitleStyle,
-  placeholder
+  placeholder,
+  require
 }) => {
   const [selectValue, setSelectedValue] = useState('');
   const [formDatas, setFormDatas] = useState([]);
@@ -295,7 +296,7 @@ const UploadFileView = ({
           ]}
           label={detailTitle}
           type="file"
-          require={false}
+          require={require}
           spliteLine={false}
           placeholder={placeholder}
           onChangeText={(val, setIsPickerVisible) => {
