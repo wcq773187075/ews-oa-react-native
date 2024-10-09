@@ -30,13 +30,14 @@ import MyWebview from '../component/MyWebview';
   const TopTab = createMaterialTopTabNavigator();
 
 
-  function MonthHour({ }) {
+  function MonthHour({route}) {
     const [loading, setLoading] = useState(false);
     const [userInfoDetail, setUserInfoDetail] = useState({});
   
     // 展示在顶部的月或周
     const [showMonth, setShowMonth] = useState('');
-  
+
+
     // 点击左侧按钮
     const onPressLeft = () => {
         console.log("向左")
@@ -118,7 +119,13 @@ import MyWebview from '../component/MyWebview';
       const currentDate = new Date();
       let formattedDate;
       formattedDate = format(currentDate, 'yyyy.MM');
-      setShowMonth(formattedDate);
+      
+      if(route.params.month){
+        formattedDate=route.params.month;
+      setShowMonth(route.params.month);
+      }else{
+        setShowMonth(formattedDate);
+      }
       fetchHour(getMonthDateArea(formattedDate));
     };
     useEffect(() => {
@@ -227,8 +234,8 @@ import MyWebview from '../component/MyWebview';
     );
   }
   // 月统计
-  function MonthlyHourStatistics() {
-    return <MonthHour></MonthHour>;
+  function MonthlyHourStatistics({route}) {
+    return <MonthHour route={route}></MonthHour>;
   }
   // 顶部tab页
   function HomeMaterialTabs({ route,toggleLoadingVisible,token }) {
@@ -245,6 +252,7 @@ import MyWebview from '../component/MyWebview';
         <TopTab.Screen name="月度工时">
             {() => (
                 <MonthlyHourStatistics
+                route={route}
                 initialParams={{ route }}
                 toggleLoadingVisible={value => toggleLoadingVisible(value)}
                 />

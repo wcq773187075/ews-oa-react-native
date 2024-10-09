@@ -83,16 +83,31 @@ const HourNoticeList = ({ route, navigation }) => {
                     </View>
                 </View>
                 }
-                {item.data.type == 'changeRule1' && <View style={styles.auditView}>
-                    <Text style={styles.titleName}>审批消息</Text>
-                    <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30 }}>
-                        <Text style={{ color: '#101010', fontSize: 25, padding: 10, fontWeight: 'bold' }}>3</Text>
-                        <Text style={{ color: '#9B9B9B', fontSize: 16 }}>待处理审批数</Text>
+                {item.data.type == 'month' && <View style={styles.auditView}>
+                    <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                    <View style={{justifyContent:'center',alignItems:'center',flexDirection:"row",marginTop:15}}>
+
+                    <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30,marginRight:20 }}>
+                        <Text style={{ color: '#101010', fontSize: 25, padding: 10, fontWeight: 'bold' }}>{item.data.data.normal}</Text>
+                        <Text style={{ color: '#9B9B9B', fontSize: 16 }}>正常天数</Text>
                     </View>
-                    <Text style={{ marginBottom: 10, color: '#101010' }}>截止目前你共有3条审批，请及时处理！</Text>
+                    <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30 ,marginLeft:20}}>
+                        <Text style={{ color: '#C70909', fontSize: 25, padding: 10, fontWeight: 'bold' }}>{item.data.data.unNormal}</Text>
+                        <Text style={{ color: '#9B9B9B', fontSize: 16 }}>异常天数</Text>
+                    </View>
+
+                    </View>
+
                     <View style={styles.showDetail}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontSize: 15, color: '#9B9B9B' }}>前往审批</Text><Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                            <View>
+                            {item.data.data.lackNum>0&& <Text style={{ fontSize: 15, color: '#9B9B9B' }}>缺卡{item.data.data.lackNum}次</Text>}
+                            {item.data.data.repair>0&& <Text style={{ fontSize: 15, color: '#9B9B9B' }}> 补录{item.data.data.repair}次</Text>}
+                            </View>
+                            
+                        <Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
                     </View>
+                    
                 </View>
                 }
             </View>
