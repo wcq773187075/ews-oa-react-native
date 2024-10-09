@@ -157,6 +157,7 @@ const FormUseItem = ({
         data={data || []}
         placeholder={placeholder ||'请选择'}
         detailTitle={label}
+        require={require}
         onSuccess={val => {
           let files = val.map(e => {
             return e.file;
