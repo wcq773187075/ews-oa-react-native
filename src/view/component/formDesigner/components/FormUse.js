@@ -41,13 +41,23 @@ export default FormUse = forwardRef((props, ref) => {
         }
       }
     });
-    requiredAttrubutes.forEach(item => {
+    for (let index = 0; index < requiredAttrubutes.length; index++) {
+      const item = requiredAttrubutes[index];
       if (!formData[item.value]) {
+        toast.hide()
         Toast.error('请填写或选择' + item.title);
         pass = false;
-        return;
+        return pass;
       }
-    });
+    }
+    // requiredAttrubutes.forEach(item => {
+    //   if (!formData[item.value]) {
+    //     toast.hide()
+    //     Toast.error('请填写或选择' + item.title);
+    //     pass = false;
+    //     return;
+    //   }
+    // });
     return pass;
   };
 
