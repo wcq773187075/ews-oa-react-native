@@ -435,7 +435,7 @@ const HourMyReceived = ({ navigation, route }) => {
         </MyListView>}
       </View>
       {!ifshow && <View style={styles.controlBoxx}>
-        <Button text="批量审批" bgColor="#007EFF" style={{ width: Dimensions.get("screen").width * 0.8, paddingVertical: 10 }} onPress={() => { batchSp(); }}></Button>
+        <Button text="批量审批" bgColor="#007EFF" style={{ width: Dimensions.get("screen").width * 0.8, paddingVertical: 15 }} onPress={() => { batchSp(); }}></Button>
         {/* <TouchableOpacity style={{backgroundColor:'#007EFF',width:270,height:40,borderRadius:4}} onPress={() => { batchSp(); }}>
         <Text style={{color: 'white',fontSize: 16,textAlign: 'center',paddingTop:8}}>批量审批</Text></TouchableOpacity> */}
       </View>}
