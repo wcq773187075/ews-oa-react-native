@@ -28,6 +28,7 @@ import FormUse from '../../component/formDesigner/components/FormUse';
 // 审批流程
 import ApprovalProcess from '../../component/ApprovalProcess';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import CustomHeaderTitle from '../../component/CustomHeaderTitle';
 
 // 页面主体
 export default function ApplyAdd({navigation, route}) {
@@ -419,7 +420,10 @@ export default function ApplyAdd({navigation, route}) {
       backPath,
     });
     // 动态的设置一下title的展示
-    navigation.setOptions({title});
+    navigation.setOptions({ 
+      headerTitle: () => <CustomHeaderTitle title={title} /> 
+      // headerTitle: () => <CustomHeaderTitle title={'录用初始化页面，根据路由参数请求处理数据初始化页面，根据路由参数请求处理数据'} /> 
+    });
     if (category) {
       // 获取详情
       await fetchProcess(category, processDetailId);
