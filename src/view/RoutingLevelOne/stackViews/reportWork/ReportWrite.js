@@ -28,6 +28,7 @@ export default function ReportWrite({ navigation, route }) {
                 console.log(res.data.data.data)
                 let data = res.data.data.data
                 setApplyUser(data)
+                setForm({ ...form, reportWay: '0',reporterName: data.userInfo.name, reporterId: data.userInfo.id })
             } else {
                 Alert.alert('提示', '获取信息失败', [
                     {
@@ -40,13 +41,13 @@ export default function ReportWrite({ navigation, route }) {
             }
         })
     }
-    // 
+    //
     const [form, setForm] = useState({
         attachments: [], otherItem: '', receiverIds: [], reportTemplate: '', reportway: '',
         reporterId: '', reporterName: '', workPlan: '', workSummary: ''
     })
 
-    useEffect(() => {
+    /*useEffect(() => {
         console.log('获取到用户部门信息：', applyUser)
         if (form.reportWay === '0') {
             // 个人
@@ -57,7 +58,8 @@ export default function ReportWrite({ navigation, route }) {
             console.log('汇报形式变化', form.reportWay)
             setForm({ ...form, reporterName: applyUser.userInfo.departmentName, reporterId: applyUser.userInfo.departmentId })
         }
-    }, [form.reportWay])
+    }, [form.reportWay])*/
+
 
     // 记录必填项，给提示
     const [isReportWay, setIsReportWay] = useState(false)
@@ -92,7 +94,7 @@ export default function ReportWrite({ navigation, route }) {
                 if(res.data.data){
                     let resData = res.data.data
                     setUserList([...resData])
-                }                
+                }
             }
         })
     }
@@ -121,17 +123,17 @@ export default function ReportWrite({ navigation, route }) {
                 setUserList([...newAddUserList])
             } else {
 
-                // 合并数组并去重  
-                // 使用 Set 来存储唯一的 id  
+                // 合并数组并去重
+                // 使用 Set 来存储唯一的 id
                 const uniqueIds = new Set();
                 let oldData = [...userList]
                 const mergedArray = oldData.concat(data).filter(obj => {
-                    // 如果对象的 id 不在 Set 中，则添加到 Set 并返回 true，表示保留该对象  
+                    // 如果对象的 id 不在 Set 中，则添加到 Set 并返回 true，表示保留该对象
                     if (!uniqueIds.has(obj.id)) {
                         uniqueIds.add(obj.id);
                         return true;
                     }
-                    // 如果对象的 id 已经在 Set 中，则返回 false，表示去除该对象  
+                    // 如果对象的 id 已经在 Set 中，则返回 false，表示去除该对象
                     return false;
                 });
                 console.log(mergedArray);
@@ -149,7 +151,7 @@ export default function ReportWrite({ navigation, route }) {
     }, [userList])
     // 删除汇报用户
     const removeUser = (data) => {
-        // 使用 filter() 方法移除指定 id 的对象  
+        // 使用 filter() 方法移除指定 id 的对象
         let oldData = [...userList]
         const updatedArray = oldData.filter(obj => obj.id !== data.id);
         setUserList([...updatedArray])
@@ -162,8 +164,8 @@ export default function ReportWrite({ navigation, route }) {
         if (userList.length == 0) { setIsUserList(true) } else { setIsUserList(false) }
 
         if (form.reportWay && form.reporterName && form.workSummary && userList.length > 0) {
-            // 在这里处理表单提交逻辑，例如发送请求到服务器  
-            Alert.alert("提示", "确认要保存?", [
+            // 在这里处理表单提交逻辑，例如发送请求到服务器
+            Alert.alert("提示", "确认要提交?", [
                 {
                     text: '确认', onPress: () => {
                         console.log('确认')
@@ -194,9 +196,9 @@ export default function ReportWrite({ navigation, route }) {
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             <ScrollView style={styles.container}>
-                <View style={styles.empty} />
+               {/* <View style={styles.empty} />
                 <FormSelectItem data={form.reportWay} items={dictWithLabel(dictList['reportWay'])} onChangeText={(value) => { setForm({ ...form, reportWay: value }) }} label='汇报形式' type='select' require={true} />
-                {isReportWay && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报形式</Text>}
+                {isReportWay && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报形式</Text>}*/}
                 <View style={styles.empty} />
                 <View style={{ display: 'flex', flexDirection: 'row', paddingVertical: 15, backgroundColor: '#fff' }}>
                     <View style={{ display: 'flex', flexDirection: 'row', paddingLeft: 15 }}><Text style={{ fontSize: 15, color: '#000000' }}>汇报人员</Text><Text style={{ color: '#ff0000' }}>*</Text></View>
@@ -206,22 +208,22 @@ export default function ReportWrite({ navigation, route }) {
                 <View style={styles.empty} />
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>{nowTemplateName}工作总结</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+                    <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
                         onChangeText={workSummary => setForm({ ...form, workSummary: workSummary })} value={form.workSummary}
                     ></TextInput>
                 </View>
                 {isWorkSummary && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写{nowTemplateName}工作总结</Text>}
-                <View style={styles.empty} />
+                {/*<View style={styles.empty} />*/}
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>{nextTemplateName}工作计划</Text></View>
-                    <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+                    <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
                         onChangeText={workPlan => setForm({ ...form, workPlan: workPlan })} value={form.workPlan}
                     ></TextInput>
                 </View>
-                <View style={styles.empty} />
+                {/*<View style={styles.empty} />*/}
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>其它事项</Text></View>
-                    <TextInput style={styles.input} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+                    <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
                         onChangeText={otherItem => setForm({ ...form, otherItem: otherItem })} value={form.otherItem}
                     ></TextInput>
                 </View>
@@ -230,7 +232,7 @@ export default function ReportWrite({ navigation, route }) {
 
                 <UploadFileView onSuccess={(val) => {
                     console.log('接收到的val:',val)
-                    let files = val.map(e => { return e.file });    
+                    let files = val.map(e => { return e.file });
                     console.log('files数据：',files)
                     setForm({ ...form,attachments: files})
                 }}></UploadFileView>
@@ -242,10 +244,10 @@ export default function ReportWrite({ navigation, route }) {
                         {
                             userList && userList.map(item => {
                                 return <View style={stylesPeopleItem.container} key={item.title}>
-                                  
+
                                     <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
                                     {/* <View style={stylesPeopleItem.icon}>
-                                        <Text style={stylesPeopleItem.iconContent}>U</Text>                                    
+                                        <Text style={stylesPeopleItem.iconContent}>U</Text>
                                     </View> */}
                                     <Text
                                         style={stylesPeopleItem.name}
@@ -254,7 +256,7 @@ export default function ReportWrite({ navigation, route }) {
                                         {item.title||item.name}
                                     </Text>
                                     {/* 关闭按钮 */}
-                                    <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>                                        
+                                    <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>
                                         <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue678'}</Text>
                                     </TouchableOpacity>
                                 </View>
@@ -277,7 +279,7 @@ export default function ReportWrite({ navigation, route }) {
                 <View style={styles.editBtn}>
                     <Text style={styles.editBtnFont}>提交</Text>
                 </View>
-            </TouchableOpacity>            
+            </TouchableOpacity>
 
         </SafeAreaView>
     )
@@ -299,9 +301,11 @@ const styles = StyleSheet.create({
         marginBottom: 15,
         marginRight: 15,
         minHeight: 100,
-        padding: 0,
+        padding: 15,
         textAlignVertical: 'top',
-
+        borderColor: '#efefef',
+        borderWidth: 1,
+        borderRadius:5
     },
     label: {
         flexDirection: "row", alignItems: 'center', padding: 15, flex: 1

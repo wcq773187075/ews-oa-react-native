@@ -12,6 +12,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import PickerItem from '../../../component/PickerItem';
 import NoData from '../../../component/NoData';
 import MyListView from '../../../component/MyListView';
+import Storage from "../../../../Storage";
 
 
 const Item = ({ title }) => {
@@ -32,7 +33,8 @@ const Item = ({ title }) => {
             <View style={styles.titleBox}>
                 {/* <Surname name={title.reporterName} type={'last'}></Surname> */}
                 <Surname name={title.reporterName} type={'last'} avatarUrl={title.reporterAvator} width={30} height={30}></Surname>
-                <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.reporterName}的{title.reportWay === '0' ? '个人' : '部门'}汇报</Text>
+                {/*title.reportWay === '0' ? '个人' : '部门'*/}
+                <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.reporterName}的{title.reportWay === '0' ? '' : '部门'}汇报</Text>
                 <Text>{title.created}</Text>
             </View>
             <View style={styles.view}>
@@ -66,6 +68,8 @@ const SendReport = ({ route, navigation }) => {
     useEffect(() => {
         getDict()
     }, [])
+    const [reporterId, setReporterId] = useState('')
+    const [reporterName, setReporterName] = useState('')
     // 获取列表数据
     const [param, setParam] = useState({
         page: page,
@@ -77,14 +81,14 @@ const SendReport = ({ route, navigation }) => {
                 "value": reportTemplate
             },
             {
-                "operator": "EQ",
-                "fieldName": "reportWay",
-                "value": reportWay
+                "operator": "LIKE",
+                "fieldName": "receiverIds",
+                "value": reporterId
             }
         ]
     })
 
-    
+
 
     const renderItem = ({ item }) => (
         <View style={{ marginBottom: 10 }}>
@@ -97,6 +101,25 @@ const SendReport = ({ route, navigation }) => {
         </View>
     );
 
+    useFocusEffect(
+        React.useCallback( () => {
+            Storage.get('reporterData').then(res=>{
+                console.log('route.params.title----',res);
+                let resData = JSON.parse(res)
+                let reporterIdData = resData.id
+                let reporterNameData = resData.name
+                setReporterId(reporterIdData)
+                setReporterName(reporterNameData)
+                let query = [...param.query]
+                query[1].value = reporterIdData;
+                let params = { ...param, query: [...query] }
+                setParam(params)
+
+                // let reporterNameData
+            })
+            return () => { };
+        }, [route.params])
+    )
     return (
         <View>
             <View style={[styles.pickers]}>
@@ -105,11 +128,22 @@ const SendReport = ({ route, navigation }) => {
                     query[0].value=text
                     setParam({...param,query:query})
                 }}></PickerItem>
-                <PickerItem list={dictWithLabel(dictList['reportWay'])} label='汇报形式' placeholder='汇报形式' fontSize={14} onChangeText={text => {
+                {/*<PickerItem list={dictWithLabel(dictList['reportWay'])} label='汇报形式' placeholder='汇报形式' fontSize={14} onChangeText={text => {
                    let query=[...param.query]
                    query[1].value=text
                    setParam({...param,query:query})
-                }}></PickerItem>
+                }}></PickerItem>*/}
+                <View >
+                    <TouchableOpacity style={{ paddingVertical: 10 }} onPress={() => {
+                        navigation.navigate('SelectPersonnelCommon', { from: 'ReportList', })
+                    }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
+                            { !reporterId && <Text style={{ color: '#ccc', fontSize: 16, textAlign: 'right' }} >审核人</Text>}
+                            { reporterId && <Text style={{ color: '#101010', fontSize: 16, textAlign: 'right' }} >{reporterName}</Text>}
+                            <Text style={{ fontFamily: "iconfont", color: '#999', fontSize: 17 }}>&#xe669;</Text>
+                        </View>
+                    </TouchableOpacity>
+                </View>
             </View>
 
 

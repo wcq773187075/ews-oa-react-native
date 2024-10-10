@@ -61,7 +61,8 @@ export default function ReportDetail({ route }) {
           <View style={styles.reportUserBox}>
             {/* {data.reporterName && <Surname name={data.reporterName} type={'last'}></Surname>} */}
             {data.reporterName &&  <Surname name={data.reporterName} type='last' width={30} height={30} avatarUrl={data.reporterAvator}></Surname>}
-            <Text style={styles.nameDesc}>{data.reporterName}的{data.reportWay === '0' ? '个人' : '部门'}{data.reportTemplate === '0' ? '日报' : data.reportTemplate === '1' ? '周报' : '月报'}</Text>
+            {/*data.reportWay === '0' ? '个人' : '部门'*/}
+            <Text style={styles.nameDesc}>{data.reporterName}的{data.reportWay === '0' ? '' : '部门'}{data.reportTemplate === '0' ? '日报' : data.reportTemplate === '1' ? '周报' : '月报'}</Text>
           </View>
           <Text>{data.time}</Text>
         </View>
@@ -83,7 +84,7 @@ export default function ReportDetail({ route }) {
             {data.otherItem}
           </Text>
         </View>
-        
+
         <View style={styles.descItemBox}>
           <Text style={[styles.title,{marginBottom:0}]}>说明附件：</Text>
           {data.attachments && <UploadFileView type='detail' data={data.attachments} detailTitle=''></UploadFileView>}

@@ -5,7 +5,7 @@ import { useToast } from 'react-native-toast-hybrid';
 import BottomLine from './BottomLine';
 import { debounce } from '../../utils';
 
-const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post',onListChange=()=>{}}) => {  
+const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post',onListChange=()=>{}}) => {
     const [data, setData] = useState([]);
     const [loadingMore, setLoadingMore] = useState(false)
     // var loadingMore =false;
@@ -14,13 +14,13 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     const toast = useToast()
       useEffect(() => {
         setParam({...param,page:1})
-        param.page=1        
+        param.page=1
         // setLoadingMore(false)
-       
+
         fetchData(true)
-       
+
       }, [param.example,param.query]);
- 
+
     const loadMoreData = async() => {
         if (hasMoreData&&loadingMore) {
           // setLoadingMore(true)
@@ -40,13 +40,13 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
         setLoading(false)
         // setHasMoreData(false)
       }
-   
+
     const fetchData =async (isFirst) => {
       // loadingMore=false;
       setLoadingMore(false);
         if (isFirst){
           param.page=1
-          toast.loading('努力加载中'); 
+          toast.loading('努力加载中');
           setData([]);
         }
        let res;
@@ -73,6 +73,8 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
               setData([]);
             }
             setLoadingMore(true);
+
+              console.log(finalData);
           } else {
             Alert.alert('提示',"信息获取异常")
           }
@@ -93,7 +95,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
           </View>
           {/* 没有更多了 */}
           <BottomLine hasMoreData={hasMoreData} dataLength={data.length} />
-    
+
         </View>
       };
       useEffect(()=>{onListChange(data)},[data])

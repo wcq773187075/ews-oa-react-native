@@ -435,6 +435,7 @@ export default function Home({navigation, route}) {
         ]
     })
     const getCommonApplication = async () => {
+        await Storage.delete('reporterData')
         await apiPost(Api.application.commonApps, param).then(async res => {
             console.log("aaaaa",res.data)
             if (res.data.success) {
@@ -505,7 +506,7 @@ export default function Home({navigation, route}) {
             <ScrollView style={[styles.bodyBox]}>
                 <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
                     <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
-                    
+
                         <View style={{flexDirection:'row',alignItems:'center',paddingRight:10,marginBottom:10}}>
                         <TouchableOpacity
                         onPress={() => {  navigation.navigate('AiChat');}}
@@ -519,7 +520,7 @@ export default function Home({navigation, route}) {
                             </TouchableOpacity>
                         </View>
 
-                  
+
                 </View>
                 <Swiper style={styles.wrapper} showsButtons={false} loop={true} autoplay={true} showsPagination={false}
                         autoplayTimeout={3}>
