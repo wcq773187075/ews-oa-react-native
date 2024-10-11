@@ -110,9 +110,9 @@ const Table = ({config, onChange = () => {}, data}) => {
     }
 
     // 如果必填，则至少有一项且不能删除
-    // if(theAttributes.required == true){
-    //   setTableRow([{uid: generateRandomId(8)}])
-    // }
+    if(theAttributes.required == true){
+      setTableRow([{uid: generateRandomId(8)}])
+    }
   };
 
   // 请求可选择的接口书就
@@ -345,6 +345,7 @@ const getFormValue = (value,item)=>{
 }
 
   useEffect(() => {
+    // 扫描二维码
     if (
       route.params &&
       route.params.data &&
