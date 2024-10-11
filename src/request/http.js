@@ -3,12 +3,12 @@ import Storage from '../Storage';
 import DeviceInfo from 'react-native-device-info';
 
 // 将此处修改为真正的API服务器地址
-export const BASE_URL = 'ewsoadev.ewsoftware.cn'
+// export const BASE_URL = 'ewsoadev.ewsoftware.cn'
 // 财务分支
 // export const BASE_URL = 'ewsoacw.ewsoftware.cn'
 
 //正式环境
-//  export const BASE_URL = 'oa.sxqsst.cn'
+ export const BASE_URL = 'oa.sxqsst.cn'
 
 // 设置公共的请求头信息
 const headersConfig = {
@@ -27,7 +27,8 @@ function setAuthHeader(token) {
   else {
     delete headersConfig['Authorization'];
   }
-  headersConfig['ewsApp']='ews'
+  headersConfig['ewsApp']='ews';
+  headersConfig['User-Agent'] = 'ews-oa_rn~'+DeviceInfo.getVersion();
 }
 
 

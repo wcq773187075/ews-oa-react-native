@@ -120,7 +120,7 @@ import MyWebview from '../component/MyWebview';
       let formattedDate;
       formattedDate = format(currentDate, 'yyyy.MM');
       
-      if(route.params.month){
+      if(route&&route.params&&route.params.month){
         formattedDate=route.params.month;
       setShowMonth(route.params.month);
       }else{
