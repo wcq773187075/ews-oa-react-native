@@ -43,7 +43,7 @@ export default function ReportWrite({ navigation, route }) {
     }
     //
     const [form, setForm] = useState({
-        attachments: [], otherItem: '', receiverIds: [], reportTemplate: '', reportway: '',
+        attachments: [], otherItem: '', receiverIds: [], reportTemplate: '', reportWay: '',
         reporterId: '', reporterName: '', workPlan: '', workSummary: ''
     })
 
@@ -84,6 +84,7 @@ export default function ReportWrite({ navigation, route }) {
             setNextTemplateName('下月')
         }
         setForm({ ...form, reportTemplate: reportTemplate })
+        console.log('收到监听的reportTemplate-----',reportTemplate);
     }, [reportTemplate])
     // 获取最近汇报给的人员
     const getHistoryReceiver = (reportTemplate)=>{
@@ -164,13 +165,15 @@ export default function ReportWrite({ navigation, route }) {
         if (userList.length == 0) { setIsUserList(true) } else { setIsUserList(false) }
 
         if (form.reportWay && form.reporterName && form.workSummary && userList.length > 0) {
+            console.log('要提交的reportTemplate：',reportTemplate);
+            let data = {...form,reportTemplate:reportTemplate}
             // 在这里处理表单提交逻辑，例如发送请求到服务器
             Alert.alert("提示", "确认要提交?", [
                 {
                     text: '确认', onPress: () => {
                         console.log('确认')
-                        console.log('提交的数据：', form)
-                        apiPost(Api.report.reportSubmit, form).then(res => {
+                        console.log('提交的数据：', data)
+                        apiPost(Api.report.reportSubmit, data).then(res => {
                             if (res.data.success) {
                                 // 跳转详情页
                                 console.log('提交成功')
