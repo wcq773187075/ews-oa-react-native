@@ -57,7 +57,7 @@ const ScanLogin = ({navigation,route}) => {
         
         <View style={{justifyContent:'center',alignItems:'center',marginTop:100}}>
         <Image style={styles.checkImg} source={require('../../../assets/img/scanlogin.png')}></Image>
-        <Text style={{fontSize:18,color:"#101010",marginTop:10}}>智慧校园电脑端登录确认</Text>
+        <Text style={{fontSize:18,color:"#101010",marginTop:10}}>协同办公系统电脑端登录确认</Text>
         </View>
 
         <View style={{justifyContent:'center',alignItems:'center',marginBottom:100}}>
@@ -81,8 +81,8 @@ export default ScanLogin
 
 const styles = StyleSheet.create({
     checkImg:{
-        width:200,
-        height:120,
+        width:300,
+        height:150,
         resizeMode: 'contain',
     }
 })

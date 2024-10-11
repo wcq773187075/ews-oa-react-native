@@ -16,7 +16,7 @@ const headersConfig = {
 };
 const streamConfig={
   'Content-Type': 'text/event-stream;charset=UTF-8',
-  
+
 }
 
 // 添加Token到请求头(动态设置请求头中的Token)
@@ -27,7 +27,7 @@ function setAuthHeader(token) {
   else {
     delete headersConfig['Authorization'];
   }
-  headersConfig['User-Agent'] = 'ews-oa_rn~'+DeviceInfo.getVersion();
+  headersConfig['ewsApp']='ews'
 }
 
 

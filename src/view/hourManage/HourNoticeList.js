@@ -1,6 +1,6 @@
 // 审批消息
 import React, { useState, useEffect } from 'react'
-import { View, StyleSheet, Text, TouchableOpacity, Image, Modal, TextInput } from 'react-native';
+import { View, StyleSheet, Text, TouchableOpacity, Image, Modal, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 import Storage from '../../Storage';
@@ -9,13 +9,40 @@ import MyListView from '../component/MyListView';
 import SpliteLine from '../component/SpliteLine';
 import DetailItem from '../component/DetailItem';
 import Api from '../../request/api/Api';
+import { apiGet } from '../../request/http';
 
 const HourNoticeList = ({ route, navigation }) => {
     const [isInit, setIsInit] = useState(false);
     const [userInfo, setUserInfo] = useState({ id: null });
     useEffect(() => {
+      
+        navigation.setOptions({ title:'工时消息', headerRight: () => (
+            <View>
+            <TouchableOpacity
+                onPress={() => {
+
+                    Alert.alert("提示", "确认全部已读?", [
+                        { text: '取消', onPress: () => console.log('取消') },
+                        {
+                            text: '确认', onPress: async() => {
+                               await  apiGet(Api.message.unreadType + 'gongshi');
+                               await getUserInfo();
+                               
+                            }
+                        },
+                    
+                    ])
+                }}
+            >
+                <Text style={styles.rightFont}>全部已读</Text>
+            </TouchableOpacity>
+            </View>
+        ),
+    });
+    }, [navigation]);
+    useEffect(()=>{
         getUserInfo();
-    }, []);
+    },[]);
     // 获取用户信息
     const getUserInfo = async () => {
         let userInfo = await Storage.get('userInfo')
@@ -45,7 +72,10 @@ const HourNoticeList = ({ route, navigation }) => {
             <View style={styles.item}>
                 <Text style={{ textAlign: 'center', fontSize: 14, marginBottom: 10, color: '#999', }}>{format(item.created, 'MM-dd HH:mm')}</Text>
                 {item.data.type == 'report' && <View style={styles.auditView}>
-                    <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                    <View style={{flexDirection:'row',alignItems:'center'}}>
+                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                    </View>
                     <View style={{ paddingTop: 12 }}>
                         <DetailItem title="项目名称:" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={item.data.data.name} titleStyle={styles.titleStyle} style={styles.detail}></DetailItem>
                         <DetailItem title="工作时间:" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={item.data.data.time} titleStyle={styles.titleStyle} style={styles.detail}></DetailItem>
@@ -56,7 +86,10 @@ const HourNoticeList = ({ route, navigation }) => {
                 </View>
                 }
                   {item.data.type == 'reject' && <View style={styles.auditView}>
-                    <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                  <View style={{flexDirection:'row',alignItems:'center'}}>
+                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                    </View>
                     <View style={{ paddingTop: 12 }}>
                     <DetailItem title="驳回理由:" titleColor="red" detailColor="red" titleSize={15} detailSize={15} detail={item.data.data.reason} titleStyle={styles.titleStyle} style={styles.detail}></DetailItem>
                         {/* <DetailItem title="规则类型" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={'固定上下班'} style={styles.detail}></DetailItem>
@@ -70,7 +103,10 @@ const HourNoticeList = ({ route, navigation }) => {
                 </View>
                 }
                   {item.data.type == 'nowrite' && <View style={styles.auditView}>
-                    <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                  <View style={{flexDirection:'row',alignItems:'center'}}>
+                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                    </View>
                     <View style={{ paddingTop: 12 }}>
                     <DetailItem title="工作日期:" titleColor="red" detailColor="red" titleSize={15} detailSize={15} detail={item.data.data.date} titleStyle={styles.titleStyle} style={styles.detail}></DetailItem>
                         {/* <DetailItem title="规则类型" titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={'固定上下班'} style={styles.detail}></DetailItem>
@@ -84,7 +120,10 @@ const HourNoticeList = ({ route, navigation }) => {
                 </View>
                 }
                 {item.data.type == 'month' && <View style={styles.auditView}>
-                    <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                <View style={{flexDirection:'row',alignItems:'center'}}>
+                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                    </View>
                     <View style={{justifyContent:'center',alignItems:'center',flexDirection:"row",marginTop:15}}>
 
                     <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30,marginRight:20 }}>
@@ -111,7 +150,10 @@ const HourNoticeList = ({ route, navigation }) => {
                 </View>
                 }
                  {item.data.type == 'noaudit' && <View style={styles.auditView}>
-                    <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                 <View style={{flexDirection:'row',alignItems:'center'}}>
+                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                    </View>
                     <View style={{justifyContent:'center',alignItems:'center',flexDirection:"row",marginTop:15}}>
 
                     <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30,marginRight:20 }}>
@@ -216,6 +258,10 @@ const styles = StyleSheet.create({
         backgroundColor: 'white',
         borderRadius: 8,
         padding: 15
+    },
+    rightFont: {
+        color: '#007EFF',
+        fontSize: 18, padding: 5, paddingRight: 15
     },
     showDetail: {
         borderTopColor: '#EFEFEF',

@@ -208,6 +208,7 @@ import { Provider, useSelector } from 'react-redux';
 import RequxStore from './src/view/component/ReduxStore';
 import ScanLogin from './src/view/RoutingLevelOne/tabViews/ScanLogin';
 import AiChat from './src/view/RoutingLevelOne/tabViews/AiChat';
+import ReportNoticeList from './src/view/RoutingLevelOne/stackViews/reportWork/ReportNoticeList';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -368,6 +369,7 @@ function App() {
                                 onPress={() => {
 
                                     Alert.alert("提示", "确认全部已读?", [
+                                         { text: '取消', onPress: () => console.log('取消') },
                                         {
                                             text: '确认', onPress: () => {
                                                 apiGet(Api.message.readAll).then(res => {
@@ -385,7 +387,7 @@ function App() {
                                                 });
                                             }
                                         },
-                                        { text: '取消', onPress: () => console.log('取消') },
+                                       
                                     ])
                                 }}
                             >
@@ -837,6 +839,12 @@ function App() {
                             name="ReportDetail"
                             component={ReportDetail}
                             options={{ title: '工作汇报' }}
+                        />
+                        {/* 工作汇报消息 */}
+                          <Stack.Screen
+                            name="ReportNoticeList"
+                            component={ReportNoticeList}
+                            options={{ title: '工作汇报消息' }}
                         />
                         <Stack.Screen
                             name="ReportWrite"

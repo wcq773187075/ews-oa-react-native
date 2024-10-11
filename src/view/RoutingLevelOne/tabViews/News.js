@@ -1,5 +1,5 @@
 // 消息
-import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, Dimensions, Image, ScrollView } from 'react-native';
+import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, Dimensions, Image, ScrollView, AppState } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import Api from '../../../request/api/Api';
 import { apiGet, apiPost } from '../../../request/http';
@@ -19,23 +19,51 @@ export default function News({ navigation, route }) {
       getData();
 
       // 返回一个清理函数，这里不需要所以返回空函数
-      return () => { };
+      return () => {};
     }, [])
   );
+    // 初始化
+    useEffect(() => {
+      AppState.addEventListener('change', handleAppStateChange);
+      return () => {
+        if (AppState.removeEventListener) {
+          AppState.removeEventListener('change', handleAppStateChange);
+        }
+      };
+    }, []);
+      /**
+   * 返回应用时，刷新页面
+   */
+  const handleAppStateChange = async nextAppState => {
+    if (nextAppState === 'active') {
+      // 用户从其他应用切换到当前应用时
+      // 执行刷新页面的操作
+      getData();
+      }
+    }
   const getData = () => {
     console.log(222)
-    apiGet(Api.message.list).then(res => {
+    apiGet(Api.message.list).then( async(res) => {
       if (res.data.success) {
         console.log(res.data)
         setItems(res.data.data);
+        await readUnread();
       }
     })
   }
   const setUnRead = async(type) => {
+
+    if(type=='gongshi'||type=='report'||type=='approval'){
+      return;
+    }
+
     await apiGet(Api.message.unreadType + type);
+    readUnread();
+  }
+  const readUnread =async()=>{
     const res=await apiGet(Api.message.unreadCount);
 
-      console.log("未读消息", res.data.data)
+      console.log("news未读消息", res.data.data)
       if (res.data.success&&res.data.data!=undefined) {
         let num=parseInt(res.data.data)
         JPush.setBadge({appBadge:num,badge:num});

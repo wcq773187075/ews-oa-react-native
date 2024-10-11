@@ -208,14 +208,12 @@ export default function Login({ navigation }) {
       };
     const handleAgreeAndGo = async()=>{
         setModalVisible(false)
-       await Storage.set('isAgreePrivacy',true)
-
-        isAgree = true
-        setIsAgree(pre=>{
-        handleLogin()
-            return true
-        });
-
+      
+        if(_username){
+            handleLogin()
+        }
+        setIsAgree(true);
+        await Storage.set('isAgreePrivacy',true)
         
     }
 
