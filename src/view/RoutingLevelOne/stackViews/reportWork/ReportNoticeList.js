@@ -15,7 +15,7 @@ const ReportNoticeList = ({ route, navigation }) => {
     const [userInfo, setUserInfo] = useState({ id: null });
     useEffect(() => {
       
-        navigation.setOptions({ title:'工时消息', headerRight: () => (
+        navigation.setOptions({ title:'工作汇报消息', headerRight: () => (
             <View>
             <TouchableOpacity
                 onPress={() => {
@@ -68,11 +68,16 @@ const ReportNoticeList = ({ route, navigation }) => {
         // console.log("SSS",item.data)
         // console.log("1111",item)
         return (
+            <TouchableOpacity onPress={()=>{
+                apiGet(Api.message.readOne+item.id)
+                setIt({...item,readStatus:1});
+                navigation.navigate(item.mobileRouterPath,item.data)
+            }}>
             <View style={styles.item}>
                 <Text style={{ textAlign: 'center', fontSize: 14, marginBottom: 10, color: '#999', }}>{format(item.created, 'MM-dd HH:mm')}</Text>
                 {item.data.type == 'info' && <View style={styles.auditView}>
                     <View style={{flexDirection:'row',alignItems:'center'}}>
-                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        {it.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
                         <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}-{item.data.reportType}</Text>
                     </View>
                     <View style={{ paddingTop: 12 }}>
@@ -133,9 +138,8 @@ const ReportNoticeList = ({ route, navigation }) => {
                     
                 </View>
                 }
-
-
             </View>
+            </TouchableOpacity>
         );
     }
     const toSearch = (queryTitle) => {
@@ -171,18 +175,18 @@ const ReportNoticeList = ({ route, navigation }) => {
         ],
         sorters: [
             {
+                "property": "readStatus",
+                "direction": "ASC"
+            },
+            {
                 "property": "created",
                 "direction": "DESC"
             }
         ],
     })
     const renderItem = ({ item, index }) => (
-        <TouchableOpacity onPress={() => {      
-          console.log("xxxxxxxxxx",item)
-            navigation.navigate(item.mobileRouterPath,item.data)
-        }} >
+
             <Item item={item} index={index} />
-        </TouchableOpacity>
 
     );
     return (

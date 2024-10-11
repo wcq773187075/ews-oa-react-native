@@ -69,11 +69,25 @@ const HourNoticeList = ({ route, navigation }) => {
         // console.log("SSS",item.data)
         // console.log("1111",item)
         return (
+            <TouchableOpacity onPress={() => {      
+                console.log("xxxxxxxxxx",item)
+                
+                apiGet(Api.message.readOne+item.id)
+                setIt({...item,readStatus:1});
+      
+                if(item.data.data.type=='nowrite'){
+                  navigation.navigate(item.mobileRouterPath)
+                }else{
+                  navigation.navigate(item.mobileRouterPath,item.data.data)
+                }
+                
+                
+              }} >
             <View style={styles.item}>
                 <Text style={{ textAlign: 'center', fontSize: 14, marginBottom: 10, color: '#999', }}>{format(item.created, 'MM-dd HH:mm')}</Text>
                 {item.data.type == 'report' && <View style={styles.auditView}>
                     <View style={{flexDirection:'row',alignItems:'center'}}>
-                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        {it.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
                         <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
                     </View>
                     <View style={{ paddingTop: 12 }}>
@@ -87,7 +101,7 @@ const HourNoticeList = ({ route, navigation }) => {
                 }
                   {item.data.type == 'reject' && <View style={styles.auditView}>
                   <View style={{flexDirection:'row',alignItems:'center'}}>
-                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        {it.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
                         <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
                     </View>
                     <View style={{ paddingTop: 12 }}>
@@ -104,7 +118,7 @@ const HourNoticeList = ({ route, navigation }) => {
                 }
                   {item.data.type == 'nowrite' && <View style={styles.auditView}>
                   <View style={{flexDirection:'row',alignItems:'center'}}>
-                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        {it.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
                         <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
                     </View>
                     <View style={{ paddingTop: 12 }}>
@@ -121,7 +135,7 @@ const HourNoticeList = ({ route, navigation }) => {
                 }
                 {item.data.type == 'month' && <View style={styles.auditView}>
                 <View style={{flexDirection:'row',alignItems:'center'}}>
-                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        {it.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
                         <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
                     </View>
                     <View style={{justifyContent:'center',alignItems:'center',flexDirection:"row",marginTop:15}}>
@@ -151,7 +165,7 @@ const HourNoticeList = ({ route, navigation }) => {
                 }
                  {item.data.type == 'noaudit' && <View style={styles.auditView}>
                  <View style={{flexDirection:'row',alignItems:'center'}}>
-                        {item.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        {it.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
                         <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
                     </View>
                     <View style={{justifyContent:'center',alignItems:'center',flexDirection:"row",marginTop:15}}>
@@ -176,6 +190,7 @@ const HourNoticeList = ({ route, navigation }) => {
 
 
             </View>
+            </TouchableOpacity>
         );
     }
     const toSearch = (queryTitle) => {
@@ -211,26 +226,18 @@ const HourNoticeList = ({ route, navigation }) => {
         ],
         sorters: [
             {
+                "property": "readStatus",
+                "direction": "ASC"
+            },
+            {
                 "property": "created",
                 "direction": "DESC"
             }
         ],
     })
     const renderItem = ({ item, index }) => (
-        <TouchableOpacity onPress={() => {      
-          console.log("xxxxxxxxxx",item)
-          
-          if(item.data.data.type=='nowrite'){
-            navigation.navigate(item.mobileRouterPath)
-          }else{
-            navigation.navigate(item.mobileRouterPath,item.data.data)
-          }
-          
-          
-        }} >
+       
             <Item item={item} index={index} />
-        </TouchableOpacity>
-
     );
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>

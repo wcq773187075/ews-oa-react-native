@@ -1251,7 +1251,7 @@ const stylesModal = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     flex: 1,
-    height: 60,
+    height: 40,
   },
 });
 // 填报信息样式

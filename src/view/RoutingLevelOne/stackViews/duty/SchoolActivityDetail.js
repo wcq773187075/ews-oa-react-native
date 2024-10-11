@@ -241,9 +241,9 @@ const styleSubmitButton = StyleSheet.create({
       flexDirection: 'row',
     },
     button: {
-      paddingVertical: 15,
-      paddingHorizontal: 15,
-      borderRadius: 5,
+      paddingVertical: 13,
+      paddingHorizontal: 20,
+      borderRadius: 8,
       flex: 1,
     },
     buttonText: {

@@ -550,7 +550,7 @@ const styleSubmitButton = StyleSheet.create({
   },
   button: {
     backgroundColor: '#007eff',
-    paddingVertical: 15,
+    paddingVertical: 13,
     paddingHorizontal: 20,
     borderRadius: 8,
   },

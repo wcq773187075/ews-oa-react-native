@@ -35,6 +35,32 @@ const AuditNoticeList = ({ route, navigation }) => {
     const toast =useToast();
     const [userInfo, setUserInfo] = useState({ id: null });
     useEffect(() => {
+      
+        navigation.setOptions({ title:'工作汇报消息', headerRight: () => (
+            <View>
+            <TouchableOpacity
+                onPress={() => {
+
+                    Alert.alert("提示", "确认全部已读?", [
+                        { text: '取消', onPress: () => console.log('取消') },
+                        {
+                            text: '确认', onPress: async() => {
+                               await  apiGet(Api.message.unreadType + 'approval');
+                               await getUserInfo();
+                               
+                            }
+                        },
+                    
+                    ])
+                }}
+            >
+                <Text style={styles.rightFont}>全部已读</Text>
+            </TouchableOpacity>
+            </View>
+        ),
+    });
+    }, [navigation]);
+    useEffect(() => {
         getUserInfo();
     }, []);
     // 获取用户信息
@@ -213,8 +239,12 @@ const AuditNoticeList = ({ route, navigation }) => {
             <View style={styles.item}>
                 <Text style={{ textAlign: 'center', fontSize: 14, marginBottom: 10, color: '#999', }}>{format(item.created, 'MM-dd HH:mm')}</Text>
                 {it.approvalStatus&&<View style={styles.auditView}>
-
-                    <Text style={styles.titleName}>{it.data.itemTitle}{it.title=="催办消息"?"催办消息":""}</Text>
+                <View style={{flexDirection:'row',alignItems:'center',paddingBottom: 10,}}>
+                        {it.readStatus==0&& <View style={{backgroundColor:'#FF9900',borderRadius:10,padding:5,marginRight:5}}></View>}
+                        <Text style={styles.titleName}>{it.data.itemTitle}{it.title=="催办消息"?"催办消息":""}</Text>
+                    </View>
+                   
+                    
                     {/* <DetailItem  title={'消息类型'} titleColor="#666" detailColor="#666" titleSize={15} detailSize={15} detail={it.title} style={styles.detail}></DetailItem> */}
                     {
                         item.data.form &&Array.isArray(item.data.form) && item.data.form.map((form,index)=>{
@@ -350,6 +380,10 @@ const AuditNoticeList = ({ route, navigation }) => {
     ],
         sorters: [
             {
+                "property": "readStatus",
+                "direction": "ASC"
+            },
+            {
                 "property": "created",
                 "direction": "DESC"
             }
@@ -362,6 +396,7 @@ const AuditNoticeList = ({ route, navigation }) => {
             //     Toast.info('该条记录已被发起者取消');
             //     return
             // }
+            apiGet(Api.message.readOne+item.id)
             if(item.data.approvalStatus){
                 apiGet(Api.message.status + item.data.taskId).then(res => {
                     if (res.data.success) {
@@ -429,6 +464,10 @@ const AuditNoticeList = ({ route, navigation }) => {
 }
 
 const styles = StyleSheet.create({
+    rightFont: {
+        color: '#007EFF',
+        fontSize: 18, padding: 5, paddingRight: 15
+    },
     auditView:{
          backgroundColor: 'white',
          borderRadius: 8,
@@ -453,7 +492,7 @@ const styles = StyleSheet.create({
         alignItems: 'center'
     },
     titleName: {
-        paddingBottom: 10,
+        
         fontSize: 18,
         fontWeight: 'bold',
         color: '#000'
