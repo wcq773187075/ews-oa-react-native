@@ -166,6 +166,10 @@ export default function My({ navigation }) {
   const phoneUntie = () => {
     Alert.alert('设备解绑', '确定解绑当前设备吗？', [
       {
+        text: '取消',
+        onPress: () => { },
+      },
+      {
         text: '确定',
         onPress: () => {
           apiPost(Api.message.unbindDevice).then((res) => {
@@ -175,10 +179,7 @@ export default function My({ navigation }) {
           })
         },
       },
-      {
-        text: '取消',
-        onPress: () => { },
-      },
+     
     ])
   }
   const [propAvatar, setPropAvatar] = useState('')

@@ -67,6 +67,10 @@ const StoreManageInfo = ({ navigation, route }) => {
     const deleteStore = ()=>{
         Alert.alert('提示','确定要删除此仓库吗？',[
             {
+                text:'取消',
+                onPress:()=>{}
+            },
+            {
                 text:'确定',
                 onPress:()=>{
                     apiPost(Api.asset.warehouseDelete,[id]).then(res=>{
@@ -78,10 +82,6 @@ const StoreManageInfo = ({ navigation, route }) => {
                         }
                     })
                 }
-            },
-            {
-                text:'取消',
-                onPress:()=>{}
             }
         ])
        
