@@ -29,13 +29,14 @@ const ScanScreen = ({ route, navigation }) => {
     if(value.value){
       val=value.value
     }
-
+    console.log('扫描结果：---',val)
     navigation.replace(route.params.from, {
       to: pageFrom,
       from: 'QrCode',//从哪里来
       data: {
-        value: val
-      }
+        value: val,
+      },
+      id:val
 
     });
     onDismissed();

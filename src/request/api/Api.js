@@ -195,6 +195,18 @@ export default Api = {
         // 物品详情
         goodsInfo:apiPre+'goods/detail/'
     },
+    //企业活动
+    edu:{
+        //企业活动
+        activity: apiPre+'enterprise/activity/page',
+        //企业活动详情
+        activityDetail: apiPre+'enterprise/activity/detail/',
+        //企业签到类型
+        signType: apiPre+'enterprise/activity/sign/type/combo',
+        //企业活动签到
+        activitySign: apiPre+'enterprise/activity/sign',
+        qrSign:apiPre+'enterprise/activity/sign/for/phone'
+    },
 
 }
 

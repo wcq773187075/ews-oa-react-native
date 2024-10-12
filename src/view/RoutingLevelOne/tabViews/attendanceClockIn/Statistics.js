@@ -421,7 +421,7 @@ const DailyStatistics = ({ }) => {
    */
   const fetchDayStatic = async date => {
     setLoading(true);
-    let userId = userInfoDetail.id    
+    let userId = userInfoDetail.id
     // console.log(format(date, 'yyyy-MM'));
     const newRes = await getStatPersonByDay(date, userId)
     // console.log('newRes-----',newRes.data)
@@ -429,7 +429,7 @@ const DailyStatistics = ({ }) => {
       setClockInfoList(newRes.data.data)
     }
     setLoading(false);
-    
+
     const res = await getStatPersonCanlader(format(date, 'yyyy-MM'), userId);
     console.log('考勤状态:====', res.data);
 
@@ -563,7 +563,7 @@ const DailyStatistics = ({ }) => {
   }, [selected, isOpen])
 
 
-  useEffect(() => {  
+  useEffect(() => {
     // if (isBefore(new Date(selected), new Date())) {
     //   setIsShowRecord(true);
     // } else {
@@ -571,8 +571,8 @@ const DailyStatistics = ({ }) => {
     // }
 
     if (selected &&Object.keys(userInfoDetail).length!=0) {
-      console.log('fetchDayStatic-----selected:',selected)
-      console.log('fetchDayStatic-----userInfoDetail:',userInfoDetail)
+      // console.log('fetchDayStatic-----selected:',selected)
+      // console.log('fetchDayStatic-----userInfoDetail:',userInfoDetail)
       fetchDayStatic(selected);
     }
   }, [selected,userInfoDetail])

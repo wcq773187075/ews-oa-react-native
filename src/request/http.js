@@ -6,9 +6,8 @@ import DeviceInfo from 'react-native-device-info';
 export const BASE_URL = 'ewsoadev.ewsoftware.cn'
 // 财务分支
 // export const BASE_URL = 'ewsoacw.ewsoftware.cn'
-
-//正式环境
-//  export const BASE_URL = 'oa.sxqsst.cn'
+// 正式环境地址
+// export const BASE_URL = 'oa.sdews.com'
 
 // 设置公共的请求头信息
 const headersConfig = {
