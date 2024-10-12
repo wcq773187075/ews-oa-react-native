@@ -788,6 +788,12 @@ export default function ApplyInfo({navigation, route}) {
               }
             }else{
               oneFormStatus = 'detail';
+              if(!!processDetail.formOperators){
+                const allReadOnly = processDetail.formOperators.every((item)=>item.readOnly)
+                if(!allReadOnly){
+                  oneFormStatus = 'add';
+                }
+              }
             }
  
             setPageTypeOne(oneFormStatus);

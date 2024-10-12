@@ -1,4 +1,4 @@
-import { View } from 'react-native'
+import { PermissionsAndroid, Platform, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import WebView from 'react-native-webview';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,14 +24,43 @@ export default function AiChat({ navigation }) {
     //     });
     // }
     useEffect(()=>{
-        apiGet(Api.my.chatInfo).then(res=>{
+        checkAudio();
+        apiGet(Api.my.chatInfo).then((res)=>{
 
             if(res.data.success){
-
+                setChatUrl(res.data.data);
             }
-            setChatUrl(res.data.data);
+          
         })
+
+        return ()=>{};
     },[]);
+    const checkAudio= async()=>{
+        if(Platform.OS=='android'){
+            await   requestPermission();
+              }
+    }
+    async function requestPermission() {
+        try {
+          const result = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+            {
+              title: '麦克风权限',
+              message:
+                '我们需要麦克风权限来录制音频。',
+              buttonPositive: '确定',
+              buttonNegative: '拒绝',
+            },
+          );
+          if (result === PermissionsAndroid.RESULTS.GRANTED) {
+            console.log('麦克风权限已授权');
+          } else {
+            console.log('麦克风权限被拒绝');
+          }
+        } catch (err) {
+          console.warn(err);
+        }
+      }
 
     const INJECTED_JAVASCRIPT = `
     const meta = document.createElement('meta');
@@ -39,9 +68,13 @@ export default function AiChat({ navigation }) {
     meta.setAttribute('name', 'viewport');
     document.getElementsByTagName('head')[0].appendChild(meta);
     `;
+    const onPermissionRequest = (request) => {  
+        // 这里可以检查请求的权限类型，并决定是否授予  
+        request.grant(request.getResources()); // 授予所有请求的权限  
+      };  
         return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-             {chatUrl&&<WebView scalesPageToFit={false}  source={{uri:chatUrl}}></WebView>}
+             {chatUrl&&<WebView scalesPageToFit={false}  source={{uri:chatUrl}} mediaPlaybackRequiresUserAction={false} onPermissionRequest={Platform.OS === 'android' ? onPermissionRequest : undefined}  ></WebView>}
         </SafeAreaView>
     )
 }

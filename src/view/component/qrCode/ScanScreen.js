@@ -115,7 +115,7 @@ checkCameraPermission(permition).then(granted => {
       console.log("权限：",result)
       // 用户可能在此处更改了权限设置
       if(result!='granted'){
-        Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '前往', onPress: () => {  Linking.openSettings()} },{ text: '取消', onPress: () => {} }])
+        Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => {} },{ text: '前往', onPress: () => {  Linking.openSettings()} }])
       }else{
     setGranded(true);
         // navigation.replace('ScanScreen', { from: pageFrom });

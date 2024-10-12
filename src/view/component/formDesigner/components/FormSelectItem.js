@@ -158,6 +158,7 @@ const FormUseItem = ({
         placeholder={placeholder ||'请选择'}
         detailTitle={label}
         require={require}
+        disabled={disabled}
         onSuccess={val => {
           let files = val.map(e => {
             return e.file;
@@ -490,7 +491,7 @@ const FormUseItem = ({
           )}
           {
               type == 'file' && <View style={[styles.picker,{marginLeft:-4}]}>
-                  <MyFilePicker placeholder={placeholder||'请选择'} value={data} items={items} onConfirm={(value,setIsPickerVisible)=>{
+                  <MyFilePicker placeholder={placeholder||'请选择'} disabled={disabled} value={data} items={items} onConfirm={(value,setIsPickerVisible)=>{
                           onChangeText(value,setIsPickerVisible)
                   }} style={{flex:1}} fontStyle={{fontSize:16,padding:15,paddingLeft:20}} />
           

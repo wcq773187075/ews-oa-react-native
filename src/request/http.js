@@ -26,7 +26,8 @@ function setAuthHeader(token) {
   else {
     delete headersConfig['Authorization'];
   }
-  headersConfig['ewsApp']='ews'
+  headersConfig['ewsApp']='ews';
+  headersConfig['User-Agent'] = 'ews-oa_rn~'+DeviceInfo.getVersion();
 }
 
 

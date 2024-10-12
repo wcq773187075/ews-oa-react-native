@@ -2,11 +2,15 @@ import React, { useRef, useState, useEffect} from 'react';
 import { View, TouchableOpacity, Text, Dimensions } from 'react-native';
 import Modal from 'react-native-modal';
 import SpliteLine from './SpliteLine';
-const MyFilePicker = ({value,placeholder,onConfirm,style,fontStyle,items=[]}) => {
+const MyFilePicker = ({value,placeholder,onConfirm,style,fontStyle,items=[],disabled}) => {
     const [isPickerVisible, setIsPickerVisible] = useState(false);
     const [selectValue, setSelectValue] = useState(value);
 
     const showDatePicker = () => {
+        // 如果禁用，就没有点击效果
+        if(disabled){
+            return
+        }
         setIsPickerVisible(true);
     };
 

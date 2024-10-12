@@ -27,7 +27,8 @@ const UploadFileView = ({
   detailTitle = '附件说明',
   detailTitleStyle,
   placeholder,
-  require
+  require,
+  disabled,
 }) => {
   const [selectValue, setSelectedValue] = useState('');
   const [formDatas, setFormDatas] = useState([]);
@@ -134,13 +135,14 @@ const UploadFileView = ({
             // 用户可能在此处更改了权限设置
             if (result != 'granted') {
               Alert.alert('提示', '相机未授权,请到系统设置中授权', [
+                {text: '取消', onPress: () => {}},
                 {
                   text: '前往',
                   onPress: () => {
                     Linking.openSettings();
                   },
                 },
-                {text: '取消', onPress: () => {}},
+              
               ]);
             } else {
             }
@@ -297,6 +299,7 @@ const UploadFileView = ({
           label={detailTitle}
           type="file"
           require={require}
+          disabled={disabled}
           spliteLine={false}
           placeholder={placeholder}
           onChangeText={(val, setIsPickerVisible) => {
@@ -362,7 +365,19 @@ const UploadFileView = ({
                     {/* {Math.floor(item.size / 1024 / 1024)}M */}
                   </Text>
                 </View>
-                <TouchableOpacity
+                {disabled?(<TouchableOpacity
+                  style={stylesFile.fileItemRight}
+                  >
+                  <Text
+                    style={{
+                      color: '#FF7E00',
+                      fontFamily: 'iconfont',
+                      fontSize: 20,
+                      paddingRight: 10,
+                      paddingLeft: 20,
+                    }}>
+                  </Text>
+                </TouchableOpacity>):(<TouchableOpacity
                   style={stylesFile.fileItemRight}
                   onPress={() => removeFile(item)}>
                   <Text
@@ -375,7 +390,9 @@ const UploadFileView = ({
                     }}>
                     {'\ue678'}
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity>)}
+
+                
               </TouchableOpacity>
             );
           })}

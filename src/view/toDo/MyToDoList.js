@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   item: {
     backgroundColor: 'white',
     padding: 20,
-    height: 120,
+    // height: 120,
   },
   titleBox: {
     display: 'flex',

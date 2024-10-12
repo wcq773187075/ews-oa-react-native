@@ -42,7 +42,7 @@ const Register = ({navigation}) => {
                     if(res.data.success){
                         // Alert.alert('提示','提交成功');
                         // Toast.info('提交成功');
-                        Alert.alert('提示','提交成功,请等待管理员审核后可管理班级信息',[{ text: '确定', onPress: () => { navigation.replace('Login'); } }]);
+                        Alert.alert('提示','提交成功,请等待管理员审核后进行使用',[{ text: '确定', onPress: () => { navigation.replace('Login'); } }]);
                         // Toast.loading("xx");
                         // navigation.navigate('ClassCheckList',{type:"upload"});
                        
