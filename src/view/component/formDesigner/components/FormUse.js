@@ -1022,7 +1022,7 @@ const getFormValue = (value,item)=>{
      toast.loading("数据加载中");
      setTimeout(() => {
       toast.hide();
-    }, 3000);
+    }, 1000);
 
     setTimeout(() => {
       if(resetData&&resetData.length){
