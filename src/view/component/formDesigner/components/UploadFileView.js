@@ -27,7 +27,8 @@ const UploadFileView = ({
   detailTitle = '附件说明',
   detailTitleStyle,
   placeholder,
-  require
+  require,
+  disabled,
 }) => {
   const [selectValue, setSelectedValue] = useState('');
   const [formDatas, setFormDatas] = useState([]);
@@ -297,6 +298,7 @@ const UploadFileView = ({
           label={detailTitle}
           type="file"
           require={require}
+          disabled={disabled}
           spliteLine={false}
           placeholder={placeholder}
           onChangeText={(val, setIsPickerVisible) => {
@@ -362,7 +364,19 @@ const UploadFileView = ({
                     {/* {Math.floor(item.size / 1024 / 1024)}M */}
                   </Text>
                 </View>
-                <TouchableOpacity
+                {disabled?(<TouchableOpacity
+                  style={stylesFile.fileItemRight}
+                  >
+                  <Text
+                    style={{
+                      color: '#FF7E00',
+                      fontFamily: 'iconfont',
+                      fontSize: 20,
+                      paddingRight: 10,
+                      paddingLeft: 20,
+                    }}>
+                  </Text>
+                </TouchableOpacity>):(<TouchableOpacity
                   style={stylesFile.fileItemRight}
                   onPress={() => removeFile(item)}>
                   <Text
@@ -375,7 +389,9 @@ const UploadFileView = ({
                     }}>
                     {'\ue678'}
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity>)}
+
+                
               </TouchableOpacity>
             );
           })}
