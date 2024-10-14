@@ -310,8 +310,15 @@ export default LeaveApplication = forwardRef((props, ref) => {
    * 组织一下详情展示数据，把中文和值转换为键值对形式，如果有字典值类似的要回显中文
    */
   const handleDetailData = () => {
-    let cityTitle = formValue['costCity'].parentPathName.join('/');
-    cityTitle = cityTitle + '/' + formValue['costCity'].title;
+    let cityTitle = ''
+    if(formValue['costCity'] ){
+      cityTitle = formValue['costCity'].title
+      if(formValue['costCity'].parentPathName){
+        cityTitle = formValue['costCity'].parentPathName.join('/')
+        cityTitle = cityTitle +'/'+formValue['costCity'].title
+      }
+      // 处理城市名称
+    }
 
     let result = [
       {
