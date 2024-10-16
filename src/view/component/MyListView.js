@@ -108,7 +108,7 @@ const MyListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,a
     renderItem={renderItem}
     keyExtractor={(item,index)=>JSON.stringify(item)+'-'+index}
     ItemSeparatorComponent={() => {
-        return <View style={separatorStyle}></View>
+        return <View style={{backgroundColor:'white'}}><View style={separatorStyle}></View></View>
       }}
     //下拉刷新
     refreshing={loading}

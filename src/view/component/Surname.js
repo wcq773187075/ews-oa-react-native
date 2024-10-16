@@ -5,7 +5,7 @@ import { Image } from 'react-native-animatable'
 export default class Surname extends Component {
 
     render() {
-        let { name, type,width=30,height=30,avatarUrl='' ,fontSize=14,borderRadius=6,} = this.props
+        let { name, type,width=30,height=30,avatarUrl='' ,fontSize=14,borderRadius=6,backgroundColor='#007BF6'} = this.props
         const getSurname = (str) => {
             if(!str){
                 return '';
@@ -23,7 +23,7 @@ export default class Surname extends Component {
         if(avatarUrl){
             return (<Image source={{ uri: avatarUrl }} style={{ width: width, height: width, borderRadius: borderRadius }} />)
         }else{
-            return (<View style={[styles.surname,{width:width,height:height,borderRadius:borderRadius}]}><Text style={{color:'white',fontSize:fontSize}} >{type === 'first' ? getSurname(name):getLastWord(name)}</Text></View>)
+            return (<View style={[styles.surname,{width:width,height:height,borderRadius:borderRadius,backgroundColor:backgroundColor}]}><Text style={{color:'white',fontSize:fontSize}} >{type === 'first' ? getSurname(name):getLastWord(name)}</Text></View>)
         }
 
     }
@@ -33,7 +33,6 @@ export default class Surname extends Component {
 
 const styles = StyleSheet.create({
     surname: {
-        backgroundColor: '#007BF6',
         color: "#fff",
         borderRadius: 6,
         display: 'flex',

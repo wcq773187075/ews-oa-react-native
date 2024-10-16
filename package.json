@@ -27,6 +27,7 @@
     "jpush-react-native": "^3.0.6",
     "react": "18.2.0",
     "react-native": "0.73.6",
+    "react-native-action-sheet": "^2.2.0",
     "react-native-animatable": "^1.4.0",
     "react-native-asset": "^2.1.1",
     "react-native-autoheight-webview": "^1.6.5",

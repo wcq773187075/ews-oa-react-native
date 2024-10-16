@@ -221,6 +221,8 @@ import RequxStore from './src/view/component/ReduxStore';
 import ScanLogin from './src/view/RoutingLevelOne/tabViews/ScanLogin';
 import AiChat from './src/view/RoutingLevelOne/tabViews/AiChat';
 import ReportNoticeList from './src/view/RoutingLevelOne/stackViews/reportWork/ReportNoticeList';
+import ChatList from './src/view/RoutingLevelOne/stackViews/chat/ChatList';
+import ChatInfo from './src/view/RoutingLevelOne/stackViews/chat/ChatInfo';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -336,6 +338,51 @@ function App() {
 					
 				}}
 			>
+
+<Tab.Screen
+					name="ChatList"
+					component={ChatList}
+					options={{
+						title: '聊天',
+						tabBarIcon: ({focused}) => (
+							<View style={messageCount > 0 ? {flex: 1} : {}}>
+								<View
+									style={messageCount > 0 ? {
+										justifyContent: 'center',
+										alignItems: 'center',
+										position: 'absolute',
+									} : {}}>
+									<Text
+										style={messageCount > 0 ? {
+											fontFamily: 'iconfont',
+											fontSize: 23,
+											color: focused ? '#007EFF' : '#ccc',
+											zIndex: 1,
+											right: 4,
+											bottom: -10,
+										} : {
+											fontFamily: 'iconfont',
+											fontSize: 23,
+											color: focused ? '#007EFF' : '#ccc',
+										}}>
+										{'\ue67b'}
+									</Text>
+								</View>
+								{messageCount > 0 && <Badge
+                  size={17}
+                  style={{
+										zIndex: 4,
+										backgroundColor: '#c70909',
+										top: 3,
+										right: -8,
+									}}>
+									{messageCount < 100 ? messageCount : '...'}
+                </Badge>}
+							</View>
+						),
+					}}
+				/>
+
 				<Tab.Screen
 					name="News"
 					component={News}
@@ -408,23 +455,6 @@ function App() {
 							</TouchableOpacity>
 						),
 					})}
-				/>
-				<Tab.Screen
-					name="Document"
-					component={Document}
-					options={{
-						title: '文档',
-						tabBarIcon: ({focused}) => (
-							<Text
-								style={{
-									fontFamily: 'iconfont',
-									fontSize: 23,
-									color: focused ? '#007EFF' : '#ccc',
-								}}>
-								{'\ue703'}
-							</Text>
-						),
-					}}
 				/>
 				<Tab.Screen
 					name="Home"
@@ -1599,6 +1629,19 @@ function App() {
 						
 						
 						{/* 工时模块end*/}
+
+						{/* 聊天 */}
+						<Stack.Screen
+							name="Document"
+							component={Document}
+							options={{title: '文档'}}
+						/>
+						<Stack.Screen
+							name="ChatInfo"
+							component={ChatInfo}
+							options={{title: '聊天消息'}}
+						/>
+						{/* 聊天结束 */}
 					</Stack.Navigator>
 				</NavigationContainer>
 			</Provider>
