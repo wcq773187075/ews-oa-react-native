@@ -7,8 +7,21 @@ import Api from '../../../../request/api/Api';
 import UploadFileView from '../../../component/UploadFileView';
 import Surname from '../../../component/Surname';
 import FormSelectItem from '../../../component/FormSelectItem';
+import Storage from '../../../../Storage';
+import { useNavigation, validatePathConfig } from '@react-navigation/native';
+// 把数据保存起来
+let cacheUserList = null
+let formDatas = null
+let cacheFileList = []
+let pageIsCompleted = false; //当点击提交后，设为true。触发离开页面不做缓存
 
-export default function ReportWrite({ navigation, route }) {
+export default function ReportWrite({ route, navigation }) {
+    const initStaticData = () => {
+        cacheUserList = null
+        formDatas = null
+        cacheFileList = []
+        pageIsCompleted = false
+    }
 
     // 字典
     const [dictList, setDictList] = useState([]);
@@ -19,16 +32,19 @@ export default function ReportWrite({ navigation, route }) {
     useEffect(() => {
         getDict()
         getApplyUser()
+        // if (route.params.from == 'ReportTag') {
+        //     initStaticData()
+        // }
     }, [])
     // 获取汇报形式对应的汇报人员或组织
     const [applyUser, setApplyUser] = useState({})
     const getApplyUser = () => {
         apiGet(Api.report.reportUser).then(res => {
             if (res.data.success) {
-                console.log(res.data.data.data)
+                // console.log(res.data.data.data)
                 let data = res.data.data.data
                 setApplyUser(data)
-                setForm({ ...form, reportWay: '0',reporterName: data.userInfo.name, reporterId: data.userInfo.id })
+                // setForm({ ...form, reportWay: '0', reporterName: data.userInfo.name, reporterId: data.userInfo.id })
             } else {
                 Alert.alert('提示', '获取信息失败', [
                     {
@@ -72,33 +88,26 @@ export default function ReportWrite({ navigation, route }) {
     // 选择人员后进行人员展示
     const [userList, setUserList] = useState([])
     const [reportTemplate, setReportTemplate] = useState()
-    useEffect(() => {
-        if (reportTemplate === '0') {
-            setNowTemplateName('今日')
-            setNextTemplateName('明日')
-        } else if (reportTemplate === '1') {
-            setNowTemplateName('本周')
-            setNextTemplateName('下周')
-        } else if (reportTemplate === '2') {
-            setNowTemplateName('本月')
-            setNextTemplateName('下月')
-        }
-        setForm({ ...form, reportTemplate: reportTemplate })
-        console.log('收到监听的reportTemplate-----',reportTemplate);
-    }, [reportTemplate])
+
     // 获取最近汇报给的人员
-    const getHistoryReceiver = (reportTemplate)=>{
-        apiGet(Api.report.historyReceiver+reportTemplate).then(res=>{
-            console.log(res.data)
-            if(res.data.success){
-                console.log('历史汇报给订人员：---',res.data.data)
-                if(res.data.data){
+    const getHistoryReceiver = (reportTemplate) => {
+        apiGet(Api.report.historyReceiver + reportTemplate).then(res => {
+            // console.log(res.data)
+            if (res.data.success) {
+                console.log('历史汇报给订人员：---', res.data.data)
+                if (res.data.data) {
                     let resData = res.data.data
-                    setUserList([...resData])
+                    if (resData) {
+                        setUserList([...resData])
+                    }
+
                 }
             }
         })
     }
+
+    
+
     /**
     * 选择人员返回页面时，获取人员数据
     */
@@ -108,7 +117,22 @@ export default function ReportWrite({ navigation, route }) {
             console.log('收到的reportTemplate：', route.params.reportTemplate)
             let paramsReportTemplate = route.params.reportTemplate
             setReportTemplate(paramsReportTemplate)
-            getHistoryReceiver(paramsReportTemplate)
+            // getHistoryReceiver(paramsReportTemplate)
+            getCache(paramsReportTemplate)
+
+
+            if (paramsReportTemplate === '0') {
+                setNowTemplateName('今日')
+                setNextTemplateName('明日')
+            } else if (paramsReportTemplate === '1') {
+                setNowTemplateName('本周')
+                setNextTemplateName('下周')
+            } else if (paramsReportTemplate === '2') {
+                setNowTemplateName('本月')
+                setNextTemplateName('下月')
+            }
+            // setForm({ ...form, reportTemplate: paramsReportTemplate })
+
         }
 
         // 如果是从选择人员页面返回
@@ -137,19 +161,35 @@ export default function ReportWrite({ navigation, route }) {
                     // 如果对象的 id 已经在 Set 中，则返回 false，表示去除该对象
                     return false;
                 });
-                console.log(mergedArray);
+                // console.log(mergedArray);
                 setUserList([...mergedArray])
             }
         }
     }, [route.params]);
+
     useEffect(() => {
-        console.log('userList:', userList)
-        // form.receiverIds
-        let data = [...userList]
-        let ids = [...new Set(data.map(obj => { return obj.id }))]
-        console.log('汇报给ids：', ids)
-        setForm({ ...form, receiverIds: ids })
+        if (userList && userList.length) {
+            cacheUserList = userList
+            let data = [...userList]
+            let ids = [...new Set(data.map(obj => { return obj.id }))]
+            console.log('汇报给ids：', ids)
+            setForm({ ...form, receiverIds: ids })
+        } else {
+
+        }
+        console.log('监听到的汇报接收人--------', userList);
     }, [userList])
+
+
+    useEffect(() => {
+        if (applyUser.userInfo) {
+            // console.log('applyUser--------', applyUser);
+            // console.log('applyUser.userInfo--------', applyUser.userInfo);
+            // console.log('applyUser.userInfo.name--------', applyUser.userInfo['name']);
+            setForm({ ...form, reportWay: '0', reporterName: applyUser.userInfo.name, reporterId: applyUser.userInfo.id })
+        }
+    }, [applyUser])
+
     // 删除汇报用户
     const removeUser = (data) => {
         // 使用 filter() 方法移除指定 id 的对象
@@ -157,27 +197,227 @@ export default function ReportWrite({ navigation, route }) {
         const updatedArray = oldData.filter(obj => obj.id !== data.id);
         setUserList([...updatedArray])
     }
+    // ----------------------------------------------------
+
+    // 监听form
+    useEffect(() => {
+        formDatas = { ...form, reportTemplate: reportTemplate };
+        console.log('实时formDatas---', formDatas);
+    }, [form]);
+
+    // 设置form缓存数据
+    const setCache = async (formDatas) => {
+        // 日报
+        if (formDatas.reportTemplate == '0') {
+            await Storage.set('cacheDayWorkReport', formDatas)
+        }
+        // 周报
+        if (formDatas.reportTemplate == '1') {
+            await Storage.set('cacheWeekWorkReport', formDatas)
+        }
+        // 月报
+        if (formDatas.reportTemplate == '2') {
+            await Storage.set('cacheMonthWorkReport', formDatas)
+        }
+        console.log('本地存储的方式：---', formDatas.reportTemplate)
+        console.log('本地存储的formDatas---', formDatas);
+    }
+    // 获取form缓存数据
+    const getCache = async (reportTemplate) => {
+        let data = null
+        console.log('获取缓存时，拿到的汇报形式：', reportTemplate)
+
+        // 日报
+        if (reportTemplate == '0') {
+            data = await Storage.get('cacheDayWorkReport')
+        }
+        // 周报
+        if (reportTemplate == '1') {
+            data = await Storage.get('cacheWeekWorkReport')
+        }
+        // 月报
+        if (reportTemplate == '2') {
+            data = await Storage.get('cacheMonthWorkReport')
+        }
+
+        console.log("获取到的本地存储：---", data);
+
+
+        if (data) { // 存在缓存
+            setForm({ ...data })
+            //根据拿到的本地缓存的汇报内容，判断缓存中是否有汇报给定人
+            // 如果没有，调取上一次的汇报人
+            // 如果有，获取本地缓存的汇报人
+            if (data.receiverIds && data.receiverIds.length == 0) {
+                console.log('如果没有，调取上一次的汇报人')
+                getHistoryReceiver(reportTemplate)
+            } else {
+                console.log('如果有，获取本地缓存的汇报人')
+                getCacheUserList(reportTemplate)
+            }
+            if (data.attachments && data.attachments.length > 0) {
+                // 获取附件说明        
+                getCacheFileList(reportTemplate)
+
+            }
+
+        } else { // 不存在缓存           
+            setForm({ ...form, reportTemplate: reportTemplate })
+            getCacheUserList(reportTemplate)
+        }
+    }
+    // 设置缓存汇报人
+    const setCacheUserList = async (cacheUserList, reportTemplate) => {
+        if (reportTemplate == '0') {
+            await Storage.set('cacheDayUserList', cacheUserList)
+            console.log('拿到的缓存：------', data)
+        }
+        // 周报
+        if (reportTemplate == '1') {
+            await Storage.set('cacheWeekUserList', cacheUserList)
+        }
+        // 月报
+        if (reportTemplate == '2') {
+            await Storage.set('cacheMonthUserList', cacheUserList)
+        }
+    }
+    // 获取缓存汇报人
+    const getCacheUserList = async (reportTemplate) => {
+        let data = []
+        if (reportTemplate == '0') {
+            data = await Storage.get('cacheDayUserList')
+            console.log('拿到的缓存：------', data)
+        }
+        // 周报
+        if (reportTemplate == '1') {
+            data = await Storage.get('cacheWeekUserList')
+        }
+        // 月报
+        if (reportTemplate == '2') {
+            data = await Storage.get('cacheMonthUserList')
+        }
+        if (data) {
+            setUserList(data)
+        } else {
+            setUserList([])
+        }
+
+    }
+    // 设置缓存附件
+    const setCacheFileList = async (reportTemplate) => {
+        console.log('返回tag页面，缓存附件。')
+        console.log('设置缓存附件类型：-----', reportTemplate);
+        console.log('设置缓存附件数据：-----', cacheFileList);
+        // 日报
+        if (reportTemplate == '0') {
+            await Storage.set('cacheDayFileList', cacheFileList)
+        }
+        // 周报
+        if (reportTemplate == '1') {
+            await Storage.set('cacheWeekFileList', cacheFileList)
+        }
+        // 月报
+        if (reportTemplate == '2') {
+            await Storage.set('cacheMonthFileList', cacheFileList)
+        }
+    }
+
+    // 获取缓存附件
+    const getCacheFileList = async (reportTemplate) => {
+        console.log('22222222:------',reportTemplate);
+        let data = []
+        if (reportTemplate == '0') {
+            data = await Storage.get('cacheDayFileList')           
+        }
+        // 周报
+        if (reportTemplate == '1') {
+            data = await Storage.get('cacheWeekFileList')
+        }
+        // 月报
+        if (reportTemplate == '2') {
+            data = await Storage.get('cacheMonthFileList')
+        }
+        console.log('拿到的缓存附件fileList：------', data)
+        // [{"file": "https://ewsoadev.ewsoftware.cn/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "name": "Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "path": "/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "size": 322475, "type": "image/jpeg"}]
+        
+        if (data) {
+            setFileList(data)
+        }else{
+            setFileList([])
+        }
+    }
+    // 回退时保存本地数据
+    useEffect(() => {
+        const unsubscribe = navigation.addListener('beforeRemove', async (e) => {
+            // console.log("回退本地存储的 formDatas-------", formDatas)
+            // console.log("回退本地存储的 cacheUserList-------", cacheUserList)
+            console.log('pageIsCompleted-------------', pageIsCompleted)
+            if (pageIsCompleted == false) {
+                console.log('设置缓存附件数据：cacheFileList-----', cacheFileList);
+                await setCacheFileList(formDatas.reportTemplate)
+                await setCacheUserList(cacheUserList, formDatas.reportTemplate)
+                await setCache(formDatas)                
+            } else {
+                // 提交成功后离开页面时,清空数据
+                console.log("first2")
+                if (formDatas.reportTemplate == '0') {
+                    Storage.set('cacheDayWorkReport', null)
+                    Storage.set('cacheDayUserList', null)
+                    Storage.set('cacheDayFileList', null)
+
+                }
+                // 周报
+                if (formDatas.reportTemplate == '1') {
+                    Storage.set('cacheWeekWorkReport', null)
+                    Storage.set('cacheWeekUserList', null)
+                    Storage.set('cacheWeekFileList', null)
+                }
+                // 月报
+                if (formDatas.reportTemplate == '2') {
+                    Storage.set('cacheMonthWorkReport', null)
+                    Storage.set('cacheMonthUserList', null)
+                    Storage.set('cacheMonthFileList', null)
+                }
+                //  cacheUserList = null
+                //  formDatas = null
+                //  cacheFileList = []
+            }
+            // cacheFileList = []
+        });
+        return () => unsubscribe();
+    }, [navigation]);
+
+
+
+    const [fileList, setFileList] = useState([])
+    useEffect(() => {
+        cacheFileList = fileList
+        console.log('fileList改变设置cacheFileList============================', cacheFileList)
+    }, [fileList])
     // 提交
     const handleSubmit = () => {
+
         if (!form.reportWay) { setIsReportWay(true) } else { setIsReportWay(false) }
         if (!form.reporterName) { setIsReporterName(true) } else { setIsReporterName(false) }
         if (!form.workSummary) { setIsWorkSummary(true) } else { setIsWorkSummary(false) }
         if (userList.length == 0) { setIsUserList(true) } else { setIsUserList(false) }
 
         if (form.reportWay && form.reporterName && form.workSummary && userList.length > 0) {
-            console.log('要提交的reportTemplate：',reportTemplate);
-            let data = {...form,reportTemplate:reportTemplate}
+            // console.log('要提交的form：', form);
+            let data = { ...form, reportTemplate: reportTemplate }
             // 在这里处理表单提交逻辑，例如发送请求到服务器
             Alert.alert("提示", "确认要提交?", [
                 {
                     text: '确认', onPress: () => {
-                        console.log('确认')
-                        console.log('提交的数据：', data)
+                        // console.log('确认')
+                        // console.log('提交的数据：', data)
                         apiPost(Api.report.reportSubmit, data).then(res => {
                             if (res.data.success) {
+                                pageIsCompleted = true;
                                 // 跳转详情页
-                                console.log('提交成功')
-                                navigation.navigate('ReportTag')
+                                // console.log('提交成功')                        
+                                // navigation.navigate('ReportTag') 
+                                navigation.replace('ReportWorkTabs')
                             } else {
                                 Alert.alert("提示", "提交失败?", [
                                     {
@@ -191,15 +431,16 @@ export default function ReportWrite({ navigation, route }) {
                 { text: '取消', onPress: () => console.log('取消') },
             ])
         }
-        // console.log('提交的数据', form);
-        // console.log('汇报类型：',reportTemplate)
+        console.log('提交的数据', form);
+        console.log('汇报类型：', reportTemplate)
 
     };
 
+    const myFileList = [{"file": "https://ewsoadev.ewsoftware.cn/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN%2813%29.jpg", "name": "Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "path": "/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN(13).jpg", "size": 322475, "type": "image/jpeg"}]
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             <ScrollView style={styles.container}>
-               {/* <View style={styles.empty} />
+                {/* <View style={styles.empty} />
                 <FormSelectItem data={form.reportWay} items={dictWithLabel(dictList['reportWay'])} onChangeText={(value) => { setForm({ ...form, reportWay: value }) }} label='汇报形式' type='select' require={true} />
                 {isReportWay && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报形式</Text>}*/}
                 <View style={styles.empty} />
@@ -234,19 +475,22 @@ export default function ReportWrite({ navigation, route }) {
                 {/* 附件说明 */}
 
                 <UploadFileView onSuccess={(val) => {
-                    console.log('接收到的val:',val)
+                    console.log('接收到的val:', val)
+                    // cacheFileList = [...val]
+                    setFileList([...val])
                     let files = val.map(e => { return e.file });
-                    console.log('files数据：',files)
-                    setForm({ ...form,attachments: files})
-                }}></UploadFileView>
+                    setForm({ ...form, attachments: files })
+                }} data={fileList}></UploadFileView>
+                {/* cacheFileList */}
+                {/* fileList */}
 
                 {/* 汇报给 */}
                 <View style={[styles.background]}>
                     <View style={[styles.label]}><Text style={styles.lableFont}>汇报给</Text><Text style={{ color: "red" }}>*</Text></View>
                     <View style={styles.userList}>
                         {
-                            userList && userList.map(item => {
-                                return <View style={stylesPeopleItem.container} key={item.title}>
+                            userList && userList.map((item, index) => {
+                                return <View style={stylesPeopleItem.container} key={index}>
 
                                     <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
                                     {/* <View style={stylesPeopleItem.icon}>
@@ -256,7 +500,7 @@ export default function ReportWrite({ navigation, route }) {
                                         style={stylesPeopleItem.name}
                                         numberOfLines={1}
                                         ellipsizeMode="tail">
-                                        {item.title||item.name}
+                                        {item.title || item.name}
                                     </Text>
                                     {/* 关闭按钮 */}
                                     <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>
@@ -271,7 +515,7 @@ export default function ReportWrite({ navigation, route }) {
                                 from: 'ReportWrite',
                             });
                         }}>
-                             <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
+                            <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -308,7 +552,7 @@ const styles = StyleSheet.create({
         textAlignVertical: 'top',
         borderColor: '#efefef',
         borderWidth: 1,
-        borderRadius:5
+        borderRadius: 5
     },
     label: {
         flexDirection: "row", alignItems: 'center', padding: 15, flex: 1
@@ -368,7 +612,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         flexWrap: 'wrap',
         paddingBottom: 5,
-        paddingHorizontal:10
+        paddingHorizontal: 10
     }
 })
 // 文件上传
