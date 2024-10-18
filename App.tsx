@@ -71,7 +71,7 @@ import ClockDetailsSubordinate from './src/view/RoutingLevelOne/stackViews/atten
 import AttendanceManagementInitiated
 	from './src/view/RoutingLevelOne/tabViews/attendanceManagement/attendanceManagementInitiated'; //考勤管理-我发起的
 import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManagement/AuditAttendance';////考勤管理-我审批的tabs
-
+import InitiatedFlowAll from './src/view/RoutingLevelOne/tabViews/attendanceManagement/InitiatedFlowAll';//所有流程-我发起的数据
 
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
 import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
@@ -978,7 +978,21 @@ function App() {
 						
 						
 						{/* 发起申请 */}
-						<Stack.Screen name="AllApplyFor" component={AllApplyFor} options={{title: '发起申请'}}/>
+						<Stack.Screen name="AllApplyFor" component={AllApplyFor} options={({navigation}) => ({
+								title: '发起申请',
+								headerRight: () => (
+									<TouchableOpacity
+										onPress={() => navigation.navigate('InitiatedFlowAll')} hitSlop={{left: 10, right: 5}}
+									>
+										<Text style={{
+											fontFamily: 'iconfont',
+											fontSize: 24,
+											color: '#007EFF',
+											paddingRight: 10
+										}}>&#xe775;</Text>
+									</TouchableOpacity>
+								),
+							})}/>
 						{/* 通讯录 */}
 						<Stack.Screen
 							name="ContactInfo"
@@ -1177,8 +1191,9 @@ function App() {
 									<TouchableOpacity
 										onPress={() => {
 											let title = route.params.title;
-											if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请', '请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
-												navigation.navigate('AttendanceManagementTabs')
+											// if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请', '请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
+												if (route.params&&route.params.category) {
+												navigation.navigate('InitiatedFlowAll',{category:route.params.category})
 											} else if (title === '采购申请') {
 												navigation.navigate('AssetPurchaseTabs')
 											} else if (title === '资产处置') {
@@ -1230,7 +1245,12 @@ function App() {
 								),
 							})}
 						/>
-						
+						{/* 所有流程——我发起的 */}
+						<Stack.Screen
+							name="InitiatedFlowAll"
+							component={InitiatedFlowAll}
+							options={{title: '我发起的'}}
+						/>
 						<Stack.Screen
 							name="TechActivityTabs"
 							component={TechActivityTabs}

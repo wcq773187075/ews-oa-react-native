@@ -926,7 +926,8 @@ const initSelectOptions = async fieldDef => {
                                 key={indexC + 'Children'}
                                 title={itemC.fieldDef.title}
                                 detail={
-                                  (getValueShow(itemC) || itemC.value) + (JSON.parse(itemC.fieldDef.attributes).afterText || '')
+                                  // (getValueShow(itemC) || itemC.value) + (JSON.parse(itemC.fieldDef.attributes).afterText || '')
+                                  getAfterTextAndValue(itemC)
                                 }
                                 detailSize={15} style={{marginVertical:8}} otherTitleStyle={{marginRight:18,fontSize:15,color:'#888'}}
                                 ></DetailItem>
