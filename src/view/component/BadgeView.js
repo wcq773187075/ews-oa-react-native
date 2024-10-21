@@ -7,7 +7,7 @@ const BadgeView = ({ children, count }) => {
       {children}{/* 主要内容，如文本、图片等 */}
       {count>0&&(
         <View style={[styles.badge, styles.badgePosition]}>
-          <Text style={styles.badgeText}>{count}</Text>
+          <Text style={styles.badgeText}>{count>99?"···":count}</Text>
         </View>
       )}
     </View>

@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Alert } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Alert, Dimensions } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import SpliteLine from '../../../component/SpliteLine'
 import DetailItem from '../../../component/DetailItem'
@@ -7,6 +7,7 @@ import Api from '../../../../request/api/Api'
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict'
 import Surname from '../../../component/Surname'
 import { Image } from 'react-native-animatable'
+import Button from '../../../component/Button'
 
 export const getSurname = (str) => {
     let surname = str.substring(0, 1)
@@ -131,6 +132,12 @@ export default function ContactInfo({ navigation, route }) {
                     })
                 }
             </View>
+            {/* <View style={{marginHorizontal:30}}>
+            <Button text="发消息" bgColor="#007EFF" style={{ paddingVertical: 15,fontSize:16,justifyContent:'center',alignItems:'center'}} onPress={() => {
+                navigation.navigate('ChatInfo',{title:userName});
+            }}></Button>
+            </View> */}
+           
         </ScrollView>
     )
 }

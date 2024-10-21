@@ -436,6 +436,7 @@ const FormUseItem = ({
                     paddingLeft: 15,
                     flex: 1,
                     fontSize: 16,
+                    color:'#101010'
                   }}
                   placeholder={placeholder || '请填写'}
                   placeholderTextColor={'#ccc'}
@@ -471,6 +472,7 @@ const FormUseItem = ({
                       paddingLeft: 15,
                       flex: 1,
                       fontSize: 16,
+                      color:'#101010'
                     },
                   ]}
                   editable={!disabled}

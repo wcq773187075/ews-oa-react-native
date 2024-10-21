@@ -173,6 +173,7 @@ export default function CourseServicePublish({ route, navigation }) {
     }
     if (form.courseName && form.startTime && form.endTime && !isTimeOkTip) {
       Alert.alert("提示", "确认要保存?", [
+        { text: '取消', onPress: () => { } },
         {
           text: '确认', onPress: () => {
             // console.log('form数据:', form)
@@ -186,7 +187,7 @@ export default function CourseServicePublish({ route, navigation }) {
             })
           }
         },
-        { text: '取消', onPress: () => { } },
+      
       ])
     }
   };

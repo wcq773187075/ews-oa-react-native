@@ -7,6 +7,7 @@ import SearchInput from '../../../component/SearchInput';
 import Surname from '../../../component/Surname';
 import Toast from 'react-native-toast-hybrid';
 import ActionSheet from 'react-native-action-sheet';
+import BadgeView from '../../../component/BadgeView';
 /**
  * 聊天列表
  * @returns 
@@ -84,17 +85,19 @@ const ChatList = ({ navigation, route }) => {
     })
 
     const [options, setOptions] = useState([
-        'Delete',
-        'Cancel',
+        '置顶',
+        '删除',
+        '不显示',
+        '取消',
       ]);
     
       const showActionSheet = (id) => {
         ActionSheet.showActionSheetWithOptions({
           options: options,
           cancelButtonIndex: options.length - 1,
-          destructiveButtonIndex: 0,
-          title: 'Chat Options',
-          message: 'Select an option',
+          destructiveButtonIndex: 1,
+          title: '',
+          message: '',
         },
         (buttonIndex) => {
           if (buttonIndex === 0) {
@@ -106,9 +109,11 @@ const ChatList = ({ navigation, route }) => {
     const Item = ({ item, index }) => {
         const [it, setIt] = useState({ ...item });
 
-        return (<TouchableOpacity onPress={()=>{Toast.info("点击")}} onLongPress={()=>{showActionSheet(item.id)}}>
+        return (<TouchableOpacity onPress={()=>{navigation.navigate("ChatInfo",{id:item.id,title:"张科学"})}} onLongPress={()=>{showActionSheet(item.id)}}>
             <View style={{ padding: 15, backgroundColor: 'white', flexDirection: "row" }}>
+            <BadgeView count={index}>
                 <Surname name={"张科学"} type='first' width={45} height={45} fontSize={18} backgroundColor={index % 2 == 0 ? '#007BF6' : '#17CA6B'}></Surname>
+                </BadgeView>
 
         
                     <View style={{ marginLeft: 10, justifyContent: 'center',flex:1 }}>

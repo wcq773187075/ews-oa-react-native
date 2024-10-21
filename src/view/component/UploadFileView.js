@@ -14,8 +14,15 @@ import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
 const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], detailTitle = '附件说明', isFile = true, titleSize = 14, titleColor = '#666' }) => {
 
     const [selectValue, setSelectedValue] = useState('');
-    const [formDatas, setFormDatas] = useState(data)
+    const [formDatas, setFormDatas] = useState([])
     const toast = useToast();
+
+    useEffect(()=>{
+        if(formDatas.length>0&&data.size>0){
+            setFormDatas(data);
+        }
+    },[data]);
+
     // 选择文件
     const pickDocument = async (setIsPickerVisible) => {
 

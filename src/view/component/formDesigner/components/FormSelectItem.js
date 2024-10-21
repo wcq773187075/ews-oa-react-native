@@ -442,7 +442,7 @@ const FormUseItem = ({
                   keyboardType={'numeric'}></TextInput>
               )}
 
-              <Text style={{fontSize: 16, paddingRight: 15, paddingLeft: 15}}>
+              <Text style={{fontSize: 16, paddingRight: 15, paddingLeft: 15,color:'#101010'}}>
                 {rightLabel}
               </Text>
             </View>
@@ -471,6 +471,7 @@ const FormUseItem = ({
                       paddingLeft: 15,
                       flex: 1,
                       fontSize: 16,
+                      color:'#101010'
                     },
                   ]}
                   editable={!disabled}
@@ -484,6 +485,7 @@ const FormUseItem = ({
                   fontSize: 16,
                   paddingRight: 15,
                   paddingLeft: 15,
+                  color:'#101010'
                 }}>
                 {rightLabel}
               </Text>

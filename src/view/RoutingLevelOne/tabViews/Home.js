@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react'
+import React, { useEffect, useState } from 'react'
 import {
     Text,
     ScrollView,
@@ -11,11 +11,11 @@ import {
 } from 'react-native';
 import SpliteLine from '../../component/SpliteLine';
 import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
-import {BASE_URL, apiPost} from '../../../request/http';
-import {autoClock} from './attendanceClockIn/components/clockUtils';
+import { BASE_URL, apiPost } from '../../../request/http';
+import { autoClock } from './attendanceClockIn/components/clockUtils';
 import DeviceInfo from 'react-native-device-info';
 
 // Api.notice.noticeList
@@ -26,26 +26,41 @@ import notifee, {
     EventType
 } from '@notifee/react-native';
 import Swiper from 'react-native-swiper'
-import {apiGet} from '../../../request/http';
-import {useFocusEffect} from '@react-navigation/native';
-import {format} from 'date-fns'
+import { apiGet } from '../../../request/http';
+import { useFocusEffect } from '@react-navigation/native';
+import { format } from 'date-fns'
 import { useDispatch } from 'react-redux';
+import { getDictValueList } from '../../../request/api/dict';
 
 let connection = null;
 let connectStatus = false;
-export default function Home({navigation, route}) {
+export default function Home({ navigation, route }) {
 
-    const dispatch =useDispatch();
+    const dispatch = useDispatch();
     const carouselData = [
-        {id: '1', url: require('../../../assets/img/carousel/banner1.jpg')},
-        {id: '2', url: require('../../../assets/img/carousel/banner2.jpg')},
-        {id: '3', url: require('../../../assets/img/carousel/banner3.jpg')},
+        { id: '1', url: require('../../../assets/img/carousel/banner1.jpg') },
+        { id: '2', url: require('../../../assets/img/carousel/banner2.jpg') },
+        { id: '3', url: require('../../../assets/img/carousel/banner3.jpg') },
     ]
     useEffect(() => {
         getPhoneVsUser();
-        initJpush();
-         return ()=>{}
+
+        getDict();
+        return () => { }
     }, []);
+    const [isShowAi, setIsShowAi] = useState(false)
+    const getDict = async () => {
+        //职位、人员类型、性别、 民族、党务职位
+        const dicts = await getDictValueList(["sys_config"])
+
+        console.log(dicts)
+        const showAi = dicts['sys_config'].filter(e=>e.dictKey=='show_ai');
+        if(showAi&&showAi[0].value=='1'){
+            setIsShowAi(true);
+        }
+    
+      }
+
     const getPhoneVsUser = async () => {
         const userRes = await apiGet(Api.my.myUserInfo, {})
         if (userRes.data.success) {
@@ -70,24 +85,24 @@ export default function Home({navigation, route}) {
             }
         }
     }
-            const noreadSize= async()=>{
-            // setNoRead(3);
-            let readNum=0;
-            console.log("获取消息数据")
-              const res= await apiGet(Api.message.unreadCount);
-              console.log("首页的未读消息", res.data.data)
-              if (res.data.success && res.data.data != undefined) {
-                  // setNoRead(res.data.data);
+    const noreadSize = async () => {
+        // setNoRead(3);
+        let readNum = 0;
+        console.log("获取消息数据")
+        const res = await apiGet(Api.message.unreadCount);
+        console.log("首页的未读消息", res.data.data)
+        if (res.data.success && res.data.data != undefined) {
+            // setNoRead(res.data.data);
 
-                  readNum = parseInt(res.data.data)
-                  JPush.setBadge({appBadge: readNum, badge: readNum});
-                //   setStatus({readNum:readNum});
-                dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: readNum });
-              }
+            readNum = parseInt(res.data.data)
+            JPush.setBadge({ appBadge: readNum, badge: readNum });
+            //   setStatus({readNum:readNum});
+            dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: readNum });
         }
+    }
     const initJpush = () => {
         console.log("init", 1)
-        JPush.init({"appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": true});
+        JPush.init({ "appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": 1 });
         console.log("init", 2)
 
         JPush.getRegistrationID((regId) => {
@@ -112,12 +127,12 @@ export default function Home({navigation, route}) {
         //通知回调
         const notificationListener = result => {
 
-            console.log('first',result)
+            console.log('first', result)
 
             switch (result.notificationEventType) {
                 //打开通知
                 case 'notificationOpened':
-                    navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
+                    navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
                     break;
                 //通知到达
                 case 'notificationArrived':
@@ -134,11 +149,11 @@ export default function Home({navigation, route}) {
         const localNotificationListener = result => {
             console.log("localNotificationListener:" + JSON.stringify(result))
             console.log("sdfsdf")
-            if(result.notificationEventType=='notificationArrived'){
+            if (result.notificationEventType == 'notificationArrived') {
                 noreadSize();
             }
-            if(result.notificationEventType=='notificationOpened'){
-                navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
+            if (result.notificationEventType == 'notificationOpened') {
+                navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
             }
 
         };
@@ -161,16 +176,16 @@ export default function Home({navigation, route}) {
     }
     // const appState = useRef(AppState.currentState);
     const [userInfo, setUserInfo] = useState({})
-  const channelId='dev'
+    const channelId = 'dev'
     // 创建一个通知频道（仅Android 8.0+需要）
     async function createNotificationChannel() {
 
         if (Platform.OS === 'android') {
             try {
 
-                const ischannelCreated= await notifee.isChannelCreated(channelId)
+                const ischannelCreated = await notifee.isChannelCreated(channelId)
                 console.log("aaa", ischannelCreated)
-                if(!ischannelCreated){
+                if (!ischannelCreated) {
                     await notifee.createChannel({
                         id: channelId,
                         name: '卓智消息',
@@ -213,7 +228,7 @@ export default function Home({navigation, route}) {
         };
         // 立即触发通知
         await notifee.displayNotification(notification).then((res) => {
-            console.log("wsss",res)
+            console.log("wsss", res)
         });
         // 或者定时触发
         // await notifee.scheduleNotification(notification, {
@@ -224,8 +239,8 @@ export default function Home({navigation, route}) {
 
     useEffect(() => {
 
-        notifee.onBackgroundEvent(async ({type, detail}) => {
-            const {notification, pressAction} = detail;
+        notifee.onBackgroundEvent(async ({ type, detail }) => {
+            const { notification, pressAction } = detail;
 
             // console.log(detail)
             console.log(
@@ -237,7 +252,7 @@ export default function Home({navigation, route}) {
                 type === EventType.PRESS
             ) {
                 // navigation.navigate('ToDoList')
-                navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
+                navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
                 // Remove the notification
                 if (notification?.id) {
                     await notifee.cancelNotification(notification?.id);
@@ -246,27 +261,27 @@ export default function Home({navigation, route}) {
 
         });
 
-        return notifee.onForegroundEvent(({type, detail}) => {
+        return notifee.onForegroundEvent(({ type, detail }) => {
             noreadSize();
             switch (type) {
                 case EventType.DISMISSED:
-                    navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
+                    navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
                     console.log('User dismissed notification', detail.notification);
                     break;
                 case EventType.PRESS:
                     // navigation.navigate('ToDoList');
-                    navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
+                    navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
                     // Linking.openURL('/MyWork').catch(err => console.error('An error occurred', err));
 
                     let resultData = detail.notification;
-                    console.log("xxx",resultData)
+                    console.log("xxx", resultData)
                     if (resultData.notificationEventType) {
                         switch (resultData.notificationEventType) {
                             //打开通知
                             case 'notificationOpened':
                                 // JPush.setBadge(parseInt(resultData.badge)-1);
-                                navigation.navigate('RoutingLevelOneTabs', {screen: 'News'})
-                                console.log("jpush",resultData)
+                                navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
+                                console.log("jpush", resultData)
                                 break;
                             //通知到达
                             case 'notificationArrived':
@@ -289,7 +304,7 @@ export default function Home({navigation, route}) {
     useEffect(() => {
         getUserInfo();
         getNewNotice();
-        return ()=>{}
+        return () => { }
     }, []);
 
     //初始化websocket
@@ -309,13 +324,13 @@ export default function Home({navigation, route}) {
 
         }
         connection.onmessage = function (event) {
-            console.log("ws:",event.data)
+            console.log("ws:", event.data)
             let data = JSON.parse(event.data)
             if (data.type == 'Message') {
-                displayLocalNotification(data.title, data.content, {path: data.routerPath});
+                displayLocalNotification(data.title, data.content, { path: data.routerPath });
             }
             if (data.type == 'Heart') {
-            //    noreadSize()
+                //    noreadSize()
             }
 
             // that.list.push(JSON.parse(event.data));
@@ -437,7 +452,7 @@ export default function Home({navigation, route}) {
     const getCommonApplication = async () => {
         await Storage.delete('reporterData')
         await apiPost(Api.application.commonApps, param).then(async res => {
-            console.log("aaaaa",res.data)
+            console.log("aaaaa", res.data)
             if (res.data.success) {
                 let localCommonList = await Storage.get('commonList')
                 if (JSON.stringify(res.data.data.result) != localCommonList) {
@@ -494,6 +509,7 @@ export default function Home({navigation, route}) {
             asyCommonList()
             // 获取待办状态
             getToDoList()
+            initJpush();
 
 
             // 返回一个清理函数，这里不需要所以返回空函数
@@ -504,26 +520,26 @@ export default function Home({navigation, route}) {
     return (
         <SafeAreaView edges={['top']}>
             <ScrollView style={[styles.bodyBox]}>
-                <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={[styles.hello]}>您好，{userInfo.name}</Text>
 
-                        <View style={{flexDirection:'row',alignItems:'center',paddingRight:10,marginBottom:10}}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 10, marginBottom: 10 }}>
+                        {isShowAi&&<TouchableOpacity
+                            onPress={() => { navigation.navigate('AiChat'); }}
+                        >
+                            <Image style={{ width: 40, height: 40, marginRight: 20 }} source={require('../../../assets/img/chat.gif')}></Image>
+                        </TouchableOpacity>}
                         <TouchableOpacity
-                        onPress={() => {  navigation.navigate('AiChat');}}
-                    >
-                        <Image style={{width:40,height:40,marginRight:20}} source={require('../../../assets/img/chat.gif')}></Image>
+                            onPress={() => { navigation.navigate('ScanScreen', { from: 'ScanLogin' }); }}
+                        >
+                            <Text style={{ color: "#007BF6", fontFamily: 'iconfont', fontSize: 23, paddingRight: 3 }}>{'\ue6c9'}</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity
-                        onPress={() => {  navigation.navigate('ScanScreen', { from: 'ScanLogin' });}}
-                    >
-                            <Text style={{ color:"#007BF6",fontFamily: 'iconfont',fontSize:23,paddingRight:3 }}>{'\ue6c9'}</Text>
-                            </TouchableOpacity>
-                        </View>
+                    </View>
 
 
                 </View>
                 <Swiper style={styles.wrapper} showsButtons={false} loop={true} autoplay={true} showsPagination={false}
-                        autoplayTimeout={3}>
+                    autoplayTimeout={3}>
                     {
                         carouselData.map((item) => {
                             return (<View style={styles.slide} key={item.id}>
@@ -545,7 +561,7 @@ export default function Home({navigation, route}) {
                     }}>公告</Text></View>
                     <Text style={styles.noticeTitle} numberOfLines={1} ellipsizeMode="tail" onPress={() => {
                         if (newNotice.id) {
-                            navigation.navigate('NoticeDetail', {id: newNotice.id})
+                            navigation.navigate('NoticeDetail', { id: newNotice.id })
                         }
                     }}>
                         {newNotice.title}
@@ -558,7 +574,7 @@ export default function Home({navigation, route}) {
                     {/* 考勤打卡、发起申请、待办事项、工作汇报 */}
                     <View style={styles.tabBox}>
                         <TouchableOpacity onPress={() => navigation.navigate('AattendanceClockInTabs')}
-                                          style={styles.tabItem}>
+                            style={styles.tabItem}>
                             <View style={styles.tabImgBox}>
                                 <Image
                                     style={styles.tabImg}
@@ -605,16 +621,16 @@ export default function Home({navigation, route}) {
                                 return <TouchableOpacity key={index} onPress={() => {
                                     if (item.data) {
                                         console.log(JSON.stringify(item));
-                                        if(item.data.processType == 'finance'){
+                                        if (item.data.processType == 'finance') {
                                             navigation.navigate('ApplyInfoFinance', {
                                                 id: item.data.processInstanceId,
                                                 taskId: item.data.taskId,
                                                 title: '待办详情',
                                                 backPath: 'News',
                                                 pageType: 'detail',
-                                                showBtns: ['refuse', 'agree', 'revoke','pay']
+                                                showBtns: ['refuse', 'agree', 'revoke', 'pay']
                                             })
-                                        }else{
+                                        } else {
                                             navigation.navigate('ApplyInfo', {
                                                 id: item.data.processInstanceId,
                                                 taskId: item.data.taskId,
@@ -674,8 +690,8 @@ export default function Home({navigation, route}) {
                             commonList && commonList.map((item) => {
                                 return (
                                     <TouchableOpacity key={item.menuId} onPress={() => navigation.navigate(item.routerPath)}
-                                                      style={styles.commonUseItem}>
-                                        <View style={[styles.appModuleLogo, {backgroundColor: item.menuColor}]}>
+                                        style={styles.commonUseItem}>
+                                        <View style={[styles.appModuleLogo, { backgroundColor: item.menuColor }]}>
                                             <Text
                                                 style={styles.appModuleImg}>{String.fromCharCode(parseInt(item.menuIcon, 16))}</Text>
                                         </View>

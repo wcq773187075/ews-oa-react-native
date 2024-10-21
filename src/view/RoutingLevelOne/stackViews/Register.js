@@ -31,6 +31,7 @@ const Register = ({navigation}) => {
     }
     const handleSubmit = () => {
         Alert.alert("提示", "确认要保存?", [
+            { text: '取消', onPress: () => console.log('取消') },
             { text: '确认', onPress: () => {
                 user.roleId=roleId;
                 data['user']=user;
@@ -51,7 +52,7 @@ const Register = ({navigation}) => {
                     }
                 });
             } },
-            { text: '取消', onPress: () => console.log('取消') },
+            
         ])
         // console.log(formData);  
         // 在这里处理表单提交逻辑，例如发送请求到服务器  

@@ -80,21 +80,21 @@ const FormSelectItem = ({ data, items, label, require, type,rightLabel,spliteLin
                         type == 'num' && <View style={styles.picker}>
                             <TextInput ref={FormRef} onChangeText={onChangeText} value={data?String(data):data}  style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:16}}
                              placeholder={placeholder||'请填写'} placeholderTextColor={"#ccc"} keyboardType={'numeric'}></TextInput>
-                            <Text style={{ fontSize: 16, paddingRight: 15, paddingLeft: 15 }} >{rightLabel || '分'}</Text>
+                            <Text style={{ fontSize: 16, paddingRight: 15, paddingLeft: 15,color:'#101010' }} >{rightLabel || '分'}</Text>
                         </View>
                     }
                     {
                         type == 'text' && <View style={styles.picker}>
                             <TextInput onChangeText={onChangeText} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:16}}
                              placeholder={placeholder||'请填写'} value={data} placeholderTextColor={"#ccc"} ></TextInput>
-                            <Text style={{ fontSize: 16, paddingRight: 15, paddingLeft: 15 }} ></Text>
+                            <Text style={{ fontSize: 16, paddingRight: 15, paddingLeft: 15,color:'#101010' }} ></Text>
                         </View>
                     }
                     {
                         type == 'show' && <View style={styles.picker}>
                             <TextInput editable={false} style={{ padding: Platform.OS=='ios'?15:10,flex:1,fontSize:16, color:'black'}}
                              value={data}  ></TextInput>
-                            <Text style={{ fontSize: 16,paddingRight: 15, paddingLeft: 15 }} ></Text>
+                            <Text style={{ fontSize: 16,paddingRight: 15, paddingLeft: 15,color:'#101010' }} ></Text>
                         </View>
                     }
                     {

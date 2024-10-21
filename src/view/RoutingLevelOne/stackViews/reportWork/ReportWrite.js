@@ -1,4 +1,4 @@
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Button } from 'react-native'
+import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Button, KeyboardAvoidingView, Keyboard, Dimensions, Platform } from 'react-native'
 import React, { useState, useRef, forwardRef, useImperativeHandle, useEffect } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict';
@@ -106,7 +106,7 @@ export default function ReportWrite({ route, navigation }) {
         })
     }
 
-    
+
 
     /**
     * 选择人员返回页面时，获取人员数据
@@ -270,7 +270,7 @@ export default function ReportWrite({ route, navigation }) {
     const setCacheUserList = async (cacheUserList, reportTemplate) => {
         if (reportTemplate == '0') {
             await Storage.set('cacheDayUserList', cacheUserList)
-            console.log('拿到的缓存：------', data)
+            // console.log('拿到的缓存：------', data)
         }
         // 周报
         if (reportTemplate == '1') {
@@ -324,10 +324,10 @@ export default function ReportWrite({ route, navigation }) {
 
     // 获取缓存附件
     const getCacheFileList = async (reportTemplate) => {
-        console.log('22222222:------',reportTemplate);
+        console.log('22222222:------', reportTemplate);
         let data = []
         if (reportTemplate == '0') {
-            data = await Storage.get('cacheDayFileList')           
+            data = await Storage.get('cacheDayFileList')
         }
         // 周报
         if (reportTemplate == '1') {
@@ -339,10 +339,10 @@ export default function ReportWrite({ route, navigation }) {
         }
         console.log('拿到的缓存附件fileList：------', data)
         // [{"file": "https://ewsoadev.ewsoftware.cn/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "name": "Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "path": "/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "size": 322475, "type": "image/jpeg"}]
-        
+
         if (data) {
             setFileList(data)
-        }else{
+        } else {
             setFileList([])
         }
     }
@@ -356,7 +356,7 @@ export default function ReportWrite({ route, navigation }) {
                 console.log('设置缓存附件数据：cacheFileList-----', cacheFileList);
                 await setCacheFileList(formDatas.reportTemplate)
                 await setCacheUserList(cacheUserList, formDatas.reportTemplate)
-                await setCache(formDatas)                
+                await setCache(formDatas)
             } else {
                 // 提交成功后离开页面时,清空数据
                 console.log("first2")
@@ -407,6 +407,7 @@ export default function ReportWrite({ route, navigation }) {
             let data = { ...form, reportTemplate: reportTemplate }
             // 在这里处理表单提交逻辑，例如发送请求到服务器
             Alert.alert("提示", "确认要提交?", [
+                { text: '取消', onPress: () => console.log('取消') },
                 {
                     text: '确认', onPress: () => {
                         // console.log('确认')
@@ -428,7 +429,7 @@ export default function ReportWrite({ route, navigation }) {
                         })
                     }
                 },
-                { text: '取消', onPress: () => console.log('取消') },
+               
             ])
         }
         console.log('提交的数据', form);
@@ -436,98 +437,121 @@ export default function ReportWrite({ route, navigation }) {
 
     };
 
-    const myFileList = [{"file": "https://ewsoadev.ewsoftware.cn/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN%2813%29.jpg", "name": "Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "path": "/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN(13).jpg", "size": 322475, "type": "image/jpeg"}]
+    const myFileList = [{ "file": "https://ewsoadev.ewsoftware.cn/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN%2813%29.jpg", "name": "Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "path": "/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN(13).jpg", "size": 322475, "type": "image/jpeg" }]
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-            <ScrollView style={styles.container}>
-                {/* <View style={styles.empty} />
+            <TouchableOpacity onPress={() => { Keyboard.dismiss() }} activeOpacity={1} style={{ flex: 1, activeOpacity: 1 }}>
+                {/* <TouchableOpacity onPress={()=>{
+        console.log('pageIsCompleted',pageIsCompleted);
+      }}><Text>测试</Text></TouchableOpacity>  */}
+                <KeyboardAvoidingView
+                   behavior={Platform.OS === "ios" ? "position" :undefined}
+                    style={{ flex: 1}}>
+                        
+                    <ScrollView style={styles.container}>
+                        {/* <View style={styles.empty} />
                 <FormSelectItem data={form.reportWay} items={dictWithLabel(dictList['reportWay'])} onChangeText={(value) => { setForm({ ...form, reportWay: value }) }} label='汇报形式' type='select' require={true} />
                 {isReportWay && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报形式</Text>}*/}
-                <View style={styles.empty} />
-                <View style={{ display: 'flex', flexDirection: 'row', paddingVertical: 15, backgroundColor: '#fff' }}>
-                    <View style={{ display: 'flex', flexDirection: 'row', paddingLeft: 15 }}><Text style={{ fontSize: 15, color: '#000000' }}>汇报人员</Text><Text style={{ color: '#ff0000' }}>*</Text></View>
-                    <Text style={{ paddingLeft: 40, fontSize: 15, color: '#000' }}>{form.reporterName}</Text>
-                </View>
-                {isReporterName && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写汇报人员</Text>}
-                <View style={styles.empty} />
-                <View style={[styles.background]}>
-                    <View style={[styles.label]}><Text style={styles.lableFont}>{nowTemplateName}工作总结</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
-                        onChangeText={workSummary => setForm({ ...form, workSummary: workSummary })} value={form.workSummary}
-                    ></TextInput>
-                </View>
-                {isWorkSummary && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写{nowTemplateName}工作总结</Text>}
-                {/*<View style={styles.empty} />*/}
-                <View style={[styles.background]}>
-                    <View style={[styles.label]}><Text style={styles.lableFont}>{nextTemplateName}工作计划</Text></View>
-                    <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
-                        onChangeText={workPlan => setForm({ ...form, workPlan: workPlan })} value={form.workPlan}
-                    ></TextInput>
-                </View>
-                {/*<View style={styles.empty} />*/}
-                <View style={[styles.background]}>
-                    <View style={[styles.label]}><Text style={styles.lableFont}>其它事项</Text></View>
-                    <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
-                        onChangeText={otherItem => setForm({ ...form, otherItem: otherItem })} value={form.otherItem}
-                    ></TextInput>
-                </View>
-                <View style={styles.empty} />
-                {/* 附件说明 */}
+                        <View style={styles.empty} />
+                        <View style={{ display: 'flex', flexDirection: 'row', paddingVertical: 15, backgroundColor: '#fff' }}>
+                            <View style={{ display: 'flex', flexDirection: 'row', paddingLeft: 15 }}><Text style={{ fontSize: 15, color: '#000000' }}>汇报人员</Text><Text style={{ color: '#ff0000' }}>*</Text></View>
+                            <Text style={{ paddingLeft: 40, fontSize: 15, color: '#000' }}>{form.reporterName}</Text>
+                        </View>
+                        {isReporterName && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写汇报人员</Text>}
+                        <View style={styles.empty} />
+                        <View style={[styles.background]}>
+                            <View style={[styles.label]}><Text style={styles.lableFont}>{nowTemplateName}工作总结</Text><Text style={{ color: "red" }}>*</Text></View>
+                            <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+                                onChangeText={workSummary => setForm({ ...form, workSummary: workSummary })} value={form.workSummary}
+                            ></TextInput>
+                        </View>
+                        {isWorkSummary && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写{nowTemplateName}工作总结</Text>}
+                        {/*<View style={styles.empty} />*/}
+                        <View style={[styles.background]}>
+                            <View style={[styles.label]}><Text style={styles.lableFont}>{nextTemplateName}工作计划</Text></View>
+                            <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+                                onChangeText={workPlan => setForm({ ...form, workPlan: workPlan })} value={form.workPlan}
+                            ></TextInput>
+                        </View>
+                        {/*<View style={styles.empty} />*/}
 
-                <UploadFileView onSuccess={(val) => {
-                    console.log('接收到的val:', val)
-                    // cacheFileList = [...val]
-                    setFileList([...val])
-                    let files = val.map(e => { return e.file });
-                    setForm({ ...form, attachments: files })
-                }} data={fileList}></UploadFileView>
-                {/* cacheFileList */}
-                {/* fileList */}
+                        <View style={[styles.background]}>
+                            <View style={[styles.label]}><Text style={styles.lableFont}>其它事项</Text></View>
+                            <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+                                onChangeText={otherItem => setForm({ ...form, otherItem: otherItem })} value={form.otherItem}
+                            ></TextInput>
+                        </View>
+                        <View style={styles.empty} />
+                        {/* 附件说明 */}
 
-                {/* 汇报给 */}
-                <View style={[styles.background]}>
-                    <View style={[styles.label]}><Text style={styles.lableFont}>汇报给</Text><Text style={{ color: "red" }}>*</Text></View>
-                    <View style={styles.userList}>
-                        {
-                            userList && userList.map((item, index) => {
-                                return <View style={stylesPeopleItem.container} key={index}>
+                        <UploadFileView onSuccess={(val) => {
+                            console.log('接收到的val:', val)
+                            // cacheFileList = [...val]
+                            setFileList([...val])
+                            let files = val.map(e => { return e.file });
+                            setForm({ ...form, attachments: files })
+                        }} data={fileList}></UploadFileView>
+                        {/* cacheFileList */}
+                        {/* fileList */}
 
-                                    <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
-                                    {/* <View style={stylesPeopleItem.icon}>
+                        {/* 汇报给 */}
+                        <View style={[styles.background]}>
+                            <View style={[styles.label]}><Text style={styles.lableFont}>汇报给</Text><Text style={{ color: "red" }}>*</Text></View>
+                            <View style={styles.userList}>
+                                {
+                                    userList && userList.map((item, index) => {
+                                        return <View style={stylesPeopleItem.container} key={index}>
+
+                                            <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
+                                            {/* <View style={stylesPeopleItem.icon}>
                                         <Text style={stylesPeopleItem.iconContent}>U</Text>
                                     </View> */}
-                                    <Text
-                                        style={stylesPeopleItem.name}
-                                        numberOfLines={1}
-                                        ellipsizeMode="tail">
-                                        {item.title || item.name}
-                                    </Text>
-                                    {/* 关闭按钮 */}
-                                    <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>
-                                        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue678'}</Text>
-                                    </TouchableOpacity>
-                                </View>
-                            })
-                        }
+                                            <Text
+                                                style={stylesPeopleItem.name}
+                                                numberOfLines={1}
+                                                ellipsizeMode="tail">
+                                                {item.title || item.name}
+                                            </Text>
+                                            {/* 关闭按钮 */}
+                                            <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>
+                                                <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue678'}</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                    })
+                                }
 
-                        <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => {
-                            navigation.navigate('SelectPersonnelCommon', {
-                                from: 'ReportWrite',
-                            });
-                        }}>
-                            <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-                {isUserList && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报指定人</Text>}
-            </ScrollView>
-
-            <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
-                <View style={styles.editBtn}>
-                    <Text style={styles.editBtnFont}>提交</Text>
-                </View>
+                                <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => {
+                                    navigation.navigate('SelectPersonnelCommon', {
+                                        from: 'ReportWrite',
+                                    });
+                                }}>
+                                    <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+                        {isUserList && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报指定人</Text>}
+                    </ScrollView>
+                   
+                    </KeyboardAvoidingView>
+                    {Platform.OS === "ios"&&<KeyboardAvoidingView
+                   behavior={Platform.OS === "ios" ? "padding" : "height"}
+                   keyboardVerticalOffset={90}>
+                    <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
+                        <View style={styles.editBtn}>
+                            <Text style={styles.editBtnFont}>提交</Text>
+                        </View>
+                    </TouchableOpacity>
+                    </KeyboardAvoidingView>
+                    }
+                    {Platform.OS === 'android'&&
+                    <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
+                        <View style={styles.editBtn}>
+                            <Text style={styles.editBtnFont}>提交</Text>
+                        </View>
+                    </TouchableOpacity>
+                    }
+               
             </TouchableOpacity>
-
         </SafeAreaView>
     )
 }
@@ -552,7 +576,8 @@ const styles = StyleSheet.create({
         textAlignVertical: 'top',
         borderColor: '#efefef',
         borderWidth: 1,
-        borderRadius: 5
+        borderRadius: 5,
+        color: '#101010',
     },
     label: {
         flexDirection: "row", alignItems: 'center', padding: 15, flex: 1
@@ -565,7 +590,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'white'
     },
     container: {
-        flex: 1,
+        flexGrow:1,
         marginBottom: 10
     },
     editBtn: {

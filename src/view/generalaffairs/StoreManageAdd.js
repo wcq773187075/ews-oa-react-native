@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     inputTitleBox: { flexDirection: 'row', width: 80, marginRight: 24 },
     inputBox: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 10 },
     inputTitle: { fontSize: 16, color: '#333' },
-    input: { flex: 1, fontSize: 16 },
+    input: { flex: 1, fontSize: 16 ,color:'#101010'},
     userNameBox: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: 30, paddingLeft: 13, },
     empty: {
         height: 10

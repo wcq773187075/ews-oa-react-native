@@ -223,6 +223,7 @@ import AiChat from './src/view/RoutingLevelOne/tabViews/AiChat';
 import ReportNoticeList from './src/view/RoutingLevelOne/stackViews/reportWork/ReportNoticeList';
 import ChatList from './src/view/RoutingLevelOne/stackViews/chat/ChatList';
 import ChatInfo from './src/view/RoutingLevelOne/stackViews/chat/ChatInfo';
+import ChatInfoDetail from './src/view/RoutingLevelOne/stackViews/chat/ChatInfoDetail';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -233,12 +234,12 @@ function App() {
 	// const [isLoading, setIsLoading] = useState(true);
 	// const [isLoggedIn, setIsLoggedIn] = useState(false);
 	const [status, setStatus] = useState({isLoading: true, isLoggedIn: false, readNum: 0});
-	
+
 	//未读条数
 	//判断通知权限
 	const requestUserPermission = async () => {
 		const settings = await notifee.requestPermission();
-		
+
 		if (settings.authorizationStatus >= AuthorizationStatus.AUTHORIZED) {
 			console.log('Permission settings:', settings);
 		} else {
@@ -255,20 +256,20 @@ function App() {
 		let readNum: any = 0;
 		if (isLoggedIn) {
 			const res = await apiGet(Api.message.unreadCount);
-			
+
 			console.log("首页的未读消息-app", res.data.data)
 			if (res.data.success && res.data.data != undefined) {
 				// setNoRead(res.data.data);
-				
+
 				readNum = parseInt(res.data.data)
 				JPush.setBadge({appBadge: readNum, badge: readNum});
-				
+
 			}
 		}
 		setStatus({...status, isLoading: isLoading, isLoggedIn: isLoggedIn, readNum: readNum});
-		
+
 	}
-	
+
 	// 初始化
 	useEffect(() => {
 		// AppState.addEventListener('change', handleAppStateChange);
@@ -297,7 +298,7 @@ function App() {
 		checkUser()
 	}, []);
 	const checkUser = async () => {
-		
+
 		const tokenValue = await Storage.get('EWS_Token_RN');
 		let isLoggedIn = tokenValue ? true : false;
 		const userInfo = await Storage.get('userInfo');
@@ -312,12 +313,12 @@ function App() {
 			noreadSize(false, false);
 		}
 	}
-	
+
 	// 一级路由配置tabs页面
 	function RoutingLevelOneTabs() {
 		const messageCount = useSelector((state: any) => state.customEventData);
 		return (
-			
+
 			<Tab.Navigator
 				initialRouteName="Home"
 				backBehavior='initialRoute'
@@ -335,11 +336,11 @@ function App() {
 						fontWeight: 'bold',
 					},
 					tabBarLabelStyle: styles.tabFont,
-					
+
 				}}
 			>
 
-<Tab.Screen
+{/* <Tab.Screen
 					name="ChatList"
 					component={ChatList}
 					options={{
@@ -372,7 +373,7 @@ function App() {
                   size={17}
                   style={{
 										zIndex: 4,
-										backgroundColor: '#c70909',
+										backgroundColor: 'red',
 										top: 3,
 										right: -8,
 									}}>
@@ -381,7 +382,7 @@ function App() {
 							</View>
 						),
 					}}
-				/>
+				/> */}
 
 				<Tab.Screen
 					name="News"
@@ -416,7 +417,7 @@ function App() {
                   size={17}
                   style={{
 										zIndex: 4,
-										backgroundColor: '#c70909',
+										backgroundColor: 'red',
 										top: 3,
 										right: -8,
 									}}>
@@ -427,7 +428,7 @@ function App() {
 						headerRight: () => (
 							<TouchableOpacity
 								onPress={() => {
-									
+
 									Alert.alert("提示", "确认全部已读?", [
 										{text: '取消', onPress: () => console.log('取消')},
 										{
@@ -436,9 +437,9 @@ function App() {
 													if (res.data.success) {
 														// setNoRead(0);
 														setStatus({...status, readNum: 0})
-														
+
 														JPush.setBadge({appBadge: 0, badge: 0});
-														
+
 														Toast.info('操作成功');
 														// Alert.alert('提示','操作成功');
 													} else {
@@ -447,7 +448,7 @@ function App() {
 												});
 											}
 										},
-									
+
 									])
 								}}
 							>
@@ -455,6 +456,23 @@ function App() {
 							</TouchableOpacity>
 						),
 					})}
+				/>
+				<Tab.Screen
+					name="Document"
+					component={Document}
+					options={{
+						title: '文档',
+						tabBarIcon: ({focused}) => (
+							<Text
+								style={{
+									fontFamily: 'iconfont',
+									fontSize: 23,
+									color: focused ? '#007EFF' : '#ccc',
+								}}>
+								{'\ue78c'}
+							</Text>
+						),
+					}}
 				/>
 				<Tab.Screen
 					name="Home"
@@ -511,8 +529,8 @@ function App() {
 								<TouchableOpacity
 									onPress={() => {
 										navigation.navigate('MySetting', {});
-										
-										
+
+
 									}}
 								>
 									<Text
@@ -529,11 +547,11 @@ function App() {
 						})
 					}
 				/>
-			
+
 			</Tab.Navigator>
 		);
 	}
-	
+
 	// 工作汇报tabs页面
 	function ReportWorkTabs() {
 		return (
@@ -577,42 +595,42 @@ function App() {
 			</Tab.Navigator>
 		);
 	}
-	
+
 	//问题上报
 	function ProblemReportTabs() {
 		return (
 			<FlowList typeCode={'wtsb'} typeName={'问题上报'} dictName={'ProblemType'} seachFiled={'itemTitle'}></FlowList>
 		);
 	}
-	
+
 	// 资产采购
 	function AssetPurchaseTabs() {
 		return (
 			<FlowList typeCode={'cgsq'} typeName={'资产采购'} dictName={'purchasingType'} seachFiled={'itemTitle'}></FlowList>
 		)
 	}
-	
+
 	// 资产处置
 	function AssetsDisposalTabs() {
 		return (
 			<FlowList typeCode={'zccz'} typeName={'资产处置'} dictName={'propertyStatus'} seachFiled={'itemTitle'}></FlowList>
 		)
 	}
-	
+
 	// 物品领用
 	function GoodSrecieveTabs() {
 		return (
 			<FlowList typeCode={'wply'} typeName={'物品领用'} dictName={''} seachFiled={'itemTitle'}></FlowList>
 		)
 	}
-	
+
 	// 资产报修
 	function AssetRepairTabs() {
 		return (
 			<FlowList typeCode={'zcbx'} typeName={'资产报修'} dictName={'repairType'} seachFiled={'itemTitle'}></FlowList>
 		)
 	}
-	
+
 	// 考勤打卡tabs页面
 	function AattendanceClockInTabs() {
 		return (
@@ -635,7 +653,7 @@ function App() {
 						),
 					}}
 				/>
-				
+
 				<Tab.Screen
 					name="ApplyFor"
 					component={ApplyFor}
@@ -675,7 +693,7 @@ function App() {
 			</Tab.Navigator>
 		);
 	}
-	
+
 	// 考勤管理tabs页面
 	function AttendanceManagementTabs() {
 		return (
@@ -719,7 +737,7 @@ function App() {
 			</Tab.Navigator>
 		);
 	}
-	
+
 	// 费用申请tabs页面
 	function FeeApplicationTabs() {
 		return (
@@ -763,7 +781,7 @@ function App() {
 			</Tab.Navigator>
 		);
 	}
-	
+
 	// 企业活动
 	function TechActivityTabs() {
 		return (
@@ -825,53 +843,15 @@ function App() {
 			</Tab.Navigator>
 		);
 	}
-	
-	
+
+
 	const updateApp = async () => {
-		
+
 		var versionInfo = await apiGet(Api.appVersion)
 		console.log("versionInfo", versionInfo.data)
 		if (versionInfo.data.success && versionInfo.data.data && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
-			
+
 			let configs: AlertButton[] = [
-				{
-					text: '确定',
-					onPress: () => {
-						const android = RNFetchBlob.android;
-						//配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
-						RNFetchBlob.config({
-							fileCache: false,
-							appendExt: 'apk',
-							path: `${RNFetchBlob.fs.dirs.DownloadDir}/${versionInfo.data.data.apkName}`,
-							addAndroidDownloads: {
-								useDownloadManager: true,
-								title: '卓智软件' + versionInfo.data.data.versionName,
-								description: '请及时更新到最新版本！',
-								mime: 'application/vnd.android.package-archive',
-								path: `${RNFetchBlob.fs.dirs.DownloadDir}/${versionInfo.data.data.apkName}`,
-								mediaScannable: true,
-								notification: true
-							}
-						}).fetch(
-							'GET',
-							`https://${BASE_URL}/app/${versionInfo.data.data.apkName}`, //apk下载地址
-						).progress({interval: 250}, (received, total) => {
-							// setpercent(received / total)// 下载进度
-						}).then(res => {
-							// setpercent(100)
-							//下载成功后自动打开安装已下载apk文件
-							console.log('安装包准备就绪');
-							android.actionViewIntent(
-								res.path(),
-								'application/vnd.android.package-archive'
-							);
-						}).catch((err) => {
-							console.log('err', err);
-						})
-					},
-					
-					style: 'default',
-				},
 			]
 			if (!versionInfo.data.data.isForce) {
 				configs.push({
@@ -881,29 +861,67 @@ function App() {
 					style: 'cancel',
 				})
 			}
-			
+			configs.push({
+				text: '更新',
+				onPress: () => {
+					const android = RNFetchBlob.android;
+					//配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
+					RNFetchBlob.config({
+						fileCache: false,
+						appendExt: 'apk',
+						path: `${RNFetchBlob.fs.dirs.DownloadDir}/${versionInfo.data.data.apkName}`,
+						addAndroidDownloads: {
+							useDownloadManager: true,
+							title: '卓智软件' + versionInfo.data.data.versionName,
+							description: '请及时更新到最新版本！',
+							mime: 'application/vnd.android.package-archive',
+							path: `${RNFetchBlob.fs.dirs.DownloadDir}/${versionInfo.data.data.apkName}`,
+							mediaScannable: true,
+							notification: true
+						}
+					}).fetch(
+						'GET',
+						`https://${BASE_URL}/app/${versionInfo.data.data.apkName}`, //apk下载地址
+					).progress({interval: 250}, (received, total) => {
+						// setpercent(received / total)// 下载进度
+					}).then(res => {
+						// setpercent(100)
+						//下载成功后自动打开安装已下载apk文件
+						console.log('安装包准备就绪');
+						android.actionViewIntent(
+							res.path(),
+							'application/vnd.android.package-archive'
+						);
+					}).catch((err) => {
+						console.log('err', err);
+					})
+				},
+
+				style: 'default',
+			});
+
 			Alert.alert('版本更新', versionInfo.data.data.description, configs)
 		}
 	}
-	
+
 	if (status.isLoading) {
 		return (
 			<View style={{}}>
-				
+
 				<ImageBackground style={{width: Dimensions.get("window").width, height: Dimensions.get("window").height}}
 				                 source={{uri: 'https://' + BASE_URL + '/back.png'}}>
 					<View style={{justifyContent: "center", alignItems: 'center', marginTop: 140}}>
 						<Text style={{fontSize: 20, color: "#086fb6"}}>加载中,请稍后。。。</Text>
 					</View>
-				
+
 				</ImageBackground>
 			</View>
 		);
 	}
-	
-	
+
+
 	return (
-		
+
 		<SafeAreaView style={[styles.box]}>
 			{Platform.OS != 'ios' && (
 				<StatusBar
@@ -915,7 +933,7 @@ function App() {
 			<Provider store={RequxStore}>
 				<NavigationContainer>
 					{/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
-					
+
 					<Stack.Navigator
 						initialRouteName={status.isLoggedIn ? 'Home' : 'Login'}
 						screenOptions={{
@@ -975,8 +993,8 @@ function App() {
 						<Stack.Screen name='AuditNoticeList' component={AuditNoticeList} options={{title: '审批消息'}}/>
 						<Stack.Screen name='AttendNoticeList' component={AttendNoticeList} options={{title: '考勤消息'}}/>
 						<Stack.Screen name='ClockInRule' component={ClockInRule} options={{title: '考勤规则'}}/>
-						
-						
+
+
 						{/* 发起申请 */}
 						<Stack.Screen name="AllApplyFor" component={AllApplyFor} options={({navigation}) => ({
 								title: '发起申请',
@@ -1061,7 +1079,7 @@ function App() {
 							component={ToDoList}
 							options={{title: '待办事项'}}
 						/>
-						
+
 						<Stack.Screen
 							name="ToDoDetail"
 							component={ToDoDetail}
@@ -1113,7 +1131,7 @@ function App() {
 												backPath: 'AssetPurchaseTabs'
 											});
 										}}
-									
+
 									><Text style={styles.rightFont}>申请</Text>
 									</TouchableOpacity>
 								),
@@ -1134,7 +1152,7 @@ function App() {
 												backPath: 'AssetsDisposalTabs'
 											});
 										}}
-									
+
 									><Text style={styles.rightFont}>申请</Text>
 									</TouchableOpacity>
 								),
@@ -1155,7 +1173,7 @@ function App() {
 												backPath: 'GoodSrecieveTabs'
 											});
 										}}
-									
+
 									><Text style={styles.rightFont}>申请</Text>
 									</TouchableOpacity>
 								),
@@ -1176,7 +1194,7 @@ function App() {
 												backPath: 'AssetRepairTabs'
 											});
 										}}
-									
+
 									><Text style={styles.rightFont}>申请</Text>
 									</TouchableOpacity>
 								),
@@ -1212,7 +1230,7 @@ function App() {
 									</TouchableOpacity>
 								),
 							})}
-						
+
 						/>
 						<Stack.Screen
 							name="ClockDetails"
@@ -1229,7 +1247,7 @@ function App() {
 							component={ClockDetailsSubordinate}
 							options={{title: '明细详情'}}
 						/>
-						
+
 						{/* 考勤管理 */}
 						<Stack.Screen
 							name="AttendanceManagementTabs"
@@ -1297,7 +1315,7 @@ function App() {
 							name="RelationApplyFor"
 							component={RelationApplyFor}
 							options={{title: '关联申请'}}></Stack.Screen>
-						
+
 						<Stack.Screen
 							name="ScanScreen"
 							component={ScanScreen}
@@ -1306,8 +1324,8 @@ function App() {
 							name="DocumentSearch"
 							component={DocumentSearch}
 							options={{title: '文档搜索'}}></Stack.Screen>
-						
-						
+
+
 						{/* 公司安全 */}
 						<Stack.Screen
 							name="DutyInformation"
@@ -1345,7 +1363,7 @@ function App() {
 							name="JobResponsibilitySign"
 							component={JobResponsibilitySign}
 							options={{title: '签字'}}></Stack.Screen>
-						
+
 						{/* 公司活动 */}
 						<Stack.Screen
 							name="TechActivityDetail"
@@ -1496,7 +1514,7 @@ function App() {
 							options={({navigation, route}) => ({
 								title: '费用申请',
 							})}
-						
+
 						/>
 						{/* 财务流程审批页面 */}
 						<Stack.Screen
@@ -1573,7 +1591,7 @@ function App() {
 								),
 							})}
 						/>
-						
+
 						<Stack.Screen
 							name="ScanLogin"
 							component={ScanLogin}
@@ -1584,7 +1602,7 @@ function App() {
 							component={AiChat}
 							options={{title: '卓小智'}}
 						/>
-						
+
 						<Stack.Screen
 							name="HourInfo"
 							component={HourInfo}
@@ -1646,20 +1664,25 @@ function App() {
 							component={HourNoticeList}
 							options={{title: '工时消息'}}
 						/>
-						
-						
+
+
 						{/* 工时模块end*/}
 
 						{/* 聊天 */}
-						<Stack.Screen
+						{/* <Stack.Screen
 							name="Document"
 							component={Document}
 							options={{title: '文档'}}
-						/>
+						/> */}
 						<Stack.Screen
 							name="ChatInfo"
 							component={ChatInfo}
-							options={{title: '聊天消息'}}
+							options={{title: ''}}
+						/>
+						<Stack.Screen
+							name="ChatInfoDetail"
+							component={ChatInfoDetail}
+							options={{title: '聊天信息'}}
 						/>
 						{/* 聊天结束 */}
 					</Stack.Navigator>
@@ -1686,5 +1709,5 @@ const styles = StyleSheet.create({
 		color: '#007EFF',
 		fontSize: 18, padding: 5, paddingRight: 15
 	}
-	
+
 });

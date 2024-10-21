@@ -1260,6 +1260,7 @@ export default function ApplyInfo({navigation, route}) {
                 value={cancelOpinion}
                 placeholder="请输入意见"
                 style={{
+                  color:'#101010',
                   flex: 1,
                   minHeight: 150,
                   marginHorizontal: 10,
@@ -1318,6 +1319,7 @@ export default function ApplyInfo({navigation, route}) {
                 value={passOpinion}
                 placeholder="请输入意见"
                 style={{
+                  color:'#101010',
                   flex: 1,
                   minHeight: 120,
                   marginHorizontal: 10,
@@ -1374,6 +1376,7 @@ export default function ApplyInfo({navigation, route}) {
                 value={revokeOpinion}
                 placeholder="请输入意见"
                 style={{
+                  color:'#101010',
                   flex: 1,
                   minHeight: 150,
                   borderBottomWidth: 1,

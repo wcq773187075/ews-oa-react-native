@@ -1499,6 +1499,7 @@ export default function ApplyInfoFinance({navigation, route}) {
                 placeholder="请输入意见"
                 style={{
                   flex: 1,
+                  color:'#101010',
                   minHeight: 150,
                   marginHorizontal: 10,
                   borderBottomWidth: 1,
@@ -1556,6 +1557,7 @@ export default function ApplyInfoFinance({navigation, route}) {
                 value={passOpinion}
                 placeholder="请输入意见"
                 style={{
+                  color:'#101010',
                   flex: 1,
                   minHeight: 120,
                   marginHorizontal: 10,
@@ -1612,6 +1614,7 @@ export default function ApplyInfoFinance({navigation, route}) {
                 placeholder="请输入意见"
                 style={{
                   flex: 1,
+                  color:'#101010',
                   minHeight: 150,
                   borderBottomWidth: 1,
                   borderBottomColor: '#eeeeee',

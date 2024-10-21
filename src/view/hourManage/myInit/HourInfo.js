@@ -338,6 +338,7 @@ const HouseInfo = ({ navigation, route }) => {
                 value={revokeOpinion}
                 placeholder="请输入意见"
                 style={{
+                  color:'#101010',
                   flex: 1,
                   minHeight: 150,
                   borderBottomWidth: 1,

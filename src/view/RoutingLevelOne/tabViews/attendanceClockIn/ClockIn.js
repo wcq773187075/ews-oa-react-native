@@ -871,7 +871,7 @@ export default function ClockIn({ navigation }) {
           location.longitude = info.coords.longitude;
           location.latitude = info.coords.latitude;
           location.mocked=info.mocked;
-          // Alert.alert('提示',location.latitude+','+location.longitude)
+
           resolve();
 
           // const locationUrl = `https://restapi.amap.com/v3/assistant/coordinate/convert?locations=${info.coords.longitude},${info.coords.latitude}&coordsys=gps&output=json&key=5313c99fd0b9720ff3b8233cadcaa017`;

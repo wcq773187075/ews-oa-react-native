@@ -424,7 +424,6 @@ const AuditNoticeList = ({ route, navigation }) => {
                         }
           
                     } else {
-                      // Alert.alert('您已完成本条消息的审批，请到待办事项-已处理中查看');
                       Toast.info('您已完成本条消息的审批，请到待办事项-已处理中查看');
                     }
                   })
@@ -580,6 +579,7 @@ const styles = StyleSheet.create({
         padding: 10,
         marginBottom: 20,
         width: '100%',
+        color:'#101010',
     },
     buttonContainer: {
         flexDirection: 'row',
