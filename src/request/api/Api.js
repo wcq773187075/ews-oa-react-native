@@ -23,6 +23,10 @@ export default Api = {
         reportInitiate: apiPre + 'work/report/initiatePage',
         // 汇报详情
         reportDetail: apiPre + 'work/report/detail/',
+        // 汇报详情删除
+        reportDelete: apiPre + 'work/report/delete/',
+        // 汇报详情编辑
+        reportUpdate: apiPre + 'work/report/update/',
         // 最近接收汇报人员获取
         historyReceiver:apiPre+'work/report/historyReceiver/'
     },

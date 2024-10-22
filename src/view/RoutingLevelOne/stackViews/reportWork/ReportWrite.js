@@ -16,6 +16,8 @@ let cacheFileList = []
 let pageIsCompleted = false; //当点击提交后，设为true。触发离开页面不做缓存
 
 export default function ReportWrite({ route, navigation }) {
+
+
     const initStaticData = () => {
         cacheUserList = null
         formDatas = null
@@ -112,9 +114,30 @@ export default function ReportWrite({ route, navigation }) {
     * 选择人员返回页面时，获取人员数据
     */
     useEffect(() => {
+        // 从详情过来编辑
+
+        if (route.params.from == 'ReportDetail') {
+            setPageState('update')
+            let paramsReportTemplate = route.params.reportTemplate
+            console.log('收到的reportTemplate：', paramsReportTemplate)
+            setReportTemplate(paramsReportTemplate)
+            getCacheDetail(paramsReportTemplate,route.params.reportData)
+            if (paramsReportTemplate === '0') {
+                setNowTemplateName('今日')
+                setNextTemplateName('明日')
+            } else if (paramsReportTemplate === '1') {
+                setNowTemplateName('本周')
+                setNextTemplateName('下周')
+            } else if (paramsReportTemplate === '2') {
+                setNowTemplateName('本月')
+                setNextTemplateName('下月')
+            }
+
+        }
+
+
         // 从多模块页面选择
         if (route.params.from == 'ReportTag') {
-            console.log('收到的reportTemplate：', route.params.reportTemplate)
             let paramsReportTemplate = route.params.reportTemplate
             setReportTemplate(paramsReportTemplate)
             // getHistoryReceiver(paramsReportTemplate)
@@ -412,7 +435,13 @@ export default function ReportWrite({ route, navigation }) {
                     text: '确认', onPress: () => {
                         // console.log('确认')
                         // console.log('提交的数据：', data)
-                        apiPost(Api.report.reportSubmit, data).then(res => {
+                        let url = Api.report.reportSubmit
+                        if(pageState == 'update'){
+                            url = Api.report.reportUpdate
+                        }
+                        console.log('url',url);
+                        
+                        apiPost(url, data).then(res => {
                             if (res.data.success) {
                                 pageIsCompleted = true;
                                 // 跳转详情页
@@ -438,6 +467,37 @@ export default function ReportWrite({ route, navigation }) {
     };
 
     const myFileList = [{ "file": "https://ewsoadev.ewsoftware.cn/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN%2813%29.jpg", "name": "Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "path": "/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN(13).jpg", "size": 322475, "type": "image/jpeg" }]
+   
+   
+   
+        // 页面状态，新增/编辑 update
+        const [pageState,setPageState] = useState('add')
+        // 回显页面数据
+        const getCacheDetail = async (reportTemplate,Detaildata) => {
+          console.log('获取缓存时，拿到的汇报形式：', reportTemplate)
+      
+    
+      
+          if (Detaildata) { 
+            let data =  JSON.parse(Detaildata)
+              setForm({ ...data })
+              if (data.receiverList && data.receiverList.length != 0) {
+                  setUserList([...data.receiverList])
+              } 
+              if (data.attachments && data.attachments.length > 0) {
+                  // 获取附件说明        
+                  getCacheFileList(reportTemplate)
+      
+              }
+      
+          } 
+      }
+      
+   
+   
+   
+   
+   
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             <TouchableOpacity onPress={() => { Keyboard.dismiss() }} activeOpacity={1} style={{ flex: 1, activeOpacity: 1 }}>
