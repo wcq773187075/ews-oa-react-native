@@ -14,7 +14,7 @@ let cacheUserList = null
 let formDatas = null
 let cacheFileList = []
 let pageIsCompleted = false; //当点击提交后，设为true。触发离开页面不做缓存
-
+let pageState = 'add'//update
 export default function ReportWrite({ route, navigation }) {
 
 
@@ -117,7 +117,7 @@ export default function ReportWrite({ route, navigation }) {
         // 从详情过来编辑
 
         if (route.params.from == 'ReportDetail') {
-            setPageState('update')
+            pageState ='update'
             let paramsReportTemplate = route.params.reportTemplate
             console.log('收到的reportTemplate：', paramsReportTemplate)
             setReportTemplate(paramsReportTemplate)
@@ -133,6 +133,8 @@ export default function ReportWrite({ route, navigation }) {
                 setNextTemplateName('下月')
             }
 
+        }else{
+            pageState ='add'
         }
 
 
@@ -375,36 +377,40 @@ export default function ReportWrite({ route, navigation }) {
             // console.log("回退本地存储的 formDatas-------", formDatas)
             // console.log("回退本地存储的 cacheUserList-------", cacheUserList)
             console.log('pageIsCompleted-------------', pageIsCompleted)
-            if (pageIsCompleted == false) {
-                console.log('设置缓存附件数据：cacheFileList-----', cacheFileList);
-                await setCacheFileList(formDatas.reportTemplate)
-                await setCacheUserList(cacheUserList, formDatas.reportTemplate)
-                await setCache(formDatas)
-            } else {
-                // 提交成功后离开页面时,清空数据
-                console.log("first2")
-                if (formDatas.reportTemplate == '0') {
-                    Storage.set('cacheDayWorkReport', null)
-                    Storage.set('cacheDayUserList', null)
-                    Storage.set('cacheDayFileList', null)
 
+            if(pageState == 'add'){
+                if (pageIsCompleted == false) {
+                    console.log('设置缓存附件数据：cacheFileList-----', cacheFileList);
+                    await setCacheFileList(formDatas.reportTemplate)
+                    await setCacheUserList(cacheUserList, formDatas.reportTemplate)
+                    await setCache(formDatas)
+                } else {
+                    // 提交成功后离开页面时,清空数据
+                    console.log("first2")
+                    if (formDatas.reportTemplate == '0') {
+                        Storage.set('cacheDayWorkReport', null)
+                        Storage.set('cacheDayUserList', null)
+                        Storage.set('cacheDayFileList', null)
+    
+                    }
+                    // 周报
+                    if (formDatas.reportTemplate == '1') {
+                        Storage.set('cacheWeekWorkReport', null)
+                        Storage.set('cacheWeekUserList', null)
+                        Storage.set('cacheWeekFileList', null)
+                    }
+                    // 月报
+                    if (formDatas.reportTemplate == '2') {
+                        Storage.set('cacheMonthWorkReport', null)
+                        Storage.set('cacheMonthUserList', null)
+                        Storage.set('cacheMonthFileList', null)
+                    }
+                    //  cacheUserList = null
+                    //  formDatas = null
+                    //  cacheFileList = []
                 }
-                // 周报
-                if (formDatas.reportTemplate == '1') {
-                    Storage.set('cacheWeekWorkReport', null)
-                    Storage.set('cacheWeekUserList', null)
-                    Storage.set('cacheWeekFileList', null)
-                }
-                // 月报
-                if (formDatas.reportTemplate == '2') {
-                    Storage.set('cacheMonthWorkReport', null)
-                    Storage.set('cacheMonthUserList', null)
-                    Storage.set('cacheMonthFileList', null)
-                }
-                //  cacheUserList = null
-                //  formDatas = null
-                //  cacheFileList = []
             }
+           
             // cacheFileList = []
         });
         return () => unsubscribe();
@@ -470,8 +476,6 @@ export default function ReportWrite({ route, navigation }) {
    
    
    
-        // 页面状态，新增/编辑 update
-        const [pageState,setPageState] = useState('add')
         // 回显页面数据
         const getCacheDetail = async (reportTemplate,Detaildata) => {
           console.log('获取缓存时，拿到的汇报形式：', reportTemplate)
