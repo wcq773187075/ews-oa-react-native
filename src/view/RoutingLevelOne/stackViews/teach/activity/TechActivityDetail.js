@@ -10,6 +10,7 @@ import SpliteLine from '../../../../component/SpliteLine';
 import DetailItem from '../../../../component/DetailItem';
 import { apiGet } from '../../../../../request/http';
 import CreateQRCode from '../../../../component/qrCode/createQRCode';
+import MyHtml from '../../../../component/MyHtml';
 
 const TechActivityDetail = (props) => {
   const [ifShow, setIfShow] = useState(false);
@@ -138,8 +139,9 @@ const TechActivityDetail = (props) => {
           <Text style={styles.texts}>活动详情</Text>
           <SpliteLine />
           <ScrollView style={{paddingVertical:10}}>
-            <View style={styles.detail}>
-              {resultData.activityContent && <HTML contentWidth={Dimensions.get('window').width} source={{ html: resultData.activityContent }}/>}
+            <View style={styles.detail}>            
+            <MyHtml data={resultData.activityContent?resultData.activityContent:''} height={0}></MyHtml>
+              {/* {resultData.activityContent && <HTML contentWidth={Dimensions.get('window').width} source={{ html: resultData.activityContent }}/>} */}
             </View>
           </ScrollView>
         </View>

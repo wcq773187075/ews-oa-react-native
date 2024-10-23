@@ -105,17 +105,17 @@ const SendReport = ({ route, navigation }) => {
         React.useCallback( () => {
             Storage.get('reporterData').then(res=>{
                 console.log('route.params.title----',res);
-                let resData = JSON.parse(res)
-                let reporterIdData = resData.id
-                let reporterNameData = resData.name
-                setReporterId(reporterIdData)
-                setReporterName(reporterNameData)
-                let query = [...param.query]
-                query[1].value = reporterIdData;
-                let params = { ...param, query: [...query] }
-                setParam(params)
-
-                // let reporterNameData
+                if(res){
+                    let resData = JSON.parse(res)
+                    let reporterIdData = resData.id
+                    let reporterNameData = resData.name
+                    setReporterId(reporterIdData)
+                    setReporterName(reporterNameData)
+                    let query = [...param.query]
+                    query[1].value = reporterIdData;
+                    let params = { ...param, query: [...query] }
+                    setParam(params)
+                }
             })
             return () => { };
         }, [route.params])
