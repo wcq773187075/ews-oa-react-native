@@ -28,7 +28,11 @@ export default Api = {
         // 汇报详情编辑
         reportUpdate: apiPre + 'work/report/update/',
         // 最近接收汇报人员获取
-        historyReceiver:apiPre+'work/report/historyReceiver/'
+        historyReceiver:apiPre+'work/report/historyReceiver/',
+         // 个人统计
+         personalCensus:apiPre+'work/report/personalCensus',
+         // 团队统计
+         teamCensus:apiPre+'work/report/teamCensus'
     },
     addressTel: {// 通讯录
         list: apiPre + 'mobile/address/book/list',

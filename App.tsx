@@ -42,6 +42,9 @@ import CampusNewsInfo from './src/view/CampusNewsInfo';
 import ReportWrite from './src/view/RoutingLevelOne/stackViews/reportWork/ReportWrite';
 import ReportTag from './src/view/RoutingLevelOne/stackViews/reportWork/ReportTag';
 import ReportList from './src/view/RoutingLevelOne/stackViews/reportWork/ReportList';
+import ReportStatic from './src/view/RoutingLevelOne/stackViews/reportWork/ReportStatic';
+import ReportPeronStatic from './src/view/RoutingLevelOne/stackViews/reportWork/ReportPeronStatic';
+import ReportStaticSteam from './src/view/RoutingLevelOne/stackViews/reportWork/ReportStaticSteam';
 import ReportDetail from './src/view/RoutingLevelOne/stackViews/reportWork/ReportDetail';
 // 通讯录
 import AddressBook from './src/view/RoutingLevelOne/tabViews/AddressBook';
@@ -592,6 +595,24 @@ function App() {
 						),
 					}}
 				/>
+				<Tab.Screen
+					name="ReportStatic"
+					component={ReportStatic}
+					options={{
+						title: '统计',
+						headerShown: false,
+						tabBarIcon: ({focused}) => (
+							<Text
+								style={{
+									fontFamily: 'iconfont',
+									fontSize: 23,
+									color: focused ? '#007EFF' : '#ccc',
+								}}>
+								{'\ue861'}
+							</Text>
+						),
+					}}
+				/>
 			</Tab.Navigator>
 		);
 	}
@@ -978,6 +999,16 @@ function App() {
 							name="ReportWrite"
 							component={ReportWrite}
 							options={{title: '工作汇报'}}
+						/>
+						<Stack.Screen
+							name="ReportStaticSteam"
+							component={ReportStaticSteam}
+							options={{title: '团队统计'}}
+						/>
+						<Stack.Screen
+							name="ReportPeronStatic"
+							component={ReportPeronStatic}
+							options={{title: '个人统计'}}
 						/>
 						<Stack.Screen
 							name="AddressBookSearch"
