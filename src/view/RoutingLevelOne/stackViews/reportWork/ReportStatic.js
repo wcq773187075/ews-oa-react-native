@@ -359,9 +359,9 @@ export default function ReportStatic({navigation, route}) {
   };
 
 
-  // useEffect(() => {
-  //   getIsSupervisor()
-  // }, [])
+  useEffect(() => {
+    getIsSupervisor()
+  }, [])
 
   const [isSupervisor, setIsSupervisor] = useState(true)
   const getIsSupervisor = async () => {
