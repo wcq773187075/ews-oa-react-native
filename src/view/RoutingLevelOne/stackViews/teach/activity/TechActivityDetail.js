@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react'
-import { View, StyleSheet, Text, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react'
+import { View, StyleSheet, Text, ScrollView, Dimensions, TouchableOpacity, RefreshControl } from 'react-native';
 import HTML from 'react-native-render-html';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-hybrid';
+import { useToast } from 'react-native-toast-hybrid';
 import Storage from '../../../../../Storage';
 import { getPosition } from '../../../../../request/api/position';
 import Api from '../../../../../request/api/Api';
@@ -11,6 +12,7 @@ import DetailItem from '../../../../component/DetailItem';
 import { apiGet } from '../../../../../request/http';
 import CreateQRCode from '../../../../component/qrCode/createQRCode';
 import MyHtml from '../../../../component/MyHtml';
+import { useFocusEffect } from '@react-navigation/native';
 
 const TechActivityDetail = (props) => {
   const [ifShow, setIfShow] = useState(false);
@@ -18,6 +20,8 @@ const TechActivityDetail = (props) => {
   const [activityId, setActivityId] = useState(props.route.params.id)
   const navigation = props.navigation;
   const [userInfo, setUserInfo] = useState({})
+
+  const toast = useToast();
 
 
 
@@ -28,9 +32,9 @@ const TechActivityDetail = (props) => {
   }, [props.route])
   // 扫码签到
   const qrCodeSign = async (id) => {
-    console.log('id----------',id);
-    console.log('activityId--------',activityId);
-    console.log('resultData.id--------',resultData.id);
+    // console.log('id----------',id);
+    // console.log('activityId--------',activityId);
+    // console.log('resultData.id--------',resultData.id);
     /*if (id != resultData.id) {
       Toast.error("非该活动")
       return;
@@ -41,12 +45,12 @@ const TechActivityDetail = (props) => {
     let myUserId = myUserInfo.id
 
     apiGet(Api.edu.qrSign + "?id=" + id + "&userId=" + myUserId).then(res => {
-      console.log('扫描二维码签到结果：----',res);
+      // console.log('扫描二维码签到结果：----',res);
       if (res.data.success) {
         setIfShow(false)
         props.route.params.data = null;
         Toast.info("签到成功")
-      }else {
+      } else {
         Toast.info(res.data.msg)
       }
     })
@@ -58,39 +62,61 @@ const TechActivityDetail = (props) => {
     requestInfo(myUserInfo.id);
   }
 
+  useFocusEffect(
+    React.useCallback(() => {
+      getUserInfo();
+    }, []),
+  );
+
+
   useEffect(() => {
     getUserInfo();
   }, [ifShow])
-  const requestInfo = (id) => {
+
+  const requestInfo = async (id) => {
+    toast.loading('数据加载中');
     const url = Api.edu.activityDetail;
+    // 获取所有签到类型
     apiGet(Api.edu.signType).then(result => {
       if (result.data.success) {
+        // 获取本次活动详情
         apiGet(url + activityId).then((res) => {
-          const obj = res.data.data;
-          let users = [];
-          users = obj.persons;
-          let signs = users.filter(user => '1' === user.signResult)
-          obj.signs = signs;
-          const currentDate = new Date();
-          const signEndTime = new Date(obj.signEndTime)
-          if (currentDate < signEndTime) {
-            let signed = signs.filter(user => id === user.personId);
-            if (signed.length == 0) {
-              setIfShow(true)
+          if (res.data.success) {
+            const obj = res.data.data;
+            let users = [];
+            users = obj.persons;
+            let signs = users.filter(user => '1' === user.signResult)
+            obj.signs = signs;
+            const currentDate = new Date();
+            const signEndTime = new Date(obj.signEndTime)
+            if (currentDate < signEndTime) {
+              let signed = signs.filter(user => id === user.personId);
+              if (signed.length == 0) {
+                setIfShow(true)
+              }
             }
+            if (obj.signAddress) {
+              obj.positionName = JSON.parse(obj.signAddress).positionName
+            }
+            let signNames = result.data.data.filter(item => item.value == obj.signType);
+            if (signNames) {
+              obj.signTypeName = signNames[0].name;
+            }
+            obj.startEnd = obj.signStartTime + '至' + obj.signEndTime
+            obj.signPeopleCount = obj.signedCount + "/" + (obj.signedCount + obj.noSignCount) + "人";
+            // 页面上显示的数据
+            setResultData(obj);
+            setTimeout(() => {
+              toast.hide();
+            }, 1000)
+          } else {
+            toast.hide();
+            Toast.error(res.data.msg);
           }
-          if (obj.signAddress) {
-            obj.positionName = JSON.parse(obj.signAddress).positionName
-          }
-          let signNames = result.data.data.filter(item => item.value == obj.signType);
-          if (signNames) {
-            obj.signTypeName = signNames[0].name;
-          }
-          obj.startEnd = obj.signStartTime + '至' + obj.signEndTime
-          obj.signPeopleCount = obj.signedCount + "/" + (obj.signedCount + obj.noSignCount) + "人";
-          // 页面上显示的数据
-          setResultData(obj);
         })
+      } else {
+        toast.hide();
+        Toast.error(result.data.msg);
       }
     })
   }
@@ -101,7 +127,7 @@ const TechActivityDetail = (props) => {
         Toast.error("暂无签到人员")
         return
       }
-      props.navigation.navigate(path, { users: resultData.persons });
+      props.navigation.navigate(path, { users: resultData.persons, id: activityId });
     }
   };
   // 跳转扫码页面、或者点击签到
@@ -109,20 +135,54 @@ const TechActivityDetail = (props) => {
     if (resultData.signTypeName === '扫码签到') {
       navigation.replace('ScanScreen', { from: 'TechActivityDetail' });
     } else {
-      const position = await getPosition();
+      let position = { latitude: 0, longitude: 0 }
+      if (resultData.signTypeName === '围栏签到') {
+        toast.loading('获取定位中');
+        position = await getPosition();
+        // setTimeout(()=>{
+        //   toast.hide()
+        // },1000)
+
+      }
+      console.log(position);
+
       apiGet(Api.edu.activitySign + "?id=" + resultData.id + "&lat=" + position.latitude + "&lng=" + position.longitude).then((res) => {
+        toast.hide()
         if (res.data.success) {
-          setIfShow(false)
-          Toast.info("完成签到")
+          toast.info("完成签到")
+          setTimeout(()=>{
+            toast.hide()
+            setIfShow(false)
+          },500)
+          
         } else {
           Toast.error(res.data.msg)
         }
       })
     }
   }
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    getUserInfo();
+    wait(2000).then(() => {
+      setRefreshing(false)
+    });
+  }, []);
+
+  const wait = (timeout) => {
+    return new Promise(resolve => {
+      setTimeout(resolve, timeout);
+    });
+  }
+
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={{ marginBottom: 10, padding: 10 }}>
+      <ScrollView style={{ flex: 1, marginBottom: 10, padding: 10 }} refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }>
         <View style={[styles.container, { paddingLeft: 10, paddingRight: 10 }]}>
           <DetailItem title='活动主题' detail={resultData.title}></DetailItem>
           <SpliteLine />
@@ -138,9 +198,9 @@ const TechActivityDetail = (props) => {
         <View style={[styles.container, { paddingRight: 10, paddingLeft: 10 }]}>
           <Text style={styles.texts}>活动详情</Text>
           <SpliteLine />
-          <ScrollView style={{paddingVertical:10}}>
-            <View style={styles.detail}>            
-            <MyHtml data={resultData.activityContent?resultData.activityContent:''} height={0}></MyHtml>
+          <ScrollView style={{ paddingVertical: 10 }}>
+            <View style={styles.detail}>
+              <MyHtml data={resultData.activityContent ? resultData.activityContent : ''} height={0}></MyHtml>
               {/* {resultData.activityContent && <HTML contentWidth={Dimensions.get('window').width} source={{ html: resultData.activityContent }}/>} */}
             </View>
           </ScrollView>

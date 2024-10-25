@@ -40,7 +40,7 @@ const InviteMe =({navigation})=>{
   useFocusEffect(
     React.useCallback(() => {
       //listRequest(true);
-      setParam({...param, page:1})
+      setParam({...param, page:1,example:{}})
       // 返回一个清理函数，这里不需要所以返回空函数
       return () => {};
     }, [])

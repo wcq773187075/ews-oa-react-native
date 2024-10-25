@@ -38,7 +38,7 @@ const MyInitiated =({navigation})=>{
   })
   useFocusEffect(
     React.useCallback(() => {
-      setParam({...param})
+      setParam({...param,example:{}})
       return () => {};
     }, [])
   )

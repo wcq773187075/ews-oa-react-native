@@ -1,4 +1,5 @@
 import Geolocation from '@react-native-community/geolocation';
+import { Alert } from 'react-native';
 /**
    * 获取当前位置经纬度
    */
@@ -24,6 +25,7 @@ export async function getPosition(){
         console.log('获取经纬度失败--clockin', error);
           if(error.code==1){
             console.log("定位失败，请到系统设置中进行授权")
+            Alert.alert("提示" ,"定位失败，请到系统设置中进行授权")
             Geolocation.requestAuthorization();
           }
           if(error.code==3){

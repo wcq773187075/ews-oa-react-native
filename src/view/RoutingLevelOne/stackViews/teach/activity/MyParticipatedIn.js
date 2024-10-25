@@ -39,7 +39,7 @@ const MyParticipatedIn =({navigation})=>{
   
   useFocusEffect(
     React.useCallback(() => {
-      setParam({...param})
+      setParam({...param,example:{}})
       return () => {};
     }, [])
   )
