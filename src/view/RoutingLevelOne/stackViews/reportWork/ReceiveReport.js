@@ -18,22 +18,26 @@ const Item = ({ title }) => {
     // 工作模板类型（今日/明日、本周/下周、本月/下月）
     let nowTemplateName = ''
     let nextTemplateName = ''
+    let preName = ""
     if (title.reportTemplate === '0') {
         nowTemplateName = '今日'
         nextTemplateName = '明日'
+        preName = '日'
     } else if (title.reportTemplate === '1') {
         nowTemplateName = '本周'
         nextTemplateName = '下周'
+        preName = '周'
     } else if (title.reportTemplate === '2') {
         nowTemplateName = '本月'
         nextTemplateName = '下月'
+        preName = '月'
     }
     return (
         <View style={styles.item} >
             <View style={styles.titleBox}>
                 <Surname name={title.reporterName} type={'last'} avatarUrl={title.reporterAvator} width={30} height={30}></Surname>
                 {/*title.reportWay === '0' ? '个人' : '部门'*/}
-                <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.reporterName}的{title.reportWay === '0' ? '' : '部门'}汇报</Text>
+                <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.reporterName}的{title.reportWay === '0' ? '' : '部门'}{preName}报</Text>
                 <Text>{title.created}</Text>
             </View>
             <View style={styles.view}>
