@@ -1,11 +1,7 @@
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View, Image, Dimensions } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
-import SignatureScreen from "react-native-signature-canvas";
-import { Base64 } from "js-base64"
-import RNFS from 'react-native-fs'
 import { apiPost, apiUpLoad } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
-import Storage from '../../../../Storage';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import Signature from '../../../component/signature/Signature';
 

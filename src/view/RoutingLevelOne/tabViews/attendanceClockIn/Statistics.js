@@ -609,9 +609,9 @@ const DailyStatistics = ({ }) => {
             // onPressArrowRight={() => handleMonthChange('right')}
             renderArrow={direction =>
               direction === 'left' ? (
-                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',fontSize:18}}>{'\ue6e5'}</Text></View>
+                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6e5'}</Text></View>
               ) : (
-                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',fontSize:18}}>{'\ue6ea'}</Text></View>
+                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6ea'}</Text></View>
               )
             }
           />

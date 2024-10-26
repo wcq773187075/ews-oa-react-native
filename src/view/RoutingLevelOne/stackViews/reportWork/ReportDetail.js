@@ -215,14 +215,14 @@ export default function ReportDetail({ route, navigation }) {
 
       </ScrollView>
 
-      <View style={styles.controlBoxx}>
+      {route.params.type=='send'&&<View style={styles.controlBoxx}>
 
         <TouchableOpacity style={{ backgroundColor: 'white', width: 140, height: 40, borderColor: '#BBBBBB', borderWidth: 1, borderRadius: 4, marginLeft: 20, justifyContent: 'center' }}
           onPress={() => { toggleModal(); }}>
           <Text style={{ color: '#999999', fontSize: 16, textAlign: 'center' }}>删除</Text></TouchableOpacity>
         <TouchableOpacity style={{ backgroundColor: '#007EFF', width: 140, height: 40, borderRadius: 4, marginRight: 20, justifyContent: 'center' }} onPress={() => { editReport() }}>
           <Text style={{ color: 'white', fontSize: 16, textAlign: 'center' }}>修改</Text></TouchableOpacity>
-      </View>
+      </View>}
       <Modal
         visible={isModalVisible}
         onRequestClose={toggleModal}

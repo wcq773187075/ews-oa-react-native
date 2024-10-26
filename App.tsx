@@ -227,6 +227,7 @@ import ReportNoticeList from './src/view/RoutingLevelOne/stackViews/reportWork/R
 import ChatList from './src/view/RoutingLevelOne/stackViews/chat/ChatList';
 import ChatInfo from './src/view/RoutingLevelOne/stackViews/chat/ChatInfo';
 import ChatInfoDetail from './src/view/RoutingLevelOne/stackViews/chat/ChatInfoDetail';
+import SelectPersonnelCommonMultiple from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonMultiple';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -343,7 +344,7 @@ function App() {
 				}}
 			>
 
-{/* <Tab.Screen
+ {/* <Tab.Screen
 					name="ChatList"
 					component={ChatList}
 					options={{
@@ -385,7 +386,7 @@ function App() {
 							</View>
 						),
 					}}
-				/> */}
+				/>  */}
 
 				<Tab.Screen
 					name="News"
@@ -1326,6 +1327,12 @@ function App() {
 							name="SelectPersonnelCommon"
 							component={SelectPersonnelCommon}
 							options={{title: '选择人员'}}></Stack.Screen>
+
+						{/* 选择人员通用 */}
+						<Stack.Screen
+							name="SelectPersonnelCommonMultiple"
+							component={SelectPersonnelCommonMultiple}
+							options={{title: ''}}></Stack.Screen>
 						{/* 选择人员通用搜索 */}
 						<Stack.Screen
 							name="SelectPersonnelCommonSearch"

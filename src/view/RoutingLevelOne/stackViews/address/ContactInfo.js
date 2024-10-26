@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Alert, Dimensions
 import React, { useEffect, useState } from 'react'
 import SpliteLine from '../../../component/SpliteLine'
 import DetailItem from '../../../component/DetailItem'
-import { apiGet } from '../../../../request/http'
+import { apiGet, apiGetChat, apiPostChat } from '../../../../request/http'
 import Api from '../../../../request/api/Api'
 import { dictWithLabel, getDictName, getDictValueList } from '../../../../request/api/dict'
 import Surname from '../../../component/Surname'
@@ -132,11 +132,14 @@ export default function ContactInfo({ navigation, route }) {
                     })
                 }
             </View>
-            {/* <View style={{marginHorizontal:30}}>
+            <View style={{marginHorizontal:30}}>
             <Button text="发消息" bgColor="#007EFF" style={{ paddingVertical: 15,fontSize:16,justifyContent:'center',alignItems:'center'}} onPress={() => {
-                navigation.navigate('ChatInfo',{title:userName});
+
+console.log("发消息")
+                // apiPostChat(Api.chat.viewGet,{toUserId:route.params.id});
+                navigation.replace("ChatInfo",{toUserId:route.params.id,title:userName,avatar:info.user.avatar})
             }}></Button>
-            </View> */}
+            </View>
            
         </ScrollView>
     )

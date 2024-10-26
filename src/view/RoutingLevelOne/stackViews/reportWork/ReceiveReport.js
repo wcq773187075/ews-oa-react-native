@@ -96,7 +96,7 @@ const ReceiveReport = ({ route, navigation }) => {
         <View style={{ marginBottom: 10 }}>
             {/* <Text>{JSON.stringify(item)}</Text> */}
             {/* <Text style={styles.dateTitle}>{item.date}</Text> */}
-            <TouchableOpacity onPress={() => { navigation.navigate('ReportDetail', { id: item.id }) }} key={item.id}>
+            <TouchableOpacity onPress={() => { navigation.navigate('ReportDetail', { id: item.id,type:'receive'}) }} key={item.id}>
                 <Item title={item} />
                 {/* <SpliteLine color='#eee'></SpliteLine> */}
             </TouchableOpacity>

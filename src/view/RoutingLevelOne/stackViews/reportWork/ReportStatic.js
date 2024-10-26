@@ -245,7 +245,8 @@ function StatisticTypes({type, toggleLoadingVisible, route ,reportTemplate}) {
           onPress={() => {
             onPressRight();
           }}>
-          <Text style={{fontFamily: 'iconfont'}}>{'\ue6ea'}</Text>
+          {/* <Text style={{fontFamily: 'iconfont'}}>{'\ue6ea'}</Text> */}
+          <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6ea'}</Text></View>
         </TouchableOpacity>
       );
     } else {
@@ -268,7 +269,8 @@ function StatisticTypes({type, toggleLoadingVisible, route ,reportTemplate}) {
           onPress={() => {
             onPressLeft();
           }}>
-          <Text style={{fontFamily: 'iconfont'}}>{'\ue6e5'}</Text>
+          {/* <Text style={{fontFamily: 'iconfont'}}>{'\ue6e5'}</Text> */}
+          <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6e5'}</Text></View>
         </TouchableOpacity>
 
         <Text style={{color: '#101010'}}>{showMonth}</Text>

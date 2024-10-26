@@ -609,9 +609,9 @@ const DailyStatistics = ({ toggleLoadingVisible }) => {
             closeOnDayPress={false}
             renderArrow={direction =>
               direction === 'left' ? (
-                <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
+                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6e5'}</Text></View>
               ) : (
-                <Text style={{ fontFamily: 'iconfont' }}>{'\ue6ea'}</Text>
+                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6ea'}</Text></View>
               )
             }
           />
@@ -964,7 +964,8 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
           onPress={() => {
             onPressLeft();
           }}>
-          <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text>
+          {/* <Text style={{ fontFamily: 'iconfont' }}>{'\ue6e5'}</Text> */}
+          <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6e5'}</Text></View>
         </TouchableOpacity>
 
         <Text style={{ color: '#101010' }}>{showMonth}</Text>

@@ -215,6 +215,20 @@ export default Api = {
         activitySign: apiPre+'enterprise/activity/sign',
         qrSign:apiPre+'enterprise/activity/sign/for/phone'
     },
+    chat:{
+        //列表
+        list: apiPre+'chat/view/mine/list',
+        viewGet : apiPre+'chat/view/get',
+        history: apiPre+'chat/message/user/history/',
+        historyGroup: apiPre+'chat/message/group/history/',
+        send: apiPre+'chat/message/user/send',
+        config: apiPre+'chat/message/config',
+        addGroup: apiPre+'chat/group/add',
+        invite: apiPre+'chat/group/invite',
+        users:apiPre+'chat/group/user/list',
+        groupSend:apiPre+'chat/message/user/group/send',
+        groupChangeName: apiPre+'chat/group/update'
+    }
 
 }
 

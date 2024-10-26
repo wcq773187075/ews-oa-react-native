@@ -130,7 +130,8 @@ import SpliteLine from '../component/SpliteLine';
             onPress={() => {
               onPressRight();
             }}>
-            <Text style={{ fontFamily: 'iconfont' }}>{'\ue6ea'}</Text>
+            {/* <Text style={{ fontFamily: 'iconfont' }}>{'\ue6ea'}</Text> */}
+            <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6ea'}</Text></View>
           </TouchableOpacity>
         );
       } else {
@@ -152,7 +153,8 @@ import SpliteLine from '../component/SpliteLine';
             onPress={() => {
               onPressLeft();
             }}>
-            <Text style={{ fontFamily: 'iconfont',color:'#101010' }}>{'\ue6e5'}</Text>
+            {/* <Text style={{ fontFamily: 'iconfont',color:'#101010' }}>{'\ue6e5'}</Text> */}
+            <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6e5'}</Text></View>
           </TouchableOpacity>
           <Text style={{ color: '#101010' }}>{showWeek}</Text>
           {getRightArrow()}
