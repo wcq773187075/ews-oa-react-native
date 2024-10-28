@@ -344,17 +344,17 @@ function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
         lazy: true,
       }}>
       <TopTab.Screen
-        name="日统计"
+        name="日报"
         initialParams={{route}}
         component={DaylyStatistics}
       />
          <TopTab.Screen
-        name="周统计"
+        name="周报"
         initialParams={{route}}
         component={WeeklyStatistics}
       />
          <TopTab.Screen
-        name="月统计"
+        name="月报"
         initialParams={{route}}
         component={MonthlyStatistics}
       />
