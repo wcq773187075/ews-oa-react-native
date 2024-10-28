@@ -34,7 +34,7 @@ export default function ReportWrite({ route, navigation }) {
     }
     useEffect(() => {
         getDict()
-        getApplyUser()       
+        getApplyUser()
     }, [])
     // 获取汇报形式对应的汇报人员或组织
     const [applyUser, setApplyUser] = useState({})
@@ -441,7 +441,7 @@ export default function ReportWrite({ route, navigation }) {
                     text: '确认', onPress: () => {
                         // console.log('确认')
                         console.log('提交的数据======================：', data)
-                        
+
                         if(!data.workSummary){
                             Toast.error("请填写工作总结！")
                             return
@@ -454,7 +454,7 @@ export default function ReportWrite({ route, navigation }) {
                                 url = Api.report.reportUpdate
                             }
                             console.log('url',url);
-    
+
                             apiPost(url, data).then(res => {
                                 if (res.data.success) {
                                     pageIsCompleted = true;
@@ -463,7 +463,7 @@ export default function ReportWrite({ route, navigation }) {
                                     // navigation.navigate('ReportTag')
                                     navigation.replace('ReportWorkTabs')
                                 } else {
-                                    Alert.alert("提示", "提交失败?", [
+                                    Alert.alert("提示", "提交失败！", [
                                         {
                                             text: '确认', onPress: () => { }
                                         }
@@ -471,7 +471,7 @@ export default function ReportWrite({ route, navigation }) {
                                 }
                             })
                         }
-                        
+
                     }
                 },
 
