@@ -286,7 +286,7 @@ export default function ReportWrite({ route, navigation }) {
 
         } else { // 不存在缓存
             setForm({ ...form, reportTemplate: reportTemplate })
-            getCacheUserList(reportTemplate)
+            getHistoryReceiver(reportTemplate)
         }
     }
     // 设置缓存汇报人
