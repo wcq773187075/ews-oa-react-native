@@ -426,10 +426,22 @@ export default function ReportWrite({ route, navigation }) {
     // 提交
     const handleSubmit = () => {
 
-        if (!form.reportWay) { setIsReportWay(true) } else { setIsReportWay(false) }
-        if (!form.reporterName) { setIsReporterName(true) } else { setIsReporterName(false) }
-        if (!form.workSummary) { setIsWorkSummary(true) } else { setIsWorkSummary(false) }
-        if (userList.length == 0) { setIsUserList(true) } else { setIsUserList(false) }
+        // if (!form.reportWay) { setIsReportWay(true) } else { setIsReportWay(false) }
+        // if (!form.reporterName) {
+        //     setIsReporterName(true)
+        //     Toast.error("当前汇报人员！")
+        //     return false
+        // } else { setIsReporterName(false) }
+        if (!form.workSummary) {
+            setIsWorkSummary(true)
+            Toast.error("请填写工作总结！")
+            return false
+        } else { setIsWorkSummary(false) }
+        if (userList.length == 0) {
+            setIsUserList(true)
+            Toast.error("请选择汇报指定人员！")
+            return false
+        } else { setIsUserList(false) }
 
         if (form.reportWay && form.reporterName && form.workSummary && userList.length > 0) {
             // console.log('要提交的form：', form);
@@ -439,15 +451,12 @@ export default function ReportWrite({ route, navigation }) {
                 { text: '取消', onPress: () => console.log('取消') },
                 {
                     text: '确认', onPress: () => {
-                        // console.log('确认')
-                        console.log('提交的数据======================：', data)
-
                         if(!data.workSummary){
                             Toast.error("请填写工作总结！")
-                            return
+                            return false
                         }else if(data.receiverIds.length==0 ){
                             Toast.error("请选择汇报指定人员！")
-                            return
+                            return false
                         }else{
                             let url = Api.report.reportSubmit
                             if(pageState == 'update'){
@@ -533,7 +542,7 @@ export default function ReportWrite({ route, navigation }) {
                             <View style={{ display: 'flex', flexDirection: 'row', paddingLeft: 15 }}><Text style={{ fontSize: 15, color: '#000000' }}>汇报人员</Text><Text style={{ color: '#ff0000' }}>*</Text></View>
                             <Text style={{ paddingLeft: 40, fontSize: 15, color: '#000' }}>{form.reporterName}</Text>
                         </View>
-                        {isReporterName && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写汇报人员</Text>}
+                        {/*{isReporterName && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写汇报人员</Text>}*/}
                         <View style={styles.empty} />
                         <View style={[styles.background]}>
                             <View style={[styles.label]}><Text style={styles.lableFont}>{nowTemplateName}工作总结</Text><Text style={{ color: "red" }}>*</Text></View>
