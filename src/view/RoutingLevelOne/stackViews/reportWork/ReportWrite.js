@@ -9,6 +9,7 @@ import Surname from '../../../component/Surname';
 import FormSelectItem from '../../../component/FormSelectItem';
 import Storage from '../../../../Storage';
 import { useNavigation, validatePathConfig } from '@react-navigation/native';
+import Toast from 'react-native-toast-hybrid';
 // 把数据保存起来
 let cacheUserList = null
 let formDatas = null
@@ -33,10 +34,7 @@ export default function ReportWrite({ route, navigation }) {
     }
     useEffect(() => {
         getDict()
-        getApplyUser()
-        // if (route.params.from == 'ReportTag') {
-        //     initStaticData()
-        // }
+        getApplyUser()       
     }, [])
     // 获取汇报形式对应的汇报人员或组织
     const [applyUser, setApplyUser] = useState({})
@@ -281,12 +279,12 @@ export default function ReportWrite({ route, navigation }) {
                 getCacheUserList(reportTemplate)
             }
             if (data.attachments && data.attachments.length > 0) {
-                // 获取附件说明        
+                // 获取附件说明
                 getCacheFileList(reportTemplate)
 
             }
 
-        } else { // 不存在缓存           
+        } else { // 不存在缓存
             setForm({ ...form, reportTemplate: reportTemplate })
             getCacheUserList(reportTemplate)
         }
@@ -391,7 +389,7 @@ export default function ReportWrite({ route, navigation }) {
                         Storage.set('cacheDayWorkReport', null)
                         Storage.set('cacheDayUserList', null)
                         Storage.set('cacheDayFileList', null)
-    
+
                     }
                     // 周报
                     if (formDatas.reportTemplate == '1') {
@@ -408,9 +406,11 @@ export default function ReportWrite({ route, navigation }) {
                     //  cacheUserList = null
                     //  formDatas = null
                     //  cacheFileList = []
+                    // pageIsCompleted = false;
+                    initStaticData()
                 }
             }
-           
+
             // cacheFileList = []
         });
         return () => unsubscribe();
@@ -440,32 +440,44 @@ export default function ReportWrite({ route, navigation }) {
                 {
                     text: '确认', onPress: () => {
                         // console.log('确认')
-                        // console.log('提交的数据：', data)
-                        let url = Api.report.reportSubmit
-                        if(pageState == 'update'){
-                            url = Api.report.reportUpdate
-                        }
-                        console.log('url',url);
+                        console.log('提交的数据======================：', data)
                         
-                        apiPost(url, data).then(res => {
-                            if (res.data.success) {
-                                pageIsCompleted = true;
-                                // 跳转详情页
-                                // console.log('提交成功')                        
-                                // navigation.navigate('ReportTag') 
-                                navigation.replace('ReportWorkTabs')
-                            } else {
-                                Alert.alert("提示", "提交失败?", [
-                                    {
-                                        text: '确认', onPress: () => { }
-                                    }
-                                ])
+                        if(!data.workSummary){
+                            Toast.error("请填写工作总结！")
+                            return
+                        }else if(data.receiverIds.length==0 ){
+                            Toast.error("请选择汇报指定人员！")
+                            return
+                        }else{
+                            let url = Api.report.reportSubmit
+                            if(pageState == 'update'){
+                                url = Api.report.reportUpdate
                             }
-                        })
+                            console.log('url',url);
+    
+                            apiPost(url, data).then(res => {
+                                if (res.data.success) {
+                                    pageIsCompleted = true;
+                                    // 跳转详情页
+                                    // console.log('提交成功')
+                                    // navigation.navigate('ReportTag')
+                                    navigation.replace('ReportWorkTabs')
+                                } else {
+                                    Alert.alert("提示", "提交失败?", [
+                                        {
+                                            text: '确认', onPress: () => { }
+                                        }
+                                    ])
+                                }
+                            })
+                        }
+                        
                     }
                 },
-               
+
             ])
+        }else{
+            Toast.error("请填入必填项数据！")
         }
         console.log('提交的数据', form);
         console.log('汇报类型：', reportTemplate)
@@ -473,35 +485,35 @@ export default function ReportWrite({ route, navigation }) {
     };
 
     const myFileList = [{ "file": "https://ewsoadev.ewsoftware.cn/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN%2813%29.jpg", "name": "Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "path": "/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN(13).jpg", "size": 322475, "type": "image/jpeg" }]
-   
-   
-   
+
+
+
         // 回显页面数据
         const getCacheDetail = async (reportTemplate,Detaildata) => {
           console.log('获取缓存时，拿到的汇报形式：', reportTemplate)
-      
-    
-      
-          if (Detaildata) { 
+
+
+
+          if (Detaildata) {
             let data =  JSON.parse(Detaildata)
               setForm({ ...data })
               if (data.receiverList && data.receiverList.length != 0) {
                   setUserList([...data.receiverList])
-              } 
-              if (data.attachments && data.attachments.length > 0) {
-                  // 获取附件说明        
-                  getCacheFileList(reportTemplate)
-      
               }
-      
-          } 
+              if (data.attachments && data.attachments.length > 0) {
+                  // 获取附件说明
+                  getCacheFileList(reportTemplate)
+
+              }
+
+          }
       }
-      
-   
-   
-   
-   
-   
+
+
+
+
+
+
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             <TouchableOpacity onPress={() => { Keyboard.dismiss() }} activeOpacity={1} style={{ flex: 1, activeOpacity: 1 }}>
@@ -511,7 +523,7 @@ export default function ReportWrite({ route, navigation }) {
                 <KeyboardAvoidingView
                    behavior={Platform.OS === "ios" ? "position" :undefined}
                     style={{ flex: 1}}>
-                        
+
                     <ScrollView style={styles.container}>
                         {/* <View style={styles.empty} />
                 <FormSelectItem data={form.reportWay} items={dictWithLabel(dictList['reportWay'])} onChangeText={(value) => { setForm({ ...form, reportWay: value }) }} label='汇报形式' type='select' require={true} />
@@ -595,7 +607,7 @@ export default function ReportWrite({ route, navigation }) {
                         </View>
                         {isUserList && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报指定人</Text>}
                     </ScrollView>
-                   
+
                     </KeyboardAvoidingView>
                     {Platform.OS === "ios"&&<KeyboardAvoidingView
                    behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -613,8 +625,8 @@ export default function ReportWrite({ route, navigation }) {
                             <Text style={styles.editBtnFont}>提交</Text>
                         </View>
                     </TouchableOpacity>
-                    }
-               
+                }
+
             </TouchableOpacity>
         </SafeAreaView>
     )

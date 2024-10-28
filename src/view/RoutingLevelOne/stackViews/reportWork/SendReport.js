@@ -43,12 +43,12 @@ const Item = ({ title }) => {
             </View>
             <View style={styles.view}>
                 <View style={styles.content}>
-                    <Text numberOfLines={1} ellipsizeMode='tail'> {nowTemplateName}工作总结：{
+                    <Text numberOfLines={1} ellipsizeMode='tail'style={{color:'#101010'}}> {nowTemplateName}工作总结：{
                         title.workSummary ? title.workSummary : '--'
                     }</Text>
                 </View>
                 <View style={styles.content}>
-                    <Text numberOfLines={1} ellipsizeMode='tail'> {nextTemplateName}工作计划：{
+                    <Text numberOfLines={1} ellipsizeMode='tail'style={{color:'#101010'}}> {nextTemplateName}工作计划：{
                         title.workPlan ? title.workPlan : '--'
                     }</Text>
                 </View>
