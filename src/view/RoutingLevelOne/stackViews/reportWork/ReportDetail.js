@@ -94,7 +94,7 @@ export default function ReportDetail({ route, navigation }) {
         }
 
       } else {
-        Alert.alert('提示', '信息获取异常', [
+        Alert.alert('提示', res.data.msg, [
           {
             text: '确定',
             onPress: () => { },
@@ -146,7 +146,7 @@ export default function ReportDetail({ route, navigation }) {
   // 删除和修改end
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-      <ScrollView style={{ flex: 1 }}>
+      {data.reporterName &&<ScrollView style={{ flex: 1 }}>
         <Text style={styles.dateBox}>
           {data.created}
         </Text>
@@ -214,6 +214,7 @@ export default function ReportDetail({ route, navigation }) {
 
 
       </ScrollView>
+}
 
       {route.params.type=='send'&&<View style={styles.controlBoxx}>
 
@@ -266,6 +267,7 @@ export default function ReportDetail({ route, navigation }) {
         </View>
       </Modal>
     </SafeAreaView>
+              
 
   )
 }
