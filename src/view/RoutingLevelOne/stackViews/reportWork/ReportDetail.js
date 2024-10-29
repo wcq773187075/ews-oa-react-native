@@ -128,7 +128,8 @@ export default function ReportDetail({ route, navigation }) {
     apiPost(Api.report.reportDelete, [route.params.id]).then(res => {
       if (res.data.success) {
         Toast.info('操作成功')
-        navigation.navigate('Home')
+        // navigation.navigate('Home')
+        navigation.navigate('ReportWorkTabs', { screen: 'ReportList' });
       } else {
         Alert.alert('提示', res.data.msg, [
           {
