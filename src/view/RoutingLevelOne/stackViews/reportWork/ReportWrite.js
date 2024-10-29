@@ -131,13 +131,12 @@ export default function ReportWrite({ route, navigation }) {
                 setNextTemplateName('下月')
             }
 
-        }else{
-            pageState ='add'
         }
 
 
         // 从多模块页面选择
         if (route.params.from == 'ReportTag') {
+            pageState ='add'
             let paramsReportTemplate = route.params.reportTemplate
             setReportTemplate(paramsReportTemplate)
             // getHistoryReceiver(paramsReportTemplate)
@@ -154,8 +153,6 @@ export default function ReportWrite({ route, navigation }) {
                 setNowTemplateName('本月')
                 setNextTemplateName('下月')
             }
-            // setForm({ ...form, reportTemplate: paramsReportTemplate })
-
         }
 
         // 如果是从选择人员页面返回
