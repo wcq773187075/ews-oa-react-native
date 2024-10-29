@@ -472,7 +472,8 @@ export default function ReportWrite({ route, navigation }) {
                                     // 跳转详情页
                                     // console.log('提交成功')
                                     // navigation.navigate('ReportTag')
-                                    navigation.replace('ReportWorkTabs')
+                                    // navigation.replace('ReportWorkTabs')
+                                    navigation.navigate('ReportWorkTabs', { screen: 'ReportList' });
                                 } else {
                                     Alert.alert("提示", "提交失败！", [
                                         {

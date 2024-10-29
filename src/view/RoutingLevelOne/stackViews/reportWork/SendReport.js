@@ -124,6 +124,13 @@ const SendReport = ({ route, navigation }) => {
             return () => { };
         }, [route.params])
     )
+
+    useFocusEffect(
+        React.useCallback(() => {
+            setParam({...param, query:[...param.query,{"operator":"LIKE","fieldName":String(Math.random()),"value":null}]})
+          return () => {};
+        }, []),
+      );
     return (
         <View>
             <View style={[styles.pickers]}>

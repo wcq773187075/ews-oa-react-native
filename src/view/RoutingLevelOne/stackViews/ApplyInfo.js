@@ -95,16 +95,18 @@ export default function ApplyInfo({navigation, route}) {
         // before-该规则弃用，只做记录使用：同意显示规则:showBtns必须有同意且状态必须是待审批且发起人不是当前登录用户
         // after：同意显示规则:showBtns必须有同意且状态必须是待审批
         const agreeStatus = ['0', '1'];
-        if (detail.instanceStatus === '0') {
-          visible =
-            showBtns.includes(type) &&
-            agreeStatus.includes(detail.instanceStatus) &&
-            userId === detail.initiatorId;
+        // if (detail.instanceStatus === '0') {
+        //   visible =
+        //     showBtns.includes(type) &&
+        //     agreeStatus.includes(detail.instanceStatus) &&
+        //     userId === detail.initiatorId;
 
-        } 
-        const isInitiator =
-        currentStepInfo.assigneeId ===
-        detail.initiatorId;
+        // } 
+        // const isInitiator =
+        // currentStepInfo.assigneeId ===
+        // detail.initiatorId;
+			const isInitiator = currentNodeAuditors.some((item)=>item.assigneeId == detail.initiatorId)
+
         if (isInitiator && detail.instanceStatus === "1") {
           // 如果是审批人是发起人
           // 1、先判断流程是否跳过发起人审批的节点
@@ -833,6 +835,7 @@ export default function ApplyInfo({navigation, route}) {
 
   // 获取当前审批节点信息
   const [currentStepInfo,setCurrentStepInfo] = useState({})
+  const [currentNodeAuditors,setCurrentNodeAuditors] = useState([])
   const getFlowRecord = async()=>{
     toast.loading('数据加载中');
     apiGet(Api.todo.flowRecord+route.params.id).then(async res => {
@@ -856,6 +859,20 @@ export default function ApplyInfo({navigation, route}) {
           }})
 
         }
+      }else{
+        Toast.error(res.data.msg);
+      }
+    })
+     
+  }
+  const getFlowRecords = async()=>{
+    apiGet(Api.todo.flowRecords+route.params.id).then(async res => {
+
+      if (res.data.success) {
+        let resData =  res.data.data.filter((item)=>{
+          return item.taskStatus=='-1'
+        })
+        setCurrentNodeAuditors(resData)
       }else{
         Toast.error(res.data.msg);
       }
@@ -918,6 +935,7 @@ export default function ApplyInfo({navigation, route}) {
     getFlowList(routeId);
     // 获取当前审批节点信息
     getFlowRecord()
+    getFlowRecords()
 
   };
 

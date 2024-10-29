@@ -96,6 +96,7 @@ export default Api = {
         detail: 'flow/processInstance/detail/',
         // 审批记录
         flowRecord: 'flow/processInstance/flowRecord/',
+        flowRecords: 'flow/processInstance/flowRecords/',
         //
         flowForm: 'flow/processInstance/getForm',
         //获取部门
