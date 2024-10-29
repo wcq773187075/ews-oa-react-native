@@ -458,9 +458,14 @@ export default function ReportWrite({ route, navigation }) {
                             Toast.error("请选择汇报指定人员！")
                             return false
                         }else{
-                            let url = Api.report.reportSubmit
+                            let url = ""
+                            if(pageState == 'add'){
+                                url = Api.report.reportSubmit
+                                data.version = null
+                            }
+                            
                             if(pageState == 'update'){
-                                url = Api.report.reportUpdate
+                                url = Api.report.reportUpdate                                
                             }
                             console.log('url',url);
 
@@ -478,6 +483,8 @@ export default function ReportWrite({ route, navigation }) {
                                         }
                                     ])
                                 }
+                            }).catch(err=>{
+                                console.log("报错了=======",err);
                             })
                         }
 
@@ -587,7 +594,7 @@ export default function ReportWrite({ route, navigation }) {
                                     userList && userList.map((item, index) => {
                                         return <View style={stylesPeopleItem.container} key={index}>
 
-                                            <Surname name={item.title} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
+                                            <Surname name= {item.title || item.name} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
                                             {/* <View style={stylesPeopleItem.icon}>
                                         <Text style={stylesPeopleItem.iconContent}>U</Text>
                                     </View> */}
