@@ -18,7 +18,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
     const toast = useToast();
 
     useEffect(()=>{
-        if(formDatas.length>0&&data.size>0){
+        if(formDatas.length==0&&data.length>0){
             setFormDatas(data);
         }
     },[data]);

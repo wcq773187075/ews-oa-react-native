@@ -505,9 +505,6 @@ export default function ReportWrite({ route, navigation }) {
         // 回显页面数据
         const getCacheDetail = async (reportTemplate,Detaildata) => {
           console.log('获取缓存时，拿到的汇报形式：', reportTemplate)
-
-
-
           if (Detaildata) {
             let data =  JSON.parse(Detaildata)
               setForm({ ...data })
@@ -516,16 +513,26 @@ export default function ReportWrite({ route, navigation }) {
               }
               if (data.attachments && data.attachments.length > 0) {
                   // 获取附件说明
-                  getCacheFileList(reportTemplate)
-
+                //   getCacheFileList(reportTemplate)
+                let imageTypeArr = ['jpg','jpeg','png','gif']
+                let newAttachments = [...data.attachments]
+                let newFileArr = newAttachments.map((item) => {
+                    // 获取附件类型
+                    let fileExtension = item.slice(item.lastIndexOf('.') + 1)
+                    if(imageTypeArr.includes(fileExtension)){
+                        console.log(fileExtension)
+                        return {file:item,type:'image',name:item}
+                    }else{
+                        return {file:item,type:'other',name:item}
+                    }
+                    // return {file:item,type:'',name:item}
+                });
+                console.log('newFileArr=========',newFileArr);
+                setFileList(newFileArr)
               }
 
           }
       }
-
-
-
-
 
 
     return (
@@ -572,15 +579,18 @@ export default function ReportWrite({ route, navigation }) {
                             ></TextInput>
                         </View>
                         <View style={styles.empty} />
-                        {/* 附件说明 */}
-
+                        {/* 附件说明 */}                        
                         <UploadFileView onSuccess={(val) => {
                             console.log('接收到的val:', val)
                             // cacheFileList = [...val]
                             setFileList([...val])
-                            let files = val.map(e => { return e.file });
+                            let files = val.map(e => { return e.file });                            
                             setForm({ ...form, attachments: files })
+                            console.log("编辑附件：=====================",files);
                         }} data={fileList}></UploadFileView>
+
+                        {/* {fileList && <Text>{JSON.stringify(fileList)}</Text>} */}
+
                         {/* cacheFileList */}
                         {/* fileList */}
 
