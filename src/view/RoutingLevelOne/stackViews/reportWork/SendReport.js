@@ -52,7 +52,11 @@ const Item = ({ title }) => {
                         title.workPlan ? title.workPlan : '--'
                     }</Text>
                 </View>
-
+                <View style={styles.content}>
+                    <Text numberOfLines={1} ellipsizeMode='tail' style={{color:'#101010'}}> 汇报给：{
+                        title.receiverNames ? title.receiverNames : '--'
+                    }</Text>
+                </View>
             </View>
         </View>
     );

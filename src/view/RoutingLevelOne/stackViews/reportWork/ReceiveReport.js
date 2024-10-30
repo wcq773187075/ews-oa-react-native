@@ -12,6 +12,7 @@ import PickerItem from '../../../component/PickerItem';
 import NoData from '../../../component/NoData';
 import MyListView from '../../../component/MyListView';
 import Storage from "../../../../Storage";
+import { black } from 'react-native-paper/src/styles/themes/v2/colors';
 
 
 const Item = ({ title }) => {
@@ -51,6 +52,12 @@ const Item = ({ title }) => {
                         title.workPlan ? title.workPlan : '--'
                     }</Text>
                 </View>
+                <View style={styles.content}>
+                    <Text numberOfLines={1} ellipsizeMode='tail' style={{color:'#101010'}}> 汇报给：{
+                        title.receiverNames ? title.receiverNames : '--'
+                    }</Text>
+                </View>
+                
 
             </View>
         </View>
@@ -216,7 +223,7 @@ const styles = StyleSheet.create({
         width: '100%',
         display: 'flex',
         flexDirection: 'row',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
     },
     state: {
         textAlign: 'right',

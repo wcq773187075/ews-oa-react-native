@@ -65,13 +65,47 @@ export default function ReportDetail({ route, navigation }) {
   const [workPlan, setWorkPlan] = useState('')
   const [otherItem, setOtherItem] = useState('')
 
-  
+  const markMatchedIdsAsChecked = (arrayA, arrayB) => {
+    // 创建一个Set来存储数组B中所有对象的id  
+    const idsSet = new Set(arrayB.map(obj => obj.id));
+
+    // 遍历数组A，检查每个对象的id是否在idsSet中  
+    arrayA.forEach(objA => {
+      if (idsSet.has(objA.id)) {
+        // 如果id匹配，给对象添加isChecked属性并设置为true  
+        objA.isChecked = true;
+      } else {
+        objA.isChecked = false;
+      }
+    });
+
+    // 返回修改后的数组A（实际上，arrayA已经被原地修改了）  
+    return arrayA;
+  }
   // 获取详情
   const getDetail = () => {
     apiGet(Api.report.reportDetail + route.params.id).then(res => {
       if (res.data.success) {
-        console.log('获取详情:', res.data.data)
-        setData({ ...res.data.data })
+        
+        let data = res.data.data
+        let receiverList = [...data.receiverList]
+        let checkIds = []
+        if(data.checkIds){
+          checkIds = [...JSON.parse(data.checkIds)]
+        }
+       
+
+        let checkDatas = []
+
+        console.log('receiverList--------:',receiverList)
+        console.log('checkIds--------:',checkIds)
+        if (receiverList && receiverList.length > 0) {
+          if(checkIds){
+            checkDatas =  markMatchedIdsAsChecked(receiverList,checkIds)
+          }
+        }
+
+        setData({ ...res.data.data,receiverList:checkDatas })
 
         // 使用函数处理文本
         let workSummaryText = res.data.data.workSummary
@@ -87,7 +121,7 @@ export default function ReportDetail({ route, navigation }) {
         }
 
         let otherItemText = res.data.data.otherItem
-        if(otherItemText){
+        if (otherItemText) {
           let transLinkText = createLinks(otherItemText)
           let breakText = transLinkText.replace(/\n/g, '<br>')
           setOtherItem(breakText)
@@ -99,7 +133,7 @@ export default function ReportDetail({ route, navigation }) {
             text: '确定',
             onPress: () => {
               navigation.navigate("ReportNoticeList")
-             },
+            },
             style: 'default',
           },
         ]);
@@ -149,7 +183,7 @@ export default function ReportDetail({ route, navigation }) {
   // 删除和修改end
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-      {data.reporterName &&<ScrollView style={{ flex: 1 }}>
+      {data.reporterName && <ScrollView style={{ flex: 1 }}>
         <Text style={styles.dateBox}>
           {data.created}
         </Text>
@@ -176,7 +210,7 @@ export default function ReportDetail({ route, navigation }) {
             {/* <Text style={styles.detail}>
               {data.workPlan}
             </Text> */}
-             <MyReportHtml data={workPlan} height={0}></MyReportHtml>
+            <MyReportHtml data={workPlan} height={0}></MyReportHtml>
           </View>
           <View style={styles.descItemBox}>
             <Text style={styles.title}>其它事项：</Text>
@@ -196,8 +230,8 @@ export default function ReportDetail({ route, navigation }) {
         <View style={[styles.background]}>
           <View style={[styles.label]}><Text style={styles.lableFont}>汇报给</Text></View>
           <View style={styles.userList}>
-            {data.receiverList && data.receiverList.map((item) => {
-              return <View style={stylesPeopleItem.container}>
+            {data.receiverList && data.receiverList.map((item, index) => {
+              return <View style={stylesPeopleItem.container} key={index}>
                 {/* <View style={stylesPeopleItem.icon}>
                 <Text style={stylesPeopleItem.iconContent}>U</Text>
               </View> */}
@@ -208,18 +242,17 @@ export default function ReportDetail({ route, navigation }) {
                   ellipsizeMode="tail">
                   {item.name}
                 </Text>
+                <Text style={{ fontFamily: 'iconfont',color:'#999',fontSize:18}}>{item.isChecked?'\ue6ce':""}</Text>
               </View>
             })
             }
           </View>
 
         </View>
-
-
       </ScrollView>
-}
+      }
 
-      {route.params.type=='send'&&<View style={styles.controlBoxx}>
+      {route.params.type == 'send' && <View style={styles.controlBoxx}>
 
         <TouchableOpacity style={{ backgroundColor: 'white', width: 140, height: 40, borderColor: '#BBBBBB', borderWidth: 1, borderRadius: 4, marginLeft: 20, justifyContent: 'center' }}
           onPress={() => { toggleModal(); }}>
@@ -270,7 +303,7 @@ export default function ReportDetail({ route, navigation }) {
         </View>
       </Modal>
     </SafeAreaView>
-              
+
 
   )
 }
