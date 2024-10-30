@@ -88,7 +88,9 @@ export default class ApplyFlowDetail extends Component {
                 </View>
                 <View style={styles.applyItemTitle}>
                   {/*转字典 flowMultiType */}
-                  <Text style={styles.applyItemDept}>{item.name} {getDictName(this.props.dictList['flowMultiType'], item.multiType)}</Text>
+                  <Text style={styles.applyItemDept}>{item.name} 
+                    {item.multiType && !item.name.includes('抄送')?<Text>{getDictName(this.props.dictList['flowMultiType'], item.multiType)}</Text>:null}
+                  </Text>
                   {/* 审批中status == '0' 时，不展示 */}
                   <Text style={styles.applyItemResult}> {item.status == '0' ? null : getDictName(this.props.dictList['flowTaskStatus'], item.status)}</Text>
                 </View>
