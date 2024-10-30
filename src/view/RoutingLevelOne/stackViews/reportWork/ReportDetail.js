@@ -97,7 +97,9 @@ export default function ReportDetail({ route, navigation }) {
         Alert.alert('提示', res.data.msg, [
           {
             text: '确定',
-            onPress: () => { },
+            onPress: () => {
+              navigation.navigate("ReportNoticeList")
+             },
             style: 'default',
           },
         ]);

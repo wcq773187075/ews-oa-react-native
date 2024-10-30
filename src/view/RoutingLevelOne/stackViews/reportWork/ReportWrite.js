@@ -399,7 +399,7 @@ export default function ReportWrite({ route, navigation }) {
                         Storage.set('cacheMonthWorkReport', null)
                         Storage.set('cacheMonthUserList', null)
                         Storage.set('cacheMonthFileList', null)
-                    }
+                    } 
                     //  cacheUserList = null
                     //  formDatas = null
                     //  cacheFileList = []
