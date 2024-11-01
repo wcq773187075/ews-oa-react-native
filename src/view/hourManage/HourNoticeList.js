@@ -74,9 +74,17 @@ const HourNoticeList = ({ route, navigation }) => {
                 
                 apiGet(Api.message.readOne+item.id)
                 setIt({...item,readStatus:1});
-      
-                if(item.data.data.type=='nowrite'){
-                  navigation.navigate(item.mobileRouterPath)
+
+                if(item.data.type=='nowrite'){
+
+                    let day = item.data.data.date
+                    day = day.replace(/日/g, '');
+                    day = day.replace(/月/g, '-');
+                    let date = item.created.substring(0, 5) + day
+                  navigation.navigate(item.mobileRouterPath,{
+                    type: 'rewriteWorkingHours',
+                    date: date,
+                  })
                 }else{
                   navigation.navigate(item.mobileRouterPath,item.data.data)
                 }
