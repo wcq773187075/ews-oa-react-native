@@ -105,9 +105,10 @@ export default function SelectPersonnelCommonMultiple({ navigation, route }) {
         setCallData(newData);
         setSelectUserNums(selectUserNums-1)
       }else{
-        const users =getUsers(item);
-        
+        const users =[...getUsers(item)].filter(e=>route.params.selects.filter(f=>f.userId==e.id.split("_")[0]).length<1);
 
+        console.log('-----user-----',users)
+        
         let usersSelect = newData.filter(it => users.filter(f=>f.id==it.id).length>=1);
         console.log(usersSelect.length,"xxx")
         setSelectUserNums(selectUserNums-usersSelect.length)
@@ -129,7 +130,11 @@ export default function SelectPersonnelCommonMultiple({ navigation, route }) {
 
     if (!item.leaf) {
 
-      const users = getUsers(item)     
+      // const users = getUsers(item)     
+      const users =[...getUsers(item)].filter(e=>route.params.selects.filter(f=>f.userId==e.id.split("_")[0]).length<1);
+
+        console.log('-----user-----',users)
+        
       const deps = getDepts(item)
       newData.push(...users);
       newData.push(...deps)
@@ -212,7 +217,9 @@ export default function SelectPersonnelCommonMultiple({ navigation, route }) {
       isGroup:route.params.other?route.params.other.isGroup:'',
       managerId:route.params.other?route.params.other.managerId:'',
       userInfo:route.params.other?route.params.other.userInfo:{},
-      
+      top: route.params.other ? route.params.other.top :false,
+      ignored: route.params.other ? route.params.other.ignored :false,
+  
       fieldName: selectType,
     });
 

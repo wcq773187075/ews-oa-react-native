@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect} from 'react';
 import { View, TouchableOpacity, Text, Dimensions } from 'react-native';
 import Modal from 'react-native-modal';
 import SpliteLine from './SpliteLine';
-const MyFilePicker = ({value,placeholder,onConfirm,style,fontStyle,items=[],disabled}) => {
+const MyFilePicker = ({value,placeholder,onConfirm,style,fontStyle,items=[],disabled,imageBtn=false}) => {
     const [isPickerVisible, setIsPickerVisible] = useState(false);
     const [selectValue, setSelectValue] = useState(value);
 
@@ -24,10 +24,13 @@ const MyFilePicker = ({value,placeholder,onConfirm,style,fontStyle,items=[],disa
     return (
         <View style={{...style}}>
             {/* 显示触发日期选择器的按钮 */}
-            <TouchableOpacity onPress={showDatePicker}>
+           {!imageBtn&&<TouchableOpacity onPress={showDatePicker}>
                {!selectValue&& <Text style={{...fontStyle,...style,color:'#ccc'}}>{placeholder}</Text>}
                {selectValue&& <Text style={{...fontStyle,color:'#101010'}}></Text>}
-            </TouchableOpacity>
+            </TouchableOpacity>}
+            {imageBtn&&<TouchableOpacity onPress={showDatePicker}>
+            <Text style={{ color: '#4C4C4C', fontFamily: "iconfont", fontSize: 30, }}>{'\ue665'}</Text>
+            </TouchableOpacity>}
 
             {/* 使用Modal包裹日期选择器 */}
             <Modal isVisible={isPickerVisible} onBackdropPress={hideDatePicker} style={{ margin: 0 }}>

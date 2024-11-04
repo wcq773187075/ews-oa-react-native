@@ -5,7 +5,7 @@ import { Image } from 'react-native-animatable'
 export default class Surname extends Component {
 
     render() {
-        let { name, type,width=30,height=30,avatarUrl='' ,fontSize=14,borderRadius=6,backgroundColor='#007BF6'} = this.props
+        let { name, type,width=30,height=30,avatarUrl=null,fontSize=14,borderRadius=6,backgroundColor='#007BF6'} = this.props
         const getSurname = (str) => {
             if(!str){
                 return '';

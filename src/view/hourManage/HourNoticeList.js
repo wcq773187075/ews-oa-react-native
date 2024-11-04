@@ -161,7 +161,7 @@ const HourNoticeList = ({ route, navigation }) => {
 
                     <View style={styles.showDetail}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                            <View>
+                            <View style={{ flexDirection: 'row'}}>
                             {item.data.data.lackNum>0&& <Text style={{ fontSize: 15, color: '#9B9B9B' }}>缺卡{item.data.data.lackNum}次</Text>}
                             {item.data.data.repair>0&& <Text style={{ fontSize: 15, color: '#9B9B9B' }}> 补录{item.data.data.repair}次</Text>}
                             </View>

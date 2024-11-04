@@ -537,7 +537,7 @@ export default function ReportWrite({ route, navigation }) {
 
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-            <TouchableOpacity onPress={() => { Keyboard.dismiss() }} activeOpacity={1} style={{ flex: 1, activeOpacity: 1 }}>
+            {/* <TouchableOpacity onPress={() => { Keyboard.dismiss() }} activeOpacity={1} style={{ flex: 1, activeOpacity: 1 }}> */}
                 {/* <TouchableOpacity onPress={()=>{
         console.log('pageIsCompleted',pageIsCompleted);
       }}><Text>测试</Text></TouchableOpacity>  */}
@@ -651,7 +651,7 @@ export default function ReportWrite({ route, navigation }) {
                     </TouchableOpacity>
                 }
 
-            </TouchableOpacity>
+            {/* </TouchableOpacity> */}
         </SafeAreaView>
     )
 }

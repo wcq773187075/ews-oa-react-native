@@ -1186,15 +1186,15 @@ export default function ApplyInfo({navigation, route}) {
             style={[styleSubmitButton.button]}
             onPress={() => {
               // 提交直接调接口
-              // if (detail.instanceStatus == '0') {
-              //   debounceToAgree();
-              // } else {
-              //   setModalRevokeVisible(false);
-              //   setModalCancelVisible(false);
-              //   setModalPassVisible(true);
-              // }
+              if (detail.instanceStatus == '0') {
+                debounceToAgree();
+              } else {
+                setModalRevokeVisible(false);
+                setModalCancelVisible(false);
+                setModalPassVisible(true);
+              }
               // 改了，同意的时候不需要已将
-              debounceToAgree();
+              // debounceToAgree();
             }}>
             <Text style={styleSubmitButton.buttonText}>
               {detail.instanceStatus == '0' ? '提交' : '同意'}

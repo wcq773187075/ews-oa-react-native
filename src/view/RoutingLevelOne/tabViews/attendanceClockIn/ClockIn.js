@@ -504,6 +504,7 @@ const ClockButton = ({
 // 点击打卡时的时间，存起来
 let pressClockTime = '';
 const windowWidth = Dimensions.get('window').width;
+let subscriptionId=null;
 export default function ClockIn({ navigation }) {
 
   const toast = useToast();
@@ -547,10 +548,14 @@ export default function ClockIn({ navigation }) {
     address: '',
     mocked:null,
   });
+  const [changeTime,setChangeTime]=useState(null);
   useEffect(() => {
-    getLocationName();
-    computedCanClock();
-  }, [lonLat.longitude]);
+    if(changeTime){
+      getLocationName();
+      computedCanClock();
+    }
+
+  }, [changeTime]);
   // 当前的位置描述
   const [currentLoaction, setCurrentLoaction] = useState('');
 
@@ -619,7 +624,7 @@ export default function ClockIn({ navigation }) {
         : false;
     if (isOverFiveMinutes) {
       // 获取最新的当前位置
-      const location = await getPosition();
+       await getPosition();
       // 如果拿不到位置则不能打卡
 
       // 获取最新的打卡范围，是否在打卡范围内
@@ -848,7 +853,73 @@ export default function ClockIn({ navigation }) {
   /**
    * 获取当前位置经纬度
    */
-  const getPosition = async () => {
+  const geoConfig={
+    timeout:15000,
+    maximumAge: 0,
+    distanceFilter: 1,
+    interval:2000,
+    // useSignificantChanges:true,
+
+  }
+  const watchGeoConfig={
+    // timeout:15000,
+    maximumAge: 0,
+    distanceFilter: 1,
+    enableHighAccuracy:true,
+    interval:2000,
+    // useSignificantChanges:true,
+
+  }
+  const watchPosition = () => {
+
+    console.log("dddddddddddddddd")
+    let location = {
+      longitude: '',
+      latitude: '',
+      mocked:null,
+    };
+
+    try {
+      const watchID = Geolocation.watchPosition(
+        (info) => {
+          console.log('watchPosition', JSON.stringify(info));
+          // Alert.alert("XXX",JSON.stringify(info));
+          // Toast.info(info.coords.longitude+","+info.coords.latitude);
+          setLonLat({
+            longitude: info.coords.longitude,
+            latitude: info.coords.latitude,
+            mocked:info.mocked
+          });
+
+          setChangeTime(new Date().getTime());
+        }, 
+        (error) =>{
+          // Alert.alert('t', JSON.stringify(error));
+          if (error.code == 3) {
+            getPosition();
+          }
+          if (error.code == 2) {
+            Alert.alert('提示', '定位失败，请打开系统定位');
+          }
+        },
+        watchGeoConfig
+      );
+      console.log(watchID)
+     subscriptionId=watchID;
+    } catch (error) {
+      Alert.alert('持续定位异常', JSON.stringify(error));
+    }
+  };
+
+  const clearWatch = () => {
+    if(subscriptionId !=null){
+      console.log("关闭定位",subscriptionId)
+      Geolocation.clearWatch(subscriptionId);
+      subscriptionId=null;
+    }
+  };
+
+  const getPosition = async (relocation=false) => {
     // // 获取经纬度
     let location = {
       longitude: '',
@@ -867,10 +938,16 @@ export default function ClockIn({ navigation }) {
             latitude: info.coords.latitude,
             mocked:info.mocked
           });
+          setChangeTime(new Date().getTime());
 
+          console.log('locationInfo',info)
           location.longitude = info.coords.longitude;
           location.latitude = info.coords.latitude;
           location.mocked=info.mocked;
+          if(relocation){
+            toast.hide();
+            Toast.info('重新定位成功');
+          }
 
           resolve();
 
@@ -900,12 +977,7 @@ export default function ClockIn({ navigation }) {
 
           resolve();
         };
-        Geolocation.getCurrentPosition(geo_success, geo_error, {
-          timeout: 15000,
-          maximumAge: 15000,
-          distanceFilter: 2,
-          // enableHighAccuracy:true
-        });
+        Geolocation.getCurrentPosition(geo_success, geo_error,geoConfig);
       });
     }
     return location;
@@ -1012,14 +1084,14 @@ export default function ClockIn({ navigation }) {
    */
   const repeatGetLoacation = async () => {
     toast.loading('定位中');
-    const data = await getPosition();
-    toast.hide();
+    const data = await getPosition(true);
+    
     // Toast.info("模拟定位："+data.mocked);
-    if (data.longitude && data.latitude) {
-      Toast.info('重新定位成功');
-    } else {
-      Toast.error('获取定位失败');
-    }
+    // if (data.longitude && data.latitude) {
+      
+    // } else {
+    //   Toast.error('获取定位失败');
+    // }
   };
 
 
@@ -1036,7 +1108,22 @@ export default function ClockIn({ navigation }) {
   useEffect(() => {
     AppState.addEventListener('change', handleAppStateChange);
     initPage();
+    Geolocation.setRNConfiguration(
+      {
+        skipPermissionRequests: true,
+        locationProvider: 'auto'
+      }
+    )
+    watchPosition();
     return () => {
+      clearWatch();
+      setLonLat({
+        longitude: '',
+        latitude: '',
+        address: '',
+        mocked:null,
+      })
+      setChangeTime(null);
       if (AppState.removeEventListener) {
         AppState.removeEventListener('change', handleAppStateChange);
       }

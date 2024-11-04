@@ -14,7 +14,7 @@ import HomeMaterialTabs from '../../homeMaterialTop/HomeMaterialTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Storage from '../../../Storage';
 import Api from '../../../request/api/Api';
-import { BASE_URL, apiPost } from '../../../request/http';
+import { BASE_URL, apiGetChat, apiPost } from '../../../request/http';
 import { autoClock } from './attendanceClockIn/components/clockUtils';
 import DeviceInfo from 'react-native-device-info';
 
@@ -88,6 +88,7 @@ export default function Home({ navigation, route }) {
     const noreadSize = async () => {
         // setNoRead(3);
         let readNum = 0;
+        let chatNum = 0;
         console.log("获取消息数据")
         const res = await apiGet(Api.message.unreadCount);
         console.log("首页的未读消息", res.data.data)
@@ -97,8 +98,20 @@ export default function Home({ navigation, route }) {
             readNum = parseInt(res.data.data)
             JPush.setBadge({ appBadge: readNum, badge: readNum });
             //   setStatus({readNum:readNum});
-            dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: readNum });
+            
         }
+        const chatRes = await apiGetChat(Api.chat.unread);
+        console.log("首页的聊天消息", chatRes.data.data)
+        if (chatRes.data.success && chatRes.data.data != undefined) {
+            // setNoRead(res.data.data);
+
+            chatNum = parseInt(chatRes.data.data)
+           
+            //   setStatus({readNum:readNum});
+            
+        }
+        JPush.setBadge({ appBadge: readNum+chatNum, badge: readNum+chatNum });
+        dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: {readNum:readNum,chatNum:chatNum} });
     }
     const initJpush = () => {
         console.log("init", 1)

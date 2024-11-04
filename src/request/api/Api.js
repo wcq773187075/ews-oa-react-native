@@ -218,7 +218,7 @@ export default Api = {
     },
     chat:{
         //列表
-        list: apiPre+'chat/view/mine/list',
+        list: apiPre+'chat/view/mine/top/list',
         viewGet : apiPre+'chat/view/get',
         history: apiPre+'chat/message/user/history/',
         historyGroup: apiPre+'chat/message/group/history/',
@@ -228,7 +228,20 @@ export default Api = {
         invite: apiPre+'chat/group/invite',
         users:apiPre+'chat/group/user/list',
         groupSend:apiPre+'chat/message/user/group/send',
-        groupChangeName: apiPre+'chat/group/update'
+        groupChangeName: apiPre+'chat/group/update',
+        messageDel:apiPre+'chat/message/delete/',
+        viewDel:apiPre+'chat/view/delete/',
+        backMsg:apiPre+'chat/message/back/',
+        leaveGroup:apiPre+'chat/group/leave/',
+        groupMoveUser:apiPre+'chat/group/move/',
+        toTop:apiPre+'chat/view/on/top/',
+        cancelTop: apiPre+'chat/view/off/top/', 
+        ignore:apiPre+'chat/view/ignore/',
+        receive: apiPre+'chat/view/receive/', 
+        clear:apiPre+'chat/message/clear/',
+        groupClear:apiPre+'chat/message/group/clear/',
+        unread:apiPre+'chat/message/mine/unread/count',
+        
     }
 
 }

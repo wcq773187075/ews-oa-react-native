@@ -5,21 +5,34 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPostChat } from '../../../../request/http'
 import Api from '../../../../request/api/Api'
 import Toast from 'react-native-toast-hybrid'
+import { StackActions } from '@react-navigation/native'
+import { sortAndJoin } from '../../../component/Utils'
 
 const ChatInfoDetail = ({ navigation, route }) => {
 
 
     const [selects, setSelects] = useState([]);
+    const [groupUserNum, setGroupUserNum] = useState(0);
 
 
     useEffect(() => {
-        // 如果是从选择人员页面返回
-        if (route.params.from == 'SelectPersonnelCommonMultiple') {
 
+        console.log(route.params)
+        // 如果是从选择人员页面返回
+        let getUsers = true;
+        if (route.params.from == 'SelectPersonnelCommonMultiple') {
+            getUsers = false;
             console.log(route.params.data.userList)
 
             if (route.params.data.userList.length > 0) {
                 handleSelectUser(route.params.data.userList);
+            }
+
+        }
+        if (route.params.from == 'GroupUsers') {
+            getUsers = false;
+            if (route.params.data.userList.length > 0) {
+                handleSelectUserDel(route.params.data.userList);
             }
 
         }
@@ -32,7 +45,7 @@ const ChatInfoDetail = ({ navigation, route }) => {
             }
             setSelects([...selects, data])
         }
-        if (route.params.toUserId && route.params.isGroup) {
+        if (getUsers && route.params.toUserId && route.params.isGroup) {
             groupUsers(route.params.toUserId)
         }
 
@@ -40,16 +53,41 @@ const ChatInfoDetail = ({ navigation, route }) => {
     }, [route.params]);
 
     const groupUsers = async (groupId) => {
-        const res = await apiPostChat(Api.chat.users, { page: 1, size: 100, example: { groupId: groupId }, });
+        const res = await apiPostChat(Api.chat.users, { page: 1, size: 18, example: { groupId: groupId }, });
         if (res.data.success) {
             setSelects(res.data.data.result);
+            setGroupUserNum(res.data.data.total)
+        }
+    }
+    const handleSelectUserDel = async (users) => {
+
+        const removeUserIds = users.map(e => { return e.userId });
+
+        if (route.params.isGroup) {
+            console.log("=======================")
+            const res = await apiPostChat(Api.chat.groupMoveUser + route.params.toUserId,
+                removeUserIds);
+            console.log(res.data)
+            console.log("=======================")
+            if (res.data.success) {
+
+                Toast.info("操作成功");
+                const newUsers = selects.filter(f => {
+                    const ll = users.filter(uf => uf.userId == f.userId);
+
+                    return ll.length < 1;
+                });
+
+
+                console.log(newUsers)
+
+                setSelects([...newUsers]);
+                setGroupUserNum(groupUserNum - users.length)
+            }
         }
     }
 
-
     const handleSelectUser = async (users) => {
-
-
         if (route.params.isGroup) {
             console.log("=======================")
             const res = await apiPostChat(Api.chat.invite,
@@ -57,10 +95,11 @@ const ChatInfoDetail = ({ navigation, route }) => {
                     id: route.params.toUserId,
                     groupUsers: users
                 });
-                console.log(res.data)
-                console.log("=======================")
+            console.log(res.data)
+            console.log("=======================")
             if (res.data.success) {
                 setSelects([...selects, ...users]);
+                setGroupUserNum(groupUserNum + users.length)
             }
         } else {
             const data = {
@@ -68,7 +107,9 @@ const ChatInfoDetail = ({ navigation, route }) => {
                 "userId": route.params.toUserId,
                 "userAvatar": route.params.avatar
             }
-            users.push(data);
+            if (!users.filter(e => e.userId == route.params.toUserId).length > 0) {
+                users.unshift(data);
+            }
             const res = await apiPostChat(Api.chat.addGroup,
                 {
                     groupName: '',
@@ -79,19 +120,22 @@ const ChatInfoDetail = ({ navigation, route }) => {
 
             }
         }
-
-
     }
     const hide = () => {
         setVisible(false)
         // this.forceUpdate();
     };
-    const changeGroupName = async () => {
-      if(groupName.length>10){
-        Toast.error('群组名称不能大于10个字');
-        return
+    const clearHide = () => {
+        setClearVisible(false)
+        // this.forceUpdate();
+    };
 
-      }
+    const changeGroupName = async () => {
+        if (groupName.length > 10) {
+            Toast.error('群组名称不能大于10个字');
+            return
+
+        }
         const res = await apiPostChat(Api.chat.groupChangeName, {
             groupId: route.params.toUserId,
             groupName: groupName,
@@ -105,7 +149,64 @@ const ChatInfoDetail = ({ navigation, route }) => {
     }
 
     const [visible, setVisible] = useState(false);
+    const [clearVisible, setClearVisible] = useState(false);
+    const [confirmText, setConfirmText] = useState('');
+    const [confirmType, setConfirmType] = useState(1);
+
     const [groupName, setGroupName] = useState('');
+
+    const clearMsg = async()=>{
+        if(route.params.isGroup){
+
+            const res= await apiPostChat(Api.chat.groupClear+route.params.toUserId);
+            
+            if(res.data.success){
+
+                Toast.info('清空聊天记录成功');
+            }
+
+        }else{
+            const res= await apiPostChat(Api.chat.clear+sortAndJoin(route.params.toUserId, route.params.userInfo.id));
+            
+            if(res.data.success){
+               
+
+                Toast.info('清空聊天记录成功');
+                setTimeout(() => {
+                    clearHide();
+                }, 1000);
+                
+            }
+        }
+    }
+
+    const leaveGroup = async () => {
+        const res = await apiPostChat(Api.chat.leaveGroup + route.params.toUserId)
+        if (res.data.success) {
+            Toast.info("退出群聊成功");
+            const resetAction = StackActions.replace('RoutingLevelOneTabs', { screen: 'ChatList' });
+            navigation.dispatch(resetAction);
+        }
+    }
+    // const viewTop = async () => {
+    //     if(route.params.top){
+    //         const res = await apiPostChat(Api.chat.cancelTop + it.id)
+    //         if (res.data.success) {
+    //             Toast.info('取消置顶成功');
+    //             route.params.top=false
+    //             // setParam({...param,example:{}});
+    //         }
+    //     }else{
+    //         const res = await apiPostChat(Api.chat.toTop + it.id)
+    //         if (res.data.success) {
+    //             Toast.info('置顶成功');
+    //             route.params.top=true
+    //             // setParam({...param,example:{}});
+    //         }
+    //     }
+
+
+    // }
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
             <ScrollView style={{ flex: 1 }}>
@@ -134,14 +235,23 @@ const ChatInfoDetail = ({ navigation, route }) => {
                         </TouchableOpacity>
                     </View>
 
-                    {/* {route.params.toUserId&&route.params.isGroup&&route.params.managerId==route.params.userInfo.id&&<View style={styles.surname}> */}
-                    {route.params.toUserId && route.params.isGroup && route.params.managerId == 'c266978c-1931-45b5-8790-4a7b10b44cb7' && <View style={styles.surname}>
-                        <TouchableOpacity onPress={() => { navigation.navigate("SelectPersonnelCommonMultiple", { from: 'ChatInfoDetail', title: "发起群聊", selects: selects, other: route.params }) }}>
+                    {route.params.toUserId && route.params.isGroup && route.params.managerId == route.params.userInfo.id && <View style={styles.surname}>
+                        <TouchableOpacity onPress={() => { navigation.navigate("GroupUsers", { from: 'ChatInfoDetail', groupId: route.params.toUserId, isEdit: true, other: route.params }) }}>
                             <View style={styles.add}>
                                 <Text style={{ color: '#9A9A9A', fontFamily: "iconfont", fontSize: 30, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }}>{'\ue6bc'}</Text>
                             </View>
                         </TouchableOpacity>
                     </View>}
+
+                    {groupUserNum > 18 &&
+                        <View style={{ alignItems: 'center', paddingVertical: 10, width: Dimensions.get('screen').width * 0.94, justifyContent: 'center' }}>
+                            <TouchableOpacity onPress={() => {
+                                navigation.navigate("GroupUsers", { groupId: route.params.toUserId, isEdit: false })
+                            }}>
+                                <Text style={{ color: '#666', fontSize: 17 }}>查看更多群成员</Text>
+                            </TouchableOpacity>
+
+                        </View>}
 
                 </View>
 
@@ -150,38 +260,57 @@ const ChatInfoDetail = ({ navigation, route }) => {
                     <TouchableOpacity onPress={() => { setVisible(true) }}>
                         <View style={styles.item}>
                             <Text style={{ color: '#101010', fontSize: 18 }}>群名称</Text>
-                            <View style={{flexDirection:'row',alignItems:'center'}}>
-                                <Text style={{ color: '#101010', fontSize: 16, maxWidth: 200,marginRight:10 }}>{route.params.title}</Text>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={{ color: '#101010', fontSize: 16, maxWidth: 200, marginRight: 10 }}>{route.params.title}</Text>
                                 <Text style={{ color: '#9A9A9A', fontFamily: "iconfont", fontSize: 25, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }}>{'\ue66b'}</Text>
                             </View>
                         </View>
                     </TouchableOpacity>
                 }
-
-                <View style={styles.item}>
-
-                    <Text style={{ color: '#101010', fontSize: 18 }}>查找聊天记录</Text>
-                    <Text style={{ color: '#9A9A9A', fontFamily: "iconfont", fontSize: 25, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }}>{'\ue66b'}</Text>
-                </View>
+                <TouchableOpacity onPress={() => { navigation.navigate('ChatInfoSearch',{toUserId:route.params.toUserId,isGroup:route.params.isGroup,
+                    title:route.params.title,avatar:route.params.avatar,userInfo:route.params.userInfo})}}>
+                    <View style={styles.item}>
+                        
+                        <Text style={{ color: '#101010', fontSize: 18 }}>查找聊天记录</Text>
+                        <Text style={{ color: '#9A9A9A', fontFamily: "iconfont", fontSize: 25, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }}>{'\ue66b'}</Text>
+                    </View>
+                </TouchableOpacity>
 
                 <View style={styles.item}>
 
                     <Text style={{ color: '#101010', fontSize: 18 }}>消息免打扰</Text>
-                    <Switch color="#007BF6" onValueChange={() => { }} value={1}
+                    <Switch color="#007BF6" onValueChange={() => { }} value={route.params.ignored} disabled
                     />
                 </View>
 
                 <View style={[styles.item, { marginTop: -9 }]}>
 
                     <Text style={{ color: '#101010', fontSize: 18 }}>置顶聊天</Text>
-                    <Switch color="#007BF6" onValueChange={() => { }} value={1}></Switch>
+                    <Switch color="#007BF6" onValueChange={() => { }} value={route.params.top} disabled ></Switch>
                 </View>
+                <TouchableOpacity onPress={() => {
+                    setConfirmText("确定要清空聊天记录？");
+                    setClearVisible(true)
+                    setConfirmType(1)
+                }}>
+                    <View style={styles.item}>
 
-                <View style={styles.item}>
+                        <Text style={{ color: '#101010', fontSize: 18 }}>清空聊天记录</Text>
+                        <Text style={{ color: '#9A9A9A', fontFamily: "iconfont", fontSize: 25, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }}>{'\ue66b'}</Text>
+                    </View>
+                </TouchableOpacity>
 
-                    <Text style={{ color: '#101010', fontSize: 18 }}>清空聊天记录</Text>
-                    <Text style={{ color: '#9A9A9A', fontFamily: "iconfont", fontSize: 25, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }}>{'\ue66b'}</Text>
-                </View>
+                {route.params && route.params.isGroup && <TouchableOpacity onPress={() => {
+                    setConfirmText("确定要退出群聊？");
+                    setClearVisible(true)
+                    setConfirmType(2)
+                }}>
+                    <View style={[styles.item, { justifyContent: 'center', marginTop: 20 }]}>
+
+                        <Text style={{ color: 'red', fontSize: 18 }}>退出群聊</Text>
+                    </View>
+                </TouchableOpacity>
+                }
             </ScrollView>
 
             <Modal
@@ -212,8 +341,43 @@ const ChatInfoDetail = ({ navigation, route }) => {
                             </TouchableOpacity>
                             <TouchableOpacity style={[stylesModal.closeButton]} onPress={() => {
                                 changeGroupName();
+                            }}>
+                                <Text style={{ color: '#1882f1', fontSize: 15 }}>确认</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
 
-
+            <Modal
+                visible={clearVisible}
+                onRequestClose={clearHide}
+                transparent={true}>
+                <View style={stylesModal.clearContainer}>
+                    <View style={stylesModal.modalContent}>
+                        <View style={stylesModal.modalContentTop}><Text style={{ fontSize: 18, color: '#000', lineHeight: 21, fontWeight: 'bold' }}>{'提示'}</Text></View>
+                        <View style={stylesModal.modalContentMiddle}>
+                            <Text style={{ fontSize: 16, color: '#101010', lineHeight: 21 }}>{confirmText}</Text>
+                        </View>
+                        <View style={stylesModal.modalContentButtom}>
+                            <TouchableOpacity
+                                style={[
+                                    stylesModal.closeButton,
+                                    { borderRightWidth: 1, borderColor: '#ECECEC' },
+                                ]}
+                                onPress={() => {
+                                    clearHide();
+                                }}>
+                                <Text style={{ color: '#777', fontSize: 15 }}>取消</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={[stylesModal.closeButton]} onPress={() => {
+                                if (confirmType == 1) {
+                                   clearMsg();
+                                }
+                                //退出群聊
+                                if (confirmType == 2) {
+                                    leaveGroup();
+                                }
                             }}>
                                 <Text style={{ color: '#1882f1', fontSize: 15 }}>确认</Text>
                             </TouchableOpacity>
@@ -266,6 +430,13 @@ const stylesModal = StyleSheet.create({
         justifyContent: 'space-around',
         alignItems: 'center',
         paddingBottom: 150,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+    },
+    clearContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        // paddingBottom: 150,
         backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
     },
     modalContent: {

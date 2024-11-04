@@ -36,7 +36,7 @@ const AuditNoticeList = ({ route, navigation }) => {
     const [userInfo, setUserInfo] = useState({ id: null });
     useEffect(() => {
       
-        navigation.setOptions({ title:'工作汇报消息', headerRight: () => (
+        navigation.setOptions({ title:'审批类消息', headerRight: () => (
             <View>
             <TouchableOpacity
                 onPress={() => {

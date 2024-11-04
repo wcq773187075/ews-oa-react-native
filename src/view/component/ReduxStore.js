@@ -1,7 +1,7 @@
 import { createStore } from 'redux';
 
 const initialState = {
-  customEventData: null,
+  customEventData: {readNum:0,chatNum:0},
 };
 
 const reducer = (state = initialState, action) => {

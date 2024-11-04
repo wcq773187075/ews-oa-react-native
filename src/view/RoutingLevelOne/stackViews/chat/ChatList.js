@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import MyListView from '../../../component/MyListView'
 import Storage from '../../../../Storage';
@@ -10,35 +10,62 @@ import ActionSheet from 'react-native-action-sheet';
 import BadgeView from '../../../component/BadgeView';
 import ChatListView from '../../../component/ChatListView';
 import { useFocusEffect } from '@react-navigation/native';
-import { apiGet, apiGetChat } from '../../../../request/http';
+import { apiGet, apiGetChat, apiPostChat } from '../../../../request/http';
 import { format } from 'date-fns';
+import { useDispatch } from 'react-redux';
+import JPush from 'jpush-react-native';
 /**
  * 聊天列表
  * @returns 
  */
+let chatViewConnection = null;
+let isclose = false;
 const ChatList = ({ navigation, route }) => {
     const [isInit, setIsInit] = useState(false);
     const [userInfo, setUserInfo] = useState({ id: null });
     const [wsUrl, setWsUrl] = useState('');
+    const dispatch = useDispatch();
 
     useFocusEffect(
         React.useCallback(() => {
-            // setParam({...param,query:[]})
-            return () => { };
+            getUserInfo();
+            readUnread();
+            return () => {
+                if (chatViewConnection) {
+                    isclose = true;
+                    chatViewConnection.close();
+                }
+            }
         }, []),
     );
-
-    useEffect(() => {
-        if(userInfo.id){
-            wsConfig();
+    const readUnread =async()=>{
+        let readNum = 0;
+        let chatNum = 0;
+        const res = await apiGet(Api.message.unreadCount);
+        console.log("news的未读消息", res.data.data)
+        if (res.data.success && res.data.data != undefined) {
+            // setNoRead(res.data.data);
+    
+            readNum = parseInt(res.data.data)
+            JPush.setBadge({ appBadge: readNum, badge: readNum });
+            //   setStatus({readNum:readNum});
+            
         }
-        // return ()=>{connection==null}
-    }, [userInfo.id]);
-    useEffect(()=>{
-        getUserInfo();
-    },[]);
+        const chatRes = await apiGetChat(Api.chat.unread);
+        console.log("news的聊天消息", chatRes.data.data)
+        if (chatRes.data.success && chatRes.data.data != undefined) {
+            // setNoRead(res.data.data);
+    
+            chatNum = parseInt(chatRes.data.data)
+           
+            //   setStatus({readNum:readNum});
+            
+        }
+        JPush.setBadge({ appBadge: readNum+chatNum, badge: readNum+chatNum });
+        dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: {readNum:readNum,chatNum:chatNum} });
+      }
 
-    const wsConfig = async () => {
+    const wsConfig = async (userInfo) => {
         const res = await apiGetChat(Api.chat.config);
         if (res.data.success) {
             setWsUrl(res.data.data.wsBaseUrl);
@@ -46,47 +73,114 @@ const ChatList = ({ navigation, route }) => {
         }
     }
 
-        //初始化websocket
-        const initWebsocket = (userInfo) => {
-            console.log('聊天列表服务器已进入')
-            connection = null;
-            // connection = new WebSocket('wss://oa.sxqsst.cn/message/mobile/' + userInfo.id)
-            connection = new WebSocket(`wss://aichatws.ewsoftware.cn/chat/view/receiver?id=${userInfo.id}`)
-            connection.onopen = (event) => {
-                // console.log(event)
-                // setConnectStatus(true)
-                connectStatus = true;
-                console.log("聊天列表服务器已连接");
-    
-            }
-            connection.onmessage = function (event) {
-                console.log("ws:", event.data)
-                let data = JSON.parse(event.data)
-              
-    
-                // that.list.push(JSON.parse(event.data));
-            }
-            //连接断开
-            connection.onclose = (event) => {
-                console.log('onClose:', event)
-                // setConnectStatus(false);
-                connectStatus = false;
-                console.log("聊天列表连接已断开！")
-                setTimeout(() => {
-    
-                    initWebsocket(userInfo);
-                }, 100);
-            }
-            connection.onerror = (event) => {
-                console.log(event);
-                //  setConnectStatus(false);
-                //  connectStatus=false
-                console.log("聊天列表服务连接异常")
-                // setTimeout(()=>{
-                //     initWebsocket();
-                // },1000);
-            }
+    //初始化websocket
+    const initWebsocket = (userInfo) => {
+        console.log('聊天列表服务器已进入')
+        chatViewConnection = null;
+        // connection = new WebSocket('wss://oa.sxqsst.cn/message/mobile/' + userInfo.id)
+        chatViewConnection = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/view/receiver?id=${userInfo.id}`)
+        chatViewConnection.onopen = (event) => {
+            // console.log(event)
+            // setConnectStatus(true)
+            connectStatus = true;
+            console.log("聊天列表服务器已连接");
+
         }
+        chatViewConnection.onmessage = function (event) {
+            console.log("w-chat-view:", event.data)
+            let data = JSON.parse(event.data)
+
+            console.log(data.messageId)
+            let map = {
+                "group": null,
+                "groupId": data.groupId,
+                "groupName": data.groupName,
+                "groupUserIds": null,
+                "isGroup": false,
+                "latestMessageContent": data.message,
+                "latestMessageSendDate": data.sendDate.substring(0, 19),
+                "oaUserAvatar": data.fromUserAvatar,
+                "oaUserName": data.fromUserName,
+                "oaUserId": data.fromUserId,
+                "staffStatus": "service",
+                "fromUserId": data.fromUserId,
+                "unReadCount": data.unRead
+            }
+            // console.log('-----------------------View->',listData)
+            // setListData([...listData,map]);
+            setListData((preData) => {
+                let result;
+                let id = null;
+                if (data.groupId) {
+
+                    let groupNum = preData.filter(f => f.group.id == data.groupId);
+                    if (groupNum.length > 0) { id = groupNum.id }
+                    //群聊
+                    let msgItem = preData.filter(e => e.groupId == map.groupId)
+                    result = preData.filter(e => e.groupId != map.groupId)
+                    if (msgItem.length > 0) {
+                        let count = 0;
+                        if (msgItem[0].unReadCount) {
+                            count = parseInt(msgItem[0].unReadCount)
+                        }
+                        map.unReadCount = count + 1;
+                    }
+                    map.isGroup = true
+                    const group = {
+                        avatar: data.avatar,
+                        id: data.groupId,
+                        groupName: data.groupName,
+                        managerId: null,
+
+                    }
+                    map.group = group;
+                } else {
+                    let userNum = preData.filter(f => f.fromUserId == data.fromUserId);
+                    if (userNum.length > 0) { id = userNum.id }
+                    //个人消息
+                    let msgItem = preData.filter(e => e.fromUserId == map.fromUserId)
+                    result = preData.filter(e => e.fromUserId != map.fromUserId)
+                    if (msgItem.length > 0) {
+                        map.unReadCount = parseInt(msgItem[0].unReadCount) + 1;
+                    }
+
+                }
+                if (id) {
+                    map.id = id
+                } else {
+                    map.id = data.messageId
+                }
+                result.unshift(map);
+
+                return result;
+            });
+
+
+            // that.list.push(JSON.parse(event.data));
+            readUnread();
+        }
+        //连接断开
+        chatViewConnection.onclose = (event) => {
+            console.log('onClose:', event)
+            // setConnectStatus(false);
+            connectStatus = false;
+            console.log("聊天列表连接已断开！")
+            setTimeout(() => {
+                if (!isclose) {
+                    initWebsocket(userInfo);
+                }
+            }, 100);
+        }
+        chatViewConnection.onerror = (event) => {
+            console.log(event);
+            //  setConnectStatus(false);
+            //  connectStatus=false
+            console.log("聊天列表服务连接异常")
+            // setTimeout(()=>{
+            //     initWebsocket();
+            // },1000);
+        }
+    }
 
     // 获取用户信息
     const getUserInfo = async () => {
@@ -94,7 +188,8 @@ const ChatList = ({ navigation, route }) => {
         // console.log('userInfo:', userInfo)
         if (userInfo) {
             setUserInfo(userInfo)
-            
+            wsConfig(userInfo);
+            getNewList()
             setIsInit(true);
         } else {
             Storage.clear().then(() => {
@@ -116,18 +211,60 @@ const ChatList = ({ navigation, route }) => {
     }
     const [param, setParam] = useState({
         page: 1,
-        size: 10,
+        size: 20,
         query: [],
     })
 
-    const [options, setOptions] = useState([
-        '置顶',
-        '删除',
-        '不显示',
-        '取消',
-    ]);
 
-    const showActionSheet = (id) => {
+    const getNewList = async () => {
+
+        const newParams = {
+            page: 1,
+            size: 10,
+            query: [],
+        }
+
+        const res = await apiPostChat(Api.chat.list, newParams);
+        let date = new Date().getTime();
+        if (res.data.success) {
+            const firstList = res.data.data.result.reverse();
+            setListData((preData) => {
+                let result = preData;
+                firstList.forEach(data => {
+                    if (result.filter(e => e.id == data.id).length > 0) {
+                        console.log("----ddddd----")
+                        result = result.filter(e => e.id != data.id)
+                        result.unshift(data);
+                    }
+                });
+                console.log(new Date().getTime() - date)
+                return result;
+            });
+        }
+    }
+    function differenceById(array1, array2) {
+        return array1.filter(obj1 => !array2.find(obj2 => obj1.id === obj2.id));
+    }
+
+    const showActionSheet = (it, setIt) => {
+
+        let options = [
+            '置顶',
+            '删除',
+            '免打扰',
+            '取消',
+        ]
+        if (it.top) {
+            options[0] = '取消置顶';
+            // options=[
+            //     '取消置顶',
+            //     '删除',
+            //     '不显示',
+            //     '取消',
+            // ]
+        }
+        if (it.ignored) { options[2] = '取消免打扰' }
+
         ActionSheet.showActionSheetWithOptions({
             options: options,
             cancelButtonIndex: options.length - 1,
@@ -137,13 +274,78 @@ const ChatList = ({ navigation, route }) => {
         },
             (buttonIndex) => {
                 if (buttonIndex === 0) {
-                    Toast.info(id)
+                    viewTop(it, setIt);
                 }
+                if (buttonIndex === 1) {
+                    Alert.alert("提示", "确认删除消息?", [
+                        { text: '取消', onPress: () => console.log('取消') },
+                        {
+                            text: '确认', onPress: () => {
+                                deleteMessage(it, setIt)
+                            }
+                        },
+
+                    ])
+
+                }
+                if (buttonIndex === 2) {
+                    viewIgnore(it, setIt);
+                }
+
+
             });
     };
 
+    const viewTop = async (it, setIt) => {
+        if (it.top) {
+            const res = await apiPostChat(Api.chat.cancelTop + it.id)
+            if (res.data.success) {
+                Toast.info('取消置顶成功');
+                setIt({ ...it, top: false });
+                getNewList()
+                // setParam({...param,example:{}});
+            }
+        } else {
+            const res = await apiPostChat(Api.chat.toTop + it.id)
+            if (res.data.success) {
+                Toast.info('置顶成功');
+                setIt({ ...it, top: true });
+                getNewList()
+                // setParam({...param,example:{}});
+            }
+        }
+    }
+    const viewIgnore = async (it, setIt) => {
+        if (it.ignored) {
+            const res = await apiPostChat(Api.chat.receive + it.id)
+            if (res.data.success) {
+                Toast.info('消息接收成功');
+                setIt({ ...it, ignored: false });
+                // setParam({...param,example:{}});
+            }
+        } else {
+            const res = await apiPostChat(Api.chat.ignore + it.id)
+            if (res.data.success) {
+                Toast.info('免打扰设置成功');
+                setIt({ ...it, ignored: true });
+                // setParam({...param,example:{}});
+            }
+        }
+    }
+
+    const deleteMessage = async (it, setIt) => {
+        const res = await apiPostChat(Api.chat.viewDel + it.id)
+        if (res.data.success) {
+            Toast.info('删除成功');
+            setIt({ ...it, isDel: true });
+            // setParam({...param,example:{}});
+        }
+
+    }
+
+
     const Item = ({ item, index }) => {
-        const [it, setIt] = useState({ ...item });
+        const [it, setIt] = useState({ ...item, isDel: false });
 
         // [{"group": null, "groupId": null, "groupUserIds": null, "id": "6171b87d-c903-42f0-ba0b-018684442f0b", "isGroup": false, "latestMessageContent": null,
         //      "latestMessageSendDate": null, "oaUserAvatar": null, "oaUserName": "李博", "toUserId": null}, {"group": null, "groupId": null, "groupUserIds": null,
@@ -155,33 +357,41 @@ const ChatList = ({ navigation, route }) => {
         //                  {"group": null, "groupId": null, "groupUserIds": null, "id": "3482a11a-125f-46ca-99ed-ef2baf8d98b0", "isGroup": false, "latestMessageContent": null, "latestMessageSendDate": null, 
         //                     "oaUserAvatar": null, "oaUserName": null, "toUserId": null}]
 
-        return (<TouchableOpacity onPress={() => { 
+        return (<TouchableOpacity onPress={() => {
 
-            if(it.isGroup){
-                navigation.navigate("ChatInfo", { toUserId: it.group.id, title: it.group.groupName, avatar: it.group.avatar,isGroup:true,managerId:it.group.managerId }) 
-            }else{
-                navigation.navigate("ChatInfo", { toUserId: it.toUserId, title: it.oaUserName, avatar: it.avatar,isGroup:false }) 
+            if (it.isGroup) {
+                navigation.navigate("ChatInfo", { toUserId: it.group.id, title: it.group.groupName, avatar: it.group.avatar, isGroup: true, managerId: it.group.managerId, top: it.top,ignored:it.ignored })
+            } else {
+                navigation.navigate("ChatInfo", { toUserId: it.fromUserId, title: it.oaUserName, avatar: it.oaUserAvatar, isGroup: false, top: it.top,ignored:it.ignored })
             }
-            
-            
-            }} onLongPress={() => { showActionSheet(item.id) }}>
-            <View style={{ padding: 15, backgroundColor: 'white', flexDirection: "row" }}>
+
+
+        }} onLongPress={() => { showActionSheet(it, setIt) }}>
+            {!it.isDel && <View><View style={{ padding: 15, backgroundColor: it.top ? '#f2f2f2' : 'white', flexDirection: "row" }}>
                 <BadgeView count={it.unReadCount}>
-                    {!it.isGroup&&<Surname name={it.oaUserName} avatarUrl={it.oaUserAvatar} type='first' width={45} height={45} fontSize={18} backgroundColor={'#007BF6'}></Surname>}
-                    {it.isGroup&&<Surname name={'群'} avatarUrl={it.group?it.group.avatar:null} type='first' width={45} height={45} fontSize={18} backgroundColor={'#17CA6B'}></Surname>}
+                    {!it.isGroup && <Surname name={it.oaUserName} avatarUrl={it.oaUserAvatar} type='first' width={45} height={45} fontSize={18} backgroundColor={'#007BF6'}></Surname>}
+                    {it.isGroup && <Surname name={'群'} avatarUrl={it.group ? it.group.avatar : null} type='first' width={45} height={45} fontSize={18} backgroundColor={'#17CA6B'}></Surname>}
                 </BadgeView>
 
 
                 <View style={{ marginLeft: 10, justifyContent: 'center', flex: 1 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    {it.isGroup&&<Text style={{ fontSize: 16,maxWidth:200}} numberOfLines={1} >{it.group.groupName}</Text>}
-                    {!it.isGroup&&<Text style={{ fontSize: 16 }}>{it.oaUserName}</Text>}
-                        { it.latestMessageSendDate&& <Text style={{ color: '#CDCDCD' }}>{format(it.latestMessageSendDate,'MM/dd HH:mm')}</Text>}
+                        {it.isGroup && <Text style={{ fontSize: 16, maxWidth: 200,color:'#101010'}} numberOfLines={1} >{it.group.groupName}</Text>}
+                        {!it.isGroup && <Text style={{ fontSize: 16, color:'#101010' }}>{it.oaUserName}</Text>}
+                        {it.latestMessageSendDate && <Text style={{ color: '#CDCDCD' }}>{format(it.latestMessageSendDate, 'MM/dd HH:mm')}</Text>}
                     </View>
 
-                    <Text numberOfLines={1} style={{ fontSize: 14, marginTop: 6, color: '#9B9B9B' }}>{it.latestMessageContent}</Text>
+                    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+                        <Text numberOfLines={1} style={{ fontSize: 14, marginTop: 6, color: '#9B9B9B' }}>{it.latestMessageContent}</Text>
+                       {it.ignored&&<Image source={require('../../../../assets/img/ignore.png')} style={{ width: 15, height: 15 }}></Image>}
+                    </View>
+
                 </View>
+
             </View>
+                <View style={styles.separator}></View>
+            </View>
+            }
         </TouchableOpacity>
         )
     }
@@ -190,6 +400,7 @@ const ChatList = ({ navigation, route }) => {
 
         <Item item={item} index={index} />
     );
+    const [listData, setListData] = useState([]);
     return (
         <View style={{ flex: 1 }}>
             <SearchInput onSubmitEditing={() => { }}
@@ -198,11 +409,20 @@ const ChatList = ({ navigation, route }) => {
 
             {isInit && <ChatListView
                 style={styles.flatListBox}
-                separatorStyle={styles.separator}
+                // separatorStyle={styles.separator}
                 renderItem={renderItem}
                 setParam={setParam}
                 param={param}
                 requsetUrl={Api.chat.list}
+                listdata={listData}
+                onListChange={(data) => {
+                    console.log('--------onchange--------<', data.length, listData.length)
+                    if (data.length != listData.length) {
+                        setListData([...data]);
+                    }
+
+
+                }}
             >
 
             </ChatListView>}

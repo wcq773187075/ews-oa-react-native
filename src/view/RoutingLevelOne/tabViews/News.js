@@ -2,7 +2,7 @@
 import { Text, View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, Dimensions, Image, ScrollView, AppState } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import Api from '../../../request/api/Api';
-import { apiGet, apiPost } from '../../../request/http';
+import { apiGet, apiGetChat, apiPost } from '../../../request/http';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import JPush from 'jpush-react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -61,16 +61,31 @@ export default function News({ navigation, route }) {
     readUnread();
   }
   const readUnread =async()=>{
-    const res=await apiGet(Api.message.unreadCount);
+    let readNum = 0;
+    let chatNum = 0;
+    const res = await apiGet(Api.message.unreadCount);
+    console.log("news的未读消息", res.data.data)
+    if (res.data.success && res.data.data != undefined) {
+        // setNoRead(res.data.data);
 
-      console.log("news未读消息", res.data.data)
-      if (res.data.success&&res.data.data!=undefined) {
-        let num=parseInt(res.data.data)
-        JPush.setBadge({appBadge:num,badge:num});
-        dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: num });
-      }
+        readNum = parseInt(res.data.data)
+        JPush.setBadge({ appBadge: readNum, badge: readNum });
+        //   setStatus({readNum:readNum});
+        
+    }
+    const chatRes = await apiGetChat(Api.chat.unread);
+    console.log("news的聊天消息", chatRes.data.data)
+    if (chatRes.data.success && chatRes.data.data != undefined) {
+        // setNoRead(res.data.data);
+
+        chatNum = parseInt(chatRes.data.data)
+       
+        //   setStatus({readNum:readNum});
+        
+    }
+    JPush.setBadge({ appBadge: readNum+chatNum, badge: readNum+chatNum });
+    dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: {readNum:readNum,chatNum:chatNum} });
   }
-
 
   return (
     <ScrollView style={{ flex: 1 }}>

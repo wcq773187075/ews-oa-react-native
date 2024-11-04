@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
 	Alert,
 	AlertButton,
@@ -10,9 +10,9 @@ import {
 	TouchableOpacity,
 	View
 } from 'react-native';
-import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 // 路由引入start
 import Home from './src/view/RoutingLevelOne/tabViews/Home';
 import Login from './src/view/RoutingLevelOne/stackViews/Login';
@@ -83,18 +83,18 @@ import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
 import SelectPersonnelCommonSearch from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonSearch';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 // import ClassWorkClass from './src/view/moralEdu/ClassWorkClass';
-import {Image, Text} from 'react-native-animatable';
+import { Image, Text } from 'react-native-animatable';
 // 选择科室部门通用
 import SelectDepartmentCommonSearch from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommonSearch"
 import SelectDepartmentCommon from "./src/view/RoutingLevelOne/stackViews/SelectDepartmentCommon"
 // 路由引入end
 
 import Storage from './src/Storage';
-import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 
-import {Badge} from 'react-native-paper';
+import { Badge } from 'react-native-paper';
 
 // 公司安全-值班信息
 import DutyInformation from './src/view/RoutingLevelOne/stackViews/duty/DutyInformation';
@@ -196,7 +196,7 @@ import notifee, {
 } from '@notifee/react-native';
 import DeviceInfo from 'react-native-device-info';
 import RNFetchBlob from 'rn-fetch-blob';
-import {apiGet, BASE_URL} from './src/request/http';
+import { apiGet, apiGetChat, BASE_URL } from './src/request/http';
 import Api from './src/request/api/Api';
 import Toast from 'react-native-toast-hybrid';
 
@@ -219,7 +219,7 @@ import HourReport from './src/view/hourManage/HourReport';
 import HourMyProjectAdd from './src/view/hourManage/HourMyProjectAdd';
 import HourMyProject from './src/view/hourManage/HourMyProject';
 import HourNoticeList from './src/view/hourManage/HourNoticeList';
-import {Provider, useSelector} from 'react-redux';
+import { Provider, useSelector } from 'react-redux';
 import RequxStore from './src/view/component/ReduxStore';
 import ScanLogin from './src/view/RoutingLevelOne/tabViews/ScanLogin';
 import AiChat from './src/view/RoutingLevelOne/tabViews/AiChat';
@@ -228,6 +228,8 @@ import ChatList from './src/view/RoutingLevelOne/stackViews/chat/ChatList';
 import ChatInfo from './src/view/RoutingLevelOne/stackViews/chat/ChatInfo';
 import ChatInfoDetail from './src/view/RoutingLevelOne/stackViews/chat/ChatInfoDetail';
 import SelectPersonnelCommonMultiple from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonMultiple';
+import GroupUsers from './src/view/RoutingLevelOne/stackViews/chat/GroupUsers';
+import ChatInfoSearch from './src/view/RoutingLevelOne/stackViews/chat/ChatInfoSearch';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -237,7 +239,7 @@ const TopTab = createMaterialTopTabNavigator();
 function App() {
 	// const [isLoading, setIsLoading] = useState(true);
 	// const [isLoggedIn, setIsLoggedIn] = useState(false);
-	const [status, setStatus] = useState({isLoading: true, isLoggedIn: false, readNum: 0});
+	const [status, setStatus] = useState({ isLoading: true, isLoggedIn: false, readNum: 0,chatNum:0 });
 
 	//未读条数
 	//判断通知权限
@@ -258,19 +260,23 @@ function App() {
 	const noreadSize = async (isLoggedIn: any, isLoading: any) => {
 		// setNoRead(3);
 		let readNum: any = 0;
+		let chatNum: any = 0;
 		if (isLoggedIn) {
 			const res = await apiGet(Api.message.unreadCount);
+			const chatRes = await apiGetChat(Api.chat.unread);
 
-			console.log("首页的未读消息-app", res.data.data)
+			console.log("首页的未读消息-app", res.data.data,chatRes.data.data)
 			if (res.data.success && res.data.data != undefined) {
 				// setNoRead(res.data.data);
-
 				readNum = parseInt(res.data.data)
-				JPush.setBadge({appBadge: readNum, badge: readNum});
-
 			}
+			if (chatRes.data.success && chatRes.data.data != undefined) {
+				// setNoRead(res.data.data);
+				chatNum =parseInt(chatRes.data.data)
+			}
+			JPush.setBadge({ appBadge: readNum+chatNum, badge:  readNum+chatNum });
 		}
-		setStatus({...status, isLoading: isLoading, isLoggedIn: isLoggedIn, readNum: readNum});
+		setStatus({ ...status, isLoading: isLoading, isLoggedIn: isLoggedIn, readNum: readNum,chatNum:chatNum});
 
 	}
 
@@ -344,21 +350,21 @@ function App() {
 				}}
 			>
 
- {/* <Tab.Screen
+				<Tab.Screen
 					name="ChatList"
 					component={ChatList}
-					options={{
+					options={(navigation)=>({
 						title: '聊天',
-						tabBarIcon: ({focused}) => (
-							<View style={messageCount > 0 ? {flex: 1} : {}}>
+						tabBarIcon: ({ focused }) => (
+							<View style={messageCount.chatNum > 0 ? { flex: 1 } : {}}>
 								<View
-									style={messageCount > 0 ? {
+									style={messageCount.chatNum> 0 ? {
 										justifyContent: 'center',
 										alignItems: 'center',
 										position: 'absolute',
 									} : {}}>
 									<Text
-										style={messageCount > 0 ? {
+										style={messageCount.chatNum > 0 ? {
 											fontFamily: 'iconfont',
 											fontSize: 23,
 											color: focused ? '#007EFF' : '#ccc',
@@ -373,36 +379,46 @@ function App() {
 										{'\ue67b'}
 									</Text>
 								</View>
-								{messageCount > 0 && <Badge
-                  size={17}
-                  style={{
+								{messageCount.chatNum > 0 && <Badge
+									size={17}
+									style={{
 										zIndex: 4,
 										backgroundColor: 'red',
 										top: 3,
 										right: -8,
 									}}>
-									{messageCount < 100 ? messageCount : '...'}
-                </Badge>}
+									{messageCount.chatNum < 100 ? messageCount.chatNum : '...'}
+								</Badge>}
 							</View>
 						),
-					}}
-				/>  */}
+						headerRight: () => (
+							<TouchableOpacity
+								onPress={() => {
+									// navigation.navigate("SelectPersonnelCommonMultiple", { from: 'ChatInfoDetail', title: "发起群聊", selects: selects, other: route.params })
+									//<Text style={{ color: '#4C4C4C', fontFamily: "iconfont", fontSize: 29,paddingRight:15 }}>{'\ue665'}</Text>
+								}}
+							>
+								
+							</TouchableOpacity>
+						),
+					})}
+				/>
 
 				<Tab.Screen
 					name="News"
 					component={News}
-					options={({navigation}) => ({
+					options={({ navigation }) => ({
 						title: '消息',
-						tabBarIcon: ({focused}) => (
-							<View style={messageCount > 0 ? {flex: 1} : {}}>
+						tabBarIcon: ({ focused }) => (
+							<View style={messageCount.readNum> 0 ? { flex: 1 } : {}}>
 								<View
-									style={messageCount > 0 ? {
+									style={messageCount.readNum > 0 ? {
 										justifyContent: 'center',
 										alignItems: 'center',
 										position: 'absolute',
 									} : {}}>
 									<Text
-										style={messageCount > 0 ? {
+										style={messageCount.readNum > 0 ? {
 											fontFamily: 'iconfont',
 											fontSize: 23,
 											color: focused ? '#007EFF' : '#ccc',
@@ -417,16 +433,16 @@ function App() {
 										{'\ue6b4'}
 									</Text>
 								</View>
-								{messageCount > 0 && <Badge
-                  size={17}
-                  style={{
+								{messageCount.readNum > 0 && <Badge
+									size={17}
+									style={{
 										zIndex: 4,
 										backgroundColor: 'red',
 										top: 3,
 										right: -8,
 									}}>
-									{messageCount < 100 ? messageCount : '...'}
-                </Badge>}
+									{messageCount.readNum < 100 ? messageCount.readNum : '...'}
+								</Badge>}
 							</View>
 						),
 						headerRight: () => (
@@ -434,15 +450,15 @@ function App() {
 								onPress={() => {
 
 									Alert.alert("提示", "确认全部已读?", [
-										{text: '取消', onPress: () => console.log('取消')},
+										{ text: '取消', onPress: () => console.log('取消') },
 										{
 											text: '确认', onPress: () => {
 												apiGet(Api.message.readAll).then(res => {
 													if (res.data.success) {
 														// setNoRead(0);
-														setStatus({...status, readNum: 0})
+														setStatus({ ...status, readNum: 0 })
 
-														JPush.setBadge({appBadge: 0, badge: 0});
+														JPush.setBadge({ appBadge: 0, badge: 0 });
 
 														Toast.info('操作成功');
 														// Alert.alert('提示','操作成功');
@@ -484,7 +500,7 @@ function App() {
 					options={{
 						title: '工作',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -501,7 +517,7 @@ function App() {
 					component={AddressBook}
 					options={{
 						title: '通讯录',
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -517,9 +533,9 @@ function App() {
 					name="My"
 					component={My}
 					options={
-						({navigation}) => ({
+						({ navigation }) => ({
 							title: "我的",
-							tabBarIcon: ({focused}) => (
+							tabBarIcon: ({ focused }) => (
 								<Text
 									style={{
 										fontFamily: 'iconfont',
@@ -559,14 +575,14 @@ function App() {
 	// 工作汇报tabs页面
 	function ReportWorkTabs() {
 		return (
-			<Tab.Navigator screenOptions={{tabBarLabelStyle: styles.tabFont}}>
+			<Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
 				<Tab.Screen
 					name="ReportTag"
 					component={ReportTag}
 					options={{
 						title: '写汇报',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -584,7 +600,7 @@ function App() {
 					options={{
 						title: '看汇报',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -602,7 +618,7 @@ function App() {
 					options={{
 						title: '统计',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -656,14 +672,14 @@ function App() {
 	// 考勤打卡tabs页面
 	function AattendanceClockInTabs() {
 		return (
-			<Tab.Navigator screenOptions={{tabBarLabelStyle: styles.tabFont}}>
+			<Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
 				<Tab.Screen
 					name="ClockIn"
 					component={ClockIn}
 					options={{
 						title: '打卡',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -682,7 +698,7 @@ function App() {
 					options={{
 						title: '申请',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -700,7 +716,7 @@ function App() {
 					options={{
 						title: '统计',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -719,14 +735,14 @@ function App() {
 	// 考勤管理tabs页面
 	function AttendanceManagementTabs() {
 		return (
-			<Tab.Navigator screenOptions={{tabBarLabelStyle: styles.tabFont}}>
+			<Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
 				<Tab.Screen
 					name="AttendanceManagementInitiated"
 					component={AttendanceManagementInitiated}
 					options={{
 						title: '我发起的',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -744,7 +760,7 @@ function App() {
 					options={{
 						title: '我审批的',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -763,14 +779,14 @@ function App() {
 	// 费用申请tabs页面
 	function FeeApplicationTabs() {
 		return (
-			<Tab.Navigator screenOptions={{tabBarLabelStyle: styles.tabFont}}>
+			<Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
 				<Tab.Screen
 					name="FeeApplicationInitiated"
 					component={FeeApplicationInitiated}
 					options={{
 						title: '我发起的',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -788,7 +804,7 @@ function App() {
 					options={{
 						title: '我审批的',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -807,14 +823,14 @@ function App() {
 	// 企业活动
 	function TechActivityTabs() {
 		return (
-			<Tab.Navigator screenOptions={{tabBarLabelStyle: styles.tabFont}}>
+			<Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
 				<Tab.Screen
 					name="InviteTechActivityTab"
 					component={InviteTechActivityTab}
 					options={{
 						title: '邀请我的',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -832,7 +848,7 @@ function App() {
 					options={{
 						title: '我参加的',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -850,7 +866,7 @@ function App() {
 					options={{
 						title: '我发起的',
 						headerShown: false,
-						tabBarIcon: ({focused}) => (
+						tabBarIcon: ({ focused }) => (
 							<Text
 								style={{
 									fontFamily: 'iconfont',
@@ -904,7 +920,7 @@ function App() {
 					}).fetch(
 						'GET',
 						`https://${BASE_URL}/app/${versionInfo.data.data.apkName}`, //apk下载地址
-					).progress({interval: 250}, (received, total) => {
+					).progress({ interval: 250 }, (received, total) => {
 						// setpercent(received / total)// 下载进度
 					}).then(res => {
 						// setpercent(100)
@@ -930,10 +946,10 @@ function App() {
 		return (
 			<View style={{}}>
 
-				<ImageBackground style={{width: Dimensions.get("window").width, height: Dimensions.get("window").height}}
-				                 source={{uri: 'https://' + BASE_URL + '/back.png'}}>
-					<View style={{justifyContent: "center", alignItems: 'center', marginTop: 140}}>
-						<Text style={{fontSize: 20, color: "#086fb6"}}>加载中,请稍后。。。</Text>
+				<ImageBackground style={{ width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
+					source={{ uri: 'https://' + BASE_URL + '/back.png' }}>
+					<View style={{ justifyContent: "center", alignItems: 'center', marginTop: 140 }}>
+						<Text style={{ fontSize: 20, color: "#086fb6" }}>加载中,请稍后。。。</Text>
 					</View>
 
 				</ImageBackground>
@@ -977,182 +993,182 @@ function App() {
 						<Stack.Screen
 							name="RoutingLevelOneTabs"
 							component={RoutingLevelOneTabs}
-							options={{title: '', headerShown: false}}
+							options={{ title: '', headerShown: false }}
 						/>
 						{/* 工作汇报tab页 */}
 						<Stack.Screen
 							name="ReportWorkTabs"
 							component={ReportWorkTabs}
-							options={{title: '工作汇报'}}
+							options={{ title: '工作汇报' }}
 						/>
 						<Stack.Screen
 							name="ReportDetail"
 							component={ReportDetail}
-							options={{title: '工作汇报'}}
+							options={{ title: '工作汇报' }}
 						/>
 						{/* 工作汇报消息 */}
 						<Stack.Screen
 							name="ReportNoticeList"
 							component={ReportNoticeList}
-							options={{title: '工作汇报消息'}}
+							options={{ title: '工作汇报消息' }}
 						/>
 						<Stack.Screen
 							name="ReportWrite"
 							component={ReportWrite}
-							options={{title: '工作汇报'}}
+							options={{ title: '工作汇报' }}
 						/>
 						<Stack.Screen
 							name="ReportStaticSteam"
 							component={ReportStaticSteam}
-							options={{title: '团队统计'}}
+							options={{ title: '团队统计' }}
 						/>
 						<Stack.Screen
 							name="ReportPeronStatic"
 							component={ReportPeronStatic}
-							options={{title: '个人统计'}}
+							options={{ title: '个人统计' }}
 						/>
 						<Stack.Screen
 							name="AddressBookSearch"
 							component={AddressBookSearch}
-							options={{title: '通讯录'}}
+							options={{ title: '通讯录' }}
 						/>
 						{/* 公司新闻 */}
-						<Stack.Screen name="CampusNews" component={CampusNews} options={{title: '新闻动态'}}/>
-						<Stack.Screen name="CampusNewsInfo" component={CampusNewsInfo} options={{title: '新闻详情'}}/>
+						<Stack.Screen name="CampusNews" component={CampusNews} options={{ title: '新闻动态' }} />
+						<Stack.Screen name="CampusNewsInfo" component={CampusNewsInfo} options={{ title: '新闻详情' }} />
 						{/* 通知公告 */}
-						<Stack.Screen name="NoticeList" component={NoticeList} options={{title: '通知公告'}}/>
-						<Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{title: '通知公告详情'}}/>
-						<Stack.Screen name='AuditNoticeList' component={AuditNoticeList} options={{title: '审批消息'}}/>
-						<Stack.Screen name='AttendNoticeList' component={AttendNoticeList} options={{title: '考勤消息'}}/>
-						<Stack.Screen name='ClockInRule' component={ClockInRule} options={{title: '考勤规则'}}/>
+						<Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
+						<Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告详情' }} />
+						<Stack.Screen name='AuditNoticeList' component={AuditNoticeList} options={{ title: '审批消息' }} />
+						<Stack.Screen name='AttendNoticeList' component={AttendNoticeList} options={{ title: '考勤消息' }} />
+						<Stack.Screen name='ClockInRule' component={ClockInRule} options={{ title: '考勤规则' }} />
 
 
 						{/* 发起申请 */}
-						<Stack.Screen name="AllApplyFor" component={AllApplyFor} options={({navigation}) => ({
-								title: '发起申请',
-								headerRight: () => (
-									<TouchableOpacity
-										onPress={() => navigation.navigate('InitiatedFlowAll')} hitSlop={{left: 10, right: 5}}
-									>
-										<Text style={{
-											fontFamily: 'iconfont',
-											fontSize: 24,
-											color: '#007EFF',
-											paddingRight: 10
-										}}>&#xe775;</Text>
-									</TouchableOpacity>
-								),
-							})}/>
+						<Stack.Screen name="AllApplyFor" component={AllApplyFor} options={({ navigation }) => ({
+							title: '发起申请',
+							headerRight: () => (
+								<TouchableOpacity
+									onPress={() => navigation.navigate('InitiatedFlowAll')} hitSlop={{ left: 10, right: 5 }}
+								>
+									<Text style={{
+										fontFamily: 'iconfont',
+										fontSize: 24,
+										color: '#007EFF',
+										paddingRight: 10
+									}}>&#xe775;</Text>
+								</TouchableOpacity>
+							),
+						})} />
 						{/* 通讯录 */}
 						<Stack.Screen
 							name="ContactInfo"
 							component={ContactInfo}
-							options={{title: '通讯录'}}
+							options={{ title: '通讯录' }}
 						/>
 						<Stack.Screen
 							name="ContactEdit"
 							component={ContactEdit}
-							options={{title: '编辑资料'}}
+							options={{ title: '编辑资料' }}
 						/>
 						{/* 我的 */}
 						<Stack.Screen
 							name="MyEdit"
 							component={MyEdit}
-							options={{title: '编辑资料'}}
+							options={{ title: '编辑资料' }}
 						/>
 						<Stack.Screen
 							name="MySetting"
 							component={MySetting}
-							options={{title: '设置'}}
+							options={{ title: '设置' }}
 						/>
 						<Stack.Screen
 							name="AllCompanyInvoices"
 							component={AllCompanyInvoices}
-							options={{title: '公司发票'}}
+							options={{ title: '公司发票' }}
 						/>
 						<Stack.Screen
 							name="CurrentCompanyInvoices"
 							component={CurrentCompanyInvoices}
-							options={{title: '发票抬头'}}
+							options={{ title: '发票抬头' }}
 						/>
 						<Stack.Screen
 							name="MyChangePassword"
 							component={MyChangePassword}
-							options={{title: '修改密码'}}
+							options={{ title: '修改密码' }}
 						/>
 						<Stack.Screen
 							name="MyCommonEquipment"
 							component={MyCommonEquipment}
-							options={{title: '常用设备'}}
+							options={{ title: '常用设备' }}
 						/>
 						{/* 一级路由同级页面 */}
 						<Stack.Screen
 							name="Login"
 							component={Login}
-							options={{title: '登录', headerShown: false}}
+							options={{ title: '登录', headerShown: false }}
 						/>
 						<Stack.Screen
 							name="AppPrivacy"
 							component={AppPrivacy}
-							options={{title: '《App隐私保护指引》'}}
+							options={{ title: '《App隐私保护指引》' }}
 						/>
 						<Stack.Screen
 							name="Register"
 							component={Register}
-							options={{title: '用户注册'}}
+							options={{ title: '用户注册' }}
 						/>
 						<Stack.Screen
 							name="Staging"
 							component={Staging}
-							options={{title: '工作台'}}
+							options={{ title: '工作台' }}
 						/>
 						<Stack.Screen
 							name="ToDoList"
 							component={ToDoList}
-							options={{title: '待办事项'}}
+							options={{ title: '待办事项' }}
 						/>
 
 						<Stack.Screen
 							name="ToDoDetail"
 							component={ToDoDetail}
-							options={{title: '待办事项详情'}}
+							options={{ title: '待办事项详情' }}
 						/>
 						<Stack.Screen
 							name="ApplyInfo"
 							component={ApplyInfo}
-							options={{title: '待办事项详情'}}
+							options={{ title: '待办事项详情' }}
 						/>
 						<Stack.Screen
 							name="NewsDetail"
 							component={NewsDetail}
-							options={{title: '消息详情'}}
+							options={{ title: '消息详情' }}
 						/>
 						<Stack.Screen
 							name="ApprovalDetail"
 							component={ApprovalDetail}
-							options={{title: '审批事项详情'}}
+							options={{ title: '审批事项详情' }}
 						/>
 						{/* 考勤打卡相关 */}
 						<Stack.Screen
 							name="StatisticsTeam"
 							component={StatisticsTeam}
-							options={{title: '团队考勤'}}
+							options={{ title: '团队考勤' }}
 						/>
 						<Stack.Screen
 							name="StatisticsSubordinate"
 							component={StatisticsSubordinate}
-							options={{title: '统计'}}
+							options={{ title: '统计' }}
 						/>
 						<Stack.Screen
 							name="AattendanceClockInTabs"
 							component={AattendanceClockInTabs}
-							options={{title: '考勤打卡'}}
+							options={{ title: '考勤打卡' }}
 						/>
 						<Stack.Screen
 							name="AssetPurchaseTabs"
 							component={AssetPurchaseTabs}
 							// options={{ title: '资产采购' }}
-							options={({navigation}) => ({
+							options={({ navigation }) => ({
 								title: "资产采购",
 								headerRight: () => (
 									<TouchableOpacity
@@ -1173,7 +1189,7 @@ function App() {
 							name="AssetsDisposalTabs"
 							component={AssetsDisposalTabs}
 							// options={{ title: '资产处置' }}
-							options={({navigation}) => ({
+							options={({ navigation }) => ({
 								title: "资产处置",
 								headerRight: () => (
 									<TouchableOpacity
@@ -1194,7 +1210,7 @@ function App() {
 							name="GoodSrecieveTabs"
 							component={GoodSrecieveTabs}
 							// options={{ title: '物品领用' }}
-							options={({navigation}) => ({
+							options={({ navigation }) => ({
 								title: "物品领用",
 								headerRight: () => (
 									<TouchableOpacity
@@ -1215,7 +1231,7 @@ function App() {
 							name="AssetRepairTabs"
 							component={AssetRepairTabs}
 							// options={{ title: '资产报修' }}
-							options={({navigation}) => ({
+							options={({ navigation }) => ({
 								title: "资产报修",
 								headerRight: () => (
 									<TouchableOpacity
@@ -1235,15 +1251,15 @@ function App() {
 						<Stack.Screen
 							name="ApplyAdd"
 							component={ApplyAdd}
-							options={({navigation, route}) => ({
+							options={({ navigation, route }) => ({
 								title: '',
 								headerRight: () => (
 									<TouchableOpacity
 										onPress={() => {
 											let title = route.params.title;
 											// if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请', '请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
-												if (route.params&&route.params.category) {
-												navigation.navigate('InitiatedFlowAll',{category:route.params.category})
+											if (route.params && route.params.category) {
+												navigation.navigate('InitiatedFlowAll', { category: route.params.category })
 											} else if (title === '采购申请') {
 												navigation.navigate('AssetPurchaseTabs')
 											} else if (title === '资产处置') {
@@ -1257,8 +1273,8 @@ function App() {
 											}
 											// navigation.goBack()
 										}}
-										style={{marginRight: 15}}>
-										<Text style={{fontFamily: "iconfont", color: "#007EFF", fontSize: 25}}>&#xe796;</Text>
+										style={{ marginRight: 15 }}>
+										<Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 25 }}>&#xe796;</Text>
 									</TouchableOpacity>
 								),
 							})}
@@ -1267,28 +1283,28 @@ function App() {
 						<Stack.Screen
 							name="ClockDetails"
 							component={ClockDetails}
-							options={{title: '明细详情'}}
+							options={{ title: '明细详情' }}
 						/>
 						<Stack.Screen
 							name="ClockDetailsTeam"
 							component={ClockDetailsTeam}
-							options={{title: '明细详情'}}
+							options={{ title: '明细详情' }}
 						/>
 						<Stack.Screen
 							name="ClockDetailsSubordinate"
 							component={ClockDetailsSubordinate}
-							options={{title: '明细详情'}}
+							options={{ title: '明细详情' }}
 						/>
 
 						{/* 考勤管理 */}
 						<Stack.Screen
 							name="AttendanceManagementTabs"
 							component={AttendanceManagementTabs}
-							options={({navigation}) => ({
+							options={({ navigation }) => ({
 								title: '考勤管理',
 								headerRight: () => (
 									<TouchableOpacity
-										onPress={() => navigation.navigate('AattendanceClockInTabs', {screen: 'ApplyFor'})}
+										onPress={() => navigation.navigate('AattendanceClockInTabs', { screen: 'ApplyFor' })}
 									>
 										<Text style={styles.rightFont}>申请</Text>
 									</TouchableOpacity>
@@ -1299,18 +1315,18 @@ function App() {
 						<Stack.Screen
 							name="InitiatedFlowAll"
 							component={InitiatedFlowAll}
-							options={{title: '我发起的'}}
+							options={{ title: '我发起的' }}
 						/>
 						<Stack.Screen
 							name="TechActivityTabs"
 							component={TechActivityTabs}
-							options={{title: '企业活动'}}
+							options={{ title: '企业活动' }}
 						/>
 						{/* 党委相关 */}
 						<Stack.Screen
 							name="ReleaseActivity"
 							component={ReleaseActivity}
-							options={{title: '发布活动'}}
+							options={{ title: '发布活动' }}
 						/>
 						{/* <Stack.Screen
             name="SelectPersonnel"
@@ -1320,174 +1336,174 @@ function App() {
 						<Stack.Screen
 							name="SelectLocation"
 							component={SelectLocation}
-							options={{title: '选择地点'}}
+							options={{ title: '选择地点' }}
 						/>
 						{/* 选择人员通用 */}
 						<Stack.Screen
 							name="SelectPersonnelCommon"
 							component={SelectPersonnelCommon}
-							options={{title: '选择人员'}}></Stack.Screen>
+							options={{ title: '选择人员' }}></Stack.Screen>
 
 						{/* 选择人员通用 */}
 						<Stack.Screen
 							name="SelectPersonnelCommonMultiple"
 							component={SelectPersonnelCommonMultiple}
-							options={{title: ''}}></Stack.Screen>
+							options={{ title: '' }}></Stack.Screen>
 						{/* 选择人员通用搜索 */}
 						<Stack.Screen
 							name="SelectPersonnelCommonSearch"
 							component={SelectPersonnelCommonSearch}
-							options={{title: '选择人员'}}></Stack.Screen>
+							options={{ title: '选择人员' }}></Stack.Screen>
 						{/* 选择部门通用 */}
 						<Stack.Screen
 							name="SelectDepartmentCommon"
 							component={SelectDepartmentCommon}
-							options={{title: '选择部门'}}></Stack.Screen>
+							options={{ title: '选择部门' }}></Stack.Screen>
 						{/* 选择部门通用搜索 */}
 						<Stack.Screen
 							name="SelectDepartmentCommonSearch"
 							component={SelectDepartmentCommonSearch}
-							options={{title: '选择部门'}}></Stack.Screen>
+							options={{ title: '选择部门' }}></Stack.Screen>
 						{/* 关联申请 */}
 						<Stack.Screen
 							name="RelationApplyFor"
 							component={RelationApplyFor}
-							options={{title: '关联申请'}}></Stack.Screen>
+							options={{ title: '关联申请' }}></Stack.Screen>
 
 						<Stack.Screen
 							name="ScanScreen"
 							component={ScanScreen}
-							options={{title: '扫码'}}></Stack.Screen>
+							options={{ title: '扫码' }}></Stack.Screen>
 						<Stack.Screen
 							name="DocumentSearch"
 							component={DocumentSearch}
-							options={{title: '文档搜索'}}></Stack.Screen>
+							options={{ title: '文档搜索' }}></Stack.Screen>
 
 
 						{/* 公司安全 */}
 						<Stack.Screen
 							name="DutyInformation"
 							component={DutyInformation}
-							options={{title: '值班信息'}}></Stack.Screen>
+							options={{ title: '值班信息' }}></Stack.Screen>
 						<Stack.Screen
 							name="DutyClockIn"
 							component={DutyClockIn}
-							options={{title: '值班打卡'}}></Stack.Screen>
+							options={{ title: '值班打卡' }}></Stack.Screen>
 						<Stack.Screen
 							name="DutyRecords"
 							component={DutyRecords}
-							options={{title: '值班记录'}}></Stack.Screen>
+							options={{ title: '值班记录' }}></Stack.Screen>
 						<Stack.Screen
 							name="DutyStatistics"
 							component={DutyStatistics}
-							options={{title: '明细详情'}}></Stack.Screen>
+							options={{ title: '明细详情' }}></Stack.Screen>
 						<Stack.Screen
 							name="SafetyTrainingList"
 							component={SafetyTrainingList}
-							options={{title: '安全培训'}}></Stack.Screen>
+							options={{ title: '安全培训' }}></Stack.Screen>
 						<Stack.Screen
 							name="SafetyTrainingDetail"
 							component={SafetyTrainingDetail}
-							options={{title: '安全培训详情'}}></Stack.Screen>
+							options={{ title: '安全培训详情' }}></Stack.Screen>
 						<Stack.Screen
 							name="JobResponsibilityList"
 							component={JobResponsibilityList}
-							options={{title: '岗位职责'}}></Stack.Screen>
+							options={{ title: '岗位职责' }}></Stack.Screen>
 						<Stack.Screen
 							name="JobResponsibilityDetail"
 							component={JobResponsibilityDetail}
-							options={{title: '岗位职责'}}></Stack.Screen>
+							options={{ title: '岗位职责' }}></Stack.Screen>
 						<Stack.Screen
 							name="JobResponsibilitySign"
 							component={JobResponsibilitySign}
-							options={{title: '签字'}}></Stack.Screen>
+							options={{ title: '签字' }}></Stack.Screen>
 
 						{/* 公司活动 */}
 						<Stack.Screen
 							name="TechActivityDetail"
 							component={TechActivityDetail}
-							options={{title: "企业活动"}}
+							options={{ title: "企业活动" }}
 						/>
 						<Stack.Screen
 							name="TechActivityPeople"
 							component={TechActivityPeople}
-							options={{title: '签到人员'}}
+							options={{ title: '签到人员' }}
 						/>
 						<Stack.Screen
 							name="SchoolActivityDetail"
 							component={SchoolActivityDetail}
-							options={{title: ""}}
+							options={{ title: "" }}
 						/>
 						<Stack.Screen
 							name="SchoolActivitySignInPeople"
 							component={SchoolActivitySignInPeople}
-							options={{title: '签到人员'}}
+							options={{ title: '签到人员' }}
 						/>
 						<Stack.Screen
 							name="SchoolActivityLeavePeople"
 							component={SchoolActivityLeavePeople}
-							options={{title: '请假人员'}}
+							options={{ title: '请假人员' }}
 						/>
 						{/* 总务-------------- */}
 						<Stack.Screen
 							name="AssetInformation"
 							component={AssetInformation}
-							options={{title: '资产信息'}}
+							options={{ title: '资产信息' }}
 						/>
 						<Stack.Screen
 							name="AssetShowInfo"
 							component={AssetShowInfo}
-							options={{title: '资产信息'}}
+							options={{ title: '资产信息' }}
 						/>
 						<Stack.Screen
 							name="AssetEdit"
 							component={AssetEdit}
-							options={{title: '资产修改'}}
+							options={{ title: '资产修改' }}
 						/>
 						<Stack.Screen
 							name="AssetTakeStockAdd"
 							component={AssetTakeStockAdd}
-							options={{title: '资产盘点'}}
+							options={{ title: '资产盘点' }}
 						/>
 						<Stack.Screen
 							name="AssetInStore"
 							component={AssetInStore}
-							options={{title: '资产入库'}}
+							options={{ title: '资产入库' }}
 						/>
 						<Stack.Screen
 							name="AssetPurchase"
 							component={AssetPurchase}
-							options={{title: '资产采购'}}
+							options={{ title: '资产采购' }}
 						/>
 						<Stack.Screen
 							name="AssetsDisposal"
 							component={AssetsDisposal}
-							options={{title: '资产处置'}}
+							options={{ title: '资产处置' }}
 						/>
 						<Stack.Screen
 							name="GoodsAdd"
 							component={GoodsAdd}
-							options={{title: '物品新增'}}
+							options={{ title: '物品新增' }}
 						/>
 						<Stack.Screen
 							name="GoodsInStore"
 							component={GoodsInStore}
-							options={{title: '物品入库'}}
+							options={{ title: '物品入库' }}
 						/>
 						<Stack.Screen
 							name="GoodsInfo"
 							component={GoodsInfo}
-							options={{title: '物品信息'}}
+							options={{ title: '物品信息' }}
 						/>
 						<Stack.Screen
 							name="GoodsManage"
 							component={GoodsManage}
-							options={({navigation}) => ({
+							options={({ navigation }) => ({
 								title: '物品管理',
 								headerRight: () => (
 									<TouchableOpacity
 										onPress={() => {
-											navigation.navigate('GoodsAdd', {isEdit: false});
+											navigation.navigate('GoodsAdd', { isEdit: false });
 										}}
 									>
 										<Text style={styles.rightFont}>新增</Text>
@@ -1498,27 +1514,27 @@ function App() {
 						<Stack.Screen
 							name="GoodSrecieve"
 							component={GoodSrecieve}
-							options={{title: '物品领用'}}
+							options={{ title: '物品领用' }}
 						/>
 						<Stack.Screen
 							name="StoreManageAdd"
 							component={StoreManageAdd}
-							options={{title: '新增仓库'}}
+							options={{ title: '新增仓库' }}
 						/>
 						<Stack.Screen
 							name="StoreManageInfo"
 							component={StoreManageInfo}
-							options={{title: '仓库详情'}}
+							options={{ title: '仓库详情' }}
 						/>
 						<Stack.Screen
 							name="StoreManage"
 							component={StoreManage}
-							options={({navigation}) => ({
+							options={({ navigation }) => ({
 								title: '仓库管理',
 								headerRight: () => (
 									<TouchableOpacity
 										onPress={() => {
-											navigation.navigate('StoreManageAdd', {isEdit: false});
+											navigation.navigate('StoreManageAdd', { isEdit: false });
 										}}
 									>
 										<Text style={styles.rightFont}>新增</Text>
@@ -1529,19 +1545,19 @@ function App() {
 						<Stack.Screen
 							name="AssetRepair"
 							component={AssetRepair}
-							options={{title: '资产报修'}}
+							options={{ title: '资产报修' }}
 						/>
 						{/* 财务模块start */}
 						<Stack.Screen
 							name="FeeApplication"
 							component={FeeApplication}
-							options={{title: '费用申请'}}
+							options={{ title: '费用申请' }}
 						/>
 						{/* 费用申请列表页 */}
 						<Stack.Screen
 							name="FeeApplicationTabs"
 							component={FeeApplicationTabs}
-							options={({navigation}) => ({
+							options={({ navigation }) => ({
 								title: '费用申请',
 							})}
 						/>
@@ -1549,7 +1565,7 @@ function App() {
 						<Stack.Screen
 							name="ApplyAddFinance"
 							component={ApplyAddFinance}
-							options={({navigation, route}) => ({
+							options={({ navigation, route }) => ({
 								title: '费用申请',
 							})}
 
@@ -1558,67 +1574,67 @@ function App() {
 						<Stack.Screen
 							name="ApplyInfoFinance"
 							component={ApplyInfoFinance}
-							options={{title: '财务审批详情'}}
+							options={{ title: '财务审批详情' }}
 						/>
 						<Stack.Screen
 							name="ConsumptionDetails"
 							component={ConsumptionDetails}
-							options={{title: '费用明细'}}
+							options={{ title: '费用明细' }}
 						/>
 						<Stack.Screen
 							name="CostType"
 							component={CostType}
-							options={{title: '费用类型'}}
+							options={{ title: '费用类型' }}
 						/>
 						<Stack.Screen
 							name="SelectCity"
 							component={SelectCity}
-							options={{title: '选择城市'}}
+							options={{ title: '选择城市' }}
 						/>
 						<Stack.Screen
 							name="SearchCity"
 							component={SearchCity}
-							options={{title: '搜索城市'}}
+							options={{ title: '搜索城市' }}
 						/>
 						<Stack.Screen
 							name="ToDoListComponentPage"
 							component={ToDoListComponentPage}
-							options={{title: '关联审批单'}}
+							options={{ title: '关联审批单' }}
 						/>
 						<Stack.Screen
 							name="PaymentInformatiCononentPage"
 							component={PaymentInformatiCononentPage}
-							options={{title: '收款信息'}}
+							options={{ title: '收款信息' }}
 						/>
 						<Stack.Screen
 							name="ReceiveInformatiCononentPage"
 							component={ReceiveInformatiCononentPage}
-							options={{title: '付款信息'}}
+							options={{ title: '付款信息' }}
 						/>
 						<Stack.Screen
 							name="PersonalCostNoticeList"
 							component={PersonalCostNoticeList}
-							options={{title: '随手记'}}
+							options={{ title: '随手记' }}
 						/>
 						<Stack.Screen
 							name="MyLoan"
 							component={MyLoan}
-							options={{title: '我的借款'}}
+							options={{ title: '我的借款' }}
 						/>
 						<Stack.Screen
 							name="MyLoanDetail"
 							component={MyLoanDetail}
-							options={{title: '借款统计'}}
+							options={{ title: '借款统计' }}
 						/>
 						{/* 财务模块end */}
 						{/* 工时模块start*/}
 						<Stack.Screen
 							name="HourMyInit"
 							component={HourMyInitial}
-							options={({navigation}) => ({
+							options={({ navigation }) => ({
 								title: '我发起的',
 								headerRight: () => (
-									<TouchableOpacity hitSlop={{left: 10, right: 5}} onPress={() => navigation.navigate('HourReport')}>
+									<TouchableOpacity hitSlop={{ left: 10, right: 5 }} onPress={() => navigation.navigate('HourReport')}>
 										<Text style={{
 											fontFamily: 'iconfont',
 											fontSize: 24,
@@ -1633,74 +1649,74 @@ function App() {
 						<Stack.Screen
 							name="ScanLogin"
 							component={ScanLogin}
-							options={{title: '扫码登录'}}
+							options={{ title: '扫码登录' }}
 						/>
 						<Stack.Screen
 							name="AiChat"
 							component={AiChat}
-							options={{title: '卓小智'}}
+							options={{ title: '卓小智' }}
 						/>
 
 						<Stack.Screen
 							name="HourInfo"
 							component={HourInfo}
-							options={{title: '工时详情'}}
+							options={{ title: '工时详情' }}
 						/>
 						<Stack.Screen
 							name="HourMyReceived"
 							component={HourMyReceived}
-							options={{title: '我收到的'}}
+							options={{ title: '我收到的' }}
 						/>
 						<Stack.Screen
 							name="HourReport"
 							component={HourReport}
-							options={{title: '工时汇报'}}
+							options={{ title: '工时汇报' }}
 						/>
 						<Stack.Screen
 							name="SelfReport"
 							component={SelfReport}
-							options={{title: '个人工时报表'}}
+							options={{ title: '个人工时报表' }}
 						/>
 						<Stack.Screen
 							name="WeekReport"
 							component={WeekReport}
-							options={{title: '工时周报'}}
+							options={{ title: '工时周报' }}
 						/>
 						<Stack.Screen
 							name="HourMyProject"
 							component={HourMyProject}
-							options={{title: '参与项目'}}
+							options={{ title: '参与项目' }}
 						/>
 						<Stack.Screen
 							name="HourMyProjectAdd"
 							component={HourMyProjectAdd}
-							options={{title: '添加项目'}}
+							options={{ title: '添加项目' }}
 						/>
 						{/* 部门工时管理 */}
 						<Stack.Screen
 							name="DepartmentalHoursChart"
 							component={DepartmentalHoursChart}
-							options={{title: '部门工时报表'}}
+							options={{ title: '部门工时报表' }}
 						/>
 						<Stack.Screen
 							name="DepartmentaOnePersonlHours"
 							component={DepartmentaOnePersonlHours}
-							options={{title: '某个人员工时'}}
+							options={{ title: '某个人员工时' }}
 						/>
 						<Stack.Screen
 							name="DepartmentaPersonlHours"
 							component={DepartmentaPersonlHours}
-							options={{title: '人员工时'}}
+							options={{ title: '人员工时' }}
 						/>
 						<Stack.Screen
 							name="ProjectHoursChart"
 							component={ProjectHoursChart}
-							options={{title: '项目工时报表'}}
+							options={{ title: '项目工时报表' }}
 						/>
 						<Stack.Screen
 							name="HourNoticeList"
 							component={HourNoticeList}
-							options={{title: '工时消息'}}
+							options={{ title: '工时消息' }}
 						/>
 
 
@@ -1710,17 +1726,27 @@ function App() {
 						{/* <Stack.Screen
 							name="Document"
 							component={Document}
-							options={{title: '文档'}}
+							options={{ title: '文档' }}
 						/> */}
 						<Stack.Screen
 							name="ChatInfo"
 							component={ChatInfo}
-							options={{title: ''}}
+							options={{ title: '' }}
 						/>
 						<Stack.Screen
 							name="ChatInfoDetail"
 							component={ChatInfoDetail}
-							options={{title: '聊天信息'}}
+							options={{ title: '聊天信息' }}
+						/>
+						<Stack.Screen
+						name='GroupUsers'
+						component={GroupUsers}
+						options={{title:"聊天成员"}}
+						/>
+						<Stack.Screen
+						name='ChatInfoSearch'
+						component={ChatInfoSearch}
+						options={{title:"查找聊天记录"}}
 						/>
 						{/* 聊天结束 */}
 					</Stack.Navigator>

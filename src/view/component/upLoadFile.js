@@ -5,6 +5,8 @@ import * as ImagePicker from 'react-native-image-picker';
 import DocumentPicker from 'react-native-document-picker';
 import { da } from 'date-fns/locale';
 import { Platform } from 'react-native';
+import RNFetchBlob from 'rn-fetch-blob';
+import FileViewer from 'react-native-file-viewer';
 
 //   一、上传上传:(选择完成照片、图片、文件后上传)
 // 1、返回{status:'',result:'',}
@@ -146,4 +148,44 @@ export const getFile = async () => {
     return { status: 'false', result: err };
 
   }
+};
+
+export const downloadFile = async (url, destPath,toast) => {
+  try {
+    toast.loading('文件加载中');
+    RNFetchBlob.config({
+      fileCache: true, // 启用文件缓存
+      path: destPath, // 指定下载文件的路径
+    })
+      .fetch('GET', url)
+      .then(resp => {
+        if (Platform.OS == 'ios') {
+          destPath = 'file://' + destPath;
+        }
+        if (Platform.OS == 'android') {
+        }
+        FileViewer.open(destPath)
+          .then(() => {
+            // success
+            toast.hide();
+            console.log('ccc');
+          })
+          .catch(error => {
+            toast.hide();
+            console.log('error', error);
+            // error
+          });
+        console.log('文件下载成功:', resp);
+      })
+      .catch(err => {
+        toast.hide();
+        console.error('文件下载失败:', err);
+      });
+  } catch (error) {
+    toast.hide();
+    console.error('下载文件时发生错误:', error);
+  }
+};
+export const getFileName = url => {
+  return url.split('/').pop().trim();
 };

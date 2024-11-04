@@ -5,13 +5,31 @@ import { useToast } from 'react-native-toast-hybrid';
 import BottomLine from './BottomLine';
 import { debounce } from '../../utils';
 
-const ChatListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post',onListChange=()=>{}}) => {
+const ChatListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle,apiType='post',onListChange=()=>{},listdata=[],reverse=false}) => {
     const [data, setData] = useState([]);
     const [loadingMore, setLoadingMore] = useState(false)
     // var loadingMore =false;
     const [hasMoreData, setHasMoreData] = useState(false)
     const [loading, setLoading] = useState(false);
     const toast = useToast()
+
+    useEffect(()=>{
+
+      console.log('--------------->',listdata.length)
+      if(listdata&&listdata.length>0){
+
+        setData([...listdata]);
+      }
+
+    },[listdata])
+    useEffect(()=>{
+      console.log('-----------+++++---->',data.length)
+      if(data.length>0){
+        onListChange(data)
+      }
+     
+    },[data])
+
       useEffect(() => {
         setParam({...param,page:1})
         param.page=1
@@ -21,9 +39,12 @@ const ChatListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle
 
       }, [param.example,param.query]);
 
+    
+
     const loadMoreData = async() => {
         if (hasMoreData&&loadingMore) {
-          // setLoadingMore(true)
+          // setLoadingMore(true)'
+          console.log("==========load more=========>")
          setParam({...param,page:param.page+1})
          param.page=param.page+1
           await fetchData(false);
@@ -53,6 +74,7 @@ const ChatListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle
        if(apiType=='post')res=await apiPostChat(requsetUrl,param);
        if(apiType=='get')res=await apiGetChat(requsetUrl,param);
           toast.hide();
+          console.log(requsetUrl,res.data)
           if (res.data.success) {
             const total =res.data.data.total;
             let finalData=[];
@@ -61,6 +83,10 @@ const ChatListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle
             //   console.log(finalData)
             } else {
             finalData=res.data.data.result;
+            }
+            if(reverse){
+              finalData.reverse();
+
             }
             // console.log("length:",finalData.length+"---"+total+"---"+data.length)
             // console.log("length===:",res.data.data.result.length+"---"+param.size+"---"+(res.data.data.result.length<param.size))
@@ -98,7 +124,6 @@ const ChatListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle
 
         </View>
       };
-      useEffect(()=>{onListChange(data)},[data])
 
   return (
     <FlatList
