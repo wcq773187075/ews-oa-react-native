@@ -40,16 +40,16 @@ export default function ContactInfo({ navigation, route }) {
 
     ])
     const updateValue = (data) => {
-       let isQuit = data.staffStatus=="quit"?true:false
+        let isQuit = data.staffStatus == "quit" ? true : false
         setIsQuit(isQuit)
-        
+
         let newData = [...detailListData]
         // 性别
         newData[0].detail = getDictName(dictList['sex'], data.sex)
         // 手机号
         newData[1].detail = data.user.phone
         // 地址
-        newData[2].detail =data.user.address
+        newData[2].detail = data.user.address
         // 邮箱
         newData[3].detail = data.user.email
         // 部门
@@ -107,7 +107,7 @@ export default function ContactInfo({ navigation, route }) {
                         <View>
                             <View style={styles.nameTagBox}>
                                 <Text style={styles.name}>{userName}</Text>
-                                {isQuit&&<View style={styles.quitTag}><Text style={styles.quitText}>离职</Text></View>}
+                                {isQuit && <View style={styles.quitTag}><Text style={styles.quitText}>离职</Text></View>}
                             </View>
                             <Text style={styles.companyPosition}>{position}</Text>
                         </View>
@@ -127,20 +127,20 @@ export default function ContactInfo({ navigation, route }) {
                 {
                     detailListData && detailListData.map((item, index) => {
                         return <View style={styles.detailItemBox} key={index}>
-                            <DetailItem title={item.title} detail={item.detail?item.detail:'--'} titleSize={16} detailSize={16}></DetailItem>
+                            <DetailItem title={item.title} detail={item.detail ? item.detail : '--'} titleSize={16} detailSize={16}></DetailItem>
                         </View>
                     })
                 }
             </View>
-            <View style={{marginHorizontal:30}}>
-            <Button text="发消息" bgColor="#007EFF" style={{ paddingVertical: 15,fontSize:16,justifyContent:'center',alignItems:'center'}} onPress={() => {
+            <View style={{ marginHorizontal: 30 }}>
+            <Button text="发消息" bgColor="#007EFF" style={{ paddingVertical: 15, fontSize: 16, justifyContent: 'center', alignItems: 'center' }} onPress={() => {
 
-console.log("发消息")
-                // apiPostChat(Api.chat.viewGet,{toUserId:route.params.id});
-                navigation.replace("ChatInfo",{toUserId:route.params.id,title:userName,avatar:info.user.avatar})
-            }}></Button>
+                    console.log("发消息")
+                    // apiPostChat(Api.chat.viewGet,{toUserId:route.params.id});
+                    navigation.replace("ChatInfo", { toUserId: route.params.id, title: userName, avatar: info.user.avatar })
+                }}></Button>
             </View>
-           
+
         </ScrollView>
     )
 }
@@ -266,24 +266,24 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         borderRadius: 8,
     },
-    nameTagBox:{
-        flexDirection:'row',
-        alignItems:"center",
-        justifyContent:'flex-start'
+    nameTagBox: {
+        flexDirection: 'row',
+        alignItems: "center",
+        justifyContent: 'flex-start'
     },
-    quitTag:{
-        width:45,
-        height:20,
-        display:'flex',
-        justifyContent:'center',
-        alignItems:'center',
-        backgroundColor:'#FFEFD6',
-        marginLeft:7
-      },
-      quitText:{
-        color:'#FF7E01',
-        fontSize:12
-      }
+    quitTag: {
+        width: 45,
+        height: 20,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#FFEFD6',
+        marginLeft: 7
+    },
+    quitText: {
+        color: '#FF7E01',
+        fontSize: 12
+    }
 
 
 })

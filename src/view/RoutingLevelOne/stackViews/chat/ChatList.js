@@ -1,4 +1,4 @@
-import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import MyListView from '../../../component/MyListView'
 import Storage from '../../../../Storage';
@@ -14,17 +14,39 @@ import { apiGet, apiGetChat, apiPostChat } from '../../../../request/http';
 import { format } from 'date-fns';
 import { useDispatch } from 'react-redux';
 import JPush from 'jpush-react-native';
+import { da } from 'date-fns/locale';
+import { sortAndJoin } from '../../../component/Utils';
 /**
  * 聊天列表
  * @returns 
  */
 let chatViewConnection = null;
 let isclose = false;
+let userInfoStatic;
 const ChatList = ({ navigation, route }) => {
     const [isInit, setIsInit] = useState(false);
     const [userInfo, setUserInfo] = useState({ id: null });
     const [wsUrl, setWsUrl] = useState('');
     const dispatch = useDispatch();
+
+
+    useEffect(()=>{
+
+        navigation.setOptions({
+            title: "聊天", headerRight: () => (
+                <View>
+                    <TouchableOpacity
+                        onPress={() => {
+                            navigation.navigate('AddressBookSearch')
+                        }}
+                    >
+                        <Text style={{ color: '#101010', fontFamily: "iconfont", fontSize: 25, padding: 10,marginRight:10 }}>{'\ue6c7'}</Text>
+                    </TouchableOpacity>
+                </View>
+            ),
+        });
+
+    },[]);
 
     useFocusEffect(
         React.useCallback(() => {
@@ -42,7 +64,7 @@ const ChatList = ({ navigation, route }) => {
         let readNum = 0;
         let chatNum = 0;
         const res = await apiGet(Api.message.unreadCount);
-        console.log("news的未读消息", res.data.data)
+        console.log("chat-news的未读消息", res.data.data)
         if (res.data.success && res.data.data != undefined) {
             // setNoRead(res.data.data);
     
@@ -52,7 +74,7 @@ const ChatList = ({ navigation, route }) => {
             
         }
         const chatRes = await apiGetChat(Api.chat.unread);
-        console.log("news的聊天消息", chatRes.data.data)
+        console.log("chat-chat的聊天消息", chatRes.data.data)
         if (chatRes.data.success && chatRes.data.data != undefined) {
             // setNoRead(res.data.data);
     
@@ -78,7 +100,9 @@ const ChatList = ({ navigation, route }) => {
         console.log('聊天列表服务器已进入')
         chatViewConnection = null;
         // connection = new WebSocket('wss://oa.sxqsst.cn/message/mobile/' + userInfo.id)
-        chatViewConnection = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/view/receiver?id=${userInfo.id}`)
+        const url=`wss://ewsoachatws.ewsoftware.cn/chat/view/receiver?userId=${userInfo.id}&platform=app`;
+        console.log(url)
+        chatViewConnection = new WebSocket(url)
         chatViewConnection.onopen = (event) => {
             // console.log(event)
             // setConnectStatus(true)
@@ -86,11 +110,16 @@ const ChatList = ({ navigation, route }) => {
             console.log("聊天列表服务器已连接");
 
         }
+        
         chatViewConnection.onmessage = function (event) {
             console.log("w-chat-view:", event.data)
-            let data = JSON.parse(event.data)
-
-            console.log(data.messageId)
+            let data = JSON.parse(event.data);
+            data = data.data;
+            // Vibration.vibrate()
+            console.log(data)
+            console.log(typeof data)
+            console.log(data.sendDate)
+           
             let map = {
                 "group": null,
                 "groupId": data.groupId,
@@ -111,13 +140,27 @@ const ChatList = ({ navigation, route }) => {
             setListData((preData) => {
                 let result;
                 let id = null;
+
+                let preDataList =preData.map(e=>{
+                    if(e.group){
+                        e.groupId=e.group.id
+                    }
+                    return e;
+                });
+                let isTop=false;
+                let ignored =false;
                 if (data.groupId) {
 
-                    let groupNum = preData.filter(f => f.group.id == data.groupId);
-                    if (groupNum.length > 0) { id = groupNum.id }
+                  
+                    let groupNum = preDataList.filter(f => f.groupId == data.groupId);
+                    if (groupNum.length > 0) { 
+                        id = groupNum[0].id
+                        isTop=groupNum[0].top; 
+                        ignored=groupNum[0].ignored
+                     }
                     //群聊
-                    let msgItem = preData.filter(e => e.groupId == map.groupId)
-                    result = preData.filter(e => e.groupId != map.groupId)
+                    let msgItem = preDataList.filter(e => e.groupId == data.groupId)
+                    result = preDataList.filter(e => e.groupId != data.groupId)
                     if (msgItem.length > 0) {
                         let count = 0;
                         if (msgItem[0].unReadCount) {
@@ -127,7 +170,7 @@ const ChatList = ({ navigation, route }) => {
                     }
                     map.isGroup = true
                     const group = {
-                        avatar: data.avatar,
+                        avatar: data.groupAvatar,
                         id: data.groupId,
                         groupName: data.groupName,
                         managerId: null,
@@ -135,22 +178,38 @@ const ChatList = ({ navigation, route }) => {
                     }
                     map.group = group;
                 } else {
-                    let userNum = preData.filter(f => f.fromUserId == data.fromUserId);
-                    if (userNum.length > 0) { id = userNum.id }
+                    let userNum = preDataList.filter(f => f.fromUserId == data.fromUserId);
+                    if (userNum.length > 0) { 
+                        id = userNum[0].id;
+                        isTop=userNum[0].top;
+                        ignored=userNum[0].ignored;
+                    }
                     //个人消息
                     let msgItem = preData.filter(e => e.fromUserId == map.fromUserId)
-                    result = preData.filter(e => e.fromUserId != map.fromUserId)
+                    result = preDataList.filter(e => e.fromUserId != map.fromUserId)
                     if (msgItem.length > 0) {
                         map.unReadCount = parseInt(msgItem[0].unReadCount) + 1;
                     }
 
                 }
-                if (id) {
-                    map.id = id
-                } else {
-                    map.id = data.messageId
+                console.log('ignored',ignored)
+                map.top=isTop;
+                map.ignored=ignored;
+                map.id = data.id
+                // if (id) {
+                //     map.id = id
+                // } else {
+                //     map.id = data.messageId
+                // }
+                if(map.top){
+                    result.unshift(map);
+                }else{
+                    let topNum = result.filter(f => f.top);
+                    result.splice(topNum.length, 0, map); 
                 }
-                result.unshift(map);
+
+                
+                //
 
                 return result;
             });
@@ -187,6 +246,7 @@ const ChatList = ({ navigation, route }) => {
         let userInfo = await Storage.get('userInfo')
         // console.log('userInfo:', userInfo)
         if (userInfo) {
+            userInfoStatic=userInfo;
             setUserInfo(userInfo)
             wsConfig(userInfo);
             getNewList()
@@ -220,20 +280,37 @@ const ChatList = ({ navigation, route }) => {
 
         const newParams = {
             page: 1,
-            size: 10,
+            size: 15,
             query: [],
         }
 
         const res = await apiPostChat(Api.chat.list, newParams);
         let date = new Date().getTime();
         if (res.data.success) {
+            // console.log('newList',res.data.data)
             const firstList = res.data.data.result.reverse();
             setListData((preData) => {
                 let result = preData;
                 firstList.forEach(data => {
+
+                    if(data.group){
+
+                        data.groupId=data.group.id
+                    }
+
                     if (result.filter(e => e.id == data.id).length > 0) {
-                        console.log("----ddddd----")
+                        // console.log("----ddddd----",data.latestMessageContent)
                         result = result.filter(e => e.id != data.id)
+                        result.unshift(data);
+                    }else{
+
+                        if(data.group){
+                            result=result.filter(e=>e.groupId!=data.groupId)
+
+                        }else{
+                            result=result.filter(e=>e.oaUserId!=data.oaUserId)
+                        }
+
                         result.unshift(data);
                     }
                 });
@@ -298,7 +375,15 @@ const ChatList = ({ navigation, route }) => {
 
     const viewTop = async (it, setIt) => {
         if (it.top) {
-            const res = await apiPostChat(Api.chat.cancelTop + it.id)
+
+            let topUrl=Api.chat.cancelTop + it.id;
+            // if(it.isGroup){
+            //     topUrl=Api.chat.cancelTop+it.group.id;
+            // }else{
+            //     console.log(sortAndJoin(it.fromUserId,userInfo.id))
+            //     topUrl=Api.chat.cancelTop+sortAndJoin(it.fromUserId,userInfo.id);
+            // }
+            const res = await apiPostChat(topUrl)
             if (res.data.success) {
                 Toast.info('取消置顶成功');
                 setIt({ ...it, top: false });
@@ -306,7 +391,14 @@ const ChatList = ({ navigation, route }) => {
                 // setParam({...param,example:{}});
             }
         } else {
-            const res = await apiPostChat(Api.chat.toTop + it.id)
+            let topUrl=Api.chat.toTop + it.id;
+            // if(it.isGroup){
+            //     topUrl=Api.chat.toTop+it.group.id;
+            // }else{
+            //     console.log(sortAndJoin(it.fromUserId,userInfo.id))
+            //     topUrl=Api.chat.toTop+sortAndJoin(it.fromUserId,userInfo.id);
+            // }
+            const res = await apiPostChat(topUrl)
             if (res.data.success) {
                 Toast.info('置顶成功');
                 setIt({ ...it, top: true });
@@ -334,10 +426,43 @@ const ChatList = ({ navigation, route }) => {
     }
 
     const deleteMessage = async (it, setIt) => {
-        const res = await apiPostChat(Api.chat.viewDel + it.id)
+
+        let delUrl=Api.chat.viewDel+it.id;
+        // if(it.isGroup){
+        //     delUrl=Api.chat.viewDel+it.group.id;
+        // }else{
+        //     console.log(sortAndJoin(it.fromUserId,userInfo.id))
+        //     delUrl=Api.chat.viewDel+sortAndJoin(it.fromUserId,userInfo.id);
+        // }
+        const res = await apiPostChat(delUrl)
         if (res.data.success) {
             Toast.info('删除成功');
             setIt({ ...it, isDel: true });
+
+            setListData((preData) => {
+                let result 
+                if(it.isGroup){
+                     result = preData.filter(e=>e.groupId!=it.groupId);
+                    console.log(preData.length,result.length,it.id)
+                     let delObj = preData.filter(e=>e.groupId!=it.groupId);
+                     if(delObj.length>0){
+                        console.log('---------'+delObj[0].id+'-------')
+                        delObj[0].isDel=true;
+                        result.push(delObj[0]);
+                     }
+                }else{
+                     result = preData.filter(e=>e.fromUserId!=it.fromUserId);
+                    console.log(JSON.stringify(preData),JSON.stringify(result),JSON.stringify(it))
+                     let delObj = preData.filter(e=>e.fromUserId==it.fromUserId);
+                     if(delObj.length>0){
+                        console.log('---------'+delObj[0].id+'-------')
+                        delObj[0].isDel=true;
+                        delObj[0].unReadCount=0;
+                        result.push(delObj[0]);
+                     }
+                }
+                return result;
+            });
             // setParam({...param,example:{}});
         }
 
@@ -359,10 +484,11 @@ const ChatList = ({ navigation, route }) => {
 
         return (<TouchableOpacity onPress={() => {
 
+            console.log('11111111111111',userInfoStatic)
             if (it.isGroup) {
-                navigation.navigate("ChatInfo", { toUserId: it.group.id, title: it.group.groupName, avatar: it.group.avatar, isGroup: true, managerId: it.group.managerId, top: it.top,ignored:it.ignored })
+                navigation.navigate("ChatInfo", { userInfo:userInfoStatic,viewId:it.id,toUserId: it.group.id, title: it.group.groupName, avatar: it.group.avatar, isGroup: true, managerId: it.group.managerId, top: it.top,ignored:it.ignored })
             } else {
-                navigation.navigate("ChatInfo", { toUserId: it.fromUserId, title: it.oaUserName, avatar: it.oaUserAvatar, isGroup: false, top: it.top,ignored:it.ignored })
+                navigation.navigate("ChatInfo", {userInfo:userInfoStatic,viewId:it.id,toUserId: it.fromUserId, title: it.oaUserName, avatar: it.oaUserAvatar, isGroup: false, top: it.top,ignored:it.ignored })
             }
 
 
@@ -403,8 +529,8 @@ const ChatList = ({ navigation, route }) => {
     const [listData, setListData] = useState([]);
     return (
         <View style={{ flex: 1 }}>
-            <SearchInput onSubmitEditing={() => { }}
-                onChangeText={(inputValue) => { console.log(inputValue); toSearch(inputValue) }}></SearchInput>
+            {/* <SearchInput onSubmitEditing={() => { }}
+                onChangeText={(inputValue) => { console.log(inputValue); toSearch(inputValue) }}></SearchInput> */}
 
 
             {isInit && <ChatListView

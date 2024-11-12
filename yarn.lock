@@ -7666,6 +7666,11 @@ react-native-vector-icons@^10.0.3:
     prop-types "^15.7.2"
     yargs "^16.1.1"
 
+react-native-video@^6.7.0:
+  version "6.7.0"
+  resolved "http://nexus.ewsoftware.cn/repository/ews-npm-group/react-native-video/-/react-native-video-6.7.0.tgz#0fa3dc1a3274a07ac66740cbbb85dad36325ef93"
+  integrity sha512-9516km2AorwEbeJtpODCeZa7BJGYxoMtyArzZANqCWLioNJPWAbZJjbWp+JIKnoXvb/qniNuTJ1989Zdohc8XQ==
+
 react-native-vision-camera@^3.9.1:
   version "3.9.2"
   resolved "http://nexus.ewsoftware.cn/repository/ews-npm-group/react-native-vision-camera/-/react-native-vision-camera-3.9.2.tgz#d6656a4c0af929916d5e6b57af5adfe94ff8c65a"

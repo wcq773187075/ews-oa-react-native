@@ -369,7 +369,7 @@ export default function SelectPersonnelCommonMultiple({ navigation, route }) {
   return (
     <SafeAreaView edges={['bottom']}  style={{ flex: 1 }}>
 
-      <SearchInput onFocus={() => {
+      {/* <SearchInput onFocus={() => {
         navigation.navigate('SelectPersonnelCommonSearch', {
           to: pageFrom,//返回到那里
           from: 'SelectPersonnelCommon',//从哪里来
@@ -377,7 +377,8 @@ export default function SelectPersonnelCommonMultiple({ navigation, route }) {
         })
       }}>
 
-      </SearchInput>
+      </SearchInput> */}
+      <View style={{marginBottom:15}}></View>
 
       <ScrollView scrollEnabled={scrollEnabled} style={styles.crumbBox} horizontal={true} ref={scrollViewRef} >
         <View style={styles.crumbInnerBox} onLayout={crumbsLayout}>
@@ -517,6 +518,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     backgroundColor: '#fff',
     padding: 8,
+    marginBottom:10,
   },
   itemBox: {
     borderBottomWidth: 1,

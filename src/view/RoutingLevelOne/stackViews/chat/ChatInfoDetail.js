@@ -163,6 +163,15 @@ const ChatInfoDetail = ({ navigation, route }) => {
             if(res.data.success){
 
                 Toast.info('清空聊天记录成功');
+                if(Platform.OS=='ios'){
+                    setTimeout(() => {
+                        clearHide();
+                        navigation.goBack();
+                    }, 1000);
+                }else{
+                    clearHide();
+                    navigation.goBack();
+                }
             }
 
         }else{
@@ -172,9 +181,15 @@ const ChatInfoDetail = ({ navigation, route }) => {
                
 
                 Toast.info('清空聊天记录成功');
-                setTimeout(() => {
+                if(Platform.OS=='ios'){
+                    setTimeout(() => {
+                        clearHide();
+                        navigation.goBack();
+                    }, 1000);
+                }else{
                     clearHide();
-                }, 1000);
+                    navigation.goBack();
+                }
                 
             }
         }
@@ -395,7 +410,8 @@ const styles = StyleSheet.create({
     head: {
         backgroundColor: 'white',
         flexDirection: 'row',
-        padding: 10,
+        padding: 2,
+        alignContent:'center',
         flexWrap: 'wrap', // 允许子元素换行
         marginBottom: 10
 

@@ -1,4 +1,4 @@
-import { Text, StyleSheet, View, TouchableOpacity, Linking, Platform } from 'react-native'
+import { Text, StyleSheet, View, TouchableOpacity, Linking, Platform, Alert } from 'react-native'
 import React, { Component } from 'react'
 import PropTypes from 'prop-types'
 export default class DetailItem extends Component {

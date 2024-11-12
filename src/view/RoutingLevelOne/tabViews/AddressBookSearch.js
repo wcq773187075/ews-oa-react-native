@@ -40,7 +40,7 @@ export default function AddressBookSearch({ navigation }) {
 
   // 跳转联系人详情页面
   const toContactInfo = (item) => {
-    navigation.navigate('ContactInfo', { id: item.id })
+    navigation.replace('ContactInfo', { id: item.id })
   }
 
   return (

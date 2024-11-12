@@ -145,7 +145,11 @@ export default function Home({ navigation, route }) {
             switch (result.notificationEventType) {
                 //打开通知
                 case 'notificationOpened':
-                    navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
+                let screen ="News";
+                if(result.extras&&result.extras.type&&result.extras.type=='chat'){
+                   screen="ChatList"
+                }    
+                    navigation.navigate('RoutingLevelOneTabs', { screen: screen })
                     break;
                 //通知到达
                 case 'notificationArrived':
@@ -166,7 +170,11 @@ export default function Home({ navigation, route }) {
                 noreadSize();
             }
             if (result.notificationEventType == 'notificationOpened') {
-                navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
+                let screen ="News";
+                if(result.extras&&result.extras.type&&result.extras.type=='chat'){
+                   screen="ChatList"
+                }    
+                    navigation.navigate('RoutingLevelOneTabs', { screen: screen })
             }
 
         };
@@ -265,7 +273,7 @@ export default function Home({ navigation, route }) {
                 type === EventType.PRESS
             ) {
                 // navigation.navigate('ToDoList')
-                navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
+                navigation.navigate('RoutingLevelOneTabs', { screen:detail.notification.data.screen?detail.notification.data.screen:'News' })
                 // Remove the notification
                 if (notification?.id) {
                     await notifee.cancelNotification(notification?.id);
@@ -278,12 +286,12 @@ export default function Home({ navigation, route }) {
             noreadSize();
             switch (type) {
                 case EventType.DISMISSED:
-                    navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
+                   // navigation.navigate('RoutingLevelOneTabs', { screen:detail.notification.data.screen?detail.notification.data.screen:'News' })
                     console.log('User dismissed notification', detail.notification);
                     break;
                 case EventType.PRESS:
                     // navigation.navigate('ToDoList');
-                    navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
+                    navigation.navigate('RoutingLevelOneTabs', { screen:detail.notification.data.screen?detail.notification.data.screen:'News' })
                     // Linking.openURL('/MyWork').catch(err => console.error('An error occurred', err));
 
                     let resultData = detail.notification;
@@ -293,7 +301,7 @@ export default function Home({ navigation, route }) {
                             //打开通知
                             case 'notificationOpened':
                                 // JPush.setBadge(parseInt(resultData.badge)-1);
-                                navigation.navigate('RoutingLevelOneTabs', { screen: 'News' })
+                                navigation.navigate('RoutingLevelOneTabs', { screen:detail.notification.data.screen?detail.notification.data.screen:'News' })
                                 console.log("jpush", resultData)
                                 break;
                             //通知到达
@@ -340,7 +348,7 @@ export default function Home({ navigation, route }) {
             console.log("ws:", event.data)
             let data = JSON.parse(event.data)
             if (data.type == 'Message') {
-                displayLocalNotification(data.title, data.content, { path: data.routerPath });
+                displayLocalNotification(data.title, data.content, { path:data.routerPath?data.routerPath:'' ,screen:data.businessType=='chat'?'ChatList':'News'});
             }
             if (data.type == 'Heart') {
                 //    noreadSize()

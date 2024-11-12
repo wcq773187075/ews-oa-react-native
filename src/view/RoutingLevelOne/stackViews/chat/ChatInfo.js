@@ -1,4 +1,4 @@
-import { Alert, Dimensions, Image, Keyboard, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Alert, AppState, Dimensions, Image, Keyboard, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import MyListView from '../../../component/MyListView'
 import Storage from '../../../../Storage';
@@ -15,7 +15,7 @@ import AudioRecorderPlayer, {
     AudioEncoderAndroidType,
     AudioSourceAndroidType,
 } from 'react-native-audio-recorder-player';
-import { Bubble, GiftedChat, InputToolbar, Send, SystemMessage } from 'react-native-gifted-chat';
+import { Bubble, Composer, GiftedChat, InputToolbar, LoadEarlier, Send, SystemMessage } from 'react-native-gifted-chat';
 import { apiGetChat, apiPostChat } from '../../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns';
@@ -26,6 +26,8 @@ import { downloadFile, getCameraOrImage, getFile, getFileName, upLoadFile } from
 import RNFetchBlob from 'rn-fetch-blob';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { sortAndJoin } from '../../../component/Utils';
+import Video from 'react-native-video';
+
 // import EmojiBoard from 'react-native-emoji-board';
 const audioRecorderPlayer = new AudioRecorderPlayer();
 let filePath;
@@ -34,32 +36,63 @@ let filePath;
  * 聊天详情
  * @returns 
  */
+let chatConnection = null;
+let chatReadConnection = null;
+let chatIsclose = false;
+let viewId='';
 const ChatInfo = ({ navigation, route }) => {
-
-
-    const chatWsRef = useRef(null)
     const [toUserId, setToUserId] = useState('');
-    let isclose = false;
+   
     const toast = useToast();
     useFocusEffect(
         React.useCallback(() => {
+
             console.log("focus")
             init();
             return () => {
+                // setMessages(prevMessages => GiftedChat.append(prevMessages, []));
+                viewId='';
+                Keyboard.dismiss();
 
-                if (chatWsRef.current) {
+                if (chatConnection) {
                     console.log("==离开了=")
-                    isclose = true;
-                    console.log(chatWsRef.current)
-                    chatWsRef.current.close()
-                    // chatWsRef.current.close(1000,'xx');
-                    // chatWsRef.current=null;
+                    chatIsclose = true;
+                    console.log(chatConnection)
+                    chatConnection.close()
                     // console.log(chatInfoConnect)
 
                 }
+                if (chatReadConnection) {
+                    console.log("==离开了1=")
+                    // chatIsclose = true;
+                    console.log(chatReadConnection)
+                    chatReadConnection.close()
+                    // console.log(chatInfoConnect)
+
+                }
+                
             };
         }, []),
     );
+
+    // useEffect(() => {
+
+    //     AppState.addEventListener('change', handleAppStateChange);
+
+    //     return () => {
+    //         if (AppState.removeEventListener) {
+    //             AppState.removeEventListener('change', handleAppStateChange);
+    //         }
+    //     }
+    // }, []);
+    const handleAppStateChange = async nextAppState => {
+        if (nextAppState === 'active') {
+            // 用户从其他应用切换到当前应用时
+            // 执行刷新页面的操作
+            //   init();
+        }
+    };
+
     // useEffect(()=>{
     //     return ()=>{
     //         console.log("==离开=")
@@ -95,7 +128,7 @@ const ChatInfo = ({ navigation, route }) => {
         if (route && route.params && route.params.title && route.params.isGroup) {
             setToUserId(route.params.toUserId);
             navigation.setOptions({
-                title: route.params.title, headerRight: () => (
+                title: route.params.title.length > 10 ? route.params.title.substring(0, 10) + "..." : route.params.title, headerRight: () => (
                     <View>
                         <TouchableOpacity
                             onPress={() => {
@@ -111,11 +144,35 @@ const ChatInfo = ({ navigation, route }) => {
                 ),
             });
         }
+        if (userInfo) {
+            setUserInfo(userInfo)
+            let prevItems = param.query.map(item => {
+                if (item.fieldName == 'sendUserId') {
+                    return { ...item, value: userInfo.id }
+                }
+                return { ...item }
+            })
+            setParam({ ...param, query: prevItems });
+            if (route.params && !route.params.isGroup) {
+               const res=await apiPostChat(Api.chat.viewGet, { toUserId: route.params.toUserId });
+               if(res.data.success){
+                console.log("rerrrrrrrrrrr",res.data.data)
+                viewId=res.data.data.id;
+
+               }
+            }
+            toast.loading('数据加载中');
+            const historys = await history(route.params.toUserId, userInfo, param);
+            setMessages(historys);
+            toast.hide();
+            initWebsocket(userInfo)
+            initReadWebsocket(userInfo);
+        }
     }
 
     const [param, setParam] = useState({
         page: 1,
-        size: 30,
+        size: 50,
         query: [],
     })
     const history = async (toUserId, userInfo, param) => {
@@ -129,8 +186,10 @@ const ChatInfo = ({ navigation, route }) => {
         const res = await apiPostChat(url, param)
         if (res.data.success) {
 
-            console.log(res.data.data)
-            const dataList = res.data.data;
+            // console.log(res.data.data)
+            if(res.data.data.total>param.size){
+                setShowEarler(true)
+            }
 
 
             const historys = res.data.data.result.map(element => {
@@ -166,8 +225,8 @@ const ChatInfo = ({ navigation, route }) => {
                     } else {
                         //其他人
                         userId = element.fromUserId
-                        name = route.params.title,
-                            avatar = element.showAvatar
+                        name = element.fromUserName
+                        avatar = element.showAvatar
                     }
 
                 }
@@ -180,6 +239,7 @@ const ChatInfo = ({ navigation, route }) => {
                     fileName: element.filename,
                     fileSize: element.filesize,
                     fileUrl: element.fileUrl,
+                    isRead: element.isRead,
                     createdAt: new Date(parseInt(element.sendDateMills)),
                     user: {
                         _id: userId,
@@ -216,30 +276,14 @@ const ChatInfo = ({ navigation, route }) => {
 
     // 获取用户信息
     const getUserInfo = async () => {
-        let userInfo = await Storage.get('userInfo')
-        // console.log('userInfouserInfo:', userInfo)
-        if (userInfo) {
-            setUserInfo(userInfo)
-            let prevItems = param.query.map(item => {
-                if (item.fieldName == 'sendUserId') {
-                    return { ...item, value: userInfo.id }
-                }
-                return { ...item }
-            })
-
-            setParam({ ...param, query: prevItems });
-            if (route.params && !route.params.isGroup) {
-                apiPostChat(Api.chat.viewGet, { toUserId: route.params.toUserId });
-            }
-
-            const historys = await history(route.params.toUserId, userInfo, param);
-            setMessages(historys);
-            initWebsocket(userInfo)
-        } else {
-            Storage.clear().then(() => {
-                navigation.navigate('Login')
-            })
+        let userInfo = route.params.userInfo;
+        // console.log("-0000000000---->", userInfo)
+        if (!userInfo) {
+            console.log("asdfgsdfgsdfgsdfgsdfgsdfgsd")
+            userInfo = await Storage.get('userInfo')
         }
+
+        // console.log('userInfouserInfo:', userInfo)
         return userInfo;
     }
 
@@ -268,8 +312,9 @@ const ChatInfo = ({ navigation, route }) => {
                     userAvatar = userInfo.avatar
 
             } else {
-                userName = route.params.title;
-                userAvatar = route.params.avatar;
+                Vibration.vibrate();
+                userName = data.fromUserName;
+                userAvatar = data.fromUserAvatar;
             }
         }
         if (route.params && !route.params.isGroup) {
@@ -280,6 +325,7 @@ const ChatInfo = ({ navigation, route }) => {
                     userAvatar = userInfo.avatar
 
             } else {
+                Vibration.vibrate();
                 userName = route.params.title;
                 userAvatar = route.params.avatar;
             }
@@ -301,6 +347,7 @@ const ChatInfo = ({ navigation, route }) => {
             fileSize: fileSize,
             fileUrl: fileUrl,
             image: fileUrl,
+            isRead: false,
             contentExtend: contentExtend,
             user: {
                 _id: fromUserId,
@@ -319,27 +366,29 @@ const ChatInfo = ({ navigation, route }) => {
 
     //初始化websocket
     const initWebsocket = (userInfo) => {
+        console.log("sxsdfsdfdsf")
+        if (chatConnection && chatConnection.readyState == WebSocket.OPEN) {
+            return;
+        }
+        console.log("sdf")
         console.log('聊天详情服务器已进入')
-        // chatInfoConnect = null;
-        // connection = new WebSocket('wss://oa.sxqsst.cn/message/mobile/' + userInfo.id)
         let chatInfoConnect;
         if (route.params && route.params.isGroup) {
-            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/group/receiver?id=${route.params.toUserId}_${userInfo.id}`)
+            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/group/receiver?groupId=${route.params.toUserId}&userId=${userInfo.id}`)
         } else {
-            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/user/receiver?id=${sortAndJoin(route.params.toUserId, userInfo.id)}`)
-
+            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/user/receiver?viewKey=${sortAndJoin(route.params.toUserId, userInfo.id)}&userId=${userInfo.id}&platform=app`)
         }
-        chatWsRef.current = chatInfoConnect;
+        chatConnection = chatInfoConnect;
 
-        chatWsRef.current.onopen = (event) => {
+        chatConnection.onopen = (event) => {
             // console.log(event)
             // setConnectStatus(true)
             // connectStatus = true;
             console.log("聊天详情服务器已连接");
 
         }
-        chatWsRef.current.onmessage = function (event) {
-            console.log("ws----chat:", event.data)
+        chatConnection.onmessage = function (event) {
+            console.log("ws----chat:", userInfo.name, event.data)
 
             wsMessage(JSON.parse(event.data), userInfo)
 
@@ -349,21 +398,21 @@ const ChatInfo = ({ navigation, route }) => {
             // that.list.push(JSON.parse(event.data));
         }
         //连接断开
-        chatWsRef.current.onclose = (event) => {
+        chatConnection.onclose = (event) => {
             console.log('onClose-chat:', event)
             // setConnectStatus(false);
             connectStatus = false;
             console.log("聊天详情连接已断开！")
             setTimeout(() => {
 
-                console.log('isclose', isclose)
-                if (!isclose) {
+                console.log('isclose', chatIsclose)
+                if (!chatIsclose) {
                     initWebsocket(userInfo);
                 }
 
             }, 100);
         }
-        chatWsRef.current.onerror = (event) => {
+        chatConnection.onerror = (event) => {
             console.log('ws-caht-error', event);
             //  setConnectStatus(false);
             //  connectStatus=false
@@ -373,6 +422,80 @@ const ChatInfo = ({ navigation, route }) => {
             // },1000);
         }
     }
+
+    const initReadWebsocket = (userInfo) => {
+        console.log("read")
+        if (chatReadConnection && chatReadConnection.readyState == WebSocket.OPEN) {
+            return;
+        }
+        console.log("sdf")
+        console.log('聊天详情read服务器已进入')
+        let chatInfoConnect;
+        if (route.params && route.params.isGroup) {
+            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/user/message/read?groupId=${route.params.toUserId}&fromUserId=${userInfo.id}`)
+        } else {
+            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/user/message/read?fromUserId=${userInfo.id}&toUserId=${route.params.toUserId}`)
+        }
+        chatReadConnection = chatInfoConnect;
+
+        chatReadConnection.onopen = (event) => {
+            // console.log(event)
+            // setConnectStatus(true)
+            // connectStatus = true;
+            console.log("聊天详情read服务器已连接");
+
+        }
+        chatReadConnection.onmessage = function (event) {
+            console.log("ws--read--chat:", userInfo.name, event.data)
+          //  {"fromUserId":"1a1339dc-5544-4199-b7b4-f7647cd71a9a","messageIds":["feb85d74-4673-49fe-b5a9-f5ee60a72eef"],"toUserId":"c266978c-1931-45b5-8790-4a7b10b44cb7"}
+
+          const data = JSON.parse(event.data);
+          setMessages((preData)=>{
+
+            const result = preData.map(e=>{
+                let item={...e};
+                if(data.messageIds.filter(f=>f==e._id).length>0){
+                    item.isRead=true;
+                }
+                return item;
+            });
+            return result;
+
+          });
+
+           // wsMessage(JSON.parse(event.data), userInfo)
+
+            // let data = JSON.parse(event.data)
+
+
+            // that.list.push(JSON.parse(event.data));
+        }
+        //连接断开
+        chatReadConnection.onclose = (event) => {
+            console.log('onClose-chat:', event)
+            // setConnectStatus(false);
+            connectStatus = false;
+            console.log("聊天详情连接已断开！")
+            setTimeout(() => {
+
+                console.log('isclose', chatIsclose)
+                if (!chatIsclose) {
+                    initReadWebsocket(userInfo);
+                }
+
+            }, 100);
+        }
+        chatReadConnection.onerror = (event) => {
+            console.log('ws-caht-read-error', event);
+            //  setConnectStatus(false);
+            //  connectStatus=false
+            console.log("聊天详情read服务连接异常")
+            // setTimeout(()=>{
+            //     initWebsocket();
+            // },1000);
+        }
+    }
+
     const isTodayFromTimestamp = (givenDate) => {
         // 获取当前的日期
         const today = new Date();
@@ -396,7 +519,7 @@ const ChatInfo = ({ navigation, route }) => {
             options = [
                 '复制',
                 '删除',
-                '撤回',
+                // '撤回',
                 '取消']
         }
 
@@ -407,7 +530,7 @@ const ChatInfo = ({ navigation, route }) => {
             title: '',
             message: '',
         },
-             (buttonIndex) => {
+            (buttonIndex) => {
                 //置顶
                 if (buttonIndex === 0) {
                     Clipboard.setString(message.text);
@@ -426,7 +549,7 @@ const ChatInfo = ({ navigation, route }) => {
                     ])
                 }
                 //撤回
-                if (buttonIndex === 2&&isTodayFromTimestamp(message.createdAt) && message.user._id == userInfo.id) {
+                if (buttonIndex === 2 && isTodayFromTimestamp(message.createdAt) && message.user._id == userInfo.id) {
                     backMessage(message)
                 }
             });
@@ -663,21 +786,38 @@ const ChatInfo = ({ navigation, route }) => {
         //     GiftedChat.append(previousMessages, messages),
         // )
         // console.log(messages)
+        doSend(messages);
 
+    }, [])
+
+    const doSend = async (messages) => {
+
+        let userInfo = await getUserInfo()
+
+        initWebsocket(userInfo);
+        initReadWebsocket(userInfo);
         //群聊
         if (route.params && route.params.isGroup) {
-            const param = { content: messages[0].text, groupId: route.params.toUserId, msgType: 'TEXT' ,fileUrl:null,fileName:null,fileSize:0};
+            const param = {viewId:route.params.viewId, content: messages[0].text, groupId: route.params.toUserId, msgType: 'TEXT', fileUrl: null, fileName: null, fileSize: 0, platform: 'app' };
             // console.log(param)
-            apiPostChat(Api.chat.groupSend, param)
+            const res = await apiPostChat(Api.chat.groupSend, param)
+            if (!res.data.success) {
+                console.log(res.data.msg)
+
+            }
         }
         //单聊
         if (route.params && !route.params.isGroup) {
-            const param = { content: messages[0].text, toUserId: route.params.toUserId, msgType: 'TEXT',fileUrl:null,fileName:null,fileSize:0};
-            // console.log(param)
-            apiPostChat(Api.chat.send, param)
-        }
+            const param = { viewId:viewId,content: messages[0].text, toUserId: route.params.toUserId, msgType: 'TEXT', fileUrl: null, fileName: null, fileSize: 0, platform: 'app' };
+             console.log(param)
+            const res = await apiPostChat(Api.chat.send, param)
+            if (!res.data.success) {
+                console.log(res.data.msg)
 
-    }, [])
+            }
+        }
+    }
+
     const renderSend = useCallback((props) => {
         return (
             <Send {...props} containerStyle={{ justifyContent: 'center', paddingHorizontal: 10 }}>
@@ -713,6 +853,7 @@ const ChatInfo = ({ navigation, route }) => {
         //     style={{ width: 40, height: 40, borderRadius: 20 }}
         //   />
         // );
+        // console.log("usrsssss", user.avatar);
         return (
             <TouchableOpacity style={{ marginBottom: 15 }} onPress={() => {
                 navigation.navigate('ContactInfo', { id: user._id })
@@ -742,30 +883,44 @@ const ChatInfo = ({ navigation, route }) => {
     const renderImage = (props) => {
         const { currentMessage, previousMessage, nextMessage } = props;
         let contentExtend = currentMessage.contentExtend;
-            return <TouchableOpacity onLongPress={()=>{showActionSheet(currentMessage);}} onPress={() => {
-                const localFile = `${Platform.OS == 'ios'
-                        ? RNFetchBlob.fs.dirs.CacheDir
-                        : RNFetchBlob.fs.dirs.DownloadDir
-                    }/${decodeURIComponent(getFileName(currentMessage.image))}`;
-                downloadFile(currentMessage.image, localFile, toast);
-            }}>
-                {currentMessage.msgType=='IMAGE'&&<Image source={{ uri: currentMessage.image }} style={{ width: 150, height: 100 }} />}
-                {currentMessage.msgType=='FILE'&&<View style={{ flexDirection: 'row' ,alignItems:'center'}}>
+        return <TouchableOpacity onLongPress={() => { showActionSheet(currentMessage); }} onPress={() => {
+            if (currentMessage.msgType == 'VIDEO') {
+                return;
+            }
+            const localFile = `${Platform.OS == 'ios'
+                ? RNFetchBlob.fs.dirs.CacheDir
+                : RNFetchBlob.fs.dirs.DownloadDir
+                }/${decodeURIComponent(getFileName(currentMessage.image))}`;
+            downloadFile(currentMessage.image, localFile, toast);
+        }}>
+            {currentMessage.msgType == 'IMAGE' && <Image source={{ uri: currentMessage.image }} style={{ width: 150, height: 100, marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} />}
+            {/* {currentMessage.msgType == 'VIDEO' &&<Video paused={false} playInBackground={false}
+     source={{ uri: currentMessage.image }} style={{ height: 150, marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} 
+    />} */}
+            {/* {currentMessage.msgType == 'AUDIO' && <Image source={{ uri: currentMessage.image }} style={{ width: 150, height: 100, marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} />} */}
+            {(currentMessage.msgType == 'FILE' || currentMessage.msgType == 'VIDEO' || currentMessage.msgType == 'AUDIO') && <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 10, marginTop: 5, marginRight: 5 }}>
+                <View style={{ backgroundColor: '#007BF6', padding: 5, borderRadius: 5 }}>
                     <Text
                         style={{
-                            color: '#FF7E00',
+                            color: 'white',
                             fontFamily: 'iconfont',
-                            fontSize: 35,
+                            fontSize: 25,
                         }}>
                         {'\ue69c'}
-                    </Text><Text style={{ padding: 5, color: '#0871ba' }}>{currentMessage.fileName}</Text></View>}
-            
-            </TouchableOpacity>;
+                    </Text>
+                </View>
+                <Text style={{ padding: 5, color: '#0871ba', maxWidth: Dimensions.get('screen').width * 0.6 }}>{currentMessage.fileName}</Text></View>}
+
+        </TouchableOpacity>;
+    }
+    const rendderUserName = (user) => {
+
+        return <Text style={[styles.timeText, { marginLeft: 15 }]}>{user.name}</Text>;
     }
     const renderBubble = (props) => {
         const { currentMessage, previousMessage, nextMessage } = props;
         let contentExtend = currentMessage.contentExtend;
-        if (contentExtend) {
+        if (contentExtend && typeof contentExtend == 'string') {
             contentExtend = JSON.parse(contentExtend)
         }
 
@@ -794,6 +949,7 @@ const ChatInfo = ({ navigation, route }) => {
                     </Text> */}
                 {!contentExtend ? <Bubble
                     {...props}
+                    // renderTime={renderTime}
                     textStyle={{
                         left: {
                             color: leftFontColor,
@@ -801,40 +957,50 @@ const ChatInfo = ({ navigation, route }) => {
                         },
                         right: {
                             color: '#101010',
+                            fontSize: leftFontSize,
                         },
                     }}
                     wrapperStyle={{
                         left: {
                             backgroundColor: leftColor,
                             borderRadius: 8, // 设置接收消息的气泡圆角
+                            marginBottom: 15,
+                            marginRight: 110
                         },
                         right: {
                             backgroundColor: '#CBE5F9',
                             borderRadius: 8, // 设置接收消息的气泡圆角
-                            marginBottom: 15
+                            marginBottom: 15,
+                            marginLeft: 110
                         },
                     }}
                 /> :
                     <View style={{ width: Dimensions.get('screen').width * 0.95, paddingHorizontal: 10, alignItems: 'center' }}>
                         {
 
-                            contentExtend.type == 'invitation' && <View style={{ paddingVertical: 3, flexDirection: 'row', flexWrap: 'wrap', }}><Text style={{ color: "#999" }}>{contentExtend.operator.userName}邀请 </Text>
+                            contentExtend.type == 'invitation' && <View style={{ paddingVertical: 3, flexDirection: 'row', flexWrap: 'wrap', }}><Text style={{ color: "#999", fontSize: 12 }}>{contentExtend.operator.userName}邀请 </Text>
                                 {/* <View style={{ flexDirection: 'row', justifyContent: 'center' , flexWrap: 'wrap',}}> */}
                                 {contentExtend.users.map((u, index) => {
                                     return <TouchableOpacity key={u.userId} style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 2 }} onPress={() => { navigation.navigate('ContactInfo', { id: u.userId }) }}>
-                                        <Text style={{ color: "#007BF6" }}>{u.userName}</Text>
-                                        {contentExtend.users.length > (index + 1) && <Text style={{ color: "#999" }}>、</Text>}
+                                        <Text style={{ color: "#007BF6", fontSize: 12 }}>{u.userName}</Text>
+                                        {contentExtend.users.length > (index + 1) && <Text style={{ color: "#999", fontSize: 12 }}>、</Text>}
                                     </TouchableOpacity>
                                 })
                                 }
                                 {/* </View> */}
-                                <Text style={{ color: "#999" }}> 加入群聊</Text></View>
+                                <Text style={{ color: "#999", fontSize: 12 }}> 加入群聊</Text></View>
                         }
                         {
 
                             contentExtend.type == 'sys' && <View style={{ paddingVertical: 3, flexDirection: 'row' }}>
 
-                                <Text style={{ color: "#999" }}>{currentMessage.text}</Text></View>
+                                <Text style={{ color: "#999", fontSize: 12 }}>{currentMessage.text}</Text></View>
+                        }
+                        {
+
+                            contentExtend.type == 'move' && <View style={{ paddingVertical: 3, flexDirection: 'row' }}>
+
+                                <Text style={{ color: "#999", fontSize: 12 }}>{currentMessage.text}</Text></View>
                         }
 
                     </View>
@@ -843,37 +1009,40 @@ const ChatInfo = ({ navigation, route }) => {
         );
     };
     // 加载更多消息的函数
-    const [showLoading, setShowLoading] = useState(true);
-    let loadding =false;
+    const [showLoading, setShowLoading] = useState(false);
+    const [showEarler, setShowEarler] = useState(false);
+    let loadding = false;
     const loadMoreMessages = async () => {
         // 这里应该是调用后端API获取更多消息的逻辑
         // 假设我们有一个函数叫 fetchMoreMessages，它返回更多消息
 
-        if(loadding){
-            console.log("---------load pass--------")
-            return;
-        }
+        // if (loadding) {
+        //     console.log("---------load pass--------")
+        //     return;
+        // }
 
 
-        loadding=true;
+        loadding = true;
+        setShowLoading(true);
         const params = {
             'page': param.page + 1,
             "size": param.size,
             "query": param.query
         }
-        // console.log('ddddddddd', params)
+        console.log('ddddddddd', params)
 
         const moreMessages = await history(route.params.toUserId, userInfo, params);
+        setShowLoading(false);
         if (moreMessages.length > 0) {
 
             setParam(params)
         } else {
-            if (params.page > 2 && showLoading) {
-                setShowLoading(false);
+            if (params.page > 1) {
+                setShowEarler(false)
                 Toast.info("已加载全部数据");
             }
         }
-        loadding=false;
+        loadding = false;
 
         // const moreMessages=[
         //     {
@@ -892,7 +1061,7 @@ const ChatInfo = ({ navigation, route }) => {
 
     // 检查用户是否滚动到了顶部
     const isCloseToTop = ({ layoutMeasurement, contentOffset, contentSize }) => {
-        const paddingToTop = 80;
+        const paddingToTop = 40;
         return contentSize.height - layoutMeasurement.height - paddingToTop <= contentOffset.y;
     };
     const onSendFromUser = useCallback(
@@ -915,25 +1084,37 @@ const ChatInfo = ({ navigation, route }) => {
                 ? null
                 : (
                     //   <CustomActions {...props} onSend={onSendFromUser} />
-                    <TouchableOpacity style={{}}>
-                        {/* <Image source={require('../../../../assets/img/kaoqin.png')} style={{ width: 25, height: 25 }} /> */}
-                        {/* <Text style={{ color: '#4C4C4C', fontFamily: "iconfont", fontSize: 30, }}>{'\ue665'}</Text> */}
+                    // <TouchableOpacity style={{}} onPress={()=>{}}>
+                    <View style={{ marginBottom: 8, paddingLeft: 10 }}>
                         <MyFilePicker placeholder={'请选择'} imageBtn={true} disabled={false} items={[
                             { label: '选择图库', value: 'imageLibrary' },
                             { label: '选择相机', value: 'camera' },
                             { label: '选择文件', value: 'file' },
                         ]} onConfirm={(value, setIsPickerVisible) => {
                             handleSelectUploadFile(value, setIsPickerVisible)
-                        }} fontStyle={{ fontSize: 16, padding: 15, paddingLeft: 20 }} />
-                    </TouchableOpacity>
+                        }} fontStyle={{ fontSize: 16, padding: 10, paddingLeft: 10 }} />
+                    </View>
                 ),
         [onSendFromUser]
     )
     const renderTime = (props) => {
         return (
-            <Text style={styles.timeText}>
-                {format(props.currentMessage.createdAt, 'HH:mm')}
-            </Text>
+            <View style={{
+                flexDirection: 'row', marginBottom: 5, // 时间文本与气泡的间距
+                marginHorizontal: 10
+            }}>
+                {props.currentMessage.user._id == userInfo.id && <View>
+                    {props.currentMessage.isRead && <Text style={[styles.timeText,{fontFamily: "iconfont",fontSize:16,marginRight:5}]}>{'\ue6ce'}</Text>}
+                    {!props.currentMessage.isRead && <View style={{padding:6,borderRadius:50,borderColor:"#7FB9F0",borderWidth:1,marginRight:5}}></View>}
+                   
+                    </View>
+                
+                }
+                <Text style={styles.timeText}>
+                    {format(props.currentMessage.createdAt, 'HH:mm')}
+                </Text>
+            </View>
+
         );
     };
 
@@ -942,15 +1123,25 @@ const ChatInfo = ({ navigation, route }) => {
             <InputToolbar
                 {...props}
                 containerStyle={{
-                    backgroundColor: 'white',
-                    borderRadius: 8,
-                    padding: 10,
-                    height: 50,
+                    backgroundColor: '#F6F6F6',
+                    minHeight: 40,
+                    borderTopWidth: 0,
+                    paddingTop: 3
+                    // flex:1,
+
                     //   marginBottom: 10,
                 }}
-                primaryStyle={{ flex: 1, alignItems: 'center' }}
+            // primaryStyle={{ flex: 1, alignItems: 'center' }}
             />
         );
+    };
+    const renderLoadEarlier = (props) => {
+        return (<LoadEarlier
+            {...props}
+            label='加载更多消息'
+            >
+            
+        </LoadEarlier>);
     };
     //   const renderAccessory = () => {
     //     return (
@@ -1078,6 +1269,9 @@ const ChatInfo = ({ navigation, route }) => {
     // 上传文件
     const fileUploadHandle = async (selectDatas, type) => {
         let forms = [];
+        let userInfo = await getUserInfo();
+        initWebsocket(userInfo);
+        initReadWebsocket(userInfo);
         toast.loading('文件上传中');
         for (var i = 0; i < selectDatas.length; i++) {
             let item = selectDatas[i];
@@ -1089,25 +1283,54 @@ const ChatInfo = ({ navigation, route }) => {
                 //   {...item.file, path: data.result.path, file: data.result.file},
                 // ];
 
+                let msgType = "FILE"
+
+                console.log('fileType',item.file.type)
+                if (item.file.type) {
+
+                    let ftype = item.file.type.split('/')[0];
+                    console.log('ftype',ftype)
+                    if (ftype == 'image') {
+                        msgType = "IMAGE"
+                    }
+                    if (ftype == 'video') {
+                        msgType = "VIDEO"
+                    }
+                    if (ftype == 'audio') {
+                        msgType = 'AUDIO';
+                    }
+                }
                 //群聊
                 if (route.params && route.params.isGroup) {
                     const param = {
-                        content: data.result.file, groupId: route.params.toUserId, msgType: type, fileUrl: data.result.file,
+                        viewId:viewId,
+                        content: data.result.file, groupId: route.params.toUserId, msgType: msgType, fileUrl: data.result.file,
                         fileName: item.file.name,
-                        fileSize: item.file.size
+                        fileSize: item.file.size,
+                        platform: 'app'
                     };
                     // console.log(param)
-                    apiPostChat(Api.chat.groupSend, param)
+                    const res = await apiPostChat(Api.chat.groupSend, param);
+                    if (!res.data.success) {
+                        Toast.error(res.data.msg);
+
+                    }
                 }
                 //单聊
                 if (route.params && !route.params.isGroup) {
                     const param = {
+                        viewId:viewId,
                         content: data.result.file, toUserId: route.params.toUserId, msgType: type, fileUrl: data.result.file,
                         fileName: item.file.name,
-                        fileSize: item.file.size
+                        fileSize: item.file.size,
+                        platform: 'app'
                     };
                     // console.log(param)
-                    apiPostChat(Api.chat.send, param)
+                    const res = await apiPostChat(Api.chat.send, param)
+                    if (!res.data.success) {
+                        Toast.error(res.data.msg);
+
+                    }
                 }
 
             } else {
@@ -1122,86 +1345,149 @@ const ChatInfo = ({ navigation, route }) => {
         }
         toast.hide();
     };
+    const callPhoneNumber = async (phoneNumber) => {
+        try {
+
+            if (Platform.OS === 'android') {
+                // 对于Android平台
+                Linking.openURL(`tel:${encodeURIComponent(phoneNumber)}`);
+            } else if (Platform.OS === 'ios') {
+                // 对于iOS平台
+                // Linking.openURL(`tel://${phoneNumber}`);
+                const url = `tel:${phoneNumber}`;
+                if (await Linking.canOpenURL(url)) {
+                    await Linking.openURL(url);
+                } else {
+                    Alert.alert('提示', '无法拨打电话，请检查电话号码或设备支持');
+                }
+            }
+
+
+        } catch (error) {
+            console.error('拨打电话时发生错误:', error);
+        }
+    };
+    const customScrollToBottom = (props) => {
+        return (
+        //   <Text>底</Text>
+          <Text style={{ color: '#777', fontFamily: "iconfont", fontSize: 20}}>{'\ue683'}</Text>
+        );
+      };
 
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
 
-            {userInfo.id && <GiftedChat
-                messages={messages}
-                timeFormat={'HH:mm'}
-                dateFormat='YYYY-MM-DD'
-                placeholder={'请输入文字'}
-                locale='zh-cn'
-                alwaysShowSend={true}
-                //  inverted={false}
-                // renderAvatarOnTop={true}
-                // alignTop={true}
-                showAvatarForEveryMessage={true}
-                onSend={messages => onSend(messages)}
-                user={{
-                    _id: userInfo.id,
-                    name: userInfo.name,
-                    avatar: userInfo.avatar,
-                }}
-                renderSend={renderSend}
-                renderTime={renderTime}
-                onLongPress={(context, message) => {
-                    // console.log("message:", message)
-                    showActionSheet(message)
-                }}
-                renderAvatar={renderAvatar}
-                renderBubble={renderBubble}
-                renderMessageImage={renderImage}
-                showUserAvatar={true}
-                // keyboardShouldPersistTaps='always'
-                renderSystemMessage={renderSystemMessage}
-                listViewProps={{
-                    scrollEventThrottle: 400,
-                    onScroll: ({ nativeEvent }) => {
-                        if (isCloseToTop(nativeEvent)) {
-                            loadMoreMessages();
-                        }
-                    }
-                }}
-                renderInputToolbar={renderInputToolbar}
-                //   renderInputToolbar={(props) => (
-                //     <InputToolbar {...props}>
-                //       <View style={styles.inputContainer}>
-                //         <View style={styles.attachmentButtons}>
-                //           <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
-                //             <Text>🖼️</Text>
-                //           </TouchableOpacity>
-                //           <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
-                //             <Text>📸</Text>
-                //           </TouchableOpacity>
-                //           <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
-                //             <Text>📁</Text>
-                //           </TouchableOpacity>
-                //         </View>
-                //         <View style={styles.textInputContainer}>
-                //           {props.children}
-                //         </View>
-                //       </View>
-                //     </InputToolbar>
-                //   )}
-                // renderAccessory={renderAccessory} 
-                renderActions={renderCustomActions}
-            //   renderActions={(props) => (
-            //     <View style={styles.actionsContainer}>
-            //       <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
-            //         <Text>🖼️</Text>
-            //       </TouchableOpacity>
-            //       <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
-            //         <Text>📸</Text>
-            //       </TouchableOpacity>
-            //       <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
-            //         <Text>📁</Text>
-            //       </TouchableOpacity>
-            //     </View>
-            //   )}
-            />
+            <View style={{ flex: 1 }}>
+                {userInfo.id && <GiftedChat
+                    messages={messages}
+                    timeFormat={'HH:mm'}
+                    loadEarlier={showEarler}
+                    isLoadingEarlier={showLoading}
+                    // loadding={true}1
+                    dateFormat='YYYY-MM-DD'
+                    placeholder={'请输入文字'}
+                    locale={'zh-cn'}
+                    alwaysShowSend={true}
+                    //  inverted={false}
+                    // renderAvatarOnTop={true}
+                    // alignTop={true}
+                    showAvatarForEveryMessage={true}
+                    onSend={messages => onSend(messages)}
+                    user={{
+                        _id: userInfo.id,
+                        name: userInfo.name,
+                        avatar: userInfo.avatar,
+                    }}
+                    renderSend={renderSend}
+                    renderTime={renderTime}
+                    onLongPress={(context, message) => {
+                        // console.log("message:", message)
+                        showActionSheet(message)
+                    }}
+                    renderAvatar={renderAvatar}
+                    renderBubble={renderBubble}
+                    renderUsernameOnMessage={true}
+                    scrollToBottom={true}
+                    scrollToBottomComponent={customScrollToBottom}
+                    renderUsername={rendderUserName}
+                    renderMessageImage={renderImage}
+                    showUserAvatar={true}
+                    isStatusBarTranslucentAndroid={false}
+                    keyboardShouldPersistTaps='never'
+                    messagesContainerStyle={{ backgroundColor: '#EDEEF2' }}
+                    // minComposerHeight={40}
+                    maxComposerHeight={200}
+                    renderSystemMessage={renderSystemMessage}
+                    textInputProps={{
+                        placeholder: '请输入消息...',  // 自定义占位符
+                        autoCorrect: false,             // 关闭自动纠错
+                        color: '#101010',
+                        paddingLeft: 10,
+                        backgroundColor: 'white',
+                        borderRadius: 8,
+                        alignItems: 'center',
+                        backgroundColor: 'white',
+                        autoFocus: Platform.OS == 'android',                // 自动聚焦
+                        onSubmitEditing: () => console.log('提交'),  // 提交编辑时的回调
+                        // 你可以在这里添加更多的 TextInput 属性
+                    }}
+                    // listViewProps={{
+                    //     scrollEventThrottle: 400,
+                    //     onScroll: ({ nativeEvent }) => {
+                    //         if (isCloseToTop(nativeEvent)) {
+                    //             loadMoreMessages();
+                    //         }
+                    //     }
+                    // }}
+                    onLoadEarlier={()=>{
+                        // Toast.info('xxx');
+                        loadMoreMessages();
+                    }}
+                    renderLoadEarlier={renderLoadEarlier}
+                    parsePatterns={(linkStyle) => [
+                        { type: 'phone', style: linkStyle, onPress: callPhoneNumber },
+                    ]}
+                    renderInputToolbar={renderInputToolbar}
 
-            }
+                    //   renderInputToolbar={(props) => (
+                    //     <InputToolbar {...props}>
+                    //       <View style={styles.inputContainer}>
+                    //         <View style={styles.attachmentButtons}>
+                    //           <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
+                    //             <Text>🖼️</Text>
+                    //           </TouchableOpacity>
+                    //           <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
+                    //             <Text>📸</Text>
+                    //           </TouchableOpacity>
+                    //           <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
+                    //             <Text>📁</Text>
+                    //           </TouchableOpacity>
+                    //         </View>
+                    //         <View style={styles.textInputContainer}>
+                    //           {props.children}
+                    //         </View>
+                    //       </View>
+                    //     </InputToolbar>
+                    //   )}
+                    // renderAccessory={renderAccessory} 
+                    renderActions={renderCustomActions}
+                //   renderActions={(props) => (
+                //     <View style={styles.actionsContainer}>
+                //       <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
+                //         <Text>🖼️</Text>
+                //       </TouchableOpacity>
+                //       <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
+                //         <Text>📸</Text>
+                //       </TouchableOpacity>
+                //       <TouchableOpacity onPress={()=>{}} style={styles.attachmentButton}>
+                //         <Text>📁</Text>
+                //       </TouchableOpacity>
+                //     </View>
+                //   )}
+                />
+
+                }
+            </View>
         </SafeAreaView>
 
 
@@ -1291,9 +1577,5 @@ const styles = StyleSheet.create({
     timeText: {
         fontSize: 12,
         color: 'gray',
-        marginBottom: 5, // 时间文本与气泡的间距
-        marginHorizontal: 10
-
-
     },
 })

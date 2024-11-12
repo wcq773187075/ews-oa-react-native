@@ -79,8 +79,8 @@ android {
         applicationId "com.sdews.oa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 17
-        versionName "1.0.15"
+        versionCode 18
+        versionName "1.1.0"
         manifestPlaceholders = [
                 JPUSH_PKGNAME : applicationId,
                 JPUSH_APPKEY: "7fe1e903983073f4a4c46c98",         //在此替换你的APPKey
@@ -117,6 +117,7 @@ android {
     }
 }
 repositories {
+    maven { url "https://maven.aliyun.com/nexus/content/groups/public/" }
     google()
     mavenCentral()
         maven { url = uri("https://maven.aliyun.com/repository/google/") }

@@ -69,16 +69,19 @@ const ChatInfoSearch = ({ navigation, route }) => {
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
             <SearchInput onSubmitEditing={(val) => {
-                 console.log(val.nativeEvent.text)
+                //  console.log(val.nativeEvent.text)
 
-                 if(val.nativeEvent.text){
-                    history(val.nativeEvent.text)
-                 }else{
-                    Toast.error('请输入关键字');
-                 }
+                //  if(val.nativeEvent.text){
+                //     history(val.nativeEvent.text)
+                //  }else{
+                //     Toast.error('请输入关键字');
+                //  }
                    
                 }} autoFocus={true}
-                onChangeText={(inputValue) => {  }}></SearchInput>
+                onChangeText={(inputValue) => {   if(inputValue){
+                    history(inputValue)
+                 }
+                  }}></SearchInput>
 
 
             {url && <ChatListView

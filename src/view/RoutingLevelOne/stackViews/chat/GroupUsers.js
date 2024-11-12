@@ -57,6 +57,7 @@ const GroupUsers = ({ navigation, route }) => {
                     <View style={styles.name}><Surname name={item.userName} width={47} height={47} fontSize={16} type={'first'} avatarUrl={item.userAvatar}></Surname></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', flex: 1 }}>
                         <Text style={[styles.label]}>{item.userName}</Text>
+                        <Text style={[styles.label]}>{item.isOwner}</Text>
                     </View>
                 </View>}
 

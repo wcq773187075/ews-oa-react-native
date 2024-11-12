@@ -4,6 +4,7 @@ import {
 	AlertButton,
 	Dimensions,
 	ImageBackground,
+	Linking,
 	Platform,
 	StatusBar,
 	StyleSheet,
@@ -302,9 +303,9 @@ function App() {
 	};
 	useEffect(() => {
 		// console.log('deviceInfo:', "~" + DeviceInfo.getUniqueIdSync() + "=>" + DeviceInfo.getBrand() + "=>" + DeviceInfo.getDeviceNameSync()+"=>"+DeviceInfo.getReadableVersion()+"=>"+DeviceInfo.getBuildNumber());
-		if (Platform.OS === 'android') {
+		// if (Platform.OS === 'android') {
 			updateApp();
-		}
+		// }
 		checkUser()
 	}, []);
 	const checkUser = async () => {
@@ -477,7 +478,7 @@ function App() {
 						),
 					})}
 				/>
-				<Tab.Screen
+				{/* <Tab.Screen
 					name="Document"
 					component={Document}
 					options={{
@@ -493,7 +494,7 @@ function App() {
 							</Text>
 						),
 					}}
-				/>
+				/> */}
 				<Tab.Screen
 					name="Home"
 					component={Home}
@@ -882,6 +883,14 @@ function App() {
 		);
 	}
 
+	const checkIos= async()=>{
+		const url = `https://apps.apple.com/app/%E5%8D%93%E6%99%BA%E8%BD%AF%E4%BB%B6/id6503244705`;  
+					if (await Linking.canOpenURL(url)) {  
+					  await Linking.openURL(url);  
+					} else {  
+					  Alert.alert('提示','无法拨打电话，请检查电话号码或设备支持');  
+					}  
+	}
 
 	const updateApp = async () => {
 
@@ -902,6 +911,8 @@ function App() {
 			configs.push({
 				text: '更新',
 				onPress: () => {
+
+					if(Platform.OS=='android'){
 					const android = RNFetchBlob.android;
 					//配置手机系统通知栏下载文件通知，下载成功后点击通知可运行apk文件
 					RNFetchBlob.config({
@@ -933,6 +944,12 @@ function App() {
 					}).catch((err) => {
 						console.log('err', err);
 					})
+				}
+				if(Platform.OS=='ios'){
+
+					checkIos();
+					
+				}
 				},
 
 				style: 'default',
@@ -1723,11 +1740,11 @@ function App() {
 						{/* 工时模块end*/}
 
 						{/* 聊天 */}
-						{/* <Stack.Screen
+						<Stack.Screen
 							name="Document"
 							component={Document}
 							options={{ title: '文档' }}
-						/> */}
+						/>
 						<Stack.Screen
 							name="ChatInfo"
 							component={ChatInfo}
@@ -1741,7 +1758,7 @@ function App() {
 						<Stack.Screen
 						name='GroupUsers'
 						component={GroupUsers}
-						options={{title:"聊天成员"}}
+						options={{title:"群成员"}}
 						/>
 						<Stack.Screen
 						name='ChatInfoSearch'
