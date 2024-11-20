@@ -171,15 +171,27 @@ const InitiatedFlowAll = ({ route, navigation }) => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {
-      navigation.navigate('ApplyInfo', {
-        id: item.id,
-        taskId: item.taskId,
-        category: item.category,
-        title: item.itemTitle,
-        pageType:'detail',
-        backPath: 'AttendanceManagementTabs',
-        showBtns: [  'revoke', 'urging','initiateAgain','myInitiated']
-      })
+      if (item.processVars.processType == 'finance') {
+        navigation.navigate('ApplyInfoFinance', {
+          id: item.id,
+          taskId: item.taskId,
+          category: item.category,
+          title: item.itemTitle,
+          pageType:'detail',
+          backPath: 'AttendanceManagementTabs',
+          showBtns: [  'revoke', 'urging','initiateAgain','myInitiated']
+        });
+      } else {
+        navigation.navigate('ApplyInfo', {
+          id: item.id,
+          taskId: item.taskId,
+          category: item.category,
+          title: item.itemTitle,
+          pageType:'detail',
+          backPath: 'AttendanceManagementTabs',
+          showBtns: [  'revoke', 'urging','initiateAgain','myInitiated']
+        });
+      }
     }} >
       <Item title={item} />
     </TouchableOpacity>
