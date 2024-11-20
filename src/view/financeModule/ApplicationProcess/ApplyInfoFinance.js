@@ -1643,6 +1643,7 @@ export default function ApplyInfoFinance({navigation, route}) {
               <View style={styles.controlBox}>
                 <Button
                   text="确认撤销"
+                  size={20}
                   onPress={() => {
                     debounceToRevoke();
                   }}></Button>

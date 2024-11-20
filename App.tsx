@@ -231,6 +231,7 @@ import ChatInfoDetail from './src/view/RoutingLevelOne/stackViews/chat/ChatInfoD
 import SelectPersonnelCommonMultiple from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommonMultiple';
 import GroupUsers from './src/view/RoutingLevelOne/stackViews/chat/GroupUsers';
 import ChatInfoSearch from './src/view/RoutingLevelOne/stackViews/chat/ChatInfoSearch';
+import GroupUserRead from './src/view/RoutingLevelOne/stackViews/chat/GroupUserRead';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -449,7 +450,6 @@ function App() {
 						headerRight: () => (
 							<TouchableOpacity
 								onPress={() => {
-
 									Alert.alert("提示", "确认全部已读?", [
 										{ text: '取消', onPress: () => console.log('取消') },
 										{
@@ -1027,7 +1027,26 @@ function App() {
 						<Stack.Screen
 							name="ReportNoticeList"
 							component={ReportNoticeList}
-							options={{ title: '工作汇报消息' }}
+							options={({navigation})=>({ title: '工作汇报消息',headerRight: () => (
+								<View>
+								<TouchableOpacity
+									onPress={() => {
+										Alert.alert("提示", "确认全部已读?", [
+											{ text: '取消', onPress: () => console.log('取消') },
+											{
+												text: '确认', onPress: async() => {
+												   await  apiGet(Api.message.unreadType + 'report');
+												//    await getUserInfo();
+												navigation.replace("ReportNoticeList");
+												}
+											},
+										])
+									}}
+								>
+									<Text style={styles.rightFont}>全部已读</Text>
+								</TouchableOpacity>
+								</View>
+							), })}
 						/>
 						<Stack.Screen
 							name="ReportWrite"
@@ -1055,7 +1074,28 @@ function App() {
 						{/* 通知公告 */}
 						<Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
 						<Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告详情' }} />
-						<Stack.Screen name='AuditNoticeList' component={AuditNoticeList} options={{ title: '审批消息' }} />
+						<Stack.Screen name='AuditNoticeList' component={AuditNoticeList} 
+						options={({navigation})=>({ title: '审批类消息',headerRight: () => (
+							<View>
+							<TouchableOpacity
+								onPress={() => {
+									Alert.alert("提示", "确认全部已读?", [
+										{ text: '取消', onPress: () => console.log('取消') },
+										{
+											text: '确认', onPress: async() => {
+											   await  apiGet(Api.message.unreadType + 'approval');
+											//    await getUserInfo();
+											navigation.replace("AuditNoticeList");
+											}
+										},
+									])
+								}}
+							>
+								<Text style={styles.rightFont}>全部已读</Text>
+							</TouchableOpacity>
+							</View>
+						), })}
+						 />
 						<Stack.Screen name='AttendNoticeList' component={AttendNoticeList} options={{ title: '考勤消息' }} />
 						<Stack.Screen name='ClockInRule' component={ClockInRule} options={{ title: '考勤规则' }} />
 
@@ -1733,7 +1773,26 @@ function App() {
 						<Stack.Screen
 							name="HourNoticeList"
 							component={HourNoticeList}
-							options={{ title: '工时消息' }}
+							options={({navigation})=>({ title: '工时消息',headerRight: () => (
+								<View>
+								<TouchableOpacity
+									onPress={() => {
+										Alert.alert("提示", "确认全部已读?", [
+											{ text: '取消', onPress: () => console.log('取消') },
+											{
+												text: '确认', onPress: async() => {
+												   await  apiGet(Api.message.unreadType + 'gongshi');
+												//    await getUserInfo();
+												navigation.replace("HourNoticeList");
+												}
+											},
+										])
+									}}
+								>
+									<Text style={styles.rightFont}>全部已读</Text>
+								</TouchableOpacity>
+								</View>
+							), })}
 						/>
 
 
@@ -1765,6 +1824,12 @@ function App() {
 						component={ChatInfoSearch}
 						options={{title:"查找聊天记录"}}
 						/>
+						<Stack.Screen
+						name='GroupUserRead'
+						component={GroupUserRead}
+						options={{title:"聊天详情"}}
+						/>
+						
 						{/* 聊天结束 */}
 					</Stack.Navigator>
 				</NavigationContainer>

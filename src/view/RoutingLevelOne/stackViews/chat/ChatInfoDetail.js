@@ -13,11 +13,15 @@ const ChatInfoDetail = ({ navigation, route }) => {
 
     const [selects, setSelects] = useState([]);
     const [groupUserNum, setGroupUserNum] = useState(0);
+    const [viewTop, setViewTop] = useState(0);
+    const [viewIgnore, setViewIgnore] = useState(0);
 
 
     useEffect(() => {
 
         console.log(route.params)
+        setViewTop(route.params.top);
+        setViewIgnore(route.params.ignored);
         // 如果是从选择人员页面返回
         let getUsers = true;
         if (route.params.from == 'SelectPersonnelCommonMultiple') {
@@ -43,7 +47,19 @@ const ChatInfoDetail = ({ navigation, route }) => {
                 "userId": route.params.toUserId,
                 "userAvatar": route.params.avatar
             }
-            setSelects([...selects, data])
+            setSelects((preDataList)=>{
+
+                console.log(preDataList,route.params.toUserId);
+                console.log(preDataList.filter(e=>e.userId==route.params.toUserId).length);
+                if(preDataList.filter(e=>e.userId==route.params.toUserId).length>0){
+
+                    return preDataList;
+                }
+                preDataList.push(data);
+                
+                return [...preDataList];
+
+            })
         }
         if (getUsers && route.params.toUserId && route.params.isGroup) {
             groupUsers(route.params.toUserId)
@@ -51,6 +67,50 @@ const ChatInfoDetail = ({ navigation, route }) => {
 
 
     }, [route.params]);
+
+    const doViewTop = async () => {
+        console.log("1")
+        if (viewTop) {
+            console.log("2")
+            let topUrl=Api.chat.cancelTop + route.params.viewId;
+            const res = await apiPostChat(topUrl)
+            console.log("3")
+            if (res.data.success) {
+                // Toast.info('取消置顶成功');
+                setViewTop(false);
+               
+            }
+        } else {
+            console.log("4")
+            let topUrl=Api.chat.toTop +route.params.viewId;
+            const res = await apiPostChat(topUrl)
+            console.log("5")
+            if (res.data.success) {
+                // Toast.info('置顶成功');
+                setViewTop(true);
+            }
+        }
+    }
+    const doViewIgnore = async () => {
+        console.log("1")
+        if (viewIgnore) {
+            const res = await apiPostChat(Api.chat.receive + route.params.viewId)
+            console.log("2")
+            if (res.data.success) {
+                // Toast.info('消息接收成功');
+                setViewIgnore(false);
+               
+            }
+        } else {
+            console.log("3")
+            const res = await apiPostChat(Api.chat.ignore +route.params.viewId)
+            console.log("4")
+            if (res.data.success) {
+                // Toast.info('免打扰设置成功');
+                setViewIgnore(true);
+            }
+        }
+    }
 
     const groupUsers = async (groupId) => {
         const res = await apiPostChat(Api.chat.users, { page: 1, size: 18, example: { groupId: groupId }, });
@@ -198,9 +258,12 @@ const ChatInfoDetail = ({ navigation, route }) => {
     const leaveGroup = async () => {
         const res = await apiPostChat(Api.chat.leaveGroup + route.params.toUserId)
         if (res.data.success) {
-            Toast.info("退出群聊成功");
-            const resetAction = StackActions.replace('RoutingLevelOneTabs', { screen: 'ChatList' });
-            navigation.dispatch(resetAction);
+             Toast.info("退出群聊成功");
+             navigation.navigate('RoutingLevelOneTabs', { screen: 'ChatList' })
+            // const resetAction = StackActions.replace('RoutingLevelOneTabs', { screen: 'ChatList' });
+            // navigation.dispatch(resetAction);
+        }else{
+            console.log(res.data)
         }
     }
     // const viewTop = async () => {
@@ -294,14 +357,14 @@ const ChatInfoDetail = ({ navigation, route }) => {
                 <View style={styles.item}>
 
                     <Text style={{ color: '#101010', fontSize: 18 }}>消息免打扰</Text>
-                    <Switch color="#007BF6" onValueChange={() => { }} value={route.params.ignored} disabled
+                    <Switch color="#007BF6" onValueChange={() => { doViewIgnore(); }} value={viewIgnore}
                     />
                 </View>
 
                 <View style={[styles.item, { marginTop: -9 }]}>
 
                     <Text style={{ color: '#101010', fontSize: 18 }}>置顶聊天</Text>
-                    <Switch color="#007BF6" onValueChange={() => { }} value={route.params.top} disabled ></Switch>
+                    <Switch color="#007BF6" onValueChange={() => { doViewTop();}} value={viewTop} ></Switch>
                 </View>
                 <TouchableOpacity onPress={() => {
                     setConfirmText("确定要清空聊天记录？");

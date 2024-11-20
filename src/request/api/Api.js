@@ -9,7 +9,7 @@ export default Api = {
     },
     // 公司新闻
     campusNews: {
-        list: apiPre + 'news/list',
+        list: apiPre + 'news/mobile/list',
         info: apiPre + 'news/detail/'
     },
     report: {//汇报
@@ -241,6 +241,7 @@ export default Api = {
         clear:apiPre+'chat/message/clear/',
         groupClear:apiPre+'chat/message/group/clear/',
         unread:apiPre+'chat/message/mine/unread/count',
+        groupMsgRead:apiPre+'chat/message/group/read/info/'
         
     }
 

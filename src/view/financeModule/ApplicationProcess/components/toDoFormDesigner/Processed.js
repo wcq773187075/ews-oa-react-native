@@ -212,7 +212,7 @@ const SendMe = ({ navigation}) => {
   }
 
   return (
-    <View style={{}}>
+    <View style={{flex:1}}>
       <MyListView
         ref={myComponentRef}
         requsetUrl={Api.flow.myProcess}
@@ -235,22 +235,11 @@ export default SendMe;
 
 const styleSubmitButton = StyleSheet.create({
   container: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     paddingVertical: 10,
     paddingHorizontal: 20,
     backgroundColor: 'pink',
     backgroundColor: 'white',
     shadowColor: 'black',
-    shadowOffset: {
-      width: 0,
-      height: 6,
-    },
-    shadowOpacity: 0.7,
-    shadowRadius: 10,
-    elevation: 10,
   },
   button: {
     backgroundColor: '#007eff',
@@ -267,7 +256,7 @@ const styleSubmitButton = StyleSheet.create({
 
 const styles = StyleSheet.create({
   flatListBox: {
-    height: Dimensions.get('window').height - 130,
+    flex:1,
   },
   item: {
     backgroundColor: 'white',

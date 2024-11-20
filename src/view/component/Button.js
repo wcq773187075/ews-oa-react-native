@@ -33,7 +33,7 @@ export default class Button extends Component {
                 <View style={{ backgroundColor:bgColor, borderRadius:6,}}>
                 <Text style={{
                     paddingHorizontal:20,
-                    paddingVertical:6,
+                    paddingVertical:10,
                     // shadowRadius:10,
                     // shadowOpacity:1,
                     // shadowOffset:{width:-5,height:5},

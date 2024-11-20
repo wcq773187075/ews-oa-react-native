@@ -14,32 +14,32 @@ import { apiGet } from '../../request/http';
 const HourNoticeList = ({ route, navigation }) => {
     const [isInit, setIsInit] = useState(false);
     const [userInfo, setUserInfo] = useState({ id: null });
-    useEffect(() => {
+    // useEffect(() => {
       
-        navigation.setOptions({ title:'工时消息', headerRight: () => (
-            <View>
-            <TouchableOpacity
-                onPress={() => {
+    //     navigation.setOptions({ title:'工时消息', headerRight: () => (
+    //         <View>
+    //         <TouchableOpacity
+    //             onPress={() => {
 
-                    Alert.alert("提示", "确认全部已读?", [
-                        { text: '取消', onPress: () => console.log('取消') },
-                        {
-                            text: '确认', onPress: async() => {
-                               await  apiGet(Api.message.unreadType + 'gongshi');
-                               await getUserInfo();
+    //                 Alert.alert("提示", "确认全部已读?", [
+    //                     { text: '取消', onPress: () => console.log('取消') },
+    //                     {
+    //                         text: '确认', onPress: async() => {
+    //                            await  apiGet(Api.message.unreadType + 'gongshi');
+    //                            await getUserInfo();
                                
-                            }
-                        },
+    //                         }
+    //                     },
                     
-                    ])
-                }}
-            >
-                <Text style={styles.rightFont}>全部已读</Text>
-            </TouchableOpacity>
-            </View>
-        ),
-    });
-    }, [navigation]);
+    //                 ])
+    //             }}
+    //         >
+    //             <Text style={styles.rightFont}>全部已读</Text>
+    //         </TouchableOpacity>
+    //         </View>
+    //     ),
+    // });
+    // }, [navigation]);
     useEffect(()=>{
         getUserInfo();
     },[]);

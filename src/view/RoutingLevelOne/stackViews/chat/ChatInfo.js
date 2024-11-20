@@ -1,4 +1,4 @@
-import { Alert, AppState, Dimensions, Image, Keyboard, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native'
+import { Alert, AppState, Dimensions, FlatList, Image, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import MyListView from '../../../component/MyListView'
 import Storage from '../../../../Storage';
@@ -16,7 +16,7 @@ import AudioRecorderPlayer, {
     AudioSourceAndroidType,
 } from 'react-native-audio-recorder-player';
 import { Bubble, Composer, GiftedChat, InputToolbar, LoadEarlier, Send, SystemMessage } from 'react-native-gifted-chat';
-import { apiGetChat, apiPostChat } from '../../../../request/http';
+import { apiGetChat, apiPostChat, CHAT_WS } from '../../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns';
 import Button from '../../../component/Button';
@@ -27,6 +27,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { sortAndJoin } from '../../../component/Utils';
 import Video from 'react-native-video';
+import SpliteLine from '../../../component/SpliteLine';
 
 // import EmojiBoard from 'react-native-emoji-board';
 const audioRecorderPlayer = new AudioRecorderPlayer();
@@ -39,11 +40,14 @@ let filePath;
 let chatConnection = null;
 let chatReadConnection = null;
 let chatIsclose = false;
-let viewId='';
+let viewId = '';
 const ChatInfo = ({ navigation, route }) => {
     const [toUserId, setToUserId] = useState('');
-   
+
     const toast = useToast();
+    useEffect(()=>{
+        getGroupUser();
+    },[]);
     useFocusEffect(
         React.useCallback(() => {
 
@@ -51,7 +55,7 @@ const ChatInfo = ({ navigation, route }) => {
             init();
             return () => {
                 // setMessages(prevMessages => GiftedChat.append(prevMessages, []));
-                viewId='';
+                viewId = '';
                 Keyboard.dismiss();
 
                 if (chatConnection) {
@@ -70,10 +74,36 @@ const ChatInfo = ({ navigation, route }) => {
                     // console.log(chatInfoConnect)
 
                 }
-                
+
             };
         }, []),
     );
+
+    const [groupUsers,setGroupUsers] = useState([]);
+    const getGroupUser= async()=>{
+
+        if(route.params.isGroup){
+
+         const res= await apiPostChat(Api.chat.users,{
+            page: 1,
+            size: 200,
+            example: { groupId: route.params.toUserId }});
+
+            if(res.data.success){
+
+               let all= {
+                    userId:"all",
+                    userName:"所有人"
+                }
+
+                setGroupUsers([all,...res.data.data.result]);
+
+            }
+
+
+        }
+
+    }
 
     // useEffect(() => {
 
@@ -115,7 +145,7 @@ const ChatInfo = ({ navigation, route }) => {
                     <View>
                         <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate('ChatInfoDetail', { userInfo: userInfo, title: route.params.title, avatar: route.params.avatar, toUserId: route.params.toUserId, isGroup: false, top: route.params.top, ignored: route.params.ignored });
+                                navigation.navigate('ChatInfoDetail', { viewId:viewId,userInfo: userInfo, title: route.params.title, avatar: route.params.avatar, toUserId: route.params.toUserId, isGroup: false, top: route.params.top, ignored: route.params.ignored });
                             }}
                         >
                             <Text style={{ color: '#101010', fontFamily: "iconfont", fontSize: 30, padding: 10 }}>{'\ue68f'}</Text>
@@ -132,7 +162,7 @@ const ChatInfo = ({ navigation, route }) => {
                     <View>
                         <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate('ChatInfoDetail', {
+                                navigation.navigate('ChatInfoDetail', {viewId:route.params.viewId,
                                     userInfo: userInfo, title: route.params.title, avatar: route.params.avatar, toUserId: route.params.toUserId,
                                     isGroup: true, managerId: route.params.managerId, top: route.params.top, ignored: route.params.ignored
                                 });
@@ -154,13 +184,14 @@ const ChatInfo = ({ navigation, route }) => {
             })
             setParam({ ...param, query: prevItems });
             if (route.params && !route.params.isGroup) {
-               const res=await apiPostChat(Api.chat.viewGet, { toUserId: route.params.toUserId });
-               if(res.data.success){
-                console.log("rerrrrrrrrrrr",res.data.data)
-                viewId=res.data.data.id;
+                const res = await apiPostChat(Api.chat.viewGet, { toUserId: route.params.toUserId });
+                if (res.data.success) {
+                    console.log("rerrrrrrrrrrr", res.data.data)
+                    viewId = res.data.data.id;
 
-               }
+                }
             }
+            
             toast.loading('数据加载中');
             const historys = await history(route.params.toUserId, userInfo, param);
             setMessages(historys);
@@ -172,7 +203,7 @@ const ChatInfo = ({ navigation, route }) => {
 
     const [param, setParam] = useState({
         page: 1,
-        size: 50,
+        size: 30,
         query: [],
     })
     const history = async (toUserId, userInfo, param) => {
@@ -186,8 +217,8 @@ const ChatInfo = ({ navigation, route }) => {
         const res = await apiPostChat(url, param)
         if (res.data.success) {
 
-            // console.log(res.data.data)
-            if(res.data.data.total>param.size){
+            console.log(res.data.data)
+            if (res.data.data.total > param.size) {
                 setShowEarler(true)
             }
 
@@ -230,16 +261,25 @@ const ChatInfo = ({ navigation, route }) => {
                     }
 
                 }
+
+                let imageUrl=element.fileUrl;
+                
+                // if(element.msgType=='IMAGE'){imageUrl=element.fileUrl;}
+                // if(element.msgType=='FILE'){imageUrl=element.fileUrl;}
+                // if(element.msgType=='VIDEO'){imageUrl=element.fileUrl;}
+
                 const map = {
                     _id: element.id,
                     text: element.content,
                     contentExtend: element.contentExtend,
-                    image: element.fileUrl,
+                    image: imageUrl,
                     msgType: element.msgType,
                     fileName: element.filename,
                     fileSize: element.filesize,
                     fileUrl: element.fileUrl,
                     isRead: element.isRead,
+                    isBack: element.isBack,
+                    groupReadCount: element.groupReadCount,
                     createdAt: new Date(parseInt(element.sendDateMills)),
                     user: {
                         _id: userId,
@@ -300,10 +340,17 @@ const ChatInfo = ({ navigation, route }) => {
         let fileSize = data.filesize;
         let date = new Date();
         let contentExtend = null;
+        let backMessageId=null;
+        let isBack=false;
         if (data.msgType && data.msgType == 'GROUP_SYS') {
             fromUserId = 'sys'
             messageId = date.getTime();
             contentExtend = data.contentExtend;
+            if(data.message.indexOf('撤回了一条消息')>-1){
+                isBack=true;
+                fromUserId =fromUserId;
+                backMessageId=data.messageId;
+            }
         }
         // console.log("xxxxx", fromUserId)
         if (route.params && route.params.isGroup) {
@@ -348,6 +395,8 @@ const ChatInfo = ({ navigation, route }) => {
             fileUrl: fileUrl,
             image: fileUrl,
             isRead: false,
+            groupReadCount: 0,
+            isBack: isBack,
             contentExtend: contentExtend,
             user: {
                 _id: fromUserId,
@@ -360,23 +409,41 @@ const ChatInfo = ({ navigation, route }) => {
         }
         // console.log(map)
         const moreMessages = [map];
-        setMessages(prevMessages => GiftedChat.append(prevMessages, moreMessages));
+        setMessages(prevMessages =>{
+            if(backMessageId){
+                const result = prevMessages.map(e => {
+                    let item = { ...e };
+                    if (backMessageId==item._id) {
+                        
+                        item.isBack = true;
+                    }
+                    return item;
+                });
+                return result;
+            }
+           return GiftedChat.append(prevMessages, moreMessages)
+        } );
     }
 
 
     //初始化websocket
-    const initWebsocket = (userInfo) => {
-        console.log("sxsdfsdfdsf")
+    const initWebsocket = async(userInfo) => {
         if (chatConnection && chatConnection.readyState == WebSocket.OPEN) {
             return;
         }
-        console.log("sdf")
+          let chatWsUrl=`${CHAT_WS}`
         console.log('聊天详情服务器已进入')
+        const res = await apiGetChat(Api.chat.config);
+        if (res.data.success) {
+          chatWsUrl=res.data.data.wsBaseUrl;
+           
+        }
+
         let chatInfoConnect;
         if (route.params && route.params.isGroup) {
-            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/group/receiver?groupId=${route.params.toUserId}&userId=${userInfo.id}`)
+            chatInfoConnect = new WebSocket(`${chatWsUrl}/chat/group/receiver?groupId=${route.params.toUserId}&userId=${userInfo.id}`)
         } else {
-            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/user/receiver?viewKey=${sortAndJoin(route.params.toUserId, userInfo.id)}&userId=${userInfo.id}&platform=app`)
+            chatInfoConnect = new WebSocket(`${chatWsUrl}/chat/user/receiver?viewKey=${sortAndJoin(route.params.toUserId, userInfo.id)}&userId=${userInfo.id}&platform=app`)
         }
         chatConnection = chatInfoConnect;
 
@@ -423,18 +490,22 @@ const ChatInfo = ({ navigation, route }) => {
         }
     }
 
-    const initReadWebsocket = (userInfo) => {
-        console.log("read")
+    const initReadWebsocket = async(userInfo) => {
         if (chatReadConnection && chatReadConnection.readyState == WebSocket.OPEN) {
             return;
         }
-        console.log("sdf")
         console.log('聊天详情read服务器已进入')
+         let chatWsUrl=`${CHAT_WS}`
+        const res = await apiGetChat(Api.chat.config);
+        if (res.data.success) {
+          chatWsUrl=res.data.data.wsBaseUrl;
+           
+        }
         let chatInfoConnect;
         if (route.params && route.params.isGroup) {
-            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/user/message/read?groupId=${route.params.toUserId}&fromUserId=${userInfo.id}`)
+            chatInfoConnect = new WebSocket(`${chatWsUrl}/chat/user/message/read?groupId=${route.params.toUserId}&fromUserId=${userInfo.id}`)
         } else {
-            chatInfoConnect = new WebSocket(`wss://ewsoachatws.ewsoftware.cn/chat/user/message/read?fromUserId=${userInfo.id}&toUserId=${route.params.toUserId}`)
+            chatInfoConnect = new WebSocket(`${chatWsUrl}/chat/user/message/read?fromUserId=${userInfo.id}&toUserId=${route.params.toUserId}`)
         }
         chatReadConnection = chatInfoConnect;
 
@@ -446,24 +517,27 @@ const ChatInfo = ({ navigation, route }) => {
 
         }
         chatReadConnection.onmessage = function (event) {
-            console.log("ws--read--chat:", userInfo.name, event.data)
-          //  {"fromUserId":"1a1339dc-5544-4199-b7b4-f7647cd71a9a","messageIds":["feb85d74-4673-49fe-b5a9-f5ee60a72eef"],"toUserId":"c266978c-1931-45b5-8790-4a7b10b44cb7"}
+            console.log("ws--read--chat:", userInfo.name, userInfo.id, event.data)
+            //  {"fromUserId":"1a1339dc-5544-4199-b7b4-f7647cd71a9a","messageIds":["feb85d74-4673-49fe-b5a9-f5ee60a72eef"],"toUserId":"c266978c-1931-45b5-8790-4a7b10b44cb7"}
 
-          const data = JSON.parse(event.data);
-          setMessages((preData)=>{
+            const data = JSON.parse(event.data);
+            setMessages((preData) => {
 
-            const result = preData.map(e=>{
-                let item={...e};
-                if(data.messageIds.filter(f=>f==e._id).length>0){
-                    item.isRead=true;
-                }
-                return item;
+                const result = preData.map(e => {
+                    let item = { ...e };
+                    if (data.messageIds.filter(f => f == e._id).length > 0) {
+                        if (route.params.isGroup) {
+                            item.groupReadCount = item.groupReadCount + 1;
+                        }
+                        item.isRead = true;
+                    }
+                    return item;
+                });
+                return result;
+
             });
-            return result;
 
-          });
-
-           // wsMessage(JSON.parse(event.data), userInfo)
+            // wsMessage(JSON.parse(event.data), userInfo)
 
             // let data = JSON.parse(event.data)
 
@@ -475,7 +549,7 @@ const ChatInfo = ({ navigation, route }) => {
             console.log('onClose-chat:', event)
             // setConnectStatus(false);
             connectStatus = false;
-            console.log("聊天详情连接已断开！")
+            console.log("聊天read详情连接已断开！")
             setTimeout(() => {
 
                 console.log('isclose', chatIsclose)
@@ -508,6 +582,12 @@ const ChatInfo = ({ navigation, route }) => {
         return todayStart.getTime() === dateStart.getTime();
     }
 
+    const gotoReadList = async (message) => {
+        const userInfo = await getUserInfo();
+        if (route.params.isGroup && userInfo.id == message.user._id) {
+            navigation.navigate('GroupUserRead', { msgId: message._id });
+        }
+    }
     const showActionSheet = (message) => {
 
         let options = [
@@ -519,7 +599,7 @@ const ChatInfo = ({ navigation, route }) => {
             options = [
                 '复制',
                 '删除',
-                // '撤回',
+                '撤回',
                 '取消']
         }
 
@@ -558,11 +638,11 @@ const ChatInfo = ({ navigation, route }) => {
     const backMessage = async (message) => {
         const res = await apiPostChat(Api.chat.backMsg + message._id)
         if (res.data.success) {
-            Toast.info('撤回成功');
-            param.page = 1;
-            setParam({ ...param, page: 1 })
-            const historys = await history(route.params.toUserId, userInfo, param);
-            setMessages(historys);
+            // Toast.info('撤回成功');
+            // param.page = 1;
+            // setParam({ ...param, page: 1 })
+            // const historys = await history(route.params.toUserId, userInfo, param);
+            // setMessages(historys);
         }
 
     }
@@ -798,22 +878,24 @@ const ChatInfo = ({ navigation, route }) => {
         initReadWebsocket(userInfo);
         //群聊
         if (route.params && route.params.isGroup) {
-            const param = {viewId:route.params.viewId, content: messages[0].text, groupId: route.params.toUserId, msgType: 'TEXT', fileUrl: null, fileName: null, fileSize: 0, platform: 'app' };
+            const param = { viewId: route.params.viewId, content: messages[0].text, groupId: route.params.toUserId, msgType: 'TEXT', fileUrl: null, fileName: null, fileSize: 0, platform: 'app' };
             // console.log(param)
             const res = await apiPostChat(Api.chat.groupSend, param)
             if (!res.data.success) {
-                console.log(res.data.msg)
-
+                Toast.error(res.data.msg);
+            }else{
+                setText('');
             }
         }
         //单聊
         if (route.params && !route.params.isGroup) {
-            const param = { viewId:viewId,content: messages[0].text, toUserId: route.params.toUserId, msgType: 'TEXT', fileUrl: null, fileName: null, fileSize: 0, platform: 'app' };
-             console.log(param)
+            const param = { viewId: viewId, content: messages[0].text, toUserId: route.params.toUserId, msgType: 'TEXT', fileUrl: null, fileName: null, fileSize: 0, platform: 'app' };
+            console.log(param)
             const res = await apiPostChat(Api.chat.send, param)
             if (!res.data.success) {
-                console.log(res.data.msg)
-
+                Toast.error(res.data.msg);
+            }else{
+                setText('');
             }
         }
     }
@@ -879,14 +961,27 @@ const ChatInfo = ({ navigation, route }) => {
             />
         )
     }, [])
-
+    const [isPlaying, setIsPlaying] = useState(false);
     const renderImage = (props) => {
         const { currentMessage, previousMessage, nextMessage } = props;
         let contentExtend = currentMessage.contentExtend;
+
+        if (currentMessage.msgType == 'VIDEO') {
+          return <Video   resizeMode="contain"
+        paused={!isPlaying}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        onEnd={() => setIsPlaying(false)}
+
+        controlsStyles={{hideFullscreen:false}}
+        playInBackground={false} controls 
+     source={{ uri: currentMessage.image }} style={{ height: 150, width:200,marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} 
+    />
+        
+        }
+
         return <TouchableOpacity onLongPress={() => { showActionSheet(currentMessage); }} onPress={() => {
-            if (currentMessage.msgType == 'VIDEO') {
-                return;
-            }
+           
             const localFile = `${Platform.OS == 'ios'
                 ? RNFetchBlob.fs.dirs.CacheDir
                 : RNFetchBlob.fs.dirs.DownloadDir
@@ -894,11 +989,8 @@ const ChatInfo = ({ navigation, route }) => {
             downloadFile(currentMessage.image, localFile, toast);
         }}>
             {currentMessage.msgType == 'IMAGE' && <Image source={{ uri: currentMessage.image }} style={{ width: 150, height: 100, marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} />}
-            {/* {currentMessage.msgType == 'VIDEO' &&<Video paused={false} playInBackground={false}
-     source={{ uri: currentMessage.image }} style={{ height: 150, marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} 
-    />} */}
             {/* {currentMessage.msgType == 'AUDIO' && <Image source={{ uri: currentMessage.image }} style={{ width: 150, height: 100, marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} />} */}
-            {(currentMessage.msgType == 'FILE' || currentMessage.msgType == 'VIDEO' || currentMessage.msgType == 'AUDIO') && <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 10, marginTop: 5, marginRight: 5 }}>
+            {(currentMessage.msgType == 'FILE'  || currentMessage.msgType == 'AUDIO') && <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 10, marginTop: 5, marginRight: 5 }}>
                 <View style={{ backgroundColor: '#007BF6', padding: 5, borderRadius: 5 }}>
                     <Text
                         style={{
@@ -922,12 +1014,17 @@ const ChatInfo = ({ navigation, route }) => {
         let contentExtend = currentMessage.contentExtend;
         if (contentExtend && typeof contentExtend == 'string') {
             contentExtend = JSON.parse(contentExtend)
+            currentMessage.user._id='sys'
+        }
+        if(currentMessage.msgType=='GROUP_SYS'){
+            currentMessage.user._id='sys'
         }
 
         // console.log('contentExtend', contentExtend)
         let leftColor = 'white'
         let leftFontSize = 14
         let leftFontColor = '#101010'
+        let backText = currentMessage.text;
         if (currentMessage.user._id == 'sys') {
             leftColor = '';
             leftFontSize = 12
@@ -937,6 +1034,33 @@ const ChatInfo = ({ navigation, route }) => {
             }
 
         }
+        let canEdit = false;
+        if (currentMessage.isBack&&currentMessage.user._id != 'sys') {
+            currentMessage.backText=backText;
+            const formUserId= currentMessage.user._id
+            currentMessage.user._id = 'sys'
+            leftColor = '';
+            leftFontSize = 12
+            leftFontColor = '#666'
+            if (!contentExtend) {
+                contentExtend = { type: 'back' }
+            }
+            // console.log('backcccccccc',userInfo.id,formUserId)
+            // console.log('xvxcvxcvxcvxcvxcvxvcxcv',currentMessage)
+            if (route.params.isGroup) {
+                currentMessage.text = (formUserId==userInfo.id  ?'你':currentMessage.user.name) + '撤回了一条消息'
+                if (formUserId==userInfo.id ) {
+                    canEdit = true;
+                }
+            } else {          
+                currentMessage.text = (formUserId==userInfo.id ? '你': route.params.title) + '撤回了一条消息'
+                if (formUserId==userInfo.id) {
+                    canEdit = true;
+                }
+            }
+        }
+
+
         // if(currentMessage.image){
         //     return <Image source={{ uri: currentMessage.image }} style={{ width: 150, height: 100 }} />;
         // }
@@ -1001,6 +1125,16 @@ const ChatInfo = ({ navigation, route }) => {
                             contentExtend.type == 'move' && <View style={{ paddingVertical: 3, flexDirection: 'row' }}>
 
                                 <Text style={{ color: "#999", fontSize: 12 }}>{currentMessage.text}</Text></View>
+                        }
+                        {
+
+                            contentExtend.type == 'back' && <View style={{ paddingVertical: 3, flexDirection: 'row',alignItems:'center',justifyContent:'center' }}>
+
+                                <Text style={{ color: "#999", fontSize: 12 }}>{currentMessage.text}</Text><TouchableOpacity onPress={() => {
+                                    // Toast.info("复制成功")
+                                    // Clipboard.setString(backText);
+                                    setText(backText);
+                                }}>{canEdit&&<Text style={{ color: "#007BF6", fontSize: 12 }}> 重新编辑</Text>}</TouchableOpacity></View>
                         }
 
                     </View>
@@ -1104,11 +1238,21 @@ const ChatInfo = ({ navigation, route }) => {
                 marginHorizontal: 10
             }}>
                 {props.currentMessage.user._id == userInfo.id && <View>
-                    {props.currentMessage.isRead && <Text style={[styles.timeText,{fontFamily: "iconfont",fontSize:16,marginRight:5}]}>{'\ue6ce'}</Text>}
-                    {!props.currentMessage.isRead && <View style={{padding:6,borderRadius:50,borderColor:"#7FB9F0",borderWidth:1,marginRight:5}}></View>}
-                   
-                    </View>
-                
+                    {(!route.params.isGroup && props.currentMessage.isRead) && <Text style={[styles.timeText, { fontFamily: "iconfont", fontSize: 16, marginRight: 5 }]}>{'\ue6ce'}</Text>}
+                    {(!route.params.isGroup && !props.currentMessage.isRead) && <View style={{ padding: 6, borderRadius: 50, borderColor: "#7FB9F0", borderWidth: 1, marginRight: 5 }}></View>}
+                    {/* {(route.params.isGroup && props.currentMessage.isRead) && <Text style={[styles.timeText, { fontFamily: "iconfont", fontSize: 16, marginRight: 5 }]}>{'\ue6ce'}</Text>} */}
+                    {(route.params.isGroup && props.currentMessage.groupReadCount > 0) &&
+                        <View style={{ padding: 1, borderRadius: 40, borderColor: "gray", borderWidth: 1, marginRight: 5 }}>
+                            <View style={{ width: 12, height: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}><Text style={{
+                                fontSize: 9, color: 'gray',
+                                textAlign: 'center', alignItems: 'center'
+                            }}>{props.currentMessage.groupReadCount}</Text></View>
+                        </View>
+                    }
+                    {(route.params.isGroup && props.currentMessage.groupReadCount == 0) && <View style={{ padding: 6, borderRadius: 50, borderColor: "#7FB9F0", borderWidth: 1, marginRight: 5 }}></View>}
+
+                </View>
+
                 }
                 <Text style={styles.timeText}>
                     {format(props.currentMessage.createdAt, 'HH:mm')}
@@ -1139,8 +1283,8 @@ const ChatInfo = ({ navigation, route }) => {
         return (<LoadEarlier
             {...props}
             label='加载更多消息'
-            >
-            
+        >
+
         </LoadEarlier>);
     };
     //   const renderAccessory = () => {
@@ -1285,11 +1429,11 @@ const ChatInfo = ({ navigation, route }) => {
 
                 let msgType = "FILE"
 
-                console.log('fileType',item.file.type)
+                console.log('fileType', item.file.type)
                 if (item.file.type) {
 
                     let ftype = item.file.type.split('/')[0];
-                    console.log('ftype',ftype)
+                    console.log('ftype', ftype)
                     if (ftype == 'image') {
                         msgType = "IMAGE"
                     }
@@ -1303,7 +1447,7 @@ const ChatInfo = ({ navigation, route }) => {
                 //群聊
                 if (route.params && route.params.isGroup) {
                     const param = {
-                        viewId:viewId,
+                        viewId: route.params.viewId,
                         content: data.result.file, groupId: route.params.toUserId, msgType: msgType, fileUrl: data.result.file,
                         fileName: item.file.name,
                         fileSize: item.file.size,
@@ -1319,7 +1463,7 @@ const ChatInfo = ({ navigation, route }) => {
                 //单聊
                 if (route.params && !route.params.isGroup) {
                     const param = {
-                        viewId:viewId,
+                        viewId: viewId,
                         content: data.result.file, toUserId: route.params.toUserId, msgType: type, fileUrl: data.result.file,
                         fileName: item.file.name,
                         fileSize: item.file.size,
@@ -1369,11 +1513,51 @@ const ChatInfo = ({ navigation, route }) => {
     };
     const customScrollToBottom = (props) => {
         return (
-        //   <Text>底</Text>
-          <Text style={{ color: '#777', fontFamily: "iconfont", fontSize: 20}}>{'\ue683'}</Text>
+            //   <Text>底</Text>
+            <Text style={{ color: '#777', fontFamily: "iconfont", fontSize: 20 }}>{'\ue683'}</Text>
         );
-      };
+    };
 
+    const [text,setText] =useState('');
+
+    const [visible, setVisible] = useState(false);
+    const hide = () => {
+        setVisible(false)
+        // this.forceUpdate();
+    };
+    const [callData, setCallData] = useState([])
+    const changeSelectStatus = (item) => {
+
+        const check =callData.filter(e=>e.userId==item.userId).length>0
+
+        let newData = [...callData]
+        if(check){
+            newData= callData.filter(e=>e.userId!=item.userId)
+        }else{
+            newData.push(item)
+        }
+
+        
+        setCallData([...newData]);
+    }
+    const renderItem = ({item}) => {
+        console.log(item);
+        return (
+          <TouchableOpacity  style={styles.item} onPress={() => { changeSelectStatus(item) }}>
+                    
+                        {callData.filter(e => e.userId == item.userId).length > 0 ? (<View style={[styles.radioOnActive]}>
+                            <Text style={{ fontFamily: "iconfont", fontSize: 20, paddingRight: 2, paddingLeft: 2, color: 'white' }} >{'\ue6cc'}</Text></View>) :
+                            (<View style={[styles.radioNoActive]}></View>)}
+           
+                    <View style={styles.name}><Surname name={item.userName} width={47} height={47} fontSize={16} type={'first'} avatarUrl={item.userAvatar}></Surname></View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', flex: 1 }}>
+                        <Text style={[styles.label]}>{item.userName}</Text>
+                    </View>
+
+                </TouchableOpacity>
+        )
+    }
+    const chatRef = useRef();
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
 
@@ -1381,6 +1565,17 @@ const ChatInfo = ({ navigation, route }) => {
                 {userInfo.id && <GiftedChat
                     messages={messages}
                     timeFormat={'HH:mm'}
+                    text={text}
+                    onInputTextChanged={(val)=>{
+
+                        if(val=='@'&&!text&&route.params.isGroup){
+                            setVisible(true);
+                        }
+                        if(!text){
+                            setCallData([]);
+                        }
+                            setText(val);                 
+                    }}
                     loadEarlier={showEarler}
                     isLoadingEarlier={showLoading}
                     // loadding={true}1
@@ -1404,6 +1599,11 @@ const ChatInfo = ({ navigation, route }) => {
                         // console.log("message:", message)
                         showActionSheet(message)
                     }}
+                    onPress={(context, message) => {
+                        // console.log("message:", message)
+                        gotoReadList(message);
+
+                    }}
                     renderAvatar={renderAvatar}
                     renderBubble={renderBubble}
                     renderUsernameOnMessage={true}
@@ -1418,7 +1618,9 @@ const ChatInfo = ({ navigation, route }) => {
                     // minComposerHeight={40}
                     maxComposerHeight={200}
                     renderSystemMessage={renderSystemMessage}
+                    textInputRef={chatRef}
                     textInputProps={{
+                        
                         placeholder: '请输入消息...',  // 自定义占位符
                         autoCorrect: false,             // 关闭自动纠错
                         color: '#101010',
@@ -1439,7 +1641,7 @@ const ChatInfo = ({ navigation, route }) => {
                     //         }
                     //     }
                     // }}
-                    onLoadEarlier={()=>{
+                    onLoadEarlier={() => {
                         // Toast.info('xxx');
                         loadMoreMessages();
                     }}
@@ -1488,6 +1690,61 @@ const ChatInfo = ({ navigation, route }) => {
 
                 }
             </View>
+
+            <Modal
+                visible={visible}
+                onRequestClose={hide}
+                transparent={true}>
+                <View style={stylesModal.modalContainer}>
+                <View style={stylesModal.modalContent}>
+                        <View style={stylesModal.modalContentMiddle}>
+                        <FlatList
+                data={groupUsers}
+                // extraData={param.query}
+                renderItem={renderItem}
+                keyExtractor={(item, index) => JSON.stringify(item) + '-' + index}
+                ItemSeparatorComponent={() => {
+                    return <View style={{ backgroundColor: 'white' }}><SpliteLine></SpliteLine></View>
+                }}
+            />
+                        </View>
+                        <View style={stylesModal.modalContentButtom}>
+                            <TouchableOpacity
+                                style={[
+                                    stylesModal.closeButton,
+                                    { borderRightWidth: 1, borderColor: '#ECECEC' },
+                                ]}
+                                onPress={() => {
+                                    hide();
+                                }}>
+                                <Text style={{ color: '#777', fontSize: 15 }}>取消</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={[stylesModal.closeButton]} onPress={() => {
+                                
+                                let text='';
+                                callData.forEach(e=>{
+                                    text=text+'@'+e.userName+" ";
+                                })
+                                setText(text);
+                        
+                                // console.log(chatRef.current)
+                                if(chatRef.current){
+                                    console.log("1")
+                                    chatRef.current.focus()
+                                    // TextInput.State.focusTextInput();
+                                    // TextInput.State.blurTextInput(chatRef.current);
+                                }
+                                
+                                hide();
+
+                            }}>
+                                <Text style={{ color: '#1882f1', fontSize: 15 }}>确认</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+                </Modal>
+
         </SafeAreaView>
 
 
@@ -1497,6 +1754,50 @@ const ChatInfo = ({ navigation, route }) => {
 export default ChatInfo
 
 const styles = StyleSheet.create({
+    radioNoActive: {
+        width: 24,
+        height: 24,
+        borderWidth: 1,
+        borderColor: '#BBBBBB',
+        borderRadius: 4,
+        marginRight: 0,
+        marginLeft: 20,
+    },
+    radioOnActive: {
+        width: 24,
+        height: 24,
+        borderColor: '#BBBBBB',
+        borderRadius: 4,
+        marginRight: 0,
+        marginLeft: 20,
+        backgroundColor: '#287eee',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    label: {
+        paddingLeft: 20,
+        fontSize: 16,
+        color: '#101010',
+        paddingRight: 10
+    },
+    content: {
+        fontSize: 15,
+        color: '#666666',
+    },
+    name: {
+        backgroundColor: '#007EFF',
+        // padding: 10,
+        marginLeft: 20,
+        borderRadius: 6
+    },
+    item: {
+        flexDirection: "row",
+        alignItems: 'center',
+        height: 40,
+        marginTop: 15,
+        marginBottom: 15
+    },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -1579,3 +1880,53 @@ const styles = StyleSheet.create({
         color: 'gray',
     },
 })
+const stylesModal = StyleSheet.create({
+    modalContainer: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        alignItems: 'flex-end',
+        backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+    },
+    clearContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        // paddingBottom: 150,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+    },
+    modalContent: {
+        height: 500,
+        backgroundColor: 'white',
+        borderTopLeftRadius: 10,
+        borderTopRightRadius:10,
+    },
+    modalContentTop: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    modalContentMiddle: {
+        flex: 1,
+        marginBottom: 5,
+    },
+    modalContentButtom: {
+        height: 60,
+        width: Dimensions.get('window').width,
+        borderTopColor: '#ECECEC',
+        borderTopWidth: 1,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexDirection: 'row',
+    },
+    overlay: {
+        ...StyleSheet.absoluteFillObject,
+    },
+    closeButton: {
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flex: 1,
+        height: 60,
+    },
+});

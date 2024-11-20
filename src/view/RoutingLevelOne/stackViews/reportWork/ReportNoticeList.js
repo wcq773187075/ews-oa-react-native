@@ -15,29 +15,29 @@ const ReportNoticeList = ({ route, navigation }) => {
     const [userInfo, setUserInfo] = useState({ id: null });
     useEffect(() => {
       
-        navigation.setOptions({ title:'工作汇报消息', headerRight: () => (
-            <View>
-            <TouchableOpacity
-                onPress={() => {
+    //     navigation.setOptions({ title:'工作汇报消息', headerRight: () => (
+    //         <View>
+    //         <TouchableOpacity
+    //             onPress={() => {
 
-                    Alert.alert("提示", "确认全部已读?", [
-                        { text: '取消', onPress: () => console.log('取消') },
-                        {
-                            text: '确认', onPress: async() => {
-                               await  apiGet(Api.message.unreadType + 'report');
-                               await getUserInfo();
+    //                 Alert.alert("提示", "确认全部已读?", [
+    //                     { text: '取消', onPress: () => console.log('取消') },
+    //                     {
+    //                         text: '确认', onPress: async() => {
+    //                            await  apiGet(Api.message.unreadType + 'report');
+    //                            await getUserInfo();
                                
-                            }
-                        },
+    //                         }
+    //                     },
                     
-                    ])
-                }}
-            >
-                <Text style={styles.rightFont}>全部已读</Text>
-            </TouchableOpacity>
-            </View>
-        ),
-    });
+    //                 ])
+    //             }}
+    //         >
+    //             <Text style={styles.rightFont}>全部已读</Text>
+    //         </TouchableOpacity>
+    //         </View>
+    //     ),
+    // });
     }, [navigation]);
     useEffect(()=>{
         getUserInfo();
