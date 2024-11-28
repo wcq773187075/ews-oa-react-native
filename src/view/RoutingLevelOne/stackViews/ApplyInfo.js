@@ -216,6 +216,94 @@ export default function ApplyInfo({navigation, route}) {
     });
   };
 
+  // 转办弹窗start
+  const [switchModalType, setSwitchModalType] = useState('转办');//加签
+  const [multiType, setMultiType] = useState(undefined);
+  const [modalSwitchVisible, setModalSwitchVisible] = useState(false);
+  const [switchForm, setModalSwitchForm] = useState({
+    assignComment: "",
+    userId: '',//只能选一个人
+    userName: '',//只能选一个人
+    multiType:'',//当前审核方式（会签、顺序签、、、）
+    taskId: '',
+  });
+
+  // 确认转办
+  const submitSwitchTask = async()=>{
+    // if(!switchForm.assignComment){
+    //   Toast.error('请输入转办意见')
+    //   return false
+    // }
+    if(!switchForm.userId){
+      Toast.error('请选择'+switchModalType+'人')
+      return false
+    }
+
+    // if(!switchForm.multiType){
+    //   Toast.error('请传递multiType')
+    //   return false
+    // }
+
+    let params = JSON.parse(JSON.stringify(switchForm))
+    params.taskId = taskId
+    params.multiType = multiType
+    params.instanceId = detail.instanceId
+    let url
+    if(switchModalType=='转办'){
+      url = Api.applyFlow.swtichTask
+    }else{
+      params.delegateComment = params.assignComment
+      url = Api.applyFlow.delegateTask
+    }
+    console.log(params);
+    
+
+
+    const res = await apiPost(url, params)
+    if(res.data.success){
+      Toast.info('操作成功');
+      setModalSwitchVisible(false)
+      navigation.goBack()
+      
+    }else {
+      Toast.error('操作失败');
+
+    }
+
+  }
+  const debounceToSwitchTask = debounce(submitSwitchTask, 500);
+
+  // 选转办人
+  const toSelectPersonnel = () => {
+    setModalSwitchVisible(false)
+
+    navigation.navigate('SelectPersonnelCommon', {
+      from: 'ApplyInfo',
+    });
+  }
+
+  useEffect(()=>{
+      // 如果是从选择人员页面返回
+      if (route.params) {
+        if (
+          route.params.from == 'SelectPersonnelCommon' ||
+          route.params.from == 'SelectPersonnelCommonSearch'
+        ) {
+          console.log('userList',JSON.stringify(route.params.data.userList));
+          if(route.params.data.userList.length){
+            let selectedPerson = route.params.data.userList[0]
+            setModalSwitchForm(pre=>{
+              return {...pre,userId:selectedPerson.id,userName:selectedPerson.title}
+            })
+            setModalSwitchVisible(true)
+          }
+  
+          
+        }
+      }
+  },[route.params])
+  // 转办弹窗end
+
   const [modalPassVisible, setModalPassVisible] = useState(false);
   const [modalCancelVisible, setModalCancelVisible] = useState(false);
   const MaskBox = () => {
@@ -238,6 +326,7 @@ export default function ApplyInfo({navigation, route}) {
     setModalPassVisible(false);
     setModalCancelVisible(false);
     setModalRevokeVisible(false);
+    setModalSwitchVisible(false);
     setCancelOpinion('');
   };
   //拒绝----------------
@@ -888,6 +977,9 @@ export default function ApplyInfo({navigation, route}) {
     let routeTaskId = route.params.taskId;
     let routeBackPath = route.params.backPath;
     // route.params.pageType = 'detail'
+    setMultiType(route.params.multiType)
+    console.log('route.params.multiType',route.params.multiType);
+    
     let thePageType = route.params.pageType || 'add';
     // pageType = thePageType
     setPageType(thePageType);
@@ -1154,7 +1246,33 @@ export default function ApplyInfo({navigation, route}) {
       </ScrollView>
       <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
         {/* <View style={styleSubmitButton.container}> */}
-        
+               {/* 转办 */}
+               {(customBtnsVisible('agree') == true  && processDetail.canApproval && route.params.multiType!='or') ? (
+          <TouchableOpacity
+            style={[styleSubmitButton.button]}
+            onPress={() => {
+              setSwitchModalType('转办')
+              setModalSwitchVisible(true);
+            }}>
+            <Text style={styleSubmitButton.buttonText}>
+              转办
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+
+           {/* 加签 */}
+           {(customBtnsVisible('agree') == true  && processDetail.canApproval && route.params.multiType!='or') ? (
+          <TouchableOpacity
+            style={[styleSubmitButton.button]}
+            onPress={() => {
+              setSwitchModalType('加签')
+              setModalSwitchVisible(true);
+            }}>
+            <Text style={styleSubmitButton.buttonText}>
+            加签
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         {/* 拒绝 */}
         {(customBtnsVisible('refuse') == true && processDetail.canApproval) ? (
@@ -1201,6 +1319,8 @@ export default function ApplyInfo({navigation, route}) {
             </Text>
           </TouchableOpacity>
         ) : null}
+
+ 
 
         {/* 撤销 */}
         {customBtnsVisible('revoke') == true ? (
@@ -1354,6 +1474,73 @@ export default function ApplyInfo({navigation, route}) {
                   style={{paddingVertical:10}}
                   onPress={() => {
                     debounceToAgree();
+                  }}></Button>
+              </View>
+            </View>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </Modal>
+      {/* 转办/加签 */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalSwitchVisible}
+        onRequestClose={() => {
+          setModalSwitchVisible(!modalSwitchVisible);
+        }}>
+        <SafeAreaView style={{flex: 1}} edges={['bottom']}>
+          <TouchableOpacity
+            onPress={() => {
+              Keyboard.dismiss();
+            }}
+            style={{flex: 1}}>
+            <View style={{flex: 1}}></View>
+          </TouchableOpacity>
+
+          <KeyboardAvoidingView behavior="padding" style={styles.modalView}>
+            <View style={styles.modalTitleBox}>
+              <TouchableOpacity
+                onPress={() => closeModal()}
+                style={styles.modalCloseBox}>
+                <Text style={styles.modalClose}>{'\ue678'}</Text>
+              </TouchableOpacity>
+              <Text style={styles.modalTitle}>确认{switchModalType}</Text>
+            </View>
+            <View style={{width: '100%', padding: 5}}>
+            <View style={styles.opinionTextBox}>
+                <View style={{}}>
+                <Text>{switchModalType}人：{switchForm.userName}</Text>
+                <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => {toSelectPersonnel() }}>
+                  <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
+                </TouchableOpacity>
+
+                </View>
+              </View>
+              <TextInput
+                multiline={true}
+                onChangeText={text => setModalSwitchForm(pre=>{
+                  return {...pre,assignComment:text}
+                })}
+                value={switchForm.assignComment}
+                placeholder="请输入意见（选填）"
+                style={{
+                  color:'#101010',
+                  flex: 1,
+                  minHeight: 120,
+                  marginHorizontal: 10,
+                  borderBottomWidth: 1,
+                  borderTopWidth: 1,
+                  borderColor: '#eeeeee',
+                  marginTop:10
+                }}
+              />
+         
+              <View style={styles.controlBox}>
+                <Button
+                  text={"确认"+switchModalType}
+                  style={{paddingVertical:10}}
+                  onPress={() => {
+                    debounceToSwitchTask();
                   }}></Button>
               </View>
             </View>
@@ -1627,5 +1814,20 @@ const styleSubmitButton = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     fontSize: 16,
+  },
+});
+
+const stylesAddButton = StyleSheet.create({
+  container: {
+    height: 34,
+    lineHeight: 34,
+    width: 34,
+    backgroundColor: '#dfefff',
+    marginTop: 6,
+    marginLeft: 6,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center'
   },
 });

@@ -110,6 +110,10 @@ export default Api = {
         flowList: apiPre + 'mobile/flow/processInstance/getMobileProcessDiagram/',
         // 同意
         complate: 'flow/processInstance/complete',
+        // 转办
+        swtichTask: 'flow/processInstance/assignTask',
+        // 加签
+        delegateTask: 'flow/processInstance/delegateTask',
         // 拒绝
         reject: 'flow/processInstance/reject',
         // 撤销

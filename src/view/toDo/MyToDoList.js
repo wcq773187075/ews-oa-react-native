@@ -191,6 +191,7 @@ const MyToDoList = ({route, navigation}) => {
           navigation.navigate('ApplyInfo', {
             id: item.id,
             taskId: item.taskId,
+            multiType: item.multiType,
             category: 'hdqj',
             title: '请假申请',
             backPath: 'ToDoList',
