@@ -226,11 +226,24 @@ export default function ApplyInfo({navigation, route}) {
   // 获取流程展示
   const getFlowList = id => {
     let url = Api.applyFlow.flowList + id;
-    toast.loading('数据加载中');
+    // toast.loading('数据加载中');
     apiGet(url).then(res => {
-      toast.hide();
+      // toast.hide();
       if (res.data.success) {
+
+        console.log('-----------info------------',res.data.data)
         let data = res.data.data;
+
+        let currentNode= data.filter(e=>e.status==-1);
+        if(currentNode&&currentNode.length>0){
+
+          let currentType= currentNode[0].multiType
+          if(!currentType){
+            currentType='sequence'
+          }
+          setMultiType(currentType);
+        }
+
         setApplyFlowData(old => {
           return data;
         });
@@ -1257,7 +1270,7 @@ export default function ApplyInfo({navigation, route}) {
       <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
         {/* <View style={styleSubmitButton.container}> */}
         {/* 转办 */}
-        {customBtnsVisible('agree') == true &&
+        {
         processDetail.canApproval &&
         isShowAssignOrAddSign() ? (
           <TouchableOpacity
@@ -1272,7 +1285,7 @@ export default function ApplyInfo({navigation, route}) {
         ) : null}
 
         {/* 加签 */}
-        {customBtnsVisible('agree') == true &&
+        {
         processDetail.canApproval &&
         isShowAssignOrAddSign() ? (
           <TouchableOpacity
@@ -1501,14 +1514,18 @@ export default function ApplyInfo({navigation, route}) {
           <TouchableOpacity
             onPress={() => {
               Keyboard.dismiss();
-              setOffsetHight(0);
+              // Toast.info(Platform.OS);
+              // if(Platform.OS=='ios'){
+                setOffsetHight(0);
+              // }
+              
             }}
             style={{flex: 1}}>
             <View style={{flex: 1}}></View>
           </TouchableOpacity>
 
           <KeyboardAvoidingView
-            behavior={Platform.OS == 'ios' ? 'padding' : 'height'}
+            behavior={Platform.OS == 'ios' ? 'padding' : 'postion'}
             keyboardVerticalOffset={Platform.OS == 'ios' ? offsetHight : 0}
             style={styles.modalView}>
             <View style={styles.modalTitleBox}>

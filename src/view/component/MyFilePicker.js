@@ -26,7 +26,7 @@ const MyFilePicker = ({ value, placeholder, onConfirm, style, fontStyle, items =
         <View style={{ ...style }}>
             {/* 显示触发日期选择器的按钮 */}
             {!imageBtn && <TouchableOpacity onPress={() => {
-                Toast.info('键盘');
+                // Toast.info('键盘');
                 showDatePicker()
             }}>
                 {!selectValue && <Text style={{ ...fontStyle, ...style, color: '#ccc' }}>{placeholder}</Text>}
