@@ -340,17 +340,17 @@ return false;
   if (clockTimeList && clockTimeList.length && currentTime) {
     // 只要当前时间在任何一个时间区间内，则设为true
     isWithinRange = clockTimeList.some(item => {
-      console.log("============",item.clockInDate)
+      // console.log("============",item.clockInDate)
       if(item.clockInDate){
         return false;
       }
-      console.log("============",item.clockInType)
+      // console.log("============",item.clockInType)
 
       let range=item.clockInPeriod;
       if(item.clockInType=='Off'){
         range=item.offWorkTime+"~"+item.offWorkPermitEndTime;
       }
-      console.log("============",range)
+      // console.log("============",range)
       return getIsWithinRange(currentTime, range);
     });
   }

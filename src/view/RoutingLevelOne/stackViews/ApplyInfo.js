@@ -1,5 +1,5 @@
 // 通用流程申请详情
-import Toast, {useToast} from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 
 import {
   Text,
@@ -14,23 +14,24 @@ import {
   Keyboard,
   Platform,
 } from 'react-native';
-import {useState, useRef, useEffect} from 'react';
-import {getDictName, getDictValueList} from '../../../request/api/dict';
+import { useState, useRef, useEffect } from 'react';
+import { getDictName, getDictValueList } from '../../../request/api/dict';
 import ApplyFlowDetail from '../../component/ApplyFlowDetail';
 import Api from '../../../request/api/Api';
-import {apiGet, apiPost} from '../../../request/http';
+import { apiGet, apiPost } from '../../../request/http';
 import Storage from '../../../Storage';
-import {dynamicFromInfo} from '../../../request/api/approvalProcess';
+import { dynamicFromInfo } from '../../../request/api/approvalProcess';
 // 动态表单
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {Image} from 'react-native-animatable';
-import {debounce} from '../../../utils';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image } from 'react-native-animatable';
+import { debounce } from '../../../utils';
 import FormDetail from '../../component/formDesigner/components/FormDetail';
 import FormUse from '../../component/formDesigner/components/FormUse';
-import {formLink} from '../../../request/api/approvalProcess';
+import { formLink } from '../../../request/api/approvalProcess';
 import DetailItem from '../../component/formDesigner/components/DetailItem';
 import SpliteLine from '../../component/SpliteLine';
 import Button from '../../component/Button';
+import Surname from '../../component/Surname';
 
 // 姓
 export const getSurname = str => {
@@ -38,7 +39,7 @@ export const getSurname = str => {
   return surname;
 };
 // 页面主体
-export default function ApplyInfo({navigation, route}) {
+export default function ApplyInfo({ navigation, route }) {
   // 展示的按钮
   // 打印print 拒绝refuse 同意agree 再次发起initiateAgain 撤销revoke 催办urging
   const [showBtns, setShowBtns] = useState([]);
@@ -52,7 +53,7 @@ export default function ApplyInfo({navigation, route}) {
   const [userId, setUserId] = useState('');
   //顶部模块信息
   const [dictList, setDictList] = useState([]);
-  const [detail, setDetail] = useState({initiatorName: '',instanceStatus:''});
+  const [detail, setDetail] = useState({ initiatorName: '', instanceStatus: '' });
   const [nameOne, setNameOne] = useState('');
   const [applyFlowData, setApplyFlowData] = useState([]);
   const [id, setId] = useState('');
@@ -105,7 +106,7 @@ export default function ApplyInfo({navigation, route}) {
         // const isInitiator =
         // currentStepInfo.assigneeId ===
         // detail.initiatorId;
-			const isInitiator = currentNodeAuditors.some((item)=>item.assigneeId == detail.initiatorId)
+        const isInitiator = currentNodeAuditors.some((item) => item.assigneeId == detail.initiatorId)
 
         if (isInitiator && detail.instanceStatus === "1") {
           // 如果是审批人是发起人
@@ -133,7 +134,7 @@ export default function ApplyInfo({navigation, route}) {
         }
 
 
-        
+
         // else if (detail.instanceStatus === '1') {
         //   visible =
         //     showBtns.includes(type) &&
@@ -157,18 +158,18 @@ export default function ApplyInfo({navigation, route}) {
           showBtns.includes(type) &&
           revokeStatus.includes(detail.instanceStatus) &&
           userId === detail.initiatorId;
-          // 移动端独有的逻辑(如果不是从我发起的页面来的),判断当前流程状态是不是已退回，如果是，就展示出来
-          if(!showBtns.includes('myInitiated')){
-            if(detail.instanceStatus == '0'){
-              visible =
+        // 移动端独有的逻辑(如果不是从我发起的页面来的),判断当前流程状态是不是已退回，如果是，就展示出来
+        if (!showBtns.includes('myInitiated')) {
+          if (detail.instanceStatus == '0') {
+            visible =
               showBtns.includes(type) &&
               revokeStatus.includes(detail.instanceStatus) &&
               userId === detail.initiatorId;
-            }else{
-              visible = false
-            }
+          } else {
+            visible = false
           }
-          
+        }
+
         break;
       case 'urging':
         // 催办显示规则：showBtns必须有催办且状态必须是待审批（审批中）且发起人必须是当前登录用户
@@ -206,7 +207,7 @@ export default function ApplyInfo({navigation, route}) {
     let url = Api.applyFlow.flowList + id;
     toast.loading('数据加载中');
     apiGet(url).then(res => {
-    toast.hide();
+      toast.hide();
       if (res.data.success) {
         let data = res.data.data;
         setApplyFlowData(old => {
@@ -224,18 +225,18 @@ export default function ApplyInfo({navigation, route}) {
     assignComment: "",
     userId: '',//只能选一个人
     userName: '',//只能选一个人
-    multiType:'',//当前审核方式（会签、顺序签、、、）
+    multiType: '',//当前审核方式（会签、顺序签、、、）
     taskId: '',
   });
 
   // 确认转办
-  const submitSwitchTask = async()=>{
+  const submitSwitchTask = async () => {
     // if(!switchForm.assignComment){
     //   Toast.error('请输入转办意见')
     //   return false
     // }
-    if(!switchForm.userId){
-      Toast.error('请选择'+switchModalType+'人')
+    if (!switchForm.userId) {
+      Toast.error('请选择' + switchModalType + '人')
       return false
     }
 
@@ -249,23 +250,23 @@ export default function ApplyInfo({navigation, route}) {
     params.multiType = multiType
     params.instanceId = detail.instanceId
     let url
-    if(switchModalType=='转办'){
+    if (switchModalType == '转办') {
       url = Api.applyFlow.swtichTask
-    }else{
+    } else {
       params.delegateComment = params.assignComment
       url = Api.applyFlow.delegateTask
     }
     console.log(params);
-    
+
 
 
     const res = await apiPost(url, params)
-    if(res.data.success){
+    if (res.data.success) {
       Toast.info('操作成功');
       setModalSwitchVisible(false)
       navigation.goBack()
-      
-    }else {
+
+    } else {
       Toast.error('操作失败');
 
     }
@@ -282,32 +283,33 @@ export default function ApplyInfo({navigation, route}) {
     });
   }
 
-  useEffect(()=>{
-      // 如果是从选择人员页面返回
-      if (route.params) {
-        if (
-          route.params.from == 'SelectPersonnelCommon' ||
-          route.params.from == 'SelectPersonnelCommonSearch'
-        ) {
-          console.log('userList',JSON.stringify(route.params.data.userList));
-          if(route.params.data.userList.length){
-            let selectedPerson = route.params.data.userList[0]
-            setModalSwitchForm(pre=>{
-              return {...pre,userId:selectedPerson.id,userName:selectedPerson.title}
-            })
-            setModalSwitchVisible(true)
-          }
-  
-          
+  useEffect(() => {
+    // 如果是从选择人员页面返回
+    if (route.params) {
+      if (
+        route.params.from == 'SelectPersonnelCommon' ||
+        route.params.from == 'SelectPersonnelCommonSearch'
+      ) {
+        console.log('userList', JSON.stringify(route.params.data.userList));
+        if (route.params.data.userList.length) {
+          let selectedPerson = route.params.data.userList[0]
+          setModalSwitchForm(pre => {
+            return { ...pre, userId: selectedPerson.id, userName: selectedPerson.title, userAvatar: selectedPerson.avatar }
+          })
+          setModalSwitchVisible(true)
+          setOffsetHight(240);
         }
+
+
       }
-  },[route.params])
+    }
+  }, [route.params])
   // 转办弹窗end
 
   const [modalPassVisible, setModalPassVisible] = useState(false);
   const [modalCancelVisible, setModalCancelVisible] = useState(false);
   const MaskBox = () => {
-    return modalPassVisible || modalCancelVisible || modalRevokeVisible ? (
+    return modalPassVisible || modalCancelVisible || modalRevokeVisible || modalSwitchVisible ? (
       <View style={styles.mask}></View>
     ) : (
       ''
@@ -338,17 +340,17 @@ export default function ApplyInfo({navigation, route}) {
     let listData = dictList['rejectComment'];
     let optionListViews = listData
       ? listData.map((item, index) => {
-          // let str = JSON.stringify(item).split('"').join("");
-          return (
-            <TouchableOpacity
-              key={index}
-              onPress={() => {
-                addCancelOption(item.name);
-              }}>
-              <Text style={styles.opinionItem}>{item.name}</Text>
-            </TouchableOpacity>
-          );
-        })
+        // let str = JSON.stringify(item).split('"').join("");
+        return (
+          <TouchableOpacity
+            key={index}
+            onPress={() => {
+              addCancelOption(item.name);
+            }}>
+            <Text style={styles.opinionItem}>{item.name}</Text>
+          </TouchableOpacity>
+        );
+      })
       : '';
     return optionListViews;
   };
@@ -363,7 +365,7 @@ export default function ApplyInfo({navigation, route}) {
   //拒绝意见提示
   const CancelTipView = () => {
     return cancelOpinionTip ? (
-      <Text style={{color: 'red'}}>请输入拒绝意见！</Text>
+      <Text style={{ color: 'red' }}>请输入拒绝意见！</Text>
     ) : (
       ''
     );
@@ -378,16 +380,16 @@ export default function ApplyInfo({navigation, route}) {
     let listData = dictList['agreeComment'];
     let optionListViews = listData
       ? listData.map((item, index) => {
-          return (
-            <TouchableOpacity
-              key={index}
-              onPress={() => {
-                addPassOption(item.name);
-              }}>
-              <Text style={styles.opinionItem}>{item.name}</Text>
-            </TouchableOpacity>
-          );
-        })
+        return (
+          <TouchableOpacity
+            key={index}
+            onPress={() => {
+              addPassOption(item.name);
+            }}>
+            <Text style={styles.opinionItem}>{item.name}</Text>
+          </TouchableOpacity>
+        );
+      })
       : '';
     return optionListViews;
   };
@@ -402,16 +404,16 @@ export default function ApplyInfo({navigation, route}) {
     let listData = dictList['cancelComment'];
     let optionListViews = listData
       ? listData.map((item, index) => {
-          return (
-            <TouchableOpacity
-              key={index}
-              onPress={() => {
-                addRevokeOption(item.name);
-              }}>
-              <Text style={styles.opinionItem}>{item.name}</Text>
-            </TouchableOpacity>
-          );
-        })
+        return (
+          <TouchableOpacity
+            key={index}
+            onPress={() => {
+              addRevokeOption(item.name);
+            }}>
+            <Text style={styles.opinionItem}>{item.name}</Text>
+          </TouchableOpacity>
+        );
+      })
       : '';
     return optionListViews;
   };
@@ -448,7 +450,7 @@ export default function ApplyInfo({navigation, route}) {
       }
     }
 
-    return {formData, taskFormId, formDataTask};
+    return { formData, taskFormId, formDataTask };
   };
 
   // 同意、拒绝、撤销前，如果有第一个表单，则处理逻辑(撤销的时候不需要校验)
@@ -509,7 +511,7 @@ export default function ApplyInfo({navigation, route}) {
 
 
 
-        }else{
+        } else {
           const formLinkData = await formLink(form);
           if (formLinkData.data.success) {
             processFormId = formLinkData.data.data.id;
@@ -519,11 +521,11 @@ export default function ApplyInfo({navigation, route}) {
           }
         }
 
-        
+
       }
     }
 
-    return {formData, processFormId, formDataTask,formchangeMessage};
+    return { formData, processFormId, formDataTask, formchangeMessage };
   };
 
   function treeToMap(fields, map = new Map()) {
@@ -561,19 +563,19 @@ export default function ApplyInfo({navigation, route}) {
             oldRangePickerValue
           ) {
             const diffKeys = [];
-  
+
             // 获取两个对象的所有键
             const keys = new Set([
               ...Object.keys(newRangePickerValue),
               ...Object.keys(oldRangePickerValue),
             ]);
-  
+
             for (const key of keys) {
               if (newRangePickerValue[key] !== oldRangePickerValue[key]) {
                 diffKeys.push(key);
               }
             }
-  
+
             return diffKeys;
           }
           const diffKeys = findDifferentKeys(
@@ -644,7 +646,7 @@ export default function ApplyInfo({navigation, route}) {
         processFormId,
       },
       taskVariables: {
-        ...formDataTask, 
+        ...formDataTask,
         taskFormId: taskFormId,
         changeFormRecord: formchangeMessage,
       },
@@ -685,7 +687,7 @@ export default function ApplyInfo({navigation, route}) {
         Alert.alert('提示', '提交失败！', [
           {
             text: '确定',
-            onPress: () => {},
+            onPress: () => { },
             style: 'default',
           },
         ]);
@@ -700,33 +702,33 @@ export default function ApplyInfo({navigation, route}) {
     //   Toast.error('请输入意见');
     //   return false;
     // }
-      setCancelOpinionTip(false);
+    setCancelOpinionTip(false);
 
-      let params = await getParams();
-      if (params == false) {
-        return false;
+    let params = await getParams();
+    if (params == false) {
+      return false;
+    }
+    params.comment = cancelOpinion;
+
+    toast.loading('数据提交中');
+    apiPost(Api.applyFlow.reject, [params]).then(res => {
+      toast.hide();
+      if (res.data.success) {
+        Toast.info('操作成功');
+        setModalCancelVisible(false);
+        // navigation.navigate(backPath, {time: new Date().getTime()});
+        initPage();
+      } else {
+        Alert.alert('提示', '提交失败！', [
+          {
+            text: '确定',
+            onPress: () => { },
+            style: 'default',
+          },
+        ]);
       }
-      params.comment = cancelOpinion;
+    });
 
-      toast.loading('数据提交中');
-      apiPost(Api.applyFlow.reject, [params]).then(res => {
-        toast.hide();
-        if (res.data.success) {
-          Toast.info('操作成功');
-          setModalCancelVisible(false);
-          // navigation.navigate(backPath, {time: new Date().getTime()});
-          initPage();
-        } else {
-          Alert.alert('提示', '提交失败！', [
-            {
-              text: '确定',
-              onPress: () => {},
-              style: 'default',
-            },
-          ]);
-        }
-      });
-    
   };
   const debounceToReject = debounce(toReject, 500);
 
@@ -738,7 +740,7 @@ export default function ApplyInfo({navigation, route}) {
     }
     if (revokeOpinion) {
       // 处理第二个表单的逻辑
-      const {formData, taskFormId} = await handleFormTwo(false);
+      const { formData, taskFormId } = await handleFormTwo(false);
       if (!formData) {
         return false;
       }
@@ -765,7 +767,7 @@ export default function ApplyInfo({navigation, route}) {
           Alert.alert('提示', '提交失败！', [
             {
               text: '确定',
-              onPress: () => {},
+              onPress: () => { },
               style: 'default',
             },
           ]);
@@ -780,8 +782,8 @@ export default function ApplyInfo({navigation, route}) {
   // 再次发起
 
   const handleInitiateAgain = async () => {
-    const {id, category} = detail;
-    const {itemTitleVisible, backPath, pageTitle} = processDetail.processVars;
+    const { id, category } = detail;
+    const { itemTitleVisible, backPath, pageTitle } = processDetail.processVars;
     // 打开发起申请页面
     navigation.navigate('ApplyAdd', {
       id: id,
@@ -789,7 +791,7 @@ export default function ApplyInfo({navigation, route}) {
       title: pageTitle,
       itemTitleVisible: itemTitleVisible ? 'true' : 'false',
       backPath: backPath,
-      initiateAgain:'true'
+      initiateAgain: 'true'
     });
   };
   const debounceHandleInitiateAgain = debounce(handleInitiateAgain, 500);
@@ -806,7 +808,7 @@ export default function ApplyInfo({navigation, route}) {
       Alert.alert('提示', '提交失败！', [
         {
           text: '确定',
-          onPress: () => {},
+          onPress: () => { },
           style: 'default',
         },
       ]);
@@ -834,152 +836,155 @@ export default function ApplyInfo({navigation, route}) {
   /**
    * 获取流程表单
    */
-  const getProcessForm = async (id, taskId, detail,pageType) => {
+  const getProcessForm = async (id, taskId, detail, pageType) => {
     let url;
     if (taskId) {
       url = Api.todo.flowForm + '?id=' + id + '&&taskId=' + taskId;
     } else {
       url = Api.todo.flowForm + '?id=' + id;
     }
-     let res=await apiGet(url)
-      if (res.data.success) {
-        let processDetail = res.data.data;
-        processDetail.processVars.initName = initName;
-        processDetail.processVars.initDept = initDept;
-        try {
-          processDetail.processVars.files = JSON.parse(
-            processDetail.processVars.files,
-          );
-        } catch (error) {
-          processDetail.processVars.files = [];
-        }
-        setProcessDetail({...processDetail});
+    let res = await apiGet(url)
+    if (res.data.success) {
+      let processDetail = res.data.data;
+      processDetail.processVars.initName = initName;
+      processDetail.processVars.initDept = initDept;
+      try {
+        processDetail.processVars.files = JSON.parse(
+          processDetail.processVars.files,
+        );
+      } catch (error) {
+        processDetail.processVars.files = [];
+      }
+      setProcessDetail({ ...processDetail });
 
-        //   如果拿到了processFormId，则渲染并展示详情  第一个表单
-        const processFormId = processDetail.processFormId;
-        if (processFormId) {
-          const formInfoData = await dynamicFromInfo(undefined, processFormId);
-          if (formInfoData.data.success) {
-            setDynamicComponentData(formInfoData.data.data);
-            setOriginDynamicComponentData(JSON.parse(
-              JSON.stringify(formInfoData.data.data)
-            ))
-            // 可以编辑时渲染formuse组件，否则展示详情（再次发起）
-            // setPageTypeOne(detail.canEditSubmitForm ? 'add' : 'detail');
+      //   如果拿到了processFormId，则渲染并展示详情  第一个表单
+      const processFormId = processDetail.processFormId;
+      if (processFormId) {
+        const formInfoData = await dynamicFromInfo(undefined, processFormId);
+        if (formInfoData.data.success) {
+          setDynamicComponentData(formInfoData.data.data);
+          setOriginDynamicComponentData(JSON.parse(
+            JSON.stringify(formInfoData.data.data)
+          ))
+          // 可以编辑时渲染formuse组件，否则展示详情（再次发起）
+          // setPageTypeOne(detail.canEditSubmitForm ? 'add' : 'detail');
 
-            let oneFormStatus = 'detail';
- 
-            if(pageType === "add" || detail.canEditSubmitForm){
-              oneFormStatus = 'add';
-              if(!!processDetail.formOperators){
-                const allReadOnly = processDetail.formOperators.every((item)=>item.readOnly)
-                if(allReadOnly){
-                  oneFormStatus = 'detail';
-                }
-              }
-            }else{
-              oneFormStatus = 'detail';
-              if(!!processDetail.formOperators){
-                const allReadOnly = processDetail.formOperators.every((item)=>item.readOnly)
-                if(!allReadOnly){
-                  oneFormStatus = 'add';
-                }
+          let oneFormStatus = 'detail';
+
+          if (pageType === "add" || detail.canEditSubmitForm) {
+            oneFormStatus = 'add';
+            if (!!processDetail.formOperators) {
+              const allReadOnly = processDetail.formOperators.every((item) => item.readOnly)
+              if (allReadOnly) {
+                oneFormStatus = 'detail';
               }
             }
- 
-            setPageTypeOne(oneFormStatus);
-
-
-
-
           } else {
-            Toast.error(formInfoData.data.msg);
-          }
-        }
-
-        // 展示第二个表单
-        const {taskFormId, taskFormDefId} = processDetail;
-        if (taskFormId || taskFormDefId) {
-          try {
-            const taskFormInfoData = await dynamicFromInfo(
-              taskFormDefId,
-              taskFormId,
-            );
-
-            if (taskFormInfoData.data.success) {
-              setDynamicComponentDataTwo(taskFormInfoData.data.data);
-              // 可以编辑时渲染formuse组件，否则展示详情(第二个动态表单展示add/detail的逻辑放在这里)
-            } else {
-              Toast.error(taskFormInfoData.data.msg);
+            oneFormStatus = 'detail';
+            if (!!processDetail.formOperators) {
+              const allReadOnly = processDetail.formOperators.every((item) => item.readOnly)
+              if (!allReadOnly) {
+                oneFormStatus = 'add';
+              }
             }
-          } catch (error) {
-            Toast.error('流程表单获取失败！请联系管理员');
           }
+
+          setPageTypeOne(oneFormStatus);
+
+
+
+
+        } else {
+          Toast.error(formInfoData.data.msg);
+        }
+      }
+
+      // 展示第二个表单
+      const { taskFormId, taskFormDefId } = processDetail;
+      if (taskFormId || taskFormDefId) {
+        try {
+          const taskFormInfoData = await dynamicFromInfo(
+            taskFormDefId,
+            taskFormId,
+          );
+
+          if (taskFormInfoData.data.success) {
+            setDynamicComponentDataTwo(taskFormInfoData.data.data);
+            // 可以编辑时渲染formuse组件，否则展示详情(第二个动态表单展示add/detail的逻辑放在这里)
+          } else {
+            Toast.error(taskFormInfoData.data.msg);
+          }
+        } catch (error) {
+          Toast.error('流程表单获取失败！请联系管理员');
+        }
+      }
+    } else {
+      Toast.error(res.data.msg);
+    }
+
+  };
+
+  // 获取当前审批节点信息
+  const [currentStepInfo, setCurrentStepInfo] = useState({})
+  const [currentNodeAuditors, setCurrentNodeAuditors] = useState([])
+  const [offsetHight, setOffsetHight] = useState(240)
+  const getFlowRecord = async () => {
+    toast.loading('数据加载中');
+    apiGet(Api.todo.flowRecord + route.params.id).then(async res => {
+      toast.hide();
+
+      if (res.data.success) {
+        if (res.data.data.length) {
+          setCurrentStepInfo(pre => { return { ...res.data.data[0] } })
+        } else {
+          setCurrentStepInfo(pre => {
+            return {
+              assigneeId: "",
+              taskName: "",
+              createTime: "",
+              finishTime: "",
+              assigneeName: "",
+              taskStatus: "",
+              comment: {
+                comment: "",
+                type: "",
+              },
+            }
+          })
+
         }
       } else {
         Toast.error(res.data.msg);
       }
-  
-  };
-
-  // 获取当前审批节点信息
-  const [currentStepInfo,setCurrentStepInfo] = useState({})
-  const [currentNodeAuditors,setCurrentNodeAuditors] = useState([])
-  const getFlowRecord = async()=>{
-    toast.loading('数据加载中');
-    apiGet(Api.todo.flowRecord+route.params.id).then(async res => {
-    toast.hide();
-
-      if (res.data.success) {
-        if (res.data.data.length) {
-          setCurrentStepInfo(pre =>{return {...res.data.data[0]}})
-        } else {
-          setCurrentStepInfo(pre =>{return {
-            assigneeId: "",
-            taskName: "",
-            createTime: "",
-            finishTime: "",
-            assigneeName: "",
-            taskStatus: "",
-            comment: {
-              comment: "",
-              type: "",
-            },
-          }})
-
-        }
-      }else{
-        Toast.error(res.data.msg);
-      }
     })
-     
+
   }
-  const getFlowRecords = async()=>{
-    apiGet(Api.todo.flowRecords+route.params.id).then(async res => {
+  const getFlowRecords = async () => {
+    apiGet(Api.todo.flowRecords + route.params.id).then(async res => {
 
       if (res.data.success) {
-        let resData =  res.data.data.filter((item)=>{
-          return item.taskStatus=='-1'
+        let resData = res.data.data.filter((item) => {
+          return item.taskStatus == '-1'
         })
         setCurrentNodeAuditors(resData)
-      }else{
+      } else {
         Toast.error(res.data.msg);
       }
     })
-     
+
   }
 
   // 初始化页面
-  const initPage = async() => {
-    
+  const initPage = async () => {
+
     // 请求详情接口
     let routeId = route.params.id;
     let routeTaskId = route.params.taskId;
     let routeBackPath = route.params.backPath;
     // route.params.pageType = 'detail'
     setMultiType(route.params.multiType)
-    console.log('route.params.multiType',route.params.multiType);
-    
+    console.log('route.params.multiType', route.params.multiType);
+
     let thePageType = route.params.pageType || 'add';
     // pageType = thePageType
     setPageType(thePageType);
@@ -995,34 +1000,34 @@ export default function ApplyInfo({navigation, route}) {
     let url = Api.todo.detail + routeId;
     // 获取详情数据
     toast.loading('数据加载中');
-    let res= await apiGet(url, {taskId: routeTaskId || undefined})
+    let res = await apiGet(url, { taskId: routeTaskId || undefined })
     // toast.hide();
 
-      if (res.data.success) {
-        let info = res.data.data;
-        if (info.initiatorName) {
-          initName = info.initiatorName;
-        }
-        if (info.departmentName) {
-          initDept = info.departmentName;
-        }
-        // detail;
-        // detail = info
-        setDetail(old => {
-          return info;
-        });
+    if (res.data.success) {
+      let info = res.data.data;
+      if (info.initiatorName) {
+        initName = info.initiatorName;
+      }
+      if (info.departmentName) {
+        initDept = info.departmentName;
+      }
+      // detail;
+      // detail = info
+      setDetail(old => {
+        return info;
+      });
 
-        // 处理第一个表单是否为编辑状态（因为是异步更新，所以放到下边的getProcessForm里处理）
-        // let canEditSubmitForm = res.data.data.canEditSubmitForm
-        //   ? 'add'
-        //   : 'detail';
-        // setCanEditSubmitForm(canEditSubmitForm);
+      // 处理第一个表单是否为编辑状态（因为是异步更新，所以放到下边的getProcessForm里处理）
+      // let canEditSubmitForm = res.data.data.canEditSubmitForm
+      //   ? 'add'
+      //   : 'detail';
+      // setCanEditSubmitForm(canEditSubmitForm);
 
-        // 获取流程表单
-        // 把info放进来，防止setDetail异步更新拿不到数据
-        await getProcessForm(routeId, routeTaskId, info,thePageType);
-            }
-            toast.hide();
+      // 获取流程表单
+      // 把info放进来，防止setDetail异步更新拿不到数据
+      await getProcessForm(routeId, routeTaskId, info, thePageType);
+    }
+    toast.hide();
     // });
     getFlowList(routeId);
     // 获取当前审批节点信息
@@ -1039,7 +1044,7 @@ export default function ApplyInfo({navigation, route}) {
     setNameOne(getSurname(detail.initiatorName));
   }, [detail]);
 
-  const HistoryTaskFormCom = ({historyTaskForm, processVars}) => {
+  const HistoryTaskFormCom = ({ historyTaskForm, processVars }) => {
     const [formInfoHandle, setFormInfoHandle] = useState({
       infoData: {},
       isShow: false,
@@ -1051,9 +1056,9 @@ export default function ApplyInfo({navigation, route}) {
       if (historyTaskForm) {
         setHandleUser(
           historyTaskForm.assignee.user.name +
-            '(' +
-            historyTaskForm.handlingTime +
-            ')',
+          '(' +
+          historyTaskForm.handlingTime +
+          ')',
         );
       }
       const res = await dynamicFromInfo(undefined, historyTaskForm.taskFormId);
@@ -1086,8 +1091,8 @@ export default function ApplyInfo({navigation, route}) {
           }}>
           <DetailItem
             detailSize={15}
-            style={{marginVertical: 8}}
-            otherTitleStyle={{marginRight: 18, fontSize: 15, color: '#888'}}
+            style={{ marginVertical: 8 }}
+            otherTitleStyle={{ marginRight: 18, fontSize: 15, color: '#888' }}
             title={'处理人'}
             detail={String(handleUser)}></DetailItem>
         </View>
@@ -1110,7 +1115,7 @@ export default function ApplyInfo({navigation, route}) {
   //   }, 1500);
   // },[]);
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <ScrollView style={(flex = 1)}>
         {/* <TouchableOpacity onPress={()=>{
           console.log(customBtnsVisible('agree'));
@@ -1123,12 +1128,12 @@ export default function ApplyInfo({navigation, route}) {
           <View style={styles.topBox}>
             {detail.initiatorAvatar ? (
               <Image
-                source={{uri: detail.initiatorAvatar}}
-                style={{width: 30, height: 30, borderRadius: 3}}
+                source={{ uri: detail.initiatorAvatar }}
+                style={{ width: 30, height: 30, borderRadius: 3 }}
               />
             ) : (
               <View style={styles.surname}>
-                <Text style={{color: '#fff'}}>
+                <Text style={{ color: '#fff' }}>
                   {getSurname(detail.initiatorName)}
                 </Text>
               </View>
@@ -1142,7 +1147,7 @@ export default function ApplyInfo({navigation, route}) {
           </View>
           <View style={styles.detailBox}>
             {/* 动态组件 */}
-            
+
 
             {/* 第一个动态组件 */}
 
@@ -1160,20 +1165,20 @@ export default function ApplyInfo({navigation, route}) {
                     formConfig={dynamicComponentData}
                     processVars={processDetail.processVars}></FormDetail>
                 )}
-              
+
               </View>
             ) : null}
-              <View
+            <View
               style={{
                 height: 10,
                 backgroundColor: '#f2f2f2',
               }}></View>
             {/* 处理记录 */}
-            <View style={{backgroundColor: 'white'}}>
+            <View style={{ backgroundColor: 'white' }}>
               {processDetail.historyTaskForms &&
-              processDetail.historyTaskForms.length ? (
+                processDetail.historyTaskForms.length ? (
                 <View >
-                  <Text style={{color: 'black', fontSize: 16, padding: 10}}>
+                  <Text style={{ color: 'black', fontSize: 16, padding: 10 }}>
                     处理记录
                   </Text>
                   <SpliteLine></SpliteLine>
@@ -1189,14 +1194,14 @@ export default function ApplyInfo({navigation, route}) {
                       );
                     },
                   )}
-                  <View style={{height:10,backgroundColor:'#f1f1f1'}}></View>
+                  <View style={{ height: 10, backgroundColor: '#f1f1f1' }}></View>
                 </View>
               ) : null}
             </View>
 
             {/* 第二个动态组件 */}
             {dynamicComponentDataTwo ? (
-              <View style={{marginBottom:10}}>
+              <View style={{ marginBottom: 10 }}>
                 {pageType === 'add' ? (
                   <FormUse
                     ref={DynamicFormComponentRef}
@@ -1233,26 +1238,27 @@ export default function ApplyInfo({navigation, route}) {
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                 }}>
-                <Text style={{color: 'red'}}>取消意见：</Text>
+                <Text style={{ color: 'red' }}>取消意见：</Text>
 
-                <Text style={{color: 'red', flex: 1}}>
+                <Text style={{ color: 'red', flex: 1 }}>
                   {detail.cancelReason}
                 </Text>
               </View>
-              <Text style={{marginTop: 5}}>取消时间：{detail.cancelTime}</Text>
+              <Text style={{ marginTop: 5 }}>取消时间：{detail.cancelTime}</Text>
             </View>
           ) : null}
         </View>
       </ScrollView>
       <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
         {/* <View style={styleSubmitButton.container}> */}
-               {/* 转办 */}
-               {(customBtnsVisible('agree') == true  && processDetail.canApproval && route.params.multiType!='or') ? (
+        {/* 转办 */}
+        {(customBtnsVisible('agree') == true && processDetail.canApproval && route.params.multiType != 'or') ? (
           <TouchableOpacity
             style={[styleSubmitButton.button]}
             onPress={() => {
               setSwitchModalType('转办')
               setModalSwitchVisible(true);
+              setOffsetHight(240);
             }}>
             <Text style={styleSubmitButton.buttonText}>
               转办
@@ -1260,8 +1266,8 @@ export default function ApplyInfo({navigation, route}) {
           </TouchableOpacity>
         ) : null}
 
-           {/* 加签 */}
-           {(customBtnsVisible('agree') == true  && processDetail.canApproval && route.params.multiType!='or') ? (
+        {/* 加签 */}
+        {(customBtnsVisible('agree') == true && processDetail.canApproval && route.params.multiType != 'or') ? (
           <TouchableOpacity
             style={[styleSubmitButton.button]}
             onPress={() => {
@@ -1269,7 +1275,7 @@ export default function ApplyInfo({navigation, route}) {
               setModalSwitchVisible(true);
             }}>
             <Text style={styleSubmitButton.buttonText}>
-            加签
+              加签
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -1283,7 +1289,7 @@ export default function ApplyInfo({navigation, route}) {
               setModalRevokeVisible(false);
               setModalCancelVisible(true);
             }}>
-            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
+            <Text style={[styleSubmitButton.buttonText, { color: '#FF7E00' }]}>
               拒绝
             </Text>
           </TouchableOpacity>
@@ -1299,7 +1305,7 @@ export default function ApplyInfo({navigation, route}) {
         ) : null} */}
 
         {/* 同意 */}
-        {(customBtnsVisible('agree') == true  && processDetail.canApproval) ? (
+        {(customBtnsVisible('agree') == true && processDetail.canApproval) ? (
           <TouchableOpacity
             style={[styleSubmitButton.button]}
             onPress={() => {
@@ -1320,7 +1326,7 @@ export default function ApplyInfo({navigation, route}) {
           </TouchableOpacity>
         ) : null}
 
- 
+
 
         {/* 撤销 */}
         {customBtnsVisible('revoke') == true ? (
@@ -1331,7 +1337,7 @@ export default function ApplyInfo({navigation, route}) {
               setModalRevokeVisible(true);
               setModalCancelVisible(false);
             }}>
-            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
+            <Text style={[styleSubmitButton.buttonText, { color: '#FF7E00' }]}>
               撤销
             </Text>
           </TouchableOpacity>
@@ -1371,8 +1377,8 @@ export default function ApplyInfo({navigation, route}) {
             onPress={() => {
               Keyboard.dismiss();
             }}
-            style={{flex: 1}}>
-            <View style={{flex: 1}}></View>
+            style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}></View>
           </TouchableOpacity>
 
           <KeyboardAvoidingView behavior="padding" style={styles.modalView}>
@@ -1384,7 +1390,7 @@ export default function ApplyInfo({navigation, route}) {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认拒绝</Text>
             </View>
-            <View style={{width: '100%', padding: 5}}>
+            <View style={{ width: '100%', padding: 5 }}>
               <TextInput
                 multiline={true}
                 onChangeText={text => {
@@ -1398,7 +1404,7 @@ export default function ApplyInfo({navigation, route}) {
                 value={cancelOpinion}
                 placeholder="请输入意见"
                 style={{
-                  color:'#101010',
+                  color: '#101010',
                   flex: 1,
                   minHeight: 150,
                   marginHorizontal: 10,
@@ -1415,7 +1421,7 @@ export default function ApplyInfo({navigation, route}) {
                 <Button
                   text="确认拒绝"
                   bgColor="#FF7E00"
-                   style={{paddingVertical:10}}
+                  style={{ paddingVertical: 10 }}
                   onPress={() => {
                     debounceToReject();
                   }}></Button>
@@ -1432,13 +1438,13 @@ export default function ApplyInfo({navigation, route}) {
         onRequestClose={() => {
           setModalPassVisible(!modalPassVisible);
         }}>
-        <SafeAreaView style={{flex: 1}} edges={['bottom']}>
+        <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
           <TouchableOpacity
             onPress={() => {
               Keyboard.dismiss();
             }}
-            style={{flex: 1}}>
-            <View style={{flex: 1}}></View>
+            style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}></View>
           </TouchableOpacity>
 
           <KeyboardAvoidingView behavior="padding" style={styles.modalView}>
@@ -1450,14 +1456,14 @@ export default function ApplyInfo({navigation, route}) {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认同意</Text>
             </View>
-            <View style={{width: '100%', padding: 5}}>
+            <View style={{ width: '100%', padding: 5 }}>
               <TextInput
                 multiline={true}
                 onChangeText={text => setPassOpinion(text)}
                 value={passOpinion}
                 placeholder="请输入意见"
                 style={{
-                  color:'#101010',
+                  color: '#101010',
                   flex: 1,
                   minHeight: 120,
                   marginHorizontal: 10,
@@ -1471,7 +1477,7 @@ export default function ApplyInfo({navigation, route}) {
               <View style={styles.controlBox}>
                 <Button
                   text="确认同意"
-                  style={{paddingVertical:10}}
+                  style={{ paddingVertical: 10 }}
                   onPress={() => {
                     debounceToAgree();
                   }}></Button>
@@ -1488,64 +1494,99 @@ export default function ApplyInfo({navigation, route}) {
         onRequestClose={() => {
           setModalSwitchVisible(!modalSwitchVisible);
         }}>
-        <SafeAreaView style={{flex: 1}} edges={['bottom']}>
+        <View style={{ flex: 1 }} edges={['bottom']}>
           <TouchableOpacity
             onPress={() => {
               Keyboard.dismiss();
+              setOffsetHight(0);
             }}
-            style={{flex: 1}}>
-            <View style={{flex: 1}}></View>
+            style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}></View>
           </TouchableOpacity>
 
-          <KeyboardAvoidingView behavior="padding" style={styles.modalView}>
+
+          <KeyboardAvoidingView behavior={Platform.OS == 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS == 'ios' ? offsetHight : 0} style={styles.modalView}>
             <View style={styles.modalTitleBox}>
+
               <TouchableOpacity
                 onPress={() => closeModal()}
                 style={styles.modalCloseBox}>
                 <Text style={styles.modalClose}>{'\ue678'}</Text>
               </TouchableOpacity>
-              <Text style={styles.modalTitle}>确认{switchModalType}</Text>
-            </View>
-            <View style={{width: '100%', padding: 5}}>
-            <View style={styles.opinionTextBox}>
-                <View style={{}}>
-                <Text>{switchModalType}人：{switchForm.userName}</Text>
-                <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => {toSelectPersonnel() }}>
-                  <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
-                </TouchableOpacity>
 
-                </View>
+              <Text style={styles.modalTitle}>确认{switchModalType}</Text>
+
+            </View>
+            <View style={{ width: '100%', padding: 5 }}>
+              <View style={styles.opinionTextBox}>
+                <TouchableOpacity onPress={() => { Keyboard.dismiss(); }}>
+                  <View style={{ flexDirection: 'row' }}>
+                    <Text style={{ color: "#101010" }}>{switchModalType}人</Text><Text style={{ color: 'red' }}>*</Text><Text style={{ color: "#101010" }}>：</Text></View>
+
+                  <View style={{ flexDirection: 'row', justifyContent: "center", alignItems: 'center' }}>
+
+                    {
+                      switchForm.userId && <View style={{ flexDirection: 'row', backgroundColor: "#dfefff", borderRadius: 1, marginTop: 5, justifyContent: "center", alignItems: 'center', padding: 3 }}>
+                        <Surname
+                          width={29}
+                          borderRadius={4}
+                          height={29}
+                          fontSize={16}
+                          type={'first'}
+                          name={switchForm.userName}
+                          avatarUrl={switchForm.userAvatar}></Surname>
+                        <Text style={{ color: "#101010",paddingLeft:5 }}>{switchForm.userName}</Text>
+                        <TouchableOpacity onPress={()=>{
+                          setModalSwitchForm({...switchForm,userId:'',userName:''})
+                        }}>
+                        <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center', padding: 5 }} >{'\ue678'}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    }
+                    {
+                      !switchForm.userId &&
+                      <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => { toSelectPersonnel() }}>
+                        <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 22, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
+                      </TouchableOpacity>
+                    }
+                  </View>
+
+                </TouchableOpacity>
               </View>
               <TextInput
                 multiline={true}
-                onChangeText={text => setModalSwitchForm(pre=>{
-                  return {...pre,assignComment:text}
+                onFocus={() => {
+                  setOffsetHight(240);
+                }}
+                onChangeText={text => setModalSwitchForm(pre => {
+                  return { ...pre, assignComment: text }
                 })}
                 value={switchForm.assignComment}
                 placeholder="请输入意见（选填）"
                 style={{
-                  color:'#101010',
+                  color: '#101010',
                   flex: 1,
-                  minHeight: 120,
+                  minHeight: 110,
                   marginHorizontal: 10,
                   borderBottomWidth: 1,
                   borderTopWidth: 1,
                   borderColor: '#eeeeee',
-                  marginTop:10
+                  marginTop: 10
                 }}
               />
-         
+
               <View style={styles.controlBox}>
                 <Button
-                  text={"确认"+switchModalType}
-                  style={{paddingVertical:10}}
+                  text={"确认" + switchModalType}
+                  style={{ paddingVertical: 10 }}
                   onPress={() => {
                     debounceToSwitchTask();
                   }}></Button>
               </View>
             </View>
           </KeyboardAvoidingView>
-        </SafeAreaView>
+        </View>
       </Modal>
 
       {/* 撤销 */}
@@ -1561,8 +1602,8 @@ export default function ApplyInfo({navigation, route}) {
             onPress={() => {
               Keyboard.dismiss();
             }}
-            style={{flex: 1}}>
-            <View style={{flex: 1}}></View>
+            style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}></View>
           </TouchableOpacity>
 
           <KeyboardAvoidingView behavior="padding" style={styles.modalView}>
@@ -1574,14 +1615,14 @@ export default function ApplyInfo({navigation, route}) {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>确认撤销</Text>
             </View>
-            <View style={{width: '100%', padding: 5}}>
+            <View style={{ width: '100%', padding: 5 }}>
               <TextInput
                 multiline={true}
                 onChangeText={text => setRevokeOpinion(text)}
                 value={revokeOpinion}
                 placeholder="请输入意见"
                 style={{
-                  color:'#101010',
+                  color: '#101010',
                   flex: 1,
                   minHeight: 150,
                   borderBottomWidth: 1,
@@ -1624,7 +1665,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
-    marginBottom:10,
+    marginBottom: 10,
   },
   surname: {
     width: 30,
@@ -1721,7 +1762,7 @@ const styles = StyleSheet.create({
   modalView: {
     flex: 0.3,
     position: 'relative',
-    minHeight: 200,
+    minHeight: 180,
     backgroundColor: '#ffffff',
     borderWidth: 1,
     borderColor: '#eeeeee',
@@ -1768,7 +1809,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingTop: 15,
+    paddingTop: 5,
     paddingHorizontal: 23,
   },
   opinionItem: {
@@ -1785,7 +1826,7 @@ const styles = StyleSheet.create({
   },
   controlBox: {
     padding: 10,
-    paddingHorizontal:40
+    paddingHorizontal: 40
   },
 });
 

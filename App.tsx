@@ -289,6 +289,10 @@ function App() {
 		//   if (AppState.removeEventListener) {
 		//     AppState.removeEventListener('change', handleAppStateChange);
 		//   }
+		// console.log("jpush 1")
+		// JPush.setLoggerEnable(true);
+		// JPush.init({ "appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": true });
+		// console.log("jpush 2")
 		// };
 	}, []);
 	/**

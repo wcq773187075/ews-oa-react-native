@@ -29,7 +29,7 @@ export default function HomeMaterialTabs({navigation}) {
         let localAllApplication = await Storage.get('allApplication')
        // console.log("localAllApplication",localAllApplication)
         if (localAllApplication) {
-            console.log("localAllApplication111",localAllApplication)
+            // console.log("localAllApplication111",localAllApplication)
             setAllList(JSON.parse(localAllApplication))
         }
     }
@@ -38,7 +38,7 @@ export default function HomeMaterialTabs({navigation}) {
         await getAllApplication()
     }
     useEffect(() => {
-        console.log('-==============================================')
+        // console.log('-==============================================')
         asyAllApplication()
         return ()=>{}
     }, [])

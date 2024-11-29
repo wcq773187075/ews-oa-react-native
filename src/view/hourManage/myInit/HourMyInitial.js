@@ -65,7 +65,7 @@ const HourMyInitial = ({ navigation, route }) => {
           {
             title.workHours && title.workHours.map((item, index) => {
 
-              return <View style={{ paddingBottom: 3, paddingTop: index == 0 ? 0 : 5 }}>
+              return <View key={index} style={{ paddingBottom: 3, paddingTop: index == 0 ? 0 : 5 }}>
                 {index != 0 && <SpliteLine></SpliteLine>}
                 <Text numberOfLines={1} ellipsizeMode='tail' style={{ paddingBottom: 5, color: '#7B7B7B' }}>项目：{item.projectName}</Text>
                 <Text numberOfLines={1} ellipsizeMode='tail' style={{ paddingBottom: 5, color: '#7B7B7B' }}>时间：{item.startTime}-{item.endTime}（{item.workTime}h)</Text>

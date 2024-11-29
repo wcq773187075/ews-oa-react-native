@@ -5733,10 +5733,10 @@ iterator.prototype@^1.1.2:
     reflect.getprototypeof "^1.0.4"
     set-function-name "^2.0.1"
 
-jcore-react-native@^2.1.6:
-  version "2.2.1"
-  resolved "http://nexus.ewsoftware.cn/repository/ews-npm-group/jcore-react-native/-/jcore-react-native-2.2.1.tgz#73ba0abdcaa8a7ae8a44e56255f16f78f4ad7f98"
-  integrity sha512-N4rK5faLhuHVhc5QPJLTctewWJwT4ZTrBngeALSgwYxMVN7rk0/IdVNkZZG2eNb4I/EpYtVZwfrTippxaAATsg==
+jcore-react-native@^2.2.3:
+  version "2.2.3"
+  resolved "http://nexus.ewsoftware.cn/repository/ews-npm-group/jcore-react-native/-/jcore-react-native-2.2.3.tgz#5f7365ca013745a95c5b50b1fc6a607ad87fc843"
+  integrity sha512-7pwuGgIYZG1l639U2j908HKOqTMii8VK+eBxqQxJvA8ef8k8GPIGzLD2BeoIvyMCaqrYNBizdjL4wCL3ZzOwbQ==
 
 jest-changed-files@^29.7.0:
   version "29.7.0"
@@ -6107,10 +6107,10 @@ joi@^17.2.1:
     "@sideway/formula" "^3.0.1"
     "@sideway/pinpoint" "^2.0.0"
 
-jpush-react-native@^3.0.6:
-  version "3.1.0"
-  resolved "http://nexus.ewsoftware.cn/repository/ews-npm-group/jpush-react-native/-/jpush-react-native-3.1.0.tgz#9e90e02e60714c3bd77a2ffb99906a268465156d"
-  integrity sha512-e/WEuc4HeW4AvYepRlw98zcei7aYNhCnMEbI1BxJ2HCZzZjJfEELk1e+HCZ+Mbwb91qYtL0bLgQwIRudqRik8g==
+jpush-react-native@^3.1.2:
+  version "3.1.2"
+  resolved "http://nexus.ewsoftware.cn/repository/ews-npm-group/jpush-react-native/-/jpush-react-native-3.1.2.tgz#d6f3749047e7cc3be363258cac04d917270fce26"
+  integrity sha512-bGu4T6UoHIvcyZX3xyCdNvbL252rNdpE9+9xnpO4JtmC6/upZ4XBifMAt/b0OGJ+kJPTQTo5sWn2si4LM4e7DQ==
 
 "js-tokens@^3.0.0 || ^4.0.0", js-tokens@^4.0.0:
   version "4.0.0"

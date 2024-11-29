@@ -192,7 +192,7 @@ const ChatInfo = ({ navigation, route }) => {
                 }
             }
             
-            toast.loading('数据加载中');
+            // toast.loading('数据加载中');
             const historys = await history(route.params.toUserId, userInfo, param);
             setMessages(historys);
             toast.hide();

@@ -115,9 +115,11 @@ export default function Home({ navigation, route }) {
     }
     const initJpush = () => {
         console.log("init", 1)
-        JPush.init({ "appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": 1 });
+        JPush.setLoggerEnable(true);
+        JPush.init({ "appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": true });
+    //    JPush.setLoggerEnable(true);
         console.log("init", 2)
-
+        // JPush.setLoggerEnable(true);
         JPush.getRegistrationID((regId) => {
             console.log('regId', regId)
             if (regId.registerID) {
@@ -207,11 +209,20 @@ export default function Home({ navigation, route }) {
                 const ischannelCreated = await notifee.isChannelCreated(channelId)
                 console.log("aaa", ischannelCreated)
                 if (!ischannelCreated) {
+
+                  await  notifee.createChannelGroup({
+                        id:channelId,
+                        name:'卓智消息'
+                    });
+
                     await notifee.createChannel({
                         id: channelId,
                         name: '卓智消息',
+                        groupId:channelId,
                         importance: AndroidImportance.HIGH,
                         vibration: true,
+                        badge:true,
+                        lights:true
                     });
                 }
 
@@ -228,7 +239,6 @@ export default function Home({ navigation, route }) {
             content = '';
         }
 
-        await createNotificationChannel();
         const notification = {
             title: title.replace(/<[^>]*>/g, ''),
             body: content.replace(/<[^>]*>/g, ''),
@@ -325,9 +335,13 @@ export default function Home({ navigation, route }) {
     useEffect(() => {
         getUserInfo();
         getNewNotice();
+        createChannel();
         return () => { }
     }, []);
 
+    const createChannel= async()=>{
+        await createNotificationChannel();
+    }
     //初始化websocket
     const initWebsocket = (userInfo) => {
         console.log('userID:', userInfo.id + "==" + connectStatus);
@@ -473,7 +487,7 @@ export default function Home({ navigation, route }) {
     const getCommonApplication = async () => {
         await Storage.delete('reporterData')
         await apiPost(Api.application.commonApps, param).then(async res => {
-            console.log("aaaaa", res.data)
+            // console.log("aaaaa", res.data)
             if (res.data.success) {
                 let localCommonList = await Storage.get('commonList')
                 if (JSON.stringify(res.data.data.result) != localCommonList) {
