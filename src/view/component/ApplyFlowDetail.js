@@ -124,7 +124,9 @@ export default class ApplyFlowDetail extends Component {
                           }
 
                         </View>
-                        <Text style={styles.signUser}>{subItem.assigneeName}</Text>
+                        {getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='转办'?(<Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>):getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='委派'?(<Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName}</Text>):<Text style={styles.signUser}>{subItem.assigneeName}</Text>}
+                        
+                        
                         {subItem.staffStatus == 'quit'?(<Text style={{color:'red'}}>(已离职)</Text>):null}
                       </View>
 
@@ -256,7 +258,8 @@ const styles = StyleSheet.create({
   signUser: {
     fontSize: 14,
     color: '#000',
-    marginLeft: 7
+    marginLeft: 7,
+    width:80
   },
   applySignResultBox: {
     flexDirection: 'row',
