@@ -39,6 +39,35 @@ const getApprovalStatus = (label, value) => {
   );
 }
 
+const CommentRender = ({status,subItem})=>{
+
+  if(status == '转办'){
+    return <Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>
+  }
+  if(status == '委派' && subItem.taskComment.type=='4'){
+    return <Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName}</Text>
+  }
+  if(status == '委派' && subItem.taskComment.type=='1'){
+    return <Text style={styles.signUser}>{subItem.taskComment.operatorName+'完成委派审批'}</Text>
+  }
+  return <Text style={styles.signUser}>{subItem.assigneeName}</Text>
+}
+
+const CommentBottomRender = ({status,subItem})=>{
+
+  if(status == '转办'&&subItem.assignComment){
+    return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
+  }
+  if(status == '委派'&&subItem.delegateComment){
+    return <Text style={styles.applyOpinion}>{subItem.delegateComment}</Text>
+  }
+
+  return (subItem.comment && <Text style={styles.applyOpinion}>
+    {subItem.comment}
+  </Text>)
+}
+
+
 
 
 export default class ApplyFlowDetail extends Component {
@@ -71,6 +100,8 @@ export default class ApplyFlowDetail extends Component {
   //   })
   //   console.log('字典：-----------',this.state.dictList)
   // }
+
+  // 渲染委派和转办
 
   render() {
     // let lastColor = this.props.isLast ? '#ffffff' : '#99BBDE'
@@ -124,9 +155,14 @@ export default class ApplyFlowDetail extends Component {
                           }
 
                         </View>
-                        {getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='转办'?(<Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>):getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='委派'?(<Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName}</Text>):<Text style={styles.signUser}>{subItem.assigneeName}</Text>}
+                        <CommentRender subItem={subItem} status={getDictName(this.props.dictList['flowTaskStatus'], subItem.status)}></CommentRender>
+                        {/* {getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='转办'?(<Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>):getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='委派'?(<Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName}</Text>):<Text style={styles.signUser}>{subItem.assigneeName}</Text>} */}
                         
-                        
+                        {/* {getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='转办'&&<Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>}
+                        {(getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='委派' && subItem.taskComment.type=='4')&&<Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName}</Text>}
+                        {(getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='委派' && subItem.taskComment.type=='1')&&<Text style={styles.signUser}>{subItem.taskComment.operatorName+'完成委派审批'}</Text>}
+                        */}
+                       
                         {subItem.staffStatus == 'quit'?(<Text style={{color:'red'}}>(已离职)</Text>):null}
                       </View>
 
@@ -135,11 +171,13 @@ export default class ApplyFlowDetail extends Component {
                         {subItem.approvalTime && <Text style={styles.applySignTime}>{format(subItem.approvalTime, 'MM-dd HH:mm')}</Text>}
                       </View>
                     </View>
-                    {
+                    {/* {
                       subItem.comment && <Text style={styles.applyOpinion}>
                         {subItem.comment}
                       </Text>
-                    }
+                    } */}
+                        <CommentBottomRender subItem={subItem} status={getDictName(this.props.dictList['flowTaskStatus'], subItem.status)}></CommentBottomRender>
+
                     {
                       subItem.changeFlag && 
                       <TouchableOpacity onPress={()=>{}}>
