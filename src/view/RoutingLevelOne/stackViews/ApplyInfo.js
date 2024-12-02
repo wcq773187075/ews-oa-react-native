@@ -196,15 +196,32 @@ export default function ApplyInfo({navigation, route}) {
 
   const isShowAssignOrAddSign = () => {
     let show = false;
-    show =
-      multiType !== 'or' &&
-      ((['转办', '委派'].includes(
-        getDictName(dictList['flowTaskStatus'], currentStepInfo.taskStatus),
-      ) &&
-        currentStepInfo.comment?.type == '1') ||
-        !['转办', '委派'].includes(
-          getDictName(dictList['flowTaskStatus'], currentStepInfo.taskStatus),
-        ));
+    // show =
+    //   multiType !== 'or' &&
+    //   ((['转办', '委派'].includes(
+    //     getDictName(dictList['flowTaskStatus'], currentStepInfo.taskStatus),
+    //   ) &&
+    //     currentStepInfo.comment?.type == '1') ||
+    //     !['转办', '委派'].includes(
+    //       getDictName(dictList['flowTaskStatus'], currentStepInfo.taskStatus),
+    //     ));
+
+    let auditList =  applyFlowData.filter((item)=>{
+      return item.status == '-1'
+    })
+    if(auditList&&auditList.length>0){
+      auditList[0].approvalList.forEach((approvalItem)=>{
+        // 转办、加签了，并且未完成
+        if(approvalItem?.taskComment && (approvalItem?.taskComment?.type=='4'||approvalItem?.taskComment?.type=='5')){
+          show = false
+        }
+      })
+    }else {
+      show = true
+    }
+    show = show && multiType !=='or'
+
+
     return show;
   };
   // 获取字典
@@ -1299,7 +1316,7 @@ export default function ApplyInfo({navigation, route}) {
         ) : null}
 
         {/* 拒绝 */}
-        {customBtnsVisible('refuse') == true && processDetail.canApproval ? (
+        {customBtnsVisible('refuse') == true && isShowAssignOrAddSign() && processDetail.canApproval ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
@@ -1323,7 +1340,7 @@ export default function ApplyInfo({navigation, route}) {
         ) : null} */}
 
         {/* 同意 */}
-        {customBtnsVisible('agree') == true && processDetail.canApproval ? (
+        {customBtnsVisible('agree') == true && isShowAssignOrAddSign() && processDetail.canApproval ? (
           <TouchableOpacity
             style={[styleSubmitButton.button]}
             onPress={() => {
