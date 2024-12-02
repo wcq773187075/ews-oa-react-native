@@ -95,19 +95,10 @@ export default function ApplyInfo({navigation, route}) {
       case 'agree':
         // before-该规则弃用，只做记录使用：同意显示规则:showBtns必须有同意且状态必须是待审批且发起人不是当前登录用户
         // after：同意显示规则:showBtns必须有同意且状态必须是待审批
-        const agreeStatus = ['0', '1'];
-        // if (detail.instanceStatus === '0') {
-        //   visible =
-        //     showBtns.includes(type) &&
-        //     agreeStatus.includes(detail.instanceStatus) &&
-        //     userId === detail.initiatorId;
-
-        // }
-        // const isInitiator =
-        // currentStepInfo.assigneeId ===
-        // detail.initiatorId;
+        const agreeStatus = ['0', '1', '4'];
+   
         const isInitiator = currentNodeAuditors.some(
-          item => item.assigneeId == detail.initiatorId,
+          item => item.assigneeId == detail.initiatorId
         );
 
         if (isInitiator && detail.instanceStatus === '1') {
@@ -133,12 +124,8 @@ export default function ApplyInfo({navigation, route}) {
             userId !== detail.initiatorId;
         }
 
-        // else if (detail.instanceStatus === '1') {
-        //   visible =
-        //     showBtns.includes(type) &&
-        //     agreeStatus.includes(detail.instanceStatus) &&
-        //     userId !== detail.initiatorId;
-        // }
+ 
+        
 
         break;
       case 'initiateAgain':
@@ -194,35 +181,67 @@ export default function ApplyInfo({navigation, route}) {
    * ）
    */
 
-  const isShowAssignOrAddSign = () => {
-    let show = false;
-    // show =
-    //   multiType !== 'or' &&
-    //   ((['转办', '委派'].includes(
-    //     getDictName(dictList['flowTaskStatus'], currentStepInfo.taskStatus),
-    //   ) &&
-    //     currentStepInfo.comment?.type == '1') ||
-    //     !['转办', '委派'].includes(
-    //       getDictName(dictList['flowTaskStatus'], currentStepInfo.taskStatus),
-    //     ));
+  const isShowAssignOrAddSign = (type) => {
+    let show = true;
+		let isShowAudit = true
+ 
 
     let auditList =  applyFlowData.filter((item)=>{
-      return item.status == '-1'
+      return item.status == '-1' || item.status == '4' ||item.status == '5'
     })
     if(auditList&&auditList.length>0){
       auditList[0].approvalList.forEach((approvalItem)=>{
         // 转办、加签了，并且未完成
         if(approvalItem?.taskComment && (approvalItem?.taskComment?.type=='4'||approvalItem?.taskComment?.type=='5')){
-          show = false
+          if (approvalItem?.taskComment?.type == '4') {
+            /**
+             * 1、委派加签，未审核完成 approvalItem?.taskComment?.type == '4'
+             * 委派人id:preDelegateAssignee,被委派人id:assigneeId。判断用户id是否与上面两种id相等。
+             * 与委派人相等，隐藏除“转办”、“加签”、“同意”、“拒绝”；
+             * 与被委派人相等，隐藏“转办”、“加签”、；
+             */
+            if (userId == approvalItem.assigneeId) {
+              // 被委派人
+              show = false
+            } else if (userId == approvalItem.preDelegateAssignee) {
+              //委派人
+              show = false
+              isShowAudit = false
+            }
+          }else if (approvalItem?.taskComment?.type == '5') {
+            /**
+             * 2、转办，未审核完成 approvalItem?.taskComment?.type == '5'
+             * 转办人id:preAssignee,被转办人id:assigneeId。判断用户id是否与上面两种id相等。
+             * 与被转办人相等，隐藏“转办”、“加签”、；
+             * 与转办人相等，隐藏除“转办”、“加签”、“同意”、“拒绝”；
+             */
+            if (userId == approvalItem.assigneeId) {
+              // 被委派人
+              show = false
+            } else if (userId == approvalItem.preAssignee) {
+              //委派人
+              show = false
+              isShowAudit = false
+            }
+          } else {
+            show = false
+            isShowAudit = false
+          }
         }
       })
     }else {
       show = true
+      isShowAudit = true
     }
     show = show && multiType !=='or'
 
 
-    return show;
+
+    if(type == 'isShowAudit'){
+      return isShowAudit;
+    }else{
+      return show;
+    }
   };
   // 获取字典
   const getDict = async () => {
@@ -248,10 +267,11 @@ export default function ApplyInfo({navigation, route}) {
       // toast.hide();
       if (res.data.success) {
 
-        console.log('-----------info------------',res.data.data)
         let data = res.data.data;
 
-        let currentNode= data.filter(e=>e.status==-1);
+        let currentNode= data.filter(item=>{
+				  return item.taskStatus == '-1' || item.taskStatus == '4'|| item.taskStatus == '5'
+        });
         if(currentNode&&currentNode.length>0){
 
           let currentType= currentNode[0].multiType
@@ -307,7 +327,6 @@ export default function ApplyInfo({navigation, route}) {
       params.delegateComment = params.assignComment;
       url = Api.applyFlow.delegateTask;
     }
-    console.log(params);
 
     const res = await apiPost(url, params);
     if (res.data.success) {
@@ -336,9 +355,13 @@ export default function ApplyInfo({navigation, route}) {
         route.params.from == 'SelectPersonnelCommon' ||
         route.params.from == 'SelectPersonnelCommonSearch'
       ) {
-        console.log('userList', JSON.stringify(route.params.data.userList));
         if (route.params.data.userList.length) {
           let selectedPerson = route.params.data.userList[0];
+          // 不能选自己
+          if(selectedPerson.id == userId){
+            Toast.error('不能选自己')
+            return false
+          }
           setModalSwitchForm(pre => {
             return {
               ...pre,
@@ -1004,7 +1027,7 @@ export default function ApplyInfo({navigation, route}) {
     apiGet(Api.todo.flowRecords + route.params.id).then(async res => {
       if (res.data.success) {
         let resData = res.data.data.filter(item => {
-          return item.taskStatus == '-1';
+          return item.taskStatus == '-1' || item.taskStatus == '4' || item.taskStatus == '5';
         });
         setCurrentNodeAuditors(resData);
       } else {
@@ -1021,7 +1044,6 @@ export default function ApplyInfo({navigation, route}) {
     let routeBackPath = route.params.backPath;
     // route.params.pageType = 'detail'
     setMultiType(route.params.multiType);
-    console.log('route.params.multiType', route.params.multiType);
 
     let thePageType = route.params.pageType || 'add';
     // pageType = thePageType
@@ -1155,8 +1177,7 @@ export default function ApplyInfo({navigation, route}) {
     <View style={{flex: 1}}>
       <ScrollView style={(flex = 1)}>
         {/* <TouchableOpacity onPress={()=>{
-          console.log(customBtnsVisible('agree'));
-          console.log(processDetail.canApproval);
+          customBtnsVisible('agree')
         }}>
         <Text>测试</Text>
 
@@ -1316,7 +1337,7 @@ export default function ApplyInfo({navigation, route}) {
         ) : null}
 
         {/* 拒绝 */}
-        {customBtnsVisible('refuse') == true && isShowAssignOrAddSign() && processDetail.canApproval ? (
+        {customBtnsVisible('refuse') == true && isShowAssignOrAddSign('isShowAudit') && processDetail.canApproval ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
@@ -1340,7 +1361,7 @@ export default function ApplyInfo({navigation, route}) {
         ) : null} */}
 
         {/* 同意 */}
-        {customBtnsVisible('agree') == true && isShowAssignOrAddSign() && processDetail.canApproval ? (
+        {customBtnsVisible('agree') == true && isShowAssignOrAddSign('isShowAudit') && processDetail.canApproval ? (
           <TouchableOpacity
             style={[styleSubmitButton.button]}
             onPress={() => {
