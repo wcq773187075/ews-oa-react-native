@@ -39,16 +39,19 @@ const getApprovalStatus = (label, value) => {
   );
 }
 
-const CommentRender = ({status,subItem})=>{
+const CommentRender = ({status,subItem,dictList})=>{
 
   if(status == '转办'){
     return <Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>
   }
-  if(status == '委派' && subItem.taskComment.type=='4'){
-    return <Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName}</Text>
+  if(subItem.status == '4' && subItem.taskComment.type=='4'){
+    return <Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName+'审批'}</Text>
   }
-  if(status == '委派' && subItem.taskComment.type=='1'){
+  if(subItem.status == '4' && subItem.taskComment.type=='1'){
     return <Text style={styles.signUser}>{subItem.taskComment.operatorName+'完成委派审批'}</Text>
+  }
+  if(subItem.status == '3' && subItem.taskComment.type=='13'){
+    return <Text style={styles.signUser}>{subItem.taskComment.operatorName+getDictName(dictList['flowTaskStatus'], subItem.status)+subItem.assigneeName+'的委派审批'}</Text>
   }
   return <Text style={styles.signUser}>{subItem.assigneeName}</Text>
 }
@@ -73,7 +76,7 @@ const CommentBottomRender = ({status,subItem})=>{
         if(subItem.comment){
           return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
         }
-        else if(subItem.delegateComment){
+        else if(subItem.assignComment){
           return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
         }
       } else {
@@ -198,7 +201,7 @@ export default class ApplyFlowDetail extends Component {
                           }
 
                         </View>
-                        <CommentRender subItem={subItem} status={getDictName(this.props.dictList['flowTaskStatus'], subItem.status)}></CommentRender>
+                        <CommentRender subItem={subItem} status={getDictName(this.props.dictList['flowTaskStatus'], subItem.status)} dictList={this.props.dictList}></CommentRender>
                         {/* {getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='转办'?(<Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>):getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='委派'?(<Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName}</Text>):<Text style={styles.signUser}>{subItem.assigneeName}</Text>} */}
                         
                         {/* {getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='转办'&&<Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>}
