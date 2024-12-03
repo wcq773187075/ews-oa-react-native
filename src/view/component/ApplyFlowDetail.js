@@ -55,16 +55,59 @@ const CommentRender = ({status,subItem})=>{
 
 const CommentBottomRender = ({status,subItem})=>{
 
-  if(status == '转办'&&subItem.assignComment){
-    return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
-  }
-  if(status == '委派'&&subItem.delegateComment){
-    return <Text style={styles.applyOpinion}>{subItem.delegateComment}</Text>
-  }
+  // if(status == '转办'&&subItem.assignComment){
+
+  //   return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
+  // }
+  // if(status == '委派'&&subItem.delegateComment){
+
+  //   return <Text style={styles.applyOpinion}>{subItem.delegateComment}</Text>
+  // }
+
+  // return (subItem.comment && <Text style={styles.applyOpinion}>
+  //   {subItem.comment}
+  // </Text>)
+
+    if(status == '转办'){
+      if(subItem.taskComment.type=='1'){
+        if(subItem.comment){
+          return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
+        }
+        else if(subItem.delegateComment){
+          return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
+        }
+      } else {
+        if(subItem.assignComment){
+          return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
+        } else if(subItem.comment){
+          return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
+        }
+      }
+    }
+
+    if(status == '委派'){
+      if(subItem.taskComment.type=='1'){
+        if(subItem.comment){
+          return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
+        }
+        else if(subItem.delegateComment){
+          return <Text style={styles.applyOpinion}>{subItem.delegateComment}</Text>
+        }
+      } else {
+        if(subItem.delegateComment){
+          return <Text style={styles.applyOpinion}>{subItem.delegateComment}</Text>
+        } else if(subItem.comment){
+          return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
+        }
+      }
+    }
+
 
   return (subItem.comment && <Text style={styles.applyOpinion}>
     {subItem.comment}
   </Text>)
+  // return <TouchableOpacity onPress={()=>{console.log(JSON.stringify(subItem));
+  // }}><Text>测试</Text></TouchableOpacity>
 }
 
 
