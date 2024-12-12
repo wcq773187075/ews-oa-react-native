@@ -63,7 +63,7 @@ const getApprovalStatus = (label, status,taskComment) => {
 const CommentRender = ({ status, subItem, dictList }) => {
   // 转办
   if (status == '5') {
-    return <Text style={styles.signUser}>{subItem.preAssigneeName + '转办给' + subItem.assigneeName}</Text>
+    return <Text style={styles.signUser}>{subItem.preAssigneeName + '转办给' + subItem.assigneeName+'审批'}</Text>
   }
   // 特殊处理转办通过，状态为1，taskComment?.type=='5'
   if (subItem.status == '1' && subItem.taskComment.type == '5') {
@@ -75,7 +75,7 @@ const CommentRender = ({ status, subItem, dictList }) => {
   }
   // 委派，被委派人审核完成
   if (subItem.status == '4' && subItem.taskComment.type == '1') {
-    return <Text style={styles.signUser}>{subItem.taskComment.operatorName + '完成委派审批'}</Text>
+    return <Text style={styles.signUser}>{subItem.taskComment.operatorName + '完成委派审批，'}{subItem.preDelegateAssigneeName+'待审批'}</Text>
   }
   // 委派驳回3
   if (subItem.status == '3' && subItem.taskComment.type == '13') {
