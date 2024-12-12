@@ -1,5 +1,5 @@
-import { Text, StyleSheet, View, ScrollView,TouchableOpacity } from 'react-native'
-import React, { Component ,useState, useEffect, } from 'react'
+import { Text, StyleSheet, View, ScrollView, TouchableOpacity } from 'react-native'
+import React, { Component, useState, useEffect, } from 'react'
 import { getDictValueList, getDictName } from '../../request/api/dict'
 import { format } from 'date-fns'
 import { Image } from 'react-native-animatable'
@@ -11,52 +11,85 @@ export const getSurname = (str) => {
 
 
 // 获取审批状态及颜色
-const getApprovalStatus = (label, value) => {
+const getApprovalStatus = (label, status,taskComment) => {
+  let taskCommentType = null
+  if(taskComment){
+    taskCommentType = taskComment.type
+  }
+
   // 审批中和取消都不展示
-  if (value == '10' || value == '0') {
+  if (status == '10' || status == '0') {
     return null
   }
   let color
-  switch (value) {
-    case "1":
-      color = "#40a30a";//绿色
-      break;
-    case "-1"://待审批-正在审批
-      color = "#ffa145";//黄色
-      break;
-    case "8":
-      color = "#40a30a";//绿色
-      break;
-    case "0"://待审批-未审批
-      color = "#c4c4c4";//灰色
-      break;
-    default:
-      color = "red";//红色
-      break;
+  // "委派"、"待办"替换成"待审批"
+  if(['4','5'].includes(status)&& ['4','5'].includes(taskCommentType)){
+    color="#ffa145"
+    label="待审批"
+  }else if(['4','1'].includes(status)&& ['1','5'].includes(taskCommentType)){
+    // "委派"、"待办"通过，进行单独判断,显示"通过"
+    color="#40a30a"
+    label="通过"
+  }else if(['1','8'].includes(status)){
+    color = "#40a30a";//绿色
+  }else if(status=='0'){
+    color = "#c4c4c4";//灰色
+  }else{
+     color = "red"
   }
+
+  // switch (status) {
+  //   case "1":
+  //     color = "#40a30a";//绿色
+  //     break;
+  //   case "-1"://待审批-正在审批
+  //     color = "#ffa145";//黄色
+  //     break;
+  //   case "8":
+  //     color = "#40a30a";//绿色
+  //     break;
+  //   case "0"://待审批-未审批
+  //     color = "#c4c4c4";//灰色
+  //     break;
+  //   default:
+  //     color = "red";//红色
+  //     break;
+  // }
   return (
     <Text style={{ color: color }}>{label}</Text>
   );
 }
 
-const CommentRender = ({status,subItem,dictList})=>{
-
-  if(status == '转办'){
-    return <Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>
+const CommentRender = ({ status, subItem, dictList }) => {
+  // 转办
+  if (status == '5') {
+    return <Text style={styles.signUser}>{subItem.preAssigneeName + '转办给' + subItem.assigneeName}</Text>
   }
-  if(subItem.status == '4' && subItem.taskComment.type=='4'){
-    return <Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName+'审批'}</Text>
+  // 特殊处理转办通过，状态为1，taskComment?.type=='5'
+  if (subItem.status == '1' && subItem.taskComment.type == '5') {
+    return <Text style={styles.signUser}>{subItem.assigneeName + '完成' + subItem.preAssigneeName + '的转办审批'}</Text>
   }
-  if(subItem.status == '4' && subItem.taskComment.type=='1'){
-    return <Text style={styles.signUser}>{subItem.taskComment.operatorName+'完成委派审批'}</Text>
+  // 委派，被委派人审核未完成
+  if (subItem.status == '4' && subItem.taskComment.type == '4') {
+    return <Text style={styles.signUser}>{subItem.preDelegateAssigneeName + '委派给' + subItem.assigneeName + '审批'}</Text>
   }
-  if(subItem.status == '3' && subItem.taskComment.type=='13'){
-    return <Text style={styles.signUser}>{subItem.taskComment.operatorName+getDictName(dictList['flowTaskStatus'], subItem.status)+subItem.assigneeName+'的委派审批'}</Text>
+  // 委派，被委派人审核完成
+  if (subItem.status == '4' && subItem.taskComment.type == '1') {
+    return <Text style={styles.signUser}>{subItem.taskComment.operatorName + '完成委派审批'}</Text>
+  }
+  // 委派驳回3
+  if (subItem.status == '3' && subItem.taskComment.type == '13') {
+    return <Text style={styles.signUser}>{subItem.taskComment.operatorName + getDictName(dictList['flowTaskStatus'], subItem.status) + subItem.assigneeName + '的委派审批'}</Text>
+  }
+  // 转办驳回
+  if (subItem.status == '3' && subItem.taskComment.type == '5') {
+    return <Text style={styles.signUser}>{subItem.assigneeName + getDictName(dictList['flowTaskStatus'], subItem.status) + subItem.preAssigneeName + '的转办审批'}</Text>
   }
   return <Text style={styles.signUser}>{subItem.assigneeName}</Text>
 }
 
-const CommentBottomRender = ({status,subItem})=>{
+// 审核意见渲染
+const CommentBottomRender = ({ status, subItem }) => {
 
   // if(status == '转办'&&subItem.assignComment){
 
@@ -71,39 +104,39 @@ const CommentBottomRender = ({status,subItem})=>{
   //   {subItem.comment}
   // </Text>)
 
-    if(status == '转办'){
-      if(subItem.taskComment.type=='1'){
-        if(subItem.comment){
-          return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
-        }
-        else if(subItem.assignComment){
-          return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
-        }
-      } else {
-        if(subItem.assignComment){
-          return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
-        } else if(subItem.comment){
-          return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
-        }
+  if (status == '转办') {
+    if (subItem.taskComment.type == '1') {
+      if (subItem.comment) {
+        return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
+      }
+      else if (subItem.assignComment) {
+        return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
+      }
+    } else {
+      if (subItem.assignComment) {
+        return <Text style={styles.applyOpinion}>{subItem.assignComment}</Text>
+      } else if (subItem.comment) {
+        return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
       }
     }
+  }
 
-    if(status == '委派'){
-      if(subItem.taskComment.type=='1'){
-        if(subItem.comment){
-          return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
-        }
-        else if(subItem.delegateComment){
-          return <Text style={styles.applyOpinion}>{subItem.delegateComment}</Text>
-        }
-      } else {
-        if(subItem.delegateComment){
-          return <Text style={styles.applyOpinion}>{subItem.delegateComment}</Text>
-        } else if(subItem.comment){
-          return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
-        }
+  if (status == '委派') {
+    if (subItem.taskComment.type == '1') {
+      if (subItem.comment) {
+        return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
+      }
+      else if (subItem.delegateComment) {
+        return <Text style={styles.applyOpinion}>{subItem.delegateComment}</Text>
+      }
+    } else {
+      if (subItem.delegateComment) {
+        return <Text style={styles.applyOpinion}>{subItem.delegateComment}</Text>
+      } else if (subItem.comment) {
+        return <Text style={styles.applyOpinion}>{subItem.comment}</Text>
       }
     }
+  }
 
 
   return (subItem.comment && <Text style={styles.applyOpinion}>
@@ -121,8 +154,8 @@ export default class ApplyFlowDetail extends Component {
     super(props);
     this.state = {
       dictList: [],
-      changeModal:{
-        show:false,
+      changeModal: {
+        show: false,
       }
     };
     // this.getDict()
@@ -165,11 +198,12 @@ export default class ApplyFlowDetail extends Component {
                 </View>
                 <View style={styles.applyItemTitle}>
                   {/*转字典 flowMultiType */}
-                  <Text style={styles.applyItemDept}>{item.name} 
-                    {item.multiType && !item.name.includes('抄送')?<Text>{getDictName(this.props.dictList['flowMultiType'], item.multiType)}</Text>:null}
+                  <Text style={styles.applyItemDept}>{item.name}
+                    {item.multiType && !item.name.includes('抄送') ? <Text>{getDictName(this.props.dictList['flowMultiType'], item.multiType)}</Text> : null}
                   </Text>
+                  {/* 注释掉，不再显示此处状态，会签流程中此处状态有问题 */}
                   {/* 审批中status == '0' 时，不展示 */}
-                  <Text style={styles.applyItemResult}> {item.status == '0' ? null : getDictName(this.props.dictList['flowTaskStatus'], item.status)}</Text>
+                  {/* <Text style={styles.applyItemResult}> {item.status == '0' ? null : getDictName(this.props.dictList['flowTaskStatus'], item.status)}</Text> */}
                 </View>
               </View>
 
@@ -184,11 +218,11 @@ export default class ApplyFlowDetail extends Component {
 
                           {/* 动态修改背景颜色：通过'#17B441'，待审'#C4C4C4', 拒绝'#FF0000',到谁审批'#FF7E00 '*/}
                           {
-                            (subItem.status == -1) &&
+                            (subItem.status == -1 || subItem.status == 4 || subItem.status == 5) &&
                             <View style={[styles.alppyTipIcon, { backgroundColor: '#FF7E00' }]} ></View>
                           }
                           {
-                            (subItem.status == 0 || subItem.status == 4 || subItem.status == 5 || subItem.status == 6 || subItem.status == 7 || subItem.status == 9 || subItem.status == 10) &&
+                            (subItem.status == 0  || subItem.status == 6 || subItem.status == 7 || subItem.status == 9 || subItem.status == 10) &&
                             <View style={[styles.alppyTipIcon, { backgroundColor: '#C4C4C4' }]} ></View>
                           }
                           {
@@ -201,35 +235,28 @@ export default class ApplyFlowDetail extends Component {
                           }
 
                         </View>
-                        <CommentRender subItem={subItem} status={getDictName(this.props.dictList['flowTaskStatus'], subItem.status)} dictList={this.props.dictList}></CommentRender>
-                        {/* {getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='转办'?(<Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>):getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='委派'?(<Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName}</Text>):<Text style={styles.signUser}>{subItem.assigneeName}</Text>} */}
-                        
-                        {/* {getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='转办'&&<Text style={styles.signUser}>{subItem.preAssigneeName+'转办给'+subItem.assigneeName}</Text>}
-                        {(getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='委派' && subItem.taskComment.type=='4')&&<Text style={styles.signUser}>{subItem.preDelegateAssigneeName+'委派给'+subItem.assigneeName}</Text>}
-                        {(getDictName(this.props.dictList['flowTaskStatus'], subItem.status)=='委派' && subItem.taskComment.type=='1')&&<Text style={styles.signUser}>{subItem.taskComment.operatorName+'完成委派审批'}</Text>}
-                        */}
-                       
-                        {subItem.staffStatus == 'quit'?(<Text style={{color:'red'}}>(已离职)</Text>):null}
+                        {/* <CommentRender subItem={subItem} status={getDictName(this.props.dictList['flowTaskStatus'], subItem.status)} dictList={this.props.dictList}></CommentRender> */}
+                        <CommentRender subItem={subItem} status={subItem.status} dictList={this.props.dictList}></CommentRender>
+
+
+                        {subItem.staffStatus == 'quit' ? (<Text style={{ color: 'red' }}>(已离职)</Text>) : null}
                       </View>
 
                       <View style={styles.applySignResultBox}>
-                        <Text style={styles.applySignResult}>{getApprovalStatus(getDictName(this.props.dictList['flowTaskStatus'], subItem.status), subItem.status)}</Text>
+                       
+                        <Text style={styles.applySignResult}>{getApprovalStatus(getDictName(this.props.dictList['flowTaskStatus'], subItem.status), subItem.status,subItem.taskComment)}</Text>
                         {subItem.approvalTime && <Text style={styles.applySignTime}>{format(subItem.approvalTime, 'MM-dd HH:mm')}</Text>}
                       </View>
                     </View>
-                    {/* {
-                      subItem.comment && <Text style={styles.applyOpinion}>
-                        {subItem.comment}
-                      </Text>
-                    } */}
-                        <CommentBottomRender subItem={subItem} status={getDictName(this.props.dictList['flowTaskStatus'], subItem.status)}></CommentBottomRender>
+          
+                    <CommentBottomRender subItem={subItem} status={getDictName(this.props.dictList['flowTaskStatus'], subItem.status)}></CommentBottomRender>
 
                     {
-                      subItem.changeFlag && 
-                      <TouchableOpacity onPress={()=>{}}>
-                      <Text style={[styles.applyOpinion,{color:'#1890ff'}]}>
-                        {subItem.changeFormRecord}
-                      </Text>
+                      subItem.changeFlag &&
+                      <TouchableOpacity onPress={() => { }}>
+                        <Text style={[styles.applyOpinion, { color: '#1890ff' }]}>
+                          {subItem.changeFormRecord}
+                        </Text>
                       </TouchableOpacity>
                     }
                   </View>
@@ -261,7 +288,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
-    marginVertical:3
+    marginVertical: 3
   },
   applyIconBox: {
     width: 24,
@@ -315,7 +342,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     position: 'relative',
-    borderRadius:3
+    borderRadius: 3
   },
   applySurname: {
     width: 24,
@@ -343,7 +370,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#000',
     marginLeft: 7,
-    width:80
+    width: 80
   },
   applySignResultBox: {
     flexDirection: 'row',
