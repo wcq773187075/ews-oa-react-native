@@ -30,7 +30,7 @@ const getApprovalStatus = (label, status,taskComment) => {
     // "委派"、"待办"通过，进行单独判断,显示"通过"
     color="#40a30a"
     label="通过"
-  }else if(['1','8'].includes(status)){
+  }else if(['1','8','12'].includes(status)){
     color = "#40a30a";//绿色
   }else if(status=='0'){
     color = "#c4c4c4";//灰色
