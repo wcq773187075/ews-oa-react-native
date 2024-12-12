@@ -232,6 +232,10 @@ import SelectPersonnelCommonMultiple from './src/view/RoutingLevelOne/stackViews
 import GroupUsers from './src/view/RoutingLevelOne/stackViews/chat/GroupUsers';
 import ChatInfoSearch from './src/view/RoutingLevelOne/stackViews/chat/ChatInfoSearch';
 import GroupUserRead from './src/view/RoutingLevelOne/stackViews/chat/GroupUserRead';
+import Note from './src/view/RoutingLevelOne/note/Note';
+import NoteAdd from './src/view/RoutingLevelOne/note/NoteAdd';
+import NoteDetail from './src/view/RoutingLevelOne/note/NoteDetail';
+import NoteChangePassword from './src/view/RoutingLevelOne/note/NoteChangePassword';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -1846,6 +1850,40 @@ function App() {
 						/>
 						
 						{/* 聊天结束 */}
+						{/* 记事本开始 */}
+						<Stack.Screen
+						name='Note'
+						component={Note}
+						options={({navigation})=>({title:"卓越记事本",headerRight: () => (
+							<View>
+							<TouchableOpacity
+								onPress={() => {
+								    navigation.navigate("NoteChangePassword");
+								}}
+							>
+								<Text style={styles.rightFont}>默认密钥</Text>
+							</TouchableOpacity>
+							</View>
+						),})}
+						/>
+						<Stack.Screen
+						name='NoteAdd'
+						component={NoteAdd}
+						options={{title:"新建记事本",}}
+						/>
+						<Stack.Screen
+						name='NoteDetail'
+						component={NoteDetail}
+						options={{title:"记事本详情"}}
+						/>
+						<Stack.Screen
+						name='NoteChangePassword'
+						component={NoteChangePassword}
+						options={{title:"默认密钥"}}
+						/>
+						
+						
+						{/* 记事本结束 */}
 					</Stack.Navigator>
 				</NavigationContainer>
 			</Provider>

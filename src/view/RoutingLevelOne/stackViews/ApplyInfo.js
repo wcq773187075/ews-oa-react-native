@@ -318,7 +318,7 @@ export default function ApplyInfo({navigation, route}) {
 
     let params = JSON.parse(JSON.stringify(switchForm));
     params.taskId = taskId;
-    params.multiType = multiType;
+    params.multiType = detail.multiType;
     params.instanceId = detail.instanceId;
     let url;
     if (switchModalType == '转办') {
@@ -1043,7 +1043,7 @@ export default function ApplyInfo({navigation, route}) {
     let routeTaskId = route.params.taskId;
     let routeBackPath = route.params.backPath;
     // route.params.pageType = 'detail'
-    setMultiType(route.params.multiType);
+    // setMultiType(route.params.multiType);
 
     let thePageType = route.params.pageType || 'add';
     // pageType = thePageType

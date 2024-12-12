@@ -66,7 +66,7 @@ export default function OaConfirm({show,content,title,onCancel=()=>{},onConfirm=
     );
   
 }
-const stylesModal = StyleSheet.create({
+export const stylesModal = StyleSheet.create({
     modalContainer: {
       flex: 1,
       justifyContent: 'center',
@@ -74,7 +74,7 @@ const stylesModal = StyleSheet.create({
       backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
     },
     modalContent: {
-      height: 150,
+      height: 190,
       backgroundColor: 'white',
       borderRadius: 10,
       alignItems: 'center',

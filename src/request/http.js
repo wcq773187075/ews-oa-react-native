@@ -10,7 +10,7 @@ export const BASE_URL = 'ewsoadev.ewsoftware.cn'
 // export const BASE_URL = 'ewsoacw.ewsoftware.cn'
 // 正式环境地址
 // export const BASE_URL = 'oa.sxqsst.cn'
-export const CHAT_WS='wss://ewsoachatws.ewsoftware.cn'
+// export const CHAT_WS='wss://ewsoachatws.ewsoftware.cn'
 
 
 // export const BASE_URL_CHAT = 'ewsoachat.ewsoftware.cn'
