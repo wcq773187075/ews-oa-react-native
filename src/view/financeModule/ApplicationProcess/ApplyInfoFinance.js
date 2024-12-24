@@ -1245,6 +1245,7 @@ export default function ApplyInfoFinance({navigation, route}) {
   // 获取当前审批节点信息
   const [currentStepInfo, setCurrentStepInfo] = useState({});
   const [currentNodeAuditors,setCurrentNodeAuditors] = useState([])
+  const [offsetHight, setOffsetHight] = useState(240);
   const getFlowRecord = async () => {
     toast.loading('数据加载中');
     apiGet(Api.todo.flowRecord + initPageRouteParamsData.id).then(async res => {
