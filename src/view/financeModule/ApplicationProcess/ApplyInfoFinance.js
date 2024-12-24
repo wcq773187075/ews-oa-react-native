@@ -39,6 +39,7 @@ import {getPayRecords} from '../../../request/api/financeModule/componentApi';
 
 // 引入财务组件
 import DynamicFinanceComponentLoader from './ApplyFinanceComponents/index';
+import Surname from "../../component/Surname";
 
 // 姓
 export const getSurname = str => {
@@ -1843,6 +1844,164 @@ export default function ApplyInfoFinance({navigation, route}) {
             </View>
           </KeyboardAvoidingView>
         </SafeAreaView>
+      </Modal>
+
+      {/* 转办/加签 */}
+      <Modal
+          animationType="slide"
+          transparent={true}
+          visible={modalSwitchVisible}
+          onRequestClose={() => {
+            setModalSwitchVisible(!modalSwitchVisible);
+          }}>
+        <View style={{ flex: 1 }} edges={['bottom']}>
+          <TouchableOpacity
+              onPress={() => {
+                Keyboard.dismiss();
+                // Toast.info(Platform.OS);
+                // if(Platform.OS=='ios'){
+                setOffsetHight(0);
+                // }
+
+              }}
+              style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}></View>
+          </TouchableOpacity>
+
+          <KeyboardAvoidingView
+              behavior={Platform.OS == 'ios' ? 'padding' : 'postion'}
+              keyboardVerticalOffset={Platform.OS == 'ios' ? offsetHight : 0}
+              style={styles.modalView}>
+            <View style={styles.modalTitleBox}>
+              <TouchableOpacity
+                  onPress={() => closeModal()}
+                  style={styles.modalCloseBox}>
+                <Text style={styles.modalClose}>{'\ue678'}</Text>
+              </TouchableOpacity>
+
+              <Text style={styles.modalTitle}>确认{switchModalType}</Text>
+            </View>
+            <View style={{ width: '100%', padding: 5 }}>
+              <View style={styles.opinionTextBox}>
+                <TouchableOpacity
+                    onPress={() => {
+                      Keyboard.dismiss();
+                    }}>
+                  <View style={{ flexDirection: 'row' }}>
+                    <Text style={{ color: '#101010' }}>{switchModalType}人</Text>
+                    <Text style={{ color: 'red' }}>*</Text>
+                    <Text style={{ color: '#101010' }}>：</Text>
+                  </View>
+
+                  <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                    {switchForm.userId && (
+                        <View
+                            style={{
+                              flexDirection: 'row',
+                              backgroundColor: '#dfefff',
+                              borderRadius: 1,
+                              marginTop: 5,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              padding: 3,
+                            }}>
+                          <Surname
+                              width={29}
+                              borderRadius={4}
+                              height={29}
+                              fontSize={16}
+                              type={'first'}
+                              name={switchForm.userName}
+                              avatarUrl={switchForm.userAvatar}></Surname>
+                          <Text style={{ color: '#101010', paddingLeft: 5 }}>
+                            {switchForm.userName}
+                          </Text>
+                          <TouchableOpacity
+                              onPress={() => {
+                                setModalSwitchForm({
+                                  ...switchForm,
+                                  userId: '',
+                                  userName: '',
+                                });
+                              }}>
+                            <Text
+                                style={{
+                                  fontFamily: 'iconfont',
+                                  color: '#666666',
+                                  fontSize: 16,
+                                  textAlign: 'center',
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                  padding: 5,
+                                }}>
+                              {'\ue678'}
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                    )}
+                    {!switchForm.userId && (
+                        <TouchableOpacity
+                            activeOpacity={0.5}
+                            style={stylesAddButton.container}
+                            onPress={() => {
+                              toSelectPersonnel();
+                            }}>
+                          <Text
+                              style={{
+                                fontFamily: 'iconfont',
+                                color: '#0079F6',
+                                fontSize: 22,
+                                textAlign: 'center',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                              }}>
+                            {'\ue664'}
+                          </Text>
+                        </TouchableOpacity>
+                    )}
+                  </View>
+                </TouchableOpacity>
+              </View>
+              <TextInput
+                  multiline={true}
+                  onFocus={() => {
+                    setOffsetHight(240);
+                  }}
+                  onChangeText={text =>
+                      setModalSwitchForm(pre => {
+                        return { ...pre, assignComment: text };
+                      })
+                  }
+                  value={switchForm.assignComment}
+                  placeholder="请输入意见（选填）"
+                  style={{
+                    color: '#101010',
+                    flex: 1,
+                    minHeight: 110,
+                    marginHorizontal: 10,
+                    borderBottomWidth: 1,
+                    borderTopWidth: 1,
+                    borderColor: '#eeeeee',
+                    marginTop: 10,
+                  }}
+              />
+
+              <View style={styles.controlBox}>
+                <Button
+                    text={'确认' + switchModalType}
+                    style={{ paddingVertical: 10 }}
+                    onPress={() => {
+                      debounceToSwitchTask();
+                    }}></Button>
+              </View>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
       </Modal>
 
       {/* 撤销 */}
