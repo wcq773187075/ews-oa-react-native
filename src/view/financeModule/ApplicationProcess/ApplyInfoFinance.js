@@ -116,57 +116,57 @@ export default function ApplyInfoFinance({navigation, route}) {
         // 打印
         visible = showBtns.includes(type);
         break;
-      case 'refuse':
-        // 拒绝显示规则:showBtns必须有拒绝且状态必须是待审批且发起人不是当前登录用户
-        const refuseStatus = ['1'];
-        visible =
-          showBtns.includes(type) &&
-          refuseStatus.includes(detail.instanceStatus);
-        break;
-      case 'agree':
-        // before-该规则弃用，只做记录使用：同意显示规则:showBtns必须有同意且状态必须是待审批且发起人不是当前登录用户
-        // after：同意显示规则:showBtns必须有同意且状态必须是待审批
-        const agreeStatus = ['0', '1'];
-        // if (detail.instanceStatus === '0') {
-        //   visible =
-        //     showBtns.includes(type) &&
-        //     agreeStatus.includes(detail.instanceStatus) &&
-        //     userId === detail.initiatorId;
-        // }
-        // const isInitiator = currentStepInfo.assigneeId === detail.initiatorId;
-			const isInitiator = currentNodeAuditors.some((item)=>item.assigneeId == detail.initiatorId)
-
-        if (isInitiator && detail.instanceStatus === '1') {
-          // 如果是审批人是发起人
-          // 1、先判断流程是否跳过发起人审批的节点
-          if (!!processDetail?.processVars?.skipNextIsInitiator) {
-            // 如果跳过。发起人自己不能审批
-            visible =
-              showBtns.includes(type) &&
-              agreeStatus.includes(detail.instanceStatus) &&
-              userId !== detail.initiatorId;
-          } else if (!processDetail?.processVars?.skipNextIsInitiator) {
-            // 如果不跳过。发起人能审批
-            visible =
-              showBtns.includes(type) &&
-              agreeStatus.includes(detail.instanceStatus);
-          }
-        } else if (!isInitiator && detail.instanceStatus === '1') {
-          // 如果是审批人不是发起人
-          visible =
-            showBtns.includes(type) &&
-            agreeStatus.includes(detail.instanceStatus) &&
-            userId !== detail.initiatorId;
-        }
-
-        // else if (detail.instanceStatus === '1') {
-        //   visible =
-        //     showBtns.includes(type) &&
-        //     agreeStatus.includes(detail.instanceStatus) &&
-        //     userId !== detail.initiatorId;
-        // }
-
-        break;
+      // case 'refuse':
+      //   // 拒绝显示规则:showBtns必须有拒绝且状态必须是待审批且发起人不是当前登录用户
+      //   const refuseStatus = ['1'];
+      //   visible =
+      //     showBtns.includes(type) &&
+      //     refuseStatus.includes(detail.instanceStatus);
+      //   break;
+      // case 'agree':
+      //   // before-该规则弃用，只做记录使用：同意显示规则:showBtns必须有同意且状态必须是待审批且发起人不是当前登录用户
+      //   // after：同意显示规则:showBtns必须有同意且状态必须是待审批
+      //   const agreeStatus = ['0', '1'];
+      //   // if (detail.instanceStatus === '0') {
+      //   //   visible =
+      //   //     showBtns.includes(type) &&
+      //   //     agreeStatus.includes(detail.instanceStatus) &&
+      //   //     userId === detail.initiatorId;
+      //   // }
+      //   // const isInitiator = currentStepInfo.assigneeId === detail.initiatorId;
+		// 	const isInitiator = currentNodeAuditors.some((item)=>item.assigneeId == detail.initiatorId)
+      //
+      //   if (isInitiator && detail.instanceStatus === '1') {
+      //     // 如果是审批人是发起人
+      //     // 1、先判断流程是否跳过发起人审批的节点
+      //     if (!!processDetail?.processVars?.skipNextIsInitiator) {
+      //       // 如果跳过。发起人自己不能审批
+      //       visible =
+      //         showBtns.includes(type) &&
+      //         agreeStatus.includes(detail.instanceStatus) &&
+      //         userId !== detail.initiatorId;
+      //     } else if (!processDetail?.processVars?.skipNextIsInitiator) {
+      //       // 如果不跳过。发起人能审批
+      //       visible =
+      //         showBtns.includes(type) &&
+      //         agreeStatus.includes(detail.instanceStatus);
+      //     }
+      //   } else if (!isInitiator && detail.instanceStatus === '1') {
+      //     // 如果是审批人不是发起人
+      //     visible =
+      //       showBtns.includes(type) &&
+      //       agreeStatus.includes(detail.instanceStatus) &&
+      //       userId !== detail.initiatorId;
+      //   }
+      //
+      //   // else if (detail.instanceStatus === '1') {
+      //   //   visible =
+      //   //     showBtns.includes(type) &&
+      //   //     agreeStatus.includes(detail.instanceStatus) &&
+      //   //     userId !== detail.initiatorId;
+      //   // }
+      //
+      //   break;
       case 'initiateAgain':
         // 再次提交显示规则:showBtns必须有再次提交且状态必须是已完成，已取消，已拒绝或已退回且发起人必须是当前登录用户
         const initiateAgainStatus = ['2', '3', '4', '5'];
@@ -213,7 +213,125 @@ export default function ApplyInfoFinance({navigation, route}) {
     }
     return visible;
   };
+  /**
+   * 判断支付按钮显示
+   */
+  const isShowPayButtonByUser=()=>{
+    // 判断支付按钮显示开始-------------
+    let isShowPayButtonByUser = false
+    let paymentList = []
+    paymentList = applyFlowData.filter((item) => {
+      //'14'待支付
+      return item.status == '14'
+    })
+    let payings = []
+    if (paymentList.length > 0) {
+      console.log(paymentList);
+      paymentList.forEach((listItem) => {
+        let auditingsItemArr = listItem.approvalList.filter((item) => {
+          return item.status == '14'
+        })
+        payings = [...payings, ...auditingsItemArr]
+      })
+    }
+    let payingUserIds = []
+    if(payings.length>0){
+      console.log(payings);
+      payings.forEach((item,index)=>{
+        if(item.status=='14'){
+          payingUserIds.push(item.assigneeId)
+        }
+      })
+      if(payingUserIds.length>0){
+        if(payingUserIds.includes(userId)){
+          isShowPayButtonByUser = true
+        }
+      }
+    }
+    return isShowPayButtonByUser
+  };
 
+  /**
+   * 1、获取流程数据
+   * 2、遍历流程数据
+   * 3、approvalItem?.taskComment是否为null，不为null就说明是“转办”、“加签”。
+   * 4、如果是“转办”、“加签”,"退回再次提交待审核"，判断approvalItem?.taskComment?.type=='5'转办||'4'加签未完成||'-1'
+   */
+
+  const isShowAssignOrAddSign = (type) => {
+    let isShowAssignOrAddSign = false;
+    let isShowAudit = false
+
+    // 默认不显示‘同意’、‘拒绝’、'转办'、'加签'
+    // let isShowAssignOrAddSign = false
+    // let isShowAudit = false
+
+    let auditList = applyFlowData.filter((item) => {
+      return item.status == '-1' || item.status == '4' || item.status == '5' || item.status == '3'
+    })
+
+    // 筛选出当前节点中，所有的approvalItem.status=='-1'即处在审核中的所有人员,4加签,5转办
+    let auditings = []
+    auditList.forEach((listItem) => {
+      let auditingsItemArr = listItem.approvalList.filter((item) => {
+        return item.status == '-1' || item.status == '4' || item.status == '5'
+      })
+      auditings = [...auditings, ...auditingsItemArr]
+    })
+    // 正常审核中的列表
+    let normalAuditingList = auditings.filter((item) => {
+      return item.status == '-1'
+    })
+    // 正常审核中,审核人的id
+    let normalAuditingIds = []
+    normalAuditingList.forEach((item) => {
+      normalAuditingIds.push(item.assigneeId)
+    })
+    // 加签、转办，审核中的列表
+    let auditingList = auditings.filter((item) => {
+      return ((item.status == '4' || item.status == '5') && (item.taskComment?.type == '4' || item.taskComment?.type == '5'))
+    })
+    // 加签、转办，审核中,审核人的id，即被委派、被转办人的id
+    let auditingAssigneeIds = []
+    auditingList.forEach((item) => {
+      auditingAssigneeIds.push(item.assigneeId)
+    })
+    //  加签、转办，审核完成的列表
+    let auditedList = auditings.filter((item) => {
+      return (item.status == '4' && item.taskComment?.type == '1') || (item.status == '1' && item.taskComment?.type == '1')
+    })
+    // 加签、转办,审核完成,委派人和转办人的id
+    let auditedAssigneeIds = []
+    auditedList.forEach((item) => {
+      if (item.status == '4') {
+        auditedAssigneeIds.push(item.preDelegateAssignee)
+      }
+      if (item.status == '1') {
+        auditedAssigneeIds.push(item.preAssignee)
+      }
+    })
+
+    if (normalAuditingIds.includes(userId)) {
+      isShowAssignOrAddSign = true
+      isShowAudit = true
+    } else if (auditedAssigneeIds.includes(userId)) {
+      isShowAssignOrAddSign = true
+      isShowAudit = true
+    } else if (auditingAssigneeIds.includes(userId)) {
+      isShowAssignOrAddSign = false
+      isShowAudit = true
+    }
+
+
+    isShowAssignOrAddSign = isShowAssignOrAddSign && multiType !== 'or'
+    isShowAudit = isShowAudit
+
+    if (type == 'isShowAudit') {
+      return isShowAudit;
+    } else {
+      return isShowAssignOrAddSign;
+    }
+  };
   // 获取自己的银行账户（第一个默认为付款账户）
   const getPayAccount = async () => {
     const res = await getPayAccountList();
@@ -257,12 +375,113 @@ export default function ApplyInfoFinance({navigation, route}) {
       toast.hide();
       if (res.data.success) {
         let data = res.data.data;
+
+        let currentNode = data.filter(item => {
+          return item.taskStatus == '-1' || item.taskStatus == '4' || item.taskStatus == '5'
+        });
+        if (currentNode && currentNode.length > 0) {
+
+          let currentType = currentNode[0].multiType
+          if (!currentType) {
+            currentType = 'sequence'
+          }
+          setMultiType(currentType);
+        }
+
         setApplyFlowData(old => {
           return data;
         });
       }
     });
   };
+// 转办弹窗start
+  const [switchModalType, setSwitchModalType] = useState('转办'); //加签
+  const [multiType, setMultiType] = useState(undefined);
+  const [modalSwitchVisible, setModalSwitchVisible] = useState(false);
+  const [switchForm, setModalSwitchForm] = useState({
+    assignComment: '',
+    userId: '', //只能选一个人
+    userName: '', //只能选一个人
+    multiType: '', //当前审核方式（会签、顺序签、、、）
+    taskId: '',
+  });
+  // 确认转办
+  const submitSwitchTask = async () => {
+    // if(!switchForm.assignComment){
+    //   Toast.error('请输入转办意见')
+    //   return false
+    // }
+    if (!switchForm.userId) {
+      Toast.error('请选择' + switchModalType + '人');
+      return false;
+    }
+
+    // if(!switchForm.multiType){
+    //   Toast.error('请传递multiType')
+    //   return false
+    // }
+
+    let params = JSON.parse(JSON.stringify(switchForm));
+    params.taskId = taskId;
+    params.multiType = detail.multiType;
+    params.instanceId = detail.instanceId;
+    let url;
+    if (switchModalType == '转办') {
+      url = Api.applyFlow.swtichTask;
+    } else {
+      params.delegateComment = params.assignComment;
+      url = Api.applyFlow.delegateTask;
+    }
+
+    const res = await apiPost(url, params);
+    if (res.data.success) {
+      Toast.info('操作成功');
+      setModalSwitchVisible(false);
+      navigation.goBack();
+    } else {
+      Toast.error('操作失败');
+    }
+  };
+  const debounceToSwitchTask = debounce(submitSwitchTask, 500);
+
+  // 选转办人
+  const toSelectPersonnel = () => {
+    setModalSwitchVisible(false);
+
+    navigation.navigate('SelectPersonnelCommon', {
+      from: 'ApplyInfo',
+    });
+  };
+
+  useEffect(() => {
+    // 如果是从选择人员页面返回
+    if (route.params) {
+      if (
+          route.params.from == 'SelectPersonnelCommon' ||
+          route.params.from == 'SelectPersonnelCommonSearch'
+      ) {
+        if (route.params.data.userList.length) {
+          let selectedPerson = route.params.data.userList[0];
+          // 不能选自己
+          if (selectedPerson.id == userId) {
+            Toast.error('不能选自己')
+            return false
+          }
+          setModalSwitchForm(pre => {
+            return {
+              ...pre,
+              userId: selectedPerson.id,
+              userName: selectedPerson.title,
+              userAvatar: selectedPerson.avatar,
+            };
+          });
+          setModalSwitchVisible(true);
+          setOffsetHight(240);
+        }
+      }
+    }
+  }, [route.params]);
+  // 转办弹窗end
 
   const [modalPassVisible, setModalPassVisible] = useState(false);
   const [modalCancelVisible, setModalCancelVisible] = useState(false);
@@ -417,7 +636,7 @@ export default function ApplyInfoFinance({navigation, route}) {
     let visible = false;
 
     // 最后判断仅instanceStatus为7时才展示
-    if (detail.instanceStatus == '7' && showBtns.includes('pay')) {
+    if (detail.instanceStatus == '7' && showBtns.includes('pay')&&isShowPayButtonByUser()) {
       visible = true;
     }
 
@@ -1069,7 +1288,7 @@ export default function ApplyInfoFinance({navigation, route}) {
         Toast.error(res.data.msg);
       }
     })
-     
+
   }
 
   // 初始化页面
@@ -1382,20 +1601,48 @@ export default function ApplyInfoFinance({navigation, route}) {
       </ScrollView>
       <SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
         {/* <View style={styleSubmitButton.container}> */}
+        {/* 转办 */}
+        {
+          processDetail.canApproval &&
+          isShowAssignOrAddSign() ? (
+              <TouchableOpacity
+                  style={[styleSubmitButton.button]}
+                  onPress={() => {
+                    setSwitchModalType('转办');
+                    setModalSwitchVisible(true);
+                    setOffsetHight(240);
+                  }}>
+                <Text style={styleSubmitButton.buttonText}>转办</Text>
+              </TouchableOpacity>
+          ) : null}
+
+        {/* 加签 */}
+        {
+          processDetail.canApproval &&
+          isShowAssignOrAddSign() ? (
+              <TouchableOpacity
+                  style={[styleSubmitButton.button]}
+                  onPress={() => {
+                    setSwitchModalType('加签');
+                    setModalSwitchVisible(true);
+                  }}>
+                <Text style={styleSubmitButton.buttonText}>加签</Text>
+              </TouchableOpacity>
+          ) : null}
 
         {/* 拒绝 */}
-        {customBtnsVisible('refuse') == true && processDetail.canApproval ? (
-          <TouchableOpacity
-            style={styleSubmitButton.button}
-            onPress={() => {
-              setModalPassVisible(false);
-              setModalRevokeVisible(false);
-              setModalCancelVisible(true);
-            }}>
-            <Text style={[styleSubmitButton.buttonText, {color: '#FF7E00'}]}>
-              拒绝
-            </Text>
-          </TouchableOpacity>
+        { isShowAssignOrAddSign('isShowAudit') && processDetail.canApproval ? (
+            <TouchableOpacity
+                style={styleSubmitButton.button}
+                onPress={() => {
+                  setModalPassVisible(false);
+                  setModalRevokeVisible(false);
+                  setModalCancelVisible(true);
+                }}>
+              <Text style={[styleSubmitButton.buttonText, { color: '#FF7E00' }]}>
+                拒绝
+              </Text>
+            </TouchableOpacity>
         ) : null}
 
         {/* 打印 */}
@@ -1408,25 +1655,25 @@ export default function ApplyInfoFinance({navigation, route}) {
         ) : null} */}
 
         {/* 同意 */}
-        {customBtnsVisible('agree') == true && processDetail.canApproval ? (
-          <TouchableOpacity
-            style={[styleSubmitButton.button]}
-            onPress={() => {
-              // 提交直接调接口
-              // if (detail.instanceStatus == '0') {
-              //   debounceToAgree();
-              // } else {
-              //   setModalRevokeVisible(false);
-              //   setModalCancelVisible(false);
-              //   setModalPassVisible(true);
-              // }
-              // 改了，同意的时候不需要已将
-              debounceToAgree();
-            }}>
-            <Text style={styleSubmitButton.buttonText}>
-              {detail.instanceStatus == '0' ? '提交' : '同意'}
-            </Text>
-          </TouchableOpacity>
+        {isShowAssignOrAddSign('isShowAudit') && processDetail.canApproval ? (
+            <TouchableOpacity
+                style={[styleSubmitButton.button]}
+                onPress={() => {
+                  // 提交直接调接口
+                  if (detail.instanceStatus == '0') {
+                    debounceToAgree();
+                  } else {
+                    setModalRevokeVisible(false);
+                    setModalCancelVisible(false);
+                    setModalPassVisible(true);
+                  }
+                  // 改了，同意的时候不需要已将
+                  // debounceToAgree();
+                }}>
+              <Text style={styleSubmitButton.buttonText}>
+                {detail.instanceStatus == '0' ? '提交' : '同意'}
+              </Text>
+            </TouchableOpacity>
         ) : null}
 
         {/* 撤销 */}
