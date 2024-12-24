@@ -509,6 +509,7 @@ export default function ApplyInfoFinance({navigation, route}) {
     setModalPassVisible(false);
     setModalCancelVisible(false);
     setModalRevokeVisible(false);
+    setModalSwitchVisible(false);
     setCancelOpinion('');
   };
   //拒绝----------------
