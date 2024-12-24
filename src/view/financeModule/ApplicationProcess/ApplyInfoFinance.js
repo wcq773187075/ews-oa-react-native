@@ -2418,6 +2418,21 @@ const styleSubmitButton = StyleSheet.create({
   },
 });
 
+const stylesAddButton = StyleSheet.create({
+  container: {
+    height: 34,
+    lineHeight: 34,
+    width: 34,
+    backgroundColor: '#dfefff',
+    marginTop: 6,
+    marginLeft: 6,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
+  },
+});
+
 const stylePayRecords = StyleSheet.create({
   container: {
     backgroundColor: 'white',
