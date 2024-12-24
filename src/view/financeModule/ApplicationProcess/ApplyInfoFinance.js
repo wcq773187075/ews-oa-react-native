@@ -487,10 +487,13 @@ export default function ApplyInfoFinance({navigation, route}) {
   const [modalPassVisible, setModalPassVisible] = useState(false);
   const [modalCancelVisible, setModalCancelVisible] = useState(false);
   const MaskBox = () => {
-    return modalPassVisible || modalCancelVisible || modalRevokeVisible ? (
-      <View style={styles.mask}></View>
+    return modalPassVisible ||
+    modalCancelVisible ||
+    modalRevokeVisible ||
+    modalSwitchVisible ? (
+        <View style={styles.mask}></View>
     ) : (
-      ''
+        ''
     );
   };
   // 拒绝意见
