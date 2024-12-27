@@ -3,11 +3,11 @@ import Storage from '../Storage';
 import DeviceInfo from 'react-native-device-info';
 
 // 将此处修改为真正的API服务器地址
-export const BASE_URL = 'ewsoadev.ewsoftware.cn'
+// export const BASE_URL = 'ewsoadev.ewsoftware.cn'
 
 // export const CHAT_WS='wss://ewsoachatwsdev.ewsoftware.cn'
 // 财务分支
-// export const BASE_URL = 'ewsoacw.ewsoftware.cn'
+export const BASE_URL = 'ewsoacw.ewsoftware.cn'
 // 正式环境地址
 // export const BASE_URL = 'oa.sxqsst.cn'
 // export const CHAT_WS='wss://ewsoachatws.ewsoftware.cn'

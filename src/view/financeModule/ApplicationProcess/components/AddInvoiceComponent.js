@@ -89,7 +89,8 @@ const AddInvoiceComponent = ({
 
   const methods = [
     {label: '发票照片', value: 'imageLibrary'},
-    // {label:'手动录入',value:'teach'},
+    {label: '发票文件', value: 'imageLibrary'},
+     {label:'手动录入',value:'teach'},
   ];
   const DimensionsW = 900;
 
@@ -186,12 +187,12 @@ const AddInvoiceComponent = ({
         <SpliteLine
           style={styles.line}
           lineStyle={{borderStyle: 'dashed'}}></SpliteLine>
-        <TouchableOpacity
+        { !disabled&& <TouchableOpacity
           onPress={() => {
             showDatePicker();
           }}>
           <Text style={styles.addButton}>添加发票</Text>
-        </TouchableOpacity>
+        </TouchableOpacity>}
 
         {/* 选中的数据 */}
         {data.length ? (
@@ -224,7 +225,7 @@ const AddInvoiceComponent = ({
             }}>
             <View
               style={{
-                height: 180,
+                height: 230,
                 alignItems: 'center',
                 justifyContent: 'center',
                 paddingBottom: 20,
@@ -268,7 +269,7 @@ const styles = StyleSheet.create({
     paddingRight: 16,
   },
   lineStyle: {
-    borderStyle: 'dashed',
+    borderStyle:'dashed',
   },
   label: {
     flexDirection: 'row',

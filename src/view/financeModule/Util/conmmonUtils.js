@@ -2,6 +2,12 @@
   export   const getFileUrl = filesStr => {
     let files = [];
     try {
+      console.log("ffffff",filesStr)
+      if(Array.isArray(filesStr)
+      ){
+    return filesStr;
+      }
+
       files = Array.from(JSON.parse(filesStr));
     } catch (error) {
         if(filesStr){

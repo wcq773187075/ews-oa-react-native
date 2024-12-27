@@ -274,7 +274,9 @@ const AuditNoticeList = ({ route, navigation }) => {
                             setInputValue('')
                             debounceIsCanApproval(it.data.processInstanceId,it.data.taskId,it);
 
-                        }} ></Button></View>}                    
+                        }} ></Button></View>}
+                        {it.approvalStatus == 1 && JSON.parse(it.dataJson).processType=='finance' && <View style={styles.btnView}><Button text="待审批" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        }                   
                         {it.approvalStatus == 0 && <View style={styles.btnView}><Button text="已退回" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
                         {it.approvalStatus == 2 && <View style={styles.btnView}><Button text="已同意" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
@@ -285,9 +287,9 @@ const AuditNoticeList = ({ route, navigation }) => {
                         }
                         {it.approvalStatus == 6 && <View style={styles.btnView}><Button text="已提交" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>                
                         }
-                        {it.approvalStatus == 7 && <View style={styles.btnView}><Button text="已转办" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        {it.approvalStatus == 7 && <View style={styles.btnView}><Button text="待支付" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
-                        {it.approvalStatus == 8 && <View style={styles.btnView}><Button text="已加签" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        {it.approvalStatus == 8 && <View style={styles.btnView}><Button text="已支付" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
                         {/* {it.approvalStatus == 4 && <View style={styles.showDetail}>
                             <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{fontSize:15,color:'#9B9B9B'}}>查看详情</Text><Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>

@@ -22,8 +22,8 @@ export default FormUse = forwardRef((props, ref) => {
     relateInstanceName: '', //关联出差申请回显
     companyName: '', //公司名称
     companyId: '', //公司名称
-    reimburseUserIds: [], //报销人
-    reimburseUserTitles: [], //报销人名称
+    reimburseUserId: '', //报销人
+    reimburseUserTitle:'', //报销人名称
     receiveAccountId: '', //收款信息
     receiveAccountTitle: '', //收款信息名称回显
     remark: '', //描述
@@ -82,7 +82,7 @@ export default FormUse = forwardRef((props, ref) => {
     }
 
     // 收款信息
-    if (!formData.reimburseUserIds || formData.reimburseUserIds.length == 0) {
+    if (!formData.reimburseUserId) {
       Toast.error('请选择报销人');
       return false;
     }
@@ -139,7 +139,7 @@ export default FormUse = forwardRef((props, ref) => {
    */
   const initData = (formData, pageType = 'add') => {
     console.log('动态组件接到数据', JSON.stringify(formData));
-    console.log('动态组件接到数据', pageType);
+    console.log('动态组件接到数据类型', pageType);
     setPageType(pageType);
     setTheFormData(formData);
 
@@ -166,7 +166,7 @@ export default FormUse = forwardRef((props, ref) => {
           <DetailItem title="申请标题" detail={formData.title}></DetailItem>
           <DetailItem
             title="报销人"
-            detail={formData.reimburseUserTitles.join(',')}></DetailItem>
+            detail={formData.reimburseUserTitle}></DetailItem>
           <DetailItem
             title="收款信息"
             detail={formData.receiveAccountTitle}></DetailItem>
@@ -270,8 +270,8 @@ export default FormUse = forwardRef((props, ref) => {
           <FormSelectItem
             itemData={{}}
             data={{
-              reimburseUserIds: formData['reimburseUserIds'],
-              reimburseUserTitles: formData['reimburseUserTitles'],
+              reimburseUserId: formData['reimburseUserId'],
+              reimburseUserTitle: formData['reimburseUserTitle'],
             }}
             disabled={false}
             hasMultiple={false}
@@ -286,8 +286,8 @@ export default FormUse = forwardRef((props, ref) => {
               setTheFormData(pre => {
                 return {
                   ...pre,
-                  reimburseUserIds: text.reimburseUserIds,
-                  reimburseUserTitles: text.reimburseUserTitles,
+                  reimburseUserId: text.reimburseUserIds&&text.reimburseUserIds.length>0?text.reimburseUserIds[0]:'',
+                  reimburseUserTitle: text.reimburseUserTitles&&text.reimburseUserTitles.length>0?text.reimburseUserTitles[0]:'',
                 };
               });
             }}

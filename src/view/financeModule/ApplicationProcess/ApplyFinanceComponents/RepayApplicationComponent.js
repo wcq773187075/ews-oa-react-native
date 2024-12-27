@@ -156,7 +156,7 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
             detail={formData.returnTime}></DetailItem>
           <DetailItem
             title="还款金额"
-            detail={formData.returnAmount}></DetailItem>
+            detail={parseFloat(formData.returnAmount).toFixed(2)+'元'}></DetailItem>
 
           <DetailItem title="描述" detail={formData.remark}></DetailItem>
           <UploadFileView

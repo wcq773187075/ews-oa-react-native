@@ -22,8 +22,8 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
     relateInstanceName: '', //关联出差申请回显
     companyName: '', //公司名称
     companyId: '', //公司名称
-    reimburseUserIds: [], //报销人
-    reimburseUserTitles: [], //报销人名称
+    reimburseUserId: '', //报销人
+    reimburseUserTitle: '', //报销人名称
     receiveAccountId: '', //收款信息
     receiveAccountTitle: '', //收款信息名称回显
     remark: '', //描述
@@ -69,11 +69,11 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
       return false;
     }
 
-    // 关联申请
-    if (!formData.relateInstanceId) {
-      Toast.error('请选择关联申请');
-      return false;
-    }
+    // // 关联申请
+    // if (!formData.relateInstanceId) {
+    //   Toast.error('请选择关联申请');
+    //   return false;
+    // }
 
     // 申请标题
     if (!formData.title) {
@@ -82,7 +82,7 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
     }
 
     // 收款信息
-    if (!formData.reimburseUserIds || formData.reimburseUserIds.length == 0) {
+    if (!formData.reimburseUserId) {
       Toast.error('请选择报销人');
       return false;
     }
@@ -160,13 +160,13 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
           <DetailItem
             title="公司名称"
             detail={formData.companyName}></DetailItem>
-          <DetailItem
+          {/* <DetailItem
             title="关联申请"
-            detail={formData.relateInstanceName}></DetailItem>
+            detail={formData.relateInstanceName}></DetailItem> */}
           <DetailItem title="申请标题" detail={formData.title}></DetailItem>
           <DetailItem
             title="报销人"
-            detail={formData.reimburseUserTitles.join(',')}></DetailItem>
+            detail={formData.reimburseUserTitle}></DetailItem>
           <DetailItem
             title="收款信息"
             detail={formData.receiveAccountTitle}></DetailItem>
@@ -270,8 +270,8 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
           <FormSelectItem
             itemData={{}}
             data={{
-              reimburseUserIds: formData['reimburseUserIds'],
-              reimburseUserTitles: formData['reimburseUserTitles'],
+              reimburseUserId: formData['reimburseUserId'],
+              reimburseUserTitle: formData['reimburseUserTitle'],
             }}
             disabled={false}
             hasMultiple={false}
@@ -286,8 +286,8 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
               setTheFormData(pre => {
                 return {
                   ...pre,
-                  reimburseUserIds: text.reimburseUserIds,
-                  reimburseUserTitles: text.reimburseUserTitles,
+                  reimburseUserId: text.reimburseUserIds&&text.reimburseUserIds.length>0?text.reimburseUserIds[0]:'',
+                  reimburseUserTitle: text.reimburseUserTitles&&text.reimburseUserTitles.length>0?text.reimburseUserTitles[0]:'',
                 };
               });
             }}

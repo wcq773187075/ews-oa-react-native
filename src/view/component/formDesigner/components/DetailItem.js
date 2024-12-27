@@ -67,20 +67,21 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'flex-start',
+    // backgroundColor:'red',
     alignItems: 'center',
-    marginVertical: 10,
+    marginBottom: 8,
   },
   detailTitle: {
     fontSize: 16,
-    lineHeight:21,
+    lineHeight:18,
     color: '#666',
-    marginRight: 24,
+    marginRight: 10,
     width:80
   },
   detailContent: {
     flex: 1,
     fontSize: 16,
     color: '#000',
-    lineHeight:21
+    lineHeight:18
   }
 })

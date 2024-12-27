@@ -335,7 +335,7 @@ export default function ApplyInfoFinance({navigation, route}) {
   };
   // 获取自己的银行账户（第一个默认为付款账户）
   const getPayAccount = async () => {
-    const res = await getPayAccountList();
+    const res = await getPayAccountList({query:[],page:1,size:10});
     if (res.data.success) {
       if (res.data.data.length) {
         setModalpayData(pre => {
@@ -450,7 +450,7 @@ export default function ApplyInfoFinance({navigation, route}) {
     setModalSwitchVisible(false);
 
     navigation.navigate('SelectPersonnelCommon', {
-      from: 'ApplyInfo',
+      from: 'ApplyInfoFinance',
     });
   };
 
@@ -490,6 +490,7 @@ export default function ApplyInfoFinance({navigation, route}) {
     return modalPassVisible ||
     modalCancelVisible ||
     modalRevokeVisible ||
+    modalpayVisible||
     modalSwitchVisible ? (
         <View style={styles.mask}></View>
     ) : (
@@ -650,7 +651,12 @@ export default function ApplyInfoFinance({navigation, route}) {
   // 处理支付按钮弹窗展示所需要的数据,
   const handlePayModalData = () => {
     let visible = isShowPayButton();
-    if (visible && dynamicComponentData.consumptionDetailsInfo) {
+
+    
+
+    if(dynamicComponentData){
+
+    if (dynamicComponentData.consumptionDetailsInfo) {
       let consumptionDetailsInfo = JSON.parse(
         JSON.stringify(dynamicComponentData),
       ).consumptionDetailsInfo;
@@ -669,10 +675,10 @@ export default function ApplyInfoFinance({navigation, route}) {
     }
     // 个人借款的时候没有费用明细，只有借款金额
     if (
-      visible &&
       !dynamicComponentData.consumptionDetailsInfo &&
       dynamicComponentData.amount
     ) {
+      console.log('---------------------------',dynamicComponentData)
       setModalpayData(pre => {
         return {
           ...pre,
@@ -680,6 +686,7 @@ export default function ApplyInfoFinance({navigation, route}) {
         };
       });
     }
+  }
   };
   // 确认支付
   const toPay = async () => {
@@ -704,7 +711,7 @@ export default function ApplyInfoFinance({navigation, route}) {
     // 添加支付相关字段end
 
     toast.loading('数据提交中');
-    apiPost(Api.applyFlow.complate + `?flowStatus=8&taskStatus=14`, [
+    apiPost(Api.applyFlow.complate + `?flowStatus=8&taskStatus=15`, [
       params,
     ]).then(res => {
       toast.hide();
@@ -2114,7 +2121,7 @@ export default function ApplyInfoFinance({navigation, route}) {
                       fontWeight: 600,
                       textAlign: 'center',
                     }}>
-                    ¥{modalpayData.money}
+                    {parseFloat(modalpayData.money).toFixed(2)+"元"}
                   </Text>
                   <Text style={{color: '#101010', textAlign: 'center'}}>
                     共{modalpayData.documents}张单据

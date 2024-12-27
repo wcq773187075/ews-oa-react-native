@@ -1,5 +1,6 @@
 // 财务申请页面里的动态表单
 // 用于维护申请流程动态表单的引入，键名需要和PC端输入的对应
+import { ca } from 'date-fns/locale';
 import {lazy, useRef, forwardRef, useImperativeHandle, useState} from 'react';
 
 // 引入动态表单start
@@ -10,6 +11,10 @@ const TravelReimbursementComponent = lazy(() =>
 // 日常报销
 const DailyReimburseComponent = lazy(() =>
   import('./DailyReimburseComponent'),
+);
+// 日常报销
+const PayComponent = lazy(() =>
+  import('./PayComponent'),
 );
 
 // 个人借款
@@ -59,6 +64,8 @@ export default DynamicFinanceComponentLoader = forwardRef((props, ref) => {
   switch (props.relateMobileFormPath) {
     case 'TravelReimbursementComponent'://差旅报销
       return <TravelReimbursementComponent route={props.route} ref={ComponentRef}/>;
+    case 'PayComponent'://付款
+    return <PayComponent route={props.route} ref={ComponentRef}/>;
     case 'DailyReimburseComponent'://日常报销
       return <DailyReimburseComponent route={props.route} ref={ComponentRef}/>;
     case 'LoanApplicationComponent'://个人借款

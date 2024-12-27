@@ -150,6 +150,12 @@ export default LoanApplicationComponent = forwardRef((props, ref) => {
     return (
       <View style={{}}>
         <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
+        <DetailItem
+            title="公司名"
+            detail={formData.companyName}></DetailItem>
+        <DetailItem
+            title="标题(用途)"
+            detail={formData.title}></DetailItem>
           <DetailItem
             title="借款人"
             detail={formData.borrowerName}></DetailItem>
@@ -159,13 +165,11 @@ export default LoanApplicationComponent = forwardRef((props, ref) => {
           <DetailItem
             title="还款日期"
             detail={formData.returnTime}></DetailItem>
-          <DetailItem title="借款金额" detail={formData.amount}></DetailItem>
+          <DetailItem title="借款金额" detail={parseFloat(formData.amount).toFixed(2)+'元'}></DetailItem>
           <DetailItem
             title="收款信息"
             detail={formData.receiveAccountTitle}></DetailItem>
-          <DetailItem
-            title="借款事由"
-            detail={formData.loanReason}></DetailItem>
+       
           <DetailItem title="描述" detail={formData.remark}></DetailItem>
           <UploadFileView
             type="detail"

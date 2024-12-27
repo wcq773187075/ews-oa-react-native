@@ -70,7 +70,7 @@ const CostDetailsComponent = ({
           onPress={() => {
             handleToSelect();
           }}>
-          <View style={itemStyles.iconLeft}>
+          <View style={[itemStyles.iconLeft,{backgroundColor:consumptionTypeInfo&&consumptionTypeInfo.iconColor?consumptionTypeInfo.iconColor:'#e1d8e6'}]}>
             <Text
               style={{
                 fontSize: 16,
@@ -83,7 +83,7 @@ const CostDetailsComponent = ({
           </View>
           <View style={itemStyles.textContent}>
             <Text style={{color: '#101010', fontSize: 16}}>
-              {consumptionTypeInfo ? consumptionTypeInfo.costName : ''}
+              {consumptionTypeInfo ? consumptionTypeInfo.label : ''}
             </Text>
             <Text
               style={{
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     paddingRight: 16,
   },
   lineStyle: {
-    borderStyle: 'dashed',
+    // borderStyle: 'dashed',
   },
   label: {
     flexDirection: 'row',

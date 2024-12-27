@@ -34,8 +34,9 @@ const CostDetailsComponent = ({
   useEffect(() => {
     // 计算合计总额
     let totalAmounts = 0;
+    console.log("data:",data)
     data.forEach(item => {
-      totalAmounts += Number(item.costAmount);
+      totalAmounts += Number(item.formData.amount);
     });
     setTotalAmount(totalAmounts);
   }, [data]);
@@ -229,7 +230,7 @@ const CostDetailsComponent = ({
                 fontWeight: 700,
                 fontSize: 16,
               }}>
-              {totalAmount}
+              {totalAmount.toFixed(2)}元
             </Text>
           </View>
         </View>

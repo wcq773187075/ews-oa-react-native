@@ -55,7 +55,7 @@ const CostDetailsComponents = ({
             style={{
               width: 26,
               height: 26,
-              backgroundColor: '#e1d8e6',
+              backgroundColor: data.formData.consumptionTypeInfo.iconColor? data.formData.consumptionTypeInfo.iconColor:'#e1d8e6',
               borderRadius: 13,
               justifyContent: 'center',
             }}>
@@ -74,7 +74,7 @@ const CostDetailsComponents = ({
           <View style={typeStyles.title}>
             <Text style={typeStyles.titleLeft}>{data.costType}</Text>
             <Text style={[typeStyles.titleRight, {fontWeight: 600}]}>
-              {data.costAmount}
+              {parseFloat(data.formData.amount).toFixed(2)}元
             </Text>
           </View>
           {data.otherShow && data.otherShow.length?(
@@ -89,7 +89,10 @@ const CostDetailsComponents = ({
           {isHasInvoice()==true?(<View style={typeStyles.invoice}>
             <Text style={{textAlign: 'center', color: '#888'}}>已有发票</Text>
           </View>):null}
-          
+          <View style={{marginTop:5}}>
+          <SpliteLine></SpliteLine>
+          </View>
+         
         </TouchableOpacity>
       </View>
     );
