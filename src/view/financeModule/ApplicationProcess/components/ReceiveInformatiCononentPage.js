@@ -22,11 +22,11 @@ export default function ReceiveInformatiCononentPage({navigation, route}) {
 
   return (
     <SafeAreaView style={{flex: 1,}} edges={['bottom']}>
-      <SearchInput
+      {/* <SearchInput
         onSubmitEditing={inputStr => {}}
         onChangeText={inputStr => {
           setInputStr(inputStr);
-        }}></SearchInput>
+        }}></SearchInput> */}
       <ToDoListSearchContext.Provider value={{inputStr, setInputStr}}>
         <Processed />
       </ToDoListSearchContext.Provider>

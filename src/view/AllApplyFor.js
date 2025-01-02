@@ -31,6 +31,8 @@ const AllApplyFor = ({navigation}) => {
           });
         }
         console.log(JSON.stringify(res.data.data[0].children));
+        //隐藏财务入口
+        res.data.data[0].children=res.data.data[0].children.filter(e=>e.category!='cw');
         setAllList(res.data.data[0].children);
       } else {
         Alert.alert('提示', res.data.msg);

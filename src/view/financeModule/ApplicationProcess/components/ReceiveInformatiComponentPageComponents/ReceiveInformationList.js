@@ -25,7 +25,7 @@ import MyListView from './MyListViewReceiveInformation';
 import {ToDoListSearchContext} from '../ReceiveInformatiCononentPage';
 import {useRoute} from '@react-navigation/native';
 
-const SendMe = ({navigation}) => {
+const ReceiveInformationList = ({navigation}) => {
   const Item = ({title}) => {
     return (
       <View style={styles.item}>
@@ -178,7 +178,7 @@ const SendMe = ({navigation}) => {
   // -----------
 };
 
-export default SendMe;
+export default ReceiveInformationList;
 
 const styleSubmitButton = StyleSheet.create({
   container: {

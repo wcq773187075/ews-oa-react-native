@@ -31,6 +31,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns'
 import { useDispatch } from 'react-redux';
 import { getDictValueList } from '../../../request/api/dict';
+import BadgeView from '../../component/BadgeView';
 
 let connection = null;
 let connectStatus = false;
@@ -630,7 +631,9 @@ export default function Home({ navigation, route }) {
                             </View>
                             <Text style={styles.tabTiitle}>发起申请</Text>
                         </TouchableOpacity>
+                      
                         <TouchableOpacity onPress={() => navigation.navigate('ToDoList')} style={styles.tabItem}>
+                        <BadgeView count={todoNum}>
                             <View style={styles.tabImgBox}>
                                 <Image
                                     style={styles.tabImg}
@@ -638,8 +641,9 @@ export default function Home({ navigation, route }) {
                                 />
                             </View>
                             <Text style={styles.tabTiitle}>
-                                {hasToDo ? (<View style={styles.tipDot}>{todoNum}</View>) : ('')} 待办事项
+                               待办事项
                             </Text>
+                            </BadgeView>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={() => navigation.navigate('ReportWorkTabs')} style={styles.tabItem}>
                             <View style={styles.tabImgBox}>

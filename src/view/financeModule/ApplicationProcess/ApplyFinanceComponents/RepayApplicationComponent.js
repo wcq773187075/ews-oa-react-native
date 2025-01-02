@@ -152,13 +152,22 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
       <View style={{}}>
         <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
           <DetailItem
+            title="公司名称"
+            detail={formData.companyName}></DetailItem>
+            <DetailItem
+            title="关联申请"
+            detail={formData.relateInstanceName}></DetailItem>
+              <DetailItem
+            title="还款人"
+            detail={formData.reimburseUserTitle}></DetailItem>
+             <DetailItem
             title="还款日期"
             detail={formData.returnTime}></DetailItem>
           <DetailItem
             title="还款金额"
             detail={parseFloat(formData.returnAmount).toFixed(2)+'元'}></DetailItem>
 
-          <DetailItem title="描述" detail={formData.remark}></DetailItem>
+          <DetailItem title="备注" detail={formData.remark}></DetailItem>
           <UploadFileView
             type="detail"
             detailTitle={'说明附件'}

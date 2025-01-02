@@ -424,7 +424,7 @@ export default function ApplyInfoFinance({navigation, route}) {
 
     let params = JSON.parse(JSON.stringify(switchForm));
     params.taskId = taskId;
-    params.multiType = detail.multiType;
+    params.multiType = detail.multiType?detail.multiType:"sequence";
     params.instanceId = detail.instanceId;
     let url;
     if (switchModalType == '转办') {
