@@ -58,7 +58,7 @@ export default function Home({ navigation, route }) {
         if(showAi&&showAi[0].value=='1'){
             setIsShowAi(true);
         }
-    
+
       }
 
     const getPhoneVsUser = async () => {
@@ -98,7 +98,7 @@ export default function Home({ navigation, route }) {
             readNum = parseInt(res.data.data)
             JPush.setBadge({ appBadge: readNum, badge: readNum });
             //   setStatus({readNum:readNum});
-            
+
         }
         const chatRes = await apiGetChat(Api.chat.unread);
         console.log("首页的聊天消息", chatRes.data.data)
@@ -106,9 +106,9 @@ export default function Home({ navigation, route }) {
             // setNoRead(res.data.data);
 
             chatNum = parseInt(chatRes.data.data)
-           
+
             //   setStatus({readNum:readNum});
-            
+
         }
         JPush.setBadge({ appBadge: readNum+chatNum, badge: readNum+chatNum });
         dispatch({ type: 'SET_CUSTOM_EVENT_DATA', payload: {readNum:readNum,chatNum:chatNum} });
@@ -150,7 +150,7 @@ export default function Home({ navigation, route }) {
                 let screen ="News";
                 if(result.extras&&result.extras.type&&result.extras.type=='chat'){
                    screen="ChatList"
-                }    
+                }
                     navigation.navigate('RoutingLevelOneTabs', { screen: screen })
                     break;
                 //通知到达
@@ -175,7 +175,7 @@ export default function Home({ navigation, route }) {
                 let screen ="News";
                 if(result.extras&&result.extras.type&&result.extras.type=='chat'){
                    screen="ChatList"
-                }    
+                }
                     navigation.navigate('RoutingLevelOneTabs', { screen: screen })
             }
 
@@ -344,7 +344,7 @@ export default function Home({ navigation, route }) {
     }
     //初始化websocket
     const initWebsocket = (userInfo) => {
-        console.log('userID:', userInfo.id + "==" + connectStatus);
+        // console.log('userID:', userInfo.id + "==" + connectStatus);
         connection = null;
         if (connectStatus) {
             return;
@@ -372,20 +372,20 @@ export default function Home({ navigation, route }) {
         }
         //连接断开
         connection.onclose = (event) => {
-            console.log('onClose:', event)
+            // console.log('onClose:', event)
             // setConnectStatus(false);
             connectStatus = false;
-            console.log("连接已断开！")
+            // console.log("连接已断开！")
             setTimeout(() => {
 
                 initWebsocket(userInfo);
             }, 100);
         }
         connection.onerror = (event) => {
-            console.log(event);
+            // console.log(event);
             //  setConnectStatus(false);
             //  connectStatus=false
-            console.log("服务连接异常")
+            // console.log("服务连接异常")
             // setTimeout(()=>{
             //     initWebsocket();
             // },1000);
@@ -504,6 +504,7 @@ export default function Home({ navigation, route }) {
 
     // 获取待办状态
     const [hasToDo, setHasToDo] = useState(false)
+    const [todoNum,setTodoNum]=useState(0)
     const [toDoParam, setToDoParam] = useState({
         page: 1,
         size: 5,
@@ -514,8 +515,10 @@ export default function Home({ navigation, route }) {
             if (res.data.success) {
                 if (res.data.data.result.length > 0) {
                     setHasToDo(true)
+                    setTodoNum(res.data.data.total)
                 } else {
                     setHasToDo(false)
+                    setTodoNum(0)
                 }
             }
         })
@@ -635,7 +638,7 @@ export default function Home({ navigation, route }) {
                                 />
                             </View>
                             <Text style={styles.tabTiitle}>
-                                {hasToDo ? (<View style={styles.tipDot}></View>) : ('')} 待办事项
+                                {hasToDo ? (<View style={styles.tipDot}>{todoNum}</View>) : ('')} 待办事项
                             </Text>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={() => navigation.navigate('ReportWorkTabs')} style={styles.tabItem}>
