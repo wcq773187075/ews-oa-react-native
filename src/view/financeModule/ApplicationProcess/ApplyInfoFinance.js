@@ -1185,6 +1185,9 @@ export default function ApplyInfoFinance({navigation, route}) {
     let res = await apiGet(url);
     if (res.data.success) {
       let processDetail = res.data.data;
+
+      console.log('00000000op000000000',typeof(processDetail.processVars.files))
+
       processDetail.processVars.initName = initName;
       processDetail.processVars.initDept = initDept;
       try {
@@ -1192,7 +1195,8 @@ export default function ApplyInfoFinance({navigation, route}) {
           processDetail.processVars.files,
         );
       } catch (error) {
-        processDetail.processVars.files = [];
+        console.log('fileerror',error)
+        // processDetail.processVars.files =processDetail.processVars.files;
       }
       setProcessDetail({...processDetail});
       // 第一个表单的详情数据，存起来
@@ -2123,8 +2127,9 @@ export default function ApplyInfoFinance({navigation, route}) {
                     }}>
                     {parseFloat(modalpayData.money).toFixed(2)+"元"}
                   </Text>
+                   {/* 共{modalpayData.documents}张单据 */}
                   <Text style={{color: '#101010', textAlign: 'center'}}>
-                    共{modalpayData.documents}张单据
+                   需支付金额
                   </Text>
                 </View>
               </View>

@@ -291,6 +291,10 @@ const AuditNoticeList = ({ route, navigation }) => {
                         }
                         {it.approvalStatus == 8 && <View style={styles.btnView}><Button text="已支付" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
                         }
+                         {it.approvalStatus == 9 && <View style={styles.btnView}><Button text="已转办" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        }
+                        {it.approvalStatus == 10 && <View style={styles.btnView}><Button text="已委派" style={styles.btn} bgColor='#EDF1F5' fColor='#8A8A8A'></Button></View>
+                        }
                         {/* {it.approvalStatus == 4 && <View style={styles.showDetail}>
                             <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{fontSize:15,color:'#9B9B9B'}}>查看详情</Text><Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
                             </View>
