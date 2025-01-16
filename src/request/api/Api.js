@@ -136,7 +136,7 @@ export default Api = {
         twoList: apiPre + 'message/notice/top?size=2',
         status: 'flow/processInstance/judgeTaskNeedApproval/',
         bind: apiPre+'user/mobile/bind/jpush/',
-        checkDevice: apiPre+'/mobile/device/check',
+        checkDevice: apiPre+'mobile/device/check',
         //设备解绑
         unbindDevice: apiPre+'user/mobile/unbind/device'
     },

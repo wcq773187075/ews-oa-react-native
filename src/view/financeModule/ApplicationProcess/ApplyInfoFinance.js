@@ -652,7 +652,7 @@ export default function ApplyInfoFinance({navigation, route}) {
   const handlePayModalData = () => {
     let visible = isShowPayButton();
 
-    
+
 
     if(dynamicComponentData){
 
@@ -1647,8 +1647,9 @@ export default function ApplyInfoFinance({navigation, route}) {
               </TouchableOpacity>
           ) : null}
 
-        {/* 拒绝 */}
-        { isShowAssignOrAddSign('isShowAudit') && processDetail.canApproval ? (
+        {/* 拒绝 <!--普通审批环节显示退回||显示支付按钮时也可退回-->*/}
+        {/*customBtnsVisible('pay') == true && processDetail.canApproval*/}
+        { (isShowAssignOrAddSign('isShowAudit')||customBtnsVisible('pay') == true) && processDetail.canApproval ? (
             <TouchableOpacity
                 style={styleSubmitButton.button}
                 onPress={() => {
@@ -1708,7 +1709,7 @@ export default function ApplyInfoFinance({navigation, route}) {
           </TouchableOpacity>
         ) : null}
         {/* 再次提交 */}
-        {customBtnsVisible('initiateAgain') == true ? (
+        {customBtnsVisible('initiateAgain') == true && false ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
