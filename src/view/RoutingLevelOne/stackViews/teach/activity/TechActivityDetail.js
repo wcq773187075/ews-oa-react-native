@@ -30,7 +30,7 @@ const TechActivityDetail = (props) => {
       qrCodeSign(props.route.params.data.value);
     }
   }, [props.route])
-  // 扫码签到
+  // 扫码报名
   const qrCodeSign = async (id) => {
     // console.log('id----------',id);
     // console.log('activityId--------',activityId);
@@ -45,11 +45,11 @@ const TechActivityDetail = (props) => {
     let myUserId = myUserInfo.id
 
     apiGet(Api.edu.qrSign + "?id=" + id + "&userId=" + myUserId).then(res => {
-      // console.log('扫描二维码签到结果：----',res);
+      // console.log('扫描二维码报名结果：----',res);
       if (res.data.success) {
         setIfShow(false)
         props.route.params.data = null;
-        Toast.info("签到成功")
+        Toast.info("报名成功")
       } else {
         Toast.info(res.data.msg)
       }
@@ -76,7 +76,7 @@ const TechActivityDetail = (props) => {
   const requestInfo = async (id) => {
     toast.loading('数据加载中');
     const url = Api.edu.activityDetail;
-    // 获取所有签到类型
+    // 获取所有报名类型
     apiGet(Api.edu.signType).then(result => {
       if (result.data.success) {
         // 获取本次活动详情
@@ -124,19 +124,19 @@ const TechActivityDetail = (props) => {
   const navigationGo = (path) => {
     if (path) {
       if (resultData.signedCount === 0) {
-        Toast.error("暂无签到人员")
+        Toast.error("暂无报名人员")
         return
       }
       props.navigation.navigate(path, { users: resultData.persons, id: activityId });
     }
   };
-  // 跳转扫码页面、或者点击签到
+  // 跳转扫码页面、或者点击报名
   const executeSign = async () => {
-    if (resultData.signTypeName === '扫码签到') {
+    if (resultData.signTypeName === '扫码报名') {
       navigation.replace('ScanScreen', { from: 'TechActivityDetail' });
     } else {
       let position = { latitude: 0, longitude: 0 }
-      if (resultData.signTypeName === '围栏签到') {
+      if (resultData.signTypeName === '围栏报名') {
         toast.loading('获取定位中');
         position = await getPosition();
         // setTimeout(()=>{
@@ -149,12 +149,12 @@ const TechActivityDetail = (props) => {
       apiGet(Api.edu.activitySign + "?id=" + resultData.id + "&lat=" + position.latitude + "&lng=" + position.longitude).then((res) => {
         toast.hide()
         if (res.data.success) {
-          toast.info("完成签到")
+          toast.info("完成报名")
           setTimeout(()=>{
             toast.hide()
             setIfShow(false)
           },500)
-          
+
         } else {
           Toast.error(res.data.msg)
         }
@@ -210,23 +210,23 @@ const TechActivityDetail = (props) => {
 
         <View style={[styles.container, { paddingLeft: 10, paddingRight: 10 }]}>
           {resultData.signedCount == 0 ? (<View style={styles.studentBox}>
-            <DetailItem title='签到人员' detail={resultData.signPeopleCount} ></DetailItem>
+            <DetailItem title='报名人员' detail={resultData.signPeopleCount} ></DetailItem>
 
           </View>) : (<TouchableOpacity style={styles.studentBox} onPress={() => { navigationGo('TechActivityPeople') }}>
-            <DetailItem title='签到人员' detail={resultData.signPeopleCount} ></DetailItem>
+            <DetailItem title='报名人员' detail={resultData.signPeopleCount} ></DetailItem>
             <Text style={{ fontFamily: "iconfont" }} >{'\ue6ea'}</Text>
           </TouchableOpacity>)}
           <SpliteLine />
-          <View><DetailItem title='签到类型' detail={resultData.signTypeName}></DetailItem></View>
+          <View><DetailItem title='报名类型' detail={resultData.signTypeName}></DetailItem></View>
           <SpliteLine />
-          <View><DetailItem title='签到起止' detail={resultData.startEnd}></DetailItem></View>
+          <View><DetailItem title='报名起止' detail={resultData.startEnd}></DetailItem></View>
           <SpliteLine />
-          {resultData.signTypeName === '围栏签到' && (<View><DetailItem title='签到地点' detail={resultData.positionName}></DetailItem></View>)}
+          {resultData.signTypeName === '围栏报名' && (<View><DetailItem title='报名地点' detail={resultData.positionName}></DetailItem></View>)}
         </View>
 
         {
-          (resultData.signTypeName == '扫码签到' && resultData.creator == userInfo.username) ? <View style={{ marginBottom: 20 }}>
-            <Text style={styles.title}>签到二维码</Text>
+          (resultData.signTypeName == '扫码报名' && resultData.creator == userInfo.username) ? <View style={{ marginBottom: 20 }}>
+            <Text style={styles.title}>报名二维码</Text>
             <View style={{ justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff', paddingVertical: 10 }}>
               <CreateQRCode value={activityId} size={150}></CreateQRCode>
             </View>
@@ -236,7 +236,7 @@ const TechActivityDetail = (props) => {
       </ScrollView>
       {ifShow && (<SafeAreaView style={styleSubmitButton.container} edges={['bottom']}>
         <TouchableOpacity style={styleSubmitButton.button} onPress={() => { executeSign(); }}>
-          <Text style={styleSubmitButton.buttonText}>{resultData.signTypeName == '扫码签到' ? '扫码签到' : '签到'}</Text>
+          <Text style={styleSubmitButton.buttonText}>{resultData.signTypeName == '扫码报名' ? '扫码报名' : '报名'}</Text>
         </TouchableOpacity>
       </SafeAreaView>)}
     </View>

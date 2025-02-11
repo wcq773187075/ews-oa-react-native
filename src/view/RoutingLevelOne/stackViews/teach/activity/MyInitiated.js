@@ -6,15 +6,15 @@ import SearchInput from '../../../../component/SearchInput';
 import MyListView from '../../../../component/MyListView';
 const Item = ({ title }) => {
   let stateColor = '#7B7B7B'
-  if(title.status=='签到中') {
+  if(title.status=='报名中') {
       stateColor = '#FF7E00'
-  } else if(title.status=='已签到'){
+  } else if(title.status=='已报名'){
       stateColor = '#20B895'
   }
   return (
     <View style={styles.item}>
       <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.title}</Text>
-      
+
       <View style={styles.view}>
         <Text style={styles.word} numberOfLines={1} ellipsizeMode='tail'>活动地点：{title.address}</Text>
         <View style={styles.content}>
@@ -51,7 +51,7 @@ const MyInitiated =({navigation})=>{
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={()=>{navigationGo('TechActivityDetail', item.id)}}><Item title={item} /></TouchableOpacity>
   );
-  
+
   const toSearch = (title)=>{
     let query=[]
     if(title!=''){
@@ -131,8 +131,8 @@ const styles = StyleSheet.create({
     marginLeft:100
   },
   input:{
-    height: 45, 
-    borderColor: '#F0F0F0', 
+    height: 45,
+    borderColor: '#F0F0F0',
     borderWidth: 2,
     padding: 5,
     margin: 16,

@@ -21,7 +21,7 @@ const Item = ({ title }) => {
         <View style={styles.name}><Surname name={title.personName} type={'last'} avatarUrl={title.avatar}></Surname></View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', flex: 1 }}>
           <Text style={[styles.label]}>{title.personName}</Text>
-          <Text style={{ paddingRight: 10, fontSize: 16, color: color }}>{title.signResult === '2' ? '未签到' : '已签到'}</Text>
+          <Text style={{ paddingRight: 10, fontSize: 16, color: color }}>{title.signResult === '2' ? '未报名' : '已报名'}</Text>
         </View>
       </View>
     </View>
@@ -103,7 +103,7 @@ const TechActivityPeople = (props) => {
 
   return (
     <View>
-      <Text style={{ fontSize: 14, marginLeft: 10, marginTop: 10, marginBottom: 10 }}>签到/邀请：{signInfo}</Text>
+      <Text style={{ fontSize: 14, marginLeft: 10, marginTop: 10, marginBottom: 10 }}>报名/邀请：{signInfo}</Text>
       <FlatList style={{ marginBottom: 50 }}
         data={resultData}
         renderItem={renderItem}
