@@ -18,6 +18,7 @@ const ApprovalFormComponent = ({
   format,
   disabled,
   filedName,
+  require=true
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -30,7 +31,7 @@ const ApprovalFormComponent = ({
   // 把拿到的数据给父组件
   useEffect(() => {
     // 如果数据重复,则不操作
-    if (JSON.stringify(value) != JSON.stringify(form)) {
+    if (JSON.stringify(value) != JSON.stringify(form)&&form.relateInstanceId) {
       onConfirm(form);
     }
   }, [form]);
@@ -149,7 +150,7 @@ const ApprovalFormComponent = ({
         <View style={[styles.label]}>
           <View style={{marginRight: 30, flexDirection: 'row'}}>
             <Text style={styles.lableFont}>关联申请</Text>
-            <Text style={{color: 'red', width: 8}}>{'*'}</Text>
+            {require&&<Text style={{color: 'red', width: 8}}>{'*'}</Text>}
           </View>
           <TouchableOpacity
             style={styles.picker}

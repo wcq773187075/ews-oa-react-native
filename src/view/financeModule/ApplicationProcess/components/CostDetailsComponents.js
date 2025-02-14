@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Platform,
   TextInput,
+  Alert,
 } from 'react-native';
 import SpliteLine from '../../../component/SpliteLine';
 import {useNavigation} from '@react-navigation/native';
@@ -40,7 +41,7 @@ const CostDetailsComponents = ({
     const isHasInvoice = ()=>{
       let has = false
 
-      if(data && data.formData && data.formData.invoiceInformation && data.formData.invoiceInformation.length){
+      if(data && data.formData && data.formData.invoices && data.formData.invoices.length){
         has = true
       }
 
@@ -86,9 +87,39 @@ const CostDetailsComponents = ({
               })}
             </View>
           ):null}
+          <View style={{flexDirection:'row',justifyContent:'space-between',paddingRight:15}}>
+
           {isHasInvoice()==true?(<View style={typeStyles.invoice}>
             <Text style={{textAlign: 'center', color: '#888'}}>已有发票</Text>
           </View>):null}
+          {pageState=='add'?( <TouchableOpacity
+          style={{width: 20, paddingTop: 3, marginTop: 8}}
+          onPress={() => {
+
+             Alert.alert("提示", "确认删除费用?", [
+                                                          { text: '取消', onPress: () => console.log('取消') },
+                                                          {
+                                                            text: '确认', onPress: async() => {
+                                                              onHandleDelete(data)
+                                                            }
+                                                          },
+                                                        ])
+
+           
+            }}>
+          <Text
+            style={{
+              fontSize: 23,
+              color:'red',
+              fontFamily: 'iconfont',
+            }}>
+            {'\ue66a'}
+          </Text>
+          
+        </TouchableOpacity>):null}
+
+          </View>
+
           <View style={{marginTop:5}}>
           <SpliteLine></SpliteLine>
           </View>
@@ -104,17 +135,7 @@ const CostDetailsComponents = ({
         console.log('data',JSON.stringify(data));
       }}><Text>测试</Text></TouchableOpacity> */}
       <View style={styles.contain}>
-        {pageState=='add'?( <TouchableOpacity
-          style={{width: 20, paddingTop: 3, marginTop: 8}}
-          onPress={() => {onHandleDelete(data)}}>
-          <Text
-            style={{
-              fontSize: 20,
-              fontFamily: 'iconfont',
-            }}>
-            {'\ue66a'}
-          </Text>
-        </TouchableOpacity>):null}
+      
        
         <View style={{flex: 1, marginBottom: 10}}>
           <TypeDetails></TypeDetails>

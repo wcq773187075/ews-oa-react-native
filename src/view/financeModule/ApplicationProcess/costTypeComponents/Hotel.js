@@ -4,6 +4,7 @@ import Toast from 'react-native-toast-hybrid';
 import {
   View,
   ScrollView,
+  Text,
 } from 'react-native';
 import { getDictValueList, getDictLabel } from '../../../../request/api/dict';
 import {
@@ -24,7 +25,9 @@ import InvoiceView from '../components/InvoiceView';
 export default Hotel = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
   const [formValue, setFormValue] = useState({
-    invoiceInformation: [],
+    invoices: [],
+    invoiceWay:'invoice',
+    costCity:{}
   });
 
 
@@ -54,12 +57,19 @@ export default Hotel = forwardRef((props, ref) => {
     }
 
     // 日期
-    if (!formValue.date) {
-      Toast.error('请选择日期');
+    if (!formValue.startDate) {
+      Toast.error('请选择开始日期');
 
       return false;
     }
 
+        // 日期
+        if (!formValue.endDate) {
+          Toast.error('请选择结束日期');
+    
+          return false;
+        }
+    
 
 
 
@@ -69,6 +79,7 @@ export default Hotel = forwardRef((props, ref) => {
    * 组织一下详情展示数据，把中文和值转换为键值对形式，如果有字典值类似的要回显中文
    */
   const handleDetailData = () => {
+    console.log("formValue.costCity",formValue.costCity)
     let result = [
       {
         label: '费用金额',
@@ -77,7 +88,11 @@ export default Hotel = forwardRef((props, ref) => {
       },
       {
         label: '日期',
-        value: formValue['date'],
+        value: formValue.startDate+'~'+formValue.endDate,
+      },
+      {
+        label: '消费城市',
+        value: formValue.costCity.label?formValue.costCity.label:formValue.costCity.title,
       },
       {
         label: '消费事由',
@@ -105,8 +120,8 @@ export default Hotel = forwardRef((props, ref) => {
   /**
    * 回显编辑数据
    */
-  const initEditData = editData =>{
-    setFormValue({...editData});
+  const initEditData = editData => {
+    setFormValue({ ...editData });
   };
 
   /**
@@ -133,6 +148,7 @@ export default Hotel = forwardRef((props, ref) => {
    */
   const initData = (formData, pageType = 'add') => {
     setPageType(pageType);
+    console.log('formData',formData)
     if (pageType == 'add') {
       setInfoData(formData);
     } else if (pageType == 'edit' || pageType == 'detail') {
@@ -182,7 +198,8 @@ export default Hotel = forwardRef((props, ref) => {
   useEffect(() => {
     // 如果从选择城市页面回来,则处理城市数据
     if (route.params && route.params.type == 'CitySelectPage') {
-      setFormValue({ ...formValue, ['costCity']: route.params.data });
+      const costCity = route.params.data;
+      setFormValue({ ...formValue, costCity: route.params.data });
     }
   }, [route.params]);
 
@@ -195,14 +212,14 @@ export default Hotel = forwardRef((props, ref) => {
   if (pageType == 'detail') {
     return (
       <View>
-         {(formValue.invoices&&formValue.invoices.length>0)&&<InvoiceView
-        label={'发票:'}
-        value={formValue.invoices}
+        {(formValue.invoices && formValue.invoices.length > 0) && <InvoiceView
+          label={'发票:'}
+          value={formValue.invoices}
         ></InvoiceView>}
         <View style={{ backgroundColor: 'white', paddingHorizontal: 15 }}>
           <DetailItem title="费用金额：" detail={parseFloat(formValue.amount).toFixed(2) + '元'}></DetailItem>
           {/* <DetailItem title="费用日期：" detail={formValue.costDate}></DetailItem> */}
-          <DetailItem title="消费城市" detail={formValue.costCity?formValue.costCity.label:''}></DetailItem>
+          <DetailItem title="消费城市" detail={formValue.costCity ? formValue.costCity.label?formValue.costCity.label:formValue.costCity.title : ''}></DetailItem>
           <DetailItem title="开始日期：" detail={formValue.startDate}></DetailItem>
           <DetailItem title="结束日期：" detail={formValue.endDate}></DetailItem>
           <DetailItem title="消费事由：" detail={formValue.reason}></DetailItem>
@@ -228,6 +245,106 @@ export default Hotel = forwardRef((props, ref) => {
           <Text>测试表单数据</Text>
         </TouchableOpacity> */}
         <View>
+
+          {/* */}
+
+
+          <FormSelectItem
+            itemData={[{name:'已有发票',value:'invoice'},{name:'待开发票',value:'willInvoice'},{name:'无需发票',value:'noInvoice'}]}
+            data={formValue.invoiceWay}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[{name:'已有发票',value:'invoice'},{name:'待开发票',value:'willInvoice'},{name:'无需发票',value:'noInvoice'}]}
+            label={'发票类型'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'SelectSingleChoice'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue(pre => {
+                return { ...pre, invoiceWay: text };
+              });
+            }}
+          />
+         { formValue.invoiceWay=='invoice'&&<FormSelectItem
+            itemData={{}}
+            data={formValue.invoices}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[]}
+            label={'发票'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'AddInvoice'}
+            require={false}
+            spliteLine={true}
+            onChangeText={text => {
+              console.log("rrrrrrrrrrrrr",text)
+              setFormValue(pre => {
+                return { ...pre, invoices: text };
+              });
+            }}
+          />
+          }
+
+          <FormSelectItem
+            itemData={{}}
+            data={formValue.costCity}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[]}
+            label={'消费城市'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'CitySelect'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              console.log('dddfqawdefasdfasdfasdfasdfasdfas')
+              setFormValue(pre => {
+                return { ...pre, costCity: text };
+              });
+            }}
+          />
+
+          {/* 日期 */}
+          <FormSelectItem
+            itemData={{}}
+            data={formValue['startDate']}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[]}
+            label={'结束日期'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'DatePicker'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue(pre => {
+                return { ...pre, startDate: text };
+              });
+            }}
+          />
+          <FormSelectItem
+            itemData={{}}
+            data={formValue['endDate']}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[]}
+            label={'结束日期'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'DatePicker'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue(pre => {
+                return { ...pre, endDate: text };
+              });
+            }}
+          />
           <FormSelectItem
             itemData={{}}
             data={formValue['amount']}
@@ -243,45 +360,6 @@ export default Hotel = forwardRef((props, ref) => {
             onChangeText={text => {
               setFormValue(pre => {
                 return { ...pre, amount: text };
-              });
-            }}
-          />
-          {/* 日期 */}
-          <FormSelectItem
-            itemData={{}}
-            data={formValue['date']}
-            disabled={pageType == 'detail' ? true : false}
-            hasMultiple={false}
-            items={[]}
-            label={'开始日期'}
-            placeholder={'请选择'}
-            rightLabel={''}
-            type={'DatePicker'}
-            require={true}
-            spliteLine={true}
-            onChangeText={text => {
-              setFormValue(pre => {
-                return { ...pre, date: text };
-              });
-            }}
-          />
-
-
-          <FormSelectItem
-            itemData={{}}
-            data={formValue.invoiceInformation}
-            disabled={pageType == 'detail' ? true : false}
-            hasMultiple={false}
-            items={[]}
-            label={'发票'}
-            placeholder={'请选择'}
-            rightLabel={''}
-            type={'AddInvoice'}
-            require={false}
-            spliteLine={true}
-            onChangeText={text => {
-              setFormValue(pre => {
-                return { ...pre, invoiceInformation: text };
               });
             }}
           />
@@ -305,6 +383,43 @@ export default Hotel = forwardRef((props, ref) => {
               });
             }}
           />
+          <View style={{ height: 10 }}></View>
+           <FormSelectItem
+            itemData={{}}
+            data={formValue['sensitiveInstructions']}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[]}
+            label={'敏感说明'}
+            placeholder={'请输入'}
+            rightLabel={''}
+            type={'TextArea'}
+            require={false}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue(pre => {
+                return { ...pre, sensitiveInstructions: text };
+              });
+            }}
+          />
+          <View style={{ height: 10 }}></View>
+
+          <FormSelectItem
+              itemData={{}}
+              data={formValue['files']}
+              disabled={false}
+              hasMultiple={false}
+              items={[]}
+              label={'说明附件'}
+              placeholder={'请输入'}
+              rightLabel={''}
+              type={'Uploader'}
+              require={true}
+              spliteLine={true}
+              onChangeText={text => {
+                setFormValue({...formValue, ['files']: text});
+              }}
+            />
 
         </View>
       </ScrollView>

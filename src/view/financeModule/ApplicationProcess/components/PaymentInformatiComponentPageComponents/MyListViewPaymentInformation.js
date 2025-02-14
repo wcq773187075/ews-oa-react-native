@@ -113,6 +113,7 @@ const navigation = useNavigation();
         let selectedItems = data.filter(item=>{
           return item.selected == true
         })
+        console.log(selectedItems,selectedItems.length)
         if(selectedItems.length == 1){
 
           navigation.navigate(backPath||'ApplyAddFinance', {

@@ -89,7 +89,7 @@ const MyToDoList = ({route, navigation}) => {
   const [dictList, setDictList] = useState([]);
   const [param, setParam] = useState({
     page: 1,
-    size: 10,
+    size: 8,
     query: [],
     sorters: [
       {
@@ -141,7 +141,7 @@ const MyToDoList = ({route, navigation}) => {
 
   const paramsRef = useRef({
     page: 1,
-    size: 10,
+    size: 8,
     query: [],
     sorters: [
       {

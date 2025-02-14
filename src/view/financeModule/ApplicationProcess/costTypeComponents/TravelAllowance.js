@@ -488,6 +488,44 @@ export default LeaveApplication = forwardRef((props, ref) => {
           <Text>测试表单数据</Text>
         </TouchableOpacity> */}
         <View>
+        <FormSelectItem
+            itemData={[{name:'已有发票',value:'invoice'},{name:'待开发票',value:'willInvoice'},{name:'无需发票',value:'noInvoice'}]}
+            data={formValue.invoiceWay}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[{name:'已有发票',value:'invoice'},{name:'待开发票',value:'willInvoice'},{name:'无需发票',value:'noInvoice'}]}
+            label={'发票类型'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'SelectSingleChoice'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue(pre => {
+                return { ...pre, invoiceWay: text };
+              });
+            }}
+          />
+         { formValue.invoiceWay=='invoice'&&<FormSelectItem
+            itemData={{}}
+            data={formValue.invoices}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[]}
+            label={'发票'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'AddInvoice'}
+            require={false}
+            spliteLine={true}
+            onChangeText={text => {
+              console.log("rrrrrrrrrrrrr",text)
+              setFormValue(pre => {
+                return { ...pre, invoices: text };
+              });
+            }}
+          />
+          }
           {/* 消费城市 */}
           <FormSelectItem
             itemData={{}}
@@ -612,28 +650,8 @@ export default LeaveApplication = forwardRef((props, ref) => {
               });
             }}
           />
-          <View style={{marginVertical: 10}}>
-            <FormSelectItem
-              itemData={{}}
-              data={formValue['files']}
-              disabled={pageType == 'detail' ? 'detail' : false}
-              hasMultiple={false}
-              items={[]}
-              label={'说明附件'}
-              placeholder={'请输入'}
-              rightLabel={''}
-              type={'Uploader'}
-              require={false}
-              spliteLine={true}
-              onChangeText={text => {
-                setFormValue(pre => {
-                  return {...pre, files: text};
-                });
-              }}
-            />
-          </View>
-
-          <FormSelectItem
+         <View style={{ height: 10 }}></View>
+           <FormSelectItem
             itemData={{}}
             data={formValue['sensitiveInstructions']}
             disabled={pageType == 'detail' ? true : false}
@@ -647,10 +665,28 @@ export default LeaveApplication = forwardRef((props, ref) => {
             spliteLine={true}
             onChangeText={text => {
               setFormValue(pre => {
-                return {...pre, sensitiveInstructions: text};
+                return { ...pre, sensitiveInstructions: text };
               });
             }}
           />
+          <View style={{ height: 10 }}></View>
+
+          <FormSelectItem
+              itemData={{}}
+              data={formValue['files']}
+              disabled={false}
+              hasMultiple={false}
+              items={[]}
+              label={'说明附件'}
+              placeholder={'请输入'}
+              rightLabel={''}
+              type={'Uploader'}
+              require={true}
+              spliteLine={true}
+              onChangeText={text => {
+                setFormValue({...formValue, ['files']: text});
+              }}
+            />
         </View>
       </ScrollView>
     );

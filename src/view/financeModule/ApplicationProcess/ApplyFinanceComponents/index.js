@@ -2,6 +2,7 @@
 // 用于维护申请流程动态表单的引入，键名需要和PC端输入的对应
 import { ca } from 'date-fns/locale';
 import {lazy, useRef, forwardRef, useImperativeHandle, useState} from 'react';
+import Storage from "../../../../Storage";
 
 // 引入动态表单start
 // 差旅报销
@@ -44,8 +45,13 @@ export default DynamicFinanceComponentLoader = forwardRef((props, ref) => {
     
   };
 
-  const toInitData =  (formData, pageType='add') => {
+  const toInitData =  async(formData, pageType='add') => {
     if(ComponentRef.current &&ComponentRef.current.initData){
+
+      const userInfoDetail= await Storage.get('userInfo');
+         formData.reimburseUserId=userInfoDetail.id;
+         formData.reimburseUserTitle=userInfoDetail.name;
+
       ComponentRef.current.initData(formData, pageType);
       return true
     }else{

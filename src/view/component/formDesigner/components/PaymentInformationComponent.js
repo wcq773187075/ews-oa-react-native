@@ -29,7 +29,7 @@ const PaymentInformationComponent = ({
   const [data, setData] = useState([]);
 
   useEffect(()=>{
-    if(form.receiveAccountId != value.receiveAccountId && form.receiveAccountTitle != value.receiveAccountTitle){
+    if(form.receiveAccountId&&form.receiveAccountId != value.receiveAccountId && form.receiveAccountTitle != value.receiveAccountTitle){
       onConfirm(form)
     }
   },[form])

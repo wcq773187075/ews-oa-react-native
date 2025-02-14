@@ -13,6 +13,7 @@ import PickerItem from '../../../component/PickerItem';
 import NoData from '../../../component/NoData';
 import MyListView from '../../../component/MyListView';
 import Storage from "../../../../Storage";
+import { format } from 'date-fns';
 
 
 const Item = ({ title }) => {
@@ -38,8 +39,8 @@ const Item = ({ title }) => {
                 {/* <Surname name={title.reporterName} type={'last'}></Surname> */}
                 <Surname name={title.reporterName} type={'last'} avatarUrl={title.reporterAvator} width={30} height={30}></Surname>
                 {/*title.reportWay === '0' ? '个人' : '部门'*/}
-                <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.reporterName}的{title.reportWay === '0' ? '' : '部门'}{preName}报</Text>
-                <Text>{title.created}</Text>
+                  <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>{title.reporterName}{title.reportDate?format(title.reportDate,'MM月dd日'):''}的{title.reportWay === '0' ? '' : '部门'}{preName}报</Text>
+                                <Text>{format(title.created,'MM-dd HH:mm')}</Text>
             </View>
             <View style={styles.view}>
                 <View style={styles.content}>

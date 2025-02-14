@@ -26,9 +26,12 @@ const SelectPersonComponet = ({
 
 
   useEffect(()=>{
-    if(JSON.stringify(value) != JSON.stringify(form)){
-      onConfirm(form)
+    if(form&&form.reimburseUserIds&&form.reimburseUserIds.length>0){
+      if(JSON.stringify(value) != JSON.stringify(form)){
+        onConfirm(form)
+      }
     }
+   
   },[form])
 
   

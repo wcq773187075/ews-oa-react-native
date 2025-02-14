@@ -91,7 +91,10 @@ const CostDetailsComponent = ({
   
       // 双向绑定一个就可以终止，这里就不需要了
       handleShowData(consumptionDetailsInfo);
-      onConfirm(consumptionDetailsInfo);
+      if(consumptionDetailsInfo.length>0){
+        onConfirm(consumptionDetailsInfo);
+      }
+      
   }, [consumptionDetailsInfo]);
 
   //   双向绑定
@@ -146,8 +149,10 @@ const CostDetailsComponent = ({
 
   const handleToSelect = () => {
     // ConsumptionDetails
+    console.log("123123",config,value,label)
     navigation.navigate('CostType', {
-      pageState:config.pageState
+      pageState:config.pageState,
+      type:config.type
     });
   };
 

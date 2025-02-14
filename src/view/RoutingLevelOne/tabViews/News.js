@@ -109,7 +109,7 @@ export default function News({ navigation, route }) {
               <Text numberOfLines={1} ellipsizeMode='tail' style={{ color: '#9B9B9B' }}>{item.content}</Text>
             </View>
             <View style={styles.itemDate}>
-              <Text style={{ marginTop: 8, color: item.dateColor }}>{item.date}</Text>
+              <Text style={{ marginTop: 8, color: item.dateColor}}>{item.date}</Text>
             </View>
 
           </View></TouchableOpacity>
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     paddingLeft: 10
   },
   itemDate: {
-    flex: 1,
+    flex: 1.2,
     height: '100%',
     alignItems: 'center'
   }

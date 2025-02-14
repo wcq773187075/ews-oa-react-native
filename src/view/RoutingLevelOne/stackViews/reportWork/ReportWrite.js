@@ -6,10 +6,11 @@ import { apiGet, apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import UploadFileView from '../../../component/UploadFileView';
 import Surname from '../../../component/Surname';
-import FormSelectItem from '../../../component/FormSelectItem';
 import Storage from '../../../../Storage';
-import { useNavigation, validatePathConfig } from '@react-navigation/native';
+// import { useNavigation, validatePathConfig } from '@react-navigation/native';
 import Toast from 'react-native-toast-hybrid';
+// import FormSelectItem from '../../../component/FormSelectItem';
+import FormSelectItem from '../../../component/formDesigner/components/FormSelectItem';
 // 把数据保存起来
 let cacheUserList = null
 let formDatas = null
@@ -60,7 +61,7 @@ export default function ReportWrite({ route, navigation }) {
     //
     const [form, setForm] = useState({
         attachments: [], otherItem: '', receiverIds: [], reportTemplate: '', reportWay: '',
-        reporterId: '', reporterName: '', workPlan: '', workSummary: ''
+        reporterId: '', reporterName: '', workPlan: '', workSummary: '',reportDate:''
     })
 
     /*useEffect(() => {
@@ -115,11 +116,11 @@ export default function ReportWrite({ route, navigation }) {
         // 从详情过来编辑
 
         if (route.params.from == 'ReportDetail') {
-            pageState ='update'
+            pageState = 'update'
             let paramsReportTemplate = route.params.reportTemplate
             console.log('收到的reportTemplate：', paramsReportTemplate)
             setReportTemplate(paramsReportTemplate)
-            getCacheDetail(paramsReportTemplate,route.params.reportData)
+            getCacheDetail(paramsReportTemplate, route.params.reportData)
             if (paramsReportTemplate === '0') {
                 setNowTemplateName('今日')
                 setNextTemplateName('明日')
@@ -136,7 +137,7 @@ export default function ReportWrite({ route, navigation }) {
 
         // 从多模块页面选择
         if (route.params.from == 'ReportTag') {
-            pageState ='add'
+            pageState = 'add'
             let paramsReportTemplate = route.params.reportTemplate
             setReportTemplate(paramsReportTemplate)
             // getHistoryReceiver(paramsReportTemplate)
@@ -206,10 +207,32 @@ export default function ReportWrite({ route, navigation }) {
             // console.log('applyUser--------', applyUser);
             // console.log('applyUser.userInfo--------', applyUser.userInfo);
             // console.log('applyUser.userInfo.name--------', applyUser.userInfo['name']);
-            setForm({ ...form, reportWay: '0', reporterName: applyUser.userInfo.name, reporterId: applyUser.userInfo.id })
+            if(!form.id){
+                setForm({ ...form, reportWay: '0', reporterName: applyUser.userInfo.name, reporterId: applyUser.userInfo.id,reportDate:getYesterdayOrToday() })
+            }else{
+                setForm({ ...form, reportWay: '0', reporterName: applyUser.userInfo.name, reporterId: applyUser.userInfo.id})
+            }
+           
         }
     }, [applyUser])
 
+
+    const getYesterdayOrToday =()=> {
+        const now = new Date();
+        const hour = now.getHours();
+    
+        if (hour < 8) {
+            // 如果当前时间小于8点，则返回昨天的日期
+            now.setDate(now.getDate() - 1);
+        }
+    
+        // 格式化日期为 YYYY-MM-DD 格式
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0'); // 注意：月份是从0开始的
+        const day = String(now.getDate()).padStart(2, '0');
+    
+        return `${year}-${month}-${day}`;
+    }
     // 删除汇报用户
     const removeUser = (data) => {
         // 使用 filter() 方法移除指定 id 的对象
@@ -373,7 +396,7 @@ export default function ReportWrite({ route, navigation }) {
             // console.log("回退本地存储的 cacheUserList-------", cacheUserList)
             console.log('pageIsCompleted-------------', pageIsCompleted)
 
-            if(pageState == 'add'){
+            if (pageState == 'add') {
                 if (pageIsCompleted == false) {
                     console.log('设置缓存附件数据：cacheFileList-----', cacheFileList);
                     await setCacheFileList(formDatas.reportTemplate)
@@ -399,7 +422,7 @@ export default function ReportWrite({ route, navigation }) {
                         Storage.set('cacheMonthWorkReport', null)
                         Storage.set('cacheMonthUserList', null)
                         Storage.set('cacheMonthFileList', null)
-                    } 
+                    }
                     //  cacheUserList = null
                     //  formDatas = null
                     //  cacheFileList = []
@@ -448,23 +471,23 @@ export default function ReportWrite({ route, navigation }) {
                 { text: '取消', onPress: () => console.log('取消') },
                 {
                     text: '确认', onPress: () => {
-                        if(!data.workSummary){
+                        if (!data.workSummary) {
                             Toast.error("请填写工作总结！")
                             return false
-                        }else if(data.receiverIds.length==0 ){
+                        } else if (data.receiverIds.length == 0) {
                             Toast.error("请选择汇报指定人员！")
                             return false
-                        }else{
+                        } else {
                             let url = ""
-                            if(pageState == 'add'){
+                            if (pageState == 'add') {
                                 url = Api.report.reportSubmit
                                 data.version = null
                             }
-                            
-                            if(pageState == 'update'){
-                                url = Api.report.reportUpdate                                
+
+                            if (pageState == 'update') {
+                                url = Api.report.reportUpdate
                             }
-                            console.log('url',url);
+                            console.log('url', url);
 
                             apiPost(url, data).then(res => {
                                 if (res.data.success) {
@@ -475,14 +498,14 @@ export default function ReportWrite({ route, navigation }) {
                                     // navigation.replace('ReportWorkTabs')
                                     navigation.navigate('ReportWorkTabs', { screen: 'ReportList' });
                                 } else {
-                                    Alert.alert("提示", "提交失败！", [
+                                    Alert.alert("提示", res.data.msg, [
                                         {
                                             text: '确认', onPress: () => { }
                                         }
                                     ])
                                 }
-                            }).catch(err=>{
-                                console.log("报错了=======",err);
+                            }).catch(err => {
+                                console.log("报错了=======", err);
                             })
                         }
 
@@ -490,7 +513,7 @@ export default function ReportWrite({ route, navigation }) {
                 },
 
             ])
-        }else{
+        } else {
             Toast.error("请填入必填项数据！")
         }
         console.log('提交的数据', form);
@@ -502,154 +525,180 @@ export default function ReportWrite({ route, navigation }) {
 
 
 
-        // 回显页面数据
-        const getCacheDetail = async (reportTemplate,Detaildata) => {
-          console.log('获取缓存时，拿到的汇报形式：', reportTemplate)
-          if (Detaildata) {
-            let data =  JSON.parse(Detaildata)
-              setForm({ ...data })
-              if (data.receiverList && data.receiverList.length != 0) {
-                  setUserList([...data.receiverList])
-              }
-              if (data.attachments && data.attachments.length > 0) {
-                  // 获取附件说明
+    // 回显页面数据
+    const getCacheDetail = async (reportTemplate, Detaildata) => {
+        console.log('获取缓存时，拿到的汇报形式：', reportTemplate)
+        if (Detaildata) {
+            let data = JSON.parse(Detaildata)
+            setForm({ ...data })
+            if (data.receiverList && data.receiverList.length != 0) {
+                setUserList([...data.receiverList])
+            }
+            if (data.attachments && data.attachments.length > 0) {
+                // 获取附件说明
                 //   getCacheFileList(reportTemplate)
-                let imageTypeArr = ['jpg','jpeg','png','gif']
+                let imageTypeArr = ['jpg', 'jpeg', 'png', 'gif']
                 let newAttachments = [...data.attachments]
                 let newFileArr = newAttachments.map((item) => {
                     // 获取附件类型
                     let fileExtension = item.slice(item.lastIndexOf('.') + 1)
-                    if(imageTypeArr.includes(fileExtension)){
+                    if (imageTypeArr.includes(fileExtension)) {
                         console.log(fileExtension)
-                        return {file:item,type:'image',name:item}
-                    }else{
-                        return {file:item,type:'other',name:item}
+                        return { file: item, type: 'image', name: item }
+                    } else {
+                        return { file: item, type: 'other', name: item }
                     }
                     // return {file:item,type:'',name:item}
                 });
-                console.log('newFileArr=========',newFileArr);
+                console.log('newFileArr=========', newFileArr);
                 setFileList(newFileArr)
-              }
+            }
 
-          }
-      }
+        }
+    }
 
 
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
             {/* <TouchableOpacity onPress={() => { Keyboard.dismiss() }} activeOpacity={1} style={{ flex: 1, activeOpacity: 1 }}> */}
-                {/* <TouchableOpacity onPress={()=>{
+            {/* <TouchableOpacity onPress={()=>{
         console.log('pageIsCompleted',pageIsCompleted);
       }}><Text>测试</Text></TouchableOpacity>  */}
-                <KeyboardAvoidingView
-                   behavior={Platform.OS === "ios" ? "position" :undefined}
-                    style={{ flex: 1}}>
+            <KeyboardAvoidingView
+                behavior={Platform.OS === "ios" ? "position" : undefined}
+                style={{ flex: 1 }}>
 
-                    <ScrollView style={styles.container}>
-                        {/* <View style={styles.empty} />
+                <ScrollView style={styles.container}>
+                    {/* <View style={styles.empty} />
                 <FormSelectItem data={form.reportWay} items={dictWithLabel(dictList['reportWay'])} onChangeText={(value) => { setForm({ ...form, reportWay: value }) }} label='汇报形式' type='select' require={true} />
                 {isReportWay && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报形式</Text>}*/}
-                        <View style={styles.empty} />
-                        <View style={{ display: 'flex', flexDirection: 'row', paddingVertical: 15, backgroundColor: '#fff' }}>
-                            <View style={{ display: 'flex', flexDirection: 'row', paddingLeft: 15 }}><Text style={{ fontSize: 15, color: '#000000' }}>汇报人员</Text><Text style={{ color: '#ff0000' }}>*</Text></View>
-                            <Text style={{ paddingLeft: 40, fontSize: 15, color: '#000' }}>{form.reporterName}</Text>
-                        </View>
-                        {/*{isReporterName && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写汇报人员</Text>}*/}
-                        <View style={styles.empty} />
-                        <View style={[styles.background]}>
-                            <View style={[styles.label]}><Text style={styles.lableFont}>{nowTemplateName}工作总结</Text><Text style={{ color: "red" }}>*</Text></View>
-                            <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
-                                onChangeText={workSummary => setForm({ ...form, workSummary: workSummary })} value={form.workSummary}
-                            ></TextInput>
-                        </View>
-                        {isWorkSummary && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写{nowTemplateName}工作总结</Text>}
-                        {/*<View style={styles.empty} />*/}
-                        <View style={[styles.background]}>
-                            <View style={[styles.label]}><Text style={styles.lableFont}>{nextTemplateName}工作计划</Text></View>
-                            <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
-                                onChangeText={workPlan => setForm({ ...form, workPlan: workPlan })} value={form.workPlan}
-                            ></TextInput>
-                        </View>
-                        {/*<View style={styles.empty} />*/}
+                    <View style={styles.empty} />
+                    <View style={{ display: 'flex', flexDirection: 'row', paddingVertical: 15, backgroundColor: '#fff' }}>
+                        <View style={{ display: 'flex', flexDirection: 'row', paddingLeft: 15 }}><Text style={{ fontSize: 15, color: '#000000' }}>汇报人员</Text><Text style={{ color: '#ff0000' }}>*</Text></View>
+                        <Text style={{ paddingLeft: 40, fontSize: 15, color: '#000' }}>{form.reporterName}</Text>
+                    </View>
+                    {/*{isReporterName && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写汇报人员</Text>}*/}
+                    <View style={styles.empty} />
 
-                        <View style={[styles.background]}>
-                            <View style={[styles.label]}><Text style={styles.lableFont}>其它事项</Text></View>
-                            <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
-                                onChangeText={otherItem => setForm({ ...form, otherItem: otherItem })} value={form.otherItem}
-                            ></TextInput>
-                        </View>
-                        <View style={styles.empty} />
-                        {/* 附件说明 */}                        
-                        <UploadFileView onSuccess={(val) => {
-                            console.log('接收到的val:', val)
-                            // cacheFileList = [...val]
-                            setFileList([...val])
-                            let files = val.map(e => { return e.file });                            
-                            setForm({ ...form, attachments: files })
-                            console.log("编辑附件：=====================",files);
-                        }} data={fileList}></UploadFileView>
+                    <View style={{}}>
+                        <FormSelectItem
+                            itemData={{}}
+                            data={form.reportDate}
+                            disabled={false}
+                            hasMultiple={false}
+                            items={[]}
+                            label={'工作日期'}
+                            placeholder={'请选择'}
+                            rightLabel={''}
+                            type={'DatePicker'}
+                            require={true}
+                            spliteLine={false}
+                            maximumDate={new Date()} // 设置最大日期为今天
+                            onChangeText={text => {
+                                setForm({ ...form, reportDate: text })
+                            }}
+                        />
+                    </View>
+                    <Text style={{
+                paddingHorizontal: 16,
+                paddingVertical: 10,
+                fontSize: 12,
+                color: '#939594',
+              }}>注：次日8点之后提交为补录</Text>
+                    <View style={[styles.background]}>
+                        <View style={[styles.label]}><Text style={styles.lableFont}>{nowTemplateName}工作总结</Text><Text style={{ color: "red" }}>*</Text></View>
+                        <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+                            onChangeText={workSummary => setForm({ ...form, workSummary: workSummary })} value={form.workSummary}
+                        ></TextInput>
+                    </View>
+                    {isWorkSummary && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请填写{nowTemplateName}工作总结</Text>}
+                    {/*<View style={styles.empty} />*/}
+                    <View style={[styles.background]}>
+                        <View style={[styles.label]}><Text style={styles.lableFont}>{nextTemplateName}工作计划</Text></View>
+                        <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+                            onChangeText={workPlan => setForm({ ...form, workPlan: workPlan })} value={form.workPlan}
+                        ></TextInput>
+                    </View>
+                    {/*<View style={styles.empty} />*/}
 
-                        {/* {fileList && <Text>{JSON.stringify(fileList)}</Text>} */}
+                    <View style={[styles.background]}>
+                        <View style={[styles.label]}><Text style={styles.lableFont}>其它事项</Text></View>
+                        <TextInput style={styles.inputArea} placeholder='请填写' placeholderTextColor={"#9EA0A4"} multiline={true}
+                            onChangeText={otherItem => setForm({ ...form, otherItem: otherItem })} value={form.otherItem}
+                        ></TextInput>
+                    </View>
+                    <View style={styles.empty} />
+                    {/* 附件说明 */}
+                    <UploadFileView onSuccess={(val) => {
+                        console.log('接收到的val:', val)
+                        // cacheFileList = [...val]
+                        setFileList([...val])
+                        let files = val.map(e => { return e.file });
+                        setForm({ ...form, attachments: files })
+                        console.log("编辑附件：=====================", files);
+                    }} data={fileList}></UploadFileView>
 
-                        {/* cacheFileList */}
-                        {/* fileList */}
+                    {/* {fileList && <Text>{JSON.stringify(fileList)}</Text>} */}
 
-                        {/* 汇报给 */}
-                        <View style={[styles.background]}>
-                            <View style={[styles.label]}><Text style={styles.lableFont}>汇报给</Text><Text style={{ color: "red" }}>*</Text></View>
-                            <View style={styles.userList}>
-                                {
-                                    userList && userList.map((item, index) => {
-                                        return <View style={stylesPeopleItem.container} key={index}>
+                    {/* cacheFileList */}
+                    {/* fileList */}
 
-                                            <Surname name= {item.title || item.name} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
-                                            {/* <View style={stylesPeopleItem.icon}>
+                    {/* 汇报给 */}
+                    <View style={[styles.background]}>
+                        <View style={[styles.label]}><Text style={styles.lableFont}>汇报给</Text><Text style={{ color: "red" }}>*</Text></View>
+                        <View style={styles.userList}>
+                            {
+                                userList && userList.map((item, index) => {
+                                    return <View style={stylesPeopleItem.container} key={index}>
+
+                                        <Surname name={item.title || item.name} type='last' width={25} height={25} avatarUrl={item.avatar}></Surname>
+                                        {/* <View style={stylesPeopleItem.icon}>
                                         <Text style={stylesPeopleItem.iconContent}>U</Text>
                                     </View> */}
-                                            <Text
-                                                style={stylesPeopleItem.name}
-                                                numberOfLines={1}
-                                                ellipsizeMode="tail">
-                                                {item.title || item.name}
-                                            </Text>
-                                            {/* 关闭按钮 */}
-                                            <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>
-                                                <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue678'}</Text>
-                                            </TouchableOpacity>
-                                        </View>
-                                    })
-                                }
+                                        <Text
+                                            style={stylesPeopleItem.name}
+                                            numberOfLines={1}
+                                            ellipsizeMode="tail">
+                                            {item.title || item.name}
+                                        </Text>
+                                        {/* 关闭按钮 */}
+                                        <TouchableOpacity style={stylesPeopleItem.close} onPress={() => { removeUser(item) }}>
+                                            <Text style={{ fontFamily: "iconfont", color: "#666666", fontSize: 16, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue678'}</Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                })
+                            }
 
-                                <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => {
-                                    navigation.navigate('SelectPersonnelCommon', {
-                                        from: 'ReportWrite',
-                                    });
-                                }}>
-                                    <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
-                                </TouchableOpacity>
-                            </View>
+                            <TouchableOpacity activeOpacity={0.5} style={stylesAddButton.container} onPress={() => {
+                                navigation.navigate('SelectPersonnelCommon', {
+                                    from: 'ReportWrite',
+                                });
+                            }}>
+                                <Text style={{ fontFamily: "iconfont", color: "#0079F6", fontSize: 20, textAlign: 'center', justifyContent: 'center', alignItems: 'center' }} >{'\ue664'}</Text>
+                            </TouchableOpacity>
                         </View>
-                        {isUserList && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报指定人</Text>}
-                    </ScrollView>
+                    </View>
+                    {isUserList && <Text style={{ color: '#ff0000', fontSize: 15, paddingLeft: 10 }}>请选择汇报指定人</Text>}
+                </ScrollView>
 
-                    </KeyboardAvoidingView>
-                    {Platform.OS === "ios"&&<KeyboardAvoidingView
-                   behavior={Platform.OS === "ios" ? "padding" : "height"}
-                   keyboardVerticalOffset={90}>
-                    <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
-                        <View style={styles.editBtn}>
-                            <Text style={styles.editBtnFont}>提交</Text>
-                        </View>
-                    </TouchableOpacity>
-                    </KeyboardAvoidingView>
-                    }
-                    {Platform.OS === 'android'&&
-                    <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
-                        <View style={styles.editBtn}>
-                            <Text style={styles.editBtnFont}>提交</Text>
-                        </View>
-                    </TouchableOpacity>
-                }
+            </KeyboardAvoidingView>
+            {Platform.OS === "ios" && <KeyboardAvoidingView
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
+                keyboardVerticalOffset={90}>
+                <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
+                    <View style={styles.editBtn}>
+                        <Text style={styles.editBtnFont}>提交</Text>
+                    </View>
+                </TouchableOpacity>
+            </KeyboardAvoidingView>
+            }
+            {Platform.OS === 'android' &&
+                <TouchableOpacity style={styles.editBtnTouch} onPress={handleSubmit}>
+                    <View style={styles.editBtn}>
+                        <Text style={styles.editBtnFont}>提交</Text>
+                    </View>
+                </TouchableOpacity>
+            }
 
             {/* </TouchableOpacity> */}
         </SafeAreaView>
@@ -690,7 +739,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'white'
     },
     container: {
-        flexGrow:1,
+        flexGrow: 1,
         marginBottom: 10
     },
     editBtn: {

@@ -22,10 +22,10 @@ import {apiGet, apiPost} from '../../../../../request/http';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 
 import MyListView from './MyListViewPaymentInformation';
-import {ToDoListSearchContext} from '../PaymentInformatiComponentPage';
+import {PaymentInformatiCononentPageContext} from '../PaymentInformatiComponentPage';
 import {useRoute} from '@react-navigation/native';
 
-const SendMe = ({navigation}) => {
+const PaymentInformationList = ({navigation}) => {
   const Item = ({title}) => {
     return (
       <View style={styles.item}>
@@ -57,8 +57,13 @@ const SendMe = ({navigation}) => {
 
           <View style={styles.content}>
             <Text style={{color: '#888'}}>卡号：{title.account}</Text>
-            <Text style={{color: 'skyblue', fontSize: 14}}></Text>
+           
           </View>
+          <View style={styles.content}>
+            <Text style={{color: '#888'}}>账号类型：{title.accountType=='person'?'个人':'对公账户'}</Text>
+            <Text style={{color: 'skyblue', fontSize: 14}}>所有者：{title.creator}</Text>
+          </View>
+          
         </View>
       </View>
     );
@@ -74,7 +79,7 @@ const SendMe = ({navigation}) => {
   const [param, setParam] = useState(paramObj);
   const paramsRef = useRef(paramObj);
 
-  const {inputStr} = useContext(ToDoListSearchContext);
+  const {inputStr} = useContext(PaymentInformatiCononentPageContext);
   useEffect(() => {
     let params = {
       fieldName: 'accountName',
@@ -178,7 +183,7 @@ const SendMe = ({navigation}) => {
   // -----------
 };
 
-export default SendMe;
+export default PaymentInformationList;
 
 const styleSubmitButton = StyleSheet.create({
   container: {
@@ -210,7 +215,6 @@ const styles = StyleSheet.create({
   item: {
     backgroundColor: 'white',
     padding: 20,
-    height: 120,
   },
   titleBox: {
     display: 'flex',

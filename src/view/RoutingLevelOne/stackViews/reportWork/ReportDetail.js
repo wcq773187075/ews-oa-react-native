@@ -9,6 +9,7 @@ import UploadFileView from '../../../component/UploadFileView';
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Toast from 'react-native-toast-hybrid';
 import MyReportHtml from '../../../component/MyReportHtml';
+import { format } from 'date-fns';
 
 
 const windowWidth = Dimensions.get('window').width;
@@ -194,7 +195,7 @@ export default function ReportDetail({ route, navigation }) {
               {/* {data.reporterName && <Surname name={data.reporterName} type={'last'}></Surname>} */}
               {data.reporterName && <Surname name={data.reporterName} type='last' width={30} height={30} avatarUrl={data.reporterAvator}></Surname>}
               {/*data.reportWay === '0' ? '个人' : '部门'*/}
-              <Text style={styles.nameDesc}>{data.reporterName}的{data.reportWay === '0' ? '' : '部门'}{data.reportTemplate === '0' ? '日报' : data.reportTemplate === '1' ? '周报' : '月报'}</Text>
+              <Text style={styles.nameDesc}>{data.reporterName}{data.reportDate?format(data.reportDate,'MM月dd日'):''}的{data.reportWay === '0' ? '' : '部门'}{data.reportTemplate === '0' ? '日报' : data.reportTemplate === '1' ? '周报' : '月报'}</Text>
             </View>
             <Text>{data.time}</Text>
           </View>

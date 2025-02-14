@@ -31,6 +31,15 @@ const HotelComponent = lazy(() =>
 const RcOilComponent = lazy(() =>
   import('./RcOil'),
 );
+//火车
+const TrainComponent = lazy(() =>
+  import('./Train'),
+);
+//轮船
+const SteamShipComponent = lazy(() =>
+  import('./SteamShip'),
+);
+
 
 
 // 引入动态表单end
@@ -69,7 +78,7 @@ export default DynamicCostTypeComponentLoader = forwardRef((props, ref) => {
   switch (props.relateMobileFormPath) {
     case 'TravelAllowance'://补助-差旅
       return <TravelAllowanceComponent route={props.route} ref={ComponentRef} consumptionTypeInfo={props.consumptionTypeInfo} />;
-    case 'Stay'://住宿
+    case 'Stay'://
       return <StayComponent route={props.route} ref={ComponentRef} consumptionTypeInfo={props.consumptionTypeInfo} />;
     //燃油补贴
     case 'OilSubsidy':
@@ -83,9 +92,14 @@ export default DynamicCostTypeComponentLoader = forwardRef((props, ref) => {
     //住宿
     case 'Accommodation':
       return <HotelComponent route={props.route} ref={ComponentRef} consumptionTypeInfo={props.consumptionTypeInfo} />;
-        //住宿
+    //住宿
     case 'rcOil':
       return <RcOilComponent route={props.route} ref={ComponentRef} consumptionTypeInfo={props.consumptionTypeInfo} />;
+      //火车
+    case 'Train':
+      return <TrainComponent route={props.route} ref={ComponentRef} consumptionTypeInfo={props.consumptionTypeInfo} />;
+    case 'SteamShip':
+    return <SteamShipComponent route={props.route} ref={ComponentRef} consumptionTypeInfo={props.consumptionTypeInfo} />;
 
     default:
       return <CommonTypeComponent route={props.route} ref={ComponentRef} consumptionTypeInfo={props.consumptionTypeInfo} />;

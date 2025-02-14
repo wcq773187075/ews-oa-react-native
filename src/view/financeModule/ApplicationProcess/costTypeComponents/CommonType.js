@@ -105,8 +105,8 @@ export default CommonType = forwardRef((props, ref) => {
   /**
    * 回显编辑数据
    */
-  const initEditData = editData =>{
-    setFormValue({...editData});
+  const initEditData = editData => {
+    setFormValue({ ...editData });
   };
 
   /**
@@ -162,7 +162,7 @@ export default CommonType = forwardRef((props, ref) => {
       ...DictOptions,
       leaveTypeOptions: dictValueList['leaveType'],
       urgencyDegreeDict: dictValueList['urgencyDegree'],
-      invoiceWay:dictValueList['invoiceWay']
+      invoiceWay: dictValueList['invoiceWay']
     });
   };
 
@@ -178,7 +178,7 @@ export default CommonType = forwardRef((props, ref) => {
    */
   useEffect(() => {
     // 页面初始化
-     init();
+    init();
   }, []);
 
   const route = useRoute();
@@ -199,13 +199,13 @@ export default CommonType = forwardRef((props, ref) => {
     return (
 
       <View>
-         {(formValue.invoices&&formValue.invoices.length>0)&&<InvoiceView
-        label={'发票:'}
-        value={formValue.invoices}
+        {(formValue.invoices && formValue.invoices.length > 0) && <InvoiceView
+          label={'发票:'}
+          value={formValue.invoices}
         ></InvoiceView>}
         <View style={{ backgroundColor: 'white', paddingHorizontal: 15 }}>
-        
-        <DetailItem title="发票方式：" detail={getDictLabel(formValue.invoiceWay,DictOptions.invoiceWay,'name')}></DetailItem>
+
+          <DetailItem title="发票方式：" detail={getDictLabel(formValue.invoiceWay, DictOptions.invoiceWay, 'name')}></DetailItem>
           <DetailItem title="费用金额：" detail={parseFloat(formValue.amount).toFixed(2) + '元'}></DetailItem>
           <DetailItem title="费用日期：" detail={formValue.costDate}></DetailItem>
           <DetailItem title="消费事由：" detail={formValue.reason}></DetailItem>
@@ -232,12 +232,50 @@ export default CommonType = forwardRef((props, ref) => {
         </TouchableOpacity> */}
         <View>
           <FormSelectItem
+            itemData={[{ name: '已有发票', value: 'invoice' }, { name: '待开发票', value: 'willInvoice' }, { name: '无需发票', value: 'noInvoice' }]}
+            data={formValue.invoiceWay}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[{ name: '已有发票', value: 'invoice' }, { name: '待开发票', value: 'willInvoice' }, { name: '无需发票', value: 'noInvoice' }]}
+            label={'发票类型'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'SelectSingleChoice'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue(pre => {
+                return { ...pre, invoiceWay: text };
+              });
+            }}
+          />
+          {formValue.invoiceWay == 'invoice' && <FormSelectItem
+            itemData={{}}
+            data={formValue.invoices}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[]}
+            label={'发票'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'AddInvoice'}
+            require={false}
+            spliteLine={true}
+            onChangeText={text => {
+              console.log("rrrrrrrrrrrrr", text)
+              setFormValue(pre => {
+                return { ...pre, invoices: text };
+              });
+            }}
+          />
+          }
+          <FormSelectItem
             itemData={{}}
             data={formValue['amount']}
             disabled={false}
             hasMultiple={false}
             items={[]}
-            label={'金额'}
+            label={'消费金额'}
             rightLabel={'元'}
             placeholder={'请输入'}
             type={'Number'}
@@ -256,7 +294,7 @@ export default CommonType = forwardRef((props, ref) => {
             disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
-            label={'开始日期'}
+            label={'消费日期'}
             placeholder={'请选择'}
             rightLabel={''}
             type={'DatePicker'}
@@ -265,26 +303,6 @@ export default CommonType = forwardRef((props, ref) => {
             onChangeText={text => {
               setFormValue(pre => {
                 return { ...pre, date: text };
-              });
-            }}
-          />
-
-
-          <FormSelectItem
-            itemData={{}}
-            data={formValue.invoiceInformation}
-            disabled={pageType == 'detail' ? true : false}
-            hasMultiple={false}
-            items={[]}
-            label={'发票'}
-            placeholder={'请选择'}
-            rightLabel={''}
-            type={'AddInvoice'}
-            require={false}
-            spliteLine={true}
-            onChangeText={text => {
-              setFormValue(pre => {
-                return { ...pre, invoiceInformation: text };
               });
             }}
           />
@@ -308,6 +326,43 @@ export default CommonType = forwardRef((props, ref) => {
               });
             }}
           />
+          <View style={{ height: 10 }}></View>
+           <FormSelectItem
+            itemData={{}}
+            data={formValue['sensitiveInstructions']}
+            disabled={pageType == 'detail' ? true : false}
+            hasMultiple={false}
+            items={[]}
+            label={'敏感说明'}
+            placeholder={'请输入'}
+            rightLabel={''}
+            type={'TextArea'}
+            require={false}
+            spliteLine={true}
+            onChangeText={text => {
+              setFormValue(pre => {
+                return { ...pre, sensitiveInstructions: text };
+              });
+            }}
+          />
+          <View style={{ height: 10 }}></View>
+
+          <FormSelectItem
+              itemData={{}}
+              data={formValue['files']}
+              disabled={false}
+              hasMultiple={false}
+              items={[]}
+              label={'说明附件'}
+              placeholder={'请输入'}
+              rightLabel={''}
+              type={'Uploader'}
+              require={true}
+              spliteLine={true}
+              onChangeText={text => {
+                setFormValue({...formValue, ['files']: text});
+              }}
+            />
 
         </View>
       </ScrollView>

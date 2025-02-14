@@ -13,7 +13,7 @@ import React, {useEffect, useState,useRef} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import FormSelectItem from '../components/FormSelectItem';
 import DynamicCostTypeComponentLoader from '../../ApplicationProcess/costTypeComponents/index'
-import { addPersonalCostNotice, deletePersonalCostNotice, updatePersonalCostNotice } from '../../../../request/api/financeModule/componentApi';
+import { addPersonalCostNotice, deletePersonalCostNotice, getParentNames, updatePersonalCostNotice } from '../../../../request/api/financeModule/componentApi';
 import Toast from 'react-native-toast-hybrid';
 import {useToast} from 'react-native-toast-hybrid';
 
@@ -72,12 +72,13 @@ export default function ConsumptionDetails({navigation, route}) {
 
     // 从消费类型页面跳转过来
     if (route.params.type == 'ConsumptionTypeInfo') {
+      console.log("----------",route.params)
       setRelateMobileFormPath(route.params.data.relateMobileFormPath);
       // setRelateMobileFormPath('TravelAllowance');
-      setConsumptionTypeInfo(route.params.data);
+      const costTypeInfo=route.params.data;
+     
+     fillParentNames(costTypeInfo);
     }
-   
-
     // 从编辑页面回来
     if (route.params.type == 'edit') {
       setPageState('edit')
@@ -96,6 +97,18 @@ export default function ConsumptionDetails({navigation, route}) {
     }
 
   }, [route.params]);
+
+  const fillParentNames= async(costTypeInfo)=>{
+    const res= await getParentNames(costTypeInfo.costCode);
+    if(res.data.success){
+      costTypeInfo.label=costTypeInfo.costName;
+      console.log(costTypeInfo)
+      costTypeInfo.parentCostTypeNames=res.data.data;
+      costTypeInfo.label=res.data.data.join('/')+'/'+costTypeInfo.costName
+       setConsumptionTypeInfo(costTypeInfo);
+    }
+  }
+
   const DynamicCostTypeComponentLoaderRef =useRef(null)
   const intervalRef = useRef(null);
   useEffect(()=>{

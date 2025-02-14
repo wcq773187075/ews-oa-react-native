@@ -1,7 +1,9 @@
 import {apiGet,apiPost} from '../../../request/http';
 const Api =  {
     CityTree :'oa/china/city/getFilterTree',
-    CostType :'oa/cost/type/getLevelTree',
+    // CostType :'oa/cost/type/getLevelTree',
+    CostType :'oa/cost/type/getTree/filters',
+    ParentName:'oa/cost/type/parent/names?costCode=',
     AmountComputeRule :'oa/finance/cost/standard/getCityCostStandard?',
     PayRecord :'oa/pay/record/list',
     PersonalCostNotice :'oa/personal/cost_record/list',
@@ -52,6 +54,9 @@ export function getChinaCity(data) {
 // 获取费用类型
 export function getCostTypeList(data) {
     return apiPost(Api.CostType,data)
+}
+export function getParentNames(costCode){
+    return  apiGet(Api.ParentName+costCode);
 }
 
 // 获取费用计算规则

@@ -13,9 +13,9 @@ import Processed from './PaymentInformatiComponentPageComponents/PaymentInformat
 import {SafeAreaView} from 'react-native-safe-area-context';
 import SearchInput from '../../../component/SearchInput';
 
-export const ToDoListSearchContext = React.createContext();
+export const PaymentInformatiCononentPageContext = React.createContext();
 
-export default function ToDoListComponentPage({navigation, route}) {
+export default function PaymentInformatiCononentPage({navigation, route}) {
 
   const [inputStr, setInputStr] = useState('');
  
@@ -27,9 +27,9 @@ export default function ToDoListComponentPage({navigation, route}) {
         onChangeText={inputStr => {
           setInputStr(inputStr);
         }}></SearchInput>
-      <ToDoListSearchContext.Provider value={{inputStr, setInputStr}}>
+      <PaymentInformatiCononentPageContext.Provider value={{inputStr, setInputStr}}>
         <Processed />
-      </ToDoListSearchContext.Provider>
+      </PaymentInformatiCononentPageContext.Provider>
     </SafeAreaView>
   );
 }

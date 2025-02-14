@@ -203,7 +203,7 @@ const ChatInfo = ({ navigation, route }) => {
 
     const [param, setParam] = useState({
         page: 1,
-        size: 30,
+        size: 20,
         query: [],
     })
     const history = async (toUserId, userInfo, param) => {
@@ -652,8 +652,14 @@ const ChatInfo = ({ navigation, route }) => {
             Toast.info('删除成功');
             param.page = 1;
             setParam({ ...param, page: 1 })
-            const historys = await history(route.params.toUserId, userInfo, param);
-            setMessages(historys);
+            // const historys = await history(route.params.toUserId, userInfo, param);
+
+
+            setMessages((prevMessages)=>{
+
+                prevMessages =prevMessages.filter(e=>e._id!=message._id);
+                return prevMessages;
+            });
         }
 
     }
@@ -961,24 +967,29 @@ const ChatInfo = ({ navigation, route }) => {
             />
         )
     }, [])
-    const [isPlaying, setIsPlaying] = useState(false);
+    const [isPlaying, setIsPlaying] = useState(true);
     const renderImage = (props) => {
         const { currentMessage, previousMessage, nextMessage } = props;
         let contentExtend = currentMessage.contentExtend;
 
-        if (currentMessage.msgType == 'VIDEO') {
-          return <Video   resizeMode="contain"
-        paused={!isPlaying}
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-        onEnd={() => setIsPlaying(false)}
-
-        controlsStyles={{hideFullscreen:false}}
-        playInBackground={false} controls 
-     source={{ uri: currentMessage.image }} style={{ height: 150, width:200,marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} 
-    />
+    //     if (currentMessage.msgType == 'VIDEO') {
+    //       return <View style={{height:100}}>
+    //         <Video 
+    //        resizeMode="contain"
+    //     paused={!isPlaying}
+    //     onPlay={() => setIsPlaying(true)}
+    //     onPause={() => setIsPlaying(false)}
+    //     onEnd={() => setIsPlaying(false)}
+    //     style={{ height: 100, width:200,marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }}
+    //     controlsStyles={{hideFullscreen:false,hideNext:true,hidePlayPause:false}}
+    //     playInBackground={false} 
+    //     volume={0}
+    //     // controls={true}
+    //  source={{ uri: currentMessage.image }} 
+    // />
+    // </View>
         
-        }
+        // }
 
         return <TouchableOpacity onLongPress={() => { showActionSheet(currentMessage); }} onPress={() => {
            
@@ -988,6 +999,21 @@ const ChatInfo = ({ navigation, route }) => {
                 }/${decodeURIComponent(getFileName(currentMessage.image))}`;
             downloadFile(currentMessage.image, localFile, toast);
         }}>
+             {currentMessage.msgType == 'VIDEO' && 
+              <Video 
+              resizeMode="contain"
+           paused={!isPlaying}
+           onPlay={() => setIsPlaying(true)}
+           onPause={() => setIsPlaying(false)}
+           onEnd={() => setIsPlaying(false)}
+           style={{ height: 100, width:200,marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }}
+           controlsStyles={{hideFullscreen:false,hideNext:true,hidePlayPause:false}}
+           playInBackground={false} 
+           volume={0}
+           // controls={true}
+        source={{ uri: currentMessage.image }} 
+       />
+             }
             {currentMessage.msgType == 'IMAGE' && <Image source={{ uri: currentMessage.image }} style={{ width: 150, height: 100, marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} />}
             {/* {currentMessage.msgType == 'AUDIO' && <Image source={{ uri: currentMessage.image }} style={{ width: 150, height: 100, marginBottom: 5, borderTopRightRadius: 8, borderTopLeftRadius: 8 }} />} */}
             {(currentMessage.msgType == 'FILE'  || currentMessage.msgType == 'AUDIO') && <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 10, marginTop: 5, marginRight: 5 }}>
@@ -1464,7 +1490,7 @@ const ChatInfo = ({ navigation, route }) => {
                 if (route.params && !route.params.isGroup) {
                     const param = {
                         viewId: viewId,
-                        content: data.result.file, toUserId: route.params.toUserId, msgType: type, fileUrl: data.result.file,
+                        content: data.result.file, toUserId: route.params.toUserId, msgType: msgType, fileUrl: data.result.file,
                         fileName: item.file.name,
                         fileSize: item.file.size,
                         platform: 'app'
@@ -1633,14 +1659,14 @@ const ChatInfo = ({ navigation, route }) => {
                         onSubmitEditing: () => console.log('提交'),  // 提交编辑时的回调
                         // 你可以在这里添加更多的 TextInput 属性
                     }}
-                    // listViewProps={{
-                    //     scrollEventThrottle: 400,
-                    //     onScroll: ({ nativeEvent }) => {
-                    //         if (isCloseToTop(nativeEvent)) {
-                    //             loadMoreMessages();
-                    //         }
-                    //     }
-                    // }}
+                    listViewProps={{
+                        // scrollEventThrottle: 400,
+                        // onScroll: ({ nativeEvent }) => {
+                        //     if (isCloseToTop(nativeEvent)) {
+                        //         loadMoreMessages();
+                        //     }
+                        // }
+                    }}
                     onLoadEarlier={() => {
                         // Toast.info('xxx');
                         loadMoreMessages();

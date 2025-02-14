@@ -32,7 +32,7 @@ const AllApplyFor = ({navigation}) => {
         }
         console.log(JSON.stringify(res.data.data[0].children));
         //隐藏财务入口
-        res.data.data[0].children=res.data.data[0].children.filter(e=>e.category!='cw');
+        // res.data.data[0].children=res.data.data[0].children.filter(e=>e.category!='cw');
         setAllList(res.data.data[0].children);
       } else {
         Alert.alert('提示', res.data.msg);
@@ -112,7 +112,7 @@ const AllApplyFor = ({navigation}) => {
                                     <Text
                                       style={styles.appModuleTitle}
                                       ellipsizeMode="tail"
-                                      numberOfLines={1}
+                                      numberOfLines={2}
                                       >
                                       {subItem.title}
                                     </Text>
@@ -144,7 +144,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingVertical: 20,
+    paddingBottom: 0,
+    // backgroundColor:'red'
   },
   commonUseContent: {
     paddingLeft: 10,
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     textAlign: 'center',
-    marginBottom: 25,
+    marginBottom: 16,
     position: 'relative',
     flexWrap: 'wrap',
   },
@@ -187,10 +188,11 @@ const styles = StyleSheet.create({
   },
   appModuleTitle: {
     // width: '100%',
-    width: 100,
+    width: 60,
+    height:32,
     fontSize: 13,
     color: '#000000',
-    marginTop: 7,
+    marginTop: 5,
     textAlign:'center'
   },
 });

@@ -7,13 +7,17 @@ import {
   StyleSheet,
   Platform,
   TextInput,
+  Alert,
 } from 'react-native';
 import SpliteLine from '../../../component/SpliteLine';
 import {useNavigation} from '@react-navigation/native';
 import {useRoute} from '@react-navigation/native';
 import Modal from 'react-native-modal';
-import { getCameraOrImage ,upLoadFile,} from '../../../component/upLoadFile';
+import { getCameraOrImage ,getFile,upLoadFile,} from '../../../component/upLoadFile';
 import {useToast} from 'react-native-toast-hybrid';
+import { apiPost } from '../../../../request/http';
+import Api from '../../../../request/api/Api';
+import InvoiceView from './InvoiceView';
 
 const AddInvoiceComponent = ({
   value,
@@ -31,13 +35,18 @@ const AddInvoiceComponent = ({
 
   const [data, setData] = useState([]);
   useEffect(()=>{
-    onConfirm(data)
+    console.log("confirm",data)
+    if(data&&data.length>0){
+      onConfirm(data)
+    }
   },[data])
 
   //   双向绑定
   useEffect(() => {
+    console.log("vvvvvvv",value)
+    console.log("vvvvvvxxv",data)
     if((JSON.stringify(value) != JSON.stringify(data)) && value ){
-    
+    console.log("sdfsdfsdf")
       setData(value)
     }
   }, [value]);
@@ -88,8 +97,9 @@ const AddInvoiceComponent = ({
   };
 
   const methods = [
-    {label: '发票照片', value: 'imageLibrary'},
-    {label: '发票文件', value: 'imageLibrary'},
+    {label: '发票拍照', value: 'camera'},
+    {label: '发票图片', value: 'imageLibrary'},
+    {label: '发票文件', value: 'file'},
      {label:'手动录入',value:'teach'},
   ];
   const DimensionsW = 900;
@@ -102,10 +112,25 @@ const AddInvoiceComponent = ({
       let item = selectDatas[i];
       const data = await upLoadFile(item.formData);
       if (data.status == 'success') {
-        forms = [
-          ...forms,
-          {...item.file, path: data.result.path, file: data.result.file},
-        ];
+        // forms = [
+        //   ...forms,
+        //   {...item.file, path: data.result.path, file: data.result.file},
+        // ];
+
+         //发票识别
+     const invoiceRes= await  apiPost(Api.finance.invoiceCheck,{fileUrl:data.result.file})
+
+     if(invoiceRes.data.success){
+
+      console.log('invoiceRes',invoiceRes.data.data)
+
+      forms = [
+        ...forms,
+        ...invoiceRes.data.data[0].invoices,
+      ];
+     }
+
+
       } else {
         Alert.alert('提示', '上传失败', [
           {
@@ -117,6 +142,9 @@ const AddInvoiceComponent = ({
       }
     }
     toast.hide();
+
+   
+
     setData(forms)
     // 把数据传递给父组件
     // onSuccess(forms);
@@ -144,10 +172,37 @@ const AddInvoiceComponent = ({
     }
   };
 
+    // 选择文件
+    const pickDocument = async setIsPickerVisible => {
+      const fileData = await getFile();
+      if (fileData.status == 'success') {
+        let forms = fileData.result.files.map(element => {
+          let fileInfo = {
+            name: element.name,
+            type: element.type,
+            size: element.size,
+          };
+          let formData = new FormData();
+          formData.append('file', element);
+  
+          return {formData: formData, file: fileInfo};
+        });
+        hideDatePicker()
+        await fileUploadHandle(forms);
+  
+      }
+    };
+
 
   const handleSelectUploadFile = (value) => {
     if (value == 'imageLibrary') {
       handleImagePicker('imageLibrary');
+    } 
+    if (value == 'camera') {
+      handleImagePicker('camera');
+    } 
+    if (value == 'file') {
+     pickDocument()
     } 
   }
 
@@ -196,14 +251,18 @@ const AddInvoiceComponent = ({
 
         {/* 选中的数据 */}
         {data.length ? (
-          <View>
-            {data.map((item, index) => {
-              return (
-                <Text style={{marginLeft: 16}} key={index}>
-                  文件名：{item.name}
-                </Text>
-              );
-            })}
+          <View style={{padding:5,backgroundColor:'#eee'}}>
+          <InvoiceView
+          label={'发票:'}
+          value={data}
+          delFlag={true}
+          onChange={(value)=>{
+            console.log("delinv",value)
+            setData(value)
+            onConfirm(value)
+          }}
+        ></InvoiceView>
+
           </View>
         ) : null}
         {/* 是否展示下划线 */}
@@ -225,7 +284,7 @@ const AddInvoiceComponent = ({
             }}>
             <View
               style={{
-                height: 230,
+                height: 290,
                 alignItems: 'center',
                 justifyContent: 'center',
                 paddingBottom: 20,
@@ -247,7 +306,7 @@ const AddInvoiceComponent = ({
                       onPress={() => {
                         handleSelectUploadFile(item.value)
                       }}>
-                      <Text style={{fontSize: 18, textAlign: 'center'}}>
+                      <Text style={{fontSize: 18,color:'#101010',textAlign: 'center'}}>
                         {item.label}
                       </Text>
                     </TouchableOpacity>

@@ -243,6 +243,7 @@ const FormUseItem = ({
         filedName={itemData.fieldDef.name}
         placeholder={placeholder || '请选择'}
         disabled={disabled}
+        require={require}
         value={data}
         formatt={'yyyy-MM-dd'}
         onConfirm={date => {
@@ -425,7 +426,7 @@ const FormUseItem = ({
                   ref={FormRef}
                   onChangeText={txt => {
                     if (txt || txt == 0) {
-                      onChangeText(Number(txt));
+                      onChangeText(txt);
                     } else {
                       onChangeText(null);
                     }

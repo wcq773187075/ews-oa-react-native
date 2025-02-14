@@ -70,10 +70,10 @@ export default FormUse = forwardRef((props, ref) => {
     }
 
     // 关联申请
-    if (!formData.relateInstanceId) {
-      Toast.error('请选择关联申请');
-      return false;
-    }
+    // if (!formData.relateInstanceId) {
+    //   Toast.error('请选择关联申请');
+    //   return false;
+    // }
 
     // 申请标题
     if (!formData.title) {
@@ -137,13 +137,15 @@ export default FormUse = forwardRef((props, ref) => {
    * @param formData 流程中的processVars中的数据
    * @param pageType 页面状态
    */
-  const initData = (formData, pageType = 'add') => {
-    console.log('动态组件接到数据', JSON.stringify(formData));
+  const initData = (formDataNew, pageType = 'add') => {
+    console.log('动态组件接到数据', JSON.stringify(formDataNew));
     console.log('动态组件接到数据类型', pageType);
     setPageType(pageType);
-    setTheFormData(formData);
+    setTheFormData(formDataNew);
+    console.log(formData)
 
-    console.log(pageType);
+
+    console.log("xsdfsdfsdfsdfsdfs",pageType);
   };
 
   // 暴露的方法
@@ -239,9 +241,11 @@ export default FormUse = forwardRef((props, ref) => {
             placeholder={'请选择'}
             rightLabel={''}
             type={'ApprovalForm'}
-            require={true}
+            require={false}
             spliteLine={true}
             onChangeText={text => {
+              console.log("xxxxxxxxx44",text)
+
               setTheFormData(pre => {
                 return {
                   ...pre,
@@ -264,14 +268,15 @@ export default FormUse = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
+              console.log("xxxxxxxxx1",text)
               setTheFormData({...formData, ['title']: text});
             }}
           />
-          <FormSelectItem
+          {formData.reimburseUserId &&<FormSelectItem
             itemData={{}}
             data={{
-              reimburseUserId: formData['reimburseUserId'],
-              reimburseUserTitle: formData['reimburseUserTitle'],
+              reimburseUserIds: [formData.reimburseUserId],
+              reimburseUserTitles: [formData.reimburseUserTitle],
             }}
             disabled={false}
             hasMultiple={false}
@@ -283,6 +288,7 @@ export default FormUse = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
+              console.log("xxxxxxxxx2",text)
               setTheFormData(pre => {
                 return {
                   ...pre,
@@ -292,6 +298,7 @@ export default FormUse = forwardRef((props, ref) => {
               });
             }}
           />
+          }
           <FormSelectItem
             itemData={{fieldDef: {name: '收款信息'}}}
             data={{
@@ -308,6 +315,7 @@ export default FormUse = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
+              console.log("xxxxxxxxx3",text)
               setTheFormData(pre => {
                 return {
                   ...pre,
@@ -330,6 +338,7 @@ export default FormUse = forwardRef((props, ref) => {
             require={false}
             spliteLine={true}
             onChangeText={text => {
+              console.log("xxxxxxxxx4",text)
               setTheFormData({...formData, ['remark']: text});
             }}
           />
@@ -347,6 +356,7 @@ export default FormUse = forwardRef((props, ref) => {
               require={true}
               spliteLine={true}
               onChangeText={text => {
+                console.log("xxxxxxxxx5",text)
                 setTheFormData({...formData, ['files']: text});
               }}
             />
@@ -354,7 +364,7 @@ export default FormUse = forwardRef((props, ref) => {
 
           {/* 费用明细 */}
           <FormSelectItem
-            itemData={{pageState: 'add'}}
+            itemData={{pageState: 'add',type:'chailv-01'}}
             data={formData['consumptionDetailsInfo']}
             disabled={false}
             hasMultiple={false}
@@ -366,6 +376,7 @@ export default FormUse = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
+              console.log("xxxxxxxxx6",text)
               setTheFormData(pre => {
                 return {...pre, ['consumptionDetailsInfo']: text};
               });

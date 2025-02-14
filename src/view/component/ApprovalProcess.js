@@ -267,7 +267,6 @@ const stylesApprovalProcess = StyleSheet.create({
   },
   processItem: {},
   itemTop: {
-    height: 20,
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',

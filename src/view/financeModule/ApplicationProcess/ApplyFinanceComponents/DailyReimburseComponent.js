@@ -226,7 +226,7 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
               }
             }}
           />
-          <FormSelectItem
+          {/* <FormSelectItem
             itemData={{fieldDef: {name: '关联申请'}}}
             data={{
               relateInstanceId: formData.relateInstanceId,
@@ -250,7 +250,7 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
                 };
               });
             }}
-          />
+          /> */}
           <FormSelectItem
             itemData={{}}
             data={formData['title']}
@@ -267,11 +267,11 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
               setTheFormData({...formData, ['title']: text});
             }}
           />
-          <FormSelectItem
+          {formData.reimburseUserId &&<FormSelectItem
             itemData={{}}
             data={{
-              reimburseUserId: formData['reimburseUserId'],
-              reimburseUserTitle: formData['reimburseUserTitle'],
+              reimburseUserIds: [formData.reimburseUserId],
+              reimburseUserTitles: [formData.reimburseUserTitle],
             }}
             disabled={false}
             hasMultiple={false}
@@ -283,6 +283,7 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
+              console.log("xxxxxxxxx2",text)
               setTheFormData(pre => {
                 return {
                   ...pre,
@@ -292,6 +293,7 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
               });
             }}
           />
+          }
           <FormSelectItem
             itemData={{fieldDef: {name: '收款信息'}}}
             data={{
@@ -354,7 +356,7 @@ export default DailyReimburseComponent = forwardRef((props, ref) => {
 
           {/* 费用明细 */}
           <FormSelectItem
-            itemData={{pageState: 'add'}}
+            itemData={{pageState: 'add',type:'COST4'}}
             data={formData['consumptionDetailsInfo']}
             disabled={false}
             hasMultiple={false}

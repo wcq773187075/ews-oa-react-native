@@ -245,8 +245,10 @@ export default Api = {
         clear:apiPre+'chat/message/clear/',
         groupClear:apiPre+'chat/message/group/clear/',
         unread:apiPre+'chat/message/mine/unread/count',
-        groupMsgRead:apiPre+'chat/message/group/read/info/'
-        
+        groupMsgRead:apiPre+'chat/message/group/read/info/'   
+    },
+    finance:{
+        invoiceCheck:'finance/invoice/check'
     }
 
 }

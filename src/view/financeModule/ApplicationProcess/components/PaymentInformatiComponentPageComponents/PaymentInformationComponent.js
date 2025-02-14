@@ -55,10 +55,17 @@ const PaymentInformationComponent = ({
      // 从收款信息页面回来
      if (route.params && route.params.type == 'PaymentInformation') {
       let selected = route.params.selectedItems[0];
+      const dicts =[{name:'银行卡',value:'bandCard'},{name:'支付宝',value:'alipay'},{name:'微信',value:'wechat'},{name:'其他',value:'other'}]
+
+      let category = selected.accountCategory;
+      if(dicts.filter(e=>e.value==category).length>0){
+        category=dicts.filter(e=>e.value==category)[0].name;
+
+      }
       setForm({
         receiveAccountId: selected.id,
         receiveAccountTitle:
-          selected.accountForm + '(' + selected.idCard + ')',
+          selected.accountName +' '+selected.account+' '+selected.accountForm+ '(' + category + ')',
       });
 
     }
