@@ -14,7 +14,7 @@ import {useNavigation} from '@react-navigation/native';
 import {useRoute} from '@react-navigation/native';
 import Modal from 'react-native-modal';
 import { getCameraOrImage ,getFile,upLoadFile,} from '../../../component/upLoadFile';
-import {useToast} from 'react-native-toast-hybrid';
+import Toast, {useToast} from 'react-native-toast-hybrid';
 import { apiPost } from '../../../../request/http';
 import Api from '../../../../request/api/Api';
 import InvoiceView from './InvoiceView';
@@ -100,7 +100,7 @@ const AddInvoiceComponent = ({
     {label: '发票拍照', value: 'camera'},
     {label: '发票图片', value: 'imageLibrary'},
     {label: '发票文件', value: 'file'},
-     {label:'手动录入',value:'teach'},
+    //  {label:'手动录入',value:'teach'},
   ];
   const DimensionsW = 900;
 
@@ -119,15 +119,29 @@ const AddInvoiceComponent = ({
 
          //发票识别
      const invoiceRes= await  apiPost(Api.finance.invoiceCheck,{fileUrl:data.result.file})
-
      if(invoiceRes.data.success){
 
       console.log('invoiceRes',invoiceRes.data.data)
 
-      forms = [
-        ...forms,
-        ...invoiceRes.data.data[0].invoices,
-      ];
+      let success = true;
+
+      invoiceRes.data.data.forEach(element => {
+        element.invoices.forEach(e=>{
+          if(e.type=='invoice'&&e.errorInfo){
+            success=false;
+            Alert.alert("提示","发票识别失败："+e.errorInfo)
+            // toast.error();
+          }
+        })
+      });
+
+      if(success){
+        forms = [
+          ...forms,
+          ...invoiceRes.data.data[0].invoices,
+        ];
+      }
+
      }
 
 
