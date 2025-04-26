@@ -17,9 +17,10 @@ export default function MyEdit() {
   // 定义一个在 WebView 中调用的方法
   const callMethodInWebView = (param) => {
     if (webViewRef.current) {
+      console.log(JSON.stringify(param))
       webViewRef.current.injectJavaScript(`
         // 这里调用 Vue 页面中定义的方法，并传递参数
-        window.handleInitMobileDepChart('${JSON.stringify(param)}');
+         window.handleInitMobileDepChart('${JSON.stringify(param)}');
       `);
     }
   };
@@ -28,6 +29,7 @@ export default function MyEdit() {
   const getDeptList = async() => {
     const res = await apiPost('framework/admin/department/treeList')
     if(res.data.success){
+      // console.log("resredsr",res.data.data.combo)
       callMethodInWebView(res.data.data.combo)
     }else{
       Toast.error(res.data.msg)

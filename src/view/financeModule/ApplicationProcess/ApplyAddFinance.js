@@ -283,14 +283,15 @@ export default function ApplyAddFinance({navigation, route}) {
     let consumptionDetailsInfo = dynamicComponentForm.consumptionDetailsInfo
     if(consumptionDetailsInfo&&consumptionDetailsInfo.length){
       consumptionDetailsInfo.forEach(item=>{
-        amount+=item.formData.amount
+        amount+=parseFloat(item.formData.amount)
       })
     }
 
     // 借款申请的amont不是从consumptionDetailsInfo里拿
     if(dynamicComponentForm.amount){
-      amount = dynamicComponentForm.amount
+      amount = parseFloat(dynamicComponentForm.amount)
     }
+    amount=parseFloat(amount.toFixed(2))
     
     const req = {
       ...formState.form,

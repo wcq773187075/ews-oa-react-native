@@ -53,6 +53,7 @@ const ApprovalFormComponent = ({
   }, [value]);
 
   const handleToSelect = () => {
+    console.log(form)
     navigation.navigate('ToDoListComponentPage', {
       fieldsName: filedName,
     });

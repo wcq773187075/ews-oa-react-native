@@ -48,9 +48,12 @@ export default DynamicFinanceComponentLoader = forwardRef((props, ref) => {
   const toInitData =  async(formData, pageType='add') => {
     if(ComponentRef.current &&ComponentRef.current.initData){
 
-      const userInfoDetail= await Storage.get('userInfo');
-         formData.reimburseUserId=userInfoDetail.id;
-         formData.reimburseUserTitle=userInfoDetail.name;
+      if(pageType=='add'){
+        const userInfoDetail= await Storage.get('userInfo');
+        formData.reimburseUserId=userInfoDetail.id;
+        formData.reimburseUserTitle=userInfoDetail.name;
+      }
+    
 
       ComponentRef.current.initData(formData, pageType);
       return true

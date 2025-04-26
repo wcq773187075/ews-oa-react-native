@@ -315,7 +315,7 @@ export default Hotel = forwardRef((props, ref) => {
             disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
-            label={'结束日期'}
+            label={'开始日期'}
             placeholder={'请选择'}
             rightLabel={''}
             type={'DatePicker'}

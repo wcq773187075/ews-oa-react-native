@@ -1709,7 +1709,7 @@ export default function ApplyInfoFinance({navigation, route}) {
           </TouchableOpacity>
         ) : null}
         {/* 再次提交 */}
-        {customBtnsVisible('initiateAgain') == true && false ? (
+        {customBtnsVisible('initiateAgain') == true ? (
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {

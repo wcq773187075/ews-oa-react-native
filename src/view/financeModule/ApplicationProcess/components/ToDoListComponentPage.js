@@ -12,12 +12,17 @@ import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs
 import Processed from './toDoFormDesigner/Processed';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import SearchInput from '../../../component/SearchInput';
+import Toast from 'react-native-toast-hybrid';
 
 export const ToDoListSearchContext = React.createContext();
 
 export default function ToDoListComponentPage({navigation, route}) {
 
   const [inputStr, setInputStr] = useState('');
+
+  useEffect(()=>{
+    Toast.info(route.params.fieldsName)
+  },[]);
  
 
   return (

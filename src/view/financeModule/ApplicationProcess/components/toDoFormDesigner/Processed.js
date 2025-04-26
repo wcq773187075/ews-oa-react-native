@@ -27,7 +27,7 @@ import {ToDoListSearchContext} from '../ToDoListComponentPage';
 import Toast from 'react-native-toast-hybrid';
 import { useRoute } from '@react-navigation/native';
 
-const SendMe = ({ navigation}) => {
+const Processed = ({ navigation}) => {
   const Item = ({title}) => {
     let degreeTip = '';
     let degreeColor = '';
@@ -94,6 +94,10 @@ const SendMe = ({ navigation}) => {
           <Text numberOfLines={1} style={{color: '#888'}} ellipsizeMode="tail">
             事项类型：{getDictName(dictList['flowType'], title.category)}
           </Text>
+          <Text numberOfLines={1} style={{color: '#888',marginTop:10}} ellipsizeMode="tail">
+            事项编号：{title.itemNo}
+          </Text>
+
 
           <View style={styles.content}>
             <Text style={{color: '#888'}}>
@@ -231,7 +235,7 @@ const SendMe = ({ navigation}) => {
   // -----------
 };
 
-export default SendMe;
+export default Processed;
 
 const styleSubmitButton = StyleSheet.create({
   container: {
@@ -261,7 +265,7 @@ const styles = StyleSheet.create({
   item: {
     backgroundColor: 'white',
     padding: 20,
-    height: 120,
+    // height: 120,
   },
   titleBox: {
     display: 'flex',
