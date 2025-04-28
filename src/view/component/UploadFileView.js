@@ -5,6 +5,7 @@ import {
     upLoadFile,
     getCameraOrImage,
     getFile,
+    checkCameraPermission,
 } from '../component/upLoadFile';
 import RNFetchBlob from 'rn-fetch-blob';
 import FileViewer from "react-native-file-viewer";
@@ -94,36 +95,6 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
         toast.hide();
 
     };
-    async function checkCameraPermission(permission) {
-        try {
-
-            const cameraPermission = await RNPermissions.check(permission);
-
-            switch (cameraPermission) {
-                case RESULTS.UNAVAILABLE:
-                    console.log('Camera permission is not available on this device.');
-
-                    break;
-                case RESULTS.DENIED:
-                    console.log('User has explicitly denied access to the camera.');
-                    break;
-                case RESULTS.LIMITED:
-                    console.log('User has limited access to the camera.');
-                    break;
-                case RESULTS.GRANTED:
-                    console.log('User has granted access to the camera.');
-                    break;
-                default:
-                    console.log('Unknown permission status');
-            }
-
-            return cameraPermission === RESULTS.GRANTED;
-        } catch (error) {
-            console.warn('Error occurred while checking camera permission:', error);
-            return false;
-        }
-    }
-
     // 处理选择上传附件后的逻辑
     const handleSelectUploadFile = (value, setIsPickerVisible) => {
         if (value == 'camera') {

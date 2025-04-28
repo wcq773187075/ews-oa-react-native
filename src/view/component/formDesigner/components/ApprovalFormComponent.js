@@ -18,7 +18,8 @@ const ApprovalFormComponent = ({
   format,
   disabled,
   filedName,
-  require=true
+  require=true,
+  category=''
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -56,6 +57,7 @@ const ApprovalFormComponent = ({
     console.log(form)
     navigation.navigate('ToDoListComponentPage', {
       fieldsName: filedName,
+      category:category
     });
   };
 

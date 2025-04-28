@@ -27,7 +27,7 @@ import {ToDoListSearchContext} from '../ToDoListComponentPage';
 import Toast from 'react-native-toast-hybrid';
 import { useRoute } from '@react-navigation/native';
 
-const Processed = ({ navigation}) => {
+const Processed = ({ navigation,category}) => {
   const Item = ({title}) => {
     let degreeTip = '';
     let degreeColor = '';
@@ -113,6 +113,7 @@ const Processed = ({ navigation}) => {
   };
 
   const [dictList, setDictList] = useState([]);
+  const [isInit, setInit] = useState(false);
 
   const paramObj = {
     page: 1,
@@ -127,7 +128,7 @@ const Processed = ({ navigation}) => {
     example: {
       itemTitle: '', //标题
       instanceStatus: '2', //审批状态——写死是已完成 2
-      category: '', //事项类型  出差申请或者还款申请
+      category: category, //事项类型  出差申请或者还款申请
       urgencyDegree: '', //紧急程度
     },
   };

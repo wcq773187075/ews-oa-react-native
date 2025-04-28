@@ -240,6 +240,7 @@ export default FormUse = forwardRef((props, ref) => {
             label={'关联申请'}
             placeholder={'请选择'}
             rightLabel={''}
+            category={'ccsq'}
             type={'ApprovalForm'}
             require={false}
             spliteLine={true}

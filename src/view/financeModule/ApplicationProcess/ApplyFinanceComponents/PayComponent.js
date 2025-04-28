@@ -226,7 +226,7 @@ export default PayComponent = forwardRef((props, ref) => {
               }
             }}
           />
-          <FormSelectItem
+          {/* <FormSelectItem
             itemData={{fieldDef: {name: '关联申请'}}}
             data={{
               relateInstanceId: formData.relateInstanceId,
@@ -250,7 +250,7 @@ export default PayComponent = forwardRef((props, ref) => {
                 };
               });
             }}
-          />
+          /> */}
           <FormSelectItem
             itemData={{}}
             data={formData['title']}

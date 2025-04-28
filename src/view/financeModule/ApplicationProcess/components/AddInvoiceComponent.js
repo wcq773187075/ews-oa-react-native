@@ -35,7 +35,7 @@ const AddInvoiceComponent = ({
 
   const [data, setData] = useState([]);
   useEffect(()=>{
-    console.log("confirm",data)
+    // console.log("confirm",data)
     if(data&&data.length>0){
       onConfirm(data)
     }
@@ -43,8 +43,8 @@ const AddInvoiceComponent = ({
 
   //   双向绑定
   useEffect(() => {
-    console.log("vvvvvvv",value)
-    console.log("vvvvvvxxv",data)
+    // console.log("vvvvvvv",value)
+    // console.log("vvvvvvxxv",data)
     if((JSON.stringify(value) != JSON.stringify(data)) && value ){
     console.log("sdfsdfsdf")
       setData(value)

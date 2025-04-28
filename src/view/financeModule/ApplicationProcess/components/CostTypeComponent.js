@@ -20,6 +20,7 @@ const CostDetailsComponent = ({
   disabled,
   filedName,
   label,
+  fromType,
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -41,7 +42,7 @@ const CostDetailsComponent = ({
     if(disabled == true){
       return
     }
-    navigation.replace('CostType', {});
+    navigation.replace('CostType', {fromType:fromType});
   };
 
   return (

@@ -45,7 +45,9 @@ const FormUseItem = ({
   disabled,
   hasMultiple,
   itemData,
-  maximumDate
+  maximumDate,
+  category='',
+  fromType
 }) => {
   const FormRef = useRef(null);
   useEffect(() => {
@@ -105,6 +107,7 @@ const FormUseItem = ({
       <CostTypeComponent
         disabled={disabled}
         label={label}
+        fromType={fromType}
         config={itemData}
         value={data}
         onChange={val => {
@@ -245,6 +248,7 @@ const FormUseItem = ({
         disabled={disabled}
         require={require}
         value={data}
+        category={category}
         formatt={'yyyy-MM-dd'}
         onConfirm={date => {
           onChangeText(date);

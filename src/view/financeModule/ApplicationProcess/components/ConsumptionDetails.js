@@ -72,6 +72,9 @@ export default function ConsumptionDetails({navigation, route}) {
 
     // 从消费类型页面跳转过来
     if (route.params.type == 'ConsumptionTypeInfo') {
+      if(route.params.fromType=='PersonalCostNoticeList'){
+        setNavTo('PersonalCostNoticeList')
+      }
       console.log("----------",route.params)
       setRelateMobileFormPath(route.params.data.relateMobileFormPath);
       // setRelateMobileFormPath('TravelAllowance');
@@ -261,6 +264,7 @@ export default function ConsumptionDetails({navigation, route}) {
             disabled={pageState=='detail'?true:false}
             hasMultiple={false}
             items={[]}
+            fromType={route.params.type}
             label={'费用类型'}
             placeholder={'请选择'}
             rightLabel={''}

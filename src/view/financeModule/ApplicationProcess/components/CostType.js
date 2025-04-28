@@ -13,8 +13,9 @@ import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
 import { getCostTypeList } from '../../../../request/api/financeModule/componentApi';
 import Toast from 'react-native-toast-hybrid';
+import { types } from 'react-native-document-picker';
 
-let parentIds = [null]
+let parentIds = []
 
 export default function CostType({navigation, route}) {
   const TypeItem = ({index,data}) => {
@@ -29,9 +30,14 @@ export default function CostType({navigation, route}) {
           Toast.error('无此表单')
           return
         }
-        // 如果是子节点，则直接跳转到该组件
+        let fromType=route.params.fromType;
+        if(!fromType){
+          fromType='ConsumptionTypeInfo'
+        }
+        // 如果是子节点，则直接跳转到该组件+
         navigation.replace('ConsumptionDetails', {
           type:'ConsumptionTypeInfo',
+          fromType:fromType,
           data
         });
       }
@@ -114,7 +120,7 @@ export default function CostType({navigation, route}) {
     if(parentIds.length>0){
       costCode= parentIds[parentIds.length-1]
     }
-   console.log(costCode)
+   console.log("type:",costCode)
    if(costCode){
   
     setData(pre=>{

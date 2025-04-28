@@ -15,6 +15,7 @@ import {getMyContract, deleteMyContract} from '../../../request/api/workHour';
 import Toast, {useToast} from 'react-native-toast-hybrid';
 import Storage from '../../../Storage';
 import {getPersonalCostNotice} from '../../../request/api/financeModule/componentApi';
+import { cleanSingle } from 'react-native-image-crop-picker';
 
 export default function PersonalCostNoticeList({navigation, route}) {
   const toast = useToast();
@@ -70,13 +71,29 @@ export default function PersonalCostNoticeList({navigation, route}) {
   const handleListShow = (arr)=>{
     arr.forEach(item => {
       let itemDetailData = item.costVars.detailData
+      console.log('xxxxx',itemDetailData)
       let costType = itemDetailData.find(item=>{return item.label == '费用类型'})
       let amount = itemDetailData.find(item=>{return item.label == '金额'})
+      if(!amount){
+        amount = itemDetailData.find(item=>{return item.label == '消费金额'})
+      }
+      if(!amount){
+        amount = itemDetailData.find(item=>{return item.label == '费用金额'})
+      }
       let costDate = itemDetailData.find(item=>{return item.label == '日期'})
+      if(!costDate){
+        costDate = itemDetailData.find(item=>{return item.label == '消费日期'})
+      }
       let reason = itemDetailData.find(item=>{return item.label == '消费事由'})
+      if(!reason){
+        reason={value:""}
+      }
+      if(!amount){
+        amount={value:"0"}
+      }
       item.listShow = {
         costType:costType.value,
-        amount:amount.value,
+        amount:amount.value.replace('元',''),
         costDate:costDate.value,
         reason:reason.value,
       }
@@ -99,7 +116,7 @@ export default function PersonalCostNoticeList({navigation, route}) {
   useEffect(()=>{
     let money = callData.reduce((pre,now)=>{
       if(now.isSelected == true){
-        return pre +now.listShow.amount
+        return parseFloat(pre) +parseFloat(now.listShow.amount)
       }else{
         return pre
       }
@@ -141,8 +158,9 @@ export default function PersonalCostNoticeList({navigation, route}) {
   };
 
   const handleTouchItem = () => {
-    navigation.replace('ConsumptionDetails', {
-      type: 'PersonalCostNoticeList',
+    navigation.replace('CostType', {
+      fromType: 'PersonalCostNoticeList',
+      
     });
   };
 

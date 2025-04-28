@@ -7,6 +7,7 @@ import { da } from 'date-fns/locale';
 import { Platform } from 'react-native';
 import RNFetchBlob from 'rn-fetch-blob';
 import FileViewer from 'react-native-file-viewer';
+import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
 
 //   一、上传上传:(选择完成照片、图片、文件后上传)
 // 1、返回{status:'',result:'',}
@@ -58,6 +59,33 @@ export const getCameraOrImage = async (type = 'imageLibrary') => {
     };
     data = await ImagePicker.launchImageLibrary(options);
   } else if (type == 'camera') {
+
+    const permition = Platform.OS == 'ios' ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA
+    checkCameraPermission(permition).then(granted => {
+        console.log("检查权限：", granted)
+        if (!granted) {
+            // 请求权限
+            RNPermissions.request(permition).then(result => {
+                console.log("权限：", result)
+                // 用户可能在此处更改了权限设置
+                if (result != 'granted') {
+                    Alert.alert('提示', '相机未授权,请到系统设置中授权', [ { text: '取消', onPress: () => { } },{ text: '前往', onPress: () => { Linking.openSettings() } }])
+                } else {
+                    // setGranded(true);
+                    // navigation.replace('ScanScreen', { from: pageFrom });
+                }
+                // 处理result与上述checkCameraPermission中的switch语句相同
+                // navigation.replace('ScanScreen', { from: pageFrom });
+            });
+        } else {
+            // 
+
+            // 已经有权限，可以直接调用相机API
+
+        }
+    });
+
+
     let   options = {
         // saveToPhotos: true,
         mediaType: 'photo',
@@ -115,7 +143,35 @@ export const getCameraOrImage = async (type = 'imageLibrary') => {
     return { status: 'false', result: '选择失败' };
   }
 };
+export const checkCameraPermission= async (permission)=>{
+  try {
 
+      const cameraPermission = await RNPermissions.check(permission);
+
+      switch (cameraPermission) {
+          case RESULTS.UNAVAILABLE:
+              console.log('Camera permission is not available on this device.');
+
+              break;
+          case RESULTS.DENIED:
+              console.log('User has explicitly denied access to the camera.');
+              break;
+          case RESULTS.LIMITED:
+              console.log('User has limited access to the camera.');
+              break;
+          case RESULTS.GRANTED:
+              console.log('User has granted access to the camera.');
+              break;
+          default:
+              console.log('Unknown permission status');
+      }
+
+      return cameraPermission === RESULTS.GRANTED;
+  } catch (error) {
+      console.warn('Error occurred while checking camera permission:', error);
+      return false;
+  }
+}
 
 // 三、选择文件
 export const getFile = async () => {

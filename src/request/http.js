@@ -84,6 +84,7 @@ export const apiGetSteam= async function (url, params) {
 export const apiPost = async function (url, data) {
   try {
       console.log('dopost:',url)
+      console.log('dopost:',data)
     //  console.log(data);
     setAuthHeader(await Storage.get('EWS_Token_RN'))
     return await axios({

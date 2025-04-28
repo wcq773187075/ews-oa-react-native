@@ -10,7 +10,7 @@ const Api =  {
     AddPersonalCostNotice :'oa/personal/cost_record/add',
     DeletePersonalCostNotice :'oa/personal/cost_record/delete',
     UpdatePersonalCostNotice :'oa/personal/cost_record/update',
-    UpdatePersonalCostNotices :'oa/personal/cost_record/batch_update',
+    UpdatePersonalCostNotices :'oa/personal/cost_record/batch_update_mobile',
     RepayCount :'oa/loan/application/repay/count',//还款统计
     RepayCountDetail :'oa/loan/application/repay/count/detail?processInstanceId=',//还款统计详情
 }

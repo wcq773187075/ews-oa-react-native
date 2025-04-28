@@ -19,9 +19,11 @@ export const ToDoListSearchContext = React.createContext();
 export default function ToDoListComponentPage({navigation, route}) {
 
   const [inputStr, setInputStr] = useState('');
+  const [category, setCategory] = useState("");
 
   useEffect(()=>{
-    Toast.info(route.params.fieldsName)
+    // Toast.info(route.params.fieldsName)
+    // setCategory(route.params.category)
   },[]);
  
 
@@ -33,7 +35,7 @@ export default function ToDoListComponentPage({navigation, route}) {
           setInputStr(inputStr);
         }}></SearchInput>
       <ToDoListSearchContext.Provider value={{inputStr, setInputStr}}>
-        <Processed />
+        <Processed category={route.params.category}/>
       </ToDoListSearchContext.Provider>
     </SafeAreaView>
   );
