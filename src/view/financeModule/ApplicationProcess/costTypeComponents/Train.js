@@ -71,8 +71,8 @@ export default Train = forwardRef((props, ref) => {
   const handleDetailData = () => {
     let result = [
       {
-        label: '费用金额',
-        value: formValue['amount'] + '元',
+        label: '金额',
+        value: formValue['amount'],
         show: false, //另类展示，和别的展示不一样
       },
       {

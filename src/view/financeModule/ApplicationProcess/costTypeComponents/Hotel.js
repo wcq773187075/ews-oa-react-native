@@ -82,8 +82,8 @@ export default Hotel = forwardRef((props, ref) => {
     console.log("formValue.costCity",formValue.costCity)
     let result = [
       {
-        label: '费用金额',
-        value: formValue['amount'] + '元',
+        label: '金额',
+        value: formValue['amount'],
         show: false, //另类展示，和别的展示不一样
       },
       {
