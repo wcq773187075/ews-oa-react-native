@@ -520,8 +520,12 @@ export default LeaveApplication = forwardRef((props, ref) => {
             spliteLine={true}
             onChangeText={text => {
               console.log("rrrrrrrrrrrrr",text)
+              let amount = text.reduce((pre, now) => {
+                return Number(pre) + Number(now?.totalAmount ?? 0);
+            }, 0)
+             amount = Number(amount.toFixed(2));
               setFormValue(pre => {
-                return { ...pre, invoices: text };
+                return { ...pre, invoices: text,amount:amount};
               });
             }}
           />

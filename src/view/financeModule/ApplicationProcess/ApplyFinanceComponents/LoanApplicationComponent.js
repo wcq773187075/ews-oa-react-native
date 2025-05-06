@@ -13,10 +13,31 @@ import UploadFileView from '../../../component/formDesigner/components/UploadFil
 import Storage from '../../../../Storage';
 import { parseISO, isAfter} from 'date-fns';
 import { getFileUrl } from '../../Util/conmmonUtils';
+import { apiPost } from '../../../../request/http';
 
 export default LoanApplicationComponent = forwardRef((props, ref) => {
   const [pageType, setPageType] = useState(''); // add edit detail 也可自定义
+  const [companyList, setCompanyList] = useState([]);
 
+  // 初始化公司名称
+  const getCompanyList = async () => {
+    const res = await apiPost('oa/invoice/list', {
+      page: 1,
+      size: 999,
+    });
+    if (res.data.success) {
+      setCompanyList(
+        res.data.data.result.map(item => {
+          return {
+            name: item.unitName,
+            value: item.id,
+          };
+        }),
+      );
+    } else {
+      Toast.error(res.data.msg);
+    }
+  };
   const [formData, setTheFormData] = useState({
     borrower: '', //借款人id
     borrowerName: '', //借款人名字
@@ -45,6 +66,7 @@ export default LoanApplicationComponent = forwardRef((props, ref) => {
 
   useEffect(() => {
     getUser();
+    getCompanyList();
   }, []);
 
   /**
@@ -182,6 +204,75 @@ export default LoanApplicationComponent = forwardRef((props, ref) => {
   } else if (pageType == 'add') {
     return (
       <View>
+                  <FormSelectItem
+            itemData={{}}
+            data={formData['companyId']}
+            disabled={false}
+            hasMultiple={false}
+            items={companyList}
+            label={'公司名称'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'SelectSingleChoice'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              console.log('公司数据', text);
+              setTheFormData(pre => {
+                return {...pre, ['companyId']: text};
+              });
+              // 再把公司名称的中文名存起来，详情的时候就不用查了
+              let company = companyList.find(item => {
+                return item.value == text;
+              });
+              if (company) {
+                setTheFormData(pre => {
+                  return {...pre, ['companyName']: company.name};
+                });
+              }
+            }}
+          />
+          {/* <FormSelectItem
+            itemData={{fieldDef: {name: '关联申请'}}}
+            data={{
+              relateInstanceId: formData.relateInstanceId,
+              relateInstanceName: formData.relateInstanceName,
+            }}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'关联申请'}
+            placeholder={'请选择'}
+            rightLabel={''}
+            type={'ApprovalForm'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setTheFormData(pre => {
+                return {
+                  ...pre,
+                  relateInstanceId: text.relateInstanceId,
+                  relateInstanceName: text.relateInstanceName,
+                };
+              });
+            }}
+          /> */}
+          <FormSelectItem
+            itemData={{}}
+            data={formData['title']}
+            disabled={false}
+            hasMultiple={false}
+            items={[]}
+            label={'申请标题'}
+            placeholder={'请输入'}
+            rightLabel={''}
+            type={'Text'}
+            require={true}
+            spliteLine={true}
+            onChangeText={text => {
+              setTheFormData({...formData, ['title']: text});
+            }}
+          />
         <View>
           {/* 借款人 */}
           <FormSelectItem
