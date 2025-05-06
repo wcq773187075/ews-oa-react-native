@@ -126,9 +126,15 @@ export default function CostType({navigation, route}) {
     setData(pre=>{
       console.log(pre)
       const constTypeList= pre.filter(e=>e.costCode==costCode);
-    console.log(constTypeList)
-    console.log(constTypeList[0].children)
+    //   console.log(constTypeList)
+
+    // console.log(constTypeList[0].children)
+    if(constTypeList.length>0){
       return constTypeList[0].children
+    }
+    return pre;
+     
+
     })
     return;
 
