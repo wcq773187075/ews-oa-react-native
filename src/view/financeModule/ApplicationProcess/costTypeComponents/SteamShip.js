@@ -77,7 +77,7 @@ export default SteamShip = forwardRef((props, ref) => {
       },
       {
         label: '日期',
-        value: formValue['date'],
+        value: formValue['costDate'],
       },
       {
         label: '消费事由',
@@ -290,7 +290,7 @@ export default SteamShip = forwardRef((props, ref) => {
           {/* 日期 */}
           <FormSelectItem
             itemData={{}}
-            data={formValue['date']}
+            data={formValue['costDate']}
             disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}

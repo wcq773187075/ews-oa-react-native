@@ -77,7 +77,7 @@ export default CommonType = forwardRef((props, ref) => {
       },
       {
         label: '日期',
-        value: formValue['date'],
+        value: formValue['costDate'],
       },
       {
         label: '消费事由',
@@ -263,8 +263,12 @@ export default CommonType = forwardRef((props, ref) => {
             spliteLine={true}
             onChangeText={text => {
               console.log("rrrrrrrrrrrrr", text)
+              let amount = text.reduce((pre, now) => {
+                return Number(pre) + Number(now?.totalAmount ?? 0);
+            }, 0)
+             amount = Number(amount.toFixed(2));
               setFormValue(pre => {
-                return { ...pre, invoices: text };
+                return { ...pre, invoices: text,amount:amount};
               });
             }}
           />
@@ -290,7 +294,7 @@ export default CommonType = forwardRef((props, ref) => {
           {/* 日期 */}
           <FormSelectItem
             itemData={{}}
-            data={formValue['date']}
+            data={formValue['costDate']}
             disabled={pageType == 'detail' ? true : false}
             hasMultiple={false}
             items={[]}
