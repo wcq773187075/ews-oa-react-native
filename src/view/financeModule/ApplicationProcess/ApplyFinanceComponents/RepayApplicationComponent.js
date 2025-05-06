@@ -329,7 +329,7 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
             spliteLine={true}
             onChangeText={text => {
               setTheFormData(pre => {
-                return {...pre, returnAmount: text};
+                return {...pre, returnAmount: text,amount:text};
               });
             }}
           />

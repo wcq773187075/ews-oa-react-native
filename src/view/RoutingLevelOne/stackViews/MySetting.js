@@ -16,6 +16,7 @@ import Storage from '../../../Storage';
 import DeviceInfo from 'react-native-device-info';
 import { apiGet, apiPost } from '../../../request/http';
 import { getDictValueList } from '../../../request/api/dict';
+import Api from '../../../request/api/Api';
 
 
 const windowWidth = Dimensions.get('window').width;
@@ -68,7 +69,7 @@ const stylesDetail = StyleSheet.create({
     fontSize: 16,
     color: '#666',
     marginRight: 24,
-    width: 80,
+    width: 120,
   },
   detailContent: {
     flex: 1,
@@ -85,11 +86,24 @@ export default function MyEdit({navigation, route}) {
     deviceName:'',
     deviceVersion:'',
     autoClock:false,
+    ignoreAttendMsg:false,
   })
 
   const handleAutoClock = async(value)=>{
     toast.loading('数据提交中');
     const res = await apiGet('oa/mobile/device/auto/clock?auto='+value)
+    toast.hide();
+    if(res.data.success){
+      reInitUserInfo()
+
+    }else{
+      Toast.error(res.data.msg)
+    }
+
+  }
+  const handleMsg= async(value)=>{
+    toast.loading('数据提交中');
+    const res = await apiGet('oa/mobile/device/ignore/msg?msg='+value)
     toast.hide();
     if(res.data.success){
       reInitUserInfo()
@@ -117,6 +131,7 @@ export default function MyEdit({navigation, route}) {
           ...pre,
           deviceName:userInfoDetail.deviceName,
           autoClock:userInfoDetail.autoClock,
+          ignoreAttendMsg:userInfoDetail.ignoreAttendMsg
         }
 
       })
@@ -182,6 +197,15 @@ export default function MyEdit({navigation, route}) {
             switchValue={info.autoClock}
             onSwitchChange={value => {
               handleAutoClock(value)
+            }}></DetailItem>
+        </View>
+        <View style={styles.topCard}>
+          <DetailItem
+            title={'忽略考勤消息'}
+            type={'switch'}
+            switchValue={info.ignoreAttendMsg}
+            onSwitchChange={value => {
+              handleMsg(value)
             }}></DetailItem>
         </View>
         {/* 底部 */}
