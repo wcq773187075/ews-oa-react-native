@@ -288,7 +288,7 @@ export default function ApplyAddFinance({navigation, route}) {
     }
 
     // 借款申请的amont不是从consumptionDetailsInfo里拿
-    if(dynamicComponentForm.amount){
+    if(dynamicComponentForm.amount&&!consumptionDetailsInfo){
       amount = parseFloat(dynamicComponentForm.amount)
     }
     amount=parseFloat(amount.toFixed(2))

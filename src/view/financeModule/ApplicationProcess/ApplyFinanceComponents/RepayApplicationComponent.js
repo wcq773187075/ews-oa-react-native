@@ -45,6 +45,7 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
 
   const [formData, setTheFormData] = useState({
     relateInstanceId: '', //借款单号
+    relateInstanceName: '', //借款单号
     returnAmount: '', //还款金额
     file: '', //附件说明
     returnTime: '', //还款日期
@@ -234,7 +235,7 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
               }
             }}
           />
-          {/* <FormSelectItem
+          <FormSelectItem
             itemData={{fieldDef: {name: '关联申请'}}}
             data={{
               relateInstanceId: formData.relateInstanceId,
@@ -258,7 +259,7 @@ export default RepayApplicationComponent = forwardRef((props, ref) => {
                 };
               });
             }}
-          /> */}
+          />
           <FormSelectItem
             itemData={{}}
             data={formData['title']}
