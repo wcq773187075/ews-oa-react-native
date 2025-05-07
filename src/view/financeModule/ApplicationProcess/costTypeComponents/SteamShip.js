@@ -54,7 +54,7 @@ export default SteamShip = forwardRef((props, ref) => {
     }
 
     // 日期
-    if (!formValue.date) {
+    if (!formValue.costDate) {
       Toast.error('请选择日期');
 
       return false;
@@ -302,7 +302,7 @@ export default SteamShip = forwardRef((props, ref) => {
             spliteLine={true}
             onChangeText={text => {
               setFormValue(pre => {
-                return { ...pre, date: text };
+                return { ...pre, costDate: text };
               });
             }}
           />

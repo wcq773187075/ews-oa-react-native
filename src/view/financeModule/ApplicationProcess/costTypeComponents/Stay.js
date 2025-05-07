@@ -53,7 +53,7 @@ export default Stay = forwardRef((props, ref) => {
       }
 
     // 日期
-    if (!formValue.date) {
+    if (!formValue.costDate) {
       Toast.error('请选择日期');
 
       return false;

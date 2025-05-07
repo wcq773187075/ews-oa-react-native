@@ -71,21 +71,53 @@ const PaymentInformationList = ({navigation}) => {
 
   const [dictList, setDictList] = useState([]);
 
-  const paramObj = {
-    fieldName: 'accountName',
-    value: '',
-    operator: 'LIKE',
-  };
+  const paramObj ={
+   query:[ {
+      "type": "aggregation",
+      "relation": "OR",
+      "filterList": [
+        {
+          "fieldName": "accountName",
+          "operator": "LIKE",
+          "value": ""
+        },
+        {
+          "fieldName": "account",
+          "operator": "LIKE",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  page:1,
+  size:999
+  }
+
   const [param, setParam] = useState(paramObj);
   const paramsRef = useRef(paramObj);
 
   const {inputStr} = useContext(PaymentInformatiCononentPageContext);
   useEffect(() => {
     let params = {
-      fieldName: 'accountName',
-      value: inputStr,
-      operator: 'LIKE',
-    };
+      query:[ { "type": "aggregation",
+      "relation": "OR",
+      "filterList": [
+        {
+          "fieldName": "accountName",
+          "operator": "LIKE",
+          "value": inputStr
+        },
+        {
+          "fieldName": "account",
+          "operator": "LIKE",
+          "value": inputStr
+        }
+      ]
+    }
+  ],
+  page:1,
+  size:999
+};
     setParam(params);
     paramsRef.current = params;
   }, [inputStr]);
