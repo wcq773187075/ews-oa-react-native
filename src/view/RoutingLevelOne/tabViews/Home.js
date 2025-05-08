@@ -538,10 +538,17 @@ export default function Home({ navigation, route }) {
         await getLocalCommonList()
         await getCommonApplication()
     }
+    const autoClockFun =async ()=>{
+        let userInfo = await Storage.get('userInfo')
+
+        if (userInfo&&userInfo.autoClock) {
+            autoClock({})
+        }
+    }
     useFocusEffect(
         React.useCallback(() => {
             // 自动上班打卡
-            autoClock({})
+            autoClockFun();
             // 获取消息通知两条
             getTwoMessageList()
             // 获取常用应用
