@@ -80,8 +80,8 @@ android {
         applicationId "com.sdews.oa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 24
-        versionName "1.2.4"
+        versionCode 25
+        versionName "1.2.5"
         manifestPlaceholders = [
                 JPUSH_PKGNAME : applicationId,
                 JPUSH_APPKEY: "7fe1e903983073f4a4c46c98",         //在此替换你的APPKey

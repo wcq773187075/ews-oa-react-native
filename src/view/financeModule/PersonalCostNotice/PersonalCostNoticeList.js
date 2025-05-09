@@ -80,10 +80,10 @@ export default function PersonalCostNoticeList({navigation, route}) {
       if(!amount){
         amount = itemDetailData.find(item=>{return item.label == '费用金额'})
       }
-      let costDate = itemDetailData.find(item=>{return item.label == '日期'})
-      if(!costDate){
-        costDate = itemDetailData.find(item=>{return item.label == '消费日期'})
-      }
+      let costDate = itemDetailData.find(item=>{return item.label == '日期'|| item.label == '费用日期'|| item.label == '消费日期'})
+      // if(!costDate){
+      //   costDate = itemDetailData.find(item=>{return item.label == '消费日期'})
+      // }
       let reason = itemDetailData.find(item=>{return item.label == '消费事由'})
       if(!reason){
         reason={value:""}
@@ -91,9 +91,11 @@ export default function PersonalCostNoticeList({navigation, route}) {
       if(!amount){
         amount={value:"0"}
       }
+      // console.log("sssssssssssssssssssssssssssss",amount)
+      // console.log("sssssssssssssssssssssssssssss",costDate)
       item.listShow = {
         costType:costType.value,
-        amount:amount.value.replace('元',''),
+        amount:amount.value,
         costDate:costDate.value,
         reason:reason.value,
       }
