@@ -80,8 +80,8 @@ android {
         applicationId "com.sdews.oa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 25
-        versionName "1.2.5"
+        versionCode 26
+        versionName "1.2.6"
         manifestPlaceholders = [
                 JPUSH_PKGNAME : applicationId,
                 JPUSH_APPKEY: "7fe1e903983073f4a4c46c98",         //在此替换你的APPKey
@@ -157,7 +157,7 @@ dependencies {
     implementation 'cn.jiguang.sdk.plugin:xiaomi:5.0.0'
     // 接入 OPPO 厂商
     implementation 'cn.jiguang.sdk.plugin:oppo:5.0.0'
-    // JPush Android SDK v4.6.0 开始，需要单独引入 oppo 厂商 aar ，请下载官网 SDK 包并把 jpush-android-xxx-release/third-push/oppo/libs 下的 aar 文件单独拷贝一份到应用 module/libs 下
+    // JPush Android SDK v4.6.0 开始，需要单独引入 oppo 厂商 aar ，请下载官网 SDK 包并把 jpush-android-xxx-release/third-push/oppowwww/libs 下的 aar 文件单独拷贝一份到应用 module/libs 下
 //    implementation(name: 'com.heytap.msp-push-3.1.0', ext: 'aar')
 
     //以下为 OPPO 3.1.0 aar需要依赖

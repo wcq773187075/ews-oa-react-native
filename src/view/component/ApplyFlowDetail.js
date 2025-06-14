@@ -11,9 +11,9 @@ export const getSurname = (str) => {
 
 
 // 获取审批状态及颜色
-const getApprovalStatus = (label, status,taskComment) => {
+const getApprovalStatus = (label, status, taskComment) => {
   let taskCommentType = null
-  if(taskComment){
+  if (taskComment) {
     taskCommentType = taskComment.type
   }
 
@@ -23,21 +23,27 @@ const getApprovalStatus = (label, status,taskComment) => {
   }
   let color
   // "委派"、"待办"替换成"待审批"
-  if(['4','5'].includes(status)&& ['4','5'].includes(taskCommentType)){
-    color="#ffa145"
-    label="待审批"
-  }else if(['4','1'].includes(status)&& ['1','5'].includes(taskCommentType)){
+  if (['4', '5'].includes(status) && ['4', '5'].includes(taskCommentType)) {
+    color = "#ffa145"
+    label = "待审批"
+  } else if (['4', '1'].includes(status) && ['1', '5'].includes(taskCommentType)) {
     // "委派"、"待办"通过，进行单独判断,显示"通过"
-    color="#40a30a"
-    label="通过"
-  }else if(['1','8','12','15'].includes(status)){
+    if (status == 1) {
+      color = "#40a30a";//绿色
+      label = "通过"
+    } else {
+      color = "#ffa145"
+      label = "待审批"
+    }
+
+  } else if (['1', '8', '12', '15'].includes(status)) {
     color = "#40a30a";//绿色
-  }else if(status=='14'){
+  } else if (status == '14') {
     color = "#ffa145";
-  }else if(status=='0'){
+  } else if (status == '0') {
     color = "#c4c4c4";//灰色
-  }else{
-     color = "red"
+  } else {
+    color = "red"
   }
 
   // switch (status) {
@@ -65,7 +71,7 @@ const getApprovalStatus = (label, status,taskComment) => {
 const CommentRender = ({ status, subItem, dictList }) => {
   // 转办
   if (status == '5') {
-    return <Text style={styles.signUser}>{subItem.preAssigneeName + '转办给' + subItem.assigneeName+'审批'}</Text>
+    return <Text style={styles.signUser}>{subItem.preAssigneeName + '转办给' + subItem.assigneeName + '审批'}</Text>
   }
   // 特殊处理转办通过，状态为1，taskComment?.type=='5'
   if (subItem.status == '1' && subItem.taskComment.type == '5') {
@@ -77,7 +83,7 @@ const CommentRender = ({ status, subItem, dictList }) => {
   }
   // 委派，被委派人审核完成
   if (subItem.status == '4' && subItem.taskComment.type == '1') {
-    return <Text style={styles.signUser}>{subItem.taskComment.operatorName + '完成委派审批，'}{subItem.preDelegateAssigneeName+'待审批'}</Text>
+    return <Text style={styles.signUser}>{subItem.taskComment.operatorName + '完成委派审批，'}{subItem.preDelegateAssigneeName + '待审批'}</Text>
   }
   // 委派驳回3
   if (subItem.status == '3' && subItem.taskComment.type == '13') {
@@ -212,7 +218,59 @@ export default class ApplyFlowDetail extends Component {
               {
                 item.approvalList ? item.approvalList.map((subItem, subIndex) => {
                   {/* 动态修改左边框颜色 到谁'#99BBDE' ，未到谁'#C4C4C4',或者'#fff'(最后一个时设置) */ }
+                  let preDelegateHistory = [];
+                  if (subItem.preDelegateHistory) {
+                    preDelegateHistory = JSON.parse(subItem.preDelegateHistory)
+                    console.log(preDelegateHistory, "xxxx")
+                  }
+
+
                   return <View View key={subIndex} style={[styles.applyFlowItem, { borderLeftColor: index == data.length - 1 ? '#fff' : item.status == -1 ? '#C4C4C4' : '#99BBDE' }]}>
+                    {
+                      preDelegateHistory.map((history) => {
+                        return history.taskStatus != -1 ? <View>
+
+                          <View style={styles.applySignBox}>
+                            <View style={styles.applySignTopBox}>
+                              <View style={styles.applySurnameBox}>
+                                <View style={styles.applySurname}>
+                                  <Text style={{ color: 'white' }}>{getSurname(history.assigneeName)}</Text></View>
+                                {/* 动态修改背景颜色：通过'#17B441'，待审'#C4C4C4', 拒绝'#FF0000',到谁审批'#FF7E00 '*/}
+                                {
+                                  (history.taskStatus == -1 || history.taskStatus == 4 || history.taskStatus == 5) &&
+                                  <View style={[styles.alppyTipIcon, { backgroundColor: '#FF7E00' }]} ></View>
+                                }
+                                {
+                                  (history.taskStatus == 0 || history.taskStatus == 6 || history.taskStatus == 7 || history.taskStatus == 9 || history.taskStatus == 10) &&
+                                  <View style={[styles.alppyTipIcon, { backgroundColor: '#C4C4C4' }]} ></View>
+                                }
+                                {
+                                  (history.taskStatus == 1 || history.taskStatus == 8) &&
+                                  <View style={[styles.alppyTipIcon, { backgroundColor: '#17B441' }]} ></View>
+                                }
+                                {
+                                  (history.taskStatus == 2 || history.taskStatus == 3) &&
+                                  <View style={[styles.alppyTipIcon, { backgroundColor: '#FF0000' }]} ></View>
+                                }
+                              </View>
+                              <Text style={styles.signUser}>{history.taskDelegatePreAssigneeName}委派给{history.assigneeName}</Text>
+                            </View>
+                            <View style={styles.applySignResultBox}>
+
+                              <Text style={styles.applySignResult}>{getApprovalStatus(getDictName(this.props.dictList['flowTaskStatus'], history.taskStatus), history.taskStatus, null)}</Text>
+                              {history.operatorTime && <Text style={styles.applySignTime}>{format(history.operatorTime, 'MM-dd HH:mm')}</Text>}
+                            </View>
+                          </View>
+                          <View>
+                            {history.delegateComment && <Text style={styles.applyOpinion}>{history.comment}</Text>}
+                          </View>
+                        </View>
+                          : <View></View>
+
+                      })
+                    }
+
+
                     <View style={styles.applySignBox}>
                       <View style={styles.applySignTopBox}>
                         <View style={styles.applySurnameBox}>
@@ -224,7 +282,7 @@ export default class ApplyFlowDetail extends Component {
                             <View style={[styles.alppyTipIcon, { backgroundColor: '#FF7E00' }]} ></View>
                           }
                           {
-                            (subItem.status == 0  || subItem.status == 6 || subItem.status == 7 || subItem.status == 9 || subItem.status == 10) &&
+                            (subItem.status == 0 || subItem.status == 6 || subItem.status == 7 || subItem.status == 9 || subItem.status == 10) &&
                             <View style={[styles.alppyTipIcon, { backgroundColor: '#C4C4C4' }]} ></View>
                           }
                           {
@@ -246,7 +304,7 @@ export default class ApplyFlowDetail extends Component {
 
                       <View style={styles.applySignResultBox}>
 
-                        <Text style={styles.applySignResult}>{getApprovalStatus(getDictName(this.props.dictList['flowTaskStatus'], subItem.status), subItem.status,subItem.taskComment)}</Text>
+                        <Text style={styles.applySignResult}>{getApprovalStatus(getDictName(this.props.dictList['flowTaskStatus'], subItem.status), subItem.status, subItem.taskComment)}</Text>
                         {subItem.approvalTime && <Text style={styles.applySignTime}>{format(subItem.approvalTime, 'MM-dd HH:mm')}</Text>}
                       </View>
                     </View>
@@ -372,7 +430,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#000',
     marginLeft: 7,
-    width: 80
+    width: 160
   },
   applySignResultBox: {
     flexDirection: 'row',

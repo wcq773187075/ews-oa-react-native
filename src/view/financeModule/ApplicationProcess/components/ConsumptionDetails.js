@@ -144,7 +144,12 @@ export default function ConsumptionDetails({navigation, route}) {
     const params = await DynamicCostTypeComponentLoaderRef.current.getRuturnData()
     // 在这个页面（费用明细）把费用类型的数据也组织进去
     if(params){
-      let costTypeTitle = consumptionTypeInfo.parentCostTypeNames.join('/')
+      // Toast.info(consumptionTypeInfo.parentCostTypeNames)
+      let costTypeTitle;
+      if(consumptionTypeInfo.parentCostTypeNames){
+        costTypeTitle= consumptionTypeInfo.parentCostTypeNames.join('/')
+      }
+      
       // 有的类型有多级，有的只有一级
       if(costTypeTitle){
         costTypeTitle = costTypeTitle +'/'+consumptionTypeInfo.costName

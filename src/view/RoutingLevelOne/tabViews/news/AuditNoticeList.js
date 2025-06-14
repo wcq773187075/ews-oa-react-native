@@ -96,7 +96,7 @@ const AuditNoticeList = ({ route, navigation }) => {
 
         // 点击同意和拒绝之前，要调用一个接口，判断是否可以在本页面直接审批（是否审批时有表单编辑功能）
         // 如果有表单编辑功能则跳转到审批详情页审批，否则走审批接口
-        const debounceIsCanApproval=debounce(isCanApproval,1000)
+        const debounceIsCanApproval=debounce(isCanApproval,1)
         async function isCanApproval (processId,taskId,itemData){
             let isApproval = false;
             let params = {}
@@ -220,7 +220,7 @@ const AuditNoticeList = ({ route, navigation }) => {
             toast.hide();
             if (res.data.success) {
                 Toast.info('操作成功');
-                toSearch('')
+                // toSearch('')
             } else {
                 Alert.alert('提示', '提交失败！'+res.data.msg, [
                 {
@@ -262,13 +262,14 @@ const AuditNoticeList = ({ route, navigation }) => {
 
                             setInputValue('')
                             // setModalVisible(true)
+                             setIt({ ...it, approvalStatus: 4 })
                             debounceIsCanApproval(it.data.processInstanceId,it.data.taskId,it);
 
                         }} style={styles.btn} bgColor='#EDF1F5' fColor='#FF6E82'></Button></View>
                         }
                         {it.approvalStatus == 1 && JSON.parse(it.dataJson).processType!='finance' && <View style={styles.btnView}>
                             <Button text="同意" style={styles.btn} bgColor='#EDF1F5' fColor='#007AF6' onPress={() => {
-                            // setIt({ ...it, status: 5 })
+                            setIt({ ...it, approvalStatus: 2 })
                             ApprovalModalStatus = 'agree'
                             setApprovalModalStatus('agree')
                             setInputValue('')
@@ -364,7 +365,7 @@ const AuditNoticeList = ({ route, navigation }) => {
          
         }
         )
-        setParam({ ...param, query: prevItems }
+        setParam({ ...param, page:1,example:{},query: prevItems }
         )
     }
 
