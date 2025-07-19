@@ -14,8 +14,8 @@ import {
   upLoadFile,
   getCameraOrImage,
   getFile,
+  viewFile,
 } from '../../../component/upLoadFile';
-import RNFetchBlob from 'rn-fetch-blob';
 import FileViewer from 'react-native-file-viewer';
 import DetailItem from './DetailItem';
 import {useToast} from 'react-native-toast-hybrid';
@@ -235,44 +235,6 @@ const UploadFileView = ({
       mimeTypeMap[fileExtension.toLowerCase()] || 'application/octet-stream'
     );
   }
-  const downloadFile = async (url, destPath, type) => {
-    try {
-      toast.loading('文件加载中');
-      RNFetchBlob.config({
-        fileCache: true, // 启用文件缓存
-        path: destPath, // 指定下载文件的路径
-      })
-        .fetch('GET', url)
-        .then(resp => {
-          if (Platform.OS == 'ios') {
-            destPath = 'file://' + destPath;
-          }
-          if (Platform.OS == 'android') {
-          }
-
-          let minitype = getMimeTypeFromExtension(type);
-          FileViewer.open(destPath)
-            .then(() => {
-              // success
-              toast.hide();
-              console.log('ccc');
-            })
-            .catch(error => {
-              toast.hide();
-              console.log('error', error);
-              // error
-            });
-          console.log('文件下载成功:', resp);
-        })
-        .catch(err => {
-          toast.hide();
-          console.error('文件下载失败:', err);
-        });
-    } catch (error) {
-      toast.hide();
-      console.error('下载文件时发生错误:', error);
-    }
-  };
   const getUrlExtension = url => {
     return url.split('.').pop().trim();
   };
@@ -330,14 +292,7 @@ const UploadFileView = ({
                 style={stylesFile.fileItem}
                 key={item.file}
                 onPress={() => {
-                  const extension = getUrlExtension(item.file);
-
-                  const localFile = `${
-                    Platform.OS == 'ios'
-                      ? RNFetchBlob.fs.dirs.CacheDir
-                      : RNFetchBlob.fs.dirs.DownloadDir
-                  }/文件预览.${extension}`;
-                  downloadFile(item.file, localFile, extension);
+                  viewFile(item.file,toast);
                 }}>
                 <View style={stylesFile.fileItemLeft}>
                   {handleIsImg(item.file) == false && (
@@ -408,15 +363,7 @@ const UploadFileView = ({
                   style={stylesFile.fileItem}
                   key={item}
                   onPress={() => {
-                    const extension = getUrlExtension(item);
-                    const fileName = getFileName(item);
-
-                    const localFile = `${
-                      Platform.OS == 'ios'
-                        ? RNFetchBlob.fs.dirs.CacheDir
-                        : RNFetchBlob.fs.dirs.DownloadDir
-                    }/${decodeURIComponent(fileName)}`;
-                    downloadFile(item, localFile, extension);
+                    viewFile(item,toast);
                   }}>
                   <View style={stylesFile.fileItemLeft}>
                     {!(

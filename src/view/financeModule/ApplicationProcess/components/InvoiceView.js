@@ -11,12 +11,8 @@ import {
   Alert,
 } from 'react-native';
 import SpliteLine from '../../../component/SpliteLine';
-import { useNavigation } from '@react-navigation/native';
-import { useRoute } from '@react-navigation/native';
-import Modal from 'react-native-modal';
-import { downloadFile, getCameraOrImage, getFileName, upLoadFile, } from '../../../component/upLoadFile';
 import { useToast } from 'react-native-toast-hybrid';
-import RNFetchBlob from 'rn-fetch-blob';
+import { viewFile } from '../../../component/upLoadFile';
 
 const InvoiceView = ({
   value,
@@ -46,12 +42,7 @@ const InvoiceView = ({
               return (
                 <TouchableOpacity key={index} onPress={() => {
                   if (item.fileUrl) {
-
-                    const localFile = `${Platform.OS == 'ios'
-                      ? RNFetchBlob.fs.dirs.CacheDir
-                      : RNFetchBlob.fs.dirs.DownloadDir
-                      }/${decodeURIComponent(getFileName(item.fileUrl))}`;
-                    downloadFile(item.fileUrl, localFile, toast);
+                     viewFile(item.fileUrl, toast);
                   }
                 }}>
                   <View key={index} style={styles.invoiceCard}>

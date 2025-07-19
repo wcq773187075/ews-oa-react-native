@@ -1,59 +1,15 @@
 // 文档
 import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Platform, BackHandler, Dimensions } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
 import { Image } from 'react-native-animatable'
-import RNFetchBlob from 'rn-fetch-blob'
-import FileViewer from "react-native-file-viewer";
 import NoData from '../../component/NoData'
 import SearchInput from '../../component/SearchInput'
 import { useFocusEffect } from '@react-navigation/native'
-export const downloadFile = async (url, destPath, type) => {
-  try {
+import { viewFile } from '../../component/upLoadFile'
+import { useToast } from 'react-native-toast-hybrid'
 
-    console.log(url, destPath)
-    //  const fs = RNFetchBlob.fs;  
-
-    // 创建目标目录（如果不存在）  
-    RNFetchBlob.config(
-      {
-        // 'Authorization': 'Bearer YOUR_TOKEN', // 如果需要的话，添加请求头  
-        fileCache: true, // 启用文件缓存  
-        path: destPath, // 指定下载文件的路径 
-        // appendExt : type,
-
-      }).fetch('GET', url)
-      .then((resp) => {
-
-        if (Platform.OS == 'ios') {
-          destPath = 'file://' + destPath;
-        }
-        if (Platform.OS == 'android') {
-          // destPath='content://'+destPath;
-        }
-
-
-        console.log(destPath)
-        // let minitype = getMimeTypeFromExtension(type);
-        FileViewer.open(destPath).then(() => {
-          // success
-          // console.log("ccc")
-        })
-          .catch((error) => {
-            console.log("error", error)
-            // error
-          });;
-        console.log('文件下载成功:', resp);
-      })
-      .catch((err) => {
-        console.error('文件下载失败:', err);
-      });
-  } catch (error) {
-    console.error('下载文件时发生错误:', error);
-  }
-};
 // 判断文件显示格式
 export const FileListByType = ({ item }) => {
   if (item.type === 'pdf') {
@@ -201,6 +157,7 @@ const crumbsLayout = (e) => {
 
 // 面包屑设置滚动到最底部
 const scrollViewRef = useRef(null);
+const toast =useToast();
 const scrollToBottom = () => {
   if (scrollViewRef.current) {
     scrollViewRef.current.scrollToEnd({ animated: true });
@@ -243,8 +200,7 @@ const scrollToTop = () => {
             } else {
               return <View style={styles.itemBox} key={item.id}>
                 <TouchableOpacity style={styles.cellItem} onPress={() => {
-                  const localFile = `${Platform.OS == 'ios' ? RNFetchBlob.fs.dirs.CacheDir : RNFetchBlob.fs.dirs.DownloadDir}/${decodeURIComponent(item.title)}`;
-                  downloadFile(item.filePath, localFile, '');
+                  viewFile(item.filePath,toast);
 
                 }}>
                   <FileListByType item={item}></FileListByType>

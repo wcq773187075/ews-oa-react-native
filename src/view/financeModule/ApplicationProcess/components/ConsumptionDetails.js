@@ -269,7 +269,7 @@ export default function ConsumptionDetails({navigation, route}) {
             disabled={pageState=='detail'?true:false}
             hasMultiple={false}
             items={[]}
-            fromType={route.params.type}
+            fromType={route.params.fromType}
             label={'费用类型'}
             placeholder={'请选择'}
             rightLabel={''}

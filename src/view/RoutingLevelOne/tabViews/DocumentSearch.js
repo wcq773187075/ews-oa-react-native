@@ -4,11 +4,11 @@ import React, { useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPost, apiGet } from '../../../request/http'
 import Api from '../../../request/api/Api'
-import { Image } from 'react-native-animatable'
 import NoData from '../../component/NoData'
-import RNFetchBlob from 'rn-fetch-blob'
-import { FileListByType, downloadFile } from './Document'
+import { FileListByType } from './Document'
 import SearchInput from '../../component/SearchInput'
+import { viewFile } from '../../component/upLoadFile'
+import { useToast } from 'react-native-toast-hybrid'
 
 export const getSurname = (str) => {
   let surname = str.substring(0, 1)
@@ -34,6 +34,7 @@ export default function DocumentSearch({ navigation }) {
   const toNavSearch = (name) => {
     setName(name)
   }
+  const toast = useToast();
   useEffect(() => {
     getListByName()
   }, [name])
@@ -57,8 +58,8 @@ export default function DocumentSearch({ navigation }) {
             return <View style={styles.itemBox} key={item.id}>
 
 <TouchableOpacity style={styles.cellItem} onPress={() => {
- const localFile = `${Platform.OS == 'ios' ? RNFetchBlob.fs.dirs.CacheDir : RNFetchBlob.fs.dirs.DownloadDir}/${decodeURIComponent(item.title)}`;
-downloadFile(item.filePath,localFile,'');}}>
+viewFile(item.filePath,toast);
+}}>
                   <FileListByType item={item}></FileListByType>
                 </TouchableOpacity>
             </View>

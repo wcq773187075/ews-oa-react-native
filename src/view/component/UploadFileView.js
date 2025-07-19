@@ -6,12 +6,16 @@ import {
     getCameraOrImage,
     getFile,
     checkCameraPermission,
+    viewFile,
 } from '../component/upLoadFile';
-import RNFetchBlob from 'rn-fetch-blob';
 import FileViewer from "react-native-file-viewer";
 import DetailItem from './DetailItem';
 import { useToast } from 'react-native-toast-hybrid';
 import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
+
+
+
+
 const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], detailTitle = '附件说明', isFile = true, titleSize = 14, titleColor = '#666' }) => {
 
     const [selectValue, setSelectedValue] = useState('');
@@ -183,67 +187,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
     function getMimeTypeFromExtension(fileExtension) {
         return mimeTypeMap[fileExtension.toLowerCase()] || 'application/octet-stream';
     }
-    const downloadFile = async (url, destPath, type) => {
-        try {
-           toast.loading("文件加载中")
-            console.log(url, destPath)
-            //  const fs = RNFetchBlob.fs;  
 
-            // 创建目标目录（如果不存在）  
-            // await fs.dirs.create(RNFetchBlob.fs.dirs.DocumentDir);  
-
-            // 使用 RNFetchBlob 的 fetch 方法下载文件  
-
-            //   RNFS.downloadFile(options)
-            //     .promise.then(() => FileViewer.open(destPath))
-            //     .then(() => {
-            //         console.log('sssss')
-            //       // success
-            //     })
-            //     .catch((error) => {
-            //       // error
-            //     });
-            RNFetchBlob.config(
-                {
-                    // 'Authorization': 'Bearer YOUR_TOKEN', // 如果需要的话，添加请求头  
-                    fileCache: true, // 启用文件缓存  
-                    path: destPath, // 指定下载文件的路径 
-                    // appendExt : type,
-
-                }).fetch('GET', url)
-                .then((resp) => {
-
-                    if (Platform.OS == 'ios') {
-                        destPath = 'file://' + destPath;
-                    }
-                    if (Platform.OS == 'android') {
-                        // destPath='content://'+destPath;
-                    }
-
-
-                    console.log(destPath)
-                    let minitype = getMimeTypeFromExtension(type);
-                    FileViewer.open(destPath).then(() => {
-                        // success
-                        toast.hide();
-                        console.log("ccc")
-                    })
-                        .catch((error) => {
-                            toast.hide();
-                            console.log("error", error)
-                            // error
-                        });
-                    console.log('文件下载成功:', resp);
-                })
-                .catch((err) => {
-                    toast.hide();
-                    console.error('文件下载失败:', err);
-                });
-        } catch (error) {
-            toast.hide();
-            console.error('下载文件时发生错误:', error);
-        }
-    };
     const getUrlExtension = (url) => {
         return url.split(".").pop().trim();
     }
@@ -309,14 +253,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
 
                             console.log(item.file);
 
-
-                            // Feel free to change main path according to your requirements.
-                            const localFile = `${Platform.OS == 'ios' ? RNFetchBlob.fs.dirs.CacheDir : RNFetchBlob.fs.dirs.DownloadDir}/文件预览.${extension}`;
-                            downloadFile(
-                                item.file,
-                                localFile,
-                                extension
-                            );
+                            viewFile(item.file,toast);
 
                         }}>
                             <View style={stylesFile.fileItemLeft}>
@@ -351,17 +288,8 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                 {type == 'detail' && Array.isArray(formDatas) && formDatas.filter(e => { return e != null && e != '' && e != undefined }).map(item => {
                     return (
                         <TouchableOpacity style={stylesFile.fileItem} key={item} onPress={() => {
-                            const extension = getUrlExtension(item);
-                            const fileName = getFileName(item);
-
-                            // Feel free to change main path according to your requirements.
-                            const localFile = `${Platform.OS == 'ios' ? RNFetchBlob.fs.dirs.CacheDir : RNFetchBlob.fs.dirs.DownloadDir}/${decodeURIComponent(fileName)}`;
-                            // const localFile = `${RNFetchBlob.fs.dirs.DownloadDir}/${fileName}`;
-                            downloadFile(
-                                item,
-                                localFile,
-                                extension
-                            );
+        
+                            viewFile(item,toast);
 
                         }}>
                             <View style={stylesFile.fileItemLeft}>

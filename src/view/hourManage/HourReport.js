@@ -143,6 +143,7 @@ export default function HourReport({ navigation, route }) {
 
     // 记录暂时的选择时间
     const handleTempDate = date => {
+      console.log(date)
       setSelectedDate(date);
     };
 
@@ -486,6 +487,7 @@ export default function HourReport({ navigation, route }) {
                 theme="light"
                 is24hourSource="device"
                 onDateChange={handleTempDate}
+                onConfirm={handleTempDate}
                 minuteInterval={30} // 设置分钟间隔为30，只显示00和30
               />
             </View>
@@ -1019,7 +1021,7 @@ export default function HourReport({ navigation, route }) {
   // 提示弹窗end
 
   return (
-    <TouchableOpacity   onPress={()=>{  Keyboard.dismiss()}} activeOpacity={1} style={{ flex: 1 ,activeOpacity:1}}>
+    <View   onPress={()=>{  Keyboard.dismiss()}} activeOpacity={1} style={{ flex: 1 ,activeOpacity:1}}>
       {/* <TouchableOpacity onPress={()=>{
         console.log('pageIsCompleted',pageIsCompleted);
       }}><Text>测试</Text></TouchableOpacity>  */}
@@ -1206,7 +1208,7 @@ export default function HourReport({ navigation, route }) {
           </View>
         </View>
       </ReactModal>
-    </TouchableOpacity>
+    </View>
   );
 }
 const styles = StyleSheet.create({

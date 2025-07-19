@@ -3,10 +3,16 @@ import { apiUpLoad } from '../../request/http';
 // import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import * as ImagePicker from 'react-native-image-picker';
 import DocumentPicker from 'react-native-document-picker';
-import { da } from 'date-fns/locale';
 import { Platform } from 'react-native';
-import RNFetchBlob from 'rn-fetch-blob';
 import FileViewer from 'react-native-file-viewer';
+
+import { 
+  downloadFile,
+  DocumentDirectoryPath,
+  ExternalDirectoryPath,
+  ExternalStorageDirectoryPath
+} from 'react-native-fs';
+
 import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
 
 //   一、上传上传:(选择完成照片、图片、文件后上传)
@@ -33,6 +39,22 @@ export const upLoadFile = async formData => {
     result: result,
   };
 };
+
+
+    // 获取存储路径（自动处理平台差异）
+  const getDownloadPath = (fileName) => {
+    let path = '';
+    
+    if (Platform.OS === 'android') {
+      // Android 优先使用外部存储
+      path = `${ExternalStorageDirectoryPath}/Download/${fileName}`;
+    } else {
+      // iOS 使用文档目录
+      path = `${DocumentDirectoryPath}/${fileName}`;
+    }
+    
+    return path;
+  };
 
 // 二、从图库选择或相机拍照
 // 相机\选择照片
@@ -206,21 +228,35 @@ export const getFile = async () => {
   }
 };
 
-export const downloadFile = async (url, destPath,toast) => {
+export const viewFile = async (fileUrl,toast) => {
   try {
     toast.loading('文件加载中');
-    RNFetchBlob.config({
-      fileCache: true, // 启用文件缓存
-      path: destPath, // 指定下载文件的路径
-    })
-      .fetch('GET', url)
-      .then(resp => {
-        if (Platform.OS == 'ios') {
-          destPath = 'file://' + destPath;
+
+
+
+    const fileName = fileUrl.split('/').pop() || 'downloaded_file';
+    const localFile = getDownloadPath(fileName);
+
+    console.log(localFile)
+    try {
+      const download = downloadFile({
+        fromUrl: fileUrl,
+        toFile: localFile,
+        background: true, // Android 后台下载
+        begin: (res) => {
+          console.log('下载开始，文件大小:', res.contentLength / 1024 + 'KB');
+        },
+        progress: (res) => {
+          const percent = (res.bytesWritten / res.contentLength) * 100;
+          // console.log(percent)
+          // setProgress(percent);
         }
-        if (Platform.OS == 'android') {
-        }
-        FileViewer.open(destPath)
+      });
+
+      const result = await download.promise;
+      
+      if (result.statusCode === 200) {
+              FileViewer.open(localFile)
           .then(() => {
             // success
             toast.hide();
@@ -228,15 +264,19 @@ export const downloadFile = async (url, destPath,toast) => {
           })
           .catch(error => {
             toast.hide();
+               toast.error("请安装对应文件的应用程序");
             console.log('error', error);
             // error
           });
-        console.log('文件下载成功:', resp);
-      })
-      .catch(err => {
-        toast.hide();
-        console.error('文件下载失败:', err);
-      });
+      } else {
+        throw new Error(`服务器返回错误: ${result.statusCode}`);
+      }
+    } catch (error) {
+         toast.hide();
+         toast.error("下载失败:"+error.message);
+      console.error('下载错误:', error);
+    } finally {
+    }
   } catch (error) {
     toast.hide();
     console.error('下载文件时发生错误:', error);

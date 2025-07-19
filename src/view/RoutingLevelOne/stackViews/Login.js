@@ -41,7 +41,11 @@ export default function Login({ navigation }) {
         //职位、人员类型、性别、 民族、党务职位
         const dicts = await getDictValueList(["sys_config"])
 
+        if(!dicts){
+            return;
+        }
         console.log(dicts)
+        
         const registerDict = dicts['sys_config'].filter(e=>e.dictKey=='is_register');
        
         console.log(registerDict)

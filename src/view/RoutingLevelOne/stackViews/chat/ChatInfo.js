@@ -22,8 +22,7 @@ import { format } from 'date-fns';
 import Button from '../../../component/Button';
 import MyFilePicker from '../../../component/MyFilePicker';
 import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
-import { downloadFile, getCameraOrImage, getFile, getFileName, upLoadFile } from '../../../component/upLoadFile';
-import RNFetchBlob from 'rn-fetch-blob';
+import { getCameraOrImage, getFile, getFileName, upLoadFile, viewFile } from '../../../component/upLoadFile';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { sortAndJoin } from '../../../component/Utils';
 import Video from 'react-native-video';
@@ -992,12 +991,7 @@ const ChatInfo = ({ navigation, route }) => {
         // }
 
         return <TouchableOpacity onLongPress={() => { showActionSheet(currentMessage); }} onPress={() => {
-           
-            const localFile = `${Platform.OS == 'ios'
-                ? RNFetchBlob.fs.dirs.CacheDir
-                : RNFetchBlob.fs.dirs.DownloadDir
-                }/${decodeURIComponent(getFileName(currentMessage.image))}`;
-            downloadFile(currentMessage.image, localFile, toast);
+            viewFile(currentMessage.image, toast);
         }}>
              {currentMessage.msgType == 'VIDEO' && 
               <Video 
