@@ -381,7 +381,6 @@ export default function ReportWrite({ route, navigation }) {
             data = await Storage.get('cacheMonthFileList')
         }
         console.log('拿到的缓存附件fileList：------', data)
-        // [{"file": "https://ewsoadev.ewsoftware.cn/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "name": "Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "path": "/upload/ewsoadev/2024-10-18/Screenshot_20240423_101240_com.ewsoarn.ewsOaRN.jpg", "size": 322475, "type": "image/jpeg"}]
 
         if (data) {
             setFileList(data)

@@ -37,14 +37,7 @@ export default function AddressBook({navigation,route}) {
  
 
   const [callData, setCallData] = useState([
-    // { title: '党政办公室', leaf: true, personCount: 3, id: '1' },
-    // { title: '张可欣', leaf: false, personCount: 1, id: '41',selected:false, },
 
-    // { name: '人事办公室', tree: true, num: 5, id: '2' },
-    // { name: '德育处', tree: true, num: 6, id: '3',selected:false, },
-    // { name: '张可欣', tree: false, num: 1, id: '41',selected:false, },
-    // { name: '王二狗', tree: false, num: 12, id: '42',selected:false, },
-    // { name: '张大帅', tree: false, num: 13, id: '43',selected:false, },
   ])
   const [crumbs, setCrumbs] = useState([
   ])
@@ -115,7 +108,7 @@ export default function AddressBook({navigation,route}) {
       toRouteUser = [selectedUser]
     }
     
-    navigation.navigate(pageFrom, { 
+    navigation.navigate(pageFrom, {...route.params,
       to:pageFrom,
       from:'SelectPersonnelCommon',//从哪里来
       data:{
@@ -185,7 +178,7 @@ export default function AddressBook({navigation,route}) {
   const getOaUserTreeCombo = async()=>{
     const res = await oaUserTreeCombo();
     if (res.data.success) {
-      console.log('请求回来的部门数据',JSON.stringify(res.data.data));
+      // console.log('请求回来的部门数据',JSON.stringify(res.data.data));
       // 直接拿跟部门下边的结构展示
       setCrumbs([...res.data.data])
       setUserTreeCombo([...res.data.data[0].children])

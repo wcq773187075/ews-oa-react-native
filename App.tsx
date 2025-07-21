@@ -235,6 +235,8 @@ import Note from './src/view/RoutingLevelOne/note/Note';
 import NoteAdd from './src/view/RoutingLevelOne/note/NoteAdd';
 import NoteDetail from './src/view/RoutingLevelOne/note/NoteDetail';
 import NoteChangePassword from './src/view/RoutingLevelOne/note/NoteChangePassword';
+import ChatForward from './src/view/RoutingLevelOne/stackViews/chat/ChatForward';
+import GroupList from './src/view/RoutingLevelOne/stackViews/chat/GroupList';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -244,7 +246,7 @@ const TopTab = createMaterialTopTabNavigator();
 function App() {
 	// const [isLoading, setIsLoading] = useState(true);
 	// const [isLoggedIn, setIsLoggedIn] = useState(false);
-	const [status, setStatus] = useState({ isLoading: true, isLoggedIn: false, readNum: 0,chatNum:0 });
+	const [status, setStatus] = useState({ isLoading: true, isLoggedIn: false, readNum: 0, chatNum: 0 });
 
 	//未读条数
 	//判断通知权限
@@ -270,18 +272,18 @@ function App() {
 			const res = await apiGet(Api.message.unreadCount);
 			const chatRes = await apiGetChat(Api.chat.unread);
 
-			console.log("首页的未读消息-app", res.data.data,chatRes.data.data)
+			console.log("首页的未读消息-app", res.data.data, chatRes.data.data)
 			if (res.data.success && res.data.data != undefined) {
 				// setNoRead(res.data.data);
 				readNum = parseInt(res.data.data)
 			}
 			if (chatRes.data.success && chatRes.data.data != undefined) {
 				// setNoRead(res.data.data);
-				chatNum =parseInt(chatRes.data.data)
+				chatNum = parseInt(chatRes.data.data)
 			}
-			JPush.setBadge({ appBadge: readNum+chatNum, badge:  readNum+chatNum });
+			JPush.setBadge({ appBadge: readNum + chatNum, badge: readNum + chatNum });
 		}
-		setStatus({ ...status, isLoading: isLoading, isLoggedIn: isLoggedIn, readNum: readNum,chatNum:chatNum});
+		setStatus({ ...status, isLoading: isLoading, isLoggedIn: isLoggedIn, readNum: readNum, chatNum: chatNum });
 
 	}
 
@@ -312,7 +314,7 @@ function App() {
 	useEffect(() => {
 		// console.log('deviceInfo:', "~" + DeviceInfo.getUniqueIdSync() + "=>" + DeviceInfo.getBrand() + "=>" + DeviceInfo.getDeviceNameSync()+"=>"+DeviceInfo.getReadableVersion()+"=>"+DeviceInfo.getBuildNumber());
 		// if (Platform.OS === 'android') {
-			updateApp();
+		updateApp();
 		// }
 		checkUser()
 	}, []);
@@ -362,12 +364,12 @@ function App() {
 				<Tab.Screen
 					name="ChatList"
 					component={ChatList}
-					options={(navigation)=>({
+					options={(navigation) => ({
 						title: '聊天',
 						tabBarIcon: ({ focused }) => (
 							<View style={messageCount.chatNum > 0 ? { flex: 1 } : {}}>
 								<View
-									style={messageCount.chatNum> 0 ? {
+									style={messageCount.chatNum > 0 ? {
 										justifyContent: 'center',
 										alignItems: 'center',
 										position: 'absolute',
@@ -407,7 +409,7 @@ function App() {
 									//<Text style={{ color: '#4C4C4C', fontFamily: "iconfont", fontSize: 29,paddingRight:15 }}>{'\ue665'}</Text>
 								}}
 							>
-								
+
 							</TouchableOpacity>
 						),
 					})}
@@ -419,7 +421,7 @@ function App() {
 					options={({ navigation }) => ({
 						title: '消息',
 						tabBarIcon: ({ focused }) => (
-							<View style={messageCount.readNum> 0 ? { flex: 1 } : {}}>
+							<View style={messageCount.readNum > 0 ? { flex: 1 } : {}}>
 								<View
 									style={messageCount.readNum > 0 ? {
 										justifyContent: 'center',
@@ -890,21 +892,21 @@ function App() {
 		);
 	}
 
-	const checkIos= async()=>{
-		const url = `https://apps.apple.com/app/%E5%8D%93%E6%99%BA%E8%BD%AF%E4%BB%B6/id6503244705`;  
-					if (await Linking.canOpenURL(url)) {  
-					  await Linking.openURL(url);  
-					} else {  
-					  Alert.alert('提示','请稍后再试');  
-					}  
+	const checkIos = async () => {
+		const url = `https://apps.apple.com/app/%E5%8D%93%E6%99%BA%E8%BD%AF%E4%BB%B6/id6503244705`;
+		if (await Linking.canOpenURL(url)) {
+			await Linking.openURL(url);
+		} else {
+			Alert.alert('提示', '请稍后再试');
+		}
 	}
-	const checkAndroid= async()=>{
-		const url = `https://oa.sdews.com/app/index.html`;  
-					if (await Linking.canOpenURL(url)) {  
-					  await Linking.openURL(url);  
-					} else {  
-					  Alert.alert('提示','请稍后再试');  
-					}  
+	const checkAndroid = async () => {
+		const url = `https://oa.sdews.com/app/index.html`;
+		if (await Linking.canOpenURL(url)) {
+			await Linking.openURL(url);
+		} else {
+			Alert.alert('提示', '请稍后再试');
+		}
 	}
 
 	const updateApp = async () => {
@@ -927,15 +929,15 @@ function App() {
 				text: '更新',
 				onPress: () => {
 
-					if(Platform.OS=='android'){
+					if (Platform.OS == 'android') {
 
 						checkAndroid();
-				}
-				if(Platform.OS=='ios'){
+					}
+					if (Platform.OS == 'ios') {
 
-					checkIos();
-					
-				}
+						checkIos();
+
+					}
 				},
 
 				style: 'default',
@@ -1013,26 +1015,28 @@ function App() {
 						<Stack.Screen
 							name="ReportNoticeList"
 							component={ReportNoticeList}
-							options={({navigation})=>({ title: '工作汇报消息',headerRight: () => (
-								<View>
-								<TouchableOpacity
-									onPress={() => {
-										Alert.alert("提示", "确认全部已读?", [
-											{ text: '取消', onPress: () => console.log('取消') },
-											{
-												text: '确认', onPress: async() => {
-												   await  apiGet(Api.message.unreadType + 'report');
-												//    await getUserInfo();
-												navigation.replace("ReportNoticeList");
-												}
-											},
-										])
-									}}
-								>
-									<Text style={styles.rightFont}>全部已读</Text>
-								</TouchableOpacity>
-								</View>
-							), })}
+							options={({ navigation }) => ({
+								title: '工作汇报消息', headerRight: () => (
+									<View>
+										<TouchableOpacity
+											onPress={() => {
+												Alert.alert("提示", "确认全部已读?", [
+													{ text: '取消', onPress: () => console.log('取消') },
+													{
+														text: '确认', onPress: async () => {
+															await apiGet(Api.message.unreadType + 'report');
+															//    await getUserInfo();
+															navigation.replace("ReportNoticeList");
+														}
+													},
+												])
+											}}
+										>
+											<Text style={styles.rightFont}>全部已读</Text>
+										</TouchableOpacity>
+									</View>
+								),
+							})}
 						/>
 						<Stack.Screen
 							name="ReportWrite"
@@ -1060,28 +1064,30 @@ function App() {
 						{/* 通知公告 */}
 						<Stack.Screen name="NoticeList" component={NoticeList} options={{ title: '通知公告' }} />
 						<Stack.Screen name="NoticeDetail" component={NoticeDetail} options={{ title: '通知公告详情' }} />
-						<Stack.Screen name='AuditNoticeList' component={AuditNoticeList} 
-						options={({navigation})=>({ title: '审批类消息',headerRight: () => (
-							<View>
-							<TouchableOpacity
-								onPress={() => {
-									Alert.alert("提示", "确认全部已读?", [
-										{ text: '取消', onPress: () => console.log('取消') },
-										{
-											text: '确认', onPress: async() => {
-											   await  apiGet(Api.message.unreadType + 'approval');
-											//    await getUserInfo();
-											navigation.replace("AuditNoticeList");
-											}
-										},
-									])
-								}}
-							>
-								<Text style={styles.rightFont}>全部已读</Text>
-							</TouchableOpacity>
-							</View>
-						), })}
-						 />
+						<Stack.Screen name='AuditNoticeList' component={AuditNoticeList}
+							options={({ navigation }) => ({
+								title: '审批类消息', headerRight: () => (
+									<View>
+										<TouchableOpacity
+											onPress={() => {
+												Alert.alert("提示", "确认全部已读?", [
+													{ text: '取消', onPress: () => console.log('取消') },
+													{
+														text: '确认', onPress: async () => {
+															await apiGet(Api.message.unreadType + 'approval');
+															//    await getUserInfo();
+															navigation.replace("AuditNoticeList");
+														}
+													},
+												])
+											}}
+										>
+											<Text style={styles.rightFont}>全部已读</Text>
+										</TouchableOpacity>
+									</View>
+								),
+							})}
+						/>
 						<Stack.Screen name='AttendNoticeList' component={AttendNoticeList} options={{ title: '考勤消息' }} />
 						<Stack.Screen name='ClockInRule' component={ClockInRule} options={{ title: '考勤规则' }} />
 
@@ -1759,26 +1765,28 @@ function App() {
 						<Stack.Screen
 							name="HourNoticeList"
 							component={HourNoticeList}
-							options={({navigation})=>({ title: '工时消息',headerRight: () => (
-								<View>
-								<TouchableOpacity
-									onPress={() => {
-										Alert.alert("提示", "确认全部已读?", [
-											{ text: '取消', onPress: () => console.log('取消') },
-											{
-												text: '确认', onPress: async() => {
-												   await  apiGet(Api.message.unreadType + 'gongshi');
-												//    await getUserInfo();
-												navigation.replace("HourNoticeList");
-												}
-											},
-										])
-									}}
-								>
-									<Text style={styles.rightFont}>全部已读</Text>
-								</TouchableOpacity>
-								</View>
-							), })}
+							options={({ navigation }) => ({
+								title: '工时消息', headerRight: () => (
+									<View>
+										<TouchableOpacity
+											onPress={() => {
+												Alert.alert("提示", "确认全部已读?", [
+													{ text: '取消', onPress: () => console.log('取消') },
+													{
+														text: '确认', onPress: async () => {
+															await apiGet(Api.message.unreadType + 'gongshi');
+															//    await getUserInfo();
+															navigation.replace("HourNoticeList");
+														}
+													},
+												])
+											}}
+										>
+											<Text style={styles.rightFont}>全部已读</Text>
+										</TouchableOpacity>
+									</View>
+								),
+							})}
 						/>
 
 
@@ -1801,55 +1809,71 @@ function App() {
 							options={{ title: '聊天信息' }}
 						/>
 						<Stack.Screen
-						name='GroupUsers'
-						component={GroupUsers}
-						options={{title:"群成员"}}
+							name='GroupUsers'
+							component={GroupUsers}
+							options={{ title: "群成员" }}
 						/>
 						<Stack.Screen
-						name='ChatInfoSearch'
-						component={ChatInfoSearch}
-						options={{title:"查找聊天记录"}}
+							name='ChatInfoSearch'
+							component={ChatInfoSearch}
+							options={{ title: "查找聊天记录" }}
 						/>
 						<Stack.Screen
-						name='GroupUserRead'
-						component={GroupUserRead}
-						options={{title:"聊天详情"}}
+							name='GroupUserRead'
+							component={GroupUserRead}
+							options={{ title: "聊天详情" }}
 						/>
+						<Stack.Screen
+							name='ChatForward'
+							component={ChatForward}
+							options={{ title: "消息转发" }}
+						/>
+
+						<Stack.Screen
+							name='GroupList'
+							component={GroupList}
+							options={{ title: "群聊" }}
+						/>
+
 						
+
+
 						{/* 聊天结束 */}
 						{/* 记事本开始 */}
 						<Stack.Screen
-						name='Note'
-						component={Note}
-						options={({navigation})=>({title:"卓越记事本",headerRight: () => (
-							<View>
-							<TouchableOpacity
-								onPress={() => {
-								    navigation.navigate("NoteChangePassword");
-								}}
-							>
-								<Text style={styles.rightFont}>默认密钥</Text>
-							</TouchableOpacity>
-							</View>
-						),})}
+							name='Note'
+							component={Note}
+							options={({ navigation }) => ({
+								title: "卓越记事本", headerRight: () => (
+									<View>
+										<TouchableOpacity
+											onPress={() => {
+												navigation.navigate("NoteChangePassword");
+											}}
+										>
+											<Text style={styles.rightFont}>默认密钥</Text>
+										</TouchableOpacity>
+									</View>
+								),
+							})}
 						/>
 						<Stack.Screen
-						name='NoteAdd'
-						component={NoteAdd}
-						options={{title:"新建记事本",}}
+							name='NoteAdd'
+							component={NoteAdd}
+							options={{ title: "新建记事本", }}
 						/>
 						<Stack.Screen
-						name='NoteDetail'
-						component={NoteDetail}
-						options={{title:"记事本详情"}}
+							name='NoteDetail'
+							component={NoteDetail}
+							options={{ title: "记事本详情" }}
 						/>
 						<Stack.Screen
-						name='NoteChangePassword'
-						component={NoteChangePassword}
-						options={{title:"默认密钥"}}
+							name='NoteChangePassword'
+							component={NoteChangePassword}
+							options={{ title: "默认密钥" }}
 						/>
-						
-						
+
+
 						{/* 记事本结束 */}
 					</Stack.Navigator>
 				</NavigationContainer>

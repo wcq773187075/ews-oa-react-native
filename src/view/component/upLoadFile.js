@@ -234,7 +234,7 @@ export const viewFile = async (fileUrl,toast) => {
 
 
 
-    const fileName = fileUrl.split('/').pop() || 'downloaded_file';
+    const fileName = decodeURI(fileUrl.split('/').pop())|| 'downloaded_file';
     const localFile = getDownloadPath(fileName);
 
     console.log(localFile)

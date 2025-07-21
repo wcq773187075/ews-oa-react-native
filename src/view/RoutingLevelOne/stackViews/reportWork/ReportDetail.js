@@ -211,14 +211,14 @@ export default function ReportDetail({ route, navigation }) {
             {/* <Text style={styles.detail}>
               {data.workPlan}
             </Text> */}
-            <MyReportHtml data={workPlan} height={0}></MyReportHtml>
+            {workPlan&&<MyReportHtml data={workPlan} height={0}></MyReportHtml>}
           </View>
           <View style={styles.descItemBox}>
             <Text style={styles.title}>其它事项：</Text>
             {/* <Text style={styles.detail}>
               {data.otherItem}
             </Text> */}
-            <MyReportHtml data={otherItem} height={0}></MyReportHtml>
+            {otherItem&&<MyReportHtml data={otherItem} height={0}></MyReportHtml>}
           </View>
 
           <View style={styles.descItemBox}>

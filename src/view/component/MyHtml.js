@@ -47,9 +47,9 @@ const [webViewHeight, setWebViewHeight] = useState(height);
       injectedJavaScript={injectedScript}
       onMessage={onMessage}
       source={{ html: '<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>'+
-      '<link href="https://oadev.ewsoftware.cn/app/css/quill.bubble.css" rel="stylesheet">'+
-      '<link href="https://oadev.ewsoftware.cn/app/css/quill.core.css" rel="stylesheet">'+
-      '<link href="https://oadev.ewsoftware.cn/app/css/quill.snow.css" rel="stylesheet">'+
+      '<link href="https://oa.sxqsst.cn/app/css/quill.bubble.css" rel="stylesheet">'+
+      '<link href="https://oa.sxqsst.cn/app/css/quill.core.css" rel="stylesheet">'+
+      '<link href="https://oa.sxqsst.cn/app/css/quill.snow.css" rel="stylesheet">'+
       '<style> body {white-space: pre-wrap;word-break:break-all;} img {display: block;margin-left: auto;margin-right: auto;max-width: 100%;height:auto}</style></head><body>'+data+'</body></html>' }}
 
       // source={{ html:data}}

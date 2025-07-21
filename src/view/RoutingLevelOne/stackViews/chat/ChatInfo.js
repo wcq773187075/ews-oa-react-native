@@ -1,13 +1,10 @@
 import { Alert, AppState, Dimensions, FlatList, Image, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import MyListView from '../../../component/MyListView'
 import Storage from '../../../../Storage';
 import Api from '../../../../request/api/Api';
-import SearchInput from '../../../component/SearchInput';
 import Surname from '../../../component/Surname';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import ActionSheet from 'react-native-action-sheet';
-import BadgeView from '../../../component/BadgeView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AudioRecorderPlayer, {
     AVEncoderAudioQualityIOSType,
@@ -19,7 +16,6 @@ import { Bubble, Composer, GiftedChat, InputToolbar, LoadEarlier, Send, SystemMe
 import { apiGetChat, apiPostChat, CHAT_WS } from '../../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns';
-import Button from '../../../component/Button';
 import MyFilePicker from '../../../component/MyFilePicker';
 import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { getCameraOrImage, getFile, getFileName, upLoadFile, viewFile } from '../../../component/upLoadFile';
@@ -591,12 +587,14 @@ const ChatInfo = ({ navigation, route }) => {
 
         let options = [
             '复制',
+            '转发',
             '删除',
             // '不显示',
             '取消']
         if (isTodayFromTimestamp(message.createdAt) && message.user._id == userInfo.id) {
             options = [
                 '复制',
+                '转发',
                 '删除',
                 '撤回',
                 '取消']
@@ -605,7 +603,7 @@ const ChatInfo = ({ navigation, route }) => {
         ActionSheet.showActionSheetWithOptions({
             options: options,
             cancelButtonIndex: options.length - 1,
-            destructiveButtonIndex: 1,
+            destructiveButtonIndex: 2,
             title: '',
             message: '',
         },
@@ -615,8 +613,16 @@ const ChatInfo = ({ navigation, route }) => {
                     Clipboard.setString(message.text);
                     Toast.info('复制成功')
                 }
-                //删除
+                 //转发
                 if (buttonIndex === 1) {
+                    //Clipboard.setString(message.text);
+
+                    navigation.navigate("ChatForward",{message:message,userId:userInfo.id});
+
+                    //Toast.info('转发成功')
+                }
+                //删除
+                if (buttonIndex === 2) {
                     Alert.alert("提示", "确认删除消息?", [
                         { text: '取消', onPress: () => console.log('取消') },
                         {

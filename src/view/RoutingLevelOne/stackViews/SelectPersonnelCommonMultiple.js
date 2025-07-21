@@ -285,7 +285,7 @@ export default function SelectPersonnelCommonMultiple({ navigation, route }) {
   const getOaUserTreeCombo = async () => {
     const res = await oaUserTreeCombo();
     if (res.data.success) {
-      console.log('请求回来的部门数据', JSON.stringify(res.data.data));
+      // console.log('请求回来的部门数据', JSON.stringify(res.data.data));
       // 直接拿跟部门下边的结构展示
       setCrumbs([...res.data.data])
       setUserTreeCombo([...res.data.data[0].children])
