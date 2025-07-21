@@ -86,7 +86,7 @@ const CostDetailsComponent = ({
             <Text style={{color: '#101010', fontSize: 16}}>
               {consumptionTypeInfo ? consumptionTypeInfo.label : ''}
             </Text>
-            <Text
+            {!disabled&&<Text
               style={{
                 fontSize: 20,
                 fontFamily: 'iconfont',
@@ -94,7 +94,7 @@ const CostDetailsComponent = ({
                 color: '#999999',
               }}>
               {'\ue6ea'}
-            </Text>
+            </Text>}
           </View>
         </TouchableOpacity>
         {/* <TouchableOpacity style={styles.select} onPress={()=>{

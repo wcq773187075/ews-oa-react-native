@@ -262,7 +262,7 @@ export default function AddressBook({navigation,route}) {
   return (
     <SafeAreaView edges={['bottom']} style={{flex:1}}>
 
-        <SearchInput  onFocus={()=>{navigation.navigate('SelectPersonnelCommonSearch',{
+        <SearchInput  onFocus={()=>{navigation.navigate('SelectPersonnelCommonSearch',{...route.params,
             to:pageFrom,//返回到那里
             from:'SelectPersonnelCommon',//从哪里来
             fieldName:selectType

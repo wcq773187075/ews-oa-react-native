@@ -146,6 +146,7 @@ export default function PersonalCostNoticeList({navigation, route}) {
       formData:item.costVars.formData,
       editId:item.costVars.id,
       type:'PersonalCostNoticeListEdit',
+      fromType: 'PersonalCostNoticeList',
       PersonalCostNoticeListItemData:item
     })
   }

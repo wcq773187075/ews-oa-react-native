@@ -37,24 +37,24 @@ export default function ConsumptionDetails({navigation, route}) {
     if (route.params.type == 'PersonalCostNoticeList') {
       setNavTo('PersonalCostNoticeList')
       // setRelateMobileFormPath(route.params.data.relateMobileFormPath);
-      setRelateMobileFormPath('TravelAllowance');
-      setConsumptionTypeInfo({
-        "id": "95b2c646-2fc0-41aa-b025-672cbb5a1e86",
-        "title": null,
-        "parentId": "d3311a1d-0803-43d5-8e04-9529c6930b4d",
-        "sort": 0,
-        "leaf": true,
-        "children": null,
-        "costName": "差旅",
-        "costCode": "CODE_CL",
-        "remark": null,
-        "icon": "cwicon-shoucang",
-        "iconColor": "#f9a825",
-        "relateFormPath": null,
-        "relateMobileFormPath": "TravelAllowance",
-        "enabled": true,
-        "parentCostTypeNames": ["补助"]
-      });
+      // setRelateMobileFormPath('TravelAllowance');
+      // setConsumptionTypeInfo({
+      //   "id": "95b2c646-2fc0-41aa-b025-672cbb5a1e86",
+      //   "title": null,
+      //   "parentId": "d3311a1d-0803-43d5-8e04-9529c6930b4d",
+      //   "sort": 0,
+      //   "leaf": true,
+      //   "children": null,
+      //   "costName": "差旅",
+      //   "costCode": "CODE_CL",
+      //   "remark": null,
+      //   "icon": "cwicon-shoucang",
+      //   "iconColor": "#f9a825",
+      //   "relateFormPath": null,
+      //   "relateMobileFormPath": "TravelAllowance",
+      //   "enabled": true,
+      //   "parentCostTypeNames": ["补助"]
+      // });
     }
 
      // 从随手记页面跳转过来的编辑
@@ -264,9 +264,9 @@ export default function ConsumptionDetails({navigation, route}) {
         <View>
           {/* 费用类型共用的 */}
           <FormSelectItem
-            itemData={{}}
+            itemData={{pageState:pageState,editId:editId}}
             data={consumptionTypeInfo}
-            disabled={pageState=='detail'?true:false}
+            disabled={pageState=='detail'||pageState=='edit'?true:false}
             hasMultiple={false}
             items={[]}
             fromType={route.params.fromType}
