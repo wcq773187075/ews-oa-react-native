@@ -14,6 +14,7 @@ import {
 } from 'react-native-fs';
 
 import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
+import DeviceInfo from 'react-native-device-info';
 
 //   一、上传上传:(选择完成照片、图片、文件后上传)
 // 1、返回{status:'',result:'',}
@@ -48,6 +49,12 @@ export const upLoadFile = async formData => {
     if (Platform.OS === 'android') {
       // Android 优先使用外部存储
       path = `${ExternalStorageDirectoryPath}/Download/${fileName}`;
+
+      if(DeviceInfo.getBrand()=='HUAWEI'){
+        path=`${ExternalDirectoryPath}/Download/${fileName}`;
+
+      }
+
     } else {
       // iOS 使用文档目录
       path = `${DocumentDirectoryPath}/${fileName}`;
