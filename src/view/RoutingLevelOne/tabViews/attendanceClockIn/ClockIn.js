@@ -1261,11 +1261,11 @@ export default function ClockIn({ navigation }) {
                       marginRight:index%2!=0&&(!item.isEarly&&!item.isLate&&!item.outRange)?20:0}]}>
                         <ClockStatusItem type={item.clockInStatus}></ClockStatusItem>
                         <Text
-                          style={[
-                            { color: '#929292', width:74, paddingLeft: 2,paddingRight:2 },
-                          ]}>
-                          {item.clockInType == 'On' ? '上班' : '下班'}
-                          {item.onWorkTime || item.offWorkTime}
+                          style={
+                            { color: '#929292',justifyContent:'center',alignItems:'center', paddingLeft: 2,paddingRight:2 }
+                          }>
+                          {item.clockInType == 'On' ? '上班'+item.onWorkTime  : '下班'+item.offWorkTime}
+                    
                         </Text>
                       {showText&&<View style={{backgroundColor:statusColor,borderColor: statusColor, borderRadius: 2,marginLeft: 0,padding:1,paddingHorizontal:3,alignItems:"center",justifyContent:'center' }}>
                           <Text style={{ color: textColor, fontSize: 12}}>{text}</Text>
