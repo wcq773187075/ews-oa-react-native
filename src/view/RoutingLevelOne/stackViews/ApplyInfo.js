@@ -136,16 +136,22 @@ export default function ApplyInfo({ navigation, route }) {
       case 'revoke':
         //撤销显示规则：showBtns必须有撤销且状态必须是待审批（审批中）或待提交且发起人必须是当前登录用户
         const revokeStatus = ['0', '1'];
-        visible =
+        
+        // visible =
+        //   showBtns.includes(type) &&
+        //   revokeStatus.includes(detail.instanceStatus) &&
+        //   userId === detail.initiatorId;
+
+          visible =
           showBtns.includes(type) &&
-          revokeStatus.includes(detail.instanceStatus) &&
+          '3'!=detail.instanceStatus &&
           userId === detail.initiatorId;
         // 移动端独有的逻辑(如果不是从我发起的页面来的),判断当前流程状态是不是已退回，如果是，就展示出来
         if (!showBtns.includes('myInitiated')) {
           if (detail.instanceStatus == '0') {
             visible =
               showBtns.includes(type) &&
-              revokeStatus.includes(detail.instanceStatus) &&
+              '3'!=detail.instanceStatus &&
               userId === detail.initiatorId;
           } else {
             visible = false;

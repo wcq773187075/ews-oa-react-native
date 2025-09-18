@@ -226,7 +226,7 @@ function FlowProcess({ clockInfoList, selected }) {
     // 出差、请假、外出、补卡
     // businessTripId、isLeaved、isOutside、isReplaced
     let descTaglist = []
-    if (clockInfo.businessTripId) {
+    if (clockInfo.isOnBusiness) {
       descTaglist.push("出差")
     }
     if (clockInfo.isLeaved) {
