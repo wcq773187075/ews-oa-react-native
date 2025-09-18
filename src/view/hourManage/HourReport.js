@@ -39,11 +39,48 @@ let pageIsCompleted = false; //当点击提交后，设为true。触发离开页
 export default function HourReport({ navigation, route }) {
   // 把数据存起来
 
-  const handleCache = async () => {
-    let cacheHourReport = {
+  const handleCache = async (isComplate) => {
+    let cacheHour = {
       formData: formDatas,
       formList: formLists,
     };
+    let cacheHourReport = await Storage.get('cacheHourReport');
+
+    console.log(1, cacheHour)
+    if (!isComplate) {
+      if (!cacheHourReport) {
+        cacheHourReport = []
+        cacheHourReport.push(cacheHour)
+        console.log(2)
+      } else {
+        console.log(22222)
+        if (!Array.isArray(cacheHourReport)) {
+          let old ={...cacheHourReport}
+          cacheHourReport = [];
+          cacheHourReport.push(old);
+        }
+        console.log(cacheHourReport)
+        cacheHourReport = cacheHourReport.filter(e=>e!=null).map(e => {
+          if (e.formData.workDate == formDatas.workDate) {
+            e = cacheHour;
+          }
+          return e;
+        })
+         console.log(cacheHourReport)
+        let filters = cacheHourReport.filter(e=>e.formData.workDate == formDatas.workDate);
+        if(filters.length==0){
+          cacheHourReport.push(cacheHour)
+        }
+
+        console.log(3)
+      }
+    } else {
+      if (cacheHourReport) {
+        cacheHourReport = cacheHourReport.filter(e => e.formData.workDate != formDatas.workDate)
+      }
+      console.log(4)
+    }
+    console.log("========set cache=========", cacheHourReport, "======== set cache=========")
     await Storage.set('cacheHourReport', cacheHourReport);
   };
 
@@ -110,7 +147,9 @@ export default function HourReport({ navigation, route }) {
     }
     // 补写工时
     if (route.params && route.params.type == 'rewriteWorkingHours') {
+
       setTheFormData({ ...formData, workDate: route.params.date });
+      getCache(route.params.date);
     }
   }, [route.params]);
 
@@ -137,18 +176,23 @@ export default function HourReport({ navigation, route }) {
       setIsDatePickerVisible(false);
     };
     const confirm = () => {
-      setIsDatePickerVisible(false);
-      onDateChange();
+      setTimeout(() => {
+        console.log("xxxxx")
+        setIsDatePickerVisible(false);
+        // onDateChange();
+      }, 1000);
+
     };
 
     // 记录暂时的选择时间
     const handleTempDate = date => {
       console.log(date)
       setSelectedDate(date);
+      onDateChange(date);
     };
 
     // 点击确定操作
-    const onDateChange = () => {
+    const onDateChange = (selectedDate) => {
       // setSelectedDate(newDate);
 
       if (seletType == 'startTime') {
@@ -246,15 +290,19 @@ export default function HourReport({ navigation, route }) {
     };
 
     const handleEndTime = newDate => {
+
       // 如果有结束时间则展示结束时间
       if (form.endTime) {
         const dateTimeString = convertTimeToDateTimeString(form.endTime);
+        console.log("handleEndTime" + dateTimeString)
         setSelectedDate(new Date(dateTimeString));
       } else {
         // 如果没有结束时间，则把结束之间置为当天打卡的结束时间
         if (workTime.endTime) {
           const dateTimeString = convertTimeToDateTimeString(workTime.endTime);
+          console.log("handleEndTime" + dateTimeString)
           setSelectedDate(new Date(dateTimeString));
+
         }
 
         // 如果没有结束时间，有开始时间，则展示开始时间
@@ -666,7 +714,7 @@ export default function HourReport({ navigation, route }) {
     // 如果有缓存，则做缓存;缓存进来，一定没有传参；传参进来，一定没有缓存。
     if (!route.params) {
       // 查看有没有缓存
-      getCache();
+      getCache(formData.workDate);
     }
 
     const auditor = await Storage.get('auditor');
@@ -923,20 +971,32 @@ export default function HourReport({ navigation, route }) {
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', () => {
       console.log("first1")
-      if (pageIsCompleted == false) {
-        handleCache();
-      } else {
-        // 提交成功后离开页面时,清空数据
-        console.log("first2")
-        Storage.set('cacheHourReport', null);
-      }
+      // if (pageIsCompleted == false) {
+      handleCache(pageIsCompleted);
+      // } else {
+      //   // 提交成功后离开页面时,清空数据
+      //   console.log("first2")
+
+      //   await Storage.set('cacheHourReport', null);
+      // }
     });
 
     return unsubscribe;
   }, [navigation]);
 
-  const getCache = async () => {
-    const cacheHourReport = await Storage.get('cacheHourReport');
+  const getCache = async (workDate) => {
+    const cacheHourReportList = await Storage.get('cacheHourReport');
+    console.log("========cache=========", cacheHourReportList, "========cache=========")
+    let cacheHourReport = null;
+    if (cacheHourReportList) {
+
+      let filters = cacheHourReportList.filter(e => e!=null&&e.formData.workDate == workDate)
+      if (filters.length > 0) {
+        cacheHourReport = filters[0];
+      }
+
+    }
+    console.log(cacheHourReport,workDate,"===========")
     // 如果有缓存，就设置缓存
     if (
       cacheHourReport &&
@@ -1021,13 +1081,13 @@ export default function HourReport({ navigation, route }) {
   // 提示弹窗end
 
   return (
-    <View   onPress={()=>{  Keyboard.dismiss()}} activeOpacity={1} style={{ flex: 1 ,activeOpacity:1}}>
+    <View onPress={() => { Keyboard.dismiss() }} activeOpacity={1} style={{ flex: 1, activeOpacity: 1 }}>
       {/* <TouchableOpacity onPress={()=>{
         console.log('pageIsCompleted',pageIsCompleted);
       }}><Text>测试</Text></TouchableOpacity>  */}
       <KeyboardAvoidingView
         behavior="position"
-      
+
         keyboardVerticalOffset={formList.length == 0 ? 20 : 60}
         style={{ flex: 1 }}>
         <ScrollView
@@ -1048,7 +1108,10 @@ export default function HourReport({ navigation, route }) {
               spliteLine={false}
               maximumDate={new Date()} // 设置最大日期为今天
               onChangeText={text => {
+                handleCache()
+
                 setTheFormData({ ...formData, ['workDate']: text });
+                getCache(text)
               }}
             />
             <Text
