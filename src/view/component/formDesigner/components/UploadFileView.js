@@ -129,24 +129,40 @@ const UploadFileView = ({
       checkCameraPermission(permition).then(granted => {
         console.log('检查权限：', granted);
         if (!granted) {
-          // 请求权限
-          RNPermissions.request(permition).then(result => {
-            console.log('权限：', result);
-            // 用户可能在此处更改了权限设置
-            if (result != 'granted') {
-              Alert.alert('提示', '相机未授权,请到系统设置中授权', [
-                {text: '取消', onPress: () => {}},
-                {
-                  text: '前往',
-                  onPress: () => {
-                    Linking.openSettings();
-                  },
-                },
-              
-              ]);
-            } else {
-            }
-          });
+                    if(Platform.OS=='ios'){
+                                // 请求权限
+                                RNPermissions.request(permition).then(result => {
+                                    console.log("权限：", result)
+                                    // 用户可能在此处更改了权限设置
+                                    if (result != 'granted') {
+                                        Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => { } }, { text: '前往', onPress: () => { Linking.openSettings() } }])
+                                    } else {
+                                        setGranded(true);
+                                        // navigation.replace('ScanScreen', { from: pageFrom });
+                                    }
+                                });
+                    }else{
+                                        Alert.alert("提示", "为了文件上传或扫码识别，请允许此应用访问您的相机", [
+                        { text: '取消', onPress: () => console.log('取消') },
+                        {
+                            text: '确认', onPress: () => {
+
+                                // 请求权限
+                                RNPermissions.request(permition).then(result => {
+                                    console.log("权限：", result)
+                                    // 用户可能在此处更改了权限设置
+                                    if (result != 'granted') {
+                                        Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => { } }, { text: '前往', onPress: () => { Linking.openSettings() } }])
+                                    } else {
+                                        setGranded(true);
+                                        // navigation.replace('ScanScreen', { from: pageFrom });
+                                    }
+                                });
+                            },
+                        }
+
+                    ])
+                    }
         } else {
           // 已经有权限，可以直接调用相机API
         }

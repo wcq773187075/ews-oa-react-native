@@ -7,7 +7,7 @@ import { Alert, Animated, AppState, BackHandler, Dimensions, DrawerLayoutAndroid
 import { Camera, useCameraDevice, useCodeScanner, } from "react-native-vision-camera"
 import { LinearGradient, Rect, Stop, Svg } from "react-native-svg";
 import { SafeAreaView } from "react-native-safe-area-context";
-import RNPermissions,{ PERMISSIONS, RESULTS } from 'react-native-permissions';
+import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
 const ScanScreen = ({ route, navigation }) => {
   const device = useCameraDevice('back');
 
@@ -25,18 +25,18 @@ const ScanScreen = ({ route, navigation }) => {
   const showCodeAlert = (value, onDismissed) => {
     console.log("eee", pageFrom)
 
-    let val=value;
-    if(value.value){
-      val=value.value
+    let val = value;
+    if (value.value) {
+      val = value.value
     }
-    console.log('扫描结果：---',val)
+    console.log('扫描结果：---', val)
     navigation.replace(route.params.from, {
       to: pageFrom,
       from: 'QrCode',//从哪里来
       data: {
         value: val,
       },
-      id:val
+      id: val
 
     });
     onDismissed();
@@ -59,7 +59,7 @@ const ScanScreen = ({ route, navigation }) => {
     onCodeScanned: onCodeScanned
 
   });
-   async function checkCameraPermission(permission) {
+  async function checkCameraPermission(permission) {
     try {
 
       const cameraPermission = await RNPermissions.check(permission);
@@ -88,13 +88,13 @@ const ScanScreen = ({ route, navigation }) => {
       return false;
     }
   }
-  const[granded,setGranded] = useState(false);
+  const [granded, setGranded] = useState(false);
 
-  useEffect(()=>{
-    if(granded){
+  useEffect(() => {
+    if (granded) {
       navigation.replace('ScanScreen', { from: pageFrom });
     }
-  },[granded]);
+  }, [granded]);
 
   useEffect(() => {
     // console.log(device, 'device')
@@ -105,31 +105,52 @@ const ScanScreen = ({ route, navigation }) => {
     // }
     // if(Platform.OS=='ios'){
 
-// 使用函数
-const permition=Platform.OS=='ios'?PERMISSIONS.IOS.CAMERA:PERMISSIONS.ANDROID.CAMERA
-checkCameraPermission(permition).then(granted => {
-  console.log("检查权限：",granted)
-  if (!granted) {
-    // 请求权限
-    RNPermissions.request(permition).then(result => {
-      console.log("权限：",result)
-      // 用户可能在此处更改了权限设置
-      if(result!='granted'){
-        Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => {} },{ text: '前往', onPress: () => {  Linking.openSettings()} }])
-      }else{
-    setGranded(true);
-        // navigation.replace('ScanScreen', { from: pageFrom });
+    // 使用函数
+    const permition = Platform.OS == 'ios' ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA
+    checkCameraPermission(permition).then(granted => {
+      console.log("检查权限：", granted)
+      if (!granted) {
+        if (Platform.OS == 'ios') {
+          // 请求权限
+          RNPermissions.request(permition).then(result => {
+            console.log("权限：", result)
+            // 用户可能在此处更改了权限设置
+            if (result != 'granted') {
+              Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => { } }, { text: '前往', onPress: () => { Linking.openSettings() } }])
+            } else {
+              setGranded(true);
+              // navigation.replace('ScanScreen', { from: pageFrom });
+            }
+          });
+        } else {
+          Alert.alert("提示", "为了文件上传或扫码识别，请允许此应用访问您的相机", [
+            { text: '取消', onPress: () => console.log('取消') },
+            {
+              text: '确认', onPress: () => {
+
+                // 请求权限
+                RNPermissions.request(permition).then(result => {
+                  console.log("权限：", result)
+                  // 用户可能在此处更改了权限设置
+                  if (result != 'granted') {
+                    Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => { } }, { text: '前往', onPress: () => { Linking.openSettings() } }])
+                  } else {
+                    setGranded(true);
+                    // navigation.replace('ScanScreen', { from: pageFrom });
+                  }
+                });
+              },
+            }
+
+          ])
+        }
+      } else {
+        //
+
+        // 已经有权限，可以直接调用相机API
+
       }
-      // 处理result与上述checkCameraPermission中的switch语句相同
-      // navigation.replace('ScanScreen', { from: pageFrom });
     });
-  } else {
-   //
-
-    // 已经有权限，可以直接调用相机API
-
-  }
-});
     // }
     // const fors = AppState.addEventListener('focus', () => {
 
@@ -257,7 +278,7 @@ checkCameraPermission(permition).then(granted => {
     style={{ width: '100%', height: '99%', position: 'absolute' }}
     torch={torch ? 'on' : 'off'}
     onError={(error) => {
-      console.log("调用相机：",error)
+      console.log("调用相机：", error)
     }}
     device={device}
     codeScanner={codeScanner}

@@ -180,7 +180,7 @@ export default function HourReport({ navigation, route }) {
         console.log("xxxxx")
         setIsDatePickerVisible(false);
         // onDateChange();
-      }, 1000);
+      }, 500);
 
     };
 
@@ -276,6 +276,7 @@ export default function HourReport({ navigation, route }) {
     };
 
     const handleStartTime = newDate => {
+      console.log("form:"+form)
       if (!form.startTime) {
         const now = new Date(); // 设置时间为上午08:00
         now.setHours(8, 0, 0, 0);

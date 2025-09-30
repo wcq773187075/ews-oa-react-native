@@ -110,7 +110,7 @@ const ClockLocation = ({
       color: '#FF6D6D',
       location: false
     },
-    noRule:{
+    noRule: {
       prompt: '未配置考勤组',
       color: '#000000',
       location: false
@@ -189,7 +189,7 @@ const ClockLocation = ({
           ]}>
           <Text style={styles.locationIcon}>{'\ue6eb'}</Text>
         </View>
-        <Text style={[styles.locationText, { color: currentStatus.color}]} numberOfLines={1}  ellipsizeMode='head' >
+        <Text style={[styles.locationText, { color: currentStatus.color }]} numberOfLines={1} ellipsizeMode='head' >
           {/* 加班打卡不展示位置信息 */}
           {type == 'overtime' ? null : currentLoaction}
         </Text>
@@ -477,8 +477,8 @@ const ClockButton = ({
 
           {clockTimeList && clockTimeList.length > 0 ? (
             <View
-              style={{ display: 'flex', flexDirection: 'row', marginTop: 20}}>
-              <Text style={{color:'#101010'}}>打卡时间 {realTime ? format(realTime, "HH:mm") : ''}</Text>
+              style={{ display: 'flex', flexDirection: 'row', marginTop: 20 }}>
+              <Text style={{ color: '#101010' }}>打卡时间 {realTime ? format(realTime, "HH:mm") : ''}</Text>
               <TouchableOpacity
                 onPress={() => {
                   if (currentType == 'inoutofrange') {
@@ -504,7 +504,7 @@ const ClockButton = ({
 // 点击打卡时的时间，存起来
 let pressClockTime = '';
 const windowWidth = Dimensions.get('window').width;
-let subscriptionId=null;
+let subscriptionId = null;
 export default function ClockIn({ navigation }) {
 
   const toast = useToast();
@@ -546,11 +546,11 @@ export default function ClockIn({ navigation }) {
     longitude: '',
     latitude: '',
     address: '',
-    mocked:null,
+    mocked: null,
   });
-  const [changeTime,setChangeTime]=useState(null);
+  const [changeTime, setChangeTime] = useState(null);
   useEffect(() => {
-    if(changeTime){
+    if (changeTime) {
       getLocationName();
       computedCanClock();
     }
@@ -590,8 +590,8 @@ export default function ClockIn({ navigation }) {
       address: lonLat.address,
       deviceName: DeviceInfo.getBrand() + "-" + DeviceInfo.getDeviceNameSync(),
       auto: false,
-      mocked:lonLat.mocked,
-      appVersion:DeviceInfo.getBuildNumber()
+      mocked: lonLat.mocked,
+      appVersion: DeviceInfo.getBuildNumber()
     };
     const res = await ToClock(params);
     toast.hide()
@@ -624,16 +624,16 @@ export default function ClockIn({ navigation }) {
         : false;
     if (isOverFiveMinutes) {
       // 获取最新的当前位置
-       await getPosition();
+      await getPosition();
       // 如果拿不到位置则不能打卡
 
       // 获取最新的打卡范围，是否在打卡范围内
       let isInRange = await computedCanClock();
       setIsInRange(isInRange)
       doCheck();
-     
+
     } else {
-    
+
       // 用进入页面时存储的位置
       doCheck();
     }
@@ -703,7 +703,19 @@ export default function ClockIn({ navigation }) {
     //考勤组
     const res = await getTodayAttendanceInfo();
     if (res.data.success) {
-      // console.log('考勤页面信息', res.data.data);
+      console.log('考勤页面信息', res.data.data);
+      if (res.data.data.todayClockInfo && res.data.data.todayClockInfo.length>0) {
+        console.log("234234234")
+        Geolocation.setRNConfiguration(
+          {
+            skipPermissionRequests: true,
+            locationProvider: 'auto'
+          }
+        )
+        getPosition();
+        watchPosition();
+      
+      }
 
       if (Math.abs(new Date().getTime() - res.data.data.serverTime) > 1000 * 60 * 5) {
         Alert.alert('提示', "请校准时间", [{
@@ -727,6 +739,7 @@ export default function ClockIn({ navigation }) {
       // 计算是否在打卡范围内
 
       const clockInfo = { ...res.data.data }
+
 
       if (type) {
         clockInfo['currentType'] = type;
@@ -824,7 +837,7 @@ export default function ClockIn({ navigation }) {
 
   // 根据经纬度获取当前位置名称
   const getLocationName = async (longitude, latitude) => {
-    console.log("xxxx",lonLat.longitude+","+lonLat.latitude)
+    console.log("xxxx", lonLat.longitude + "," + lonLat.latitude)
     if (lonLat.longitude && lonLat.latitude) {
       // const response = await axios.get(
       //   `https://restapi.amap.com/v3/geocode/regeo?location=${lonLat.longitude},${lonLat.latitude}&key=5313c99fd0b9720ff3b8233cadcaa017&radius=1000&extensions=all`,
@@ -836,37 +849,38 @@ export default function ClockIn({ navigation }) {
       //   setCurrentLoaction(response.data.regeocode.formatted_address);
       //   setLonLat({ ...lonLat, address: response.data.regeocode.formatted_address });
       // }
-            const response = await axios.get(
-              `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${lonLat.longitude},'lat':${lonLat.latitude},'ver':1}&type=geocode&tk=e8d481b294471db88e37ed6f1b4812db`
+      const response = await axios.get(
+        `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${lonLat.longitude},'lat':${lonLat.latitude},'ver':1}&type=geocode&tk=e8d481b294471db88e37ed6f1b4812db`
       );
 
       // http://api.tianditu.gov.cn/geocoder?postStr={'lon':116.37304,'lat':39.92594,'ver':1}&type=geocode&tk=
 
-      console.log("xxx",response.data)
+      console.log("xxx", response.data)
       if (response.data.status == '0') {
         setCurrentLoaction(response.data.result.formatted_address);
         setLonLat({ ...lonLat, address: response.data.result.formatted_address });
       }
-      
+
     }
   };
   /**
    * 获取当前位置经纬度
    */
-  const geoConfig={
-    timeout:15000,
+  const geoConfig = {
+    timeout: 15000,
     maximumAge: 0,
     distanceFilter: 1,
-    interval:2000,
+    interval: 2000,
+    enableHighAccuracy: true,
     // useSignificantChanges:true,
 
   }
-  const watchGeoConfig={
+  const watchGeoConfig = {
     // timeout:15000,
     maximumAge: 0,
     distanceFilter: 1,
-    enableHighAccuracy:true,
-    interval:2000,
+    enableHighAccuracy: true,
+    interval: 2000,
     // useSignificantChanges:true,
 
   }
@@ -876,7 +890,7 @@ export default function ClockIn({ navigation }) {
     let location = {
       longitude: '',
       latitude: '',
-      mocked:null,
+      mocked: null,
     };
 
     try {
@@ -888,12 +902,12 @@ export default function ClockIn({ navigation }) {
           setLonLat({
             longitude: info.coords.longitude,
             latitude: info.coords.latitude,
-            mocked:info.mocked
+            mocked: info.mocked
           });
 
           setChangeTime(new Date().getTime());
-        }, 
-        (error) =>{
+        },
+        (error) => {
           // Alert.alert('t', JSON.stringify(error));
           if (error.code == 3) {
             getPosition();
@@ -905,26 +919,26 @@ export default function ClockIn({ navigation }) {
         watchGeoConfig
       );
       console.log(watchID)
-     subscriptionId=watchID;
+      subscriptionId = watchID;
     } catch (error) {
       Alert.alert('持续定位异常', JSON.stringify(error));
     }
   };
 
   const clearWatch = () => {
-    if(subscriptionId !=null){
-      console.log("关闭定位",subscriptionId)
+    if (subscriptionId != null) {
+      console.log("关闭定位", subscriptionId)
       Geolocation.clearWatch(subscriptionId);
-      subscriptionId=null;
+      subscriptionId = null;
     }
   };
 
-  const getPosition = async (relocation=false) => {
+  const getPosition = async (relocation = false) => {
     // // 获取经纬度
     let location = {
       longitude: '',
       latitude: '',
-      mocked:null,
+      mocked: null,
     };
     // 获取权限
     let hasPermission = true;
@@ -936,15 +950,15 @@ export default function ClockIn({ navigation }) {
           setLonLat({
             longitude: info.coords.longitude,
             latitude: info.coords.latitude,
-            mocked:info.mocked
+            mocked: info.mocked
           });
           setChangeTime(new Date().getTime());
 
-          console.log('locationInfo',info)
+          console.log('locationInfo', info)
           location.longitude = info.coords.longitude;
           location.latitude = info.coords.latitude;
-          location.mocked=info.mocked;
-          if(relocation){
+          location.mocked = info.mocked;
+          if (relocation) {
             toast.hide();
             Toast.info('重新定位成功');
           }
@@ -957,7 +971,7 @@ export default function ClockIn({ navigation }) {
           //   let locations = distanceLocation.data.locations.split(',');
 
           //   if (locations.length == 2) {
-            
+
           //   }
           // }
         };
@@ -965,10 +979,15 @@ export default function ClockIn({ navigation }) {
         const geo_error = error => {
           console.log('获取经纬度失败--clockin', error);
           if (error.code == 1) {
-            // Alert.alert("提示" ,"定位失败，请重新定位或授权")
+            //Alert.alert("提示" ,"定位失败，请重新定位或授权")
             // Geolocation.requestAuthorization();
+            if (error.message == 'User denied access to location services.') {
+              Alert.alert("提示", "请到设置中进行定位授权");
+
+            }
           }
           if (error.code == 3) {
+            geoConfig.enableHighAccuracy=false;
             getPosition();
           }
           if (error.code == 2) {
@@ -977,7 +996,7 @@ export default function ClockIn({ navigation }) {
 
           resolve();
         };
-        Geolocation.getCurrentPosition(geo_success, geo_error,geoConfig);
+        Geolocation.getCurrentPosition(geo_success, geo_error, geoConfig);
       });
     }
     return location;
@@ -1058,7 +1077,6 @@ export default function ClockIn({ navigation }) {
     // // 获取详情
     getAttendanceInfo();
     //  // 获取完成打卡规则后，才能获取当前位置信息，计算是否在打卡范围内
-    getPosition();
   };
 
   /**
@@ -1085,10 +1103,10 @@ export default function ClockIn({ navigation }) {
   const repeatGetLoacation = async () => {
     toast.loading('定位中');
     const data = await getPosition(true);
-    
+
     // Toast.info("模拟定位："+data.mocked);
     // if (data.longitude && data.latitude) {
-      
+
     // } else {
     //   Toast.error('获取定位失败');
     // }
@@ -1108,20 +1126,13 @@ export default function ClockIn({ navigation }) {
   useEffect(() => {
     AppState.addEventListener('change', handleAppStateChange);
     initPage();
-    Geolocation.setRNConfiguration(
-      {
-        skipPermissionRequests: true,
-        locationProvider: 'auto'
-      }
-    )
-    watchPosition();
     return () => {
       clearWatch();
       setLonLat({
         longitude: '',
         latitude: '',
         address: '',
-        mocked:null,
+        mocked: null,
       })
       setChangeTime(null);
       if (AppState.removeEventListener) {
@@ -1163,7 +1174,7 @@ export default function ClockIn({ navigation }) {
               </Text>
             </TouchableOpacity>
           </View>
-          <Text style={{ marginTop: 20,color:'#101010'}}>
+          <Text style={{ marginTop: 20, color: '#101010' }}>
             打卡时间 {preClockStatus.clockTime.substring(0, 5)}
           </Text>
           {/* 展示图片 */}
@@ -1196,7 +1207,7 @@ export default function ClockIn({ navigation }) {
                 </TouchableOpacity>
               </View>
               <View>
-                <TouchableOpacity onPress={()=>{navigation.navigate('ClockInRule',{id:clockInfo.clockInRuleId})}}>
+                <TouchableOpacity onPress={() => { navigation.navigate('ClockInRule', { id: clockInfo.clockInRuleId }) }}>
                   <Text style={styles.topPositionText}>
                     {clockInfo.clockInRuleName}
                   </Text>
@@ -1232,45 +1243,47 @@ export default function ClockIn({ navigation }) {
             {/* 详情 */}
             {clockInfo.currentType == 'none' ? null : (
               <View style={styles.bottomDetails}>
-                {clockInfo.todayClockInfo&&clockInfo.todayClockInfo.length
+                {clockInfo.todayClockInfo && clockInfo.todayClockInfo.length
                   ? clockInfo.todayClockInfo.map((item, index) => {
                     //缺卡状态
                     if (item.isMissing) {
                       item.clockInStatus = 'Missing'
                     }
-                    let text="";
-                    let textColor="#FF7E01";
-                    let statusColor="#FFF5EB";
+                    let text = "";
+                    let textColor = "#FF7E01";
+                    let statusColor = "#FFF5EB";
 
-                    let showText=false;
-                    if(item.isLate){text="迟到";statusColor="#FFF5EB";textColor="#FF7E01";showText=true;}
-                    if(item.isEarly){text="早退";statusColor="#FFF5EB";textColor="#FF7E01";showText=true;}
-                    if(!item.isLate && !item.isEarly && item.isOutOfRange){text="范围外";statusColor="#FFF5EB";textColor="#FF7E01";showText=true;}
+                    let showText = false;
+                    if (item.isLate) { text = "迟到"; statusColor = "#FFF5EB"; textColor = "#FF7E01"; showText = true; }
+                    if (item.isEarly) { text = "早退"; statusColor = "#FFF5EB"; textColor = "#FF7E01"; showText = true; }
+                    if (!item.isLate && !item.isEarly && item.isOutOfRange) { text = "范围外"; statusColor = "#FFF5EB"; textColor = "#FF7E01"; showText = true; }
 
-                    if(item.isOutside){text="外出";statusColor="#EBF5FF";textColor="#007AF6";showText=true;item.clockInStatus='Normal'}
-                    if(item.isOnBusiness){text="出差";statusColor="#EBF5FF";textColor="#007AF6";showText=true;item.clockInStatus='Normal'}
-                    if(item.isLeaved&&!item.isCancelLeaved){text="请假";statusColor="#EBF5FF";textColor="#007AF6";showText=true;item.clockInStatus='Normal'}
-                    
+                    if (item.isOutside) { text = "外出"; statusColor = "#EBF5FF"; textColor = "#007AF6"; showText = true; item.clockInStatus = 'Normal' }
+                    if (item.isOnBusiness) { text = "出差"; statusColor = "#EBF5FF"; textColor = "#007AF6"; showText = true; item.clockInStatus = 'Normal' }
+                    if (item.isLeaved && !item.isCancelLeaved) { text = "请假"; statusColor = "#EBF5FF"; textColor = "#007AF6"; showText = true; item.clockInStatus = 'Normal' }
+
 
 
                     return (
                       <View key={index} style={[styles.bottomDetailItem,
-                        
-                      {maxWidth:Dimensions.get('screen').width/2,
-                        marginLeft:index % 2 == 0&&(!item.isEarly&&!item.isLate&&!item.outRange)?20:0,
-                      marginRight:index%2!=0&&(!item.isEarly&&!item.isLate&&!item.outRange)?20:0}]}>
+
+                      {
+                        maxWidth: Dimensions.get('screen').width / 2,
+                        marginLeft: index % 2 == 0 && (!item.isEarly && !item.isLate && !item.outRange) ? 20 : 0,
+                        marginRight: index % 2 != 0 && (!item.isEarly && !item.isLate && !item.outRange) ? 20 : 0
+                      }]}>
                         <ClockStatusItem type={item.clockInStatus}></ClockStatusItem>
                         <Text
                           style={
-                            { color: '#929292',justifyContent:'center',alignItems:'center', paddingLeft: 2,paddingRight:2 }
+                            { color: '#929292', justifyContent: 'center', alignItems: 'center', paddingLeft: 2, paddingRight: 2 }
                           }>
-                          {item.clockInType == 'On' ? '上班'+item.onWorkTime  : '下班'+item.offWorkTime}
-                    
+                          {item.clockInType == 'On' ? '上班' + item.onWorkTime : '下班' + item.offWorkTime}
+
                         </Text>
-                      {showText&&<View style={{backgroundColor:statusColor,borderColor: statusColor, borderRadius: 2,marginLeft: 0,padding:1,paddingHorizontal:3,alignItems:"center",justifyContent:'center' }}>
-                          <Text style={{ color: textColor, fontSize: 12}}>{text}</Text>
-                          </View>}
-                        
+                        {showText && <View style={{ backgroundColor: statusColor, borderColor: statusColor, borderRadius: 2, marginLeft: 0, padding: 1, paddingHorizontal: 3, alignItems: "center", justifyContent: 'center' }}>
+                          <Text style={{ color: textColor, fontSize: 12 }}>{text}</Text>
+                        </View>}
+
                         {/* 中间横线 */}
                         {index % 2 == 0 && <View style={{ borderTopWidth: 1, width: 12, marginHorizontal: 5, borderTopColor: '#bbb' }}></View>}
                       </View>

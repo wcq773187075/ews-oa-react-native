@@ -24,12 +24,12 @@ const AttendNoticeList = ({ route, navigation }) => {
         if (userInfo) {
             setUserInfo(userInfo)
             let prevItems = param.query.map(item => {
-                if(item.fieldName=='sendUserId'){
-                    return { ...item,value:userInfo.id }
+                if (item.fieldName == 'sendUserId') {
+                    return { ...item, value: userInfo.id }
                 }
                 return { ...item }
-              })
-            setParam({...param,query:prevItems});
+            })
+            setParam({ ...param, query: prevItems });
             setIsInit(true);
         } else {
             Storage.clear().then(() => {
@@ -40,8 +40,8 @@ const AttendNoticeList = ({ route, navigation }) => {
     const Item = ({ item, index }) => {
 
         const [it, setIt] = useState({ ...item });
-        console.log("SSS",item.data)
-        console.log("1111",item)
+        console.log("SSS", item.data)
+        console.log("1111", item)
         return (
             <View style={styles.item}>
                 <Text style={{ textAlign: 'center', fontSize: 14, marginBottom: 10, color: '#999', }}>{format(item.created, 'MM-dd HH:mm')}</Text>
@@ -49,8 +49,8 @@ const AttendNoticeList = ({ route, navigation }) => {
                     <View style={{ paddingVertical: 3 }}><Text style={styles.titleName}>打卡结果</Text></View>
                     <SpliteLine></SpliteLine>
                     <View style={{ paddingHorizontal: 5, paddingVertical: 10, flexDirection: 'row' }}>
-                        <View style={{justifyContent:"center"}}>
-                            <View style={{ padding: 6, backgroundColor: item.data.data.status == 'Normal'?"#08A71A":'#FF9900', borderRadius: 60 }}><Text style={{ color: 'white', fontFamily: "iconfont", fontSize: 25 }}>{item.data.data.status == 'Normal'?'\ue6eb':'\ue60f'}</Text></View></View>
+                        <View style={{ justifyContent: "center" }}>
+                            <View style={{ padding: 6, backgroundColor: item.data.data.status == 'Normal' ? "#08A71A" : '#FF9900', borderRadius: 60 }}><Text style={{ color: 'white', fontFamily: "iconfont", fontSize: 25 }}>{item.data.data.status == 'Normal' ? '\ue6eb' : '\ue60f'}</Text></View></View>
                         <View>
                             <Text style={{ color: "#101010", fontSize: 18, fontWeight: 'bold', paddingLeft: 10 }}>{format(item.data.data.date, 'HH:mm')} {item.data.data.content}</Text>
                             <Text style={{ paddingLeft: 12, marginTop: 10, fontSize: 14, color: '#9B9B9B' }}>查看详情</Text>
@@ -65,7 +65,6 @@ const AttendNoticeList = ({ route, navigation }) => {
                         </View>} */}
 
                     </View>
-
                 </View>
                 }
                 {item.data.type == 'changeRule' && <View style={styles.auditView}>
@@ -81,6 +80,42 @@ const AttendNoticeList = ({ route, navigation }) => {
                     </View>
                 </View>
                 }
+
+                {item.data.type == 'month' && <View style={styles.auditView}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        {it.readStatus == 0 && <View style={{ backgroundColor: '#FF9900', borderRadius: 10, padding: 5, marginRight: 5 }}></View>}
+                        <Text style={{ fontSize: 18, color: '#101010', fontWeight: 'bold' }}>{it.title}</Text>
+                    </View>
+                    <View style={{ justifyContent: 'center', alignItems: 'center', flexDirection: "row", marginTop: 15 }}>
+
+                        <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30, marginRight: 20 }}>
+                            <Text style={{ color: '#101010', fontSize: 25, padding: 10, fontWeight: 'bold' }}>{item.data.data.normal}</Text>
+                            <Text style={{ color: '#9B9B9B', fontSize: 16 }}>正常天数</Text>
+                        </View>
+                        <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30, marginLeft: 20 }}>
+                            <Text style={{ color: '#C70909', fontSize: 25, padding: 10, fontWeight: 'bold' }}>{item.data.data.unNormal}</Text>
+                            <Text style={{ color: '#9B9B9B', fontSize: 16 }}>异常天数</Text>
+                        </View>
+
+                    </View>
+
+                    <View style={styles.showDetail}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                            <View style={{ flexDirection: 'row' }}>
+                                {item.data.data.lackNum > 0 && <Text style={{ fontSize: 15, color: '#9B9B9B' }}>缺卡{item.data.data.lackNum}次</Text>}
+                                {item.data.data.late > 0 && <Text style={{ fontSize: 15, color: '#9B9B9B' }}> 迟到{item.data.data.late}次</Text>}
+                                {item.data.data.early > 0 && <Text style={{ fontSize: 15, color: '#9B9B9B' }}> 早退{item.data.data.early}次</Text>}
+                                 {item.data.data.outsite > 0 && <Text style={{ fontSize: 15, color: '#9B9B9B' }}> 范围外{item.data.data.outsite}次</Text>}
+                            </View>
+
+                            <Text style={{ fontFamily: "iconfont", color: "#8A8A8A", fontSize: 20, paddingRight: 10 }} >{'\ue6ea'}</Text></View>
+                    </View>
+
+                </View>
+                }
+
+
+
                 {item.data.type == 'changeRule1' && <View style={styles.auditView}>
                     <Text style={styles.titleName}>审批消息</Text>
                     <View style={{ justifyContent: "center", alignItems: "center", marginTop: 1, marginBottom: 30 }}>
@@ -98,13 +133,13 @@ const AttendNoticeList = ({ route, navigation }) => {
     }
     const toSearch = (queryTitle) => {
         let prevItems = param.query.map(item => {
-            if(item.fieldName=='content'){
+            if (item.fieldName == 'content') {
                 return { ...item, value: queryTitle }
             }
             return { ...item }
         }
         )
-        console.log("cccccccc",prevItems)
+        console.log("cccccccc", prevItems)
         setParam({ ...param, query: prevItems }
         )
     }
@@ -115,12 +150,12 @@ const AttendNoticeList = ({ route, navigation }) => {
             "operator": "EQ",
             "fieldName": "messageType",
             "value": 'kaoqitongji'
-        }, 
+        },
         {
             "operator": "LIKE",
             "fieldName": "content",
             "value": null
-        }, 
+        },
         {
             "operator": "EQ",
             "fieldName": "sendUserId",
@@ -136,18 +171,24 @@ const AttendNoticeList = ({ route, navigation }) => {
     })
     const renderItem = ({ item, index }) => (
         <TouchableOpacity onPress={() => {
-            if(item.data.type == 'clockIn'){
+            if (item.data.type == 'clockIn') {
                 navigation.navigate("AattendanceClockInTabs", {
                     screen: 'Statistics',
                     id: item.id,
                 })
             }
-            if(item.data.type=='changeRule'){
+            if (item.data.type == 'changeRule') {
                 navigation.navigate("ClockInRule", {
                     id: item.data.clockRuleInfo.id,
                 })
             }
-           
+            if (item.data.type == 'month') {
+                navigation.navigate("AattendanceClockInTabs", {
+                    screen: 'Statistics',
+                    id: item.id,
+                })
+            }
+
         }} >
             <Item item={item} index={index} />
         </TouchableOpacity>

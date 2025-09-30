@@ -948,7 +948,7 @@ PODS:
   - React-Mapbuffer (0.73.6):
     - glog
     - React-debug
-  - react-native-date-picker (4.4.2):
+  - react-native-date-picker (5.0.13):
     - React-Core
   - react-native-document-picker (9.3.1):
     - glog
@@ -1550,7 +1550,7 @@ SPEC CHECKSUMS:
   React-jsinspector: 85583ef014ce53d731a98c66a0e24496f7a83066
   React-logger: 3eb80a977f0d9669468ef641a5e1fabbc50a09ec
   React-Mapbuffer: 84ea43c6c6232049135b1550b8c60b2faac19fab
-  react-native-date-picker: 312c387d2ff873c66c5e4cf78ff6827fa91644e2
+  react-native-date-picker: b64721d6278b52708457292c218196b383b553b1
   react-native-document-picker: 23b6a82e09199f4f109376e73d88892a8931eeea
   react-native-geolocation: 167798574694849024cb093222bd158e84ac8d21
   react-native-get-random-values: 21325b2244dfa6b58878f51f9aa42821e7ba3d06

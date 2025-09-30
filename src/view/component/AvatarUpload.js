@@ -1,20 +1,21 @@
-import { StyleSheet, Text, TouchableOpacity, View, Dimensions, Alert } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View, Dimensions, Alert, Linking, Platform } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import ImageCropPicker from 'react-native-image-crop-picker'
-import { upLoadFile } from './upLoadFile'
+import { checkCameraPermission, upLoadFile } from './upLoadFile'
 import { Image } from 'react-native-animatable';
 import Modal from 'react-native-modal';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import Api from '../../request/api/Api';
 import { apiPost } from '../../request/http';
+import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
 
 export const getSurname = (str) => {
     let surname = str.substring(0, 1)
     return surname
 }
 
-const AvatarUpload = ({propUserInfo,onToReUpdateInfo}) => {
-    const [userName,setUserName] = useState('')
+const AvatarUpload = ({ propUserInfo, onToReUpdateInfo }) => {
+    const [userName, setUserName] = useState('')
     const [avatarFile, setAvatarFile] = useState('')
     const [selectValue, setSelectedValue] = useState('');
     const [isPickerVisible, setIsPickerVisible] = useState(false);
@@ -29,34 +30,34 @@ const AvatarUpload = ({propUserInfo,onToReUpdateInfo}) => {
         { label: '选择图库', value: 'imageLibrary' },
         { label: '选择相机', value: 'camera' }
     ])
-    useEffect(()=>{
-        if(propUserInfo){
+    useEffect(() => {
+        if (propUserInfo) {
             setAvatarFile(propUserInfo.user.avatar)
             setUserName(propUserInfo.user.name)
         }
-    },[propUserInfo])
+    }, [propUserInfo])
 
-// 更新头像
-const updateEditAvatar = (avatar) => {
-    let updateData = {...propUserInfo}
-    updateData.avatar = avatar
-    apiPost(Api.my.avatarUpdate, updateData).then(res => {
-      console.log('更新：', res)
-      if (res.data.success) {
-        onToReUpdateInfo()
-        setAvatarFile(avatar)
-        toast.info("头像更新成功")
-      } else {
-        Alert.alert('提示', '更新失败', [
-          {
-            text: '确定',
-            onPress: () => { },
-            style: 'default',
-          },
-        ]);
-      }
-    })
-  }
+    // 更新头像
+    const updateEditAvatar = (avatar) => {
+        let updateData = { ...propUserInfo }
+        updateData.avatar = avatar
+        apiPost(Api.my.avatarUpdate, updateData).then(res => {
+            console.log('更新：', res)
+            if (res.data.success) {
+                onToReUpdateInfo()
+                setAvatarFile(avatar)
+                toast.info("头像更新成功")
+            } else {
+                Alert.alert('提示', '更新失败', [
+                    {
+                        text: '确定',
+                        onPress: () => { },
+                        style: 'default',
+                    },
+                ]);
+            }
+        })
+    }
 
     /**
      *
@@ -93,8 +94,8 @@ const updateEditAvatar = (avatar) => {
             compressImageMaxWidth: 1000,
             compressImageMaxHeight: 1000,
             compressImageQuality: 1,
-            cropperChooseText:'选择',
-            cropperCancelText:'取消',
+            cropperChooseText: '选择',
+            cropperCancelText: '取消',
             compressVideoPreset: 'MediumQuality',
             includeExif: true,
             cropperStatusBarColor: 'white',
@@ -127,7 +128,48 @@ const updateEditAvatar = (avatar) => {
             });
     }
     //调用相机
-    const pickSingleWithCamera = (cropping, mediaType = 'photo') => {
+    const pickSingleWithCamera = async (cropping, mediaType = 'photo') => {
+
+        const permition = Platform.OS == 'ios' ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA
+        const granted = await checkCameraPermission(permition);
+            console.log('检查权限：', granted);
+            if (!granted) {
+                if (Platform.OS == 'ios') {
+                    // 请求权限
+                    RNPermissions.request(permition).then(result => {
+                        console.log("权限：", result)
+                        // 用户可能在此处更改了权限设置
+                        if (result != 'granted') {
+                            Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => { } }, { text: '前往', onPress: () => { Linking.openSettings() } }])
+                        } else {
+                            // setGranded(true);
+                            // navigation.replace('ScanScreen', { from: pageFrom });
+                        }
+                    });
+                } else {
+                    Alert.alert("提示", "为了文件上传或扫码识别，请允许此应用访问您的相机", [
+                        { text: '取消', onPress: () => console.log('取消') },
+                        {
+                            text: '确认', onPress: () => {
+
+                                // 请求权限
+                                RNPermissions.request(permition).then(result => {
+                                    console.log("权限：", result)
+                                    // 用户可能在此处更改了权限设置
+                                    if (result != 'granted') {
+                                        Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => { } }, { text: '前往', onPress: () => { Linking.openSettings() } }])
+                                    } else {
+                                        // setGranded(true);
+                                        // navigation.replace('ScanScreen', { from: pageFrom });
+                                    }
+                                });
+                            },
+                        }
+
+                    ])
+                }
+            }
+
         ImageCropPicker.openCamera({
             cropping: cropping,
             width: 200,
@@ -192,8 +234,8 @@ const updateEditAvatar = (avatar) => {
                 <View style={{ width: 45, height: 45, borderRadius: 6, overflow: 'hidden' }}>
                     {
                         avatarFile ?
-                            <Image style={{ width: 45, height: 45}} source={{ uri: avatarFile }} />
-                            : <View style={styles.surname}><Text style={{ color: 'white',fontSize:20 }}>{getSurname(userName)}</Text></View>
+                            <Image style={{ width: 45, height: 45 }} source={{ uri: avatarFile }} />
+                            : <View style={styles.surname}><Text style={{ color: 'white', fontSize: 20 }}>{getSurname(userName)}</Text></View>
                     }
                 </View>
             </TouchableOpacity>

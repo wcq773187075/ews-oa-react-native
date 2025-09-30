@@ -1,4 +1,4 @@
-import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View, Image, NativeEventEmitter, NativeModules ,Linking,} from 'react-native'
+import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View, Image, NativeEventEmitter, NativeModules, Linking, } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import FormSelectItem from './FormSelectItem';
 import {
@@ -22,17 +22,17 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
     const [formDatas, setFormDatas] = useState([])
     const toast = useToast();
 
-    useEffect(()=>{
-        if(formDatas.length==0&&data.length>0){
+    useEffect(() => {
+        if (formDatas.length == 0 && data.length > 0) {
             setFormDatas(data);
         }
-    },[data]);
+    }, [data]);
 
     // 选择文件
     const pickDocument = async (setIsPickerVisible) => {
 
         const fileData = await getFile();
-      
+
         if (fileData.status == 'success') {
             let forms = fileData.result.files.map(element => {
 
@@ -53,7 +53,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
             // fileUploadHandle(fileData.result.formData, fileData.result.fileInfo);
             setIsPickerVisible(false)
         }
-       
+
     };
 
     // 上传文件
@@ -106,19 +106,41 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
             checkCameraPermission(permition).then(granted => {
                 console.log("检查权限：", granted)
                 if (!granted) {
-                    // 请求权限
-                    RNPermissions.request(permition).then(result => {
-                        console.log("权限：", result)
-                        // 用户可能在此处更改了权限设置
-                        if (result != 'granted') {
-                            Alert.alert('提示', '相机未授权,请到系统设置中授权', [ { text: '取消', onPress: () => { } },{ text: '前往', onPress: () => { Linking.openSettings() } }])
-                        } else {
-                            // setGranded(true);
-                            // navigation.replace('ScanScreen', { from: pageFrom });
+                    if(Platform.OS=='ios'){
+                                // 请求权限
+                                RNPermissions.request(permition).then(result => {
+                                    console.log("权限：", result)
+                                    // 用户可能在此处更改了权限设置
+                                    if (result != 'granted') {
+                                        Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => { } }, { text: '前往', onPress: () => { Linking.openSettings() } }])
+                                    } else {
+                                        setGranded(true);
+                                        // navigation.replace('ScanScreen', { from: pageFrom });
+                                    }
+                                });
+                    }else{
+                                        Alert.alert("提示", "为了文件上传或扫码识别，请允许此应用访问您的相机", [
+                        { text: '取消', onPress: () => console.log('取消') },
+                        {
+                            text: '确认', onPress: () => {
+
+                                // 请求权限
+                                RNPermissions.request(permition).then(result => {
+                                    console.log("权限：", result)
+                                    // 用户可能在此处更改了权限设置
+                                    if (result != 'granted') {
+                                        Alert.alert('提示', '相机未授权,请到系统设置中授权', [{ text: '取消', onPress: () => { } }, { text: '前往', onPress: () => { Linking.openSettings() } }])
+                                    } else {
+                                        setGranded(true);
+                                        // navigation.replace('ScanScreen', { from: pageFrom });
+                                    }
+                                });
+                            },
                         }
-                        // 处理result与上述checkCameraPermission中的switch语句相同
-                        // navigation.replace('ScanScreen', { from: pageFrom });
-                    });
+
+                    ])
+                    }
+    
                 } else {
                     // 
 
@@ -253,7 +275,7 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
 
                             console.log(item.file);
 
-                            viewFile(item.file,toast);
+                            viewFile(item.file, toast);
 
                         }}>
                             <View style={stylesFile.fileItemLeft}>
@@ -288,8 +310,8 @@ const UploadFileView = ({ onSuccess = () => { }, type = 'upload', data = [], det
                 {type == 'detail' && Array.isArray(formDatas) && formDatas.filter(e => { return e != null && e != '' && e != undefined }).map(item => {
                     return (
                         <TouchableOpacity style={stylesFile.fileItem} key={item} onPress={() => {
-        
-                            viewFile(item,toast);
+
+                            viewFile(item, toast);
 
                         }}>
                             <View style={stylesFile.fileItemLeft}>
