@@ -12,7 +12,7 @@ import {
 	View
 } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 // 路由引入start
 import Home from './src/view/RoutingLevelOne/tabViews/Home';
@@ -239,7 +239,7 @@ import ChatForward from './src/view/RoutingLevelOne/stackViews/chat/ChatForward'
 import GroupList from './src/view/RoutingLevelOne/stackViews/chat/GroupList';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
-const Stack = createNativeStackNavigator();
+const Stack = createStackNavigator();
 const TopTab = createMaterialTopTabNavigator();
 
 // 第一层级路由
@@ -288,18 +288,18 @@ function App() {
 	}
 
 	// 初始化
-	useEffect(() => {
-		// AppState.addEventListener('change', handleAppStateChange);
-		// return () => {
-		//   if (AppState.removeEventListener) {
-		//     AppState.removeEventListener('change', handleAppStateChange);
-		//   }
-		// console.log("jpush 1")
-		// JPush.setLoggerEnable(true);
-		// JPush.init({ "appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": true });
-		// console.log("jpush 2")
-		// };
-	}, []);
+	// useEffect(() => {
+	// AppState.addEventListener('change', handleAppStateChange);
+	// return () => {
+	//   if (AppState.removeEventListener) {
+	//     AppState.removeEventListener('change', handleAppStateChange);
+	//   }
+	// console.log("jpush 1")
+	// JPush.setLoggerEnable(true);
+	// JPush.init({ "appKey": "7fe1e903983073f4a4c46c98", "channel": "dev", "production": true });
+	// console.log("jpush 2")
+	// };
+	// }, []);
 	/**
 	 * 返回应用时，刷新页面
 	 */
@@ -339,7 +339,6 @@ function App() {
 	function RoutingLevelOneTabs() {
 		const messageCount = useSelector((state: any) => state.customEventData);
 		return (
-
 			<Tab.Navigator
 				initialRouteName="Home"
 				backBehavior='initialRoute'
@@ -347,6 +346,7 @@ function App() {
 					headerStyle: {
 						// 设置所有屏幕的头部样式
 						backgroundColor: 'white',
+						height:57
 					},
 					headerTitleAlign: 'center',
 					headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
@@ -357,7 +357,9 @@ function App() {
 						fontWeight: 'bold',
 					},
 					tabBarLabelStyle: styles.tabFont,
-
+					tabBarStyle: {
+						// height: 57
+					},
 				}}
 			>
 
@@ -682,7 +684,12 @@ function App() {
 	// 考勤打卡tabs页面
 	function AattendanceClockInTabs() {
 		return (
-			<Tab.Navigator screenOptions={{ tabBarLabelStyle: styles.tabFont }}>
+			<Tab.Navigator screenOptions={{
+				tabBarLabelStyle: styles.tabFont,
+				tabBarStyle: {
+					// height: 57
+				}
+			}}>
 				<Tab.Screen
 					name="ClockIn"
 					component={ClockIn}
@@ -962,10 +969,8 @@ function App() {
 		);
 	}
 
-
 	return (
-
-		<SafeAreaView style={[styles.box]}>
+		<SafeAreaView edges={['bottom', 'top']} style={[styles.box]}>
 			{Platform.OS != 'ios' && (
 				<StatusBar
 					barStyle="dark-content"
@@ -978,14 +983,17 @@ function App() {
 					{/*初始化渲染Login页面（隐藏此页面的顶部导航）*/}
 
 					<Stack.Navigator
-						initialRouteName={status.isLoggedIn ? 'Home' : 'Login'}
+						initialRouteName={status.isLoggedIn ? 'RoutingLevelOneTabs' : 'Login'}
+						
 						screenOptions={{
 							headerStyle: {
 								// 设置所有屏幕的头部样式
 								backgroundColor: 'white',
 							},
+							headerShadowVisible:false,
 							headerTitleAlign: 'center',
 							headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
+
 							headerTitleStyle: {
 								// 设置所有屏幕的头部标题样式
 								fontSize: 18,
@@ -993,7 +1001,8 @@ function App() {
 								fontWeight: 'bold',
 							},
 							gestureEnabled: true, // 是否启用手势返回
-						}}>
+						}}
+					>
 						{/* 一级路由tab页 */}
 						<Stack.Screen
 							name="RoutingLevelOneTabs"
@@ -1300,34 +1309,6 @@ function App() {
 						<Stack.Screen
 							name="ApplyAdd"
 							component={ApplyAdd}
-							options={({ navigation, route }) => ({
-								title: '',
-								headerRight: () => (
-									<TouchableOpacity
-										onPress={() => {
-											let title = route.params.title;
-											// if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请', '请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
-											if (route.params && route.params.category) {
-												navigation.navigate('InitiatedFlowAll', { category: route.params.category })
-											} else if (title === '采购申请') {
-												navigation.navigate('AssetPurchaseTabs')
-											} else if (title === '资产处置') {
-												navigation.navigate('AssetsDisposalTabs')
-											} else if (title === '物品领用') {
-												navigation.navigate('GoodSrecieveTabs')
-											} else if (title === '报修申请') {
-												navigation.navigate('AssetRepairTabs')
-											} else {
-												navigation.goBack()
-											}
-											// navigation.goBack()
-										}}
-										style={{ marginRight: 15 }}>
-										<Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 25 }}>&#xe796;</Text>
-									</TouchableOpacity>
-								),
-							})}
-
 						/>
 						<Stack.Screen
 							name="ClockDetails"
@@ -1801,7 +1782,7 @@ function App() {
 						<Stack.Screen
 							name="ChatInfo"
 							component={ChatInfo}
-							options={{ title: '' }}
+							options={{ title: '' ,}}
 						/>
 						<Stack.Screen
 							name="ChatInfoDetail"
@@ -1835,7 +1816,7 @@ function App() {
 							options={{ title: "群聊" }}
 						/>
 
-						
+
 
 
 						{/* 聊天结束 */}

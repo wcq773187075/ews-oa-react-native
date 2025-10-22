@@ -1,31 +1,28 @@
-import { Alert, AppState, Dimensions, FlatList, Image, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native'
+import { Alert, Dimensions, FlatList, Image, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Storage from '../../../../Storage';
 import Api from '../../../../request/api/Api';
 import Surname from '../../../component/Surname';
 import Toast, { useToast } from 'react-native-toast-hybrid';
-import ActionSheet from 'react-native-action-sheet';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import AudioRecorderPlayer, {
-    AVEncoderAudioQualityIOSType,
-    AVEncodingOption,
-    AudioEncoderAndroidType,
-    AudioSourceAndroidType,
-} from 'react-native-audio-recorder-player';
-import { Bubble, Composer, GiftedChat, InputToolbar, LoadEarlier, Send, SystemMessage } from 'react-native-gifted-chat';
+import { Bubble, GiftedChat, InputToolbar, LoadEarlier, Send, SystemMessage } from 'react-native-gifted-chat';
 import { apiGetChat, apiPostChat, CHAT_WS } from '../../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
 import { format } from 'date-fns';
 import MyFilePicker from '../../../component/MyFilePicker';
 import RNPermissions, { PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { getCameraOrImage, getFile, getFileName, upLoadFile, viewFile } from '../../../component/upLoadFile';
-import Clipboard from '@react-native-clipboard/clipboard';
 import { sortAndJoin } from '../../../component/Utils';
 import Video from 'react-native-video';
 import SpliteLine from '../../../component/SpliteLine';
+import ActionSheet from 'react-native-actions-sheet';
+import Clipboard from '@react-native-clipboard/clipboard';
+import dayjs from 'dayjs'
+import 'dayjs/locale/zh-cn'
+import { SafeAreaView } from 'react-native-safe-area-context';
+dayjs.locale('zh-cn')
+
 
 // import EmojiBoard from 'react-native-emoji-board';
-const audioRecorderPlayer = new AudioRecorderPlayer();
 let filePath;
 /**
 /**
@@ -38,6 +35,8 @@ let chatIsclose = false;
 let viewId = '';
 const ChatInfo = ({ navigation, route }) => {
     const [toUserId, setToUserId] = useState('');
+    const [showChat, setShowChat] = useState(false);
+    const actionSheetRef = useRef(null);
 
     const toast = useToast();
     useEffect(() => {
@@ -137,7 +136,8 @@ const ChatInfo = ({ navigation, route }) => {
         if (route && route.params && route.params.title && !route.params.isGroup) {
             setToUserId(route.params.toUserId);
             navigation.setOptions({
-                title: route.params.title, headerRight: () => (
+                title: route.params.title,
+                headerRight: () => (
                     <View>
                         <TouchableOpacity
                             onPress={() => {
@@ -173,6 +173,7 @@ const ChatInfo = ({ navigation, route }) => {
         }
         if (userInfo) {
             setUserInfo(userInfo)
+            setShowChat(true)
             let prevItems = param.query.map(item => {
                 if (item.fieldName == 'sendUserId') {
                     return { ...item, value: userInfo.id }
@@ -316,7 +317,6 @@ const ChatInfo = ({ navigation, route }) => {
         let userInfo = route.params.userInfo;
         // console.log("-0000000000---->", userInfo)
         if (!userInfo) {
-            console.log("asdfgsdfgsdfgsdfgsdfgsdfgsd")
             userInfo = await Storage.get('userInfo')
         }
 
@@ -585,61 +585,95 @@ const ChatInfo = ({ navigation, route }) => {
             navigation.navigate('GroupUserRead', { msgId: message._id });
         }
     }
+    const [selectedMessage, setSelectMessage] = useState(null);
+    const showActionSheets = (buttonIndex) => {
+        if (buttonIndex === 0) {
+            Clipboard.setString(selectedMessage.text);
+            Toast.info('复制成功')
+        }
+        //         //转发
+        if (buttonIndex === 1) {
+            //Clipboard.setString(message.text);
+
+            navigation.navigate("ChatForward", { message: selectedMessage, userId: userInfo.id });
+
+            //Toast.info('转发成功')
+        }
+        //删除
+        if (buttonIndex === 2) {
+            Alert.alert("提示", "确认删除消息?", [
+                { text: '取消', onPress: () => console.log('取消') },
+                {
+                    text: '确认', onPress: () => {
+                        deleteMessage(selectedMessage)
+                    }
+                },
+            ])
+        }
+        //撤回
+        if (buttonIndex === 3 && isTodayFromTimestamp(selectedMessage.createdAt) && selectedMessage.user._id == userInfo.id) {
+            backMessage(selectedMessage)
+        }
+        actionSheetRef.current?.hide();
+    }
     const showActionSheet = (message) => {
 
-        let options = [
-            '复制',
-            '转发',
-            '删除',
-            // '不显示',
-            '取消']
-        if (isTodayFromTimestamp(message.createdAt) && message.user._id == userInfo.id) {
-            options = [
-                '复制',
-                '转发',
-                '删除',
-                '撤回',
-                '取消']
-        }
+        setSelectMessage(message);
+        actionSheetRef.current?.show();
 
-        ActionSheet.showActionSheetWithOptions({
-            options: options,
-            cancelButtonIndex: options.length - 1,
-            destructiveButtonIndex: 2,
-            title: '',
-            message: '',
-        },
-            (buttonIndex) => {
-                //置顶
-                if (buttonIndex === 0) {
-                    Clipboard.setString(message.text);
-                    Toast.info('复制成功')
-                }
-                //转发
-                if (buttonIndex === 1) {
-                    //Clipboard.setString(message.text);
+        // let options = [
+        //     '复制',
+        //     '转发',
+        //     '删除',
+        //     // '不显示',
+        //     '取消']
+        // if (isTodayFromTimestamp(message.createdAt) && message.user._id == userInfo.id) {
+        //     options = [
+        //         '复制',
+        //         '转发',
+        //         '删除',
+        //         '撤回',
+        //         '取消']
+        // }
 
-                    navigation.navigate("ChatForward", { message: message, userId: userInfo.id });
+        // ActionSheet.showActionSheetWithOptions({
+        //     options: options,
+        //     cancelButtonIndex: options.length - 1,
+        //     destructiveButtonIndex: 2,
+        //     title: '',
+        //     message: '',
+        // },
+        //     (buttonIndex) => {
+        //         //置顶
+        //         if (buttonIndex === 0) {
+        //             Clipboard.setString(message.text);
+        //             Toast.info('复制成功')
+        //         }
+        //         //转发
+        //         if (buttonIndex === 1) {
+        //             //Clipboard.setString(message.text);
 
-                    //Toast.info('转发成功')
-                }
-                //删除
-                if (buttonIndex === 2) {
-                    Alert.alert("提示", "确认删除消息?", [
-                        { text: '取消', onPress: () => console.log('取消') },
-                        {
-                            text: '确认', onPress: () => {
-                                deleteMessage(message)
-                            }
-                        },
+        //             navigation.navigate("ChatForward", { message: message, userId: userInfo.id });
 
-                    ])
-                }
-                //撤回
-                if (buttonIndex === 2 && isTodayFromTimestamp(message.createdAt) && message.user._id == userInfo.id) {
-                    backMessage(message)
-                }
-            });
+        //             //Toast.info('转发成功')
+        //         }
+        //         //删除
+        //         if (buttonIndex === 2) {
+        //             Alert.alert("提示", "确认删除消息?", [
+        //                 { text: '取消', onPress: () => console.log('取消') },
+        //                 {
+        //                     text: '确认', onPress: () => {
+        //                         deleteMessage(message)
+        //                     }
+        //                 },F
+
+        //             ])
+        //         }
+        //         //撤回
+        //         if (buttonIndex === 2 && isTodayFromTimestamp(message.createdAt) && message.user._id == userInfo.id) {
+        //             backMessage(message)
+        //         }
+        //     });
     };
 
     const backMessage = async (message) => {
@@ -1290,6 +1324,20 @@ const ChatInfo = ({ navigation, route }) => {
         );
     };
 
+    const renderDay = (props) => {
+        return (
+            <View style={{
+                flexDirection: 'row', marginBottom: 5, // 时间文本与气泡的间距
+                marginHorizontal: 10, justifyContent: 'center'
+            }}>
+                <Text style={[styles.timeText, { fontSize: 13 }]}>
+                    {format(props.currentMessage.createdAt, 'yyyy-MM-dd')}
+                </Text>
+            </View>
+
+        );
+    };
+
     const renderInputToolbar = (props) => {
         return (
             <InputToolbar
@@ -1401,7 +1449,7 @@ const ChatInfo = ({ navigation, route }) => {
                             }
 
                         ])
-                    }ß
+                    } ß
                 } else {
                     // 已经有权限，可以直接调用相机API
                 }
@@ -1604,9 +1652,7 @@ const ChatInfo = ({ navigation, route }) => {
     const chatRef = useRef();
     return (
         <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-
-            <View style={{ flex: 1 }}>
-                {userInfo.id && <GiftedChat
+                {showChat && <GiftedChat
                     messages={messages}
                     timeFormat={'HH:mm'}
                     text={text}
@@ -1625,7 +1671,7 @@ const ChatInfo = ({ navigation, route }) => {
                     // loadding={true}1
                     dateFormat='YYYY-MM-DD'
                     placeholder={'请输入文字'}
-                    locale={'zh-cn'}
+                    locale='zh-cn'
                     alwaysShowSend={true}
                     //  inverted={false}
                     // renderAvatarOnTop={true}
@@ -1639,6 +1685,7 @@ const ChatInfo = ({ navigation, route }) => {
                     }}
                     renderSend={renderSend}
                     renderTime={renderTime}
+                    // renderDay={renderDay}
                     onLongPress={(context, message) => {
                         // console.log("message:", message)
                         showActionSheet(message)
@@ -1657,10 +1704,10 @@ const ChatInfo = ({ navigation, route }) => {
                     renderMessageImage={renderImage}
                     showUserAvatar={true}
                     isStatusBarTranslucentAndroid={false}
-                    keyboardShouldPersistTaps='never'
+                    keyboardShouldPersistTaps='always'
                     messagesContainerStyle={{ backgroundColor: '#EDEEF2' }}
                     // minComposerHeight={40}
-                    maxComposerHeight={200}
+                    // maxComposerHeight={200}
                     renderSystemMessage={renderSystemMessage}
                     textInputRef={chatRef}
                     textInputProps={{
@@ -1673,11 +1720,15 @@ const ChatInfo = ({ navigation, route }) => {
                         borderRadius: 8,
                         alignItems: 'center',
                         backgroundColor: 'white',
-                        autoFocus: Platform.OS == 'android',                // 自动聚焦
+                        // autoFocus: Platform.OS == 'android',                // 自动聚焦
                         onSubmitEditing: () => console.log('提交'),  // 提交编辑时的回调
                         // 你可以在这里添加更多的 TextInput 属性
                     }}
                     listViewProps={{
+                        style: {
+                            // backgroundColor:'red',
+                            // paddingTop: 0, // 确保列表顶部没有额外 padding
+                        },
                         // scrollEventThrottle: 400,
                         // onScroll: ({ nativeEvent }) => {
                         //     if (isCloseToTop(nativeEvent)) {
@@ -1733,7 +1784,6 @@ const ChatInfo = ({ navigation, route }) => {
                 />
 
                 }
-            </View>
 
             <Modal
                 visible={visible}
@@ -1789,6 +1839,16 @@ const ChatInfo = ({ navigation, route }) => {
                 </View>
             </Modal>
 
+            <ActionSheet ref={actionSheetRef}>
+                <View style={{ padding: 20, justifyContent: 'center' }}>
+                    <Text style={styles.actionsheet} onPress={() => showActionSheets(0)}>复制</Text>
+                    <Text style={styles.actionsheet} onPress={() => showActionSheets(1)}>转发</Text>
+                    <Text style={[styles.actionsheet, { color: 'red' }]} onPress={() => showActionSheets(2)}>删除</Text>
+                    {selectedMessage && isTodayFromTimestamp(selectedMessage.createdAt) && selectedMessage.user._id == userInfo.id && <Text style={styles.actionsheet} onPress={() => showActionSheets(3)}>撤回</Text>}
+                    <Text style={[styles.actionsheet]} onPress={() => actionSheetRef.current?.hide()}>取消</Text>
+                </View>
+            </ActionSheet>
+
         </SafeAreaView>
 
 
@@ -1798,6 +1858,17 @@ const ChatInfo = ({ navigation, route }) => {
 export default ChatInfo
 
 const styles = StyleSheet.create({
+    actionsheet: {
+        padding: 10,
+        marginVertical: 2,
+        marginHorizontal: 30,
+        textAlign: 'center',
+        fontSize: 16,
+        color: '#000',
+        borderBottomWidth: 1,
+        borderBottomColor: '#ccc',
+        borderStyle: 'dashed'
+    },
     radioNoActive: {
         width: 24,
         height: 24,

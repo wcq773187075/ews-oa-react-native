@@ -15,17 +15,17 @@ const ChatListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle
 
     useEffect(()=>{
 
-      console.log('--------------->',listdata.length)
+      console.log('--------------->',JSON.stringify(listdata))
       if(listdata&&listdata.length>0){
 
-        setData([...listdata]);
+       setData([...listdata]);
       }
 
     },[listdata])
     useEffect(()=>{
-      console.log('-----------+++++---->',data.length)
+      console.log('-----------+++++---->',JSON.stringify(data))
       if(data.length>0){
-        onListChange(data)
+        // onListChange(data)
       }
      
     },[data])
@@ -67,7 +67,7 @@ const ChatListView = ({requsetUrl,renderItem,param,setParam,style,separatorStyle
       setLoadingMore(false);
         if (isFirst){
           param.page=1
-          toast.loading('努力加载中');
+          // toast.loading('努力加载中');
           setData([]);
         }
        let res;

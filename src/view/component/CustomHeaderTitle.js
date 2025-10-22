@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Dimensions } from 'react-native';
 
 const CustomHeaderTitle = ({ title }) => {
   return (
@@ -11,13 +11,14 @@ const CustomHeaderTitle = ({ title }) => {
 export default CustomHeaderTitle
 const stylesHeader = StyleSheet.create({
     headerContainer: {
-        width: '70%', // 限制标题宽度
+        width: Dimensions.get('screen').width*0.7, // 限制标题宽度
         overflow: 'hidden',
       },
       headerTitle: {
         fontSize: 18,
         color:'black',
-        textAlign:'center'
+        textAlign:'center',
+        // backgroundColor:'red'
       },
 
 });

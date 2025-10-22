@@ -2,9 +2,7 @@
 import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Dimensions } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Icon } from 'react-native-paper';
 import {oaUserTreeCombo} from '../../../request/api/selectPersonnelCommon'
-import {  CommonActions  } from '@react-navigation/native';
 import { Image } from 'react-native-animatable';
 import SearchInput from '../../component/SearchInput';
 

@@ -7,6 +7,7 @@ import Api from '../../../../request/api/Api';
 import UploadFileView from '../../../component/UploadFileView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
+import AutoHeightWebView from 'react-native-autoheight-webview';
 const NoticeDetail = ({ route }) => {
     let [infoData, setInfoData] = useState({ noticeContent: '',created:'2024-01-01'})
     let id = route.params.id
@@ -41,7 +42,8 @@ const NoticeDetail = ({ route }) => {
             <ScrollView style={{ marginBottom: 80 }}>
                 <View style={styles.detail}>
                     {/* <HTML contentWidth={Dimensions.get('window').width} source={htmlContent} /> */}
-                    <MyHtml data={infoData.noticeContent?infoData.noticeContent:''} height={0}></MyHtml>
+                    <MyHtml data={infoData.noticeContent?infoData.noticeContent:''} height={10}></MyHtml>
+                    {/* <AutoHeightWebView source={{html:infoData.noticeContent?infoData.noticeContent:''}}></AutoHeightWebView> */}
 
                     <View>
                         {infoData.filePath && <UploadFileView type='detail' data={infoData.filePath.split(',')}></UploadFileView>}

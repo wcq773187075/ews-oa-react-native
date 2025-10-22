@@ -48,7 +48,10 @@ const ApprovalFormComponent = ({
           relateInstanceId: value.relateInstanceId,
         });
       } else {
-        setForm({...form, relateInstanceName: '', relateInstanceId: ''});
+        if(form.relateInstanceId!=''){
+           setForm({...form, relateInstanceName: '', relateInstanceId: ''});
+        }
+        
       }
     }
   }, [value]);

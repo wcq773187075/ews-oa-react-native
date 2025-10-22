@@ -613,6 +613,7 @@ useEffect(()=>{
                 <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6ea'}</Text></View>
               )
             }
+            renderHeader={date => <View><Text style={{ color: '#010101' }}>{format(date, 'yyyy年MM月')}</Text></View>}
           />
         </CalendarProvider>
         {/* 记录 */}

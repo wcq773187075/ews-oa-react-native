@@ -6,9 +6,9 @@ import React, {
   useEffect,
   useImperativeHandle,
 } from 'react';
-import {View, TouchableOpacity, Text} from 'react-native';
-import {useRoute} from '@react-navigation/native';
-import {apiPost} from '../../../../request/http';
+import { View, TouchableOpacity, Text } from 'react-native';
+import { useRoute } from '@react-navigation/native';
+import { apiPost } from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
 import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
@@ -156,7 +156,7 @@ export default PayComponent = forwardRef((props, ref) => {
   if (pageType == 'detail') {
     return (
       <View style={{}}>
-        <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
+        <View style={{ backgroundColor: 'white', paddingHorizontal: 15 }}>
           <DetailItem
             title="公司名称"
             detail={formData.companyName}></DetailItem>
@@ -174,13 +174,13 @@ export default PayComponent = forwardRef((props, ref) => {
           <UploadFileView
             type="detail"
             detailTitle={'说明附件'}
-            detailTitleStyle={{ color: '#666',fontSize:14}}
+            detailTitleStyle={{ color: '#666', fontSize: 14 }}
             data={getFileUrl(formData.files)}></UploadFileView>
         </View>
         {/* 费用明细 */}
-        <View style={{height: 10, backgroundColor: '#f1f1f1'}}></View>
+        <View style={{ height: 10, backgroundColor: '#f1f1f1' }}></View>
         <FormSelectItem
-          itemData={{pageState: 'detail'}}
+          itemData={{ pageState: 'detail' }}
           data={formData.consumptionDetailsInfo}
           disabled={false}
           hasMultiple={false}
@@ -213,7 +213,7 @@ export default PayComponent = forwardRef((props, ref) => {
             onChangeText={text => {
               console.log('公司数据', text);
               setTheFormData(pre => {
-                return {...pre, ['companyId']: text};
+                return { ...pre, ['companyId']: text };
               });
               // 再把公司名称的中文名存起来，详情的时候就不用查了
               let company = companyList.find(item => {
@@ -221,7 +221,7 @@ export default PayComponent = forwardRef((props, ref) => {
               });
               if (company) {
                 setTheFormData(pre => {
-                  return {...pre, ['companyName']: company.name};
+                  return { ...pre, ['companyName']: company.name };
                 });
               }
             }}
@@ -264,10 +264,10 @@ export default PayComponent = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setTheFormData({...formData, ['title']: text});
+              setTheFormData({ ...formData, ['title']: text });
             }}
           />
-           {formData.reimburseUserId &&<FormSelectItem
+          {formData.reimburseUserId && <FormSelectItem
             itemData={{}}
             data={{
               reimburseUserIds: [formData.reimburseUserId],
@@ -283,19 +283,19 @@ export default PayComponent = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              console.log("xxxxxxxxx2",text)
+              console.log("xxxxxxxxx2", text)
               setTheFormData(pre => {
                 return {
                   ...pre,
-                  reimburseUserId: text.reimburseUserIds&&text.reimburseUserIds.length>0?text.reimburseUserIds[0]:'',
-                  reimburseUserTitle: text.reimburseUserTitles&&text.reimburseUserTitles.length>0?text.reimburseUserTitles[0]:'',
+                  reimburseUserId: text.reimburseUserIds && text.reimburseUserIds.length > 0 ? text.reimburseUserIds[0] : '',
+                  reimburseUserTitle: text.reimburseUserTitles && text.reimburseUserTitles.length > 0 ? text.reimburseUserTitles[0] : '',
                 };
               });
             }}
           />
           }
           <FormSelectItem
-            itemData={{fieldDef: {name: '收款信息'}}}
+            itemData={{ fieldDef: { name: '收款信息' } }}
             data={{
               receiveAccountId: formData.receiveAccountId,
               receiveAccountTitle: formData.receiveAccountTitle,
@@ -310,13 +310,16 @@ export default PayComponent = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              setTheFormData(pre => {
-                return {
-                  ...pre,
-                  receiveAccountId: text.receiveAccountId,
-                  receiveAccountTitle: text.receiveAccountTitle,
-                };
-              });
+              if (text.receiveAccountId) {
+                setTheFormData(pre => {
+                  return {
+                    ...pre,
+                    receiveAccountId: text.receiveAccountId,
+                    receiveAccountTitle: text.receiveAccountTitle,
+                  };
+                });
+              }
+
             }}
           />
           <FormSelectItem
@@ -332,10 +335,10 @@ export default PayComponent = forwardRef((props, ref) => {
             require={false}
             spliteLine={true}
             onChangeText={text => {
-              setTheFormData({...formData, ['remark']: text});
+              setTheFormData({ ...formData, ['remark']: text });
             }}
           />
-          <View style={{marginVertical: 10}}>
+          <View style={{ marginVertical: 10 }}>
             <FormSelectItem
               itemData={{}}
               data={formData['files']}
@@ -349,14 +352,14 @@ export default PayComponent = forwardRef((props, ref) => {
               require={true}
               spliteLine={true}
               onChangeText={text => {
-                setTheFormData({...formData, ['files']: text});
+                setTheFormData({ ...formData, ['files']: text });
               }}
             />
           </View>
 
           {/* 费用明细 */}
           <FormSelectItem
-            itemData={{pageState: 'add',type:'fksq-01'}}
+            itemData={{ pageState: 'add', type: 'fksq-01' }}
             data={formData['consumptionDetailsInfo']}
             disabled={false}
             hasMultiple={false}
@@ -369,7 +372,7 @@ export default PayComponent = forwardRef((props, ref) => {
             spliteLine={true}
             onChangeText={text => {
               setTheFormData(pre => {
-                return {...pre, ['consumptionDetailsInfo']: text};
+                return { ...pre, ['consumptionDetailsInfo']: text };
               });
             }}
           />

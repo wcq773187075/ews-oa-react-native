@@ -13,8 +13,6 @@ import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
 import { getCostTypeList } from '../../../../request/api/financeModule/componentApi';
 import Toast from 'react-native-toast-hybrid';
-import { types } from 'react-native-document-picker';
-
 let parentIds = []
 
 export default function CostType({navigation, route}) {

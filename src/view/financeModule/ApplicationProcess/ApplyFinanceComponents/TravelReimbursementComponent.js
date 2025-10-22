@@ -6,9 +6,9 @@ import React, {
   useEffect,
   useImperativeHandle,
 } from 'react';
-import {View, TouchableOpacity, Text} from 'react-native';
-import {useRoute} from '@react-navigation/native';
-import {apiPost} from '../../../../request/http';
+import { View, TouchableOpacity, Text } from 'react-native';
+import { useRoute } from '@react-navigation/native';
+import { apiPost } from '../../../../request/http';
 import Toast from 'react-native-toast-hybrid';
 import DetailItem from '../../../component/formDesigner/components/DetailItem';
 import UploadFileView from '../../../component/formDesigner/components/UploadFileView';
@@ -23,7 +23,7 @@ export default FormUse = forwardRef((props, ref) => {
     companyName: '', //公司名称
     companyId: '', //公司名称
     reimburseUserId: '', //报销人
-    reimburseUserTitle:'', //报销人名称
+    reimburseUserTitle: '', //报销人名称
     receiveAccountId: '', //收款信息
     receiveAccountTitle: '', //收款信息名称回显
     remark: '', //描述
@@ -33,7 +33,7 @@ export default FormUse = forwardRef((props, ref) => {
   const [companyList, setCompanyList] = useState([]);
   const route = useRoute();
 
-  
+
   // 初始化公司名称
   const getCompanyList = async () => {
     const res = await apiPost('oa/invoice/list', {
@@ -145,7 +145,7 @@ export default FormUse = forwardRef((props, ref) => {
     console.log(formData)
 
 
-    console.log("xsdfsdfsdfsdfsdfs",pageType);
+    console.log("xsdfsdfsdfsdfsdfs", pageType);
   };
 
   // 暴露的方法
@@ -158,7 +158,7 @@ export default FormUse = forwardRef((props, ref) => {
   if (pageType == 'detail') {
     return (
       <View style={{}}>
-        <View style={{backgroundColor: 'white', paddingHorizontal: 15}}>
+        <View style={{ backgroundColor: 'white', paddingHorizontal: 15 }}>
           <DetailItem
             title="公司名称"
             detail={formData.companyName}></DetailItem>
@@ -176,13 +176,13 @@ export default FormUse = forwardRef((props, ref) => {
           <UploadFileView
             type="detail"
             detailTitle={'说明附件'}
-            detailTitleStyle={{ color: '#666',fontSize:14}}
+            detailTitleStyle={{ color: '#666', fontSize: 14 }}
             data={getFileUrl(formData.files)}></UploadFileView>
         </View>
         {/* 费用明细 */}
-        <View style={{height: 10, backgroundColor: '#f1f1f1'}}></View>
+        <View style={{ height: 10, backgroundColor: '#f1f1f1' }}></View>
         <FormSelectItem
-          itemData={{pageState: 'detail'}}
+          itemData={{ pageState: 'detail' }}
           data={formData.consumptionDetailsInfo}
           disabled={false}
           hasMultiple={false}
@@ -215,7 +215,7 @@ export default FormUse = forwardRef((props, ref) => {
             onChangeText={text => {
               console.log('公司数据', text);
               setTheFormData(pre => {
-                return {...pre, ['companyId']: text};
+                return { ...pre, ['companyId']: text };
               });
               // 再把公司名称的中文名存起来，详情的时候就不用查了
               let company = companyList.find(item => {
@@ -223,13 +223,13 @@ export default FormUse = forwardRef((props, ref) => {
               });
               if (company) {
                 setTheFormData(pre => {
-                  return {...pre, ['companyName']: company.name};
+                  return { ...pre, ['companyName']: company.name };
                 });
               }
             }}
           />
           <FormSelectItem
-            itemData={{fieldDef: {name: '关联申请'}}}
+            itemData={{ fieldDef: { name: '关联申请' } }}
             data={{
               relateInstanceId: formData.relateInstanceId,
               relateInstanceName: formData.relateInstanceName,
@@ -245,7 +245,7 @@ export default FormUse = forwardRef((props, ref) => {
             require={false}
             spliteLine={true}
             onChangeText={text => {
-              console.log("xxxxxxxxx44",text)
+              console.log("xxxxxxxxx44", text)
 
               setTheFormData(pre => {
                 return {
@@ -269,11 +269,11 @@ export default FormUse = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              console.log("xxxxxxxxx1",text)
-              setTheFormData({...formData, ['title']: text});
+              console.log("xxxxxxxxx1", text)
+              setTheFormData({ ...formData, ['title']: text });
             }}
           />
-          {formData.reimburseUserId &&<FormSelectItem
+          {formData.reimburseUserId && <FormSelectItem
             itemData={{}}
             data={{
               reimburseUserIds: [formData.reimburseUserId],
@@ -289,19 +289,19 @@ export default FormUse = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              console.log("xxxxxxxxx2",text)
+              console.log("xxxxxxxxx2", text)
               setTheFormData(pre => {
                 return {
                   ...pre,
-                  reimburseUserId: text.reimburseUserIds&&text.reimburseUserIds.length>0?text.reimburseUserIds[0]:'',
-                  reimburseUserTitle: text.reimburseUserTitles&&text.reimburseUserTitles.length>0?text.reimburseUserTitles[0]:'',
+                  reimburseUserId: text.reimburseUserIds && text.reimburseUserIds.length > 0 ? text.reimburseUserIds[0] : '',
+                  reimburseUserTitle: text.reimburseUserTitles && text.reimburseUserTitles.length > 0 ? text.reimburseUserTitles[0] : '',
                 };
               });
             }}
           />
           }
           <FormSelectItem
-            itemData={{fieldDef: {name: '收款信息'}}}
+            itemData={{ fieldDef: { name: '收款信息' } }}
             data={{
               receiveAccountId: formData.receiveAccountId,
               receiveAccountTitle: formData.receiveAccountTitle,
@@ -316,14 +316,17 @@ export default FormUse = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              console.log("xxxxxxxxx3",text)
-              setTheFormData(pre => {
-                return {
-                  ...pre,
-                  receiveAccountId: text.receiveAccountId,
-                  receiveAccountTitle: text.receiveAccountTitle,
-                };
-              });
+              console.log("xxxxxxxxx3", text)
+              if (text.receiveAccountId) {
+                setTheFormData(pre => {
+                  return {
+                    ...pre,
+                    receiveAccountId: text.receiveAccountId,
+                    receiveAccountTitle: text.receiveAccountTitle,
+                  };
+                });
+              }
+
             }}
           />
           <FormSelectItem
@@ -339,11 +342,11 @@ export default FormUse = forwardRef((props, ref) => {
             require={false}
             spliteLine={true}
             onChangeText={text => {
-              console.log("xxxxxxxxx4",text)
-              setTheFormData({...formData, ['remark']: text});
+              console.log("xxxxxxxxx4", text)
+              setTheFormData({ ...formData, ['remark']: text });
             }}
           />
-          <View style={{marginVertical: 10}}>
+          <View style={{ marginVertical: 10 }}>
             <FormSelectItem
               itemData={{}}
               data={formData['files']}
@@ -357,15 +360,15 @@ export default FormUse = forwardRef((props, ref) => {
               require={true}
               spliteLine={true}
               onChangeText={text => {
-                console.log("xxxxxxxxx5",text)
-                setTheFormData({...formData, ['files']: text});
+                console.log("xxxxxxxxx5", text)
+                setTheFormData({ ...formData, ['files']: text });
               }}
             />
           </View>
 
           {/* 费用明细 */}
           <FormSelectItem
-            itemData={{pageState: 'add',type:'chailv-01'}}
+            itemData={{ pageState: 'add', type: 'chailv-01' }}
             data={formData['consumptionDetailsInfo']}
             disabled={false}
             hasMultiple={false}
@@ -377,9 +380,9 @@ export default FormUse = forwardRef((props, ref) => {
             require={true}
             spliteLine={true}
             onChangeText={text => {
-              console.log("xxxxxxxxx6",text)
+              console.log("xxxxxxxxx6", text)
               setTheFormData(pre => {
-                return {...pre, ['consumptionDetailsInfo']: text};
+                return { ...pre, ['consumptionDetailsInfo']: text };
               });
             }}
           />

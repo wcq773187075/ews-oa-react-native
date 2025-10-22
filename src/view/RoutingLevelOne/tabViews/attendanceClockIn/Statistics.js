@@ -12,13 +12,11 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 import { ExpandableCalendar, CalendarProvider } from 'react-native-calendars';
 import { Dimensions, StatusBar } from 'react-native';
 import { LocaleConfig } from 'react-native-calendars';
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { PieChart } from 'react-native-svg-charts';
 import {
   format,
-  isBefore,
-  isAfter,
   startOfMonth,
   endOfMonth,
   startOfWeek,
@@ -28,8 +26,6 @@ import {
   isSunday,
   subWeeks,
   addWeeks,
-  subMonths,
-  addMonths,
 } from 'date-fns';
 import {
   getStatPersonByDay,
@@ -38,7 +34,6 @@ import {
 } from '../../../../request/api/attendanceClockIn';
 import { ActivityIndicator } from 'react-native-paper';
 import Storage from '../../../../Storage';
-import { el } from 'date-fns/locale';
 
 
 
@@ -579,7 +574,7 @@ const DailyStatistics = ({ }) => {
   // 展开时：当前月份 == 选中月份，右击按钮隐藏
   // 关闭时：当前日期 < 选中日期，右击按钮隐藏
   return (
-    <ScrollView style={{ flex: 1 }} edges={['bottom']}>
+    <ScrollView style={{ flex: 1 }}>
       <View>
         <CalendarProvider date={currentTime}
           onDateChanged={(e) => { dateChange(e) }}
@@ -614,6 +609,7 @@ const DailyStatistics = ({ }) => {
                 <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6ea'}</Text></View>
               )
             }
+            renderHeader={date=><View><Text style={{color:'#010101'}}>{format(date,'yyyy年MM月')}</Text></View>}
           />
         </CalendarProvider>
         {/* 记录 */}

@@ -5,6 +5,7 @@ import HTML from 'react-native-render-html';
 // import Quill from 'react-native-quill'; // 引入Quill组件  
 // import QuillEditor, { QuillToolbar } from 'react-native-cn-quill';
 import { WebView } from 'react-native-webview';
+import AutoHeightWebView from 'react-native-autoheight-webview';
 const MyHtml = ({data,height=Dimensions.get('window').height}) => {
 
 // 使用StyleSheet.create创建最终样式
@@ -38,19 +39,19 @@ const [webViewHeight, setWebViewHeight] = useState(height);
 
     <View style={{flex:1}}>
       {/* <HTML contentWidth={Dimensions.get('window').width} source={{html:data}} /> */}
-      <WebView
+      <AutoHeightWebView
       // style={{width:Dimensions.get('window').width,height:'auto'}}
       // style={{height:Dimensions.get('window').height*0.6}}
       originWhitelist={['*']}
       javaScriptEnabled={true}
-      style={{ height: webViewHeight}}
+      // style={{ height: webViewHeight}}
       injectedJavaScript={injectedScript}
       onMessage={onMessage}
       source={{ html: '<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>'+
       '<link href="https://oa.sxqsst.cn/app/css/quill.bubble.css" rel="stylesheet">'+
       '<link href="https://oa.sxqsst.cn/app/css/quill.core.css" rel="stylesheet">'+
       '<link href="https://oa.sxqsst.cn/app/css/quill.snow.css" rel="stylesheet">'+
-      '<style> body {white-space: pre-wrap;word-break:break-all;} img {display: block;margin-left: auto;margin-right: auto;max-width: 100%;height:auto}</style></head><body>'+data+'</body></html>' }}
+      '<style> body {white-space: pre-wrap;word-break:break-all;} img {display: block;max-width: 90%;height:auto}</style></head><body>'+data+'</body></html>' }}
 
       // source={{ html:data}}
       scalesPageToFit={true}

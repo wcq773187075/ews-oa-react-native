@@ -8,13 +8,13 @@ import {
   Alert,
 } from 'react-native';
 import Toast from 'react-native-toast-hybrid';
-import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
-import {ExpandableCalendar, CalendarProvider} from 'react-native-calendars';
-import {Dimensions, StatusBar} from 'react-native';
-import {LocaleConfig} from 'react-native-calendars';
-import React, {useState, useEffect} from 'react';
-import {useNavigation} from '@react-navigation/native';
-import {PieChart} from 'react-native-svg-charts';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import { ExpandableCalendar, CalendarProvider } from 'react-native-calendars';
+import { Dimensions, StatusBar } from 'react-native';
+import { LocaleConfig } from 'react-native-calendars';
+import React, { useState, useEffect } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { PieChart } from 'react-native-svg-charts';
 import {
   format,
   isBefore,
@@ -40,22 +40,22 @@ import {
   getDeparmentPersonsStatics,
   getDeparmentPersonsStaticsMonth,
 } from '../../../request/api/workHour';
-import {ActivityIndicator} from 'react-native-paper';
+import { ActivityIndicator } from 'react-native-paper';
 import Storage from '../../../Storage';
 
-const RingChart = ({normal, abnormal, type}) => {
+const RingChart = ({ normal, abnormal, type }) => {
   const [data, setData] = useState([
     {
       key: 2,
       value: normal,
-      svg: {fill: '#007af6'},
-      arc: {cornerRadius: 5},
+      svg: { fill: '#007af6' },
+      arc: { cornerRadius: 5 },
     },
     {
       key: 1,
       value: abnormal,
-      svg: {fill: '#ff6d6d'},
-      arc: {cornerRadius: 5},
+      svg: { fill: '#ff6d6d' },
+      arc: { cornerRadius: 5 },
     },
   ]);
 
@@ -70,21 +70,21 @@ const RingChart = ({normal, abnormal, type}) => {
       {
         key: 2,
         value: normalCount,
-        svg: {fill: '#007af6'},
-        arc: {cornerRadius: 5},
+        svg: { fill: '#007af6' },
+        arc: { cornerRadius: 5 },
       },
       {
         key: 1,
         value: abnormalCount,
-        svg: {fill: '#ff6d6d'},
-        arc: {cornerRadius: 5},
+        svg: { fill: '#ff6d6d' },
+        arc: { cornerRadius: 5 },
       },
     ]);
   }, [normal, abnormal]);
   return (
-    <View style={{position: 'relative', height: 240, width: 240}}>
+    <View style={{ position: 'relative', height: 240, width: 240 }}>
       <PieChart
-        style={{height: 240, width: 240}}
+        style={{ height: 240, width: 240 }}
         outerRadius={'70%'}
         innerRadius={'54%'}
         data={data}></PieChart>
@@ -96,10 +96,10 @@ const RingChart = ({normal, abnormal, type}) => {
           top: 100,
           left: 80,
         }}>
-        <Text style={{fontSize: 13, color: '#007AF6'}}>
+        <Text style={{ fontSize: 13, color: '#007AF6' }}>
           正常{type}数：{normal}
         </Text>
-        <Text style={{fontSize: 13, color: '#FF6D6D', marginTop: 5}}>
+        <Text style={{ fontSize: 13, color: '#FF6D6D', marginTop: 5 }}>
           异常{type}数：{abnormal}
         </Text>
       </View>
@@ -149,7 +149,7 @@ const screenHeight = Dimensions.get('window').height - statusBarHeight;
 const TopTab = createMaterialTopTabNavigator();
 
 // 日统计
-const DailyStatistics = ({}) => {
+const DailyStatistics = ({ }) => {
   const [selected, setSelected] = useState(''); //当前选中的日期
   const [isShowRecord, setIsShowRecord] = useState(false); //是否展示下边的统计，超过当前日期不展示
   // 日历上的标记
@@ -222,15 +222,15 @@ const DailyStatistics = ({}) => {
     let dates = {};
     filteredData.forEach(item => {
       if (item.status == 'unnormal') {
-        dates[item.date] = {marked: true, dotColor: '#ff3e3e'};
+        dates[item.date] = { marked: true, dotColor: '#ff3e3e' };
       } else {
-        dates[item.date] = {marked: true, dotColor: '#007af6'};
+        dates[item.date] = { marked: true, dotColor: '#007af6' };
       }
     });
 
-    let todayFormat = format(new Date(),'yyyy-MM-dd')
+    let todayFormat = format(new Date(), 'yyyy-MM-dd')
 
-    setMarkedDates({...dates,[todayFormat]: { disableTouchEvent: true },});
+    setMarkedDates({ ...dates, [todayFormat]: { disableTouchEvent: true }, });
   };
   /**
    * 请求日统计数据（监听selected变化）
@@ -276,18 +276,18 @@ const DailyStatistics = ({}) => {
   const getPreviousDay = () => {
     // 获取当前日期
     const currentDate = new Date();
-  
+
     // 使用 date-fns 的 subDays 函数获取前一天的日期
     const previousDate = subDays(currentDate, 1);
-  
+
     // 使用 format 函数将日期格式化为 'yyyy-MM-dd' 格式
     const formattedDate = format(previousDate, 'yyyy-MM-dd');
-  
+
     return formattedDate;
   };
   // 最大日期为当前日期
   const [currentDate, setCurrentDate] = useState(getPreviousDay());
-  
+
   // 是否展示向右的箭头
   const [isDisableArrowRight, setIsDisableArrowRight] = useState(false);
   const dateChange = e => {
@@ -380,10 +380,10 @@ const DailyStatistics = ({}) => {
   const navigation = useNavigation();
 
   return (
-    <ScrollView style={{flex: 1}} edges={['bottom']}>
+    <ScrollView style={{ flex: 1 }}>
       <View>
         <CalendarProvider
-            date={currentDate}
+          date={currentDate}
           onDateChanged={e => {
             dateChange(e);
           }}
@@ -391,7 +391,7 @@ const DailyStatistics = ({}) => {
             monthChange(e.dateString);
           }}>
           <ExpandableCalendar
-          disableAllTouchEventsForDisabledDays={true}
+            disableAllTouchEventsForDisabledDays={true}
             theme={theme}
             disablePan={false} //是否禁用平移手势并关闭日历的打开和关闭（initialPosition 将持续存在）
             initialPosition={'closed'} //默认是关闭的，收起的.'closed'、'open'
@@ -416,11 +416,12 @@ const DailyStatistics = ({}) => {
             // onPressArrowRight={() => handleMonthChange('right')}
             renderArrow={direction =>
               direction === 'left' ? (
-                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6e5'}</Text></View>
+                <View style={{ paddingHorizontal: 7 }}><Text style={{ fontFamily: 'iconfont', color: '#101010', fontSize: 18 }}>{'\ue6e5'}</Text></View>
               ) : (
-                <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6ea'}</Text></View>
+                <View style={{ paddingHorizontal: 7 }}><Text style={{ fontFamily: 'iconfont', color: '#101010', fontSize: 18 }}>{'\ue6ea'}</Text></View>
               )
             }
+            renderHeader={date => <View><Text style={{ color: '#010101' }}>{format(date, 'yyyy年MM月')}</Text></View>}
           />
         </CalendarProvider>
         {/* 记录 */}
@@ -428,16 +429,16 @@ const DailyStatistics = ({}) => {
         {loading ? (
           <ActivityIndicator
             animating={true}
-            style={{marginTop: 80}}
+            style={{ marginTop: 80 }}
             color="#337df4"
             size="large"
           />
         ) : (
-          <View style={{marginHorizontal:10}}>
+          <View style={{ marginHorizontal: 10 }}>
             <View
               style={[
                 stylesMonthlyStatistics.clockContain,
-                {marginBottom: 0, marginHorizontal: 0},
+                { marginBottom: 0, marginHorizontal: 0 },
               ]}>
               <TouchableOpacity
                 style={stylesMonthlyStatistics.clockTop}
@@ -453,16 +454,16 @@ const DailyStatistics = ({}) => {
                     date: selected,
                   });
                 }}>
-                <Text style={{color: '#101010'}}>部门人员工时统计</Text>
-                <Text style={{fontFamily: 'iconfont', fontSize: 18}}>
+                <Text style={{ color: '#101010' }}>部门人员工时统计</Text>
+                <Text style={{ fontFamily: 'iconfont', fontSize: 18 }}>
                   {'\ue6ea'}
                 </Text>
               </TouchableOpacity>
             </View>
-            <View style={{backgroundColor: 'white'}}>
+            <View style={{ backgroundColor: 'white' }}>
               {/* 中间的环形图 */}
               <View style={stylesMonthlyStatistics.clockCircle}>
-                <View style={{width: 240, height: 240}}>
+                <View style={{ width: 240, height: 240 }}>
                   <RingChart
                     normal={bottomStatics.normal}
                     abnormal={bottomStatics.unnormal}
@@ -471,28 +472,28 @@ const DailyStatistics = ({}) => {
               </View>
               {/* 底部统计 */}
               <View style={stylesMonthlyStatistics.clockStatic}>
-                <TouchableOpacity onPress={() => {}}>
+                <TouchableOpacity onPress={() => { }}>
                   <View style={stylesMonthlyStatistics.clockStaticItem}>
-                    <Text style={{color: '#FF6D6D'}}>
+                    <Text style={{ color: '#FF6D6D' }}>
                       {bottomStatics.lackCount}
                     </Text>
-                    <Text style={{color: '#888888'}}>缺失/次</Text>
+                    <Text style={{ color: '#888888' }}>缺失/次</Text>
                   </View>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => {}}>
+                <TouchableOpacity onPress={() => { }}>
                   <View style={stylesMonthlyStatistics.clockStaticItem}>
-                    <Text style={{color: '#FF6D6D'}}>
+                    <Text style={{ color: '#FF6D6D' }}>
                       {bottomStatics.refillCount}
                     </Text>
-                    <Text style={{color: '#888888'}}>补录/次</Text>
+                    <Text style={{ color: '#888888' }}>补录/次</Text>
                   </View>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => {}}>
+                <TouchableOpacity onPress={() => { }}>
                   <View style={stylesMonthlyStatistics.clockStaticItem}>
-                    <Text style={{color: '#FF6D6D'}}>
+                    <Text style={{ color: '#FF6D6D' }}>
                       {bottomStatics.unAuditCount}
                     </Text>
-                    <Text style={{color: '#888888'}}>待审/次</Text>
+                    <Text style={{ color: '#888888' }}>待审/次</Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -501,13 +502,13 @@ const DailyStatistics = ({}) => {
         )}
 
         {/* 底部留白 */}
-        <View style={{height:50}}></View>
+        <View style={{ height: 50 }}></View>
       </View>
     </ScrollView>
   );
 };
 
-function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
+function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   // clockType: all,late,early,missing,outOfRange
   //  jiaQinType: all,leave,outside,businessTrip,replaceCard
 
@@ -663,13 +664,13 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
             onPressRight();
           }}>
           {/* <Text style={{fontFamily: 'iconfont'}}>{'\ue6ea'}</Text> */}
-          <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6ea'}</Text></View>
+          <View style={{ paddingHorizontal: 7 }}><Text style={{ fontFamily: 'iconfont', color: '#101010', fontSize: 18 }}>{'\ue6ea'}</Text></View>
         </TouchableOpacity>
       );
     } else {
       return (
         <View>
-          <Text style={{fontFamily: 'iconfont', color: 'transparent'}}>
+          <Text style={{ fontFamily: 'iconfont', color: 'transparent' }}>
             {'\ue6ea'}
           </Text>
         </View>
@@ -689,17 +690,17 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
             onPressLeft();
           }}>
           {/* <Text style={{fontFamily: 'iconfont'}}>{'\ue6e5'}</Text> */}
-          <View style={{paddingHorizontal:7}}><Text style={{ fontFamily: 'iconfont',color:'#101010',fontSize:18}}>{'\ue6e5'}</Text></View>
+          <View style={{ paddingHorizontal: 7 }}><Text style={{ fontFamily: 'iconfont', color: '#101010', fontSize: 18 }}>{'\ue6e5'}</Text></View>
         </TouchableOpacity>
 
-        <Text style={{color: '#101010'}}>{showMonth}</Text>
+        <Text style={{ color: '#101010' }}>{showMonth}</Text>
         {getRightArrow()}
       </View>
 
       {loading ? (
         <ActivityIndicator
           animating={true}
-          style={{marginTop: 80}}
+          style={{ marginTop: 80 }}
           color="#337df4"
           size="large"
         />
@@ -715,14 +716,14 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
                   date: showMonth,
                 });
               }}>
-              <Text style={{color: '#101010'}}>部门人员工时统计</Text>
-              <Text style={{fontFamily: 'iconfont', fontSize: 18}}>
+              <Text style={{ color: '#101010' }}>部门人员工时统计</Text>
+              <Text style={{ fontFamily: 'iconfont', fontSize: 18 }}>
                 {'\ue6ea'}
               </Text>
             </TouchableOpacity>
             {/* 中间的环形图 */}
             <View style={stylesMonthlyStatistics.clockCircle}>
-              <View style={{width: 240, height: 240}}>
+              <View style={{ width: 240, height: 240 }}>
                 <RingChart
                   normal={pageInfo.normal}
                   abnormal={pageInfo.unnormal}
@@ -731,24 +732,24 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
             </View>
             {/* 底部统计 */}
             <View style={stylesMonthlyStatistics.clockStatic}>
-              <TouchableOpacity onPress={() => {}}>
+              <TouchableOpacity onPress={() => { }}>
                 <View style={stylesMonthlyStatistics.clockStaticItem}>
-                  <Text style={{color: '#FF6D6D'}}>{pageInfo.lackCount}</Text>
-                  <Text style={{color: '#888888'}}>缺失/次</Text>
+                  <Text style={{ color: '#FF6D6D' }}>{pageInfo.lackCount}</Text>
+                  <Text style={{ color: '#888888' }}>缺失/次</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => {}}>
+              <TouchableOpacity onPress={() => { }}>
                 <View style={stylesMonthlyStatistics.clockStaticItem}>
-                  <Text style={{color: '#FF6D6D'}}>{pageInfo.refillCount}</Text>
-                  <Text style={{color: '#888888'}}>补录/次</Text>
+                  <Text style={{ color: '#FF6D6D' }}>{pageInfo.refillCount}</Text>
+                  <Text style={{ color: '#888888' }}>补录/次</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => {}}>
+              <TouchableOpacity onPress={() => { }}>
                 <View style={stylesMonthlyStatistics.clockStaticItem}>
-                  <Text style={{color: '#FF6D6D'}}>
+                  <Text style={{ color: '#FF6D6D' }}>
                     {pageInfo.unAuditCount}
                   </Text>
-                  <Text style={{color: '#888888'}}>待审/次</Text>
+                  <Text style={{ color: '#888888' }}>待审/次</Text>
                 </View>
               </TouchableOpacity>
             </View>
@@ -756,7 +757,7 @@ function MonthlyOrWeeklyStatistics({type, toggleLoadingVisible, route}) {
         </View>
       )}
 
-      <View style={{height: 180}}></View>
+      <View style={{ height: 180 }}></View>
     </ScrollView>
   );
 }
@@ -765,7 +766,7 @@ function MonthlyStatistics() {
   return <MonthlyOrWeeklyStatistics type="monthly"></MonthlyOrWeeklyStatistics>;
 }
 // 顶部tab页
-function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
+function HomeMaterialTabs({ navigation, toggleLoadingVisible, route }) {
   return (
     <TopTab.Navigator
       screenOptions={{
@@ -778,21 +779,21 @@ function HomeMaterialTabs({navigation, toggleLoadingVisible, route}) {
       <TopTab.Screen name="日统计">
         {() => (
           <DailyStatistics
-            initialParams={{route}}
+            initialParams={{ route }}
             toggleLoadingVisible={value => toggleLoadingVisible(value)}
           />
         )}
       </TopTab.Screen>
       <TopTab.Screen
         name="月统计"
-        initialParams={{route}}
+        initialParams={{ route }}
         component={MonthlyStatistics}
       />
     </TopTab.Navigator>
   );
 }
 // 页面主体
-export default function Statistics({navigation, route}) {
+export default function Statistics({ navigation, route }) {
   const [loading, setLoading] = useState(false);
   const toggleLoadingVisible = value => {
     // setLoading(value)
@@ -809,7 +810,7 @@ export default function Statistics({navigation, route}) {
             <Text style={styles.toTeamTitleIcon}>{'\ue82b'}</Text>
             <Text style={styles.toTeamTitle}>查看项目工时</Text>
           </View>
-          <Text style={[styles.toTeamTitleIcon, {color: '#999', fontSize: 17}]}>
+          <Text style={[styles.toTeamTitleIcon, { color: '#999', fontSize: 17 }]}>
             {'\ue66b'}
           </Text>
         </View>
@@ -972,7 +973,7 @@ const stylesFlowProcess = StyleSheet.create({
     paddingTop: 4,
     paddingRight: 56,
   },
-  containLeft: {marginLeft: 15, fontSize: 13},
+  containLeft: { marginLeft: 15, fontSize: 13 },
 });
 
 const stylesMonthlyStatistics = StyleSheet.create({

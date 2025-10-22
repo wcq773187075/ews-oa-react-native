@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { apiPostChat } from '../../../../request/http'
 import Api from '../../../../request/api/Api'
 import Toast from 'react-native-toast-hybrid'
-import { StackActions } from '@react-navigation/native'
 import { sortAndJoin } from '../../../component/Utils'
 
 const ChatInfoDetail = ({ navigation, route }) => {

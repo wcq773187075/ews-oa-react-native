@@ -1,5 +1,5 @@
 // 流程申请通用
-import Toast, {useToast} from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 import {
   Text,
   View,
@@ -10,8 +10,8 @@ import {
   Dimensions,
   Keyboard,
 } from 'react-native';
-import {useState, useRef, useEffect} from 'react';
-import {debounce} from '../../../utils';
+import { useState, useRef, useEffect } from 'react';
+import { debounce } from '../../../utils';
 import {
   getProcessDefRecord,
   getProcess,
@@ -20,18 +20,18 @@ import {
   getFinanceMobilePath,
 } from '../../../request/api/approvalProcess';
 import Api from '../../../request/api/Api';
-import {apiGet, apiPost} from '../../../request/http';
+import { apiGet, apiPost } from '../../../request/http';
 // 审批流程
 import ApprovalProcess from '../../component/ApprovalProcess';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // 引入财务组件
 import DynamicFinanceComponentLoader from './ApplyFinanceComponents/index';
 // 随手记编辑
-import {updatePersonalCostNotices} from '../../../request/api/financeModule/componentApi';
+import { updatePersonalCostNotices } from '../../../request/api/financeModule/componentApi';
 
 // 页面主体
-export default function ApplyAddFinance({navigation, route}) {
+export default function ApplyAddFinance({ navigation, route }) {
   const [formData, setFormData] = useState({});
 
   const toast = useToast();
@@ -43,15 +43,17 @@ export default function ApplyAddFinance({navigation, route}) {
   useEffect(() => {
     toast.loading('数据加载中');
 
-    if (DynamicComponentRef.current) {
+    if (DynamicComponentRef.current && DynamicComponentRef.current.toInitData) {
       intervalRef.current = setInterval(() => {
         // 当表单初始化完成、且表单路径有了、且表单数据有了  则加载表单
-        const isRight = DynamicComponentRef.current.toInitData(formData, 'add');
-        if (isRight) {
-          toast.hide();
-          clearInterval(intervalRef.current);
+        if (DynamicComponentRef.current&&DynamicComponentRef.current.toInitData) {
+          const isRight = DynamicComponentRef.current.toInitData(formData, 'add');
+          if (isRight) {
+            toast.hide();
+            clearInterval(intervalRef.current);
+          }
         }
-      }, 500);
+      }, 300);
 
       // 在组件卸载或者依赖发生变化时清除定时器
       return () => {
@@ -135,7 +137,7 @@ export default function ApplyAddFinance({navigation, route}) {
     if (process.data.success) {
       console.log('请求回来的数据', JSON.stringify(process.data.data));
       setProcessDetail(process.data.data);
-      const {id, processDefKey, deployId, category, processDefId} =
+      const { id, processDefKey, deployId, category, processDefId } =
         process.data.data;
       let formStateForm = {
         ...formState.form,
@@ -147,7 +149,7 @@ export default function ApplyAddFinance({navigation, route}) {
       };
       setFormState({
         ...formState,
-        form: {...formStateForm},
+        form: { ...formStateForm },
       });
       // 获取动态表单路径
       if (process.data.data.staticForm == true) {
@@ -279,20 +281,20 @@ export default function ApplyAddFinance({navigation, route}) {
     }
     // 把amount单独拿出来
     let amount = 0
-    
+
     let consumptionDetailsInfo = dynamicComponentForm.consumptionDetailsInfo
-    if(consumptionDetailsInfo&&consumptionDetailsInfo.length){
-      consumptionDetailsInfo.forEach(item=>{
-        amount+=parseFloat(item.formData.amount)
+    if (consumptionDetailsInfo && consumptionDetailsInfo.length) {
+      consumptionDetailsInfo.forEach(item => {
+        amount += parseFloat(item.formData.amount)
       })
     }
 
     // 借款申请的amont不是从consumptionDetailsInfo里拿
-    if(dynamicComponentForm.amount&&!consumptionDetailsInfo){
+    if (dynamicComponentForm.amount && !consumptionDetailsInfo) {
       amount = parseFloat(dynamicComponentForm.amount)
     }
-    amount=parseFloat(amount.toFixed(2))
-    
+    amount = parseFloat(amount.toFixed(2))
+
     const req = {
       ...formState.form,
       processVars: {
@@ -300,12 +302,12 @@ export default function ApplyAddFinance({navigation, route}) {
         ...dynamicComponentForm, //动态组件数据
         ...processBusListenerMap,
         processFormId: processFormDefId,
-        amount:amount
+        amount: amount
       },
       defRecord: processDefRecord,
       urgencyDegree: dynamicComponentForm.urgencyDegree,
     };
-    
+
     console.log('请求参数', JSON.stringify(req));
     toast.loading('数据提交中');
     let res = await initiateProcess(req);
@@ -330,7 +332,7 @@ export default function ApplyAddFinance({navigation, route}) {
       Alert.alert('提示', res.data.msg, [
         {
           text: '确定',
-          onPress: () => {},
+          onPress: () => { },
           style: 'default',
         },
       ]);
@@ -419,7 +421,7 @@ export default function ApplyAddFinance({navigation, route}) {
       backPath,
     });
     // 动态的设置一下title的展示
-    navigation.setOptions({title});
+    navigation.setOptions({ title });
     if (category) {
       // 获取详情
       await fetchProcess(category, processDetailId);
@@ -484,7 +486,7 @@ export default function ApplyAddFinance({navigation, route}) {
   }, []);
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <ScrollView style={(flex = 1)}>
         {/* <TouchableOpacity
         onPress={() => {
@@ -511,7 +513,7 @@ export default function ApplyAddFinance({navigation, route}) {
           />
           {/* 财务模块组件end */}
 
-          <View style={{marginTop: 10}}></View>
+          <View style={{ marginTop: 10 }}></View>
 
           {/* 审批流 */}
           <ApprovalProcess
@@ -524,7 +526,7 @@ export default function ApplyAddFinance({navigation, route}) {
         {/* 表单end */}
       </ScrollView>
       {/* 提交按钮 */}
-      <SafeAreaView style={{backgroundColor: 'white'}} edges={['bottom']}>
+      <SafeAreaView style={{ backgroundColor: 'white' }} edges={['bottom']}>
         <View style={styleSubmitButton.container}>
           <TouchableOpacity
             style={styleSubmitButton.button}

@@ -2,7 +2,8 @@
 import { apiUpLoad } from '../../request/http';
 // import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import * as ImagePicker from 'react-native-image-picker';
-import DocumentPicker from 'react-native-document-picker';
+// import DocumentPicker from 'react-native-document-picker';
+import {pick} from '@react-native-documents/picker';
 import { Alert, Linking, Platform } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
 
@@ -50,7 +51,8 @@ const getDownloadPath = (fileName) => {
     // Android 优先使用外部存储
     path = `${ExternalStorageDirectoryPath}/Download/${fileName}`;
 
-    if (DeviceInfo.getBrand() == 'HUAWEI') {
+    // console.log(DeviceInfo.getBrand()+"====>11",DeviceInfo.getSystemVersion())
+    if (DeviceInfo.getBrand() == 'HUAWEI'&&DeviceInfo.getSystemVersion()<12) {
       path = `${ExternalDirectoryPath}/Download/${fileName}`;
 
     }
@@ -228,31 +230,31 @@ export const checkCameraPermission = async (permission) => {
 // 三、选择文件
 export const getFile = async () => {
   try {
-    const res = await DocumentPicker.pick({
-      type: [DocumentPicker.types.allFiles], // 可以设置文件类型过滤
+    const res = await pick({
+      // type: [Picker.types.allFiles], // 可以设置文件类型过滤
       // // singleSelection: true,//单选
       // allowMultiSelection: true,
       presentationStyle: 'fullScreen',
       // copyTo: 'cachesDirectory',
     });
     console.log(res)
-    // const formData = new FormData();
-    // formData.append('file', res[0]);
-    // let fileInfo = {
-    //   name: res[0].name,
-    //   type: res[0].type,
-    //   size: res[0].size,
-    // }
+    const formData = new FormData();
+    formData.append('file', res[0]);
+    let fileInfo = {
+      name: res[0].name,
+      type: res[0].type,
+      size: res[0].size,
+    }
 
     return { status: 'success', result: { files: res } };
   } catch (err) {
-    if (DocumentPicker.isCancel(err)) {
-      // 用户取消了选择
-      console.log('用户取消了文件选择');
-    } else {
-      // 其他错误处理
-      console.log('选择文件出错：', err);
-    }
+    // if (DocumentPicker.isCancel(err)) {
+    //   // 用户取消了选择
+    //   console.log('用户取消了文件选择');
+    // } else {
+    //   // 其他错误处理
+    //   console.log('选择文件出错：', err);
+    // }
     return { status: 'false', result: err };
 
   }
