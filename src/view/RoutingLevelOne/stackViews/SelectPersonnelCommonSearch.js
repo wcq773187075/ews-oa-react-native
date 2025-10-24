@@ -41,7 +41,7 @@ export default function SelectPersonnelCommonSearch({ navigation,route }) {
   const toContactInfo = (item) => {
     item.title = item.name
     item.id = item.id.split("_")[0]
-    navigation.navigate(pageTo, {...route.params,
+    navigation.popTo(pageTo, {...route.params,
       from:'SelectPersonnelCommonSearch',
       data:{
         userList:[

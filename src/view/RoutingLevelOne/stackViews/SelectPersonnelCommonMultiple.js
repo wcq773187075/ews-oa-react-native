@@ -205,7 +205,7 @@ export default function SelectPersonnelCommonMultiple({ navigation, route }) {
     // }
  
 
-    navigation.navigate(pageFrom, {
+    navigation.navigateDeprecated(pageFrom, {
       to: pageFrom,
       from: 'SelectPersonnelCommonMultiple',//从哪里来
       data: {

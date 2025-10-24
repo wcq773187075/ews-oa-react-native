@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, } from 'react';
 import {
 	Alert,
 	AlertButton,
@@ -78,7 +78,6 @@ import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManag
 import InitiatedFlowAll from './src/view/RoutingLevelOne/tabViews/attendanceManagement/InitiatedFlowAll';//所有流程-我发起的数据
 
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
-import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
 
 
 // 选择人员通用
@@ -93,7 +92,6 @@ import SelectDepartmentCommon from "./src/view/RoutingLevelOne/stackViews/Select
 // 路由引入end
 
 import Storage from './src/Storage';
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 
 import { Badge } from 'react-native-paper';
 
@@ -240,7 +238,6 @@ import GroupList from './src/view/RoutingLevelOne/stackViews/chat/GroupList';
 // 两个类型，Tab是在底部分按钮,Stack是同级别的页面，一般是Stack里放Tab，每个Tab是一个页面。
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
-const TopTab = createMaterialTopTabNavigator();
 
 // 第一层级路由
 function App() {
@@ -346,7 +343,7 @@ function App() {
 					headerStyle: {
 						// 设置所有屏幕的头部样式
 						backgroundColor: 'white',
-						height:57
+						height: 57
 					},
 					headerTitleAlign: 'center',
 					headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
@@ -974,7 +971,6 @@ function App() {
 			{Platform.OS != 'ios' && (
 				<StatusBar
 					barStyle="dark-content"
-					translucent
 					backgroundColor={'white'}
 				/>
 			)}
@@ -984,13 +980,13 @@ function App() {
 
 					<Stack.Navigator
 						initialRouteName={status.isLoggedIn ? 'RoutingLevelOneTabs' : 'Login'}
-						
+
 						screenOptions={{
 							headerStyle: {
 								// 设置所有屏幕的头部样式
 								backgroundColor: 'white',
 							},
-							headerShadowVisible:false,
+							headerShadowVisible: false,
 							headerTitleAlign: 'center',
 							headerTintColor: '#007EFF', // 设置所有屏幕的头部文本颜色
 
@@ -1358,16 +1354,7 @@ function App() {
 							component={ReleaseActivity}
 							options={{ title: '发布活动' }}
 						/>
-						{/* <Stack.Screen
-            name="SelectPersonnel"
-            component={SelectPersonnel}
-            options={{ title: '选择人员' }}
-          /> */}
-						<Stack.Screen
-							name="SelectLocation"
-							component={SelectLocation}
-							options={{ title: '选择地点' }}
-						/>
+						
 						{/* 选择人员通用 */}
 						<Stack.Screen
 							name="SelectPersonnelCommon"
@@ -1782,7 +1769,7 @@ function App() {
 						<Stack.Screen
 							name="ChatInfo"
 							component={ChatInfo}
-							options={{ title: '' ,}}
+							options={{ title: '', }}
 						/>
 						<Stack.Screen
 							name="ChatInfoDetail"

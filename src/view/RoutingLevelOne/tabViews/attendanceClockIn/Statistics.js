@@ -1131,9 +1131,15 @@ function HomeMaterialTabs({ navigation, toggleLoadingVisible, route }) {
         tabBarScrollEnabled: false,
         tabBarActiveTintColor: '#007EFF',
         tabBarInactiveTintColor: '#999',
+         tabBarLabelStyle: {
+          fontSize: 14,
+          fontWeight: 'bold',
+          color:'#101010'
+        },
         lazyPreloadDistance: 0,
         lazy: true,
-      }}>
+      }}
+      >
       <TopTab.Screen name="日统计">
         {() => (
           <DailyStatistics

@@ -296,7 +296,7 @@ function StatisticTypes({type, toggleLoadingVisible, route ,reportTemplate}) {
             {/* 统计数据 */}
             {pageInfo.result&&pageInfo.result.length?(<View>
               {pageInfo.result.map(item=>{
-                return (<View style={{height:48,backgroundColor:'white',borderColor:'#F5F5F5',borderBottomWidth:1,display:'flex',justifyContent:'center',paddingLeft:10}}>
+                return (<View key={item.title} style={{height:48,backgroundColor:'white',borderColor:'#F5F5F5',borderBottomWidth:1,display:'flex',justifyContent:'center',paddingLeft:10}}>
                     <Text style={{color:'#101010'}}>{item.title}</Text>
                 </View>)
               })}

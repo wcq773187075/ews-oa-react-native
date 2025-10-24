@@ -53,7 +53,7 @@ export default function ApplyAddFinance({ navigation, route }) {
             clearInterval(intervalRef.current);
           }
         }
-      }, 300);
+      }, 400);
 
       // 在组件卸载或者依赖发生变化时清除定时器
       return () => {

@@ -495,7 +495,7 @@ export default function ReportWrite({ route, navigation }) {
                                     // console.log('提交成功')
                                     // navigation.navigate('ReportTag')
                                     // navigation.replace('ReportWorkTabs')
-                                    navigation.navigate('ReportWorkTabs', { screen: 'ReportList' });
+                                    navigation.popTo('ReportWorkTabs', { screen: 'ReportList' });
                                 } else {
                                     Alert.alert("提示", res.data.msg, [
                                         {

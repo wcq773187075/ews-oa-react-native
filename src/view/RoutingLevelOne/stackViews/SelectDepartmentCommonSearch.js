@@ -87,7 +87,7 @@ export default function SelectPersonnelCommonSearch({ navigation, route }) {
       return false
     }
 
-    navigation.navigate(pageTo, {     
+    navigation.popTo(pageTo, {     
       from: 'SelectDepartmentCommonSearch',//从哪里来
       data: {
         deptList: [

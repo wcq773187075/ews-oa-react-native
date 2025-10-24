@@ -106,7 +106,7 @@ export default function AddressBook({navigation,route}) {
       toRouteUser = [selectedUser]
     }
     
-    navigation.navigate(pageFrom, {...route.params,
+    navigation.popTo(pageFrom, {...route.params,
       to:pageFrom,
       from:'SelectPersonnelCommon',//从哪里来
       data:{

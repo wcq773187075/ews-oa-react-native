@@ -336,6 +336,8 @@ export default function ApplyAdd({navigation, route}) {
     const defRecord = processDefRecord.find(item => item.nodeKey == nodeKey);
     userList.forEach(user => {
       // 可能不是数组
+
+      console.log(defRecord,",,,,,,,,,,,")
       if (!defRecord.selectUsers) {
         defRecord.selectUsers = [];
       }

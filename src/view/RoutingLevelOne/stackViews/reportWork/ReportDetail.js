@@ -133,7 +133,7 @@ export default function ReportDetail({ route, navigation }) {
           {
             text: '确定',
             onPress: () => {
-              navigation.navigate("ReportNoticeList")
+              navigation.replace("ReportNoticeList")
             },
             style: 'default',
           },
@@ -166,7 +166,7 @@ export default function ReportDetail({ route, navigation }) {
       if (res.data.success) {
         Toast.info('操作成功')
         // navigation.navigate('Home')
-        navigation.navigate('ReportWorkTabs', { screen: 'ReportList' });
+        navigation.replace('ReportWorkTabs', { screen: 'ReportList' });
       } else {
         Alert.alert('提示', res.data.msg, [
           {
@@ -179,7 +179,7 @@ export default function ReportDetail({ route, navigation }) {
     })
   }
   const editReport = () => {
-    navigation.navigate('ReportWrite', { reportTemplate: data.reportTemplate, from: 'ReportDetail', reportData: JSON.stringify(data) })
+    navigation.popTo('ReportWrite', { reportTemplate: data.reportTemplate, from: 'ReportDetail', reportData: JSON.stringify(data) })
   }
   // 删除和修改end
   return (

@@ -95,7 +95,7 @@ export default function AddressBook({ navigation, route }) {
       return false
     }
 
-    navigation.navigate(pageFrom, {
+    navigation.popTo(pageFrom, {
       to: pageFrom,
       from: 'SelectDepartmentCommon',//从哪里来
       data: {

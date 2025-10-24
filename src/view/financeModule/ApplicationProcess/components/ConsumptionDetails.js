@@ -174,7 +174,7 @@ export default function ConsumptionDetails({navigation, route}) {
 
       }
       if(navTo != 'PersonalCostNoticeList'){
-        navigation.navigate('ApplyAddFinance',{
+        navigation.popTo('ApplyAddFinance',{
           type:'ConsumptionDetails',
           data:params
         })

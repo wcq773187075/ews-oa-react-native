@@ -102,7 +102,7 @@ export default function MyEdit({ navigation, route }) {
         let id = route.params.id
         getInfo(id)
         Toast.info("更新成功");
-        navigation.navigate('My') 
+        navigation.goBack();
 
         // Alert.alert('提示', '更新成功', [
         //   {
