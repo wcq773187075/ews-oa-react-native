@@ -148,7 +148,7 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ["*.aar",'*.jar'])
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
-    implementation("com.facebook.react:flipper-integration")
+    // implementation("com.facebook.react:flipper-integration")
     implementation project(':jpush-react-native')  // 添加 jpush 依赖
     implementation project(':jcore-react-native')  // 添加 jcore 依赖
     // 接入 VIVO 厂商
