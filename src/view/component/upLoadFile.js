@@ -50,7 +50,7 @@ const getDownloadPath = (fileName) => {
     // Android 优先使用外部存储
     path = `${ExternalStorageDirectoryPath}/Download/${fileName}`;
 
-    if (DeviceInfo.getBrand() == 'HUAWEI') {
+    if (DeviceInfo.getBrand() == 'HUAWEI'&&DeviceInfo.getSystemVersion()<12) {
       path = `${ExternalDirectoryPath}/Download/${fileName}`;
 
     }
@@ -264,7 +264,7 @@ export const viewFile = async (fileUrl, toast) => {
 
 
 
-    const fileName = decodeURI(fileUrl.split('/').pop()) || 'downloaded_file';
+    const fileName = decodeURI(fileUrl.split('/').pop()) || 'downloaded_file.'+fileUrl.split('.').pop();
     const localFile = getDownloadPath(fileName);
 
     console.log(localFile)

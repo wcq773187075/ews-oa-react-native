@@ -1,5 +1,5 @@
 // 流程申请通用
-import Toast, {useToast} from 'react-native-toast-hybrid';
+import Toast, { useToast } from 'react-native-toast-hybrid';
 import {
   Text,
   View,
@@ -10,8 +10,8 @@ import {
   Dimensions,
   Keyboard,
 } from 'react-native';
-import {useState, useRef, useEffect} from 'react';
-import {debounce} from '../../../utils';
+import { useState, useRef, useEffect } from 'react';
+import { debounce } from '../../../utils';
 import {
   getProcessDefRecord,
   getProcess,
@@ -21,17 +21,17 @@ import {
   dynamicFromInfo,
 } from '../../../request/api/approvalProcess';
 import Api from '../../../request/api/Api';
-import {apiGet, apiPost} from '../../../request/http';
-import {getDictValueList} from '../../../request/api/dict';
+import { apiGet, apiPost } from '../../../request/http';
+import { getDictValueList } from '../../../request/api/dict';
 // 动态表单
 import FormUse from '../../component/formDesigner/components/FormUse';
 // 审批流程
 import ApprovalProcess from '../../component/ApprovalProcess';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomHeaderTitle from '../../component/CustomHeaderTitle';
 
 // 页面主体
-export default function ApplyAdd({navigation, route}) {
+export default function ApplyAdd({ navigation, route }) {
   const [formData, setFormData] = useState({});
 
   const toast = useToast();
@@ -87,12 +87,12 @@ export default function ApplyAdd({navigation, route}) {
     const res = await dynamicFromInfo(processFormDefId, formId);
 
     if (res && res.data.data) {
-      if(formId){
+      if (formId) {
         console.log('当前是再次发起');
-        res.data.data.fields.forEach(item=>{
+        res.data.data.fields.forEach(item => {
           item.isInitiateAgain = true
         })
-      }else{
+      } else {
         console.log('当前是第一次发起');
       }
       setFormData(res.data.data);
@@ -116,7 +116,7 @@ export default function ApplyAdd({navigation, route}) {
     const process = await getProcess(category);
     if (process.data.success) {
       setProcessDetail(process.data.data);
-      const {id, processDefKey, deployId, category, processDefId} =
+      const { id, processDefKey, deployId, category, processDefId } =
         process.data.data;
       let formStateForm = {
         ...formState.form,
@@ -128,7 +128,7 @@ export default function ApplyAdd({navigation, route}) {
       };
       setFormState({
         ...formState,
-        form: {...formStateForm},
+        form: { ...formStateForm },
       });
 
       // 获取审批流
@@ -143,7 +143,7 @@ export default function ApplyAdd({navigation, route}) {
         const processFormId = res.data.data.processFormId;
         // 通过processFormId拿数据
         fetchFormData(undefined, processFormId);
-      }else{
+      } else {
         // 如果不是再次发起，再请求正常的流程，防止再次发起时，调用两次fetchFormData
         fetchFormData(process.data.data.processFormDefId);
       }
@@ -235,10 +235,10 @@ export default function ApplyAdd({navigation, route}) {
 
     let form = DynamicComponentRef.current.returnForm();
     // 如果再次发起的时候，清空id和formId
-    if(initiateAgain == 'true'){
+    if (initiateAgain == 'true') {
       form.id = undefined
       form.version = undefined
-      form.fields.forEach(item=>{
+      form.fields.forEach(item => {
         item.id = undefined
         item.version = undefined
       })
@@ -249,7 +249,7 @@ export default function ApplyAdd({navigation, route}) {
     // 先调取formLink接口拿到formId
     let processFormId;
     toast.loading('数据加载中');
-    console.log('form',JSON.stringify(form));
+    console.log('form', JSON.stringify(form));
     // return false
     const formLinkData = await formLink(form);
     toast.hide();
@@ -272,7 +272,7 @@ export default function ApplyAdd({navigation, route}) {
     }
 
     // 紧急程度必填
-    const {category} = formState.form;
+    const { category } = formState.form;
 
     if (!pass) {
       pageState.loading = false;
@@ -293,7 +293,7 @@ export default function ApplyAdd({navigation, route}) {
       defRecord: processDefRecord,
       urgencyDegree: dynamicComponentForm.urgencyDegree,
     };
-    console.log('请求参数',JSON.stringify(req));
+    console.log('请求参数', JSON.stringify(req));
     toast.loading('数据提交中');
     let res = await initiateProcess(req);
     toast.hide();
@@ -310,7 +310,7 @@ export default function ApplyAdd({navigation, route}) {
       Alert.alert('提示', res.data.msg, [
         {
           text: '确定',
-          onPress: () => {},
+          onPress: () => { },
           style: 'default',
         },
       ]);
@@ -347,7 +347,7 @@ export default function ApplyAdd({navigation, route}) {
       ) {
         defRecord.selectUsers.push({
           id: user.id,
-          staffStatus:user.staffStatus,
+          staffStatus: user.staffStatus,
           user: {
             name: user.title,
             id: user.id,
@@ -407,7 +407,7 @@ export default function ApplyAdd({navigation, route}) {
    */
   const init = async () => {
     toast.loading('数据加载中');
-    console.log("title",route.params.title)
+    console.log("title", route.params.title)
     let title = route.params.title || '新增申请';
     let backPath = route.params.backPath || '-1';
     let category = route.params.category;
@@ -420,8 +420,32 @@ export default function ApplyAdd({navigation, route}) {
       backPath,
     });
     // 动态的设置一下title的展示
-    navigation.setOptions({ 
-      headerTitle: () => <CustomHeaderTitle title={title} /> 
+    navigation.setOptions({
+      headerTitle: () => <CustomHeaderTitle title={title} />,
+      headerRight: () => (
+        <TouchableOpacity
+          onPress={() => {
+            let title = route.params.title;
+            // if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请', '请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
+            if (route.params && route.params.category) {
+              navigation.navigate('InitiatedFlowAll', { category: route.params.category })
+            } else if (title === '采购申请') {
+              navigation.navigate('AssetPurchaseTabs')
+            } else if (title === '资产处置') {
+              navigation.navigate('AssetsDisposalTabs')
+            } else if (title === '物品领用') {
+              navigation.navigate('GoodSrecieveTabs')
+            } else if (title === '报修申请') {
+              navigation.navigate('AssetRepairTabs')
+            } else {
+              navigation.goBack()
+            }
+            // navigation.goBack()
+          }}
+          style={{ marginRight: 15 }}>
+          <Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 25 }}>&#xe796;</Text>
+        </TouchableOpacity>
+      ),
       // headerTitle: () => <CustomHeaderTitle title={'录用初始化页面，根据路由参数请求处理数据初始化页面，根据路由参数请求处理数据'} /> 
     });
     if (category) {
@@ -430,7 +454,7 @@ export default function ApplyAdd({navigation, route}) {
       // 获取字典
       initDict();
     }
-      toast.hide();
+    toast.hide();
   };
 
   /**
@@ -452,9 +476,9 @@ export default function ApplyAdd({navigation, route}) {
   }, []);
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <ScrollView style={(flex = 1)}>
-      {/* <TouchableOpacity
+        {/* <TouchableOpacity
         onPress={() => {
           // console.log(JSON.stringify(formConfig.fields));
           // console.log(JSON.stringify(formData));
@@ -480,7 +504,7 @@ export default function ApplyAdd({navigation, route}) {
             route={route}
           />
 
-          <View style={{marginTop: 10}}></View>
+          <View style={{ marginTop: 10 }}></View>
 
           {/* 审批流 */}
           <ApprovalProcess
@@ -493,15 +517,15 @@ export default function ApplyAdd({navigation, route}) {
         {/* 表单end */}
       </ScrollView>
       {/* 提交按钮 */}
-      <SafeAreaView style={{backgroundColor: 'white'}} edges={['bottom']}>
+      <SafeAreaView style={{ backgroundColor: 'white' }} edges={['bottom']}>
         <View style={styleSubmitButton.container}>
           <TouchableOpacity
             style={styleSubmitButton.button}
             onPress={() => {
-              if(canSubmit){
+              if (canSubmit) {
                 debounceHandleSubmit()
               }
-              }}>
+            }}>
             <Text style={styleSubmitButton.buttonText}>提交</Text>
           </TouchableOpacity>
         </View>

@@ -78,8 +78,6 @@ import AuditAttendance from './src/view/RoutingLevelOne/tabViews/attendanceManag
 import InitiatedFlowAll from './src/view/RoutingLevelOne/tabViews/attendanceManagement/InitiatedFlowAll';//所有流程-我发起的数据
 
 import ReleaseActivity from './src/view/RoutingLevelOne/stackViews/ReleaseActivity';
-import SelectLocation from './src/view/RoutingLevelOne/stackViews/SelectLocation';
-
 
 // 选择人员通用
 import SelectPersonnelCommon from './src/view/RoutingLevelOne/stackViews/SelectPersonnelCommon';
@@ -1302,30 +1300,6 @@ function App() {
 							component={ApplyAdd}
 							options={({ navigation, route }) => ({
 								title: '',
-								headerRight: () => (
-									<TouchableOpacity
-										onPress={() => {
-											let title = route.params.title;
-											// if (['请假流程', '销假申请', '补卡', '出差', '外出', '加班申请', '请假', '销假', '补卡', '出差', '外出', '加班'].includes(title)) {
-											if (route.params && route.params.category) {
-												navigation.navigate('InitiatedFlowAll', { category: route.params.category })
-											} else if (title === '采购申请') {
-												navigation.navigate('AssetPurchaseTabs')
-											} else if (title === '资产处置') {
-												navigation.navigate('AssetsDisposalTabs')
-											} else if (title === '物品领用') {
-												navigation.navigate('GoodSrecieveTabs')
-											} else if (title === '报修申请') {
-												navigation.navigate('AssetRepairTabs')
-											} else {
-												navigation.goBack()
-											}
-											// navigation.goBack()
-										}}
-										style={{ marginRight: 15 }}>
-										<Text style={{ fontFamily: "iconfont", color: "#007EFF", fontSize: 25 }}>&#xe796;</Text>
-									</TouchableOpacity>
-								),
 							})}
 
 						/>
@@ -1382,11 +1356,6 @@ function App() {
             component={SelectPersonnel}
             options={{ title: '选择人员' }}
           /> */}
-						<Stack.Screen
-							name="SelectLocation"
-							component={SelectLocation}
-							options={{ title: '选择地点' }}
-						/>
 						{/* 选择人员通用 */}
 						<Stack.Screen
 							name="SelectPersonnelCommon"

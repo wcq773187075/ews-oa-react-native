@@ -39,10 +39,10 @@ const MyFilePicker = ({ value, placeholder, onConfirm, style, fontStyle, items =
             {/* 使用Modal包裹日期选择器 */}
             <Modal isVisible={isPickerVisible} onBackdropPress={hideDatePicker} style={{ margin: 0 }}>
                 <View style={{ backgroundColor: '#fff', padding: 0, position: 'absolute', bottom: 0, right: 0, left: 0 }}>
-                    <View style={{ height: 220, alignItems: "center", justifyContent: 'center', paddingBottom: 20 }} >
+                    <View style={{alignItems: "center", justifyContent: 'center', paddingBottom: 20 }} >
                         {
                             items.length > 0 && items.map(item => {
-                                return <TouchableOpacity style={{ width: Dimensions.get('window').width, alignItems: 'center', justifyContent: 'center', borderBottomColor: "#eee", borderBottomWidth: 1, padding: 20 }} key={item.value} onPress={() => {
+                                return <TouchableOpacity style={{ width: Dimensions.get('window').width * 0.7, alignItems: 'center', justifyContent: 'center', borderBottomColor: "#eee", borderBottomWidth: 1, padding: 20 }} key={item.value} onPress={() => {
                                     // setIsDatePickerVisible(false)
                                     onConfirm(item.value, setIsPickerVisible)
                                 }
@@ -55,8 +55,19 @@ const MyFilePicker = ({ value, placeholder, onConfirm, style, fontStyle, items =
 
                             }
                             )
-
                         }
+                        <TouchableOpacity style={{
+                            width: Dimensions.get('window').width  * 0.7,
+                            alignItems: 'center', justifyContent: 'center',
+                            borderBottomColor: "#eee", borderBottomWidth: 1, padding: 20
+                        }} key={'cancel'} onPress={() => {
+                            // setIsDatePickerVisible(false)
+                            hideDatePicker();
+                        }
+                        } >
+                            <Text style={{ fontSize: 16, color: '#007EFF', textAlign: 'center' }}>取消</Text>
+                        </TouchableOpacity>
+
                     </View>
                 </View>
             </Modal>
