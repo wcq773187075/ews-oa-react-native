@@ -226,6 +226,8 @@ export default Api = {
         viewGet : apiPre+'chat/view/get',
         history: apiPre+'chat/message/user/history/',
         historyGroup: apiPre+'chat/message/group/history/',
+        dbHistory: apiPre+'chat/message/user/history/db/',
+        dbHistoryGroup: apiPre+'chat/message/group/history/db/',
         send: apiPre+'chat/message/user/send',
         config: apiPre+'chat/message/config',
         addGroup: apiPre+'chat/group/add',

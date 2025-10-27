@@ -324,7 +324,7 @@ const ChatList = ({ navigation, route }) => {
         const res = await apiPostChat(Api.chat.list, newParams);
         let date = new Date().getTime();
         if (res.data.success) {
-            // console.log('newList',res.data.data)
+             console.log('newList',res.data.data)
             const firstList = res.data.data.result.reverse();
             setListData((preData) => {
                 let result = preData;
@@ -351,7 +351,7 @@ const ChatList = ({ navigation, route }) => {
                         result.unshift(data);
                     }
                 });
-                console.log(new Date().getTime() - date)
+                console.log('load chat list',new Date().getTime() - date)
                 return result;
             });
         }

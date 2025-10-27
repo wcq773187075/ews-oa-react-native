@@ -176,11 +176,11 @@ export default function HourReport({ navigation, route }) {
       setIsDatePickerVisible(false);
     };
     const confirm = () => {
-      setTimeout(() => {
+      // setTimeout(() => {
         console.log("xxxxx")
         setIsDatePickerVisible(false);
-        // onDateChange();
-      }, 500);
+        onDateChange();
+      // }, 500);
 
     };
 
@@ -188,11 +188,11 @@ export default function HourReport({ navigation, route }) {
     const handleTempDate = date => {
       console.log(date)
       setSelectedDate(date);
-      onDateChange(date);
+      // onDateChange(date);
     };
 
     // 点击确定操作
-    const onDateChange = (selectedDate) => {
+    const onDateChange = () => {
       // setSelectedDate(newDate);
 
       if (seletType == 'startTime') {
@@ -536,7 +536,7 @@ export default function HourReport({ navigation, route }) {
                 theme="light"
                 is24hourSource="device"
                 onDateChange={handleTempDate}
-                onConfirm={handleTempDate}
+                // onConfirm={handleTempDate}
                 minuteInterval={30} // 设置分钟间隔为30，只显示00和30
               />
             </View>

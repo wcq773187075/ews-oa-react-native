@@ -6,12 +6,7 @@ import Surname from '../../../component/Surname';
 import Toast, { useToast } from 'react-native-toast-hybrid';
 import ActionSheet from 'react-native-action-sheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AudioRecorderPlayer, {
-    AVEncoderAudioQualityIOSType,
-    AVEncodingOption,
-    AudioEncoderAndroidType,
-    AudioSourceAndroidType,
-} from 'react-native-audio-recorder-player';
+import AudioRecorderPlayer, { } from 'react-native-audio-recorder-player';
 import { Bubble, Composer, GiftedChat, InputToolbar, LoadEarlier, Send, SystemMessage } from 'react-native-gifted-chat';
 import { apiGetChat, apiPostChat, CHAT_WS } from '../../../../request/http';
 import { useFocusEffect } from '@react-navigation/native';
@@ -23,6 +18,7 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import { sortAndJoin } from '../../../component/Utils';
 import Video from 'react-native-video';
 import SpliteLine from '../../../component/SpliteLine';
+import { ActivityIndicator } from 'react-native-paper';
 
 // import EmojiBoard from 'react-native-emoji-board';
 const audioRecorderPlayer = new AudioRecorderPlayer();
@@ -173,13 +169,8 @@ const ChatInfo = ({ navigation, route }) => {
         }
         if (userInfo) {
             setUserInfo(userInfo)
-            let prevItems = param.query.map(item => {
-                if (item.fieldName == 'sendUserId') {
-                    return { ...item, value: userInfo.id }
-                }
-                return { ...item }
-            })
-            setParam({ ...param, query: prevItems });
+
+
             if (route.params && !route.params.isGroup) {
                 const res = await apiPostChat(Api.chat.viewGet, { toUserId: route.params.toUserId });
                 if (res.data.success) {
@@ -188,10 +179,66 @@ const ChatInfo = ({ navigation, route }) => {
 
                 }
             }
+            let localMessages = await Storage.get(viewId);
+            if (localMessages == null) {
+                localMessages = [];
+            } else {
+                try {
+                    localMessages = JSON.parse(localMessages);
+                } catch (e) {
+                    localMessages = [];
+                }
+
+            }
+            // console.log("lololololo",localMessages)
+            let prevItems = param.query.map(item => {
+                if (item.fieldName == 'sendUserId') {
+                    return { ...item, value: userInfo.id }
+                }
+
+                if (localMessages && localMessages.length > 0 && item.fieldName == 'created') {
+                    return { ...item, value: format(localMessages[0].createdAt, 'yyyy-MM-dd HH:mm:ss') }
+                }
+
+                return { ...item }
+            })
+
+
+            let newParam = { ...param, query: prevItems };
+            setParam(newParam);
+
 
             // toast.loading('数据加载中');
-            const historys = await history(route.params.toUserId, userInfo, param);
-            setMessages(historys);
+
+
+            console.log(newParam)
+            const historys = await history(route.params.toUserId, userInfo, newParam);
+
+            if (historys.length > 0) {
+
+                // 合并并根据 id 去重
+                // console.log('1111111111111', localMessages)
+
+                let uniqueElements = [...historys, ...localMessages,];
+                console.log('1111111111111', uniqueElements)
+                const uniqueByMap = Array.from(
+                    new Map(uniqueElements.map(item => [item._id, item])).values()
+                );
+
+                console.log(11111, uniqueByMap);
+                setMessages(uniqueByMap);
+                console.log("历史记录")
+                Storage.set(viewId, JSON.stringify(uniqueByMap));
+                if (uniqueByMap.length < param.size) {
+                    setShowEarler(false)
+                }
+            } else {
+                console.log(22222);
+                if (localMessages.length < param.size) {
+                    setShowEarler(false)
+                }
+                setMessages(localMessages);
+            }
             toast.hide();
             initWebsocket(userInfo)
             initReadWebsocket(userInfo);
@@ -201,99 +248,103 @@ const ChatInfo = ({ navigation, route }) => {
     const [param, setParam] = useState({
         page: 1,
         size: 20,
-        query: [],
+        query: [{ "fieldName": "created", "operator": "GT", "value": null }],
     })
     const history = async (toUserId, userInfo, param) => {
 
 
-        let url = Api.chat.history + toUserId
+        let url = Api.chat.dbHistory + toUserId
         if (route.params && route.params.isGroup) {
-            url = Api.chat.historyGroup + toUserId
+            url = Api.chat.dbHistoryGroup + toUserId
         }
-        // console.log(url, param)
-        const res = await apiPostChat(url, param)
-        if (res.data.success) {
+        console.log('历史记录', url, param)
+        try {
 
-            console.log(res.data.data)
-            if (res.data.data.total > param.size) {
-                setShowEarler(true)
+
+            const res = await apiPostChat(url, param)
+            if (res.data.success) {
+
+                console.log(res.data.data)
+                // if (res.data.data.total < param.size&&param.page==1) {
+
+                // }
+
+
+                const historys = res.data.data.result.map(element => {
+
+
+                    let userId = '';
+                    let name = '';
+                    let avatar = '';
+                    let type = element.type
+
+                    //个人
+                    if (route.params && !route.params.isGroup) {
+                        if (userInfo.id == element.fromUserId) {
+                            // console.log('name', userInfo.name)
+                            // console.log('avatar', userInfo.avatar)
+                            userId = element.fromUserId
+                            name = userInfo.name;
+                            avatar = userInfo.avatar
+                        } else {
+                            userId = element.fromUserId
+                            name = route.params.title,
+                                avatar = route.params.avatar
+                        }
+
+                    }
+                    //群聊
+                    if (route.params && route.params.isGroup) {
+                        if (userInfo.id == element.fromUserId) {
+                            //发送人本人
+                            userId = element.fromUserId
+                            name = userInfo.name;
+                            avatar = userInfo.avatar
+                        } else {
+                            //其他人
+                            userId = element.fromUserId
+                            name = element.fromUserName
+                            avatar = element.showAvatar
+                        }
+
+                    }
+
+                    let imageUrl = element.fileUrl;
+
+                    // if(element.msgType=='IMAGE'){imageUrl=element.fileUrl;}
+                    // if(element.msgType=='FILE'){imageUrl=element.fileUrl;}
+                    // if(element.msgType=='VIDEO'){imageUrl=element.fileUrl;}
+
+                    const map = {
+                        _id: element.id,
+                        text: element.content,
+                        contentExtend: element.contentExtend,
+                        image: imageUrl,
+                        msgType: element.msgType,
+                        fileName: element.filename,
+                        fileSize: element.filesize,
+                        fileUrl: element.fileUrl,
+                        isRead: element.isRead,
+                        isBack: element.isBack,
+                        groupReadCount: element.groupReadCount,
+                        createdAt: new Date(parseInt(element.sendDateMills)),
+                        user: {
+                            _id: userId,
+                            name: name,
+                            // avatar: avatar
+                        }
+                    }
+                    if (element.fileUrl) { map.text = '' }
+                    if (avatar) {
+                        map.user.avatar = avatar;
+                    }
+                    // console.log('', avatar)
+                    return map;
+
+                });
+                historys.reverse();
+                return historys;
             }
-
-
-            const historys = res.data.data.result.map(element => {
-
-
-                let userId = '';
-                let name = '';
-                let avatar = '';
-                let type = element.type
-
-                //个人
-                if (route.params && !route.params.isGroup) {
-                    if (userInfo.id == element.fromUserId) {
-                        // console.log('name', userInfo.name)
-                        // console.log('avatar', userInfo.avatar)
-                        userId = element.fromUserId
-                        name = userInfo.name;
-                        avatar = userInfo.avatar
-                    } else {
-                        userId = element.fromUserId
-                        name = route.params.title,
-                            avatar = route.params.avatar
-                    }
-
-                }
-                //群聊
-                if (route.params && route.params.isGroup) {
-                    if (userInfo.id == element.fromUserId) {
-                        //发送人本人
-                        userId = element.fromUserId
-                        name = userInfo.name;
-                        avatar = userInfo.avatar
-                    } else {
-                        //其他人
-                        userId = element.fromUserId
-                        name = element.fromUserName
-                        avatar = element.showAvatar
-                    }
-
-                }
-
-                let imageUrl = element.fileUrl;
-
-                // if(element.msgType=='IMAGE'){imageUrl=element.fileUrl;}
-                // if(element.msgType=='FILE'){imageUrl=element.fileUrl;}
-                // if(element.msgType=='VIDEO'){imageUrl=element.fileUrl;}
-
-                const map = {
-                    _id: element.id,
-                    text: element.content,
-                    contentExtend: element.contentExtend,
-                    image: imageUrl,
-                    msgType: element.msgType,
-                    fileName: element.filename,
-                    fileSize: element.filesize,
-                    fileUrl: element.fileUrl,
-                    isRead: element.isRead,
-                    isBack: element.isBack,
-                    groupReadCount: element.groupReadCount,
-                    createdAt: new Date(parseInt(element.sendDateMills)),
-                    user: {
-                        _id: userId,
-                        name: name,
-                        // avatar: avatar
-                    }
-                }
-                if (element.fileUrl) { map.text = '' }
-                if (avatar) {
-                    map.user.avatar = avatar;
-                }
-                // console.log('', avatar)
-                return map;
-
-            });
-            historys.reverse();
-            return historys;
 
             // setMessages([
             //     {
@@ -306,6 +357,8 @@ const ChatInfo = ({ navigation, route }) => {
             //         //  avatar: 'https://placeimg.com/140/140/any',
             //       },
             //     },
+        } catch (e) {
+            return [];
         }
     }
     const [userInfo, setUserInfo] = useState({ id: null, user: { name: '', avatar: null } });
@@ -325,8 +378,6 @@ const ChatInfo = ({ navigation, route }) => {
     }
 
     const wsMessage = (data, userInfo) => {
-        // console.log(data.content)
-
         let userName = ""
         let userAvatar = ""
         let fromUserId = data.fromUserId;
@@ -406,6 +457,10 @@ const ChatInfo = ({ navigation, route }) => {
         }
         // console.log(map)
         const moreMessages = [map];
+        if (!viewId) {
+            viewId = route.params.viewId
+        }
+        setIsTypeing(false);
         setMessages(prevMessages => {
             if (backMessageId) {
                 const result = prevMessages.map(e => {
@@ -416,9 +471,15 @@ const ChatInfo = ({ navigation, route }) => {
                     }
                     return item;
                 });
+
+
+                Storage.set(viewId, JSON.stringify([...result]));
                 return result;
             }
+            Storage.set(viewId, JSON.stringify([...prevMessages, ...moreMessages]));
             return GiftedChat.append(prevMessages, moreMessages)
+
+
         });
     }
 
@@ -570,10 +631,11 @@ const ChatInfo = ({ navigation, route }) => {
     const isTodayFromTimestamp = (givenDate) => {
         // 获取当前的日期
         const today = new Date();
+        const givenDateObj = new Date(givenDate);
 
         // 设置两个日期的时间部分为 00:00:00:000
         const todayStart = new Date(today.setHours(0, 0, 0, 0));
-        const dateStart = new Date(givenDate.setHours(0, 0, 0, 0));
+        const dateStart = new Date(givenDateObj.setHours(0, 0, 0, 0));
 
         // 比较两个日期是否相同
         return todayStart.getTime() === dateStart.getTime();
@@ -586,7 +648,6 @@ const ChatInfo = ({ navigation, route }) => {
         }
     }
     const showActionSheet = (message) => {
-
         let options = [
             '复制',
             '转发',
@@ -636,7 +697,7 @@ const ChatInfo = ({ navigation, route }) => {
                     ])
                 }
                 //撤回
-                if (buttonIndex === 2 && isTodayFromTimestamp(message.createdAt) && message.user._id == userInfo.id) {
+                if (buttonIndex === 3 && isTodayFromTimestamp(message.createdAt) && message.user._id == userInfo.id) {
                     backMessage(message)
                 }
             });
@@ -665,6 +726,10 @@ const ChatInfo = ({ navigation, route }) => {
             setMessages((prevMessages) => {
 
                 prevMessages = prevMessages.filter(e => e._id != message._id);
+                if (!viewId) {
+                    viewId = route.params.viewId
+                }
+                Storage.set(viewId, JSON.stringify([...prevMessages]));
                 return prevMessages;
             });
         }
@@ -884,7 +949,7 @@ const ChatInfo = ({ navigation, route }) => {
     }, [])
 
     const doSend = async (messages) => {
-
+        setIsTypeing(true)
         let userInfo = await getUserInfo()
 
         initWebsocket(userInfo);
@@ -1172,7 +1237,9 @@ const ChatInfo = ({ navigation, route }) => {
     };
     // 加载更多消息的函数
     const [showLoading, setShowLoading] = useState(false);
-    const [showEarler, setShowEarler] = useState(false);
+    const [showEarler, setShowEarler] = useState(true);
+    const [isTypeing, setIsTypeing] = useState(false);
+
     let loadding = false;
     const loadMoreMessages = async () => {
         // 这里应该是调用后端API获取更多消息的逻辑
@@ -1186,10 +1253,31 @@ const ChatInfo = ({ navigation, route }) => {
 
         loadding = true;
         setShowLoading(true);
+
+        if (!viewId) {
+            viewId = route.params.viewId
+        }
+
+        // Toast.info(viewId)
+
+        let localMessages = await Storage.get(viewId);
+        if (localMessages != null) {
+            localMessages = JSON.parse(localMessages);
+        } else {
+            localMessages = [];
+        }
+        let prevItems = param.query.map(item => {
+            if (localMessages && localMessages.length > 0 && item.fieldName == 'created') {
+                return { ...item, operator: "LT", value: format(localMessages[localMessages.length - 1].createdAt, 'yyyy-MM-dd HH:mm:ss') }
+            }
+
+            return { ...item }
+        })
+
         const params = {
             'page': param.page + 1,
             "size": param.size,
-            "query": param.query
+            "query": prevItems
         }
         console.log('ddddddddd', params)
 
@@ -1198,6 +1286,7 @@ const ChatInfo = ({ navigation, route }) => {
         if (moreMessages.length > 0) {
 
             setParam(params)
+
         } else {
             if (params.page > 1) {
                 setShowEarler(false)
@@ -1219,6 +1308,7 @@ const ChatInfo = ({ navigation, route }) => {
         //       }
         // ]
         setMessages(prevMessages => GiftedChat.prepend(prevMessages, moreMessages));
+        Storage.set(viewId, JSON.stringify([...messages, ...moreMessages]));
     };
 
     // 检查用户是否滚动到了顶部
@@ -1265,7 +1355,11 @@ const ChatInfo = ({ navigation, route }) => {
                 flexDirection: 'row', marginBottom: 5, // 时间文本与气泡的间距
                 marginHorizontal: 10
             }}>
-                {props.currentMessage.user._id == userInfo.id && <View>
+
+
+                {props.currentMessage.user._id == userInfo.id && <View style={{ flexDirection: 'row' }}>
+                    {props.currentMessage.status && props.currentMessage.status == 0 && <ActivityIndicator size={15} style={{ marginRight: 5 }} color="#0000ff" />}
+                    {props.currentMessage.status && props.currentMessage.status == 1 && <ActivityIndicator size={15} style={{ marginRight: 5 }} color='red' />}
                     {(!route.params.isGroup && props.currentMessage.isRead) && <Text style={[styles.timeText, { fontFamily: "iconfont", fontSize: 16, marginRight: 5 }]}>{'\ue6ce'}</Text>}
                     {(!route.params.isGroup && !props.currentMessage.isRead) && <View style={{ padding: 6, borderRadius: 50, borderColor: "#7FB9F0", borderWidth: 1, marginRight: 5 }}></View>}
                     {/* {(route.params.isGroup && props.currentMessage.isRead) && <Text style={[styles.timeText, { fontFamily: "iconfont", fontSize: 16, marginRight: 5 }]}>{'\ue6ce'}</Text>} */}
@@ -1401,7 +1495,7 @@ const ChatInfo = ({ navigation, route }) => {
                             }
 
                         ])
-                    }ß
+                    } ß
                 } else {
                     // 已经有权限，可以直接调用相机API
                 }
@@ -1588,7 +1682,6 @@ const ChatInfo = ({ navigation, route }) => {
         console.log(item);
         return (
             <TouchableOpacity style={styles.item} onPress={() => { changeSelectStatus(item) }}>
-
                 {callData.filter(e => e.userId == item.userId).length > 0 ? (<View style={[styles.radioOnActive]}>
                     <Text style={{ fontFamily: "iconfont", fontSize: 20, paddingRight: 2, paddingLeft: 2, color: 'white' }} >{'\ue6cc'}</Text></View>) :
                     (<View style={[styles.radioNoActive]}></View>)}
@@ -1621,6 +1714,7 @@ const ChatInfo = ({ navigation, route }) => {
                         setText(val);
                     }}
                     loadEarlier={showEarler}
+                    isTyping={isTypeing}
                     isLoadingEarlier={showLoading}
                     // loadding={true}1
                     dateFormat='YYYY-MM-DD'
