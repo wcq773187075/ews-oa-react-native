@@ -179,6 +179,11 @@ const ChatInfo = ({ navigation, route }) => {
 
                 }
             }
+            if (route.params && route.params.isGroup) {
+               
+                    viewId = route.params.viewId;
+
+            }
             let localMessages = await Storage.get(viewId);
             if (localMessages == null) {
                 localMessages = [];
