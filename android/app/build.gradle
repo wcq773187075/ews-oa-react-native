@@ -95,6 +95,10 @@ android {
                 VIVO_APPID : "105765421",
                 HONOR_APPID : "104449697"
         ]
+        ndk {
+            // 打包生成的 APK 文件指挥包含 ARM 指令集的动态库
+            abiFilters "armeabi-v7a", "arm64-v8a"
+        }
     }
     signingConfigs {
         debug {
@@ -120,6 +124,7 @@ android {
             // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
+            jniDebuggable false
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
@@ -180,4 +185,4 @@ dependencies {
 }
 
 apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)
-//apply plugin: 'com.huawei.agconnect'
+apply plugin: 'com.huawei.agconnect'

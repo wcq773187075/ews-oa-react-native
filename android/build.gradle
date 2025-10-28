@@ -20,8 +20,8 @@ buildscript {
         maven {url 'https://developer.huawei.com/repo/'}
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:8.2.1")
-        classpath ("com.huawei.agconnect:agcp:1.9.1.301")
+        classpath("com.android.tools.build:gradle:7.4.2")
+        classpath ("com.huawei.agconnect:agcp:1.9.4.300")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
     }
