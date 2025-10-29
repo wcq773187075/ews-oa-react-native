@@ -266,6 +266,7 @@ function App() {
 		// setNoRead(3);
 		let readNum: any = 0;
 		let chatNum: any = 0;
+		setStatus({ ...status, isLoading: isLoading, isLoggedIn: isLoggedIn, readNum: readNum, chatNum: chatNum });
 		if (isLoggedIn) {
 			const res = await apiGet(Api.message.unreadCount);
 			const chatRes = await apiGetChat(Api.chat.unread);
@@ -281,8 +282,6 @@ function App() {
 			}
 			JPush.setBadge({ appBadge: readNum + chatNum, badge: readNum + chatNum });
 		}
-		setStatus({ ...status, isLoading: isLoading, isLoggedIn: isLoggedIn, readNum: readNum, chatNum: chatNum });
-
 	}
 
 	// 初始化

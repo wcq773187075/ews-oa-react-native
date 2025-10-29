@@ -38,10 +38,10 @@ export default function MyEdit({ navigation, route }) {
         <Text style={{fontSize:16,color:'black',marginBottom:6}} >{deviceName}</Text>
         <View style={styles.middleLabel}>
           <Text style={styles.middleLabelLeft}>当前设备</Text>
-          <TouchableOpacity  onPress={()=>{
-          }}>
-            <Text style={styles.middleLabelRight}>申请解绑</Text>
-          </TouchableOpacity>
+          {/* <TouchableOpacity  onPress={()=>{
+          }}> */}
+            <Text style={styles.middleLabelRight}>请联系人事管理员进行解绑</Text>
+          {/* </TouchableOpacity> */}
         </View>
         <Text style={{color:'#828282',marginTop:8}} >绑定时间：{deviceBindTime}</Text>
 
@@ -83,8 +83,9 @@ const styles = StyleSheet.create({
   },
   middleLabelRight:{
     color:'black',
-    width:80,
+    // width:80,
     height:30,
+    paddingHorizontal:5,
     borderRadius:4,
     backgroundColor:'#f3f5f4',
     textAlign:'center',
