@@ -254,7 +254,7 @@ const AvatarUpload = ({ propUserInfo, onToReUpdateInfo }) => {
                                         pickSingleWithCamera(true)
                                     }
                                 }} >
-                                    <Text style={{ fontSize: 18, textAlign: 'center' }}>{item.label}</Text>
+                                    <Text style={{ fontSize: 18, textAlign: 'center',color:'#010101' }}>{item.label}</Text>
                                 </TouchableOpacity>
                             })
                         }

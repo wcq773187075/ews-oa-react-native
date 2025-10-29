@@ -21,7 +21,7 @@ import SpliteLine from '../../../component/SpliteLine';
 import { ActivityIndicator } from 'react-native-paper';
 
 // import EmojiBoard from 'react-native-emoji-board';
-const audioRecorderPlayer = new AudioRecorderPlayer();
+// const audioRecorderPlayer = new AudioRecorderPlayer();
 let filePath;
 /**
 /**
@@ -219,18 +219,19 @@ const ChatInfo = ({ navigation, route }) => {
             console.log(newParam)
             const historys = await history(route.params.toUserId, userInfo, newParam);
 
+            console.log('sdfr',historys)
             if (historys.length > 0) {
 
                 // 合并并根据 id 去重
                 // console.log('1111111111111', localMessages)
 
                 let uniqueElements = [...historys, ...localMessages,];
-                console.log('1111111111111', uniqueElements)
+                // console.log('1111111111111', uniqueElements)
                 const uniqueByMap = Array.from(
                     new Map(uniqueElements.map(item => [item._id, item])).values()
                 );
 
-                console.log(11111, uniqueByMap);
+                // console.log(11111, uniqueByMap);
                 setMessages(uniqueByMap);
                 console.log("历史记录")
                 Storage.set(viewId, JSON.stringify(uniqueByMap));
@@ -1726,6 +1727,7 @@ const ChatInfo = ({ navigation, route }) => {
                     placeholder={'请输入文字'}
                     locale={'zh-cn'}
                     alwaysShowSend={true}
+                    focusOnInputWhenKeyboardOpens={true}
                     //  inverted={false}
                     // renderAvatarOnTop={true}
                     // alignTop={true}
@@ -1743,10 +1745,11 @@ const ChatInfo = ({ navigation, route }) => {
                         showActionSheet(message)
                     }}
                     onPress={(context, message) => {
-                        // console.log("message:", message)
+                        //  console.log("message:", message)
                         gotoReadList(message);
 
                     }}
+            
                     renderAvatar={renderAvatar}
                     renderBubble={renderBubble}
                     renderUsernameOnMessage={true}
@@ -1756,7 +1759,8 @@ const ChatInfo = ({ navigation, route }) => {
                     renderMessageImage={renderImage}
                     showUserAvatar={true}
                     isStatusBarTranslucentAndroid={false}
-                    keyboardShouldPersistTaps='never'
+                    isKeyboardInternallyHandled={true}
+                    keyboardShouldPersistTaps='always'
                     messagesContainerStyle={{ backgroundColor: '#EDEEF2' }}
                     // minComposerHeight={40}
                     maxComposerHeight={200}

@@ -13,7 +13,7 @@ import { ExpandableCalendar, CalendarProvider } from 'react-native-calendars';
 import { Dimensions, StatusBar } from 'react-native';
 import { LocaleConfig } from 'react-native-calendars';
 import React, { useState, useEffect } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { PieChart } from 'react-native-svg-charts';
 import {
   format,
@@ -159,7 +159,7 @@ function FlowProcess({ clockInfoList, selected }) {
     }
 
     // console.log('data', data)
-    navigation.replace('ApplyAdd', {
+    navigation.navigate('ApplyAdd', {
       category: 'bksq',
       title: '补卡申请',
       backPath: 'Home',
@@ -471,15 +471,21 @@ const DailyStatistics = ({ }) => {
   }, [userInfoDetail.id]);
 
   // 初始化
-  useEffect(() => {
-    initUser();
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+     initUser();
+      // 返回一个清理函数，这里不需要所以返回空函数
+      return () => { };
+    }, [])
+  )
   // 最大日期为当前日期
   const [currentDate, setCurrentDate] = useState(
     format(new Date(), 'yyyy-MM-dd'),
   );
   useEffect(()=>{
-    setSelected(format(new Date(), 'yyyy-MM-dd'))
+    if(!selected){
+      setSelected(format(new Date(), 'yyyy-MM-dd'))
+    }
   },[])
   // 是否展示向右的箭头
   const [isDisableArrowRight, setIsDisableArrowRight] = useState(false)
@@ -928,7 +934,7 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
     setUserInfoDetail(userInfoDetail);
   }
   const initPage = async () => {
-    const currentDate = new Date();
+    const currentDate =selected;
     let formattedDate;
     if (type == 'monthly') {
       formattedDate = format(currentDate, 'yyyy.MM');

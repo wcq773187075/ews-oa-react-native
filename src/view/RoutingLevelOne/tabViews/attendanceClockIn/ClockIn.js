@@ -871,7 +871,7 @@ export default function ClockIn({ navigation }) {
     maximumAge: 0,
     distanceFilter: 1,
     interval: 2000,
-    enableHighAccuracy: true,
+    enableHighAccuracy: false,
     // useSignificantChanges:true,
 
   }
@@ -987,7 +987,7 @@ export default function ClockIn({ navigation }) {
             }
           }
           if (error.code == 3) {
-            geoConfig.enableHighAccuracy=false;
+            // geoConfig.enableHighAccuracy=false;
             getPosition();
           }
           if (error.code == 2) {
