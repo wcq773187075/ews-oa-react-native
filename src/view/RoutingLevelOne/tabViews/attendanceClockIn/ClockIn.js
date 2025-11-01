@@ -563,15 +563,6 @@ export default function ClockIn({ navigation }) {
   const [isGetLocation, setGetLocation] = useState(false);
   // 是否可以打卡(在打卡范围内)
   const [isInRange, setIsInRange] = useState(false);
-  useEffect(() => {
-    Geolocation.requestAuthorization(
-      () => { },
-      error => {
-        console.log('gggggg', error);
-      },
-    );
-    computedCanClock();
-  }, [clockInfo]);
 
   /**
    * 打卡接口
@@ -706,6 +697,15 @@ export default function ClockIn({ navigation }) {
       console.log('考勤页面信息', res.data.data);
       if (res.data.data.todayClockInfo && res.data.data.todayClockInfo.length>0) {
         console.log("234234234")
+
+            Geolocation.requestAuthorization(
+      () => { },
+      error => {
+        console.log('gggggg', error);
+      },
+    );
+    computedCanClock();
+
         Geolocation.setRNConfiguration(
           {
             skipPermissionRequests: true,
