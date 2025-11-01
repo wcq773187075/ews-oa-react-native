@@ -792,10 +792,11 @@ function MonthlyOrWeeklyStatistics({ type, toggleLoadingVisible, route }) {
   };
 
   useEffect(() => {
-    if (type == 'weekly') {
-      setShowMonth('2024.01.01~2024.01.07');
-    } else if (type == 'monthly') {
-      setShowMonth('2024.01');
+        if(type == 'monthly') {
+      formattedDate = format(new Date(), 'yyyy.MM');
+      setShowMonth(formattedDate);
+    } else if (type == 'weekly') {
+      setShowMonth(getWeekDateArea(new Date()));
     }
   }, [type]);
 
