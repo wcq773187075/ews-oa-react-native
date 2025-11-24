@@ -1164,12 +1164,16 @@ export default function HourReport({ navigation, route }) {
         </ScrollView>
       </KeyboardAvoidingView>
       {/* 添加新项目 */}
+       <KeyboardAvoidingView
+        behavior={Platform.OS == 'ios' ? 'position' : 'height'}
+        keyboardVerticalOffset={Platform.OS == 'ios' ? 150 : 0}>
       <SafeAreaView
         edges={['bottom']}
         style={{
-          position: 'absolute',
-          right: 0,
-          bottom: 60,
+           position: 'absolute',
+           right: 0,
+           bottom: 0,
+          // backgroundColor:'red'
         }}>
         <TouchableOpacity
           onPress={() => {
@@ -1182,8 +1186,7 @@ export default function HourReport({ navigation, route }) {
             borderRadius: 24,
             alignItems: 'center',
             justifyContent: 'center',
-            marginRight: 20,
-            marginBottom: 20,
+            marginRight: 20
           }}>
           <Text
             style={{
@@ -1197,6 +1200,7 @@ export default function HourReport({ navigation, route }) {
           </Text>
         </TouchableOpacity>
       </SafeAreaView>
+      </KeyboardAvoidingView>
       {/* 提交按钮 */}
       <KeyboardAvoidingView
         behavior={Platform.OS == 'ios' ? 'position' : 'height'}

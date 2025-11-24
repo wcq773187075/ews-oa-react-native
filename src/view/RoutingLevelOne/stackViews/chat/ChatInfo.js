@@ -225,13 +225,13 @@ const ChatInfo = ({ navigation, route }) => {
                 // 合并并根据 id 去重
                 // console.log('1111111111111', localMessages)
 
-                let uniqueElements = [...historys, ...localMessages,];
+                let uniqueElements = [ ...localMessages,...historys];
                 // console.log('1111111111111', uniqueElements)
                 const uniqueByMap = Array.from(
                     new Map(uniqueElements.map(item => [item._id, item])).values()
                 );
 
-                // console.log(11111, uniqueByMap);
+                 console.log(11111, uniqueByMap);
                 setMessages(uniqueByMap);
                 console.log("历史记录")
                 Storage.set(viewId, JSON.stringify(uniqueByMap));
@@ -243,6 +243,7 @@ const ChatInfo = ({ navigation, route }) => {
                 if (localMessages.length < param.size) {
                     setShowEarler(false)
                 }
+                console.log("=============================",localMessages)
                 setMessages(localMessages);
             }
             toast.hide();
