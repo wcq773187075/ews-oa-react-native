@@ -229,7 +229,7 @@ const ChatInfo = ({ navigation, route }) => {
                 // console.log('1111111111111', uniqueElements)
                 const uniqueByMap = Array.from(
                     new Map(uniqueElements.map(item => [item._id, item])).values()
-                );
+                ).sort((a,b)=>a.createdAt-b.createdAt);
 
                  console.log(11111, uniqueByMap);
                 setMessages(uniqueByMap);
