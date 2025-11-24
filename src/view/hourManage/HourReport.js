@@ -1172,7 +1172,7 @@ export default function HourReport({ navigation, route }) {
         style={{
            position: 'absolute',
            right: 0,
-           bottom: 0,
+           bottom: Platform.OS=='ios'?0:50,
           // backgroundColor:'red'
         }}>
         <TouchableOpacity
