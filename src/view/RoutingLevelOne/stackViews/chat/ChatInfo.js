@@ -174,7 +174,7 @@ const ChatInfo = ({ navigation, route }) => {
             if (route.params && !route.params.isGroup) {
                 const res = await apiPostChat(Api.chat.viewGet, { toUserId: route.params.toUserId });
                 if (res.data.success) {
-                    console.log("rerrrrrrrrrrr", res.data.data)
+                    // console.log("rerrrrrrrrrrr", res.data.data)
                     viewId = res.data.data.id;
 
                 }
@@ -201,7 +201,7 @@ const ChatInfo = ({ navigation, route }) => {
                     return { ...item, value: userInfo.id }
                 }
 
-                if (localMessages && localMessages.length > 0 && item.fieldName == 'created') {
+                if (localMessages && localMessages.length > 0 && item.fieldName == 'updated') {
                     return { ...item, value: format(localMessages[0].createdAt, 'yyyy-MM-dd HH:mm:ss') }
                 }
 
@@ -229,8 +229,8 @@ const ChatInfo = ({ navigation, route }) => {
                 // console.log('1111111111111', uniqueElements)
                 const uniqueByMap = Array.from(
                     new Map(uniqueElements.map(item => [item._id, item])).values()
-                ).sort((a,b)=>a.createdAt-b.createdAt);
-
+                );
+                uniqueByMap.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt))
                  console.log(11111, uniqueByMap);
                 setMessages(uniqueByMap);
                 console.log("历史记录")
@@ -243,7 +243,7 @@ const ChatInfo = ({ navigation, route }) => {
                 if (localMessages.length < param.size) {
                     setShowEarler(false)
                 }
-                console.log("=============================",localMessages)
+                // console.log("=============================",localMessages)
                 setMessages(localMessages);
             }
             toast.hide();
@@ -255,7 +255,7 @@ const ChatInfo = ({ navigation, route }) => {
     const [param, setParam] = useState({
         page: 1,
         size: 100,
-        query: [{ "fieldName": "created", "operator": "GT", "value": null }],
+        query: [{ "fieldName": "updated", "operator": "GT", "value": null }],
     })
     const history = async (toUserId, userInfo, param) => {
 
@@ -1274,7 +1274,7 @@ const ChatInfo = ({ navigation, route }) => {
             localMessages = [];
         }
         let prevItems = param.query.map(item => {
-            if (localMessages && localMessages.length > 0 && item.fieldName == 'created') {
+            if (localMessages && localMessages.length > 0 && item.fieldName == 'updated') {
                 return { ...item, operator: "LT", value: format(localMessages[localMessages.length - 1].createdAt, 'yyyy-MM-dd HH:mm:ss') }
             }
 

@@ -356,11 +356,11 @@ export default function Home({ navigation, route }) {
             // console.log(event)
             // setConnectStatus(true)
             connectStatus = true;
-            console.log("服务器已连接");
+            // console.log("服务器已连接");
 
         }
         connection.onmessage = function (event) {
-            console.log("ws:", event.data)
+            // console.log("ws:", event.data)
             let data = JSON.parse(event.data)
             if (data.type == 'Message') {
                 displayLocalNotification(data.title, data.content, { path:data.routerPath?data.routerPath:'' ,screen:data.businessType=='chat'?'ChatList':'News'});
