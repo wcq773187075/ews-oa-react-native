@@ -254,7 +254,7 @@ const ChatInfo = ({ navigation, route }) => {
 
     const [param, setParam] = useState({
         page: 1,
-        size: 20,
+        size: 100,
         query: [{ "fieldName": "created", "operator": "GT", "value": null }],
     })
     const history = async (toUserId, userInfo, param) => {
