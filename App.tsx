@@ -910,7 +910,7 @@ function App() {
 
 		var versionInfo = await apiGet(Api.appVersion)
 		console.log("versionInfo", versionInfo.data)
-		if (versionInfo.data.success && versionInfo.data.data && DeviceInfo.getVersion() !== versionInfo.data.data.versionName) {
+		if (versionInfo.data.success && versionInfo.data.data && DeviceInfo.getBuildNumber()<versionInfo.data.data.androidVersion) {
 
 			let configs: AlertButton[] = [
 			]
